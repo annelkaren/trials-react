@@ -1,0 +1,65 @@
+{
+    "materias": [
+      {
+        "psid": "550e8400-e29b-41d4-a716-446655440000",
+        "nversion": 1,
+        "snombre": "Materia Penal",
+        "sestado": "MX-TLA",
+        "tfechaalta": "2024-08-01T10:00:00Z",
+        "tfechaedita": "2024-08-02T12:00:00Z",
+        "susuarioalta": "550e8400-e29b-41d4-a716-446655440001",
+        "susuarioedita": "550e8400-e29b-41d4-a716-446655440002"
+      },
+      {
+        "psid": "550e8400-e29b-41d4-a716-446655440003",
+        "nversion": 1,
+        "snombre": "Materia fiscal",
+        "sestado": "MX-PUE",
+        "tfechaalta": "2024-08-01T11:00:00Z",
+        "tfechaedita": "2024-08-03T14:00:00Z",
+        "susuarioalta": "550e8400-e29b-41d4-a716-446655440001",
+        "susuarioedita": "550e8400-e29b-41d4-a716-446655440003"
+      },
+      {
+        "psid": "550e8400-e29b-41d4-a716-446655440004",
+        "nversion": 1,
+        "snombre": "Materia civil",
+        "sestado": "MX-VER",
+        "tfechaalta": "2024-08-02T09:30:00Z",
+        "tfechaedita": "2024-08-05T15:30:00Z",
+        "susuarioalta": "550e8400-e29b-41d4-a716-446655440004",
+        "susuarioedita": "550e8400-e29b-41d4-a716-446655440005"
+      },
+      {
+        "psid": "550e8400-e29b-41d4-a716-446655440012",
+        "nversion": 1,
+        "snombre": "Materia internacional",
+        "sestado": "MX-YUC",
+        "tfechaalta": "2024-08-02T09:30:00Z",
+        "tfechaedita": "2024-08-05T15:30:00Z",
+        "susuarioalta": "550e8400-e29b-41d4-a716-446655440004",
+        "susuarioedita": "550e8400-e29b-41d4-a716-446655440005"
+      },
+      {
+        "psid": "550e8400-e29b-41d4-a716-446655440123",
+        "nversion": 1,
+        "snombre": "Materia civil",
+        "sestado": "MX-ZAC",
+        "tfechaalta": "2024-08-02T09:30:00Z",
+        "tfechaedita": "2024-08-05T15:30:00Z",
+        "susuarioalta": "550e8400-e29b-41d4-a716-446655440004",
+        "susuarioedita": "550e8400-e29b-41d4-a716-446655440005"
+      },
+      {
+        "psid": "550e8400-e29b-41d4-a716-446655440321",
+        "nversion": 1,
+        "snombre": "Materia Laboral",
+        "sestado": "MX-ZAC",
+        "tfechaalta": "2024-08-02T09:30:00Z",
+        "tfechaedita": "2024-08-05T15:30:00Z",
+        "susuarioalta": "550e8400-e29b-41d4-a716-446655440004",
+        "susuarioedita": "550e8400-e29b-41d4-a716-446655440005"
+      }
+    ]
+  }
+  

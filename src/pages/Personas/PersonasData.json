@@ -1,0 +1,84 @@
+{
+    "personas": [
+        {
+            "psid": "550e8400-e29b-41d4-a716-446655440000",
+            "nversion": 1,
+            "snombres": "Rodolfo",
+            "sapellidopaterno": "Gallo",
+            "sapellidomaterno": "n",
+            "scurp": "PEGJ850125HDFRRL03",
+            "srfc": "PEGA850125M12",
+            "ssexo": "H",
+            "scorreo": "juan.perez@example.com",
+            "stelefono": "5551234567",
+            "scecular": "1234567890",
+            "dfechanacimiento": "1985-01-25",
+            "festadocivil": "Soltero",
+            "socupacion": "Ingeniero de Software",
+            "fescocalidad": "Nacionalidad Mexicana",
+            "fsmunicipionacimiento": "Ciudad de México",
+            "festadonacimiento": "Ciudad de México",
+            "fsdomicilio": "3e67694a-d534-4be2-a3d9-b2c59ff9a7d8",
+            "cestado": "A",
+            "tfechalta": "2024-08-08T09:00:00",
+            "tfechaedita": "2024-08-08T09:00:00",
+            "susuarioalta": "a74c924b-47b1-4e5a-83b2-0d1d9e74b9b1",
+            "susuarioedita": "b94d6e7c-8741-4a91-a4e5-4e49d3d7fcd9"
+        },
+        {
+            "psid": "550e8400-e29b-41d4-a716-446655440000",
+            "nversion": 1,
+            "snombres": "Eduardo",
+            "sapellidopaterno": "Pérez",
+            "sapellidomaterno": "filio",
+            "scurp": "PEGJ850125HDFRRL03",
+            "srfc": "PEGA850125M12",
+            "ssexo": "H",
+            "scorreo": "juan.perez@example.com",
+            "stelefono": "5551234567",
+            "scecular": "1234567890",
+            "dfechanacimiento": "1985-01-25",
+            "festadocivil": "Soltero",
+            "socupacion": "Ingeniero de Software",
+            "fescocalidad": "Nacionalidad Mexicana",
+            "fsmunicipionacimiento": "Ciudad de México",
+            "festadonacimiento": "Ciudad de México",
+            "fsdomicilio": "3e67694a-d534-4be2-a3d9-b2c59ff9a7d8",
+            "cestado": "A",
+            "tfechalta": "2024-08-08T09:00:00",
+            "tfechaedita": "2024-08-08T09:00:00",
+            "susuarioalta": "a74c924b-47b1-4e5a-83b2-0d1d9e74b9b1",
+            "susuarioedita": "b94d6e7c-8741-4a91-a4e5-4e49d3d7fcd9"
+        },
+        {
+            "psid": "550e8400-e29b-41d4-a716-446655440000",
+            "nversion": 1,
+            "snombres": "Alejandro",
+            "sapellidopaterno": "Zanches",
+            "sapellidomaterno": "García",
+            "scurp": "PEGJ850125HDFRRL03",
+            "srfc": "PEGA850125M12",
+            "ssexo": "H",
+            "scorreo": "juan.perez@example.com",
+            "stelefono": "5551234567",
+            "scecular": "1234567890",
+            "dfechanacimiento": "1985-01-25",
+            "festadocivil": "Soltero",
+            "socupacion": "Ingeniero de Software",
+            "fescocalidad": "Nacionalidad Mexicana",
+            "fsmunicipionacimiento": "Ciudad de México",
+            "festadonacimiento": "Ciudad de México",
+            "fsdomicilio": "3e67694a-d534-4be2-a3d9-b2c59ff9a7d8",
+            "cestado": "A",
+            "tfechalta": "2024-08-08T09:00:00",
+            "tfechaedita": "2024-08-08T09:00:00",
+            "susuarioalta": "a74c924b-47b1-4e5a-83b2-0d1d9e74b9b1",
+            "susuarioedita": "b94d6e7c-8741-4a91-a4e5-4e49d3d7fcd9"
+        }
+
+    ]
+}
+
+
+
+  

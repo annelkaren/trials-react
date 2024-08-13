@@ -1,0 +1,37 @@
+{
+    "tipoPartes": [
+        {
+            "psid": "98765678-e29b-41d4-a716-446655440000",
+            "nversion": 1,
+            "snombre": "Materias Judiciales",
+            "fsmateria": "98765678-e29b-41d4-a716-446655440001",
+            "sestado": "A",
+            "tfechaalta": "2024-08-07T09:00:00Z",
+            "tfechaedita": "2024-08-07T09:00:00Z",
+            "susuarioalta": "98765678-e29b-41d4-a716-446655440002",
+            "susuarioedita": "98765678-e29b-41d4-a716-446655440003"
+        },
+        {
+            "psid": "76543400-e29b-41d4-a716-446655440000",
+            "nversion": 1,
+            "snombre": "Materias de Derecho",
+            "fsmateria": "76543400-e29b-41d4-a716-446655440001",
+            "sestado": "A",
+            "tfechaalta": "2024-08-07T09:00:00Z",
+            "tfechaedita": "2024-08-07T09:00:00Z",
+            "susuarioalta": "76543400-e29b-41d4-a716-446655440002",
+            "susuarioedita": "76543400-e29b-41d4-a716-446655440003"
+        },
+        {
+            "psid": "12348400-e29b-41d4-a716-446655440000",
+            "nversion": 1,
+            "snombre": "Nombre de la Materia",
+            "fsmateria": "12348400-e29b-41d4-a716-446655440001",
+            "sestado": "A",
+            "tfechaalta": "2024-08-07T09:00:00Z",
+            "tfechaedita": "2024-08-07T09:00:00Z",
+            "susuarioalta": "12348400-e29b-41d4-a716-446655440002",
+            "susuarioedita": "12348400-e29b-41d4-a716-446655440003"
+        }
+    ]
+}
