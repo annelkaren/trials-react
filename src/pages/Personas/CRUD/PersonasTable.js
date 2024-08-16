@@ -74,7 +74,7 @@ const PersonasTable = ({ personas, onDelete, onEdit }) => {
                   <TableCell>{persona.curp}</TableCell>
                   <TableCell>{persona.rfc}</TableCell>
                   <TableCell>{persona.sexo}</TableCell>
-                  <TableCell>{persona.correo}</TableCell>
+                  <TableCell>{persona.correoElectronico}</TableCell>
                   <TableCell>{persona.telefono}</TableCell>
                   <TableCell>{persona.celular}</TableCell>
                   <TableCell>{persona.fechaNacimiento}</TableCell>

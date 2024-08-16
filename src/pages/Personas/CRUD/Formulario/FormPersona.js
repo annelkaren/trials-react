@@ -22,7 +22,7 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
     apellidoMaterno: '',
     curp: '',
     sexo: '',
-    correo: '',
+    correoElectronico: '',
     domicilio: '',
     estado: '',
     rfc: '',
@@ -56,7 +56,7 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
         apellidoMaterno: '',
         curp: '',
         sexo: '',
-        correo: '',
+        correoElectronico: '',
         domicilio: '',
         estado: '',
         rfc: '',
@@ -110,8 +110,8 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
     if (!persona.sexo) {
       errors.sexo = 'Este campo es obligatorio';
     }
-    if (!persona.correo) {
-      errors.correo = 'Este campo es obligatorio';
+    if (!persona.correoElectronico) {
+      errors.correoElectronico = 'Este campo es obligatorio';
     }
     if (!persona.domicilio) {
       errors.domicilio = 'Este campo es obligatorio';
@@ -179,7 +179,7 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
       apellidoMaterno: '',
       curp: '',
       sexo: '',
-      correo: '',
+      correoElectronico: '',
       domicilio: '',
       estado: '',
       rfc: '',
@@ -309,15 +309,15 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
-                name="correo"
+                name="correoElectronico"
                 label="Correo *"
                 variant="outlined"
                 fullWidth
-                value={persona.correo}
+                value={persona.correoElectronico}
                 onChange={handleChange}
-                error={!!errorMessages.correo}
+                error={!!errorMessages.correoElectronico}
               />
-              {errorMessages.correo && <FormHelperText error>{errorMessages.correo}</FormHelperText>}
+              {errorMessages.correoElectronico && <FormHelperText error>{errorMessages.correoElectronico}</FormHelperText>}
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField

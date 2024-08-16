@@ -19,9 +19,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit, onEdit }) => {
     id: '',
     nombre: '',
     materia: '',
-    direccion: '',
+    domicilio: '',
     distrito: '',
-    state: '',
+    estado: '',
   });
 
   const [isOpen, setIsOpen] = useState(false);
@@ -36,9 +36,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit, onEdit }) => {
         id: '',
         nombre: '',
         materia: '',
-        direccion: '',
+        domicilio: '',
         distrito: '',
-        state: '',
+        estado: '',
       });
     }
   }, [juzgadoToEdit]);
@@ -61,8 +61,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit, onEdit }) => {
     if (!juzgado.nombre) {
       errors.nombre = 'Este campo es obligatorio';
     }
-    if (!juzgado.state) {
-      errors.state = 'Este campo es obligatorio';
+    if (!juzgado.estado) {
+      errors.estado = 'Este campo es obligatorio';
     }
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
@@ -102,9 +102,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit, onEdit }) => {
       id: '',
       nombre: '',
       materia: '',
-      direccion: '',
+      domicilio: '',
       distrito: '',
-      state: '',
+      estado: '',
     });
     setErrorMessages({});
   };
@@ -130,12 +130,12 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit, onEdit }) => {
               {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.state}>
+              <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
                 <InputLabel id="estado-label">Estado *</InputLabel>
                 <Select
                   labelId="estado-label"
-                  name="state"
-                  value={juzgado.state}
+                  name="estado"
+                  value={juzgado.estado}
                   onChange={handleChange}
                   label="Estado"
                 >
@@ -143,7 +143,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit, onEdit }) => {
                   <MenuItem value="I">I</MenuItem>
                   <MenuItem value="D">D</MenuItem>
                 </Select>
-                {errorMessages.state && <FormHelperText>{errorMessages.state}</FormHelperText>}
+                {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
@@ -158,11 +158,11 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit, onEdit }) => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
-                name="direccion"
+                name="domicilio"
                 label="Dirección"
                 variant="outlined"
                 fullWidth
-                value={juzgado.direccion}
+                value={juzgado.domicilio}
                 onChange={handleChange}
               />
             </Grid>
