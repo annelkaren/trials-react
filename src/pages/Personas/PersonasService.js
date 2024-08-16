@@ -40,6 +40,7 @@ export const addPersona = async (token, nuevaPersona) => {
 
 // Función para actualizar una persona usando la API
 export const updatePersona = async (token, persona) => {
+  console.log('Datos enviando para actualizar: ', persona);
   try {
     const response = await axios.put(`http://localhost:8888/api/core/personas`, persona, {
       headers: {

@@ -40,11 +40,14 @@ export const addJuzgado = async (token, nuevoJuzgado) => {
 
 export const updateJuzgado = async (token, juzgado) => {
   try {
+    // console.log('Datos enviando para actualizar: ', juzgado);
+    // console.log('este es el token:' + token);
       const response = await axios.put(`http://localhost:8888/api/core/juzgados`, juzgado, {
           headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json' // Asegúrate de enviar el tipo de contenido
           },
+        
       });
       return response.data; // Devuelve la respuesta de la API
   } catch (error) {
@@ -56,6 +59,7 @@ export const updateJuzgado = async (token, juzgado) => {
 // Función para eliminar un juzgado
 export const deleteJuzgado = async (token, id) => {
   try {
+    // console.log('id del eliminadossss: ' + id);
     const response = await axios.delete(`http://localhost:8888/api/core/juzgados/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,

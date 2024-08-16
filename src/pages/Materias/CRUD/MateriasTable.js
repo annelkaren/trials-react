@@ -43,7 +43,7 @@ const MateriasTable = ({ materias, onDelete, onEdit }) => {
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>ID</TableCell>
+                {/* <TableCell>ID</TableCell> */}
                 <TableCell>Nombre</TableCell>
                 <TableCell>Estado</TableCell>
                 <TableCell>Fecha de Alta</TableCell>
@@ -55,9 +55,9 @@ const MateriasTable = ({ materias, onDelete, onEdit }) => {
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((materia) => (
                   <TableRow key={materia.id}>
-                    <TableCell>{materia.id}</TableCell>
+                    {/* <TableCell>{materia.id}</TableCell>  */}
                     <TableCell>{materia.nombre}</TableCell>
-                    <TableCell>{materia.state}</TableCell>
+                    <TableCell>{materia.estado}</TableCell>
                     <TableCell>{materia.audit.fechaAlta}</TableCell>
                     <TableCell align="right">
                       <Stack direction="row" spacing={1}>

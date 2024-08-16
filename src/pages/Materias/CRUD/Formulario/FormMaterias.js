@@ -18,7 +18,7 @@ const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
   const [materia, setMateria] = useState({
     id: '',
     nombre: '',
-    state: '',
+    estado: '',
     audit: {
       fechaAlta: new Date().toISOString(),
       usuarioAlta: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
@@ -43,7 +43,7 @@ const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
     setMateria({
       id: '',
       nombre: '',
-      state: '',
+      estado: '',
       audit: {
         fechaAlta: new Date().toISOString(),
         usuarioAlta: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
@@ -75,8 +75,8 @@ const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
     if (!materia.nombre) {
       errors.nombre = 'Este campo es obligatorio';
     }
-    if (!materia.state) {
-      errors.state = 'Este campo es obligatorio';
+    if (!materia.estado) {
+      errors.estado = 'Este campo es obligatorio';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -85,8 +85,9 @@ const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
     }
 
     const materiaData = {
+      version: materia.version,
       nombre: materia.nombre,
-      state: materia.state,
+      estado: materia.estado,
       audit: {
         fechaAlta: materia.audit.fechaAlta,
         usuarioAlta: materia.audit.usuarioAlta,
@@ -134,19 +135,19 @@ const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
               {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
             </Grid>
             <Grid item xs={12} sm={6} md={6}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.state}>
+              <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
                 <InputLabel id="estado-label">Estado *</InputLabel>
                 <Select
                   labelId="estado-label"
-                  name="state"
-                  value={materia.state}
+                  name="estado"
+                  value={materia.estado}
                   onChange={handleChange}
                 >
                   <MenuItem value="A">A</MenuItem>
                   <MenuItem value="I">I</MenuItem>
                   <MenuItem value="D">D</MenuItem>
                 </Select>
-                {errorMessages.state && <FormHelperText error>{errorMessages.state}</FormHelperText>}
+                {errorMessages.estado && <FormHelperText error>{errorMessages.estado}</FormHelperText>}
               </FormControl>
             </Grid>
           </Grid>

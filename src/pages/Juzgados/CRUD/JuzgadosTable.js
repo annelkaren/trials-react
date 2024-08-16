@@ -45,7 +45,7 @@ const JuzgadosTable = ({ juzgados, onDelete, onEdit }) => {
               <TableRow>
                 <TableCell>Nombre</TableCell>
                 <TableCell>Materia</TableCell>
-                <TableCell>Dirección</TableCell>
+                <TableCell>Domicilio</TableCell>
                 <TableCell>Distrito</TableCell>
                 <TableCell>Estado</TableCell>
                 <TableCell align="right">Acciones</TableCell>
@@ -58,9 +58,9 @@ const JuzgadosTable = ({ juzgados, onDelete, onEdit }) => {
                   <TableRow key={juzgado.id}>
                     <TableCell>{juzgado.nombre}</TableCell>
                     <TableCell>{juzgado.materia}</TableCell>
-                    <TableCell>{juzgado.direccion}</TableCell>
+                    <TableCell>{juzgado.domicilio}</TableCell>
                     <TableCell>{juzgado.distrito}</TableCell>
-                    <TableCell>{juzgado.state}</TableCell>
+                    <TableCell>{juzgado.estado}</TableCell>
                     <TableCell align="right">
                       <Stack direction="row" spacing={1}>
                         <Button
