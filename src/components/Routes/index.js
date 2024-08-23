@@ -2,15 +2,13 @@ import { createBrowserRouter, redirect  } from 'react-router-dom';
 import Layout from '../../layouts/Layout';
 import Juzgados from '../../pages/Juzgados/Juzgados';
 import Materias from '../../pages/Materias/Materias';
-// import Oficialias from '../../pages/Oficilias/Oficialias'
-// import TipoPartes from '../../pages/TipoPartes/TipoPartes';
 import Home from '../../pages/Home/Home';
-import Personas from '../../pages/Personas/Personas';
-// import Domicilios from '../../pages/Domicilios/Domicilios';
+import Personas from '../../pages/Personas/Personas'; 
 
 //Formularios
-// import FormJuzgado from '../../pages/Juzgados/CRUD/Formulario/FormJuzgado';
 import ProtectedRoute from './ProtectedRoute';
+import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
+import EditJuzgado from '../../pages/Juzgados/CRUD/EditJuzgado';
 
 
 const router = createBrowserRouter([
@@ -57,6 +55,23 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ), 
       },
+      {
+        path: '/api/core/juzgados/crear_juzgado', 
+        element: (
+          <ProtectedRoute> 
+            <CreateJuzgado/>
+          </ProtectedRoute>
+        ), 
+      },
+      {
+        path: '/api/core/juzgados/editar_juzgado', // La ruta para editar un juzgado
+        element: (
+          <ProtectedRoute>
+            <EditJuzgado />
+          </ProtectedRoute>
+        ),
+      },
+      
      
     ],
   },

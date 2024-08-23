@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   Box,
@@ -16,7 +15,6 @@ import {
   Button,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
 
 const JuzgadosTable = ({ juzgados, onDelete, onEdit }) => {
   const [page, setPage] = React.useState(0);
@@ -45,23 +43,24 @@ const JuzgadosTable = ({ juzgados, onDelete, onEdit }) => {
               <TableRow>
                 <TableCell>Nombre</TableCell>
                 <TableCell>Materia</TableCell>
-                <TableCell>Domicilio</TableCell>
-                <TableCell>Distrito</TableCell>
                 <TableCell>Estado</TableCell>
-                <TableCell align="right">Acciones</TableCell>
+                <TableCell align="center">Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {juzgados
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((juzgado) => (
-                  <TableRow key={juzgado.id}>
+                  <TableRow
+                    key={juzgado.id}
+                    onClick={() => onEdit(juzgado)} // Acción al hacer click en la fila
+                    hover // Agrega un efecto de hover
+                    style={{ cursor: 'pointer' }} // Cambio del cursor al pasar por la fila
+                  >
                     <TableCell>{juzgado.nombre}</TableCell>
-                    <TableCell>{juzgado.materia}</TableCell>
-                    <TableCell>{juzgado.domicilio}</TableCell>
-                    <TableCell>{juzgado.distrito}</TableCell>
+                    <TableCell>{juzgado.materiaNombre}</TableCell>
                     <TableCell>{juzgado.estado}</TableCell>
-                    <TableCell align="right">
+                    <TableCell align="center">
                       <Stack direction="row" spacing={1}>
                         <Button
                           variant="outlined"
@@ -70,18 +69,10 @@ const JuzgadosTable = ({ juzgados, onDelete, onEdit }) => {
                           startIcon={<DeleteIcon />}
                           onClick={(event) => {
                             event.stopPropagation();
-                            onDelete(juzgado.id);
+                            onDelete(juzgado.id, juzgado.nombre); // Llama a la función de eliminar
                           }}
                         >
                           Borrar
-                        </Button>
-                        <Button
-                          variant="outlined"
-                          size="small"
-                          startIcon={<EditIcon />}
-                          onClick={() => onEdit(juzgado)} // llama a la función de editar
-                        >
-                          Editar
                         </Button>
                       </Stack>
                     </TableCell>
@@ -104,7 +95,7 @@ const JuzgadosTable = ({ juzgados, onDelete, onEdit }) => {
           rowsPerPage={rowsPerPage}
           page={page}
           labelRowsPerPage="Filas por página"
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`} 
+          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
