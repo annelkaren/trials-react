@@ -5,6 +5,7 @@ import Materias from '../../pages/Materias/Materias';
 import ListaValor from '../../pages/ListaValor/ListaValor';
 import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Personas/Personas';
+import Oficialias from '../../pages/Oficialias/Oficialias'
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -12,6 +13,10 @@ import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
 import EditJuzgado from '../../pages/Juzgados/CRUD/EditJuzgado';
 import CreateListaValor from '../../pages/ListaValor/CRUD/CreateListaValor';
 import EditListaValor from '../../pages/ListaValor/CRUD/EditListaValor';
+import CreateOficialia from '../../pages/Oficialias/CRUD/CreateOficialia';
+import EditOficialia from '../../pages/Oficialias/CRUD/EditOficialia';
+
+
 
 const router = createBrowserRouter([
   {
@@ -38,6 +43,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: '/api/core/oficialias',
+        element: (
+          <ProtectedRoute>
+            <Oficialias />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: '/api/core/recursos', // Ruta para recursos 
         element: <Home />,
       },
@@ -54,6 +67,22 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Materias />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/oficialias/crear_oficialia',
+        element: (
+          <ProtectedRoute>
+            <CreateOficialia />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/oficialias/editar_oficialia', // La ruta para editar un juzgado
+        element: (
+          <ProtectedRoute>
+            <EditOficialia />
           </ProtectedRoute>
         ),
       },
