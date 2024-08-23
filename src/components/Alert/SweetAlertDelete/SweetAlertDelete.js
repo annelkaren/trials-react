@@ -1,5 +1,5 @@
 import Swal from "sweetalert2";
-import "../custom-swal.css"; 
+import "../custom-swal.css";
 
 const SweetAlert = {
   confirmDeletion: async (message) => {
@@ -14,7 +14,7 @@ const SweetAlert = {
         confirmButton: "custom-swal-button mui-button mui-button--success", // Clase personalizada
         cancelButton: "custom-swal-button mui-button mui-button--error",   // Clase personalizada
       },
-      buttonsStyling: false, 
+      buttonsStyling: false,
     });
 
     return result.isConfirmed;

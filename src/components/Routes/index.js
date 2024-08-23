@@ -1,15 +1,17 @@
-import { createBrowserRouter, redirect  } from 'react-router-dom';
+import { createBrowserRouter, redirect } from 'react-router-dom';
 import Layout from '../../layouts/Layout';
 import Juzgados from '../../pages/Juzgados/Juzgados';
 import Materias from '../../pages/Materias/Materias';
+import ListaValor from '../../pages/ListaValor/ListaValor';
 import Home from '../../pages/Home/Home';
-import Personas from '../../pages/Personas/Personas'; 
+import Personas from '../../pages/Personas/Personas';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
 import EditJuzgado from '../../pages/Juzgados/CRUD/EditJuzgado';
-
+import CreateListaValor from '../../pages/ListaValor/CRUD/CreateListaValor';
+import EditListaValor from '../../pages/ListaValor/CRUD/EditListaValor';
 
 const router = createBrowserRouter([
   {
@@ -22,46 +24,46 @@ const router = createBrowserRouter([
       },
       {
         path: '/home', // Ruta para Home
-        element: 
+        element:
           <Home />, // Componente que manejará esta ruta
-         
-    
+
+
       },
       {
         path: '/api/core/juzgados', // Ruta para juzgados
         element: (
-          <ProtectedRoute> 
+          <ProtectedRoute>
             <Juzgados />
           </ProtectedRoute>
-        ), 
+        ),
       },
       {
         path: '/api/core/recursos', // Ruta para recursos 
-        element:<Home />, 
+        element: <Home />,
       },
       {
         path: '/api/core/personas', // Ruta para juzgados
         element: (
-          <ProtectedRoute> 
+          <ProtectedRoute>
             <Personas />
           </ProtectedRoute>
-        ), 
+        ),
       },
       {
-        path: '/api/core/materias', 
+        path: '/api/core/materias',
         element: (
-          <ProtectedRoute> 
+          <ProtectedRoute>
             <Materias />
           </ProtectedRoute>
-        ), 
+        ),
       },
       {
-        path: '/api/core/juzgados/crear_juzgado', 
+        path: '/api/core/juzgados/crear_juzgado',
         element: (
-          <ProtectedRoute> 
-            <CreateJuzgado/>
+          <ProtectedRoute>
+            <CreateJuzgado />
           </ProtectedRoute>
-        ), 
+        ),
       },
       {
         path: '/api/core/juzgados/editar_juzgado', // La ruta para editar un juzgado
@@ -71,8 +73,31 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      
-     
+      {
+        path: '/api/core/listavalor',
+        element: (
+          <ProtectedRoute>
+            <ListaValor />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/listavalor/add',
+        element: (
+          <ProtectedRoute>
+            <CreateListaValor />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/listavalor/edit',
+        element: (
+          <ProtectedRoute>
+            <EditListaValor />
+          </ProtectedRoute>
+        ),
+      },
+
     ],
   },
 ]);

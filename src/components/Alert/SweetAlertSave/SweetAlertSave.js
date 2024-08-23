@@ -2,7 +2,7 @@ import Swal from "sweetalert2";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import CustomButton from "../CustomButton";
-import "../custom-swal.css"; 
+import "../custom-swal.css";
 
 // Componente SweetAlert para guardar cambios
 const SweetAlertSave = {
@@ -14,7 +14,7 @@ const SweetAlertSave = {
       confirmButtonText: "Guardar",
       denyButtonText: "No guardar",
       customClass: {
-        container: "custom-swal-container", 
+        container: "custom-swal-container",
         confirmButton: "custom-swal-button", // clase personalizada
         denyButton: "custom-swal-button", // clase personalizada
         cancelButton: "custom-swal-button", // clase personalizada
@@ -46,7 +46,7 @@ const SweetAlertSave = {
   showSuccess: () => {
     Swal.fire({
       icon: "success",
-      title: "Registro guardado con éxito", 
+      title: "Registro guardado con éxito",
       showConfirmButton: false,
       timer: 1500
     });
