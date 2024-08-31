@@ -15,6 +15,9 @@ import CreateListaValor from '../../pages/ListaValor/CRUD/CreateListaValor';
 import EditListaValor from '../../pages/ListaValor/CRUD/EditListaValor';
 import CreateOficialia from '../../pages/Oficialias/CRUD/CreateOficialia';
 import EditOficialia from '../../pages/Oficialias/CRUD/EditOficialia';
+import Sede from '../../pages/Sedes/Sede';
+import CreateSede from '../../pages/Sedes/Form/CreateSede';
+import EditSede from '../../pages/Sedes/Form/EditSede';
 
 
 
@@ -126,7 +129,30 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-
+      {
+        path: '/api/core/sedes',
+        element: (
+          <ProtectedRoute>
+            <Sede />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/sedes/add',
+        element: (
+          <ProtectedRoute>
+            <CreateSede />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/sedes/edit',
+        element: (
+          <ProtectedRoute>
+            <EditSede />
+          </ProtectedRoute>
+        ),
+      },
     ],
   },
 ]);

@@ -1,13 +1,19 @@
 export const validateFields = (data, rules) => {
-    let errors = {};
-    
-    for (const field in rules) {
-      if (rules[field].required && !data[field]) {
-        errors[field] = 'Este campo es obligatorio';
+  let errors = {};
+
+  for (const field in rules) {
+    const fieldParts = field.split('.');
+    let value = data;
+
+    for (const part of fieldParts) {
+      if (value) {
+        value = value[part];
       }
-   
     }
-  
-    return errors;
-  };
-  
+    if (rules[field].required && !value) {
+      errors[field] = 'Este campo es obligatorio';
+    }
+  }
+
+  return errors;
+};

@@ -30,19 +30,20 @@ const Menu = () => {
             <HomeIcon style={{ color: 'white' }} />
           </ListItemIcon>
           <Link to="/home" style={{ color: 'white', textDecoration: 'none' }}>
-            <ListItemText primary="Home" style={{ color: 'white' }} />
+            <ListItemText primary="Inicio" style={{ color: 'white' }} />
           </Link>
         </ListItem>
-      
         {!cargando && items.length > 0 && items.map((item) => (
-          <ListItem button key={item.name}>
-            <ListItemIcon>
-              {item.icon}
-            </ListItemIcon>
-            <Link to={item.path} style={{ color: 'white', textDecoration: 'none' }}>
+          <Link to={item.path} style={{ color: 'white', textDecoration: 'none' }}>
+            <ListItem button key={item.name}>
+              <ListItemIcon>
+                {item.icon}
+              </ListItemIcon>
+
               <ListItemText primary={item.displayName || item.name} style={{ color: 'white' }} />
-            </Link>
-          </ListItem>
+
+            </ListItem>
+          </Link>
         ))}
       </List>
       <Divider />

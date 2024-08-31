@@ -2,6 +2,7 @@ import React from 'react';
 import IconButton from '@mui/material/IconButton';
 import { styled } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
+import { Tooltip } from '@mui/material';
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
     backgroundColor: 'green', // Color de fondo del botón
@@ -14,10 +15,12 @@ const StyledButton = styled(IconButton)(({ theme }) => ({
 
 const ButtonAdd = ({ onClick, ariaLabel }) => {
     return (
-        <StyledButton aria-label={ariaLabel} onClick={onClick}>
-            <AddIcon />
-        </StyledButton>
+        <Tooltip title="Agregar">
+            <StyledButton aria-label={ariaLabel} onClick={onClick}>
+                <AddIcon />
+            </StyledButton>
+        </Tooltip>
     );
 };
 
-export default  ButtonAdd;
+export default ButtonAdd;

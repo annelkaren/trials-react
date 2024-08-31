@@ -4,9 +4,8 @@ import "../custom-swal.css";
 const SweetAlert = {
   confirmDeletion: async (message) => {
     const result = await Swal.fire({
-      title: `¿Estás seguro de eliminar el registro de ${message}?`,
-      text: "El registro seleccionado será permanentemente eliminado del sistema!",
-      icon: "warning",
+      title: `¿Eliminar el registro?`,
+      text: "El registro seleccionado será permanentemente eliminado del sistema.",
       showCancelButton: true,
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "No, cancelar",
@@ -22,9 +21,8 @@ const SweetAlert = {
 
   showSuccess: (message) => {
     Swal.fire({
-      title: "¡Éxito!",
-      text: `El registro de ${message} fue eliminado con éxito`,
-      icon: "success",
+      title: "¡Excelente!",
+      text: `Registro eliminado con éxito`,
       confirmButtonText: "Aceptar",
       customClass: {
         confirmButton: "custom-swal-button mui-button mui-button--success", // Clase personalizada

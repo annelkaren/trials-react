@@ -48,7 +48,7 @@ const SweetAlertSave = {
       icon: "success",
       title: "Registro guardado con éxito",
       showConfirmButton: false,
-      timer: 1500
+      timer: 2500
     });
   },
 
