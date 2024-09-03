@@ -10,13 +10,8 @@ const EditJuzgado = () => {
   
   const navigate = useNavigate(); // Inicializa useNavigate
 
-  // const handleEditJuzgado = async () => {
-  
-  // };
-
   return (
     <div>
-      <h1>Editar Juzgado</h1>
       {juzgado ? (
         <FormJuzgado
           token={getToken()}
@@ -27,7 +22,7 @@ const EditJuzgado = () => {
           juzgadoToEdit={juzgado}
         />
       ) : (
-        <p>No se encontró el juzgado.</p>
+        <p>No se encontró el registro.</p>
       )}
     </div>
   );

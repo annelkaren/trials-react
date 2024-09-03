@@ -14,7 +14,7 @@ export const fetchJuzgados = async (token, page = 0, size = 10, sort = '') => {
       },
     });
 
-    return response.data.data.content; // Devuelve el contenido de los juzgados
+    return response.data.content; // Devuelve el contenido de los juzgados
   } catch (error) {
     console.error('Error al listar juzgados:', error);
     throw error; 

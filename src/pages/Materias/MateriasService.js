@@ -16,7 +16,7 @@ export const fetchMaterias = async (token, page = 0, size = 10, sort = '') => {
       },
     });
 
-    return response.data.data.content; // Devuelve el contenido de las materias
+    return response.data.content; // Devuelve el contenido de las materias
   } catch (error) {
     console.error('Error al listar materias:', error);
     throw error;

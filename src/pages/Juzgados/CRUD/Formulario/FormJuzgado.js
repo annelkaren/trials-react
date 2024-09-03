@@ -8,13 +8,15 @@ import {
   MenuItem,
   Select,
   InputLabel,
-  FormControl
+  FormControl,
+  Divider
 } from '@mui/material';
-import { addJuzgado, updateJuzgado } from '../../JuzgadosService'; 
+import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../JuzgadosService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave'; 
-import { useNavigate } from 'react-router-dom'; 
+import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
+import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
+import { findAll } from '../../../Sedes/SedeService';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
@@ -22,51 +24,63 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const [juzgado, setJuzgado] = useState({
     id: '',
     nombre: '',
-    materia: '',
-    domicilio: '1',
-    distrito: '1',
     estado: '',
-    fechaAlta: '',
-    fechaEdita: '',
+    materiaId: '',
+    sedeId: '',
   });
 
   const [materias, setMaterias] = useState([]);
+  const [sedes, setSedes] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
 
   useEffect(() => {
-    const loadMaterias = async () => {
-      try {
-        const materiasData = await fetchMaterias(token);
-        setMaterias(materiasData);
+    loadMaterias();
+    loadSedes();
+    if (juzgadoToEdit) {
+      getById();
+    } else {
+      resetForm();
+    }
 
-        if (juzgadoToEdit) {
-          // Validar si materia del juzgado a editar está en la lista
-          const materiaExists = materiasData.some(materia => materia.id === juzgadoToEdit.materia);
-          setJuzgado({
-            ...juzgadoToEdit,
-            materia: materiaExists ? juzgadoToEdit.materia : '', // Solo establece si existe
-          });
-        } else {
-          resetForm();
-        }
+  }, [juzgadoToEdit, token]);
+
+  const getById = function (id) {
+    const loadbyId = async () => {
+      try {
+        const juzgado = await fetchJuzgadoById(token, juzgadoToEdit.id);
+        setJuzgado(juzgado);
       } catch (error) {
-        console.error('Error al obtener materias:', error);
+        console.error('Error al obtener la sede:', error);
       }
     };
+    loadbyId();
+  };
 
-    loadMaterias();
-  }, [juzgadoToEdit, token]);
+  const loadMaterias = async () => {
+    try {
+      const materias = await fetchMaterias(token);
+      setMaterias(materias);
+    } catch (error) {
+      console.error('Error al obtener materias:', error);
+    }
+  };
+
+  const loadSedes = async () => {
+    try {
+      const sedes = await findAll(token);
+      setSedes(sedes);
+    } catch (error) {
+      console.error('Error al obtener sedes:', error);
+    }
+  };
 
   const resetForm = () => {
     setJuzgado({
       id: '',
       nombre: '',
-      materia: '',
-      domicilio: '1',
-      distrito: '1',
       estado: '',
-      fechaAlta: '',
-      fechaEdita: '',
+      materiaId: '',
+      sedeId: ''
     });
     setErrorMessages({});
   };
@@ -89,7 +103,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     const rules = {
       nombre: { required: true },
       estado: { required: true },
-      materia: { required: true },
+      materiaId: { required: true },
+      sedeId: { required: true },
     };
 
     const errors = validateFields(juzgado, rules);
@@ -100,7 +115,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
     let formData = {
       ...juzgado,
-      fechaEdita: new Date().toISOString(),
+      materia: { id: juzgado.materiaId },
+      sede: { id: juzgado.sedeId },
+      audit: {}
     };
 
     try {
@@ -130,9 +147,26 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     <form onSubmit={handleSubmit}>
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6} md={4}>
+          <Button type="button" onClick={handleSubmit} variant="contained" color="success">
+            Guardar
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleCancel}
+            style={{ marginLeft: '10px' }}
+          >
+            Cerrar
+          </Button>
+        </Grid></Grid>
+      <Box sx={{ marginTop: 2 }}>
+        <Divider />
+      </Box>
+      <Grid container spacing={2} sx={{ marginTop: 1 }}>
+        <Grid item xs={12} sm={6} md={4}>
           <TextField
             name="nombre"
-            label="Nombre del Juzgado *"
+            label="Nombre"
             variant="outlined"
             fullWidth
             value={juzgado.nombre}
@@ -143,7 +177,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
-            <InputLabel id="estado-label">Estado *</InputLabel>
+            <InputLabel id="estado-label">Estado</InputLabel>
             <Select
               labelId="estado-label"
               name="estado"
@@ -151,19 +185,19 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
               onChange={handleChange}
               label="Estado"
             >
-              <MenuItem value="A">Activo</MenuItem>
-              <MenuItem value="I">Inactivo</MenuItem>
+              <MenuItem value="ACTIVE">Activo</MenuItem>
+              <MenuItem value="INACTIVE">Inactivo</MenuItem>
             </Select>
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.materia}>
-            <InputLabel id="materia-label">Materia *</InputLabel>
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.materiaId}>
+            <InputLabel id="materia-label">Materia</InputLabel>
             <Select
               labelId="materia-label"
-              name="materia"
-              value={juzgado.materia } 
+              name="materiaId"
+              value={juzgado.materiaId}
               onChange={handleChange}
               label="Materia"
             >
@@ -171,23 +205,27 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
                 <MenuItem key={materia.id} value={materia.id}>{materia.nombre}</MenuItem>
               ))}
             </Select>
-            {errorMessages.materia && <FormHelperText>{errorMessages.materia}</FormHelperText>}
+            {errorMessages.materiaId && <FormHelperText>{errorMessages.materiaId}</FormHelperText>}
+          </FormControl>
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
+            <InputLabel id="sede-label">Sede</InputLabel>
+            <Select
+              labelId="sede-label"
+              name="sedeId"
+              value={juzgado.sedeId}
+              onChange={handleChange}
+              label="Sede"
+            >
+              {sedes.map((sede) => (
+                <MenuItem key={sede.id} value={sede.id}>{sede.nombre}</MenuItem>
+              ))}
+            </Select>
+            {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
           </FormControl>
         </Grid>
       </Grid>
-      <Box sx={{ marginTop: 2 }}>
-        <Button type="submit" variant="contained" color="success">
-          {juzgado.id ? "Actualizar" : "Guardar"}
-        </Button>
-        <Button
-          variant="outlined"
-          color="error"
-          onClick={handleCancel}
-          style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
-        >
-          Salir
-        </Button>
-      </Box>
     </form>
   );
 };
