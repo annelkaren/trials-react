@@ -58,7 +58,7 @@ const JuzgadosTable = ({ juzgados, onDelete, onEdit }) => {
                     style={{ cursor: 'pointer' }} // Cambio del cursor al pasar por la fila
                   >
                     <TableCell>{juzgado.nombre}</TableCell>
-                    <TableCell>{juzgado.materiaNombre}</TableCell>
+                    <TableCell>{juzgado.materia}</TableCell>
                     <TableCell>{juzgado.estado}</TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
