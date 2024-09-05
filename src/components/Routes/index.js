@@ -18,6 +18,7 @@ import EditOficialia from '../../pages/Oficialias/CRUD/EditOficialia';
 import Sede from '../../pages/Sedes/Sede';
 import CreateSede from '../../pages/Sedes/Form/CreateSede';
 import EditSede from '../../pages/Sedes/Form/EditSede';
+import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 
 
 
@@ -58,10 +59,18 @@ const router = createBrowserRouter([
         element: <Home />,
       },
       {
-        path: '/api/core/personas', // Ruta para juzgados
+        path: '/api/core/personas',
         element: (
           <ProtectedRoute>
             <Personas />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/personas/edit',
+        element: (
+          <ProtectedRoute>
+            <EditPersona />
           </ProtectedRoute>
         ),
       },
