@@ -11,12 +11,12 @@ import {
   FormControl,
   Divider
 } from '@mui/material';
-import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../JuzgadosService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { findAll } from '../../../Sedes/SedeService';
+import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();

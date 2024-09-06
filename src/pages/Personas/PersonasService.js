@@ -34,7 +34,7 @@ export const addPersona = async (token, nuevaPersona) => {
     return response.data; // Devuelve la respuesta al agregar la persona
   } catch (error) {
     console.error('Error al agregar persona:', error);
-    throw error; 
+    throw error;
   }
 };
 
@@ -45,13 +45,13 @@ export const updatePersona = async (token, persona) => {
     const response = await axios.put(`http://localhost:8888/api/core/personas`, persona, {
       headers: {
         Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json' 
+        'Content-Type': 'application/json'
       },
     });
     return response.data; // Devuelve la respuesta de la API
   } catch (error) {
     console.error('Error al actualizar persona:', error);
-    throw error; 
+    throw error;
   }
 };
 
@@ -68,3 +68,18 @@ export const deletePersonas = async (token, psid) => {
     throw error;
   }
 }
+
+export const fetchPersonaById = async (token, id) => {
+  try {
+    const response = await axios.get(`http://localhost:8888/api/core/personas/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener una persona:', error);
+    throw error;
+  }
+};
