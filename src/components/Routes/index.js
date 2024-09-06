@@ -5,7 +5,8 @@ import Materias from '../../pages/Materias/Materias';
 import ListaValor from '../../pages/ListaValor/ListaValor';
 import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Personas/Personas';
-import Oficialias from '../../pages/Oficialias/Oficialias'
+import Oficialias from '../../pages/Oficialias/Oficialias';
+import Salas from '../../pages/Salas/Salas';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -18,6 +19,8 @@ import EditOficialia from '../../pages/Oficialias/CRUD/EditOficialia';
 import Sede from '../../pages/Sedes/Sede';
 import CreateSede from '../../pages/Sedes/Form/CreateSede';
 import EditSede from '../../pages/Sedes/Form/EditSede';
+import CreateSala from '../../pages/Salas/CRUD/CreateSala';
+import EditSala from '../../pages/Salas/CRUD/EditSala';
 
 
 
@@ -150,6 +153,30 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <EditSede />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/salas',
+        element: (
+          <ProtectedRoute>
+            <Salas />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/salas/editar_salas',
+        element: (
+          <ProtectedRoute>
+            <EditSala />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/salas/crear_salas',
+        element: (
+          <ProtectedRoute>
+            <CreateSala />
           </ProtectedRoute>
         ),
       },
