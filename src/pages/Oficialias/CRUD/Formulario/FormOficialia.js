@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     TextField,
     Button,
@@ -8,14 +8,17 @@ import {
     MenuItem,
     Select,
     InputLabel,
-    FormControl
+    FormControl,
+    Divider
 } from '@mui/material';
 import { addOficialia, updateOficialia } from '../../OficialiasService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { useNavigate } from 'react-router-dom';
+import { findAll } from '../../../Sedes/SedeService';
+import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
 
-const FormOficialia = ({ token, onAddOficialia }) => {
+const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     const navigate = useNavigate();
 
     const [oficialia, setOficialia] = useState({
@@ -26,9 +29,47 @@ const FormOficialia = ({ token, onAddOficialia }) => {
         estado: '',
         fechaAlta: '',
         fechaEdita: '',
+        sede: {
+          id: ''
+        },
+        tipoOficialia: {
+          id: ''
+        }
     });
 
     const [errorMessages, setErrorMessages] = useState({});
+    const [sedes, setSedes] = useState([]);
+    const [tipoOficialias, setTipoOficialias] = useState([]);
+
+    useEffect(() => {
+      loadSedes();
+      loadTipoOficialia();
+      if (oficialiaToEdit) {
+        setOficialia({
+            ...oficialiaToEdit,
+            sede: oficialiaToEdit.sede || { id: '' },
+            tipoOficialia: oficialiaToEdit.tipoOficialia || { id: '' }
+        });
+      }
+    }, [token, oficialiaToEdit]);
+
+    const loadSedes = async () => {
+      try {
+        const sedesData = await findAll(token);
+        setSedes(sedesData);
+      } catch (error) {
+        console.error('Error al obtener las sedes:', error);
+      }
+    };
+
+    const loadTipoOficialia = async () => {
+      try {
+        const tipoOficialiaData = await fetchTipoOficialia(token);
+        setTipoOficialias(tipoOficialiaData);
+      } catch (error) {
+        console.error('Error al obtener los tipos de oficialia:', error);
+      }
+    };
 
     const resetForm = () => {
         setOficialia({
@@ -39,6 +80,12 @@ const FormOficialia = ({ token, onAddOficialia }) => {
             estado: '',
             fechaAlta: '',
             fechaEdita: '',
+            sede: {
+              id: ''
+            },
+            tipoOficialia: {
+              id: ''
+            }
         });
         setErrorMessages({});
     };
@@ -101,16 +148,40 @@ const FormOficialia = ({ token, onAddOficialia }) => {
         <form onSubmit={handleSubmit}>
             <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="tipo"
-                        label="Tipo *"
+                    <Button type="submit" variant="contained" color="success">
+                        {oficialia.id ? "Actualizar" : "Guardar"}
+                    </Button>
+                    <Button
                         variant="outlined"
-                        fullWidth
-                        value={oficialia.tipo}
+                        color="error"
+                        onClick={handleCancel}
+                        style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
+                    >
+                        Cerrar
+                    </Button>
+                </Grid>
+            </Grid>
+            <Box sx={{ marginTop: 2 }}>
+              <Divider />
+            </Box>
+            <Grid container spacing={2} sx={{ marginTop: 1 }}>
+                <Grid item xs={12} sm={6} md={4}>
+                    <FormControl fullWidth variant="outlined" error={!!errorMessages['tipoOficialia.id']}>
+                      <InputLabel id="tipoOficialia-label">Tipo Oficialia</InputLabel>
+                      <Select
+                        labelId="tipoOficialia-label"
+                        name="tipoOficialia.id"
+                        value={oficialia.tipoOficialia.nombre}
                         onChange={handleChange}
-                        error={!!errorMessages.tipo}
-                    />
-                    {errorMessages.tipo && <FormHelperText error>{errorMessages.tipo}</FormHelperText>}
+                        label="Tipo Oficialia"
+                        error={!!errorMessages['tipoOficialia.id']}
+                      >
+                        {tipoOficialias.map((tipoOficialia) => (
+                          <MenuItem key={tipoOficialia.id} value={tipoOficialia.id}>{tipoOficialia.nombre}</MenuItem>
+                        ))}
+                      </Select>
+                      {errorMessages['tipoOficialia.id'] && <FormHelperText>{errorMessages['tipoOficialia.id']}</FormHelperText>}
+                    </FormControl>
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
@@ -152,20 +223,25 @@ const FormOficialia = ({ token, onAddOficialia }) => {
                         {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                     </FormControl>
                 </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
+                      <InputLabel id="sede-label">Sede</InputLabel>
+                      <Select
+                        labelId="sede-label"
+                        name="sede.id"
+                        value={oficialia.sede.nombre}
+                        onChange={handleChange}
+                        label="Sede"
+                        error={!!errorMessages['sede.id']}
+                      >
+                        {sedes.map((sede) => (
+                          <MenuItem key={sede.id} value={sede.id}>{sede.nombre}</MenuItem>
+                        ))}
+                      </Select>
+                      {errorMessages['sede.id'] && <FormHelperText>{errorMessages['sede.id']}</FormHelperText>}
+                    </FormControl>
+                </Grid>
             </Grid>
-            <Box sx={{ marginTop: 2 }}>
-                <Button type="submit" variant="contained" color="success">
-                    {oficialia.id ? "Actualizar" : "Guardar"}
-                </Button>
-                <Button
-                    variant="outlined"
-                    color="error"
-                    onClick={handleCancel}
-                    style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
-                >
-                    Salir
-                </Button>
-            </Box>
         </form>
     );
 };

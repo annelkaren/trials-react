@@ -41,7 +41,7 @@ const OficialiasTable = ({ oficialias, onDelete, onEdit }) => {
             <Table sx={{ minWidth: 750 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell>Tipo</TableCell>
+                  <TableCell>Tipo oficilia</TableCell>
                   <TableCell>Nombre</TableCell>
                   <TableCell>Responsable</TableCell>
                   <TableCell>Estado</TableCell>
@@ -74,7 +74,6 @@ const OficialiasTable = ({ oficialias, onDelete, onEdit }) => {
                                     onDelete(oficialia.id, oficialia.nombre); // Llama a la función de eliminar
                                   }}
                               >
-                                Borrar
                               </Button>
                             </Stack>
                           </TableCell>
