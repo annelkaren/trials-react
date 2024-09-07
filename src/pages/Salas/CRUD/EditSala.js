@@ -5,6 +5,8 @@ import KeycloakConf from '../../../api/keycloakConf';
 
 const EditSala = () => {
   const location = useLocation();
+  console.log(location);
+  
   const { sala } = location.state || {};
   const { getToken } = useContext(KeycloakConf);
   
@@ -14,13 +16,10 @@ const EditSala = () => {
     <>
       {sala ? (
         <FormSala
-          token={getToken()}
-          onAddSala={async () => { // Maneja la finalización de la edición
-            // Aquí, después de actualizar la sala, redireccionamos
-            navigate('/api/core/salas'); // Redirigir a la ruta de salas
-          }}
-          salaToEdit={sala}
-        />
+        token={getToken()}
+        onAdd={() => navigate('/api/core/salas')} // Cambié `onAddSala` a `onAdd`
+        onEdit={sala} // Cambié `salaToEdit` a `onEdit`
+      />
       ) : (
         <p>No se encontró el registro.</p>
       )}

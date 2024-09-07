@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Función para obtener todas las salas
-export const fetchSalas = async (token, page = 0, size = 10, sort = '') => {
+export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre = '') => {
     try {
       const response = await axios.get(`http://localhost:8888/api/core/salas`, {
         headers: {
@@ -11,6 +11,7 @@ export const fetchSalas = async (token, page = 0, size = 10, sort = '') => {
           page,
           size,
           sort,
+          nombre
         },
       });
   
@@ -21,7 +22,9 @@ export const fetchSalas = async (token, page = 0, size = 10, sort = '') => {
     }
 };
 
-export const addSala = async (token, nuevaSala) => {
+export const create = async (token, nuevaSala) => {
+    console.log(nuevaSala);
+    
     try {
       
       const response = await axios.post(`http://localhost:8888/api/core/salas`, nuevaSala, {
@@ -38,7 +41,9 @@ export const addSala = async (token, nuevaSala) => {
   };
   
   
-  export const updateSala = async (token, sala) => {
+  export const update = async (token, sala) => {
+    console.log(sala);
+    
     try {
         const response = await axios.put(`http://localhost:8888/api/core/salas`, sala, {
             headers: {

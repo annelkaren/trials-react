@@ -1,32 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import {
   FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
-  Select,
-  MenuItem,
-  InputLabel,
-  Grid,
-  Button,
-  Divider,
-  Box,
-  TextField
+  Select, MenuItem, InputLabel, Grid, Button, Divider,
+  Box, TextField
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques, findAllJueces, findAllJuzgados } from '../../../Salas/SalasService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { create, update } from '../../../Sedes/SedeService';
+import { create, update } from '../../SalasService';
 import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
-
-  const [sala, setSala] = useState({
-    id: '',
-    nombre: '',
-    estado: '',
-    juez: '',
-    bloque: '',
-    juzgado: ''
-  });
   const [formData, setFormData] = useState({
     id: '',
     nombre: '',
@@ -60,24 +45,18 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const getById = async () => {
     try {
       const sala = await fetchSalasById(token, onEdit.id);
-      setSala(sala);
+      console.log(sala);
+
       setFormData(sala);
-      setSelectedBloque(sala.bloque);
-      setSelectedJuzgado(sala.juzgado);
+      setSelectedBloque(sala.bloque.id);
+      setSelectedJuzgado(sala.juzgado_id);
+      setSelectedJueces(sala.juez_id);
     } catch (error) {
       console.error('Error al obtener la sala:', error);
     }
   };
 
   const resetForm = () => {
-    setSala({
-      id: '',
-      nombre: '',
-      estado: '',
-      juez: '',
-      bloque: '',
-      juzgado: ''
-    });
     setFormData({
       id: '',
       nombre: '',
@@ -89,6 +68,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     setErrorMessages({});
     setSelectedBloque('');
     setSelectedJuzgado('');
+    setSelectedJueces('');
   };
 
   const loadBloques = async () => {
@@ -120,44 +100,66 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Definir las reglas de validación
     const rules = {
-      nombre: { required: true },
-      estado: { required: true },
       juez: { required: true },
       bloque: { required: true },
       juzgado: { required: true },
     };
 
+    console.log(rules);
+    
+
+    // Validar los campos del formulario
     const errors = validateFields(formData, rules);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
+      console.log('errores');
+      
       return;
     }
-
+    console.log(formData);
+    
     let formDataToSubmit = {
       ...formData,
-      bloque: selectedBloque,
-      juzgado: selectedJuzgado,
-      audit: {}
+      audit: {}, 
     };
 
     try {
+
       if (formData.id) {
+        // Si existe un ID, es una actualización
         await update(token, formDataToSubmit);
       } else {
+        // Si no existe un ID, es una creación
         await create(token, formDataToSubmit);
       }
 
+      // Llamar a la función onAdd (si está definida) para actualizar la lista o realizar otras acciones
       if (onAdd) {
         onAdd();
       }
 
+      // Resetear el formulario
       resetForm();
+
+      // Mostrar mensaje de éxito
       SweetAlertSave.showSuccess();
     } catch (error) {
+      // Manejar errores
       console.error('Error al guardar el registro:', error);
       SweetAlertSave.showError();
     }
+  };
+
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prevData => ({
+      ...prevData,
+      [name]: value
+    }));
   };
 
   const handleBloqueChange = (event) => {
@@ -176,16 +178,15 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     navigate('/api/core/salas');
   };
 
-  let handleChange = '';
-
   return (
-    <form >
+    <form onSubmit={handleSubmit}>
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6} md={4}>
-          <Button type="button" onClick={handleSubmit} variant="contained" color="success">
+          <Button type="submit" variant="contained" color="success">
             Guardar
           </Button>
           <Button
+            type="button"
             variant="contained"
             color="error"
             onClick={handleCancel}
@@ -203,32 +204,18 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
 
         <Grid item xs={12} sm={6} md={4}>
-        <TextField
-            name="Sede"
-            inputProps={{ minLength: 3, maxLength: 100 }}
-            label="Sede"
-            variant="outlined"
-            fullWidth
-            value={formData.sede}
-            onChange={handleChange}
-            error={!!errorMessages.nombre}
-          />
-        </Grid>
-
-
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl component="fieldset" margin="normal">
-            <FormLabel component="legend">Horario</FormLabel>
-            <RadioGroup value={selectedBloque} onChange={handleBloqueChange}>
-              {bloques.map((bloque) => (
-                <FormControlLabel
-                  key={bloque.id}
-                  value={bloque.id.toString()}
-                  control={<Radio />}
-                  label={`${bloque.horaInicial} - ${bloque.horaFinal}`}
-                />
-              ))}
-            </RadioGroup>
+          <FormControl fullWidth margin="normal">
+            <TextField
+              name="nombre"
+              inputProps={{ minLength: 3, maxLength: 100 }}
+              label="Nombre"
+              variant="outlined"
+              fullWidth
+              value={formData.nombre}
+              error={!!errorMessages.nombre}
+              helperText={errorMessages.nombre}
+              disabled={onEdit ? true : false}
+            />
           </FormControl>
         </Grid>
 
@@ -239,6 +226,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               labelId="select-juzgado-label"
               value={selectedJuzgado}
               onChange={handleJuzgadoChange}
+              required={true}
             >
               {juzgados.map((juzgado) => (
                 <MenuItem key={juzgado.id} value={juzgado.id}>
@@ -256,6 +244,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               labelId="select-jueces-label"
               value={selectedJueces}
               onChange={handleJuecesChange}
+              required={ true }
             >
               {jueces.map((juez) => (
                 <MenuItem key={juez.id} value={juez.id}>
@@ -266,12 +255,26 @@ const FormSala = ({ token, onAdd, onEdit }) => {
           </FormControl>
         </Grid>
 
+        <Grid item xs={12} sm={6} md={4}>
+          <FormControl component="fieldset" margin="normal">
+            <FormLabel component="legend">Horario</FormLabel>
+            <RadioGroup value={selectedBloque} onChange={handleBloqueChange}>
+              {bloques.map((bloque) => (
+                <FormControlLabel
+                  key={bloque.id}
+                  value={bloque.id.toString()}
+                  control={<Radio />}
+                  label={`${bloque.horaInicial} - ${bloque.horaFinal}`}
+                  required={ true }
+                />
+              ))}
+            </RadioGroup>
+          </FormControl>
+        </Grid>
+
       </Grid>
-
-
-
     </form>
   );
-}
+};
 
 export default FormSala;

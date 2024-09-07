@@ -54,9 +54,9 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
                 .map((sala) => (
                   <TableRow
                     key={sala.id}
-                    onClick={() => onEdit(sala)} // Acción al hacer click en la fila
-                    hover // Agrega un efecto de hover
-                    style={{ cursor: 'pointer' }} // Cambio del cursor al pasar por la fila
+                    onClick={() => onEdit(sala)} 
+                    hover 
+                    style={{ cursor: 'pointer' }} 
                   >
                     <TableCell>{sala.nombre}</TableCell>
                     <TableCell>{sala.juez}</TableCell>
@@ -71,7 +71,7 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
                           startIcon={<DeleteIcon />}
                           onClick={(event) => {
                             event.stopPropagation();
-                            onDelete(sala.id, sala.nombre); // Llama a la función de eliminar
+                            onDelete(sala.id, sala.nombre); 
                           }}
                         >
                           Borrar
