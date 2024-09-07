@@ -96,9 +96,42 @@ export const findAllBloques = async (token) => {
       
     });
 
-    return response.data.content;
+    return response.data;
   } catch (error) {
     console.error('Error al listar los bloques:', error);
+    throw error;
+  }
+};
+
+
+export const findAllJuzgados = async (token) => {
+  try {
+    const response = await axios.get(`http://localhost:8888/api/core/juzgados/all`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar los bloques:', error);
+    throw error;
+  }
+};
+
+export const findAllJueces = async (token) => {
+  try {
+    const response = await axios.get(`http://localhost:8888/api/core/personas/jueces`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar los jueces:', error);
     throw error;
   }
 };

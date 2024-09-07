@@ -60,7 +60,8 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
                   >
                     <TableCell>{sala.nombre}</TableCell>
                     <TableCell>{sala.juez}</TableCell>
-                    <TableCell>{sala.horario}</TableCell>
+                    <TableCell>{sala.juzgado}</TableCell>
+                    <TableCell>{sala.bloque.horaInicial + ' - ' + sala.bloque.horaFinal}</TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
                         <Button
