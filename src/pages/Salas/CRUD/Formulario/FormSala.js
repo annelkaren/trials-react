@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
   Select, MenuItem, InputLabel, Grid, Button, Divider,
-  Box, TextField
+  Box, TextField,
+  FormHelperText
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques, findAllJueces, findAllJuzgados } from '../../../Salas/SalasService';
@@ -13,22 +14,18 @@ import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAle
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    id: '',
     nombre: '',
     estado: '',
-    juez: '',
-    bloque: '',
-    juzgado: ''
+    juez: null,  // Inicializado como null para manejar los cambios correctamente
+    bloque: null, // Inicializado como null para manejar los cambios correctamente
+    juzgado: null, // Inicializado como null para manejar los cambios correctamente
+    version: null
   });
 
   const [bloques, setBloques] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
   const [jueces, setJueces] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
-
-  const [selectedBloque, setSelectedBloque] = useState('');
-  const [selectedJuzgado, setSelectedJuzgado] = useState('');
-  const [selectedJueces, setSelectedJueces] = useState('');
 
   useEffect(() => {
     loadBloques();
@@ -45,12 +42,18 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const getById = async () => {
     try {
       const sala = await fetchSalasById(token, onEdit.id);
-      console.log(sala);
-
-      setFormData(sala);
-      setSelectedBloque(sala.bloque.id);
-      setSelectedJuzgado(sala.juzgado_id);
-      setSelectedJueces(sala.juez_id);
+      console.log('la sala es:', sala);
+      
+      
+      setFormData({
+        id: sala.id,
+        nombre: sala.nombre,
+        estado: sala.estado,
+        juez: sala.juez_id ? { id: sala.juez_id, version: sala.juez_version  } : null,
+        bloque: sala.bloque ? { id: sala.bloque.id } : null,
+        juzgado: sala.juzgado_id ? { id: sala.juzgado_id, version: sala.juzgado_version } : null,
+        version: sala.version
+      });
     } catch (error) {
       console.error('Error al obtener la sala:', error);
     }
@@ -58,17 +61,13 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const resetForm = () => {
     setFormData({
-      id: '',
       nombre: '',
       estado: '',
-      juez: '',
-      bloque: '',
-      juzgado: ''
+      juez: null,
+      bloque: null,
+      juzgado: null
     });
     setErrorMessages({});
-    setSelectedBloque('');
-    setSelectedJuzgado('');
-    setSelectedJueces('');
   };
 
   const loadBloques = async () => {
@@ -103,31 +102,32 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
     // Definir las reglas de validación
     const rules = {
+      nombre: { required: true },
+      estado: { required: true },
       juez: { required: true },
       bloque: { required: true },
       juzgado: { required: true },
     };
 
-    console.log(rules);
-    
-
     // Validar los campos del formulario
     const errors = validateFields(formData, rules);
+    console.log(errors);
+
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
-      console.log('errores');
-      
+      console.log('error');
       return;
     }
-    console.log(formData);
-    
+
     let formDataToSubmit = {
       ...formData,
-      audit: {}, 
+      
     };
 
-    try {
+    console.log(formData);
+    
 
+    try {
       if (formData.id) {
         // Si existe un ID, es una actualización
         await update(token, formDataToSubmit);
@@ -153,7 +153,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     }
   };
 
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prevData => ({
@@ -163,15 +162,37 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   };
 
   const handleBloqueChange = (event) => {
-    setSelectedBloque(event.target.value);
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      bloque: { id: event.target.value } // Actualizar el objeto bloque
+    }));
   };
 
   const handleJuzgadoChange = (event) => {
-    setSelectedJuzgado(event.target.value);
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      juzgado: {
+        ...prevFormData.juzgado, // Mantén las propiedades existentes de juzgado
+        id: event.target.value // Actualiza solo el id
+      }
+    }));
   };
 
   const handleJuecesChange = (event) => {
-    setSelectedJueces(event.target.value);
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      juez: {
+        ...prevFormData.juez, // Mantén las propiedades existentes de juzgado
+        id: event.target.value // Actualiza solo el id
+      }
+    }));
+  };
+
+  const handleEstadoChange = (event) => {
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      estado: event.target.value // Actualizar el estado
+    }));
   };
 
   const handleCancel = () => {
@@ -207,11 +228,12 @@ const FormSala = ({ token, onAdd, onEdit }) => {
           <FormControl fullWidth margin="normal">
             <TextField
               name="nombre"
-              inputProps={{ minLength: 3, maxLength: 100 }}
+              inputProps={{  }}
               label="Nombre"
               variant="outlined"
               fullWidth
               value={formData.nombre}
+              onChange={handleChange} // Actualización de campo de texto
               error={!!errorMessages.nombre}
               helperText={errorMessages.nombre}
               disabled={onEdit ? true : false}
@@ -224,9 +246,9 @@ const FormSala = ({ token, onAdd, onEdit }) => {
             <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
             <Select
               labelId="select-juzgado-label"
-              value={selectedJuzgado}
-              onChange={handleJuzgadoChange}
-              required={true}
+              value={formData.juzgado?.id || ''}
+              onChange={handleJuzgadoChange} // Actualización de campo juzgado
+              required
             >
               {juzgados.map((juzgado) => (
                 <MenuItem key={juzgado.id} value={juzgado.id}>
@@ -234,6 +256,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
                 </MenuItem>
               ))}
             </Select>
+            {errorMessages.juzgado && <FormHelperText>{errorMessages.juzgado}</FormHelperText>}
           </FormControl>
         </Grid>
 
@@ -242,9 +265,9 @@ const FormSala = ({ token, onAdd, onEdit }) => {
             <InputLabel id="select-jueces-label">Jueces</InputLabel>
             <Select
               labelId="select-jueces-label"
-              value={selectedJueces}
-              onChange={handleJuecesChange}
-              required={ true }
+              value={formData.juez?.id || ''}
+              onChange={handleJuecesChange} // Actualización de campo juez
+              required
             >
               {jueces.map((juez) => (
                 <MenuItem key={juez.id} value={juez.id}>
@@ -252,26 +275,43 @@ const FormSala = ({ token, onAdd, onEdit }) => {
                 </MenuItem>
               ))}
             </Select>
+            {errorMessages.juez && <FormHelperText>{errorMessages.juez}</FormHelperText>}
           </FormControl>
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
           <FormControl component="fieldset" margin="normal">
             <FormLabel component="legend">Horario</FormLabel>
-            <RadioGroup value={selectedBloque} onChange={handleBloqueChange}>
+            <RadioGroup value={formData.bloque?.id || ''} onChange={handleBloqueChange}>
               {bloques.map((bloque) => (
                 <FormControlLabel
                   key={bloque.id}
                   value={bloque.id.toString()}
                   control={<Radio />}
                   label={`${bloque.horaInicial} - ${bloque.horaFinal}`}
-                  required={ true }
                 />
               ))}
             </RadioGroup>
+            {errorMessages.bloque && <FormHelperText>{errorMessages.bloque}</FormHelperText>}
           </FormControl>
         </Grid>
 
+        <Grid item xs={12} sm={6} md={4}>
+          <FormControl fullWidth margin="normal">
+            <InputLabel id="estado-label">Estado</InputLabel>
+            <Select
+              labelId="estado-label"
+              name="estado"
+              value={formData.estado || ''}
+              onChange={handleEstadoChange}
+              label="Activar o desactivar estado"
+            >
+              <MenuItem value="ACTIVE">Activo</MenuItem>
+              <MenuItem value="INACTIVE">Inactivo</MenuItem>
+            </Select>
+            {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+          </FormControl>
+        </Grid>
       </Grid>
     </form>
   );

@@ -15,7 +15,7 @@ export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre =
         },
       });
   
-      return response.data.content; // Devuelve el contenido de los juzgados
+      return response.data.content;
     } catch (error) {
       console.error('Error al listar salas:', error);
       throw error; 
@@ -33,7 +33,7 @@ export const create = async (token, nuevaSala) => {
         },
       });
   
-      return response.data; // Devuelve la respuesta al agregar un juzgado
+      return response.data; 
     } catch (error) {
       console.error('Error al agregar sala:', error);
       throw error; 
@@ -52,7 +52,7 @@ export const create = async (token, nuevaSala) => {
             },
           
         });
-        return response.data; // Devuelve la respuesta de la API
+        return response.data; 
     } catch (error) {
         console.error('Error al actualizar sala:', error);
         throw error; 
@@ -69,7 +69,7 @@ export const create = async (token, nuevaSala) => {
         },
       });
   
-      return response.data; // Devuelve información sobre la eliminación
+      return response.data; 
     } catch (error) {
       console.error('Error al eliminar sala:', error);
       throw error;
