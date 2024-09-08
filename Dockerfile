@@ -1,10 +1,10 @@
-FROM node:20-alpine as builder
+FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json .
 COPY yarn*.lock .
 RUN yarn install
 COPY . .
-RUN yarn build
+RUN yarn build:staging
 
 FROM nginx:1.27
 WORKDIR /usr/share/nginx/html
