@@ -14,8 +14,7 @@ variables:
   containerRegistry: 'pjpuebla.azurecr.io'
   dockerfilePath: '**/Dockerfile'
   tag: '$(Build.BuildNumber)'
-
-  vmImage: ubuntu-latest
+  vmImageName: 'ubuntu-latest'
 
 stages:
   - stage: Build
