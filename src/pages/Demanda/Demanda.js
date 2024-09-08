@@ -16,7 +16,6 @@ export default function Demanda() {
         if (token) {
           const dataJuicios = await getAllTipoJuicio(token);
 
-          // Agrupar los juicios por materia
           const agrupados = dataJuicios.content.reduce((acc, juicio) => {
             const materia = juicio.materiaRecord.nombre;
             if (!acc[materia]) {
@@ -26,7 +25,6 @@ export default function Demanda() {
             return acc;
           }, {});
 
-          // Convertir el objeto en un arreglo para poder mapearlo 
           const datos = Object.entries(agrupados).map(([materia, juicios]) => ({
             materia,
             juicios,
@@ -45,9 +43,7 @@ export default function Demanda() {
   return (
     <>
     <Grid item xs={12} sm={6} md={4}>
-          <Button  variant="contained" color="success">
-            Guardar
-          </Button>
+     
           <Button
             variant="contained"
             color="error"
