@@ -19,10 +19,8 @@ import {
   ListItemIcon,
   ListItemText,
   Paper,
-  Card,
-  CardHeader,
 } from '@mui/material';
-import { addPersona, fetchPersonaById, updatePersona } from '../../PersonasService';
+import { fetchPersonaById, updatePersona } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { fetchEscolaridades } from '../../../../shared/services/EscolaridadesService';
@@ -30,6 +28,7 @@ import { fetchEstadoCivil } from '../../../../shared/services/EstadoCivilService
 import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
 import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
 import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
+import { fetchRoles, fetchRolesByUserId } from '../../../../shared/services/RolesService';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -48,9 +47,9 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
   const [errorMessages, setErrorMessages] = useState({});
   const [estados, setEstados] = useState([]);
   const [municipios, setMunicipios] = useState([]);
-  const [checked, setChecked] = React.useState([]);
-  const [left, setLeft] = React.useState([0, 1, 2, 3]);
-  const [right, setRight] = React.useState([4, 5, 6, 7]);
+  const [checked, setChecked] = useState([]);
+  const [left, setLeft] = useState([]);
+  const [right, setRight] = React.useState([]);
 
   const leftChecked = intersection(checked, left);
   const rightChecked = intersection(checked, right);
@@ -61,11 +60,10 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
       <Divider />
       <List dense component="div" role="list">
         {items.map((value) => {
-          const labelId = `transfer-list-item-${value}-label`;
-
+          const labelId = `transfer-list-item-${value.id}-label`;
           return (
             <ListItemButton
-              key={value}
+              key={value.id}
               role="listitem"
               onClick={handleToggle(value)}
             >
@@ -79,7 +77,7 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
                   }}
                 />
               </ListItemIcon>
-              <ListItemText id={labelId} primary={`List item ${value + 1}`} />
+              <ListItemText id={labelId} primary={`${value.name}`} />
             </ListItemButton>
           );
         })}
@@ -123,7 +121,7 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
     if (onEdit) {
       loadbyId();
     } else {
-      // Reinicia los campos al crear una nueva persona
+      loadRoles();
       setPersona({
         id: '',
         nombre: '',
@@ -137,10 +135,6 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
         rfc: '',
         telefono: '',
         celular: '',
-        audit: {
-          fechaAlta: new Date().toISOString(),
-          usuarioAlta: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-        },
         fechaNacimiento: '',
         estadoCivil: '',
         ocupacion: '',
@@ -157,6 +151,15 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
       setJuzgados(juzgadosData);
     } catch (error) {
       console.error('Error al obtener registros:', error);
+    }
+  };
+
+  const loadRoles = async () => {
+    try {
+      const roles = await fetchRoles(token);
+      setLeft(roles);
+    } catch (error) {
+      console.error('Error al obtener roles:', error);
     }
   };
 
@@ -183,6 +186,11 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
       try {
         const personaData = await fetchPersonaById(token, onEdit.id);
         personaData.domicilio = { ...personaData.domicilio, audit: {} }
+
+        const roles = await fetchRolesByUserId(token, personaData.usuario);
+        setLeft(roles);
+
+        setRight(personaData.permisos);
         setPersona(personaData);
         try {
           const estadosData = await fetchEstados(token);
@@ -305,11 +313,14 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
     }
 
     let formData = {
-      ...persona,
-      juzgado: { id: persona.juzgadoId },
-      escolaridad: { id: persona.escolaridadId },
-      estadoCivil: { id: persona.estadoCivilId },
-      audit: {}
+      persona: {
+        ...persona,
+        juzgado: { id: persona.juzgadoId },
+        escolaridad: { id: persona.escolaridadId },
+        estadoCivil: { id: persona.estadoCivilId },
+        audit: {}
+      },
+      roles: right
     };
 
     try {
