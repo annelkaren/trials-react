@@ -10,7 +10,7 @@ trigger:
 variables:
   # Container registry service connection established during pipeline creation
   dockerRegistryServiceConnection: '61927f2e-b580-4647-9b3a-6b59e0eb9f32'
-  imageRepository: 'trialsservice'
+  imageRepository: 'trialsreact'
   containerRegistry: 'pjpuebla.azurecr.io'
   dockerfilePath: '**/Dockerfile'
   tag: '$(Build.BuildNumber)'
