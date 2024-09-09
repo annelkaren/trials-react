@@ -8,7 +8,6 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 800,
   bgcolor: 'white',
   borderRadius: '8px',
   boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
@@ -30,19 +29,6 @@ const GenericModal = ({ isOpen, handleClose, title, children }) => {
           <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
             {title}
           </Typography>
-          <Button 
-            onClick={handleClose} 
-            variant="contained" 
-            sx={{ 
-              bgcolor: 'red', // Fondo rojo
-              color: 'white', // Texto blanco
-              '&:hover': { 
-                bgcolor: 'darkred', 
-              },
-            }}
-          >
-              <CloseIcon />
-          </Button>
         </Box>
         <Box sx={{ mt: 2 }}>
           {children}

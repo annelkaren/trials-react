@@ -15,20 +15,18 @@ import {
   Tooltip,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 
-const SedeTable = ({ sedes, onDelete, onEdit }) => {
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(5);
-
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
-
+const SedeTable = ({ 
+  sedes, 
+  onDelete, 
+  onEdit,
+  pageable, 
+  page,
+  setPage,
+  rowsPerPage,
+  setRowsPerPage
+}) => {
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
@@ -43,7 +41,6 @@ const SedeTable = ({ sedes, onDelete, onEdit }) => {
             </TableHead>
             <TableBody>
               {sedes
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((item) => (
                   <TableRow
                     key={item.id}
@@ -83,16 +80,12 @@ const SedeTable = ({ sedes, onDelete, onEdit }) => {
             </TableBody>
           </Table>
         </TableContainer>
-        <TablePagination
-          rowsPerPageOptions={[5, 10, 25]}
-          component="div"
-          count={sedes.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          labelRowsPerPage="Filas por página"
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
+        <PaginationGeneric
+          pageable = {pageable}
+          page = {page}
+          setPage = {setPage}
+          rowsPerPage = {rowsPerPage}
+          setRowsPerPage = {setRowsPerPage}
         />
       </Paper>
     </Box>

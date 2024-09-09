@@ -1,24 +1,30 @@
 import React, { useEffect, useState, useContext } from 'react';
 import JuzgadosTable from './CRUD/JuzgadosTable';
-import { fetchJuzgados, deleteJuzgado } from './JuzgadosService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import SweetAlert from '../../components/Alert/SweetAlertDelete/SweetAlertDelete';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import RefreshButton from '../../components/Button/RefreshButton';
+import { deleteJuzgado, fetchJuzgados } from '../../shared/services/JuzgadosService';
 const Juzgados = () => {
 
   const [juzgados, setJuzgados] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pageable, setPageable] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
+
   const loadJuzgados = async () => {
     setLoading(true);
     const token = getToken();
     try {
-      const juzgadosData = await fetchJuzgados(token);
-      setJuzgados(juzgadosData);
+      const juzgadosData = await fetchJuzgados(token, page, rowsPerPage);
+      console.log(juzgadosData);
+      setJuzgados(juzgadosData.content);
+      setPageable(juzgadosData.page);
     } catch (error) {
       console.error('Error cargando juzgados:', error);
     } finally {
@@ -28,7 +34,7 @@ const Juzgados = () => {
 
   useEffect(() => {
     loadJuzgados();
-  }, [getToken]);
+  }, [getToken, page, rowsPerPage]);
 
   const handleDeleteJuzgado = async (id, itemName) => {
     const confirmed = await SweetAlert.confirmDeletion(itemName);
@@ -71,6 +77,11 @@ const Juzgados = () => {
             juzgados={juzgados}
             onDelete={handleDeleteJuzgado}
             onEdit={handleEditJuzgado}
+            pageable = {pageable}
+            page = {page}
+            setPage = {setPage}
+            rowsPerPage = {rowsPerPage}
+            setRowsPerPage = {setRowsPerPage}
           />
         )}
       </Box>

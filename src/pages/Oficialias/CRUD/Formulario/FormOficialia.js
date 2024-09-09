@@ -9,7 +9,9 @@ import {
     Select,
     InputLabel,
     FormControl,
-    Divider
+    Divider,
+    Switch,
+    FormControlLabel
 } from '@mui/material';
 import { addOficialia, updateOficialia } from '../../OficialiasService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
@@ -21,9 +23,8 @@ import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaSer
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     const navigate = useNavigate();
 
-    const [oficialia, setOficialia] = useState({
+    const [formData, setFormData] = useState({
         id: '',
-        tipo: '',
         nombre: '',
         responsable: '',
         estado: '',
@@ -32,23 +33,23 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         sede: {
           id: ''
         },
-        tipoOficialia: {
+        tipo: {
           id: ''
         }
     });
 
     const [errorMessages, setErrorMessages] = useState({});
     const [sedes, setSedes] = useState([]);
-    const [tipoOficialias, setTipoOficialias] = useState([]);
+    const [tipos, setTipoOficialias] = useState([]);
 
     useEffect(() => {
       loadSedes();
       loadTipoOficialia();
       if (oficialiaToEdit) {
-        setOficialia({
+        setFormData({
             ...oficialiaToEdit,
             sede: oficialiaToEdit.sede || { id: '' },
-            tipoOficialia: oficialiaToEdit.tipoOficialia || { id: '' }
+            tipo: oficialiaToEdit.tipo || { id: '' }
         });
       }
     }, [token, oficialiaToEdit]);
@@ -72,34 +73,47 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     };
 
     const resetForm = () => {
-        setOficialia({
-            id: '',
-            tipo: '',
-            nombre: '',
-            responsable: '',
-            estado: '',
-            fechaAlta: '',
-            fechaEdita: '',
-            sede: {
-              id: ''
-            },
-            tipoOficialia: {
-              id: ''
-            }
-        });
-        setErrorMessages({});
+      setFormData({
+        id: '',
+        nombre: '',
+        responsable: '',
+        estado: '',
+        sede: { 
+          id: '' 
+        },
+        tipo: { 
+          id: '' 
+        }
+      });
+      setErrorMessages({});
     };
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
-        setOficialia({
-            ...oficialia,
-            [name]: value,
-        });
-        setErrorMessages({
-            ...errorMessages,
-            [name]: '',
-        });
+      const { name, value } = e.target;
+  
+      if (name.startsWith('sede.')) {
+        const fieldName = name.split('.')[1];
+        setFormData(prevData => ({
+          ...prevData,
+          sede: { ...prevData.sede, [fieldName]: value }
+        }));
+      } else if (name.startsWith('tipo.')) {
+        const fieldName = name.split('.')[1];
+        setFormData(prevData => ({
+          ...prevData,
+          tipo: { ...prevData.tipo, [fieldName]: value }
+        }));
+      } else {
+        setFormData(prevData => ({
+          ...prevData,
+          [name]: value
+        }));
+      }
+  
+      setErrorMessages(prevErrors => ({
+        ...prevErrors,
+        [name]: ''
+      }));
     };
 
     const handleSubmit = async (e) => {
@@ -110,22 +124,22 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             estado: { required: true },
         };
 
-        const errors = validateFields(oficialia, rules);
+        const errors = validateFields(formData, rules);
         if (Object.keys(errors).length > 0) {
             setErrorMessages(errors);
             return;
         }
 
-        let formData = {
-            ...oficialia,
+        let formDataToSubmit  = {
+            ...formData,
             fechaEdita: new Date().toISOString(),
         };
 
         try {
-            if (oficialia.id) {
-                await updateOficialia(token, formData);
+            if (formData.id) {
+                await updateOficialia(token, formDataToSubmit);
             } else {
-                await addOficialia(token, formData);
+                await addOficialia(token, formDataToSubmit);
             }
 
             if (onAddOficialia) {
@@ -149,7 +163,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={4}>
                     <Button type="submit" variant="contained" color="success">
-                        {oficialia.id ? "Actualizar" : "Guardar"}
+                        {formData.id ? "Actualizar" : "Guardar"}
                     </Button>
                     <Button
                         variant="outlined"
@@ -166,21 +180,21 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             </Box>
             <Grid container spacing={2} sx={{ marginTop: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages['tipoOficialia.id']}>
-                      <InputLabel id="tipoOficialia-label">Tipo Oficialia</InputLabel>
+                    <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
+                      <InputLabel id="tipo-label">Tipo Oficialia</InputLabel>
                       <Select
-                        labelId="tipoOficialia-label"
-                        name="tipoOficialia.id"
-                        value={oficialia.tipoOficialia.nombre}
+                        labelId="tipo-label"
+                        name="tipo.id"
+                        value={formData.tipo.id}
                         onChange={handleChange}
                         label="Tipo Oficialia"
-                        error={!!errorMessages['tipoOficialia.id']}
+                        error={!!errorMessages['tipo.id']}
                       >
-                        {tipoOficialias.map((tipoOficialia) => (
-                          <MenuItem key={tipoOficialia.id} value={tipoOficialia.id}>{tipoOficialia.nombre}</MenuItem>
+                        {tipos.map((tipo) => (
+                          <MenuItem key={tipo.id} value={tipo.id}>{tipo.nombre}</MenuItem>
                         ))}
                       </Select>
-                      {errorMessages['tipoOficialia.id'] && <FormHelperText>{errorMessages['tipoOficialia.id']}</FormHelperText>}
+                      {errorMessages['tipo.id'] && <FormHelperText>{errorMessages['tipo.id']}</FormHelperText>}
                     </FormControl>
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
@@ -189,7 +203,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                         label="Nombre de Oficialia *"
                         variant="outlined"
                         fullWidth
-                        value={oficialia.nombre}
+                        value={formData.nombre}
                         onChange={handleChange}
                         error={!!errorMessages.nombre}
                     />
@@ -201,27 +215,31 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                         label="Responsable *"
                         variant="outlined"
                         fullWidth
-                        value={oficialia.responsable}
+                        value={formData.responsable}
                         onChange={handleChange}
                         error={!!errorMessages.responsable}
                     />
                     {errorMessages.responsable && <FormHelperText error>{errorMessages.responsable}</FormHelperText>}
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
-                        <InputLabel id="estado-label">Estado *</InputLabel>
-                        <Select
-                            labelId="estado-label"
-                            name="estado"
-                            value={oficialia.estado}
-                            onChange={handleChange}
-                            label="Estado"
-                        >
-                            <MenuItem value="A">Activo</MenuItem>
-                            <MenuItem value="I">Inactivo</MenuItem>
-                        </Select>
-                        {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-                    </FormControl>
+                    <FormControl fullWidth variant="outlined">
+                      <FormControlLabel
+                          control={
+                              <Switch
+                                  checked={formData.estado === "ACTIVE"}
+                                  onChange={(event) => handleChange({
+                                      target: {
+                                          name: 'estado',
+                                          value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                                      }
+                                  })}
+                                  color="primary"
+                              />
+                          }
+                          label="Estado *"
+                      />
+                      {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+                  </FormControl>
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
@@ -229,7 +247,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                       <Select
                         labelId="sede-label"
                         name="sede.id"
-                        value={oficialia.sede.nombre}
+                        value={formData.sede.id}
                         onChange={handleChange}
                         label="Sede"
                         error={!!errorMessages['sede.id']}

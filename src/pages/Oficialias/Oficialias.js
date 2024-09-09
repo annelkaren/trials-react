@@ -11,8 +11,10 @@ import RefreshButton from '../../components/Button/RefreshButton';
 const Oficialias = () => {
 
   const [oficialias, setOficialias] = useState([]);
-
   const [loading, setLoading] = useState(true);
+  const [pageable, setPageable] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
 
@@ -32,8 +34,23 @@ const Oficialias = () => {
   };
 
   useEffect(() => {
+    const loadOficialias = async () => {
+      setLoading(true);
+      const token = getToken();
+      try {
+        const [oficialiasData] = await Promise.all([
+          fetchOficialias(token, page, rowsPerPage),
+        ]);
+        setOficialias(oficialiasData.data.content);
+        setPageable(oficialiasData.data.page);
+      } catch (error) {
+        console.error('Error cargando oficialias:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
     loadOficialias();
-  }, [getToken]);
+  }, [getToken, page, rowsPerPage]);
 
   const handleDeleteOficialia = async (id, itemName) => {
     const confirmed = await SweetAlert.confirmDeletion(itemName);
@@ -78,6 +95,11 @@ const Oficialias = () => {
                   }))}
                   onDelete={handleDeleteOficialia}
                   onEdit={handleEditOficialia}
+                  pageable = {pageable}
+                  page = {page}
+                  setPage = {setPage}
+                  rowsPerPage = {rowsPerPage}
+                  setRowsPerPage = {setRowsPerPage}
               />
           )}
         </Box>

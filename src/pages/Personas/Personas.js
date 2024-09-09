@@ -1,78 +1,104 @@
 
 import React, { useEffect, useState, useContext } from 'react';
-import PersonasTable from './CRUD/PersonasTable'; 
-import { fetchPersonas, deletePersonas } from './PersonasService'; 
-import KeycloakConf from '../../api/keycloakConf'; 
-import FormPersona from './CRUD/Formulario/FormPersona';
-import { Box } from '@mui/material';
+import PersonasTable from './CRUD/PersonasTable';
+import { fetchPersonaByCurp, fetchPersonas } from './PersonasService';
+import KeycloakConf from '../../api/keycloakConf';
+import { Box, Button, Grid, TextField } from '@mui/material';
+import RefreshButton from '../../components/Button/RefreshButton';
+import { useNavigate } from 'react-router-dom';
+import ButtonAdd from '../../components/Button/ButtonAdd';
+import GenericModal from '../../components/Modal/Modal';
+
 
 const Personas = () => {
   const [personas, setPersonas] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [personaToEdit, setPersonaToEdit] = useState(null); 
+  const [pageable, setPageable] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const { getToken } = useContext(KeycloakConf);
+  const [isOpen, setIsOpen] = useState(false);
+  const [curp, setCurp] = useState([]);
+  const navigate = useNavigate();
+  
+  const handleOpen = () => setIsOpen(true);
+  const handleClose = () => setIsOpen(false);
+
+  const loadPersonas = async () => {
+    setLoading(true);
+    const token = getToken();
+    try {
+      const data = await fetchPersonas(token, page, rowsPerPage);
+      setPersonas(data.content);
+      setPageable(data.page);
+    } catch (error) {
+      console.error('Error cargando personas:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadPersonas = async () => {
-      setLoading(true);
-      const token = getToken();
+    loadPersonas();
+  }, [getToken, page, rowsPerPage]);
+
+  const handleRefresh = () => {
+    loadPersonas();
+  };
+
+  const updateCurp = function (event) {
+    setCurp(event.target.value);
+  };
+
+  const handleEditPersona = (item) => {
+    navigate('/api/core/personas/edit', { state: { item } });
+  };
+
+  const findByCurp = () => {
+    const findByCurp = async () => {
       try {
-        const data = await fetchPersonas(token);
-        setPersonas(data);
+        const data = await fetchPersonaByCurp(getToken(), curp);
+        navigate('/api/core/personas/edit', { state: { item: data } });
       } catch (error) {
-        console.error('Error cargando personas:', error);
-      } finally {
-        setLoading(false);
+        navigate('/api/core/personas/edit', { state: { item: curp} });
+        console.error('Error al obtener persona por curp:', error);
       }
     };
-
-    loadPersonas();
-  }, [getToken]);
-
-  const handleAddPersona = async () => {
-    const token = getToken();
-    try {
-      const data = await fetchPersonas(token); // Recargar la lista de personas después de agregar
-      setPersonas(data);
-    } catch (error) {
-      console.error('Error recargando personas:', error);
-    }
-  };
-
-  const handleDeletePersona = async (id) => {
-    const token = getToken();
-    try {
-      await deletePersonas(token, id);
-      setPersonas(personas.filter(persona => persona.id !== id)); 
-    } catch (error) {
-      console.error('Error eliminando persona:', error);
-    }
-  };
-
-  const handleEditPersona = (persona) => {
-    setPersonaToEdit(persona); // Configura la persona a editar
+    findByCurp();
   };
 
   return (
     <div>
       <h1>Personas</h1>
       <Box mb={2}>
-        <FormPersona 
-          token={getToken()} 
-          onAddPersona={handleAddPersona} 
-          personaToEdit={personaToEdit}
-          onEdit={() => {
-            setPersonaToEdit(null); 
-            handleAddPersona(); // Recarga la lista de personas después de editar
-          }}
-        />
+        <RefreshButton onClick={handleRefresh} />
+        &nbsp;
+        <ButtonAdd onClick={handleOpen} />
       </Box>
       <Box>
+        <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Buscar por CURP"} >
+          <Grid container>
+            <TextField
+              name="curp"
+              label="CURP"
+              variant="outlined"
+              onChange={updateCurp}
+              fullWidth
+            />
+            <Button stype="button" variant="contained" color="success" onClick={findByCurp}>
+              Validar
+            </Button>
+          </Grid>
+        </GenericModal>
         {loading ? <p>Cargando...</p> : (
           <PersonasTable 
             personas={personas} 
-            onDelete={handleDeletePersona} 
             onEdit={handleEditPersona} // Pasamos la función de editar
+            pageable = {pageable}
+            page = {page}
+            setPage = {setPage}
+            rowsPerPage = {rowsPerPage}
+            setRowsPerPage = {setRowsPerPage}
           />
         )}
       </Box>
