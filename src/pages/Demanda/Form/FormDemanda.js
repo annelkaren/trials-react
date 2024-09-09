@@ -1,4 +1,4 @@
-import React, { useState,useContext } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   Container,
   TextField,
@@ -14,8 +14,10 @@ import {
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { addDocumento } from '../DemandaService';
 import KeycloakConf from '../../../api/keycloakConf'; 
-import { useLocation,useNavigate  } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
+import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+
 export default function FormDemanda({ token }) {
   const location = useLocation();
   const navigate = useNavigate(); 
@@ -44,6 +46,8 @@ export default function FormDemanda({ token }) {
     tipoPersona: 'fisica',
     tipoparte: 2,
   });
+
+  const [errors, setErrors] = useState({});
 
   const handleActorTabChange = (event, newValue) => {
     setActorTab(newValue);
@@ -79,7 +83,6 @@ export default function FormDemanda({ token }) {
     }));
   };
 
-
   const resetForm = () => {
     setActor({
       nombre: '',
@@ -99,11 +102,38 @@ export default function FormDemanda({ token }) {
     });
     setAnexos([]);
     setTipoJuicioId('');
+    setErrors({});
+  };
+
+  const validateForm = () => {
+    const actorRules = {
+      nombre: { required: true },
+      apelidoPaterno: { required: actor.tipoPersona === 'fisica' },
+    };
+
+    const demandadoRules = {
+      nombre: { required: true },
+      apelidoPaterno: { required: demandado.tipoPersona === 'fisica' },
+    };
+
+    const actorErrors = validateFields(actor, actorRules);
+    const demandadoErrors = validateFields(demandado, demandadoRules);
+
+    setErrors({
+      ...actorErrors,
+      ...demandadoErrors,
+    });
+
+    return Object.keys(actorErrors).length === 0 && Object.keys(demandadoErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!validateForm()) return;
+
     const token = await getToken();  
+
     const nuevoDocumento = {
       actor: actor,
       demandado: demandado,
@@ -114,8 +144,8 @@ export default function FormDemanda({ token }) {
     try {
       await addDocumento(token, nuevoDocumento);
       console.log('Documento agregado con éxito');
-       resetForm();
-       SweetAlertSave.showSuccess();
+      resetForm();
+      SweetAlertSave.showSuccess();
     } catch (error) {
       console.error('Error al agregar el documento:', error);
       SweetAlertSave.showError();
@@ -127,15 +157,8 @@ export default function FormDemanda({ token }) {
   };
 
   return (
-    <Container >
-        {/* <Container maxWidth="md"> */}
-        {/* <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
-        <Button type="submit" variant="contained" color="success" onClick={handleSubmit}>
-          Guardar 
-        </Button>
-        
-      </Box> */}
-  <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
+    <Container>
+      <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
         <Button type="submit" variant="contained" color="success" onClick={handleSubmit}>
           Guardar
         </Button>
@@ -144,11 +167,10 @@ export default function FormDemanda({ token }) {
         </Button>
       </Box>
 
-      <Paper elevation={9} sx={{ padding: 4, height: '500px', overflowY: 'scroll' }}>
-        
+      {/* <Paper elevation={9} sx={{ padding: 4, height: '500px', overflowY: 'scroll' }}> */}
+      <Paper elevation={9} sx={{ padding: 4, minHeight: 'calc(100vh - 100px)', height: '500px', overflowY: 'scroll' }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} sx={{ mt: 2 }}>
-           
             <Grid item xs={12}>
               <Typography variant="h6">Actor</Typography>
             </Grid>
@@ -169,6 +191,8 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={actor.nombre}
                     onChange={(e) => handleInputChange(e, setActor)}
+                    error={!!errors.nombre}
+                    helperText={errors.nombre}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -178,6 +202,8 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={actor.apelidoPaterno}
                     onChange={(e) => handleInputChange(e, setActor)}
+                    error={!!errors.apelidoPaterno}
+                    helperText={errors.apelidoPaterno}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -209,11 +235,12 @@ export default function FormDemanda({ token }) {
                   fullWidth
                   value={actor.nombre}
                   onChange={(e) => handleInputChange(e, setActor)}
+                  error={!!errors.nombre}
+                  helperText={errors.nombre}
                 />
               </Grid>
             )}
 
-          
             <Grid item xs={12}>
               <Typography variant="h6">Demandado</Typography>
             </Grid>
@@ -234,6 +261,8 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={demandado.nombre}
                     onChange={(e) => handleInputChange(e, setDemandado)}
+                    error={!!errors.nombre}
+                    helperText={errors.nombre}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -243,6 +272,8 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={demandado.apelidoPaterno}
                     onChange={(e) => handleInputChange(e, setDemandado)}
+                    error={!!errors.apelidoPaterno}
+                    helperText={errors.apelidoPaterno}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -274,38 +305,36 @@ export default function FormDemanda({ token }) {
                   fullWidth
                   value={demandado.nombre}
                   onChange={(e) => handleInputChange(e, setDemandado)}
+                  error={!!errors.nombre}
+                  helperText={errors.nombre}
                 />
               </Grid>
             )}
 
-            {/* Anexos */}
             <Grid item xs={12}>
               <Typography variant="h6">Anexos</Typography>
-              {anexos.map((anexo, index) => (
-                <TextField
-                  key={index}
-                  label={`Anexo ${index + 1}`}
-                  fullWidth
-                  value={anexo}
-                  onChange={(e) => handleAnexoChange(index, e.target.value)}
-                  sx={{ mb: 2 }}
-                />
-              ))}
-              <IconButton onClick={handleAddAnexo}>
-                <AddCircleOutlineIcon />
-              </IconButton>
+              <Button
+                variant="outlined"
+                startIcon={<AddCircleOutlineIcon />}
+                onClick={handleAddAnexo}
+              >
+                Agregar Anexo
+              </Button>
             </Grid>
 
-            
-            {/* <Button type="submit" variant="contained" color="success">
-             Guardar
-        </Button> */}
-           
+            {anexos.map((anexo, index) => (
+              <Grid item xs={12} key={index}>
+                <TextField
+                  label={`Anexo ${index + 1}`}
+                  value={anexo}
+                  onChange={(e) => handleAnexoChange(index, e.target.value)}
+                  fullWidth
+                />
+              </Grid>
+            ))}
           </Grid>
         </form>
-        {/* <p>ID del Juicio: {juicioId}</p> */}
       </Paper>
-    
     </Container>
   );
 }
