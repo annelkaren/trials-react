@@ -3,7 +3,7 @@ import axios from 'axios';
 
 export const fetchEstadoCivil = async (token) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/estadocivil`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/estadocivil`, {
       headers: {
         Authorization: `Bearer ${token}`,
       }
