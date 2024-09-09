@@ -18,6 +18,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 
+
 export default function FormDemanda({ token }) {
   const location = useLocation();
   const navigate = useNavigate(); 
@@ -29,40 +30,36 @@ export default function FormDemanda({ token }) {
   const [tipoJuicioId, setTipoJuicioId] = useState(juicioId); 
   const { getToken } = useContext(KeycloakConf);
 
-  const [actor, setActor] = useState({
-    nombre: '',
-    apelidoPaterno: '',
-    apellidoMaterno: '',
-    pseudonimo: '',
-    tipoPersona: 'fisica', 
-    tipoparte: 1,
+  const [actorFisica, setActorFisica] = useState({
+    nombreActor: '',
+    apelidoPaternoActor: '',
+    apellidoMaternoActor: '',
+    pseudonimoActor: '',
   });
 
-  const [demandado, setDemandado] = useState({
-    nombre: '',
-    apelidoPaterno: '',
-    apellidoMaterno: '',
-    pseudonimo: '',
-    tipoPersona: 'fisica',
-    tipoparte: 2,
+  const [actorMoral, setActorMoral] = useState({
+    nombreActorMoral: '',
+  });
+
+  const [demandadoFisica, setDemandadoFisica] = useState({
+    nombreDemandado: '',
+    apelidoPaternoDemandado: '',
+    apellidoMaternoDemandado: '',
+    pseudonimoDemandado: '',
+  });
+
+  const [demandadoMoral, setDemandadoMoral] = useState({
+    nombreDemandadoMoral: '',
   });
 
   const [errors, setErrors] = useState({});
 
   const handleActorTabChange = (event, newValue) => {
     setActorTab(newValue);
-    setActor({
-      ...actor,
-      tipoPersona: newValue === 0 ? 'fisica' : 'moral',
-    });
   };
 
   const handleDemandadoTabChange = (event, newValue) => {
     setDemandadoTab(newValue);
-    setDemandado({
-      ...demandado,
-      tipoPersona: newValue === 0 ? 'fisica' : 'moral',
-    });
   };
 
   const handleAddAnexo = () => {
@@ -84,21 +81,23 @@ export default function FormDemanda({ token }) {
   };
 
   const resetForm = () => {
-    setActor({
-      nombre: '',
-      apelidoPaterno: '',
-      apellidoMaterno: '',
-      pseudonimo: '',
-      tipoPersona: 'fisica',
-      tipoparte: 1,
+    setActorFisica({
+      nombreActor: '',
+      apelidoPaternoActor: '',
+      apellidoMaternoActor: '',
+      pseudonimoActor: '',
     });
-    setDemandado({
-      nombre: '',
-      apelidoPaterno: '',
-      apellidoMaterno: '',
-      pseudonimo: '',
-      tipoPersona: 'fisica',
-      tipoparte: 2,
+    setActorMoral({
+      nombreActorMoral: '',
+    });
+    setDemandadoFisica({
+      nombreDemandado: '',
+      apelidoPaternoDemandado: '',
+      apellidoMaternoDemandado: '',
+      pseudonimoDemandado: '',
+    });
+    setDemandadoMoral({
+      nombreDemandadoMoral: '',
     });
     setAnexos([]);
     setTipoJuicioId('');
@@ -106,18 +105,22 @@ export default function FormDemanda({ token }) {
   };
 
   const validateForm = () => {
-    const actorRules = {
-      nombre: { required: true },
-      apelidoPaterno: { required: actor.tipoPersona === 'fisica' },
+    const actorRules = actorTab === 0 ? {
+      nombreActor: { required: true },
+      apelidoPaternoActor: { required: true },
+    } : {
+      nombreActorMoral: { required: true },
     };
 
-    const demandadoRules = {
-      nombre: { required: true },
-      apelidoPaterno: { required: demandado.tipoPersona === 'fisica' },
+    const demandadoRules = demandadoTab === 0 ? {
+      nombreDemandado: { required: true },
+      apelidoPaternoDemandado: { required: true },
+    } : {
+      nombreDemandadoMoral: { required: true },
     };
 
-    const actorErrors = validateFields(actor, actorRules);
-    const demandadoErrors = validateFields(demandado, demandadoRules);
+    const actorErrors = validateFields(actorTab === 0 ? actorFisica : actorMoral, actorRules);
+    const demandadoErrors = validateFields(demandadoTab === 0 ? demandadoFisica : demandadoMoral, demandadoRules);
 
     setErrors({
       ...actorErrors,
@@ -129,14 +132,37 @@ export default function FormDemanda({ token }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+  
     if (!validateForm()) return;
 
     const token = await getToken();  
 
+    // Transformar los datos al formato deseado
     const nuevoDocumento = {
-      actor: actor,
-      demandado: demandado,
+      actor: actorTab === 0 ? {
+        nombre: actorFisica.nombreActor,
+        apelidoPaterno: actorFisica.apelidoPaternoActor,
+        apellidoMaterno: actorFisica.apellidoMaternoActor,
+        pseudonimo: actorFisica.pseudonimoActor,
+        tipoPersona: 'fisica',
+        tipoparte: 1,
+      } : {
+        nombre: actorMoral.nombreActorMoral,
+        tipoPersona: 'moral',
+        tipoparte: 1,
+      },
+      demandado: demandadoTab === 0 ? {
+        nombre: demandadoFisica.nombreDemandado,
+        apelidoPaterno: demandadoFisica.apelidoPaternoDemandado,
+        apellidoMaterno: demandadoFisica.apellidoMaternoDemandado,
+        pseudonimo: demandadoFisica.pseudonimoDemandado,
+        tipoPersona: 'fisica',
+        tipoparte: 2,
+      } : {
+        nombre: demandadoMoral.nombreDemandadoMoral,
+        tipoPersona: 'moral',
+        tipoparte: 2,
+      },
       anexos: anexos,
       tipoJuicioId: tipoJuicioId,
     };
@@ -168,7 +194,6 @@ export default function FormDemanda({ token }) {
       </Box>
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
-      {/* <Paper elevation={9} sx={{ padding: 4, minHeight: 'calc(100vh - 100px)', height: '500px', overflowY: 'scroll' }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={12}>
@@ -187,41 +212,41 @@ export default function FormDemanda({ token }) {
                 <Grid item xs={6}>
                   <TextField
                     label="Nombre(s)"
-                    name="nombre"
+                    name="nombreActor"
                     fullWidth
-                    value={actor.nombre}
-                    onChange={(e) => handleInputChange(e, setActor)}
-                    error={!!errors.nombre}
-                    helperText={errors.nombre}
+                    value={actorFisica.nombreActor}
+                    onChange={(e) => handleInputChange(e, setActorFisica)}
+                    error={!!errors.nombreActor}
+                    helperText={errors.nombreActor}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido paterno"
-                    name="apelidoPaterno"
+                    name="apelidoPaternoActor"
                     fullWidth
-                    value={actor.apelidoPaterno}
-                    onChange={(e) => handleInputChange(e, setActor)}
-                    error={!!errors.apelidoPaterno}
-                    helperText={errors.apelidoPaterno}
+                    value={actorFisica.apelidoPaternoActor}
+                    onChange={(e) => handleInputChange(e, setActorFisica)}
+                    error={!!errors.apelidoPaternoActor}
+                    helperText={errors.apelidoPaternoActor}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido materno (Opcional)"
-                    name="apellidoMaterno"
+                    name="apellidoMaternoActor"
                     fullWidth
-                    value={actor.apellidoMaterno}
-                    onChange={(e) => handleInputChange(e, setActor)}
+                    value={actorFisica.apellidoMaternoActor}
+                    onChange={(e) => handleInputChange(e, setActorFisica)}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <TextField
                     label="Pseudónimo (Opcional)"
-                    name="pseudonimo"
+                    name="pseudonimoActor"
                     fullWidth
-                    value={actor.pseudonimo}
-                    onChange={(e) => handleInputChange(e, setActor)}
+                    value={actorFisica.pseudonimoActor}
+                    onChange={(e) => handleInputChange(e, setActorFisica)}
                   />
                 </Grid>
               </>
@@ -231,17 +256,17 @@ export default function FormDemanda({ token }) {
               <Grid item xs={12}>
                 <TextField
                   label="Nombre"
-                  name="nombre"
+                  name="nombreActorMoral"
                   fullWidth
-                  value={actor.nombre}
-                  onChange={(e) => handleInputChange(e, setActor)}
-                  error={!!errors.nombre}
-                  helperText={errors.nombre}
+                  value={actorMoral.nombreActorMoral}
+                  onChange={(e) => handleInputChange(e, setActorMoral)}
+                  error={!!errors.nombreActorMoral}
+                  helperText={errors.nombreActorMoral}
                 />
               </Grid>
             )}
 
-            <Grid item xs={12}>
+            <Grid item xs={12} mt={4}>
               <Typography variant="h6">Demandado</Typography>
             </Grid>
 
@@ -257,41 +282,41 @@ export default function FormDemanda({ token }) {
                 <Grid item xs={6}>
                   <TextField
                     label="Nombre(s)"
-                    name="nombre"
+                    name="nombreDemandado"
                     fullWidth
-                    value={demandado.nombre}
-                    onChange={(e) => handleInputChange(e, setDemandado)}
-                    error={!!errors.nombre}
-                    helperText={errors.nombre}
+                    value={demandadoFisica.nombreDemandado}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
+                    error={!!errors.nombreDemandado}
+                    helperText={errors.nombreDemandado}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido paterno"
-                    name="apelidoPaterno"
+                    name="apelidoPaternoDemandado"
                     fullWidth
-                    value={demandado.apelidoPaterno}
-                    onChange={(e) => handleInputChange(e, setDemandado)}
-                    error={!!errors.apelidoPaterno}
-                    helperText={errors.apelidoPaterno}
+                    value={demandadoFisica.apelidoPaternoDemandado}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
+                    error={!!errors.apelidoPaternoDemandado}
+                    helperText={errors.apelidoPaternoDemandado}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido materno (Opcional)"
-                    name="apellidoMaterno"
+                    name="apellidoMaternoDemandado"
                     fullWidth
-                    value={demandado.apellidoMaterno}
-                    onChange={(e) => handleInputChange(e, setDemandado)}
+                    value={demandadoFisica.apellidoMaternoDemandado}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <TextField
                     label="Pseudónimo (Opcional)"
-                    name="pseudonimo"
+                    name="pseudonimoDemandado"
                     fullWidth
-                    value={demandado.pseudonimo}
-                    onChange={(e) => handleInputChange(e, setDemandado)}
+                    value={demandadoFisica.pseudonimoDemandado}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
                   />
                 </Grid>
               </>
@@ -301,12 +326,12 @@ export default function FormDemanda({ token }) {
               <Grid item xs={12}>
                 <TextField
                   label="Nombre"
-                  name="nombre"
+                  name="nombreDemandadoMoral"
                   fullWidth
-                  value={demandado.nombre}
-                  onChange={(e) => handleInputChange(e, setDemandado)}
-                  error={!!errors.nombre}
-                  helperText={errors.nombre}
+                  value={demandadoMoral.nombreDemandadoMoral}
+                  onChange={(e) => handleInputChange(e, setDemandadoMoral)}
+                  error={!!errors.nombreDemandadoMoral}
+                  helperText={errors.nombreDemandadoMoral}
                 />
               </Grid>
             )}
@@ -314,24 +339,25 @@ export default function FormDemanda({ token }) {
             <Grid item xs={12}>
               <Typography variant="h6">Anexos</Typography>
               <Button
-                variant="outlined"
                 startIcon={<AddCircleOutlineIcon />}
+                variant="contained"
                 onClick={handleAddAnexo}
               >
                 Agregar Anexo
               </Button>
-            </Grid>
-
-            {anexos.map((anexo, index) => (
-              <Grid item xs={12} key={index}>
+              {anexos.map((anexo, index) => (
                 <TextField
+                  key={index}
                   label={`Anexo ${index + 1}`}
+                  fullWidth
                   value={anexo}
                   onChange={(e) => handleAnexoChange(index, e.target.value)}
-                  fullWidth
+                  sx={{ mt: 2 }}
                 />
-              </Grid>
-            ))}
+              ))}
+            </Grid>
+
+         
           </Grid>
         </form>
       </Paper>
