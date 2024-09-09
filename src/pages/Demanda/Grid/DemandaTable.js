@@ -3,20 +3,23 @@ import { Table, TableBody, TableCell, TableContainer, TableRow, Paper, Typograph
 import { useNavigate } from 'react-router-dom';  
 
 export default function DemandaTable({ datos }) {
-  const navigate = useNavigate();  // Hook para navegar
+  const navigate = useNavigate();
 
-  const handleCellClick = (juicioId, materia) => {
+  const handleCellClick = (nombreJuicio, materia, juicioId) => {
 
     const formDemanda = '/api/core/demanda/add';
     const formFamiliar = '/api/core/demanda/familiar';
 
-    const materiaFamiliar = (materia === 'FAMILIAR' && juicioId === 'Familiar (Tradicional)');
+    const materiaFamiliar = (materia === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
     const navegateForm = materiaFamiliar ? formDemanda : (materia === 'FAMILIAR' ? formFamiliar : formDemanda);
 
-    navigate(navegateForm);
-    console.log("valor del juicio "+ juicioId)
-    console.log("valor de la materia  "+ materia)
-
+    // navigate(navegateForm);
+    navigate(navegateForm, {
+      state: { juicioId, nombreJuicio, materia }
+    });
+    // console.log("valor del juicio "+ nombreJuicio)
+    // console.log("valor del juicioID "+ juicioId)
+    // console.log("valor de la materia  "+ materia)
 
   };
 
@@ -44,7 +47,7 @@ export default function DemandaTable({ datos }) {
                         cursor: 'pointer',  
                       },
                     }}
-                    onClick={() => handleCellClick(juicio.nombre, materia)} 
+                    onClick={() => handleCellClick(juicio.nombre, materia, juicio.id)} 
                   >
                     <TableCell>{juicio.nombre}</TableCell>
                   </TableRow>

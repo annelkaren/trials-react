@@ -36,10 +36,11 @@ export const getAllTipoJuicio = async (token) => {
 
 export const addDocumento = async (token, nuevoDocumento) => {
   try {
-    console.log(nuevoDocumento);
+    console.log("estes es el token" + token)
     const response = await axios.post('http://localhost:8888/api/core/documentos', nuevoDocumento, {
       headers: {
         Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
       },
     });
     return response.data;

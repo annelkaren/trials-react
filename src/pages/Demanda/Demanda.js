@@ -56,7 +56,7 @@ export default function Demanda() {
     
       
       <Box   sx={{ padding: 3, height: '500px', overflowY: 'scroll' }}>        
-        <DemandaTable datos={datosAgrupados} />
+        <DemandaTable datos={datosAgrupados}  />
       </Box>
     </>
   );

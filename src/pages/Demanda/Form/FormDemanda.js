@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useContext } from 'react';
 import {
   Container,
   TextField,
@@ -8,15 +8,22 @@ import {
   Typography,
   Grid,
   Paper,
+  Button
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { addDocumento } from '../DemandaService';
-
+import KeycloakConf from '../../../api/keycloakConf'; 
+import { useLocation } from 'react-router-dom';
+import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 export default function FormDemanda({ token }) {
+  const location = useLocation();
+  const { juicioId, nombreJuicio, materia } = location.state || {};
+
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const [tipoJuicioId, setTipoJuicioId] = useState(133); 
+  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId); 
+  const { getToken } = useContext(KeycloakConf);
 
   const [actor, setActor] = useState({
     nombre: '',
@@ -70,8 +77,31 @@ export default function FormDemanda({ token }) {
     }));
   };
 
+
+  const resetForm = () => {
+    setActor({
+      nombre: '',
+      apelidoPaterno: '',
+      apellidoMaterno: '',
+      pseudonimo: '',
+      tipoPersona: 'fisica',
+      tipoparte: 1,
+    });
+    setDemandado({
+      nombre: '',
+      apelidoPaterno: '',
+      apellidoMaterno: '',
+      pseudonimo: '',
+      tipoPersona: 'fisica',
+      tipoparte: 2,
+    });
+    setAnexos([]);
+    setTipoJuicioId('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const token = await getToken();  
     const nuevoDocumento = {
       actor: actor,
       demandado: demandado,
@@ -82,13 +112,17 @@ export default function FormDemanda({ token }) {
     try {
       await addDocumento(token, nuevoDocumento);
       console.log('Documento agregado con éxito');
+       resetForm();
+       SweetAlertSave.showSuccess();
     } catch (error) {
       console.error('Error al agregar el documento:', error);
+      SweetAlertSave.showError();
     }
   };
 
   return (
-    <Container maxWidth="md">
+    <Container >
+        {/* <Container maxWidth="md"> */}
       <Paper elevation={3} sx={{ padding: 3, height: '500px', overflowY: 'scroll' }}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} sx={{ mt: 2 }}>
@@ -241,12 +275,14 @@ export default function FormDemanda({ token }) {
             </Grid>
 
             
-            <Grid item xs={12}>
-              <button type="submit">Enviar</button>
-            </Grid>
+            <Button type="submit" variant="contained" color="success">
+             Guardar
+        </Button>
+           
           </Grid>
         </form>
       </Paper>
+    
     </Container>
   );
 }
