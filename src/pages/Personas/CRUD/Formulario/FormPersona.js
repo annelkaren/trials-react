@@ -315,7 +315,6 @@ const FormPersona = ({ token, onEdit }) => {
     };
 
     try {
-      console.log("---------> ");
       if (persona.id) {
         await updatePersona(token, formData);
       } else {

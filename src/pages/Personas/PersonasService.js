@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const fetchPersonas = async (token, page = 0, size = 20, sort = '') => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/personas`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -21,12 +21,12 @@ export const fetchPersonas = async (token, page = 0, size = 20, sort = '') => {
 };
 
 export const addPersona = async (token, nuevaPersona) => {
-  try {
-    const response = await axios.post(`http://localhost:8888/api/core/personas`, nuevaPersona, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    try {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas`, nuevaPersona, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
 
     return response.data;
   } catch (error) {
@@ -36,9 +36,8 @@ export const addPersona = async (token, nuevaPersona) => {
 };
 
 export const updatePersona = async (token, persona) => {
-  console.log('Datos enviando para actualizar: ', persona);
   try {
-    const response = await axios.put(`http://localhost:8888/api/core/personas`, persona, {
+    const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas`, persona, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json'
@@ -52,16 +51,16 @@ export const updatePersona = async (token, persona) => {
 };
 
 export const deletePersonas = async (token, psid) => {
-  try {
-    await axios.delete(`http://localhost:8888/api/core/personas/${psid}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-  } catch (error) {
-    console.error('Error al eliminar persona:', error);
-    throw error;
-  }
+    try {
+        await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas/${psid}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+    } catch (error) {
+        console.error('Error al eliminar persona:', error);
+        throw error;
+    }
 }
 
 export const fetchPersonaById = async (token, id) => {

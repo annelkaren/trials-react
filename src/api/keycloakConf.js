@@ -4,7 +4,7 @@ import Keycloak from 'keycloak-js';
 const keycloakConf = createContext();
 
 const keycloakConfig = {
-  url: 'http://localhost:8080', 
+  url: process.env.REACT_APP_KEYCLOAK_API_URL,
   realm: 'trials-realm',
   clientId: 'trials-ui',
 };
