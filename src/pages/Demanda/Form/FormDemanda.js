@@ -167,8 +167,8 @@ export default function FormDemanda({ token }) {
         </Button>
       </Box>
 
-      {/* <Paper elevation={9} sx={{ padding: 4, height: '500px', overflowY: 'scroll' }}> */}
-      <Paper elevation={9} sx={{ padding: 4, minHeight: 'calc(100vh - 100px)', height: '500px', overflowY: 'scroll' }}>
+      <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
+      {/* <Paper elevation={9} sx={{ padding: 4, minHeight: 'calc(100vh - 100px)', height: '500px', overflowY: 'scroll' }}> */}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={12}>

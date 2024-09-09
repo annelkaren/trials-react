@@ -55,7 +55,8 @@ export default function Demanda() {
         </Grid>
     
       
-      <Box   sx={{ padding: 3, height: '500px', overflowY: 'scroll' }}>        
+      {/* <Box   sx={{ padding: 3, height: '500px', overflowY: 'scroll' }}>         */}
+      <Box   sx={{ padding: 3 }}>        
         <DemandaTable datos={datosAgrupados}  />
       </Box>
     </>
