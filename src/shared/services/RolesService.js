@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const fetchRoles = async (token) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/roles`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/roles`, {
       headers: {
         Authorization: `Bearer ${token}`,
       }
@@ -17,7 +17,7 @@ export const fetchRoles = async (token) => {
 
 export const fetchRolesByUserId = async (token, userId) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/roles/${userId}`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL +  `/rest/api/core/roles/${userId}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',

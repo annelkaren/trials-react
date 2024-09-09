@@ -3,7 +3,7 @@ import axios from 'axios';
 
 export const fetchEscolaridades = async (token) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/escolaridades`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/escolaridades`, {
       headers: {
         Authorization: `Bearer ${token}`,
       }

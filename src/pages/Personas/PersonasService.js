@@ -65,7 +65,7 @@ export const deletePersonas = async (token, psid) => {
 
 export const fetchPersonaById = async (token, id) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/personas/${id}`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
@@ -80,7 +80,7 @@ export const fetchPersonaById = async (token, id) => {
 
 export const fetchPersonaByCurp = async (token, curp) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/personas/curp/${curp}`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas/curp/${curp}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
