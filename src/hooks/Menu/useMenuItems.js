@@ -32,7 +32,7 @@ export default function useMenuItems() {
             setCargando(true);
             try {
                 const token = getToken();
-                const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/rest/api/core/recursos', {
+                const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/api/core/recursos', {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },

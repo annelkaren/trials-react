@@ -3,7 +3,7 @@ import axios from 'axios';
 // Función para obtener todas las personas desde la API
 export const fetchPersonas = async (token, page = 0, size = 10, sort = '') => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -24,7 +24,7 @@ export const fetchPersonas = async (token, page = 0, size = 10, sort = '') => {
 // Función para agregar una nueva persona a la API
 export const addPersona = async (token, nuevaPersona) => {
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas`, nuevaPersona, {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, nuevaPersona, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -41,7 +41,7 @@ export const addPersona = async (token, nuevaPersona) => {
 export const updatePersona = async (token, persona) => {
     console.log('Datos enviando para actualizar: ', persona);
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas`, persona, {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, persona, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -57,7 +57,7 @@ export const updatePersona = async (token, persona) => {
 // Función para eliminar una persona usando la API
 export const deletePersonas = async (token, psid) => {
     try {
-        await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/personas/${psid}`, {
+        await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/${psid}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },

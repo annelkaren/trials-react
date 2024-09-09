@@ -3,7 +3,7 @@ import axios from 'axios';
 // Función para obtener todas las materias desde la API
 export const fetchMaterias = async (token, page = 0, size = 10, sort = '') => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/materias`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -24,7 +24,7 @@ export const fetchMaterias = async (token, page = 0, size = 10, sort = '') => {
 // Función para agregar una nueva materia a la API
 export const addMateria = async (token, nuevaMateria) => {
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/materias`, nuevaMateria, {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, nuevaMateria, {
             headers: {
                 Authorization: `Bearer ${token}`, // Agregar token a los encabezados
             },
@@ -41,7 +41,7 @@ export const addMateria = async (token, nuevaMateria) => {
 export const updateMateria = async (token, materia) => {
     // console.log('Datos enviando para actualizar: ', materia);
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/materias`, materia, {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, materia, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
@@ -57,7 +57,7 @@ export const updateMateria = async (token, materia) => {
 // Función para eliminar una materia usando la API
 export const deleteMateria = async (token, id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/materias/${id}`, {
+        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
