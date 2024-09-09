@@ -50,7 +50,7 @@ const Sede = () => {
         }
     };
 
-    const handleRefresh = (item) => {
+    const handleRefresh = () => {
         loadList();
     };
 

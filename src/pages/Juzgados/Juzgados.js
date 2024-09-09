@@ -1,12 +1,12 @@
 import React, { useEffect, useState, useContext } from 'react';
 import JuzgadosTable from './CRUD/JuzgadosTable';
-import { fetchJuzgados, deleteJuzgado } from './JuzgadosService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import SweetAlert from '../../components/Alert/SweetAlertDelete/SweetAlertDelete';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import RefreshButton from '../../components/Button/RefreshButton';
+import { deleteJuzgado, fetchJuzgados } from '../../shared/services/JuzgadosService';
 const Juzgados = () => {
 
   const [juzgados, setJuzgados] = useState([]);
