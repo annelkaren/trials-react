@@ -3,7 +3,7 @@ import axios from 'axios';
 // Función para obtener todos los juzgados
 export const fetchJuzgados = async (token, page = 0, size = 10, sort = '') => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/juzgados`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -24,7 +24,7 @@ export const fetchJuzgados = async (token, page = 0, size = 10, sort = '') => {
 export const addJuzgado = async (token, nuevoJuzgado) => {
     try {
 
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/juzgados`, nuevoJuzgado, {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, nuevoJuzgado, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -40,7 +40,7 @@ export const addJuzgado = async (token, nuevoJuzgado) => {
 
 export const updateJuzgado = async (token, juzgado) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/juzgados`, juzgado, {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, juzgado, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -57,7 +57,7 @@ export const updateJuzgado = async (token, juzgado) => {
 // Función para eliminar un juzgado
 export const deleteJuzgado = async (token, id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/juzgados/${id}`, {
+        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
@@ -74,7 +74,7 @@ export const deleteJuzgado = async (token, id) => {
 
 export const fetchJuzgadoById = async (token, id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/juzgados/${id}`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',

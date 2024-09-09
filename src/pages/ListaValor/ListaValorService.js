@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const findAll = async (token, page = 0, size = 10, sort = '') => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/listavalor`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -22,7 +22,7 @@ export const findAll = async (token, page = 0, size = 10, sort = '') => {
 
 export const create = async (token, data) => {
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/listavalor`, data, {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor`, data, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -38,7 +38,7 @@ export const create = async (token, data) => {
 
 export const update = async (token, data) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/listavalor`, data, {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor`, data, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -54,7 +54,7 @@ export const update = async (token, data) => {
 
 export const remove = async (token, id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/listavalor/${id}`, {
+        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -69,7 +69,7 @@ export const remove = async (token, id) => {
 
 export const fetchById = async (token, id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/listavalor/${id}`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',

@@ -3,7 +3,7 @@ import axios from 'axios';
 // Función para obtener todas las oficialias
 export const fetchOficialias = async (token, page = 0, size = 10, sort = '') => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/oficialias`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -25,7 +25,7 @@ export const fetchOficialias = async (token, page = 0, size = 10, sort = '') => 
 export const addOficialia = async (token, nuevaOficialia) => {
     try {
 
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/oficialias`, nuevaOficialia, {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, nuevaOficialia, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
@@ -41,7 +41,7 @@ export const addOficialia = async (token, nuevaOficialia) => {
 // Función para actualizar una oficialia
 export const updateOficialia = async (token, oficialia) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/oficialias`, oficialia, {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, oficialia, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -58,7 +58,7 @@ export const updateOficialia = async (token, oficialia) => {
 // Función para eliminar una oficialia
 export const deleteOficialia = async (token, id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/rest/api/core/oficialias/${id}`, {
+        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
