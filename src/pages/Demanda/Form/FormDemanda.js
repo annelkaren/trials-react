@@ -8,15 +8,17 @@ import {
   Typography,
   Grid,
   Paper,
-  Button
+  Button,
+  Box
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { addDocumento } from '../DemandaService';
 import KeycloakConf from '../../../api/keycloakConf'; 
-import { useLocation } from 'react-router-dom';
+import { useLocation,useNavigate  } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 export default function FormDemanda({ token }) {
   const location = useLocation();
+  const navigate = useNavigate(); 
   const { juicioId, nombreJuicio, materia } = location.state || {};
 
   const [actorTab, setActorTab] = useState(0);
@@ -120,10 +122,30 @@ export default function FormDemanda({ token }) {
     }
   };
 
+  const handleClose = () => {
+    navigate('/api/core/tipojuicio');
+  };
+
   return (
     <Container >
         {/* <Container maxWidth="md"> */}
-      <Paper elevation={3} sx={{ padding: 3, height: '500px', overflowY: 'scroll' }}>
+        {/* <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
+        <Button type="submit" variant="contained" color="success" onClick={handleSubmit}>
+          Guardar 
+        </Button>
+        
+      </Box> */}
+  <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
+        <Button type="submit" variant="contained" color="success" onClick={handleSubmit}>
+          Guardar
+        </Button>
+        <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
+          Cerrar
+        </Button>
+      </Box>
+
+      <Paper elevation={9} sx={{ padding: 4, height: '500px', overflowY: 'scroll' }}>
+        
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2} sx={{ mt: 2 }}>
            
@@ -275,12 +297,13 @@ export default function FormDemanda({ token }) {
             </Grid>
 
             
-            <Button type="submit" variant="contained" color="success">
+            {/* <Button type="submit" variant="contained" color="success">
              Guardar
-        </Button>
+        </Button> */}
            
           </Grid>
         </form>
+        {/* <p>ID del Juicio: {juicioId}</p> */}
       </Paper>
     
     </Container>
