@@ -32,11 +32,6 @@ const OficialiasTable = ({ oficialias, onDelete, onEdit }) => {
   return (
       <Box sx={{ width: '100%' }}>
         <Paper sx={{ width: '100%', mb: 2 }}>
-          <Toolbar>
-            <Typography sx={{ flex: '1 1 100%' }} variant="h6" component="div">
-              Lista de Oficialias
-            </Typography>
-          </Toolbar>
           <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
             <Table sx={{ minWidth: 750 }}>
               <TableHead>
