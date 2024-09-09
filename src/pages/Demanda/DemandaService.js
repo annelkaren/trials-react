@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-const urlMaterias = 'http://localhost:8888/api/core/materias';
-const urlJuicios = 'http://localhost:8888/api/core/tipojuicio';
-const urlDemanda = 'http://localhost:8888/api/core/documentos'
+const urlMaterias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`;
+const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
+const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/core/documentos`;
 
 export const  getAllMaterias = async (token) => {
   try {
@@ -37,7 +37,7 @@ export const getAllTipoJuicio = async (token) => {
 export const addDocumento = async (token, nuevoDocumento) => {
   try {
     console.log("estes es el token" + token)
-    const response = await axios.post('http://localhost:8888/api/core/documentos', nuevoDocumento, {
+    const response = await axios.post(urlDemanda, nuevoDocumento, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',

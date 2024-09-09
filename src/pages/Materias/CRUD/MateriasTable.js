@@ -57,8 +57,8 @@ const MateriasTable = ({ materias, onDelete, onEdit }) => {
                   <TableRow key={materia.id}>
                     {/* <TableCell>{materia.id}</TableCell>  */}
                     <TableCell>{materia.nombre}</TableCell>
-                    <TableCell>{materia.estado}</TableCell>
-                    <TableCell>{materia.audit.fechaAlta}</TableCell>
+                    <TableCell></TableCell>
+                    <TableCell></TableCell>
                     <TableCell align="right">
                       <Stack direction="row" spacing={1}>
                         <Button

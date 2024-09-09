@@ -21,7 +21,7 @@ import EditSede from '../../pages/Sedes/Form/EditSede';
 import Demanda from '../../pages/Demanda/Demanda';
 import FormDemanda from '../../pages/Demanda/Form/FormDemanda';
 import FormDemandaFamiliar from '../../pages/Demanda/Form/FormFamiliar/FormDemandaFamiliar';
-
+import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 
 const router = createBrowserRouter([
   {
@@ -60,10 +60,18 @@ const router = createBrowserRouter([
         element: <Home />,
       },
       {
-        path: '/api/core/personas', // Ruta para juzgados
+        path: '/api/core/personas',
         element: (
           <ProtectedRoute>
             <Personas />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/personas/edit',
+        element: (
+          <ProtectedRoute>
+            <EditPersona />
           </ProtectedRoute>
         ),
       },
