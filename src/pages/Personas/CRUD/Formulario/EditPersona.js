@@ -8,7 +8,6 @@ const EditPersona = () => {
   const location = useLocation();
   const { item } = location.state || {};
   const { getToken } = useContext(keycloakConf);
-
   const navigate = useNavigate();
 
   return (
@@ -20,7 +19,6 @@ const EditPersona = () => {
             navigate('/api/core/personas');
           }}
           onEdit={item}
-          personaToEdit={null}
         />
       ) : (
         <p>No se encontró el registro.</p>

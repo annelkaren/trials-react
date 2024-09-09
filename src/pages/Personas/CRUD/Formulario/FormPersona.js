@@ -20,7 +20,7 @@ import {
   ListItemText,
   Paper,
 } from '@mui/material';
-import { fetchPersonaById, updatePersona } from '../../PersonasService';
+import { addPersona, fetchPersonaById, updatePersona } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { fetchEscolaridades } from '../../../../shared/services/EscolaridadesService';
@@ -38,7 +38,7 @@ function intersection(a, b) {
   return a.filter((value) => b.indexOf(value) !== -1);
 }
 
-const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
+const FormPersona = ({ token, onEdit }) => {
   const navigate = useNavigate();
   const [escolaridades, setEscolaridades] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
@@ -115,35 +115,26 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
   });
 
   useEffect(() => {
+    loadEstados();
     loadEscolaridades();
     loadEstadoCivil();
     loadJuzgados();
-    if (onEdit) {
+    if (onEdit.id) {
       loadbyId();
     } else {
       loadRoles();
-      setPersona({
-        id: '',
-        nombre: '',
-        apellidoPaterno: '',
-        apellidoMaterno: '',
-        curp: '',
-        sexo: '',
-        correoElectronico: '',
-        domicilio: '',
-        estado: '',
-        rfc: '',
-        telefono: '',
-        celular: '',
-        fechaNacimiento: '',
-        estadoCivil: '',
-        ocupacion: '',
-        escolaridad: '',
-        municipioNacimiento: '',
-        estadoNacimiento: '',
-      });
+      persona.curp = onEdit;
     }
-  }, [personaToEdit]);
+  }, [onEdit]);
+
+  const loadEstados = async () => {
+    try {
+      const estadosData = await fetchEstados(token);
+      setEstados(estadosData);
+    } catch (error) {
+      console.error('Error al obtener estados:', error);
+    }
+  };
 
   const loadJuzgados = async () => {
     try {
@@ -324,10 +315,11 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
     };
 
     try {
+      console.log("---------> ");
       if (persona.id) {
         await updatePersona(token, formData);
       } else {
-        onAddPersona();
+        await addPersona(token, formData);
       }
       SweetAlertSave.showSuccess();
       navigate('/api/core/personas');
@@ -337,7 +329,7 @@ const FormPersona = ({ token, onAddPersona, personaToEdit, onEdit }) => {
   };
 
   const fetchMunicipios = function (event) {
-    persona.domicilio.municipio = '';
+    persona.domicilio.municipio = "";
     const loadMunicipios = async () => {
       try {
         const estadoData = estados.filter(estado => estado.name === event.target.value);
