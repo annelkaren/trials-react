@@ -9,17 +9,11 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
-  Toolbar,
-  Typography,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
-import EditIcon from '@mui/icons-material/Edit';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 
 const PersonasTable = ({ 
   personas, 
-  onDelete, 
   onEdit,
   pageable, 
   page,

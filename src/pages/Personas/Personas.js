@@ -16,7 +16,6 @@ const Personas = () => {
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const [personaToEdit, setPersonaToEdit] = useState(null); 
   const { getToken } = useContext(KeycloakConf);
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState([]);
@@ -30,8 +29,8 @@ const Personas = () => {
     const token = getToken();
     try {
       const data = await fetchPersonas(token, page, rowsPerPage);
-      setPersonas(data.data.content);
-      setPageable(data.data.page);
+      setPersonas(data.content);
+      setPageable(data.page);
     } catch (error) {
       console.error('Error cargando personas:', error);
     } finally {
