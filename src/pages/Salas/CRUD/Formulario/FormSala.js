@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
+import { FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
   Select, MenuItem, InputLabel, Grid, Button, Divider,
   Box, TextField,
   FormHelperText
@@ -16,9 +15,9 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const [formData, setFormData] = useState({
     nombre: '',
     estado: '',
-    juez: null,  // Inicializado como null para manejar los cambios correctamente
-    bloque: null, // Inicializado como null para manejar los cambios correctamente
-    juzgado: null, // Inicializado como null para manejar los cambios correctamente
+    juez: null,  
+    bloque: null, 
+    juzgado: null,
     version: null
   });
 
@@ -49,11 +48,14 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         id: sala.id,
         nombre: sala.nombre,
         estado: sala.estado,
-        juez: sala.juez_id ? { id: sala.juez_id, version: sala.juez_version  } : null,
-        bloque: sala.bloque ? { id: sala.bloque.id } : null,
-        juzgado: sala.juzgado_id ? { id: sala.juzgado_id, version: sala.juzgado_version } : null,
+        juez: sala.juez ? { id: sala.juez.id }  : null,
+        bloque: sala.bloque ?  {id: sala.bloque.id }  : null,
+        juzgado: sala.juzgado ? { id: sala.juzgado.id } : null,
         version: sala.version
       });
+
+      console.log("setFormData", formData);
+      
     } catch (error) {
       console.error('Error al obtener la sala:', error);
     }
@@ -102,7 +104,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
     // Definir las reglas de validación
     const rules = {
-      nombre: { required: true },
       estado: { required: true },
       juez: { required: true },
       bloque: { required: true },
@@ -121,10 +122,11 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
     let formDataToSubmit = {
       ...formData,
+      audit: {}
       
     };
 
-    console.log(formData);
+    console.log("data enviada", formData);
     
 
     try {
@@ -164,27 +166,21 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const handleBloqueChange = (event) => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      bloque: { id: event.target.value } // Actualizar el objeto bloque
+      bloque: { id: event.target.value }
     }));
   };
 
   const handleJuzgadoChange = (event) => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      juzgado: {
-        ...prevFormData.juzgado, // Mantén las propiedades existentes de juzgado
-        id: event.target.value // Actualiza solo el id
-      }
+      juzgado: {id: event.target.value }
     }));
   };
 
   const handleJuecesChange = (event) => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      juez: {
-        ...prevFormData.juez, // Mantén las propiedades existentes de juzgado
-        id: event.target.value // Actualiza solo el id
-      }
+      juez: { id: event.target.value }
     }));
   };
 
@@ -236,7 +232,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               onChange={handleChange} // Actualización de campo de texto
               error={!!errorMessages.nombre}
               helperText={errorMessages.nombre}
-              disabled={onEdit ? true : false}
+              disabled={ true }
             />
           </FormControl>
         </Grid>
@@ -266,7 +262,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
             <Select
               labelId="select-jueces-label"
               value={formData.juez?.id || ''}
-              onChange={handleJuecesChange} // Actualización de campo juez
+              onChange={handleJuecesChange} 
               required
             >
               {jueces.map((juez) => (

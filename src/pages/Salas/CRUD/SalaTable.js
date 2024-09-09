@@ -1,19 +1,19 @@
 import React from 'react';
 import {
-    Box,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TablePagination,
-    Toolbar,
-    Typography,
-    Stack,
-    Button,
-  } from '@mui/material';
+  Box,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TablePagination,
+  Toolbar,
+  Typography,
+  Stack,
+  Button,
+} from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 
 const SalasTable = ({ salas, onDelete, onEdit }) => {
@@ -45,6 +45,7 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
                 <TableCell>Juez</TableCell>
                 <TableCell>Juzgado</TableCell>
                 <TableCell>Horario</TableCell>
+                <TableCell>Estatus</TableCell>
                 <TableCell align="center">Acciones</TableCell>
               </TableRow>
             </TableHead>
@@ -54,27 +55,29 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
                 .map((sala) => (
                   <TableRow
                     key={sala.id}
-                    onClick={() => onEdit(sala)} 
-                    hover 
-                    style={{ cursor: 'pointer' }} 
+                    onClick={() => onEdit(sala)}
+                    hover
+                    style={{ cursor: 'pointer' }}
                   >
                     <TableCell>{sala.nombre}</TableCell>
                     <TableCell>{sala.juez}</TableCell>
                     <TableCell>{sala.juzgado}</TableCell>
-                    <TableCell>{sala.bloque.horaInicial + ' - ' + sala.bloque.horaFinal}</TableCell>
+                    <TableCell>{sala.horario}</TableCell>
+                    <TableCell>
+                      {sala.estado == "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
+                    </TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
                         <Button
                           variant="outlined"
                           size="small"
                           color="error"
-                          startIcon={<DeleteIcon />}
                           onClick={(event) => {
                             event.stopPropagation();
-                            onDelete(sala.id, sala.nombre); 
+                            onDelete(sala.id, sala.nombre);
                           }}
                         >
-                          Borrar
+                          <DeleteIcon />
                         </Button>
                       </Stack>
                     </TableCell>

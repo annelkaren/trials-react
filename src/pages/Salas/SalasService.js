@@ -14,7 +14,7 @@ export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre =
           nombre
         },
       });
-  
+      
       return response.data.content;
     } catch (error) {
       console.error('Error al listar salas:', error);
@@ -42,8 +42,9 @@ export const create = async (token, nuevaSala) => {
   
   
   export const update = async (token, sala) => {
-    console.log(sala);
-    
+
+
+    console.log(sala)
     try {
         const response = await axios.put(`http://localhost:8888/api/core/salas`, sala, {
             headers: {
@@ -52,7 +53,7 @@ export const create = async (token, nuevaSala) => {
             },
           
         });
-        return response.data; 
+        return response; 
     } catch (error) {
         console.error('Error al actualizar sala:', error);
         throw error; 

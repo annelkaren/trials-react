@@ -10,15 +10,15 @@ const EditSala = () => {
   const { sala } = location.state || {};
   const { getToken } = useContext(KeycloakConf);
   
-  const navigate = useNavigate(); // Inicializa useNavigate
+  const navigate = useNavigate(); 
 
   return (
     <>
       {sala ? (
         <FormSala
         token={getToken()}
-        onAdd={() => navigate('/api/core/salas')} // Cambié `onAddSala` a `onAdd`
-        onEdit={sala} // Cambié `salaToEdit` a `onEdit`
+        onAdd={() => navigate('/api/core/salas')}
+        onEdit={sala}
       />
       ) : (
         <p>No se encontró el registro.</p>
