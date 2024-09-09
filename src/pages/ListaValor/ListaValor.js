@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useContext } from 'react';
 import ListaValorTable from './CRUD/ListaValorTable';
 import { findAll, remove } from './ListaValorService';
@@ -10,8 +9,11 @@ import AddIcon from '@mui/icons-material/Add';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 
 const ListaValor = () => {
-  const [list, setData] = useState([]);
+  const [elementList, setElementList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pageable, setPageable] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
 
@@ -20,8 +22,9 @@ const ListaValor = () => {
       setLoading(true);
       const token = getToken();
       try {
-        const data = await findAll(token);
-        setData(data);
+        const response = await findAll(token, page, rowsPerPage);
+        setElementList(response.data.content);
+        setPageable(response.data.page);
       } catch (error) {
         console.error('Error cargando la lista:', error);
       } finally {
@@ -29,7 +32,7 @@ const ListaValor = () => {
       }
     };
     loadList();
-  }, [getToken]);
+  }, [getToken, page, rowsPerPage]);
 
 
   const handleDelete = async (id, itemName) => {
@@ -38,7 +41,7 @@ const ListaValor = () => {
       const token = getToken();
       try {
         await remove(token, id);
-        setData(list.filter(list => list.id !== id));
+        setElementList(elementList.filter(list => list.id !== id));
         SweetAlert.showSuccess(itemName);
       } catch (error) {
         console.error('Error eliminando registro:', error);
@@ -64,9 +67,14 @@ const ListaValor = () => {
       <Box>
         {loading ? <p>Cargando...</p> : (
           <ListaValorTable
-            list={list}
-            onDelete={handleDelete}
-            onEdit={handleEdit}
+            list = {elementList}
+            onDelete = {handleDelete}
+            onEdit = {handleEdit}
+            pageable = {pageable}
+            page = {page}
+            setPage = {setPage}
+            rowsPerPage = {rowsPerPage}
+            setRowsPerPage = {setRowsPerPage}
           />
         )}
       </Box>

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const findAll = async (token, page = 0, size = 10, sort = '') => {
+export const findAll = async (token, page = 0, size = 25, sort = '') => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor`, {
             headers: {
@@ -13,7 +13,7 @@ export const findAll = async (token, page = 0, size = 10, sort = '') => {
             },
         });
 
-        return response.data.data.content;
+        return response.data;
     } catch (error) {
         console.error('Error al listar los registros:', error);
         throw error;

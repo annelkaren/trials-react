@@ -13,20 +13,25 @@ import GenericModal from '../../components/Modal/Modal';
 const Personas = () => {
   const [personas, setPersonas] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pageable, setPageable] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [personaToEdit, setPersonaToEdit] = useState(null); 
   const { getToken } = useContext(KeycloakConf);
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState([]);
   const navigate = useNavigate();
-
+  
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
 
-  const loadList = async () => {
+  const loadPersonas = async () => {
     setLoading(true);
     const token = getToken();
     try {
-      const data = await fetchPersonas(token);
-      setPersonas(data);
+      const data = await fetchPersonas(token, page, rowsPerPage);
+      setPersonas(data.data.content);
+      setPageable(data.data.page);
     } catch (error) {
       console.error('Error cargando personas:', error);
     } finally {
@@ -35,11 +40,11 @@ const Personas = () => {
   };
 
   useEffect(() => {
-    loadList();
-  }, [getToken]);
+    loadPersonas();
+  }, [getToken, page, rowsPerPage]);
 
   const handleRefresh = () => {
-    loadList();
+    loadPersonas();
   };
 
   const updateCurp = function (event) {
@@ -87,9 +92,14 @@ const Personas = () => {
           </Grid>
         </GenericModal>
         {loading ? <p>Cargando...</p> : (
-          <PersonasTable
-            personas={personas}
-            onEdit={handleEditPersona}
+          <PersonasTable 
+            personas={personas} 
+            onEdit={handleEditPersona} // Pasamos la función de editar
+            pageable = {pageable}
+            page = {page}
+            setPage = {setPage}
+            rowsPerPage = {rowsPerPage}
+            setRowsPerPage = {setRowsPerPage}
           />
         )}
       </Box>
