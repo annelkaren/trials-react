@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Función para obtener todas las personas desde la API
-export const fetchPersonas = async (token, page = 0, size = 10, sort = '') => {
+export const fetchPersonas = async (token, page = 0, size = 25, sort = '') => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, {
             headers: {
@@ -14,7 +14,7 @@ export const fetchPersonas = async (token, page = 0, size = 10, sort = '') => {
             },
         });
 
-    return response.data.content;
+        return response.data;
   } catch (error) {
     console.error('Error al listar personas:', error);
     throw error;

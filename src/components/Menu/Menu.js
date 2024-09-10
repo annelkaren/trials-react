@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Drawer, List, ListItem, ListItemText, ListItemIcon, Toolbar, Divider } from '@mui/material';
 import { Link } from 'react-router-dom';
@@ -34,14 +33,12 @@ const Menu = () => {
           </Link>
         </ListItem>
         {!cargando && items.length > 0 && items.map((item) => (
-          <Link to={item.path} style={{ color: 'white', textDecoration: 'none' }}>
-            <ListItem button key={item.name}>
+          <Link to={item.path} style={{ color: 'white', textDecoration: 'none' }} key={item.name}>
+            <ListItem button>
               <ListItemIcon>
                 {item.icon}
               </ListItemIcon>
-
               <ListItemText primary={item.displayName || item.name} style={{ color: 'white' }} />
-
             </ListItem>
           </Link>
         ))}

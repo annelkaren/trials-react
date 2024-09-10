@@ -19,6 +19,9 @@ import EditOficialia from '../../pages/Oficialias/CRUD/EditOficialia';
 import Sede from '../../pages/Sedes/Sede';
 import CreateSede from '../../pages/Sedes/Form/CreateSede';
 import EditSede from '../../pages/Sedes/Form/EditSede';
+import Demanda from '../../pages/Demanda/Demanda';
+import FormDemanda from '../../pages/Demanda/Form/FormDemanda';
+import FormDemandaFamiliar from '../../pages/Demanda/Form/FormFamiliar/FormDemandaFamiliar';
 import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
@@ -162,6 +165,31 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <EditSede />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/tipojuicio',
+        element: (
+          <ProtectedRoute>
+            <Demanda/>
+          </ProtectedRoute>
+        ),
+      },
+
+      {
+        path: '/api/core/demanda/add',
+        element: (
+          <ProtectedRoute>
+          <FormDemanda/>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/demanda/familiar',
+        element: (
+          <ProtectedRoute>
+           <FormDemandaFamiliar/>
           </ProtectedRoute>
         ),
       },
