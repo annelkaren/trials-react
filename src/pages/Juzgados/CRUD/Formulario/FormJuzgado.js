@@ -16,12 +16,13 @@ import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { findAll } from '../../../Sedes/SedeService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
+import SelectAllTransferList from '../../../../components/TransferList/TransferListGeneric';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const [juzgado, setJuzgado] = useState({
@@ -162,7 +163,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           >
             Cerrar
           </Button>
-        </Grid></Grid>
+        </Grid>
+      </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Divider />
       </Box>
@@ -228,6 +230,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
             </Select>
             {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
           </FormControl>
+        </Grid>
+        <Grid item xs={12} sm={12} md={12}>
+          <SelectAllTransferList/>
         </Grid>
       </Grid>
     </form>
