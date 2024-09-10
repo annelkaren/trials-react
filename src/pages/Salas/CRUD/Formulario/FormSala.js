@@ -267,7 +267,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
             >
               {jueces.map((juez) => (
                 <MenuItem key={juez.id} value={juez.id}>
-                  {juez.nombre}
+                  {juez.nombreCompleto}
                 </MenuItem>
               ))}
             </Select>

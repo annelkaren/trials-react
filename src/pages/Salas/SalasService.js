@@ -3,7 +3,7 @@ import axios from 'axios';
 // Función para obtener todas las salas
 export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre = '') => {
     try {
-      const response = await axios.get(`http://localhost:8888/api/core/salas`, {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -14,6 +14,8 @@ export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre =
           nombre
         },
       });
+      
+      console.log(response.data);
       
       return response.data.content;
     } catch (error) {
@@ -27,7 +29,7 @@ export const create = async (token, nuevaSala) => {
     
     try {
       
-      const response = await axios.post(`http://localhost:8888/api/core/salas`, nuevaSala, {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, nuevaSala, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -46,7 +48,7 @@ export const create = async (token, nuevaSala) => {
 
     console.log(sala)
     try {
-        const response = await axios.put(`http://localhost:8888/api/core/salas`, sala, {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, sala, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json' 
@@ -63,7 +65,7 @@ export const create = async (token, nuevaSala) => {
   // Función para eliminar un sala
   export const deleteSalas = async (token, id) => {
     try {
-      const response = await axios.delete(`http://localhost:8888/api/core/salas/${id}`, {
+      const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL +`/api/core/salas/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -79,7 +81,7 @@ export const create = async (token, nuevaSala) => {
   
   export const fetchSalasById = async (token, id) => {
     try {
-      const response = await axios.get(`http://localhost:8888/api/core/salas/${id}`, {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -95,14 +97,15 @@ export const create = async (token, nuevaSala) => {
   
 export const findAllBloques = async (token) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/bloques`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
       
     });
 
-    return response.data;
+    
+    return response.data.content;
   } catch (error) {
     console.error('Error al listar los bloques:', error);
     throw error;
@@ -112,7 +115,7 @@ export const findAllBloques = async (token) => {
 
 export const findAllJuzgados = async (token) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/juzgados/all`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/all`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -128,12 +131,13 @@ export const findAllJuzgados = async (token) => {
 
 export const findAllJueces = async (token) => {
   try {
-    const response = await axios.get(`http://localhost:8888/api/core/personas/jueces`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/jueces`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
       
     });
+    
 
     return response.data;
   } catch (error) {

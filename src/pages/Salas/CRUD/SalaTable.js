@@ -46,7 +46,6 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
                 <TableCell>Juzgado</TableCell>
                 <TableCell>Horario</TableCell>
                 <TableCell>Estatus</TableCell>
-                <TableCell align="center">Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -62,25 +61,11 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
                     <TableCell>{sala.nombre}</TableCell>
                     <TableCell>{sala.juez}</TableCell>
                     <TableCell>{sala.juzgado}</TableCell>
-                    <TableCell>{sala.horario}</TableCell>
+                    <TableCell>{sala.bloque.horaInicial + ' - ' + sala.bloque.horaFinal}</TableCell>
                     <TableCell>
                       {sala.estado == "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
-                    <TableCell align="center">
-                      <Stack direction="row" spacing={1}>
-                        <Button
-                          variant="outlined"
-                          size="small"
-                          color="error"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            onDelete(sala.id, sala.nombre);
-                          }}
-                        >
-                          <DeleteIcon />
-                        </Button>
-                      </Stack>
-                    </TableCell>
+                   
                   </TableRow>
                 ))}
               {salas.length === 0 && (
