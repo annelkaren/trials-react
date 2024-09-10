@@ -76,7 +76,6 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const loadSedes = async () => {
     try {
       const sedes = await findAll(token);
-      console.log(sedes);
       setSedes(sedes.content);
     } catch (error) {
       console.error('Error al obtener sedes:', error);
