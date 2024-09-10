@@ -41,8 +41,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const getById = async () => {
     try {
       const sala = await fetchSalasById(token, onEdit.id);
-      console.log('la sala es:', sala);
-      
       
       setFormData({
         id: sala.id,
@@ -53,8 +51,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         juzgado: sala.juzgado ? { id: sala.juzgado.id } : null,
         version: sala.version
       });
-
-      console.log("setFormData", formData);
       
     } catch (error) {
       console.error('Error al obtener la sala:', error);
@@ -126,30 +122,23 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       
     };
 
-    console.log("data enviada", formData);
-    
-
     try {
       if (formData.id) {
-        // Si existe un ID, es una actualización
         await update(token, formDataToSubmit);
       } else {
-        // Si no existe un ID, es una creación
+
         await create(token, formDataToSubmit);
       }
 
-      // Llamar a la función onAdd (si está definida) para actualizar la lista o realizar otras acciones
       if (onAdd) {
         onAdd();
       }
 
-      // Resetear el formulario
       resetForm();
 
-      // Mostrar mensaje de éxito
       SweetAlertSave.showSuccess();
     } catch (error) {
-      // Manejar errores
+
       console.error('Error al guardar el registro:', error);
       SweetAlertSave.showError();
     }
@@ -187,7 +176,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const handleEstadoChange = (event) => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      estado: event.target.value // Actualizar el estado
+      estado: event.target.value 
     }));
   };
 
@@ -221,7 +210,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth margin="normal">
+          <FormControl fullWidth variant="outlined">
             <TextField
               name="nombre"
               inputProps={{  }}
@@ -229,7 +218,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               variant="outlined"
               fullWidth
               value={formData.nombre}
-              onChange={handleChange} // Actualización de campo de texto
+              onChange={handleChange} 
               error={!!errorMessages.nombre}
               helperText={errorMessages.nombre}
               disabled={ true }
@@ -238,12 +227,13 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth margin="normal">
+          <FormControl fullWidth variant="outlined">
             <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
             <Select
               labelId="select-juzgado-label"
               value={formData.juzgado?.id || ''}
-              onChange={handleJuzgadoChange} // Actualización de campo juzgado
+              onChange={handleJuzgadoChange} 
+              label="Juzgado"
               required
             >
               {juzgados.map((juzgado) => (
@@ -257,13 +247,14 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth margin="normal">
+          <FormControl fullWidth variant="outlined">
             <InputLabel id="select-jueces-label">Jueces</InputLabel>
             <Select
               labelId="select-jueces-label"
               value={formData.juez?.id || ''}
               onChange={handleJuecesChange} 
               required
+              label="Jueces"
             >
               {jueces.map((juez) => (
                 <MenuItem key={juez.id} value={juez.id}>
@@ -293,14 +284,14 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth margin="normal">
+          <FormControl  fullWidth variant="outlined" >
             <InputLabel id="estado-label">Estado</InputLabel>
             <Select
               labelId="estado-label"
               name="estado"
               value={formData.estado || ''}
               onChange={handleEstadoChange}
-              label="Activar o desactivar estado"
+              label="Estado"
             >
               <MenuItem value="ACTIVE">Activo</MenuItem>
               <MenuItem value="INACTIVE">Inactivo</MenuItem>

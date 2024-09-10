@@ -14,14 +14,22 @@ const Salas = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const { getToken } = useContext(KeycloakConf);
+  const [pageable, setPageable] = useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(25);
+
+
   const navigate = useNavigate();
   const loadSalas = async () => {
     setLoading(true);
     const token = getToken();
 
     try {
-      const salasData = await fetchSalas(token, 0, 10, '', searchQuery);
-      setSalas(salasData);
+      const salasData = await fetchSalas(token, page, rowsPerPage, '', searchQuery);
+      console.log(salasData);
+      
+      setSalas(salasData.content);
+      setPageable(salasData.page)
     } catch (error) {
       console.log(error);
 
@@ -33,24 +41,7 @@ const Salas = () => {
 
   useEffect(() => {
     loadSalas();
-  }, [getToken]);
-
-  const handleDeleteSalas = async (id, itemName) => {
-    const confirmed = await SweetAlert.confirmDeletion(itemName);
-    if (confirmed) {
-      const token = getToken();
-      try {
-        await deleteSalas(token, id);
-        setSalas(salas.filter(sala => sala.id !== id));
-        SweetAlert.showSuccess(itemName);
-      } catch (error) {
-        console.error('Error:', error);
-        SweetAlert.showError(itemName);
-      }
-    } else {
-      SweetAlert.showError(itemName);
-    }
-  };
+  }, [getToken, page, rowsPerPage]);
 
   const handleRefresh = (item) => {
     setSearchQuery("");
@@ -101,9 +92,12 @@ const Salas = () => {
         {loading ? <p>Cargando ...</p> : (
           <SalaTable
             salas={salas}
-            onDelete={handleDeleteSalas}
             onEdit={handleEditSalas}
-
+            pageable = {pageable}
+            page = {page}
+            setPage = {setPage}
+            rowsPerPage = {rowsPerPage}
+            setRowsPerPage = {setRowsPerPage}
           />
         )}
       </Box>

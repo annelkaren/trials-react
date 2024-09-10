@@ -8,26 +8,22 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
   Toolbar,
   Typography,
   Stack,
   Button,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 
-const SalasTable = ({ salas, onDelete, onEdit }) => {
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(5);
-
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
-    setPage(0);
-  };
+const SalasTable = ({ 
+  salas, 
+  onEdit,
+  pageable, 
+  page,
+  setPage,
+  rowsPerPage,
+  setRowsPerPage
+   }) => {
 
   return (
     <Box sx={{ width: '100%' }}>
@@ -78,16 +74,12 @@ const SalasTable = ({ salas, onDelete, onEdit }) => {
             </TableBody>
           </Table>
         </TableContainer>
-        <TablePagination
-          rowsPerPageOptions={[5, 10, 25]}
-          component="div"
-          count={salas.length}
-          rowsPerPage={rowsPerPage}
-          page={page}
-          labelRowsPerPage="Filas por página"
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
-          onPageChange={handleChangePage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
+        <PaginationGeneric
+          pageable = {pageable}
+          page = {page}
+          setPage = {setPage}
+          rowsPerPage = {rowsPerPage}
+          setRowsPerPage = {setRowsPerPage}
         />
       </Paper>
     </Box>

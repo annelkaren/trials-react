@@ -15,9 +15,8 @@ export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre =
         },
       });
       
-      console.log(response.data);
       
-      return response.data.content;
+      return response.data;
     } catch (error) {
       console.error('Error al listar salas:', error);
       throw error; 
