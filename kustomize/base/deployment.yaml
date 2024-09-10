@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: trials
+  name: trials-react
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: trials-ui
+          image: pjpuebla.azurecr.io/trialsreact:20240909.14
+          ports:
+            - name: http
+              containerPort: 3000
+#          readinessProbe:
+#            httpGet:
+#              path: /rest/actuator/health
+#              port: 8888
