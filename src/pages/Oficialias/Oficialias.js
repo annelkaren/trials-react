@@ -23,9 +23,10 @@ const Oficialias = () => {
     const token = getToken();
     try {
       const [oficialiasData] = await Promise.all([
-        fetchOficialias(token),
+        fetchOficialias(token, page, rowsPerPage),
       ]);
-      setOficialias(oficialiasData);
+      setOficialias(oficialiasData.content);
+      setPageable(oficialiasData.page);
     } catch (error) {
       console.error('Error cargando oficialias:', error);
     } finally {
@@ -34,21 +35,6 @@ const Oficialias = () => {
   };
 
   useEffect(() => {
-    const loadOficialias = async () => {
-      setLoading(true);
-      const token = getToken();
-      try {
-        const [oficialiasData] = await Promise.all([
-          fetchOficialias(token, page, rowsPerPage),
-        ]);
-        setOficialias(oficialiasData.data.content);
-        setPageable(oficialiasData.data.page);
-      } catch (error) {
-        console.error('Error cargando oficialias:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     loadOficialias();
   }, [getToken, page, rowsPerPage]);
 

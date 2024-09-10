@@ -56,8 +56,12 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
     const loadSedes = async () => {
       try {
-        const sedesData = await findAll(token);
-        setSedes(sedesData);
+        const response = await findAll(token);
+        if (response && Array.isArray(response.content)) {
+          setSedes(response.content);
+        } else {
+          console.error('La respuesta no contiene un array en `content`:', response);
+        }
       } catch (error) {
         console.error('Error al obtener las sedes:', error);
       }
@@ -65,8 +69,12 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
     const loadTipoOficialia = async () => {
       try {
-        const tipoOficialiaData = await fetchTipoOficialia(token);
-        setTipoOficialias(tipoOficialiaData);
+        const tipoOficialiaData = await fetchTipoOficialia(token);    
+        if (Array.isArray(tipoOficialiaData)) {
+          setTipoOficialias(tipoOficialiaData);
+        } else {
+          console.error('La respuesta no es un array:', tipoOficialiaData);
+        }
       } catch (error) {
         console.error('Error al obtener los tipos de oficialia:', error);
       }
