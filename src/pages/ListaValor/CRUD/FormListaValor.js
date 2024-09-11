@@ -13,10 +13,13 @@ import {
 import { create, update } from '../ListaValorService';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const FormListaValor = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate(); 
   const [data, setData] = useState({
     id: '',
     nombre: '',
@@ -76,8 +79,10 @@ const FormListaValor = ({ token, onAdd, onEdit }) => {
     try {
       if (data.id) {
         await update(token, formData);
+        showUpdateSnackbar('Registro actualizado con éxito', 'success');
       } else {
         await create(token, formData);
+        showSnackbar('Registro guardado con éxito', 'success');
       }
 
       if (onAdd) {
@@ -85,10 +90,9 @@ const FormListaValor = ({ token, onAdd, onEdit }) => {
       }
 
       resetForm();
-      SweetAlertSave.showSuccess();
     } catch (error) {
       console.error('Error al guardar el registro:', error);
-      SweetAlertSave.showError();
+      showSnackbar('¡Algo salió mal!', 'error');
     }
   };
 
