@@ -13,6 +13,7 @@ import {
   Typography,
   Stack,
   Button,
+  Tooltip,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
@@ -54,18 +55,19 @@ const JuzgadosTable = ({
                     <TableCell>{juzgado.estado}</TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
+                      <Tooltip title="Eliminar">
                         <Button
                           variant="outlined"
                           size="small"
                           color="error"
-                          startIcon={<DeleteIcon />}
                           onClick={(event) => {
                             event.stopPropagation();
                             onDelete(juzgado.id, juzgado.nombre); // Llama a la función de eliminar
                           }}
                         >
-                          Borrar
+                          <DeleteIcon />
                         </Button>
+                        </Tooltip>
                       </Stack>
                     </TableCell>
                   </TableRow>

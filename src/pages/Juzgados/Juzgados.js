@@ -22,7 +22,6 @@ const Juzgados = () => {
     const token = getToken();
     try {
       const juzgadosData = await fetchJuzgados(token, page, rowsPerPage);
-      console.log(juzgadosData);
       setJuzgados(juzgadosData.content);
       setPageable(juzgadosData.page);
     } catch (error) {
