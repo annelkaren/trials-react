@@ -3,20 +3,24 @@ import Snackbar from '@mui/material/Snackbar';
 import SnackbarContent from '@mui/material/SnackbarContent';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ErrorIcon from '@mui/icons-material/Error';
 import { styled } from '@mui/system';
 
 const StyledSnackbarContent = styled(SnackbarContent)(({ type }) => ({
-  backgroundColor: type === 'success' ? '#red' : '#f44336',
+  backgroundColor: type === 'success' ? 'red' : 'orange',
   color: 'white',
-  '& .toast-title': {
-    fontWeight: 'bold',
-  },
-  '& .toast-message': {
-    fontSize: '1rem',
-  },
+  display: 'flex',
+  alignItems: 'center',
+  padding: '8px 16px',
+  borderRadius: 4,
+  width: 'auto',
+  maxWidth: 'calc(100% - 32px)',
 }));
 
 const ToastAlertDelete = ({ open, onClose, message, type }) => {
+  const icon = type === 'success' ? <CheckCircleIcon /> : <ErrorIcon />;
+  
   return (
     <Snackbar
       open={open}
@@ -36,19 +40,20 @@ const ToastAlertDelete = ({ open, onClose, message, type }) => {
       <StyledSnackbarContent
         type={type}
         message={
-          <span>
-            <div className="toast-title">
-              {type === 'success' ? '¡Excelente!' : 'Error'}
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ marginRight: 8 }}>
+              {icon}
             </div>
-            <div className="toast-message">{message}</div>
-          </span>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ fontWeight: 'bold' }}>
+                {type === 'success' ? '¡Excelente!' : 'Error'}
+              </div>
+              <div>
+                {message}
+              </div>
+            </div>
+          </div>
         }
-        sx={{
-          width: 'auto',
-          maxWidth: 'calc(100% - 32px)',
-          borderRadius: 4,
-          padding: '8px 16px',
-        }}
       />
     </Snackbar>
   );

@@ -6,20 +6,30 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Button from '@mui/material/Button';
 
 const ConfirmationDialog = ({ open, onClose, onConfirm, message }) => {
+  const dialogTitleStyle = { textAlign: 'center' };
+  const dialogContentStyle = { textAlign: 'center' };
+  const dialogActionsStyle = { justifyContent: 'center' };
+
   return (
     <Dialog open={open} onClose={onClose}>
-      <DialogTitle>Confirmación</DialogTitle>
-      <DialogContent>
+      <DialogTitle style={dialogTitleStyle}>¿Eliminar el registro?</DialogTitle>
+      <DialogContent style={dialogContentStyle}>
         {message}
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancelar</Button>
+      <DialogActions style={dialogActionsStyle}>
+        <Button
+          onClick={onClose}
+          className="custom-swal-button mui-button mui-button--error"
+        >
+          Cancelar
+        </Button>
         <Button
           onClick={() => {
             onConfirm();
             onClose();
           }}
           color="primary"
+          className="custom-swal-button mui-button mui-button--success"
         >
           Confirmar
         </Button>

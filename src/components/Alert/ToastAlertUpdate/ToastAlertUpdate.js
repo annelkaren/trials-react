@@ -84,6 +84,7 @@ export const ToastAlertUpdateProvider = ({ children }) => {
       <Dialog open={dialogOpen} onClose={() => handleDialogClose()}>
         <DialogTitle>{dialogTitle}</DialogTitle>
         <DialogContent>
+          {/* Aquí puedes añadir contenido si es necesario */}
         </DialogContent>
         <DialogActions>
           {dialogActions.cancel && (

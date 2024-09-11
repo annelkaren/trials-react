@@ -20,8 +20,12 @@
 }
 
 /* Hover effects */
-.custom-swal-button:hover {
-  filter: brightness(0.9); /* Efecto hover */
+.custom-swal-button.mui-button--success:hover {
+  background-color: #1b5e20; /* Color de éxito más oscuro */
+}
+
+.custom-swal-button.mui-button--error:hover {
+  background-color: #c62828; /* Color de error más oscuro */
 }
 
 .custom-swal-button:focus {
