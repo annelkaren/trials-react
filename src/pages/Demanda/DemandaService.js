@@ -52,11 +52,14 @@ export const getSello = async (token, documentoId) => {
   try {
 
     const response = await axios.get(urlDemanda + `/${documentoId}/sello`, {
+      responseType: 'arraybuffer',
       headers: {
         Authorization: `Bearer ${token}`,
       },
     });
+    //console.log(response.data);
     return response.data;
+
   } catch (error) {
     console.error('Error al generar el sello:', error);
     throw error;

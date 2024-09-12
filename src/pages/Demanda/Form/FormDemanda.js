@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { addDocumento, getSello } from '../DemandaService';
-import KeycloakConf from '../../../api/keycloakConf'; 
+import KeycloakConf from '../../../api/keycloakConf';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
@@ -21,13 +21,13 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 
 export default function FormDemanda({ token }) {
   const location = useLocation();
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const { juicioId, nombreJuicio, materia } = location.state || {};
 
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId); 
+  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
 
   const [actorFisica, setActorFisica] = useState({
@@ -132,10 +132,10 @@ export default function FormDemanda({ token }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
+
     if (!validateForm()) return;
 
-    const token = await getToken();  
+    const token = await getToken();
 
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
@@ -169,11 +169,14 @@ export default function FormDemanda({ token }) {
 
     try {
       let documento = await addDocumento(token, nuevoDocumento);
-      console.log(documento);
       resetForm();
       SweetAlertSave.showSuccess();
-      let sello = getSello(token, documento.id);
-      console.log(sello);
+      const sello = await getSello(token, documento.id);
+      var blob = new Blob([sello], { type: 'application/pdf' });
+      let link = document.createElement('a')
+      link.href = window.URL.createObjectURL(blob)
+      link.target = 'sello.pdf'
+      link.click()
     } catch (error) {
       console.error('Error al agregar el documento:', error);
       SweetAlertSave.showError();
@@ -359,7 +362,7 @@ export default function FormDemanda({ token }) {
               </Button>
             </Grid>
 
-         
+
           </Grid>
         </form>
       </Paper>
