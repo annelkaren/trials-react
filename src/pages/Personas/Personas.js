@@ -60,6 +60,7 @@ const Personas = () => {
         const data = await fetchPersonaByCurp(getToken(), curp);
         navigate('/api/core/personas/edit', { state: { item: data } });
       } catch (error) {
+        console.log(error);
         navigate('/api/core/personas/edit', { state: { item: curp} });
         console.error('Error al obtener persona por curp:', error);
       }

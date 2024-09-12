@@ -82,7 +82,7 @@ export const fetchPersonaById = async (token, id) => {
 
 export const fetchPersonaByCurp = async (token, curp) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/curp/${curp}`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/api/core/personas/curp/' + curp, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
