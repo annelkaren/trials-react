@@ -139,7 +139,7 @@ const FormPersona = ({ token, onEdit }) => {
   const loadJuzgados = async () => {
     try {
       const juzgadosData = await fetchJuzgados(token);
-      setJuzgados(juzgadosData);
+      setJuzgados(juzgadosData.content); 
     } catch (error) {
       console.error('Error al obtener registros:', error);
     }
