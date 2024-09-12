@@ -16,8 +16,9 @@ import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAle
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { findAll } from '../../../Sedes/SedeService';
+import { getAllTipoJuicio } from '../../../TipoJuicio/TipoJuicioService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
-import SelectAllTransferList from '../../../../components/TransferList/TransferListGeneric';
+import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
@@ -32,11 +33,14 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const [materias, setMaterias] = useState([]);
   const [sedes, setSedes] = useState([]);
+  const [tipoJuicio, setTipoJuicio] = useState([]);
+  const [materiaId, setMateriaId] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
 
   useEffect(() => {
     loadMaterias();
     loadSedes();
+    loadTipoJuicio();
     if (juzgadoToEdit) {
       getById();
     } else {
@@ -69,9 +73,19 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const loadSedes = async () => {
     try {
       const sedes = await findAll(token);
+      console.log(sedes);
       setSedes(sedes.content);
     } catch (error) {
       console.error('Error al obtener sedes:', error);
+    }
+  };
+
+  const loadTipoJuicio = async () => {
+    try {
+      const tipoJuicio = await getAllTipoJuicio(token);
+      setTipoJuicio(tipoJuicio.content);
+    } catch (error) {
+      console.error('Error al obtener tipos de juicio:', error);
     }
   };
 
@@ -96,7 +110,11 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       ...errorMessages,
       [name]: '',
     });
+    if(name == "materiaId"){
+      setMateriaId(materias.filter((materia) => materia.id == value));
+    };
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -215,7 +233,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
             <InputLabel id="sede-label">Sede</InputLabel>
             <Select
               labelId="sede-label"
-              name="sede  Id"
+              name="sedeId"
               value={juzgado.sedeId}
               onChange={handleChange}
               label="Sede"
@@ -228,7 +246,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           </FormControl>
         </Grid>
         <Grid item xs={12} sm={12} md={12}>
-          <SelectAllTransferList/>
+          <SelectAllTransferList
+              itemList = {tipoJuicio}
+              materiaId = {materiaId}
+          />
         </Grid>
       </Grid>
     </form>
