@@ -15,13 +15,16 @@ import {
 } from '@mui/material';
 import { addOficialia, updateOficialia } from '../../OficialiasService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { useNavigate } from 'react-router-dom';
 import { findAll } from '../../../Sedes/SedeService';
 import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     const navigate = useNavigate();
+    const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
     const [formData, setFormData] = useState({
         id: '',
@@ -146,8 +149,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         try {
             if (formData.id) {
                 await updateOficialia(token, formDataToSubmit);
+                showUpdateSnackbar('Registro actualizado con éxito', 'success');
             } else {
                 await addOficialia(token, formDataToSubmit);
+                showSnackbar('Registro guardado con éxito', 'success');
             }
 
             if (onAddOficialia) {
@@ -155,10 +160,9 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             }
 
             resetForm();
-            SweetAlertSave.showSuccess();
         } catch (error) {
             console.error('Error al guardar oficialia:', error);
-            SweetAlertSave.showError();
+            showSnackbar('¡Algo salió mal!', 'error');
         }
     };
 

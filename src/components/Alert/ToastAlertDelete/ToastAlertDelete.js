@@ -8,7 +8,7 @@ import ErrorIcon from '@mui/icons-material/Error';
 import { styled } from '@mui/system';
 
 const StyledSnackbarContent = styled(SnackbarContent)(({ type }) => ({
-  backgroundColor: type === 'success' ? 'red' : 'orange',
+  backgroundColor: type === 'success' ? 'green' : 'orange',
   color: 'white',
   display: 'flex',
   alignItems: 'center',

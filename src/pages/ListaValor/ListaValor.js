@@ -17,7 +17,6 @@ const ListaValor = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [itemToDeleteName, setItemToDeleteName] = useState(''); // Nuevo estado para el nombre del ítem
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
@@ -41,10 +40,9 @@ const ListaValor = () => {
     loadList();
   }, [getToken, page, rowsPerPage]);
 
-  const handleDelete = (id, itemName) => {
+  const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
     setItemToDelete(id);
-    setItemToDeleteName(itemName);
     setDialogOpen(true);
   };
 
@@ -53,20 +51,18 @@ const ListaValor = () => {
     try {
       await remove(token, itemToDelete);
       setElementList(elementList.filter(list => list.id !== itemToDelete));
-      setToastMessage(`Registro "${itemToDeleteName}" eliminado con éxito`);
+      setToastMessage('Registro eliminado con éxito');
       setToastType('success');
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      setToastMessage(`El registro "${itemToDeleteName}" no fue eliminado`);
+      setToastMessage('El registro no fue eliminado');
       setToastType('error');
     }
     setToastOpen(true);
+    setDialogOpen(false);
   };
 
   const handleCloseDialog = () => {
-    setToastMessage('Operación cancelada');
-    setToastType('info');
-    setToastOpen(true);
     setDialogOpen(false);
   };
 

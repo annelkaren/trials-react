@@ -71,12 +71,22 @@ export const ToastAlertSaveProvider = ({ children }) => {
               snackbarSeverity === 'success' ? 'green' :
               snackbarSeverity === 'error' ? 'red' :
               snackbarSeverity === 'info' ? 'blue' : 'gray',
+            color: 'white',
           }}
           message={
-            <span style={{ display: 'flex', alignItems: 'center' }}>
-              {getIcon()}
-              <span style={{ marginLeft: 8 }}>{snackbarMessage}</span>
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <div style={{ marginRight: 8 }}>
+                {getIcon()}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ fontWeight: 'bold' }}>
+                  {snackbarSeverity === 'success' ? '¡Excelente!' : 'Error'}
+                </div>
+                <div>
+                  {snackbarMessage}
+                </div>
+              </div>
+            </div>
           }
         />
       </Snackbar>

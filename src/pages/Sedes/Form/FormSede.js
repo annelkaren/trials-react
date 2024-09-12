@@ -14,12 +14,15 @@ import {
 import {create, fetchById, update} from '../SedeService';
 import {validateFields} from '../../../components/Alert/ValidationRequired/validationRequired';
 import {useNavigate} from 'react-router-dom';
-import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import {fetchEstados, fetchMunicipiosByEstadoId} from '../../../shared/services/EstadosService';
 import {fetchDistritos} from '../../../shared/services/DistritosService';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const FormSede = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
+    const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const [formData, setFormData] = useState({
         id: '',
         nombre: '',
@@ -205,8 +208,10 @@ const handleSubmit = async (e) => {
     try {
         if (formData.id) {
             await update(token, formDataToSubmit);
+            showUpdateSnackbar('Registro actualizado con éxito', 'success');
         } else {
             await create(token, formDataToSubmit);
+            showSnackbar('Registro guardado con éxito', 'success');
         }
 
         if (onAdd) {
@@ -214,10 +219,9 @@ const handleSubmit = async (e) => {
         }
 
         resetForm();
-        SweetAlertSave.showSuccess();
     } catch (error) {
         console.error('Error al guardar el registro:', error);
-        SweetAlertSave.showError();
+        showSnackbar('¡Algo salió mal!', 'error');
     }
 };
 
