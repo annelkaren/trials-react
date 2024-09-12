@@ -12,7 +12,7 @@ import {
   Box
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { addDocumento } from '../DemandaService';
+import { addDocumento, getSello } from '../DemandaService';
 import KeycloakConf from '../../../api/keycloakConf'; 
 import { useLocation, useNavigate } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
@@ -32,7 +32,7 @@ export default function FormDemanda({ token }) {
 
   const [actorFisica, setActorFisica] = useState({
     nombreActor: '',
-    apelidoPaternoActor: '',
+    apellidoPaternoActor: '',
     apellidoMaternoActor: '',
     pseudonimoActor: '',
   });
@@ -43,7 +43,7 @@ export default function FormDemanda({ token }) {
 
   const [demandadoFisica, setDemandadoFisica] = useState({
     nombreDemandado: '',
-    apelidoPaternoDemandado: '',
+    apellidoPaternoDemandado: '',
     apellidoMaternoDemandado: '',
     pseudonimoDemandado: '',
   });
@@ -83,7 +83,7 @@ export default function FormDemanda({ token }) {
   const resetForm = () => {
     setActorFisica({
       nombreActor: '',
-      apelidoPaternoActor: '',
+      apellidoPaternoActor: '',
       apellidoMaternoActor: '',
       pseudonimoActor: '',
     });
@@ -92,7 +92,7 @@ export default function FormDemanda({ token }) {
     });
     setDemandadoFisica({
       nombreDemandado: '',
-      apelidoPaternoDemandado: '',
+      apellidoPaternoDemandado: '',
       apellidoMaternoDemandado: '',
       pseudonimoDemandado: '',
     });
@@ -107,14 +107,14 @@ export default function FormDemanda({ token }) {
   const validateForm = () => {
     const actorRules = actorTab === 0 ? {
       nombreActor: { required: true },
-      apelidoPaternoActor: { required: true },
+      apellidoPaternoActor: { required: true },
     } : {
       nombreActorMoral: { required: true },
     };
 
     const demandadoRules = demandadoTab === 0 ? {
       nombreDemandado: { required: true },
-      apelidoPaternoDemandado: { required: true },
+      apellidoPaternoDemandado: { required: true },
     } : {
       nombreDemandadoMoral: { required: true },
     };
@@ -141,37 +141,39 @@ export default function FormDemanda({ token }) {
     const nuevoDocumento = {
       actor: actorTab === 0 ? {
         nombre: actorFisica.nombreActor,
-        apelidoPaterno: actorFisica.apelidoPaternoActor,
+        apellidoPaterno: actorFisica.apellidoPaternoActor,
         apellidoMaterno: actorFisica.apellidoMaternoActor,
         pseudonimo: actorFisica.pseudonimoActor,
         tipoPersona: 'fisica',
-        tipoparte: 1,
+        tipoParte: 1,
       } : {
         nombre: actorMoral.nombreActorMoral,
         tipoPersona: 'moral',
-        tipoparte: 1,
+        tipoParte: 1,
       },
       demandado: demandadoTab === 0 ? {
         nombre: demandadoFisica.nombreDemandado,
-        apelidoPaterno: demandadoFisica.apelidoPaternoDemandado,
+        apellidoPaterno: demandadoFisica.apellidoPaternoDemandado,
         apellidoMaterno: demandadoFisica.apellidoMaternoDemandado,
         pseudonimo: demandadoFisica.pseudonimoDemandado,
         tipoPersona: 'fisica',
-        tipoparte: 2,
+        tipoParte: 2,
       } : {
         nombre: demandadoMoral.nombreDemandadoMoral,
         tipoPersona: 'moral',
-        tipoparte: 2,
+        tipoParte: 2,
       },
       anexos: anexos,
       tipoJuicioId: tipoJuicioId,
     };
 
     try {
-      await addDocumento(token, nuevoDocumento);
-      console.log('Documento agregado con éxito');
+      let documento = await addDocumento(token, nuevoDocumento);
+      console.log(documento);
       resetForm();
       SweetAlertSave.showSuccess();
+      let sello = getSello(token, documento.id);
+      console.log(sello);
     } catch (error) {
       console.error('Error al agregar el documento:', error);
       SweetAlertSave.showError();
@@ -223,12 +225,12 @@ export default function FormDemanda({ token }) {
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido paterno"
-                    name="apelidoPaternoActor"
+                    name="apellidoPaternoActor"
                     fullWidth
-                    value={actorFisica.apelidoPaternoActor}
+                    value={actorFisica.apellidoPaternoActor}
                     onChange={(e) => handleInputChange(e, setActorFisica)}
-                    error={!!errors.apelidoPaternoActor}
-                    helperText={errors.apelidoPaternoActor}
+                    error={!!errors.apellidoPaternoActor}
+                    helperText={errors.apellidoPaternoActor}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -293,12 +295,12 @@ export default function FormDemanda({ token }) {
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido paterno"
-                    name="apelidoPaternoDemandado"
+                    name="apellidoPaternoDemandado"
                     fullWidth
-                    value={demandadoFisica.apelidoPaternoDemandado}
+                    value={demandadoFisica.apellidoPaternoDemandado}
                     onChange={(e) => handleInputChange(e, setDemandadoFisica)}
-                    error={!!errors.apelidoPaternoDemandado}
-                    helperText={errors.apelidoPaternoDemandado}
+                    error={!!errors.apellidoPaternoDemandado}
+                    helperText={errors.apellidoPaternoDemandado}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -338,13 +340,6 @@ export default function FormDemanda({ token }) {
 
             <Grid item xs={12}>
               <Typography variant="h6">Anexos</Typography>
-              <Button
-                startIcon={<AddCircleOutlineIcon />}
-                variant="contained"
-                onClick={handleAddAnexo}
-              >
-                Agregar Anexo
-              </Button>
               {anexos.map((anexo, index) => (
                 <TextField
                   key={index}
@@ -355,6 +350,13 @@ export default function FormDemanda({ token }) {
                   sx={{ mt: 2 }}
                 />
               ))}
+              <Button
+                startIcon={<AddCircleOutlineIcon />}
+                variant="contained"
+                onClick={handleAddAnexo}
+              >
+                Agregar Anexo
+              </Button>
             </Grid>
 
          
