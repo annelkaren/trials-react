@@ -8,11 +8,7 @@ const EditOficialia = () => {
     const { oficialia } = location.state || {};
     const { getToken } = useContext(KeycloakConf);
 
-    const navigate = useNavigate(); // Inicializa useNavigate
-
-    // const handleEditJuzgado = async () => {
-
-    // };
+    const navigate = useNavigate();
 
     return (
         <div>
@@ -20,9 +16,8 @@ const EditOficialia = () => {
             {oficialia ? (
                 <FormOficialia
                     token={getToken()}
-                    onAddOficialia={async () => { // Maneja la finalización de la edición
-                        // Aquí, después de actualizar el juzgado, redireccionamos
-                        navigate('/api/core/oficialias'); // Redirigir a la ruta de juzgados
+                    onAddOficialia={async () => {
+                        navigate('/api/core/oficialias');
                     }}
                     oficialiaToEdit={oficialia}
                 />

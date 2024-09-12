@@ -34,7 +34,7 @@ const OficialiasTable = ({
             <Table sx={{ minWidth: 750 }}>
               <TableHead>
                 <TableRow>
-                  <TableCell>Tipo</TableCell>
+                  <TableCell>Tipo oficilia</TableCell>
                   <TableCell>Nombre</TableCell>
                   <TableCell>Responsable</TableCell>
                   <TableCell>Estado</TableCell>
@@ -50,7 +50,7 @@ const OficialiasTable = ({
                             hover // Agrega un efecto de hover
                             style={{ cursor: 'pointer' }} // Cambio del cursor al pasar por la fila
                         >
-                          <TableCell>{oficialia.tipo}</TableCell>
+                          <TableCell>{oficialia.tipo.nombre}</TableCell>
                           <TableCell>{oficialia.nombre}</TableCell>
                           <TableCell>{oficialia.responsable}</TableCell>
                           <TableCell>{oficialia.estado}</TableCell>
@@ -60,13 +60,12 @@ const OficialiasTable = ({
                                   variant="outlined"
                                   size="small"
                                   color="error"
-                                  startIcon={<DeleteIcon />}
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     onDelete(oficialia.id, oficialia.nombre); // Llama a la función de eliminar
                                   }}
                               >
-                                Borrar
+                                <DeleteIcon />
                               </Button>
                             </Stack>
                           </TableCell>

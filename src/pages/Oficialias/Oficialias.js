@@ -6,6 +6,7 @@ import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import SweetAlert from '../../components/Alert/SweetAlertDelete/SweetAlertDelete';
 import ButtonAdd from '../../components/Button/ButtonAdd';
+import RefreshButton from '../../components/Button/RefreshButton';
 
 const Oficialias = () => {
 
@@ -17,22 +18,23 @@ const Oficialias = () => {
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
 
+  const loadOficialias = async () => {
+    setLoading(true);
+    const token = getToken();
+    try {
+      const [oficialiasData] = await Promise.all([
+        fetchOficialias(token, page, rowsPerPage),
+      ]);
+      setOficialias(oficialiasData.content);
+      setPageable(oficialiasData.page);
+    } catch (error) {
+      console.error('Error cargando oficialias:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadOficialias = async () => {
-      setLoading(true);
-      const token = getToken();
-      try {
-        const [oficialiasData] = await Promise.all([
-          fetchOficialias(token, page, rowsPerPage),
-        ]);
-        setOficialias(oficialiasData.data.content);
-        setPageable(oficialiasData.data.page);
-      } catch (error) {
-        console.error('Error cargando oficialias:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     loadOficialias();
   }, [getToken, page, rowsPerPage]);
 
@@ -53,6 +55,10 @@ const Oficialias = () => {
     }
   };
 
+  const handleRefresh = (item) => {
+    loadOficialias();
+  };
+
   const handleEditOficialia = (oficialia) => {
     navigate('/api/core/oficialias/editar_oficialia', { state: { oficialia } });
   };
@@ -61,6 +67,8 @@ const Oficialias = () => {
       <div>
         <h1>Oficialias</h1>
         <Box mb={2} display="flex" >
+          <RefreshButton onClick={handleRefresh} />
+          &nbsp;
           <Link to="/api/core/oficialias/crear_oficialia">
             <ButtonAdd ariaLabel="añadir nueva oficialia" />
           </Link>
