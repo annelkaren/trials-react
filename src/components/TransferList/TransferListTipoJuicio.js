@@ -9,6 +9,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
+import { setSelectionRange } from '@testing-library/user-event/dist/utils';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -22,13 +23,38 @@ function union(a, b) {
   return [...a, ...not(b, a)];
 }
 
-export default function SelectAllTransferList() {
+export default function SelectAllTransferList(
+  itemList
+) {
   const [checked, setChecked] = React.useState([]);
-  const [left, setLeft] = React.useState([0, 1, 2, 3]);
-  const [right, setRight] = React.useState([4, 5, 6, 7]);
+  const [left, setLeft] = React.useState([]);
+  const [right, setRight] = React.useState([]); 
 
   const leftChecked = intersection(checked, left);
   const rightChecked = intersection(checked, right);
+
+
+  React.useEffect(() => {
+    // console.log("itemList.itemList: ", itemList.itemList);
+    // console.log("itemList: ", itemList);
+    // console.log("map de itemList: ", itemList.itemList.map((left) => ( left.nombre )));
+    // console.log("materia id: ", materiaId);
+    // console.log("idM: ", itemList.materiaId[0].id);
+    // console.log("filter de itemList: ", itemList.itemList.filter((item) => item.materiaRecord.id == itemList.materiaId[0].id));
+    if ('materiaId' in itemList && itemList.materiaId && Object.keys(itemList.materiaId).length > 0){
+      setLeft(
+        itemList.itemList
+            .filter((item) => item.materiaRecord.id == itemList.materiaId[0].id)
+            .map((left) => ( left.nombre ))
+      );
+    }else{
+      setLeft(
+        itemList.itemList
+              .map((left) => ( left.nombre ))
+      );
+    }
+    setRight([]);
+  }, [itemList]);
 
   const handleToggle = (value) => () => {
     const currentIndex = checked.indexOf(value);
@@ -83,13 +109,13 @@ export default function SelectAllTransferList() {
           />
         }
         title={title}
-        subheader={`${numberOfChecked(items)}/${items.length} selected`}
+        subheader={`${numberOfChecked(items)}/${items.length} seleccionados`}
       />
       <Divider />
       <List
         sx={{
-          width: 200,
-          height: 230,
+          width: 300,
+          height: 320,
           bgcolor: 'background.paper',
           overflow: 'auto',
         }}
@@ -116,7 +142,7 @@ export default function SelectAllTransferList() {
                   }}
                 />
               </ListItemIcon>
-              <ListItemText id={labelId} primary={`List item ${value + 1}`} />
+              <ListItemText id={labelId} primary={value} />
             </ListItemButton>
           );
         })}
@@ -128,9 +154,9 @@ export default function SelectAllTransferList() {
     <Grid
       container
       spacing={2}
-      sx={{ justifyContent: 'center', alignItems: 'center' }}
+      sx={{ marginLeft: 5, justifyContent: 'left', alignItems: 'center', marginTop: 2 }}
     >
-      <Grid item>{customList('Agregar tipo de juicio', left)}</Grid>
+      <Grid item>{customList('Agregar tipo de juicio', left )}</Grid>
       <Grid item>
         <Grid container direction="column" sx={{ alignItems: 'center' }}>
           <Button
