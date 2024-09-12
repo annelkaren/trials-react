@@ -68,7 +68,7 @@ export const ToastAlertUpdateProvider = ({ children }) => {
             display: 'flex',
             alignItems: 'center',
             backgroundColor:
-              snackbarSeverity === 'success' ? 'blue' :
+              snackbarSeverity === 'success' ? 'green' :
               snackbarSeverity === 'error' ? 'red' :
               snackbarSeverity === 'info' ? 'orange' : 'gray',
             color: 'white',
