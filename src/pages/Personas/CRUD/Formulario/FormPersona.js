@@ -27,8 +27,9 @@ import { fetchEscolaridades } from '../../../../shared/services/EscolaridadesSer
 import { fetchEstadoCivil } from '../../../../shared/services/EstadoCivilService';
 import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
 import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
-import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { fetchRoles, fetchRolesByUserId } from '../../../../shared/services/RolesService';
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -40,6 +41,8 @@ function intersection(a, b) {
 
 const FormPersona = ({ token, onEdit }) => {
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const [escolaridades, setEscolaridades] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
   const [estadoCivilList, setEstadoCivil] = useState([]);
@@ -317,13 +320,15 @@ const FormPersona = ({ token, onEdit }) => {
     try {
       if (persona.id) {
         await updatePersona(token, formData);
+        showUpdateSnackbar('Registro actualizado con éxito', 'success');
       } else {
         await addPersona(token, formData);
+        showSnackbar('Registro guardado con éxito', 'success');
       }
-      SweetAlertSave.showSuccess();
       navigate('/api/core/personas');
     } catch (error) {
       console.error('Error al guardar persona:', error);
+      showSnackbar('¡Algo salió mal!', 'error');
     }
   };
 

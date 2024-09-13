@@ -4,7 +4,8 @@ import { findAll, remove } from './SedeService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import SweetAlert from '../../components/Alert/SweetAlertDelete/SweetAlertDelete';
+import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
+import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import SedeTable from './Grid/SedeTable';
 import RefreshButton from '../../components/Button/RefreshButton';
@@ -15,6 +16,12 @@ const Sede = () => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [dialogMessage, setDialogMessage] = useState('');
+    const [itemToDelete, setItemToDelete] = useState(null);
+    const [toastOpen, setToastOpen] = useState(false);
+    const [toastMessage, setToastMessage] = useState('');
+    const [toastType, setToastType] = useState('success');
     const { getToken } = useContext(KeycloakConf);
 
     const navigate = useNavigate();
@@ -37,21 +44,34 @@ const Sede = () => {
     }, [getToken, page, rowsPerPage]);
 
 
-    const handleDelete = async (id, itemName) => {
-        const confirmed = await SweetAlert.confirmDeletion(itemName);
-        if (confirmed) {
-            const token = getToken();
-            try {
-                await remove(token, id);
-                setData(sedes.filter(sede => sede.id !== id));
-                SweetAlert.showSuccess(itemName);
-            } catch (error) {
-                console.error('Error eliminando registro:', error);
-                SweetAlert.showError(itemName);
-            }
-        } else {
-            SweetAlert.showError(itemName);
-        }
+    const handleDelete = (id) => {
+      setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+      setItemToDelete(id);
+      setDialogOpen(true);
+    };
+
+    const handleConfirmDelete = async () => {
+      const token = getToken();
+      try {
+        await remove(token, itemToDelete);
+        setData(sedes.filter(sede => sede.id !== itemToDelete));
+        setToastMessage('Registro eliminado con éxito');
+        setToastType('success');
+      } catch (error) {
+        console.error('Error eliminando registro:', error);
+        setToastMessage('El registro no fue eliminado');
+        setToastType('error');
+      }
+      setToastOpen(true);
+      setDialogOpen(false);
+    };
+
+    const handleCloseDialog = () => {
+      setDialogOpen(false);
+    };
+
+    const handleCloseToast = () => {
+      setToastOpen(false);
     };
 
     const handleRefresh = () => {
@@ -86,6 +106,20 @@ const Sede = () => {
                     />
                 )}
             </Box>
+
+            <ConfirmationDialog
+              open={dialogOpen}
+              onClose={handleCloseDialog}
+              onConfirm={handleConfirmDelete}
+              message={dialogMessage}
+            />
+
+            <ToastAlertDelete
+              open={toastOpen}
+              onClose={handleCloseToast}
+              message={toastMessage}
+              type={toastType}
+            />
         </div>
     );
 };

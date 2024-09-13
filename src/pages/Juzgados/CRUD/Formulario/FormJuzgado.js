@@ -12,14 +12,17 @@ import {
   Divider
 } from '@mui/material';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { findAll } from '../../../Sedes/SedeService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const [juzgado, setJuzgado] = useState({
     id: '',
@@ -123,8 +126,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     try {
       if (juzgado.id) {
         await updateJuzgado(token, formData);
+        showUpdateSnackbar('Registro actualizado con éxito', 'success');
       } else {
         await addJuzgado(token, formData);
+        showSnackbar('Registro guardado con éxito', 'success');
       }
 
       if (onAddJuzgado) {
@@ -132,10 +137,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       }
 
       resetForm();
-      SweetAlertSave.showSuccess();
     } catch (error) {
       console.error('Error al guardar juzgado:', error);
-      SweetAlertSave.showError();
+      showSnackbar('¡Algo salió mal!', 'error');
     }
   };
 
