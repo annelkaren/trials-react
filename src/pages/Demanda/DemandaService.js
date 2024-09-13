@@ -2,7 +2,8 @@ import axios from 'axios';
 
 const urlMaterias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`;
 const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
-const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos`;
+const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
+const urlSello = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos`;
 
 export const getAllMaterias = async (token) => {
   try {
@@ -51,7 +52,7 @@ export const addDocumento = async (token, nuevoDocumento) => {
 export const getSello = async (token, documentoId) => {
   try {
 
-    const response = await axios.get(urlDemanda + `/${documentoId}/sello`, {
+    const response = await axios.get(urlSello + `/${documentoId}/sello`, {
       responseType: 'arraybuffer',
       headers: {
         Authorization: `Bearer ${token}`,

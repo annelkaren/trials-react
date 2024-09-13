@@ -80,30 +80,6 @@ export default function FormDemanda({ token }) {
     }));
   };
 
-  const resetForm = () => {
-    setActorFisica({
-      nombreActor: '',
-      apellidoPaternoActor: '',
-      apellidoMaternoActor: '',
-      pseudonimoActor: '',
-    });
-    setActorMoral({
-      nombreActorMoral: '',
-    });
-    setDemandadoFisica({
-      nombreDemandado: '',
-      apellidoPaternoDemandado: '',
-      apellidoMaternoDemandado: '',
-      pseudonimoDemandado: '',
-    });
-    setDemandadoMoral({
-      nombreDemandadoMoral: '',
-    });
-    setAnexos([]);
-    setTipoJuicioId('');
-    setErrors({});
-  };
-
   const validateForm = () => {
     const actorRules = actorTab === 0 ? {
       nombreActor: { required: true },
@@ -169,7 +145,7 @@ export default function FormDemanda({ token }) {
 
     try {
       let documento = await addDocumento(token, nuevoDocumento);
-      resetForm();
+      navigate('/api/core/tipojuicio');
       SweetAlertSave.showSuccess();
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
