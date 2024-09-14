@@ -340,7 +340,7 @@ const FormPersona = ({ token, onEdit }) => {
     if (persona.telefono.replace(/\D/g, '').length !== 10 && persona.telefono.replace(/\D/g, '').length > 0) {
       setErrorMessages((prevErrors) => ({
         ...prevErrors,
-        telefono: 'El número de telefono debe tener 10 dígitos o estar vacio.'
+        telefono: 'El número de telefono debe tener 10 dígitos.'
       }));
       return;
     }

@@ -221,7 +221,7 @@ const handleSubmit = async (e) => {
     if (formData.telefono.replace(/\D/g, '').length !== 10 && formData.telefono.replace(/\D/g, '').length > 0) {
         setErrorMessages((prevErrors) => ({
             ...prevErrors,
-            telefono: 'El número de telefono debe tener 10 dígitos o estar vacio.'
+            telefono: 'El número de telefono debe tener 10 dígitos.'
         }));
         return;
     }
