@@ -10,20 +10,23 @@ import CachedIcon from '@mui/icons-material/Cached';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import PersonIcon from '@mui/icons-material/Person';
 import PublicIcon from '@mui/icons-material/Public';
+import TopicIcon from '@mui/icons-material/Topic';
 
 const iconMapping = {
-    core: <HomeIcon style={{ color: 'white' }} />,
-    juzgados: <AccountBalanceIcon style={{ color: 'white' }} />,
+    core: <AutoStoriesIcon style={{ color: 'white' }} />,
+    // juzgados: <AccountBalanceIcon style={{ color: 'white' }} />,
     // recursos: <InventoryIcon style={{ color: 'white' }} />,
     // materias: <AutoStoriesIcon style={{ color: 'white' }} />,
     // personas: <PersonIcon style={{ color: 'white' }} />,
     estados: <PublicIcon style={{ color: 'white' }} />,
+
 };
 
 const nameMapping = {
-    core: 'Registros',
+    core: 'Cátalgo',
     juzgados: 'Juzgados',
     demanda: 'Demandas',
+    workflow: 'Registros',
 };
 
 export default function useMenuItems() {
