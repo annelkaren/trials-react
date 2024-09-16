@@ -1,44 +1,71 @@
 import { Box, Button, Card, CardContent, CardMedia, Divider, Grid, Typography } from "@mui/material";
-import { useState } from "react";
+import { useState, useContext } from "react";
+import KeycloakConf from '../../api/keycloakConf';
 import SweetAlertDelete from "../../components/Alert/SweetAlertDelete/SweetAlertDelete";
+import { createDocument } from "./DigitalizacionService";
 
-const handleSubmit = () => {
-  // Lógica de envío del formulario
-};
 
 const handleCancel = () => {
   // Lógica para regresar a la pantalla anterior
 };
 
 const Digitalizacion = () => {
+  
+  const { getToken } = useContext(KeycloakConf); //Se coloca momentaneamente la obtención del token aqui, actualizar cuando se tenga bandeja de entrada lista.
+  //Se setea el formData momentaneamente con estos datos, cambiar a datos reales cuando se tenga la bandeja de entrada lista.
   const [formData, setFormData] = useState({
-    id: "",
+    id: "1",
     folio: "xxxxxxx",
     expediente: "xxxxxxx",
     tipo: "xxxx",
-    file: { id: null, nombre: "" }, // Ahora solo un archivo
+    file: { id: null, nombre: "" }, 
   });
 
-  // Función para manejar la eliminación del archivo
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!formData.file.nombre) {
+      alert("Por favor, cargue un archivo PDF antes de guardar.");
+      return;
+    }
+
+    const dataSend = new FormData();
+    dataSend.append("file", formData.file); 
+    dataSend.append("documentoId", formData.id); 
+  
+    try {
+
+      const result = await createDocument(getToken(), dataSend);
+      console.log("Documento guardado exitosamente:", result);
+
+    } catch (error) {
+      console.error("Error al guardar el documento:", error);
+
+    }
+
+
+  };
+
   const handleRemoveFile = () => {
     SweetAlertDelete.confirmDeletion().then((response) => {
       if (response) {
         setFormData((prevState) => ({
           ...prevState,
-          file: { id: null, nombre: "" }, // Eliminar archivo
+          file: { id: null, nombre: "" }, 
         }));
         SweetAlertDelete.showSuccess();
       }
     });
   };
 
-  // Función para manejar la carga de un archivo
+
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert("El archivo debe ser menor a 5 MB.");
+    if (file.size > 50 * 1024 * 1024) {
+      alert("El archivo debe ser menor a 50 MB.");
       return;
     }
     if (file.type !== "application/pdf") {
@@ -48,7 +75,7 @@ const Digitalizacion = () => {
 
     setFormData((prevState) => ({
       ...prevState,
-      file: { id: Date.now(), nombre: file.name }, // Guardar un solo archivo
+      file: { id: Date.now(), nombre: file.name }, 
     }));
   };
 
@@ -114,7 +141,7 @@ const Digitalizacion = () => {
                 sx={{
                   maxWidth: 245,
                   margin: "0 auto",
-                  position: "relative", // Para posicionar la "X"
+                  position: "relative", 
                 }}
               >
                 {/* Elemento para la letra "X" */}
