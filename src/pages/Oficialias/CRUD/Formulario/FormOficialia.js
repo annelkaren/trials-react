@@ -194,6 +194,18 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       </Box>
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>
+          <TextField
+            name="nombre"
+            label="Nombre"
+            variant="outlined"
+            fullWidth
+            value={formData.nombre}
+            onChange={handleChange}
+            error={!!errorMessages.nombre}
+          />
+          {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
             <InputLabel id="tipo-label">Tipo Oficialia</InputLabel>
             <Select
@@ -213,20 +225,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <TextField
-            name="nombre"
-            label="Nombre de Oficialia *"
-            variant="outlined"
-            fullWidth
-            value={formData.nombre}
-            onChange={handleChange}
-            error={!!errorMessages.nombre}
-          />
-          {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <TextField
             name="responsable"
-            label="Responsable *"
+            label="Responsable"
             variant="outlined"
             fullWidth
             value={formData.responsable}
@@ -250,7 +250,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                   color="primary"
                 />
               }
-              label="Estado *"
+              label="Estado"
             />
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
