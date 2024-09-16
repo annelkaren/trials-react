@@ -21,6 +21,21 @@ const PersonasTable = ({
   rowsPerPage,
   setRowsPerPage
 }) => {
+
+  const formatPhoneCelNumbers = (value) => {
+    const numericValue = value.replace(/\D/g, '');
+    
+    if (numericValue.length === 0) {
+      return '';
+    } else if (numericValue.length <= 3) {
+      return `(${numericValue}`;
+    } else if (numericValue.length <= 6) {
+      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
+    } else {
+      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
+    }
+  };
+
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
@@ -43,7 +58,7 @@ const PersonasTable = ({
                     style={{ cursor: 'pointer' }}>
                     <TableCell>{item.nombre}</TableCell>
                     <TableCell>{item.email}</TableCell>
-                    <TableCell>{item.celular}</TableCell>
+                    <TableCell>{formatPhoneCelNumbers(item.celular)}</TableCell>
                   </TableRow>
               ))}
               {personas.length === 0 && (

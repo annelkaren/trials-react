@@ -12,7 +12,6 @@ const EditOficialia = () => {
 
     return (
         <div>
-            <h1>Editar Oficialia</h1>
             {oficialia ? (
                 <FormOficialia
                     token={getToken()}

@@ -11,7 +11,6 @@ const CreateOficialia = () => {
 
     return (
         <div>
-            <h1>Nueva Oficialia</h1>
             <FormOficialia
                 token={getToken()}
                 onAddOficialia={handleAddOficialia}
