@@ -4,8 +4,10 @@ import { fetchOficialias, deleteOficialia } from './OficialiasService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import SweetAlert from '../../components/Alert/SweetAlertDelete/SweetAlertDelete';
+import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
+import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
+import RefreshButton from '../../components/Button/RefreshButton';
 
 const Oficialias = () => {
 
@@ -14,43 +16,67 @@ const Oficialias = () => {
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState('');
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [toastOpen, setToastOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
 
+  const loadOficialias = async () => {
+    setLoading(true);
+    const token = getToken();
+    try {
+      const [oficialiasData] = await Promise.all([
+        fetchOficialias(token, page, rowsPerPage),
+      ]);
+      setOficialias(oficialiasData.content);
+      setPageable(oficialiasData.page);
+    } catch (error) {
+      console.error('Error cargando oficialias:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadOficialias = async () => {
-      setLoading(true);
-      const token = getToken();
-      try {
-        const [oficialiasData] = await Promise.all([
-          fetchOficialias(token, page, rowsPerPage),
-        ]);
-        setOficialias(oficialiasData.data.content);
-        setPageable(oficialiasData.data.page);
-      } catch (error) {
-        console.error('Error cargando oficialias:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     loadOficialias();
   }, [getToken, page, rowsPerPage]);
 
-  const handleDeleteOficialia = async (id, itemName) => {
-    const confirmed = await SweetAlert.confirmDeletion(itemName);
-    if (confirmed) {
-      const token = getToken();
-      try {
-        await deleteOficialia(token, id);
-        setOficialias(oficialias.filter(oficialia => oficialia.id !== id));
-        SweetAlert.showSuccess(itemName);
-      } catch (error) {
-        console.error('Error eliminando oficialia:', error);
-        SweetAlert.showError(itemName);
-      }
-    } else {
-      SweetAlert.showError(itemName);
+  const handleDelete = (id) => {
+    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+    setItemToDelete(id);
+    setDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    const token = getToken();
+    try {
+      await deleteOficialia(token, itemToDelete);
+      setOficialias(oficialias.filter(oficialia => oficialia.id !== itemToDelete));
+      setToastMessage('Registro eliminado con éxito');
+      setToastType('success');
+    } catch (error) {
+      console.error('Error eliminando registro:', error);
+      setToastMessage('El registro no fue eliminado');
+      setToastType('error');
     }
+    setToastOpen(true);
+    setDialogOpen(false);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
+
+  const handleCloseToast = () => {
+    setToastOpen(false);
+  };
+
+  const handleRefresh = (item) => {
+    loadOficialias();
   };
 
   const handleEditOficialia = (oficialia) => {
@@ -61,6 +87,8 @@ const Oficialias = () => {
       <div>
         <h1>Oficialias</h1>
         <Box mb={2} display="flex" >
+          <RefreshButton onClick={handleRefresh} />
+          &nbsp;
           <Link to="/api/core/oficialias/crear_oficialia">
             <ButtonAdd ariaLabel="añadir nueva oficialia" />
           </Link>
@@ -71,7 +99,7 @@ const Oficialias = () => {
                   oficialias={oficialias.map(oficialia => ({
                     ...oficialia,
                   }))}
-                  onDelete={handleDeleteOficialia}
+                  onDelete={handleDelete}
                   onEdit={handleEditOficialia}
                   pageable = {pageable}
                   page = {page}
@@ -81,6 +109,20 @@ const Oficialias = () => {
               />
           )}
         </Box>
+
+        <ConfirmationDialog
+          open={dialogOpen}
+          onClose={handleCloseDialog}
+          onConfirm={handleConfirmDelete}
+          message={dialogMessage}
+        />
+
+        <ToastAlertDelete
+          open={toastOpen}
+          onClose={handleCloseToast}
+          message={toastMessage}
+          type={toastType}
+        />
       </div>
   );
 };

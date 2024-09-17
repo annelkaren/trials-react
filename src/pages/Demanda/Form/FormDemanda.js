@@ -12,8 +12,8 @@ import {
   Box
 } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { addDocumento } from '../DemandaService';
-import KeycloakConf from '../../../api/keycloakConf'; 
+import { addDocumento, getSello } from '../DemandaService';
+import KeycloakConf from '../../../api/keycloakConf';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
@@ -21,18 +21,18 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 
 export default function FormDemanda({ token }) {
   const location = useLocation();
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
   const { juicioId, nombreJuicio, materia } = location.state || {};
 
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId); 
+  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
 
   const [actorFisica, setActorFisica] = useState({
     nombreActor: '',
-    apelidoPaternoActor: '',
+    apellidoPaternoActor: '',
     apellidoMaternoActor: '',
     pseudonimoActor: '',
   });
@@ -43,7 +43,7 @@ export default function FormDemanda({ token }) {
 
   const [demandadoFisica, setDemandadoFisica] = useState({
     nombreDemandado: '',
-    apelidoPaternoDemandado: '',
+    apellidoPaternoDemandado: '',
     apellidoMaternoDemandado: '',
     pseudonimoDemandado: '',
   });
@@ -80,41 +80,17 @@ export default function FormDemanda({ token }) {
     }));
   };
 
-  const resetForm = () => {
-    setActorFisica({
-      nombreActor: '',
-      apelidoPaternoActor: '',
-      apellidoMaternoActor: '',
-      pseudonimoActor: '',
-    });
-    setActorMoral({
-      nombreActorMoral: '',
-    });
-    setDemandadoFisica({
-      nombreDemandado: '',
-      apelidoPaternoDemandado: '',
-      apellidoMaternoDemandado: '',
-      pseudonimoDemandado: '',
-    });
-    setDemandadoMoral({
-      nombreDemandadoMoral: '',
-    });
-    setAnexos([]);
-    setTipoJuicioId('');
-    setErrors({});
-  };
-
   const validateForm = () => {
     const actorRules = actorTab === 0 ? {
       nombreActor: { required: true },
-      apelidoPaternoActor: { required: true },
+      apellidoPaternoActor: { required: true },
     } : {
       nombreActorMoral: { required: true },
     };
 
     const demandadoRules = demandadoTab === 0 ? {
       nombreDemandado: { required: true },
-      apelidoPaternoDemandado: { required: true },
+      apellidoPaternoDemandado: { required: true },
     } : {
       nombreDemandadoMoral: { required: true },
     };
@@ -132,46 +108,51 @@ export default function FormDemanda({ token }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
+
     if (!validateForm()) return;
 
-    const token = await getToken();  
+    const token = await getToken();
 
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: actorTab === 0 ? {
         nombre: actorFisica.nombreActor,
-        apelidoPaterno: actorFisica.apelidoPaternoActor,
+        apellidoPaterno: actorFisica.apellidoPaternoActor,
         apellidoMaterno: actorFisica.apellidoMaternoActor,
         pseudonimo: actorFisica.pseudonimoActor,
         tipoPersona: 'fisica',
-        tipoparte: 1,
+        tipoParte: 1,
       } : {
         nombre: actorMoral.nombreActorMoral,
         tipoPersona: 'moral',
-        tipoparte: 1,
+        tipoParte: 1,
       },
       demandado: demandadoTab === 0 ? {
         nombre: demandadoFisica.nombreDemandado,
-        apelidoPaterno: demandadoFisica.apelidoPaternoDemandado,
+        apellidoPaterno: demandadoFisica.apellidoPaternoDemandado,
         apellidoMaterno: demandadoFisica.apellidoMaternoDemandado,
         pseudonimo: demandadoFisica.pseudonimoDemandado,
         tipoPersona: 'fisica',
-        tipoparte: 2,
+        tipoParte: 2,
       } : {
         nombre: demandadoMoral.nombreDemandadoMoral,
         tipoPersona: 'moral',
-        tipoparte: 2,
+        tipoParte: 2,
       },
       anexos: anexos,
       tipoJuicioId: tipoJuicioId,
     };
 
     try {
-      await addDocumento(token, nuevoDocumento);
-      console.log('Documento agregado con éxito');
-      resetForm();
+      let documento = await addDocumento(token, nuevoDocumento);
+      navigate('/api/core/tipojuicio');
       SweetAlertSave.showSuccess();
+      const sello = await getSello(token, documento.id);
+      var blob = new Blob([sello], { type: 'application/pdf' });
+      let link = document.createElement('a')
+      link.href = window.URL.createObjectURL(blob)
+      link.target = 'sello.pdf'
+      link.click()
     } catch (error) {
       console.error('Error al agregar el documento:', error);
       SweetAlertSave.showError();
@@ -223,12 +204,12 @@ export default function FormDemanda({ token }) {
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido paterno"
-                    name="apelidoPaternoActor"
+                    name="apellidoPaternoActor"
                     fullWidth
-                    value={actorFisica.apelidoPaternoActor}
+                    value={actorFisica.apellidoPaternoActor}
                     onChange={(e) => handleInputChange(e, setActorFisica)}
-                    error={!!errors.apelidoPaternoActor}
-                    helperText={errors.apelidoPaternoActor}
+                    error={!!errors.apellidoPaternoActor}
+                    helperText={errors.apellidoPaternoActor}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -293,12 +274,12 @@ export default function FormDemanda({ token }) {
                 <Grid item xs={6}>
                   <TextField
                     label="Apellido paterno"
-                    name="apelidoPaternoDemandado"
+                    name="apellidoPaternoDemandado"
                     fullWidth
-                    value={demandadoFisica.apelidoPaternoDemandado}
+                    value={demandadoFisica.apellidoPaternoDemandado}
                     onChange={(e) => handleInputChange(e, setDemandadoFisica)}
-                    error={!!errors.apelidoPaternoDemandado}
-                    helperText={errors.apelidoPaternoDemandado}
+                    error={!!errors.apellidoPaternoDemandado}
+                    helperText={errors.apellidoPaternoDemandado}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -338,13 +319,6 @@ export default function FormDemanda({ token }) {
 
             <Grid item xs={12}>
               <Typography variant="h6">Anexos</Typography>
-              <Button
-                startIcon={<AddCircleOutlineIcon />}
-                variant="contained"
-                onClick={handleAddAnexo}
-              >
-                Agregar Anexo
-              </Button>
               {anexos.map((anexo, index) => (
                 <TextField
                   key={index}
@@ -355,9 +329,16 @@ export default function FormDemanda({ token }) {
                   sx={{ mt: 2 }}
                 />
               ))}
+              <Button
+                startIcon={<AddCircleOutlineIcon />}
+                variant="contained"
+                onClick={handleAddAnexo}
+              >
+                Agregar Anexo
+              </Button>
             </Grid>
 
-         
+
           </Grid>
         </form>
       </Paper>

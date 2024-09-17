@@ -4,12 +4,17 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { KeycloakProvider } from './api/keycloakConf';
-
+import { ToastAlertSaveProvider } from './components/Alert/ToastAlertSave/ToastAlertSave';
+import { ToastAlertUpdateProvider } from './components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <KeycloakProvider>
-      <App />
+    <ToastAlertSaveProvider>
+      <ToastAlertUpdateProvider>
+        <App />
+      </ToastAlertUpdateProvider>
+    </ToastAlertSaveProvider>
   </KeycloakProvider>
 );
 

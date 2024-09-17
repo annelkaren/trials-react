@@ -8,10 +8,13 @@ import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques, findAllJueces, findAllJuzgados } from '../../../Salas/SalasService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { create, update } from '../../SalasService';
-import SweetAlertSave from '../../../../components/Alert/SweetAlertSave/SweetAlertSave';
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const [formData, setFormData] = useState({
     nombre: '',
     estado: '',
@@ -125,9 +128,10 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     try {
       if (formData.id) {
         await update(token, formDataToSubmit);
+        showUpdateSnackbar('Registro actualizado con éxito', 'success');
       } else {
-
         await create(token, formDataToSubmit);
+        showSnackbar('Registro guardado con éxito', 'success');
       }
 
       if (onAdd) {
@@ -135,12 +139,9 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       }
 
       resetForm();
-
-      SweetAlertSave.showSuccess();
     } catch (error) {
-
       console.error('Error al guardar el registro:', error);
-      SweetAlertSave.showError();
+      showSnackbar('¡Algo salió mal!', 'error');
     }
   };
 

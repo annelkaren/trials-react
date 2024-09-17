@@ -1,11 +1,13 @@
 
 import React, { useEffect, useState, useContext } from 'react';
 import PersonasTable from './CRUD/PersonasTable';
-import { fetchPersonaByCurp, fetchPersonas } from './PersonasService';
+import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from './PersonasService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box, Button, Grid, TextField } from '@mui/material';
 import RefreshButton from '../../components/Button/RefreshButton';
 import { useNavigate } from 'react-router-dom';
+import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
+import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import GenericModal from '../../components/Modal/Modal';
 
@@ -16,6 +18,12 @@ const Personas = () => {
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState('');
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [toastOpen, setToastOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState([]);
@@ -41,6 +49,36 @@ const Personas = () => {
   useEffect(() => {
     loadPersonas();
   }, [getToken, page, rowsPerPage]);
+
+  const handleDelete = (id) => {
+    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+    setItemToDelete(id);
+    setDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    const token = getToken();
+    try {
+      await deletePersonas(token, itemToDelete);
+      setPersonas(personas.filter(persona => persona.id !== itemToDelete));
+      setToastMessage('Registro eliminado con éxito');
+      setToastType('success');
+    } catch (error) {
+      console.error('Error eliminando registro:', error);
+      setToastMessage('El registro no fue eliminado');
+      setToastType('error');
+    }
+    setToastOpen(true);
+    setDialogOpen(false);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
+
+  const handleCloseToast = () => {
+    setToastOpen(false);
+  };
 
   const handleRefresh = () => {
     loadPersonas();
@@ -93,6 +131,7 @@ const Personas = () => {
         {loading ? <p>Cargando...</p> : (
           <PersonasTable 
             personas={personas} 
+            onDelete={handleDelete}
             onEdit={handleEditPersona} // Pasamos la función de editar
             pageable = {pageable}
             page = {page}
@@ -102,6 +141,20 @@ const Personas = () => {
           />
         )}
       </Box>
+
+      <ConfirmationDialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        onConfirm={handleConfirmDelete}
+        message={dialogMessage}
+      />
+
+      <ToastAlertDelete
+        open={toastOpen}
+        onClose={handleCloseToast}
+        message={toastMessage}
+        type={toastType}
+      />
     </div>
   );
 };

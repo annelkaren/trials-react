@@ -14,12 +14,15 @@ import {
 import {create, fetchById, update} from '../SedeService';
 import {validateFields} from '../../../components/Alert/ValidationRequired/validationRequired';
 import {useNavigate} from 'react-router-dom';
-import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import {fetchEstados, fetchMunicipiosByEstadoId} from '../../../shared/services/EstadosService';
 import {fetchDistritos} from '../../../shared/services/DistritosService';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 
 const FormSede = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
+    const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const [formData, setFormData] = useState({
         id: '',
         nombre: '',
@@ -144,10 +147,33 @@ const getById = function (id) {
     loadbyId();
 };
 
+const formatPhoneCelNumbers = (value) => {
+    const numericValue = value.replace(/\D/g, '');
+    
+    if (numericValue.length === 0) {
+        return '';
+    } else if (numericValue.length <= 3) {
+        return `(${numericValue}`;
+    } else if (numericValue.length <= 6) {
+        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
+    } else {
+        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
+    }
+};
+
 const handleChange = (e) => {
     const {name, value} = e.target;
 
-    if (name.startsWith('domicilio.')) {
+    if (name === 'telefono') {
+        const formattedValue = formatPhoneCelNumbers(value);
+        const numericValue = value.replace(/\D/g, '');
+
+        setFormData((prevData) => ({
+            ...prevData,
+            telefono: numericValue
+        }));
+        e.target.value = formattedValue;
+    } else if (name.startsWith('domicilio.')) {
         const fieldName = name.split('.')[1];
         setFormData((prevData) => ({
             ...prevData,
@@ -179,12 +205,11 @@ const handleChange = (e) => {
 };
 
 const handleSubmit = async (e) => {
-
     const rules = {
         nombre: {required: true},
         estado: {required: true},
         tipo: {required: true},
-
+        telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
         'domicilio.calle': {required: true},
         'domicilio.estadoRepublica': {required: true},
         'distrito.id': {required: true},
@@ -192,6 +217,15 @@ const handleSubmit = async (e) => {
     };
 
     const errors = validateFields(formData, rules);
+
+    if (formData.telefono.replace(/\D/g, '').length !== 10 && formData.telefono.replace(/\D/g, '').length > 0) {
+        setErrorMessages((prevErrors) => ({
+            ...prevErrors,
+            telefono: 'El número de telefono debe tener 10 dígitos.'
+        }));
+        return;
+    }
+
     if (Object.keys(errors).length > 0) {
         setErrorMessages(errors);
         return;
@@ -205,8 +239,10 @@ const handleSubmit = async (e) => {
     try {
         if (formData.id) {
             await update(token, formDataToSubmit);
+            showUpdateSnackbar('Registro actualizado con éxito', 'success');
         } else {
             await create(token, formDataToSubmit);
+            showSnackbar('Registro guardado con éxito', 'success');
         }
 
         if (onAdd) {
@@ -214,10 +250,9 @@ const handleSubmit = async (e) => {
         }
 
         resetForm();
-        SweetAlertSave.showSuccess();
     } catch (error) {
         console.error('Error al guardar el registro:', error);
-        SweetAlertSave.showError();
+        showSnackbar('¡Algo salió mal!', 'error');
     }
 };
 
@@ -422,13 +457,15 @@ return (
             <Grid item xs={12} sm={6} md={4}>
                 <TextField
                     name="telefono"
-                    inputProps={{maxLength: 10}}
+                    inputProps={{maxLength: 14}}
                     label="Teléfono (Opcional)"
                     variant="outlined"
                     fullWidth
-                    value={formData.telefono}
+                    value={formatPhoneCelNumbers(formData.telefono)}
                     onChange={handleChange}
+                    error={!!errorMessages.telefono}
                 />
+                {errorMessages.telefono && <FormHelperText error>{errorMessages.telefono}</FormHelperText>}
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
                 <TextField

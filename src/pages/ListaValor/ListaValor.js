@@ -4,8 +4,8 @@ import { findAll, remove } from './ListaValorService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box, Button } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import SweetAlert from '../../components/Alert/SweetAlertDelete/SweetAlertDelete';
-import AddIcon from '@mui/icons-material/Add';
+import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
+import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 
 const ListaValor = () => {
@@ -14,6 +14,12 @@ const ListaValor = () => {
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState('');
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [toastOpen, setToastOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
 
@@ -34,22 +40,34 @@ const ListaValor = () => {
     loadList();
   }, [getToken, page, rowsPerPage]);
 
+  const handleDelete = (id) => {
+    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+    setItemToDelete(id);
+    setDialogOpen(true);
+  };
 
-  const handleDelete = async (id, itemName) => {
-    const confirmed = await SweetAlert.confirmDeletion(itemName);
-    if (confirmed) {
-      const token = getToken();
-      try {
-        await remove(token, id);
-        setElementList(elementList.filter(list => list.id !== id));
-        SweetAlert.showSuccess(itemName);
-      } catch (error) {
-        console.error('Error eliminando registro:', error);
-        SweetAlert.showError(itemName);
-      }
-    } else {
-      SweetAlert.showError(itemName);
+  const handleConfirmDelete = async () => {
+    const token = getToken();
+    try {
+      await remove(token, itemToDelete);
+      setElementList(elementList.filter(list => list.id !== itemToDelete));
+      setToastMessage('Registro eliminado con éxito');
+      setToastType('success');
+    } catch (error) {
+      console.error('Error eliminando registro:', error);
+      setToastMessage('El registro no fue eliminado');
+      setToastType('error');
     }
+    setToastOpen(true);
+    setDialogOpen(false);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
+
+  const handleCloseToast = () => {
+    setToastOpen(false);
   };
 
   const handleEdit = (item) => {
@@ -78,9 +96,22 @@ const ListaValor = () => {
           />
         )}
       </Box>
+
+      <ConfirmationDialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        onConfirm={handleConfirmDelete}
+        message={dialogMessage}
+      />
+
+      <ToastAlertDelete
+        open={toastOpen}
+        onClose={handleCloseToast}
+        message={toastMessage}
+        type={toastType}
+      />
     </div>
   );
 };
 
 export default ListaValor;
-
