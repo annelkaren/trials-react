@@ -10,6 +10,7 @@ import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlert
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import GenericModal from '../../components/Modal/Modal';
+import { validateCurp } from '../../components/CURP/validationCurp'
 
 
 const Personas = () => {
@@ -88,18 +89,13 @@ const Personas = () => {
     setCurp(event.target.value);
   };
 
-  const validateCurp = (curp) => {
-    const regex = /^[A-Z][AEIOU][A-Z][A-Z]\d{6}[HM][A-Z]{2}[A-Z]{3}[A-Z0-9]{2}$/;
-    return regex.test(curp);
-  };
-
   const handleEditPersona = (item) => {
     navigate('/api/core/personas/edit', { state: { item } });
   };
 
   const findByCurp = () => {
     if (!validateCurp(curp)) {
-      setToastMessage('La CURP no es válida');
+      setToastMessage('CURP con formato incorrecto');
       setToastType('error');
       setToastOpen(true);
       return;

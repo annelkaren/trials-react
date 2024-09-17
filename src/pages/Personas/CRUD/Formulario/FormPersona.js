@@ -30,6 +30,7 @@ import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/serv
 import { fetchRoles, fetchRolesByUserId } from '../../../../shared/services/RolesService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { validateCurp } from '../../../../components/CURP/validationCurp'
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -220,11 +221,6 @@ const FormPersona = ({ token, onEdit }) => {
     }
 };
 
-const validateCurp = (curp) => {
-  const regex = /^[A-Z][AEIOU][A-Z][A-Z]\d{6}[HM][A-Z]{2}[A-Z]{3}[A-Z0-9]{2}$/;
-  return regex.test(curp) && curp.length === 18;
-};
-
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -337,7 +333,7 @@ const validateCurp = (curp) => {
     if (!validateCurp(persona.curp)) {
       setErrorMessages((prevErrors) => ({
         ...prevErrors,
-        curp: 'El CURP debe tener el formato correcto.'
+        curp: 'CURP con formato incorrecto.'
       }));
       return;
     }
