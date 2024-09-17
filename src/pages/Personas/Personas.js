@@ -10,6 +10,7 @@ import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlert
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import GenericModal from '../../components/Modal/Modal';
+import { validateCurp } from '../../components/CURP/validationCurp'
 
 
 const Personas = () => {
@@ -26,7 +27,7 @@ const Personas = () => {
   const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const [isOpen, setIsOpen] = useState(false);
-  const [curp, setCurp] = useState([]);
+  const [curp, setCurp] = useState('');
   const navigate = useNavigate();
   
   const handleOpen = () => setIsOpen(true);
@@ -84,7 +85,7 @@ const Personas = () => {
     loadPersonas();
   };
 
-  const updateCurp = function (event) {
+  const updateCurp = (event) => {
     setCurp(event.target.value);
   };
 
@@ -93,6 +94,13 @@ const Personas = () => {
   };
 
   const findByCurp = () => {
+    if (!validateCurp(curp)) {
+      setToastMessage('CURP con formato incorrecto');
+      setToastType('error');
+      setToastOpen(true);
+      return;
+    }
+
     const findByCurp = async () => {
       try {
         const data = await fetchPersonaByCurp(getToken(), curp);
@@ -115,17 +123,27 @@ const Personas = () => {
       </Box>
       <Box>
         <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Buscar por CURP"} >
-          <Grid container>
-            <TextField
-              name="curp"
-              label="CURP"
-              variant="outlined"
-              onChange={updateCurp}
-              fullWidth
-            />
-            <Button stype="button" variant="contained" color="success" onClick={findByCurp}>
-              Validar
-            </Button>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TextField
+                name="curp"
+                label="CURP"
+                variant="outlined"
+                onChange={updateCurp}
+                fullWidth
+                value={curp}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <Button
+                type="button"
+                variant="contained"
+                color="success"
+                onClick={findByCurp}
+              >
+                Validar
+              </Button>
+            </Grid>
           </Grid>
         </GenericModal>
         {loading ? <p>Cargando...</p> : (
