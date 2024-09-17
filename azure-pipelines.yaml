@@ -33,6 +33,7 @@ stages:
           - script: |
               yarn install
               yarn build
+              pwd
             displayName: 'yarn install and build'
 
           - task: Docker@2
@@ -63,6 +64,8 @@ stages:
                     ls -al /home/vsts/work/1/a
                     ls -al /home/vsts/work/1/s
                     ls -al /home/vsts/work/1/b
+                    echo $(Build.SourcesDirectory)
+                    ls -al $(Build.SourcesDirectory)
                   displayName: 'List directory contents'
                 - task: KubernetesManifest@1
                   displayName: Kustomize
@@ -70,7 +73,7 @@ stages:
                     action: bake
                     renderType: kustomize
                     containers: '$(containerRegistry)/$(imageRepository):$(tag)'
-                    kustomizationPath: '$(System.DefaultWorkingDirectory)/kustomize/base'
+                    kustomizationPath: '$(Build.SourcesDirectory)/kustomize/base'
                     namespace: 'trials'
                 - task: KubernetesManifest@1
                   displayName: Deploy
