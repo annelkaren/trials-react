@@ -1,10 +1,10 @@
 import HomeIcon from '@mui/icons-material/Home';
 import React, { useState } from 'react';
-import { Drawer, List, ListItemText, ListItemIcon, Toolbar, Divider, ListItemButton, Collapse } from '@mui/material';
+import { Drawer, List, ListItemText, ListItemIcon, Toolbar, Divider, ListItemButton, Collapse, Box } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import useMenuItems from '../../hooks/Menu/useMenuItems';
-
+import Progress from '../Progress/Progress';
 const drawerWidth = 240;
 
 const Menu = () => {
@@ -35,13 +35,9 @@ const Menu = () => {
     >
       <Toolbar />
       <Divider />
+
       <List>
-        {/* Opción de Inicio */}
         <ListItemButton
-          selected={selectedItem === '/home'}
-          onClick={() => handleItemClick('/home')}
-          component={Link}
-          to="/home"
           sx={{
             borderBottom: '1px solid #3c4a6b',
             '&:hover': { backgroundColor: '#2f3a5d' },
@@ -52,48 +48,63 @@ const Menu = () => {
           </ListItemIcon>
           <ListItemText primary="Inicio" sx={{ color: 'white' }} />
         </ListItemButton>
-
-        {/* Menú dinámico basado en el hook */}
-        {!cargando && items.length > 0 && items.map((section) => (
-          <React.Fragment key={section.name}>
-            <ListItemButton
-              onClick={() => handleSectionClick(section.name)}
-              sx={{
-                borderBottom: '1px solid #3c4a6b',
-                '&:hover': { backgroundColor: '#2f3a5d' },
-              }}
-            >
-              <ListItemIcon>{section.icon}</ListItemIcon>
-              <ListItemText primary={section.displayName || section.name} sx={{ color: 'white' }} />
-              {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
-            </ListItemButton>
-
-            {/* Subitems colapsables */}
-            <Collapse in={expandedSection === section.name} timeout="auto" unmountOnExit>
-              <List component="div" disablePadding>
-                {section.items.map((item) => (
-                  <ListItemButton
-                    key={item.name}
-                    component={Link}
-                    to={item.path}
-                    selected={selectedItem === item.path}
-                    onClick={() => handleItemClick(item.path)}
-                    sx={{
-                      pl: 4,
-                      borderBottom: '1px solid #3c4a6b',
-                      backgroundColor: selectedItem === item.path ? '#2f3a5d' : 'transparent',
-                      '&:hover': { backgroundColor: '#2f3a5d' },
-                    }}
-                  >
-                    <ListItemIcon>{item.icon}</ListItemIcon>
-                    <ListItemText primary={item.displayName || item.name} sx={{ color: 'white' }} />
-                  </ListItemButton>
-                ))}
-              </List>
-            </Collapse>
-          </React.Fragment>
-        ))}
       </List>
+
+      {/* Menú dinámico con loader si está cargando */}
+      {cargando ? (
+        <Box
+          sx={{
+            height: '100%',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Progress />
+        </Box>
+      ) : (
+        <List>
+          {items.length > 0 && items.map((section) => (
+            <React.Fragment key={section.name}>
+              <ListItemButton
+                onClick={() => handleSectionClick(section.name)}
+                sx={{
+                  borderBottom: '1px solid #3c4a6b',
+                  '&:hover': { backgroundColor: '#2f3a5d' },
+                }}
+              >
+                <ListItemIcon>{section.icon}</ListItemIcon>
+                <ListItemText primary={section.displayName || section.name} sx={{ color: 'white' }} />
+                {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
+              </ListItemButton>
+
+      
+              <Collapse in={expandedSection === section.name} timeout="auto" unmountOnExit>
+                <List component="div" disablePadding>
+                  {section.items.map((item) => (
+                    <ListItemButton
+                      key={item.name}
+                      component={Link}
+                      to={item.path}
+                      selected={selectedItem === item.path}
+                      onClick={() => handleItemClick(item.path)}
+                      sx={{
+                        pl: 4,
+                        borderBottom: '1px solid #3c4a6b',
+                        backgroundColor: selectedItem === item.path ? '#2f3a5d' : 'transparent',
+                        '&:hover': { backgroundColor: '#2f3a5d' },
+                      }}
+                    >
+                      <ListItemIcon>{item.icon}</ListItemIcon>
+                      <ListItemText primary={item.displayName || item.name} sx={{ color: 'white' }} />
+                    </ListItemButton>
+                  ))}
+                </List>
+              </Collapse>
+            </React.Fragment>
+          ))}
+        </List>
+      )}
       <Divider />
     </Drawer>
   );
