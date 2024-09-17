@@ -18,19 +18,23 @@ const Digitalizacion = () => {
     folio: "xxxxxxx",
     expediente: "xxxxxxx",
     tipo: "xxxx",
-    file: { id: null, nombre: "" }, 
+    file: "", 
   });
 
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!formData.file.nombre) {
+    if (!formData.file.name) {
       alert("Por favor, cargue un archivo PDF antes de guardar.");
       return;
     }
 
     const dataSend = new FormData();
+    console.log(formData.file);
+    console.log(formData.id);
+    
+    
     dataSend.append("file", formData.file); 
     dataSend.append("documentoId", formData.id); 
   
@@ -52,7 +56,7 @@ const Digitalizacion = () => {
       if (response) {
         setFormData((prevState) => ({
           ...prevState,
-          file: { id: null, nombre: "" }, 
+          file: "", 
         }));
         SweetAlertDelete.showSuccess();
       }
@@ -62,6 +66,8 @@ const Digitalizacion = () => {
 
   const handleFileChange = (event) => {
     const file = event.target.files[0];
+    console.log(file);
+    
     if (!file) return;
 
     if (file.size > 50 * 1024 * 1024) {
@@ -75,7 +81,7 @@ const Digitalizacion = () => {
 
     setFormData((prevState) => ({
       ...prevState,
-      file: { id: Date.now(), nombre: file.name }, 
+      file: file , 
     }));
   };
 
@@ -134,7 +140,7 @@ const Digitalizacion = () => {
           </Button>
         </Box>
 
-        {formData.file.nombre && (
+        {formData.file.name && (
           <Grid container spacing={3} sx={{ marginTop: 1 }}>
             <Grid item xs={12} sm={6} md={2}>
               <Card
@@ -164,7 +170,7 @@ const Digitalizacion = () => {
                   component="img"
                   height="100"
                   image="/pdfVector.svg"
-                  alt={formData.file.nombre}
+                  alt={formData.file.name}
                   sx={{
                     objectFit: "cover",
                     width: "100%",
@@ -172,7 +178,7 @@ const Digitalizacion = () => {
                   }}
                 />
                 <CardContent>
-                  <Typography variant="h6">{formData.file.nombre}</Typography>
+                  <Typography variant="h6">{formData.file.name}</Typography>
                 </CardContent>
               </Card>
             </Grid>
