@@ -30,6 +30,7 @@ import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/serv
 import { fetchRoles, fetchRolesByUserId } from '../../../../shared/services/RolesService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { validateCurp } from '../../../../components/CURP/validationCurp'
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -328,6 +329,14 @@ const FormPersona = ({ token, onEdit }) => {
       'domicilio.municipio': { required: true }
     };
     const errors = validateFields(persona, rules);
+
+    if (!validateCurp(persona.curp)) {
+      setErrorMessages((prevErrors) => ({
+        ...prevErrors,
+        curp: 'CURP con formato incorrecto.'
+      }));
+      return;
+    }
 
     if (persona.celular.replace(/\D/g, '').length !== 10) {
       setErrorMessages((prevErrors) => ({
