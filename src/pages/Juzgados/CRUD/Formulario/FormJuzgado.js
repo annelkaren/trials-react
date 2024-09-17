@@ -30,6 +30,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     estado: '',
     materiaId: '',
     sedeId: '',
+    contadorAsignaciones: '',
+    maxAsignacionesRonda: '',
   });
 
   const [materias, setMaterias] = useState([]);
@@ -83,7 +85,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       nombre: '',
       estado: '',
       materiaId: '',
-      sedeId: ''
+      sedeId: '',
+      contadorAsignaciones: '',
+      maxAsignacionesRonda: '',
     });
     setErrorMessages({});
   };
@@ -108,6 +112,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       estado: { required: true },
       materiaId: { required: true },
       sedeId: { required: true },
+      maxAsignacionesRonda: { required: true},
     };
 
     const errors = validateFields(juzgado, rules);
@@ -228,6 +233,33 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
             </Select>
             {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
           </FormControl>
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <TextField
+            name="contadorAsignaciones"
+            label="Contador de Asignaciones"
+            variant="outlined"
+            disabled
+            fullWidth
+            value={juzgado.contadorAsignaciones}
+            onChange={handleChange}
+            error={!!errorMessages.contadorAsignaciones}
+          />
+          {errorMessages.contadorAsignaciones && <FormHelperText error>{errorMessages.contadorAsignaciones}</FormHelperText>}
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <TextField
+            name="maxAsignacionesRonda"
+            label="Máximo de Asignaciones"
+            type="number"
+            min={0}
+            variant="outlined"
+            fullWidth
+            value={juzgado.maxAsignacionesRonda}
+            onChange={handleChange}
+            error={!!errorMessages.maxAsignacionesRonda}
+          />
+          {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
         </Grid>
       </Grid>
     </form>
