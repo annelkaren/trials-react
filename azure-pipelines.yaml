@@ -58,7 +58,11 @@ stages:
             deploy:
               steps:
                 - script: |
-                    ls -al $(System.DefaultWorkingDirectory)
+                    ls -al /home/vsts/work
+                    ls -al /home/vsts/work/1
+                    ls -al /home/vsts/work/1/a
+                    ls -al /home/vsts/work/1/s
+                    ls -al /home/vsts/work/1/b
                   displayName: 'List directory contents'
                 - task: KubernetesManifest@1
                   displayName: Kustomize
