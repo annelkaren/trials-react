@@ -3,30 +3,23 @@ import axios from 'axios';
 import KeycloakConf from '../../api/keycloakConf';
 
 // ICONOS
-import HomeIcon from '@mui/icons-material/Home';
-import AccountBalanceIcon from '@mui/icons-material/AccountBalance';
-import InventoryIcon from '@mui/icons-material/Inventory';
 import CachedIcon from '@mui/icons-material/Cached';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
-import PersonIcon from '@mui/icons-material/Person';
 import PublicIcon from '@mui/icons-material/Public';
-import TopicIcon from '@mui/icons-material/Topic';
-
+import MarkAsUnreadIcon from '@mui/icons-material/MarkAsUnread';
+import DescriptionIcon from '@mui/icons-material/Description';
 const iconMapping = {
     core: <AutoStoriesIcon style={{ color: 'white' }} />,
-    // juzgados: <AccountBalanceIcon style={{ color: 'white' }} />,
-    // recursos: <InventoryIcon style={{ color: 'white' }} />,
-    // materias: <AutoStoriesIcon style={{ color: 'white' }} />,
-    // personas: <PersonIcon style={{ color: 'white' }} />,
     estados: <PublicIcon style={{ color: 'white' }} />,
+    bandeja: < MarkAsUnreadIcon  style={{ color: 'white' }} />,
+    workflow: < DescriptionIcon  style={{ color: 'white' }} />
 
 };
 
 const nameMapping = {
     core: 'Cátalgo',
-    juzgados: 'Juzgados',
-    demanda: 'Demandas',
-    workflow: 'Registros',
+    bandeja: 'Bandeja',
+    workflow: 'Registro',
 };
 
 export default function useMenuItems() {
