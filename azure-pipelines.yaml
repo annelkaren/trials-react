@@ -63,7 +63,7 @@ stages:
                     action: bake
                     renderType: kustomize
                     containers: '$(containerRegistry)/$(imageRepository):$(tag)'
-                    kustomizationPath: 'kustomize/base'
+                    kustomizationPath: '$(System.DefaultWorkingDirectory)/kustomize/base'
                     namespace: 'trials'
                 - task: KubernetesManifest@1
                   displayName: Deploy
