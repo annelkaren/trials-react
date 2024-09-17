@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
+import {
+  FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
   Select, MenuItem, InputLabel, Grid, Button, Divider,
   Box, TextField,
   FormHelperText
@@ -10,16 +11,17 @@ import { validateFields } from '../../../../components/Alert/ValidationRequired/
 import { create, update } from '../../SalasService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { fetchAllJueces } from '../../../Personas/PersonasService';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const [formData, setFormData] = useState({
     nombre: '',
     estado: '',
-    juez: null,  
-    bloque: null, 
+    juez: null,
+    bloque: null,
     juzgado: null,
     version: null
   });
@@ -32,7 +34,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   useEffect(() => {
     loadBloques();
     loadJuzgados();
-    loadJueces();
 
     if (onEdit) {
       getById();
@@ -44,17 +45,17 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const getById = async () => {
     try {
       const sala = await fetchSalasById(token, onEdit.id);
-      
+
       setFormData({
         id: sala.id,
         nombre: sala.nombre,
         estado: sala.estado,
-        juez: sala.juez ? { id: sala.juez.id }  : null,
-        bloque: sala.bloque ?  {id: sala.bloque.id }  : null,
+        juez: sala.juez ? { id: sala.juez.id } : null,
+        bloque: sala.bloque ? { id: sala.bloque.id } : null,
         juzgado: sala.juzgado ? { id: sala.juzgado.id } : null,
         version: sala.version
       });
-      
+
     } catch (error) {
       console.error('Error al obtener la sala:', error);
     }
@@ -89,17 +90,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     }
   };
 
-  const loadJueces = async () => {
-    try {
-      const jueces = await findAllJueces(token);
-      setJueces(jueces || []);
-    } catch (error) {
-      console.log("Error al obtener los Jueces");
-    }
-  };
-
   const handleSubmit = async (e) => {
-    e.preventDefault();
 
     // Definir las reglas de validación
     const rules = {
@@ -111,18 +102,16 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
     // Validar los campos del formulario
     const errors = validateFields(formData, rules);
-    console.log(errors);
 
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
-      console.log('error');
       return;
     }
 
     let formDataToSubmit = {
       ...formData,
       audit: {}
-      
+
     };
 
     try {
@@ -161,9 +150,19 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   };
 
   const handleJuzgadoChange = (event) => {
+    formData.juez = null;
+    const loadJueces = async () => {
+      try {
+        const jueces = await fetchAllJueces(token, event.target.value);
+        setJueces(jueces);
+      } catch (error) {
+        console.error('Error al obtener listado de jueces:', error);
+      }
+    }
+    loadJueces();
     setFormData(prevFormData => ({
       ...prevFormData,
-      juzgado: {id: event.target.value }
+      juzgado: { id: event.target.value }
     }));
   };
 
@@ -177,7 +176,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const handleEstadoChange = (event) => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      estado: event.target.value 
+      estado: event.target.value
     }));
   };
 
@@ -186,10 +185,10 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form>
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6} md={4}>
-          <Button type="submit" variant="contained" color="success">
+          <Button type="button" variant="contained" onClick={handleSubmit} color="success">
             Guardar
           </Button>
           <Button
@@ -214,26 +213,26 @@ const FormSala = ({ token, onAdd, onEdit }) => {
           <FormControl fullWidth variant="outlined">
             <TextField
               name="nombre"
-              inputProps={{  }}
+              inputProps={{}}
               label="Nombre"
               variant="outlined"
               fullWidth
               value={formData.nombre}
-              onChange={handleChange} 
+              onChange={handleChange}
               error={!!errorMessages.nombre}
               helperText={errorMessages.nombre}
-              disabled={ true }
+              disabled={true}
             />
           </FormControl>
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
             <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
             <Select
               labelId="select-juzgado-label"
               value={formData.juzgado?.id || ''}
-              onChange={handleJuzgadoChange} 
+              onChange={handleJuzgadoChange}
               label="Juzgado"
               required
             >
@@ -248,14 +247,14 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
-            <InputLabel id="select-jueces-label">Jueces</InputLabel>
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.juez}>
+            <InputLabel id="select-jueces-label">Juez</InputLabel>
             <Select
               labelId="select-jueces-label"
               value={formData.juez?.id || ''}
-              onChange={handleJuecesChange} 
+              onChange={handleJuecesChange}
               required
-              label="Jueces"
+              label="Juez"
             >
               {jueces.map((juez) => (
                 <MenuItem key={juez.id} value={juez.id}>
@@ -268,7 +267,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl component="fieldset" margin="normal">
+          <FormControl fullWidth component="fieldset" margin="normal" error={!!errorMessages.bloque}>
             <FormLabel component="legend">Horario</FormLabel>
             <RadioGroup value={formData.bloque?.id || ''} onChange={handleBloqueChange}>
               {bloques.map((bloque) => (
@@ -285,7 +284,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl  fullWidth variant="outlined" >
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
             <InputLabel id="estado-label">Estado</InputLabel>
             <Select
               labelId="estado-label"
