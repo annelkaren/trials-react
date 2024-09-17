@@ -220,6 +220,11 @@ const FormPersona = ({ token, onEdit }) => {
     }
 };
 
+const validateCurp = (curp) => {
+  const regex = /^[A-Z][AEIOU][A-Z][A-Z]\d{6}[HM][A-Z]{2}[A-Z]{3}[A-Z0-9]{2}$/;
+  return regex.test(curp) && curp.length === 18;
+};
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -328,6 +333,14 @@ const FormPersona = ({ token, onEdit }) => {
       'domicilio.municipio': { required: true }
     };
     const errors = validateFields(persona, rules);
+
+    if (!validateCurp(persona.curp)) {
+      setErrorMessages((prevErrors) => ({
+        ...prevErrors,
+        curp: 'El CURP debe tener el formato correcto.'
+      }));
+      return;
+    }
 
     if (persona.celular.replace(/\D/g, '').length !== 10) {
       setErrorMessages((prevErrors) => ({
