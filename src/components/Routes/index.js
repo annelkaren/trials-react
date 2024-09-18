@@ -7,6 +7,7 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Personas/Personas';
 import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
+import Digitalizacion from '../../pages/Digitalizacion/Digitalizacion';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -214,6 +215,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <CreateSala />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/digitalizacion',
+        element: (
+          <ProtectedRoute>
+            <Digitalizacion />
           </ProtectedRoute>
         ),
       },
