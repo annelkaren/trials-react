@@ -145,7 +145,8 @@ export default function FormDemanda({ token }) {
 
     try {
       let documento = await addDocumento(token, nuevoDocumento);
-      navigate('/api/core/tipojuicio');
+      
+      navigate('/api/workflow/demanda');
       SweetAlertSave.showSuccess();
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
@@ -160,7 +161,7 @@ export default function FormDemanda({ token }) {
   };
 
   const handleClose = () => {
-    navigate('/api/core/tipojuicio');
+    navigate('/api/workflow/demanda');
   };
 
   return (
