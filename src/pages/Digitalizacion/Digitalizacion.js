@@ -5,6 +5,8 @@ import SweetAlertDelete from "../../components/Alert/SweetAlertDelete/SweetAlert
 import { createDocument } from "./DigitalizacionService";
 import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+
 
 
 
@@ -73,11 +75,11 @@ const Digitalizacion = () => {
     if (!file) return;
 
     if (file.size > 50 * 1024 * 1024) {
-      alert("El archivo debe ser menor a 50 MB.");
+      showSnackbar('El archivo debe ser menor a 50 MB', 'error');
       return;
     }
     if (file.type !== "application/pdf") {
-      alert("Solo se permiten archivos PDF.");
+      showSnackbar("Solo se permiten archivos PDF.", "error");
       return;
     }
 
@@ -168,21 +170,23 @@ const Digitalizacion = () => {
                 >
                   X
                 </Typography>
-                <CardMedia
-                  component="img"
-                  height="100"
-                  image="/pdfVector.svg"
-                  alt={formData.file.name}
+
+                <Box
                   sx={{
-                    objectFit: "cover",
-                    width: "100%",
-                    height: "50%",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: 100,
                   }}
-                />
+                >
+                  <PictureAsPdfIcon sx={{ fontSize: 80, color: "black" }} />
+                </Box>
+
                 <CardContent>
                   <Typography variant="h6">{formData.file.name}</Typography>
                 </CardContent>
               </Card>
+
             </Grid>
           </Grid>
         )}
