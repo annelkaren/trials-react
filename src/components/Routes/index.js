@@ -169,7 +169,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/tipojuicio',
+        path: '/api/workflow/demanda',
         element: (
           <ProtectedRoute>
             <Demanda/>
@@ -178,7 +178,7 @@ const router = createBrowserRouter([
       },
 
       {
-        path: '/api/core/demanda/add',
+        path: '/api/workflow/demanda/add',
         element: (
           <ProtectedRoute>
           <FormDemanda/>
@@ -186,7 +186,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/demanda/familiar',
+        path: '/api/workflow/demanda/familiar',
         element: (
           <ProtectedRoute>
            <FormDemandaFamiliar/>
