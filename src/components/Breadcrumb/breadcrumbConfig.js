@@ -17,9 +17,9 @@ const breadcrumbConfig = {
     '/api/core/sedes': 'Sedes',
     '/api/core/sedes/add': 'Agregar Sede',
     '/api/core/sedes/edit': 'Editar Sede',
-    '/api/core/tipojuicio': 'Tipo Juicio',
-    '/api/core/demanda/add': 'Crear Demanda',
-    '/api/core/demanda/familiar': 'Demanda Familiar',
+    '/api/workflow/demanda': 'Demanda',
+    '/api/workflow/demanda/add': 'Crear Demanda',
+    '/api/workflow/demanda/familiar': 'Demanda Familiar',
     '/api/core/salas': 'Salas',
     '/api/core/salas/crear_salas': 'Crear Sala',
     '/api/core/salas/editar_salas': 'Editar Sala'
