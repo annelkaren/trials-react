@@ -41,20 +41,25 @@ export default function SelectAllTransferList(
     // console.log("materia id: ", materiaId);
     // console.log("idM: ", itemList.materiaId[0].id);
     // console.log("filter de itemList: ", itemList.itemList.filter((item) => item.materiaRecord.id == itemList.materiaId[0].id));
+      setLeft(
+        itemList.itemList
+              .map((left) => ( left.nombre ))
+      );
+    
+    
+  }, [itemList.itemList]);
+
+  React.useEffect(() => {
     if ('materiaId' in itemList && itemList.materiaId && Object.keys(itemList.materiaId).length > 0){
       setLeft(
         itemList.itemList
             .filter((item) => item.materiaRecord.id == itemList.materiaId[0].id)
             .map((left) => ( left.nombre ))
       );
-    }else{
-      setLeft(
-        itemList.itemList
-              .map((left) => ( left.nombre ))
-      );
+      setRight([]);
     }
-    setRight([]);
-  }, [itemList]);
+    
+  }, [itemList.materiaId]);
 
   const handleToggle = (value) => () => {
     const currentIndex = checked.indexOf(value);
@@ -154,7 +159,7 @@ export default function SelectAllTransferList(
     <Grid
       container
       spacing={2}
-      sx={{ marginLeft: 5, justifyContent: 'left', alignItems: 'center', marginTop: 2 }}
+      sx={{ justifyContent: 'center', alignItems: 'center', marginTop: 2 }}
     >
       <Grid item>{customList('Agregar tipo de juicio', left )}</Grid>
       <Grid item>
