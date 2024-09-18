@@ -60,15 +60,11 @@ stages:
               steps:
                 - checkout: self
                 - script: |
-                    ls -al /home/vsts/work
-                    ls -al /home/vsts/work/1
-                    ls -al /home/vsts/work/1/a
-                    ls -al /home/vsts/work/1/s
-                    ls -al /home/vsts/work/1/b
                     echo $(Build.SourcesDirectory)
                     ls -al $(Build.SourcesDirectory)
                   displayName: 'List directory contents'
                 - task: KubernetesManifest@1
+                  name: bake
                   displayName: Kustomize
                   inputs:
                     action: bake
