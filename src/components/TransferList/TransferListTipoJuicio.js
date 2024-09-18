@@ -45,8 +45,8 @@ export default function SelectAllTransferList(
         itemList.itemList
               .map((left) => ( left.nombre ))
       );
-    
-    
+
+
   }, [itemList.itemList]);
 
   React.useEffect(() => {
@@ -58,7 +58,7 @@ export default function SelectAllTransferList(
       );
       setRight([]);
     }
-    
+
   }, [itemList.materiaId]);
 
   const handleToggle = (value) => () => {
