@@ -31,6 +31,7 @@ import { fetchRoles, fetchRolesByUserId } from '../../../../shared/services/Role
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { validateCurp } from '../../../../components/CURP/validationCurp'
+import { onlyText, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -224,6 +225,27 @@ const FormPersona = ({ token, onEdit }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
+    let caracterValue;
+    if (name === 'nombre' || 
+        name === 'apellidoPaterno' || 
+        name === 'apellidoMaterno' ||
+        name === 'apellidoMaterno' ||
+        name === 'ocupacion' ||
+        name === 'domicilio.colonia' ||
+        name === 'domicilio.localidad' ||
+        name === 'domicilio.referencia'
+      ) {
+      caracterValue = onlyText(value);
+    } else if (name === 'domicilio.interior' || name === 'domicilio.exterior' || name === 'domicilio.codigoPostal') {
+      caracterValue = onlyNumbers(value);
+    } else if (name === 'curp' || name === 'rfc') {
+      caracterValue = onlyAlphaNumeric(value);
+    } else if (name === 'correoElectronico') {
+      caracterValue = onlyEmail(value);
+    } else {
+      caracterValue = value;
+    }
+
     if (name === 'celular') {
       const formattedValue = formatPhoneCelNumbers(value);
       const numericValue = value.replace(/\D/g, '');
@@ -248,13 +270,13 @@ const FormPersona = ({ token, onEdit }) => {
         ...prevData,
         domicilio: {
           ...prevData.domicilio,
-          [fieldName]: value
+          [fieldName]: caracterValue 
         }
       }));
     } else {
       setPersona((prevData) => ({
         ...prevData,
-        [name]: value
+        [name]: caracterValue
       }));
     }
 
@@ -337,6 +359,14 @@ const FormPersona = ({ token, onEdit }) => {
       }));
       return;
     }
+
+    if (!isValidEmail(persona.correoElectronico)) {
+      setErrorMessages((prevErrors) => ({
+        ...prevErrors,
+        correoElectronico: 'Correo electrónico inválido.'
+      }));
+      return;
+  }
 
     if (persona.celular.replace(/\D/g, '').length !== 10) {
       setErrorMessages((prevErrors) => ({
