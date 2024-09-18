@@ -8,6 +8,7 @@ import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import RefreshButton from '../../components/Button/RefreshButton';
 import { deleteJuzgado, fetchJuzgados } from '../../shared/services/JuzgadosService';
+import Progress from '../../components/Progress/Progress';
 const Juzgados = () => {
 
   const [juzgados, setJuzgados] = useState([]);
@@ -91,7 +92,16 @@ const Juzgados = () => {
         </Link>
       </Box>
       <Box>
-        {loading ? <p>Cargando...</p> : (
+        {loading ?
+        <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        // height="50vh"  
+      >
+        <Progress />
+      </Box>
+         : (
           <JuzgadosTable
             juzgados={juzgados}
             onDelete={handleDelete}
