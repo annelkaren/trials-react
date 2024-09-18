@@ -3,6 +3,9 @@ import { useState, useContext } from "react";
 import KeycloakConf from '../../api/keycloakConf';
 import SweetAlertDelete from "../../components/Alert/SweetAlertDelete/SweetAlertDelete";
 import { createDocument } from "./DigitalizacionService";
+import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+
 
 
 const handleCancel = () => {
@@ -10,7 +13,7 @@ const handleCancel = () => {
 };
 
 const Digitalizacion = () => {
-  
+
   const { getToken } = useContext(KeycloakConf); //Se coloca momentaneamente la obtención del token aqui, actualizar cuando se tenga bandeja de entrada lista.
   //Se setea el formData momentaneamente con estos datos, cambiar a datos reales cuando se tenga la bandeja de entrada lista.
   const [formData, setFormData] = useState({
@@ -18,8 +21,11 @@ const Digitalizacion = () => {
     folio: "xxxxxxx",
     expediente: "xxxxxxx",
     tipo: "xxxx",
-    file: "", 
+    file: "",
   });
+
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
 
   const handleSubmit = async (event) => {
@@ -31,21 +37,17 @@ const Digitalizacion = () => {
     }
 
     const dataSend = new FormData();
-    console.log(formData.file);
-    console.log(formData.id);
-    
-    
-    dataSend.append("file", formData.file); 
-    dataSend.append("documentoId", formData.id); 
-  
+
+    dataSend.append("file", formData.file);
+
     try {
 
-      const result = await createDocument(getToken(), dataSend);
-      console.log("Documento guardado exitosamente:", result);
+      const result = await createDocument(getToken(), dataSend, formData.id);
+      showSnackbar('Registro guardado con éxito', 'success');
 
     } catch (error) {
       console.error("Error al guardar el documento:", error);
-
+      showSnackbar('¡Algo salió mal!', 'error');
     }
 
 
@@ -56,7 +58,7 @@ const Digitalizacion = () => {
       if (response) {
         setFormData((prevState) => ({
           ...prevState,
-          file: "", 
+          file: "",
         }));
         SweetAlertDelete.showSuccess();
       }
@@ -67,7 +69,7 @@ const Digitalizacion = () => {
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     console.log(file);
-    
+
     if (!file) return;
 
     if (file.size > 50 * 1024 * 1024) {
@@ -81,7 +83,7 @@ const Digitalizacion = () => {
 
     setFormData((prevState) => ({
       ...prevState,
-      file: file , 
+      file: file,
     }));
   };
 
@@ -147,7 +149,7 @@ const Digitalizacion = () => {
                 sx={{
                   maxWidth: 245,
                   margin: "0 auto",
-                  position: "relative", 
+                  position: "relative",
                 }}
               >
                 {/* Elemento para la letra "X" */}
