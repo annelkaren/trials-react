@@ -7,19 +7,15 @@ export default function DemandaTable({ datos }) {
 
   const handleCellClick = (nombreJuicio, materia, juicioId) => {
 
-    const formDemanda = '/api/core/demanda/add';
-    const formFamiliar = '/api/core/demanda/familiar';
+    const formDemanda = '/api/workflow/demanda/add';
+    const formFamiliar = '/api/workflow/demanda/familiar';
 
     const materiaFamiliar = (materia === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
     const navegateForm = materiaFamiliar ? formDemanda : (materia === 'FAMILIAR' ? formFamiliar : formDemanda);
 
-    // navigate(navegateForm);
     navigate(navegateForm, {
       state: { juicioId, nombreJuicio, materia }
     });
-    // console.log("valor del juicio "+ nombreJuicio)
-    // console.log("valor del juicioID "+ juicioId)
-    // console.log("valor de la materia  "+ materia)
 
   };
 
