@@ -136,10 +136,12 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }
 
     let formData = {
-      ...juzgado,
-      materia: { id: juzgado.materiaId },
-      sede: { id: juzgado.sedeId },
-      audit: {}
+      "juzgado": {
+        ...juzgado,
+        materia: { id: juzgado.materiaId },
+        sede: { id: juzgado.sedeId },
+        audit: {}
+      }
     };
 
     try {
