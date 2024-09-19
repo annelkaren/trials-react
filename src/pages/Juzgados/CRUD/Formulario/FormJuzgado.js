@@ -38,6 +38,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const [sedes, setSedes] = useState([]);
   const [tipoJuicio, setTipoJuicio] = useState([]);
   const [materiaId, setMateriaId] = useState([]);
+  const [tipoJuicioSelected, setTipoJuicioSelected] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
 
   useEffect(() => {
@@ -55,8 +56,14 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const getById = function (id) {
     const loadbyId = async () => {
       try {
-        const juzgado = await fetchJuzgadoById(token, juzgadoToEdit.id);
-        setJuzgado(juzgado);
+        const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
+        response.juzgado.materiaId = response.juzgado.materia.id;   //
+        response.juzgado.sedeId = response.juzgado.sede.id;
+        setJuzgado(response.juzgado);
+        let objMateriaId = [{ id: response.juzgado.materia.id }];
+        setMateriaId(objMateriaId);
+        let objTipoJuicioSelected = response.tipoJuicio.map(item => item.nombre);
+        setTipoJuicioSelected(objTipoJuicioSelected);
       } catch (error) {
         console.error('Error al obtener la sede:', error);
       }
@@ -92,6 +99,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   };
 
   const resetForm = () => {
+    setMateriaId([]);
+    setTipoJuicioSelected([]);
     setJuzgado({
       id: '',
       nombre: '',
@@ -114,9 +123,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     });
     if(name == "materiaId"){
       setMateriaId(materias.filter((materia) => materia.id == value));
+      setTipoJuicioSelected([]);
     };
   };
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -134,13 +143,18 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       return;
     }
 
+    const ids = tipoJuicio
+      .filter(obj => tipoJuicioSelected.includes(obj.nombre))
+      .map(obj => ({ id: obj.id }));
+
     let formData = {
       "juzgado": {
         ...juzgado,
         materia: { id: juzgado.materiaId },
         sede: { id: juzgado.sedeId },
         audit: {}
-      }
+      },
+      "tipoJuicio": ids
     };
 
     try {
@@ -254,6 +268,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           <SelectAllTransferList
               itemList = {tipoJuicio}
               materiaId = {materiaId}
+              tipoJuicioSelected = {tipoJuicioSelected}
+              setTipoJuicioSelected = {setTipoJuicioSelected}
           />
         </Grid>
       </Grid>
