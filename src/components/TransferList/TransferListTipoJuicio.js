@@ -33,33 +33,18 @@ export default function SelectAllTransferList(
   const leftChecked = intersection(checked, left);
   const rightChecked = intersection(checked, right);
 
-
   React.useEffect(() => {
-    // console.log("itemList.itemList: ", itemList.itemList);
-    // console.log("itemList: ", itemList);
-    // console.log("map de itemList: ", itemList.itemList.map((left) => ( left.nombre )));
-    // console.log("materia id: ", materiaId);
-    // console.log("idM: ", itemList.materiaId[0].id);
-    // console.log("filter de itemList: ", itemList.itemList.filter((item) => item.materiaRecord.id == itemList.materiaId[0].id));
-      setLeft(
-        itemList.itemList
-              .map((left) => ( left.nombre ))
-      );
-
-
-  }, [itemList.itemList]);
-
-  React.useEffect(() => {
+    setRight(itemList.tipoJuicioSelected);
     if ('materiaId' in itemList && itemList.materiaId && Object.keys(itemList.materiaId).length > 0){
-      setLeft(
-        itemList.itemList
-            .filter((item) => item.materiaRecord.id == itemList.materiaId[0].id)
-            .map((left) => ( left.nombre ))
-      );
-      setRight([]);
+      let arrayLeft = itemList.itemList
+          .filter(item => item.materiaRecord.id === itemList.materiaId[0].id)
+          .map(left => left.nombre);
+      setLeft(not(arrayLeft, itemList.tipoJuicioSelected));
+    }else{
+      const allItems = itemList.itemList.map(left => left.nombre);
+      setLeft(allItems);
     }
-
-  }, [itemList.materiaId]);
+  }, [itemList.materiaId, itemList.itemList]);
 
   const handleToggle = (value) => () => {
     const currentIndex = checked.indexOf(value);
@@ -85,15 +70,19 @@ export default function SelectAllTransferList(
   };
 
   const handleCheckedRight = () => {
-    setRight(right.concat(leftChecked));
+    let newright = right.concat(leftChecked)
+    setRight(newright);
     setLeft(not(left, leftChecked));
     setChecked(not(checked, leftChecked));
+    itemList.setTipoJuicioSelected(newright);
   };
 
   const handleCheckedLeft = () => {
     setLeft(left.concat(rightChecked));
-    setRight(not(right, rightChecked));
+    let newright = not(right, rightChecked);
+    setRight(newright);
     setChecked(not(checked, rightChecked));
+    itemList.setTipoJuicioSelected(newright);
   };
 
   const customList = (title, items) => (
@@ -130,7 +119,6 @@ export default function SelectAllTransferList(
       >
         {items.map((value) => {
           const labelId = `transfer-list-all-item-${value}-label`;
-
           return (
             <ListItemButton
               key={value}
