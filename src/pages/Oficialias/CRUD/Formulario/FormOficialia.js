@@ -10,7 +10,7 @@ import {
   InputLabel,
   FormControl,
   Divider,
-  Switch,
+  Checkbox,
   FormControlLabel
 } from '@mui/material';
 import { addOficialia, updateOficialia } from '../../OficialiasService';
@@ -54,6 +54,11 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         sede: oficialiaToEdit.sede || { id: '' },
         tipo: oficialiaToEdit.tipo || { id: '' }
       });
+    } else {
+      setFormData((prevData) => ({
+        ...prevData,
+        estado: 'ACTIVE',
+      }));
     }
   }, [token, oficialiaToEdit]);
 
@@ -88,7 +93,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       id: '',
       nombre: '',
       responsable: '',
-      estado: '',
+      estado: 'ACTIVE',
       sede: {
         id: ''
       },
@@ -236,26 +241,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           {errorMessages.responsable && <FormHelperText error>{errorMessages.responsable}</FormHelperText>}
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={formData.estado === "ACTIVE"}
-                  onChange={(event) => handleChange({
-                    target: {
-                      name: 'estado',
-                      value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
-                    }
-                  })}
-                  color="primary"
-                />
-              }
-              label="Estado"
-            />
-            {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
             <InputLabel id="sede-label">Sede</InputLabel>
             <Select
@@ -271,6 +256,26 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               ))}
             </Select>
             {errorMessages['sede.id'] && <FormHelperText>{errorMessages['sede.id']}</FormHelperText>}
+          </FormControl>
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <FormControl fullWidth variant="outlined">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={formData.estado === "ACTIVE"}
+                  onChange={(event) => handleChange({
+                    target: {
+                      name: 'estado',
+                      value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                    }
+                  })}
+                  color="primary"
+                />
+              }
+              label="Activar Oficialia"
+            />
+            {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
         </Grid>
       </Grid>
