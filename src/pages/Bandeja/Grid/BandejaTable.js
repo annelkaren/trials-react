@@ -1,19 +1,19 @@
-import { Box, Button, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import SalidaIcon from '@mui/icons-material/Upload';
 import PrintIcon from '@mui/icons-material/Print';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import FindInPageIcon from '@mui/icons-material/FindInPage';
 import ApprovalIcon from '@mui/icons-material/Approval';
+import EditNoteIcon from '@mui/icons-material/EditNote';
 
 //Modulos acciones rapidas
-import Digitalizacion from '../AccionesRapidas/Digitalizacion/Digitalizacion'; 
+import Digitalizacion from '../AccionesRapidas/Digitalizacion/Digitalizacion';
 import { useState } from "react";
 import { getDocumento } from "../BandejaService";
-import SweetAlertSave from "../../../components/Alert/SweetAlertSave/SweetAlertSave";
-
-
+import { getCaratula, getSello, salidaDocumento } from "../../Demanda/DemandaService";
+import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 
 const BandejaTable = ({
     bandejas,
@@ -28,98 +28,145 @@ const BandejaTable = ({
 }
 
 ) => {
+    const { showSnackbar } = useToastAlert();
     //States para cambiar a acciones rapidas.
     const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
-    
+
     const navigate = useNavigate();
 
     //Metodos para renderizar componentes de acciones rapidas:
-    const handleRenderizacion = (documento) => {
+    const handleDigitalizacion = (documento) => {
         setSelectedDigitalizacion(documento); // Al hacer clic, actualiza el registro seleccionado
         setIsDigitalizacion(true);
     };
 
     //Metodo para descargar el documento 
-    const handleDescargaDocumento = async (item) => {
-       
-        try{
+    const handleDownloadDocumento = async (item) => {
+
+        try {
             const documento = await getDocumento(token, item.id);
-            console.log(documento)
             let blob = new Blob([documento], { type: 'application/pdf' });
             let link = document.createElement('a');
             link.href = window.URL.createObjectURL(blob)
             link.target = item.ruta
             link.click()
         } catch (error) {
-            console.error('Error al agregar el documento:', error);
-            SweetAlertSave.showError();
-          }
-       
+            console.error('Error al generar el documento:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
+
     }
-    
-    
+
+    //Metodo para descargar sello 
+    const handleDownloadSello = async (item) => {
+
+        try {
+            const sello = await getSello(token, item.id);
+            let blob = new Blob([sello], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = item.ruta
+            link.click()
+        } catch (error) {
+            console.error('Error al generar el documento:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
+
+    }
+
+    //Metodo para descargar caratula 
+    const handleDownloadCaratula = async (item) => {
+
+        try {
+            const sello = await getCaratula(token, item.id);
+            let blob = new Blob([sello], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = item.ruta
+            link.click()
+        } catch (error) {
+            console.error('Error al generar el documento:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
+
+    }
+
+    const handleSalida = async (item) => {
+
+        try {
+            const response = await salidaDocumento(token, item.id, 1);
+            showSnackbar('Estatus actualizado con éxito', 'success');
+            
+        } catch (error) {
+            console.error('Error al cambiar status:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
+
+    }
+
     return (
         <Box sx={{ width: '100%' }}>
-                {!selectedDigitalizacion ?  (
-            <Paper sx={{ width: '100%', mb: 2 }}>
-                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-                    <Table sx={{ minWidth: 750 }}>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>Folio</TableCell>
-                                <TableCell>No. Expediente</TableCell>
-                                <TableCell>Materia</TableCell>
-                                <TableCell>Tipo de entrada</TableCell>
-                                <TableCell>Fecha y hora</TableCell>
-                                <TableCell align="left">Acciones rápidas</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {bandejas.map((item) => (
-                                <TableRow
-                                    key={item.id}
-                                    hover
-                                    style={{ cursor: 'pointer' }}>
-                                    <TableCell>{item.folio}</TableCell>
-                                    <TableCell>{item.expediente}</TableCell>
-                                    <TableCell>{item.materia}</TableCell>
-                                    <TableCell>{item.tipoEntrada}</TableCell>
-                                    <TableCell> {new Date(item.fechaRegistro).toLocaleString()} </TableCell>
-                                    <TableCell>
-                                        <PictureAsPdfIcon  onClick={() =>   handleRenderizacion(item) }  />
-                                        <FindInPageIcon  onClick={ () => handleDescargaDocumento(item) } />
-                                        <ApprovalIcon/>
-                                        <PrintIcon />
-                                        <SalidaIcon />
-                                    </TableCell>
-
-                                </TableRow>
-                            ))}
-                            {bandejas.length === 0 && (
+            {!selectedDigitalizacion ? (
+                <Paper sx={{ width: '100%', mb: 2 }}>
+                    <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
+                        <Table sx={{ minWidth: 750 }}>
+                            <TableHead>
                                 <TableRow>
-                                    <TableCell colSpan={6} align="center">
-                                        No hay registros disponibles.
-                                    </TableCell>
+                                    <TableCell>Folio</TableCell>
+                                    <TableCell>No. Expediente</TableCell>
+                                    <TableCell>Materia</TableCell>
+                                    <TableCell>Tipo de entrada</TableCell>
+                                    <TableCell>Fecha y hora</TableCell>
+                                    <TableCell align="left">Acciones rápidas</TableCell>
                                 </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-                <PaginationGeneric
-                    pageable={pageable}
-                    page={page}
-                    setPage={setPage}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
-            </Paper>
-                ): (
-                    // Si da clic en el botón digitalizacion, renderiza el componente Digitalizacion
-                    <Digitalizacion registro={selectedDigitalizacion} token={token} onClose={() => {
-                        setSelectedDigitalizacion(null);
-                        setIsDigitalizacion(false); 
-                    }}  />
-                )}
+                            </TableHead>
+                            <TableBody>
+                                {bandejas.map((item) => (
+                                    <TableRow
+                                        key={item.id}
+                                        hover
+                                        style={{ cursor: 'pointer' }}>
+                                        <TableCell>{item.folio}</TableCell>
+                                        <TableCell>{item.expediente}</TableCell>
+                                        <TableCell>{item.materia}</TableCell>
+                                        <TableCell>{item.tipoEntrada}</TableCell>
+                                        <TableCell> {new Date(item.fechaRegistro).toLocaleString()} </TableCell>
+                                        <TableCell>
+                                            <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon onClick={() => handleDigitalizacion(item)} />}</Tooltip>
+                                            <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon onClick={() => handleDownloadDocumento(item)} />}</Tooltip>
+                                            <Tooltip title="Impresión de sello"><ApprovalIcon onClick={() => handleDownloadSello(item)} /></Tooltip>
+                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'EXHORTO') && <PrintIcon onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
+                                            <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && <SalidaIcon onClick={() => handleSalida(item)} />}</Tooltip>
+                                            <Tooltip title="Corrección"><EditNoteIcon /></Tooltip>
+                                        </TableCell>
+
+                                    </TableRow>
+                                ))}
+                                {bandejas.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={6} align="center">
+                                            No hay registros disponibles.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                    <PaginationGeneric
+                        pageable={pageable}
+                        page={page}
+                        setPage={setPage}
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                    />
+                </Paper>
+            ) : (
+                // Si da clic en el botón digitalizacion, renderiza el componente Digitalizacion
+                <Digitalizacion registro={selectedDigitalizacion} token={token} onClose={() => {
+                    setSelectedDigitalizacion(null);
+                    setIsDigitalizacion(false);
+                }} />
+            )}
         </Box>
     )
 };
