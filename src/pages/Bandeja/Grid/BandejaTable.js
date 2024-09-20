@@ -19,7 +19,7 @@ const BandejaTable = ({
     bandejas,
     token,
     setIsDigitalizacion,
-    onEdit,
+    loadBandeja,
     pageable,
     page,
     setPage,
@@ -96,6 +96,7 @@ const BandejaTable = ({
         try {
             const response = await salidaDocumento(token, item.id, 1);
             showSnackbar('Estatus actualizado con éxito', 'success');
+            loadBandeja();
             
         } catch (error) {
             console.error('Error al cambiar status:', error);
@@ -163,8 +164,10 @@ const BandejaTable = ({
             ) : (
                 // Si da clic en el botón digitalizacion, renderiza el componente Digitalizacion
                 <Digitalizacion registro={selectedDigitalizacion} token={token} onClose={() => {
+                    loadBandeja();
                     setSelectedDigitalizacion(null);
                     setIsDigitalizacion(false);
+                    
                 }} />
             )}
         </Box>

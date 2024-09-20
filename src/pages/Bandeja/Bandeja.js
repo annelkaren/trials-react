@@ -83,6 +83,7 @@ const Bandeja = () => {
                         bandejas={bandejas}
                         token={getToken()}
                         setIsDigitalizacion={setIsDigitalizacion}
+                        loadBandejas={loadBandejas}
                         pageable={pageable}
                         page={page}
                         setPage={setPage}

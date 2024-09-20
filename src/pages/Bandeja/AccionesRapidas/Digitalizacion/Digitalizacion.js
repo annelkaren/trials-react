@@ -24,7 +24,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
     event.preventDefault();
 
     if (!formData.file.name) {
-      alert("Por favor, cargue un archivo PDF antes de guardar.");
+      showSnackbar('Por favor, cargue un archivo PDF antes de guardar.', 'error');
       return;
     }
 
