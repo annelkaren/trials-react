@@ -41,8 +41,10 @@ const BandejaTable = ({
 
     //Metodo para descargar el documento 
     const handleDescargaDocumento = async (item) => {
+       
         try{
             const documento = await getDocumento(token, item.id);
+            console.log(documento)
             let blob = new Blob([documento], { type: 'application/pdf' });
             let link = document.createElement('a');
             link.href = window.URL.createObjectURL(blob)
@@ -85,7 +87,7 @@ const BandejaTable = ({
                                     <TableCell> {new Date(item.fechaRegistro).toLocaleString()} </TableCell>
                                     <TableCell>
                                         <PictureAsPdfIcon  onClick={() =>   handleRenderizacion(item) }  />
-                                        <FindInPageIcon  onClick={ () => handleDescargaDocumento() } />
+                                        <FindInPageIcon  onClick={ () => handleDescargaDocumento(item) } />
                                         <ApprovalIcon/>
                                         <PrintIcon />
                                         <SalidaIcon />
