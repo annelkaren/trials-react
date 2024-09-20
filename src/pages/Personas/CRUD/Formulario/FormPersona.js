@@ -10,6 +10,7 @@ import {
   Select,
   InputLabel,
   FormControl,
+  FormControlLabel,
   Divider,
   Tab,
   Tabs,
@@ -129,6 +130,10 @@ const FormPersona = ({ token, onEdit }) => {
     } else {
       loadRoles();
       persona.curp = onEdit;
+      setPersona((prevData) => ({
+        ...prevData,
+        estado: 'ACTIVE',
+      }))
     }
   }, [onEdit]);
 
@@ -619,18 +624,22 @@ const FormPersona = ({ token, onEdit }) => {
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
-                <InputLabel id="estado-label">Activar o desactivar estado</InputLabel>
-                <Select
-                  labelId="estado-label"
-                  name="estado"
-                  value={persona.estado}
-                  onChange={handleChange}
-                  label="Activar o desactivar estado"
-                >
-                  <MenuItem value="ACTIVE">Activo</MenuItem>
-                  <MenuItem value="INACTIVE">Inactivo</MenuItem>
-                </Select>
+              <FormControl fullWidth variant="outlined">
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={persona.estado === "ACTIVE"}
+                      onChange={(event) => handleChange({
+                        target: {
+                          name: 'estado',
+                          value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                        }
+                      })}
+                      color="primary"
+                    />
+                  }
+                  label="Activar Persona"
+                />
                 {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
               </FormControl>
             </Grid>
