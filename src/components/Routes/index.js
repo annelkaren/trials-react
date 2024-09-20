@@ -7,6 +7,8 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Personas/Personas';
 import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
+import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
+import Bandeja from '../../pages/Bandeja/Bandeja';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -169,7 +171,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/tipojuicio',
+        path: '/api/workflow/demanda',
         element: (
           <ProtectedRoute>
             <Demanda/>
@@ -178,7 +180,7 @@ const router = createBrowserRouter([
       },
 
       {
-        path: '/api/core/demanda/add',
+        path: '/api/workflow/demanda/add',
         element: (
           <ProtectedRoute>
           <FormDemanda/>
@@ -186,7 +188,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/demanda/familiar',
+        path: '/api/workflow/demanda/familiar',
         element: (
           <ProtectedRoute>
            <FormDemandaFamiliar/>
@@ -217,6 +219,22 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: '/api/core/digitalizacion',
+        element: (
+          <ProtectedRoute>
+            <Digitalizacion />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/bandeja/entrada/',
+        element: (
+          <ProtectedRoute>
+            <Bandeja />
+          </ProtectedRoute>
+        )
+      }
     ],
   },
 ]);

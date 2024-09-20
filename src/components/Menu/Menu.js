@@ -1,13 +1,27 @@
-import React from 'react';
-import { Drawer, List, ListItem, ListItemText, ListItemIcon, Toolbar, Divider } from '@mui/material';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+
+import { Drawer, List, ListItemText, ListItemIcon, Toolbar, Divider, ListItemButton, Collapse, Box } from '@mui/material';
+import { Link, useLocation } from 'react-router-dom';
+import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import useMenuItems from '../../hooks/Menu/useMenuItems';
-import HomeIcon from '@mui/icons-material/Home';
+import Progress from '../Progress/Progress';
+import InicioMenuItem from './InicioMenuItem'; 
 
 const drawerWidth = 240;
 
 const Menu = () => {
   const { items, cargando } = useMenuItems();
+  const location = useLocation();
+  const [expandedSection, setExpandedSection] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(location.pathname);
+
+  const handleSectionClick = (sectionName) => {
+    setExpandedSection(sectionName === expandedSection ? null : sectionName);
+  };
+
+  const handleItemClick = (path) => {
+    setSelectedItem(path);
+  };
 
   return (
     <Drawer
@@ -22,31 +36,68 @@ const Menu = () => {
       }}
     >
       <Toolbar />
-      <Divider />
-      <List>
-        <ListItem button>
-          <ListItemIcon>
-            <HomeIcon style={{ color: 'white' }} />
-          </ListItemIcon>
-          <Link to="/home" style={{ color: 'white', textDecoration: 'none' }}>
-            <ListItemText primary="Inicio" style={{ color: 'white' }} />
-          </Link>
-        </ListItem>
-        {!cargando && items.length > 0 && items.map((item) => (
-          <Link to={item.path} style={{ color: 'white', textDecoration: 'none' }} key={item.name}>
-            <ListItem button>
-              <ListItemIcon>
-                {item.icon}
-              </ListItemIcon>
-              <ListItemText primary={item.displayName || item.name} style={{ color: 'white' }} />
-            </ListItem>
-          </Link>
-        ))}
-      </List>
-      <Divider />
+      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <List sx={{ p: 0, m: 0 }}>
+          <InicioMenuItem />
+        </List>
+      
+        <Box sx={{ flex: 1, overflowY: 'auto' }}>
+          {cargando ? (
+            <Box
+              sx={{
+                height: '100%',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <Progress />
+            </Box>
+          ) : (
+            <List sx={{ p: 0 }}>
+              {items.length > 0 && items.map((section) => (
+                <React.Fragment key={section.name}>
+                  <ListItemButton
+                    onClick={() => handleSectionClick(section.name)}
+                    sx={{
+                      borderBottom: '1px solid #3c4a6b',
+                      '&:hover': { backgroundColor: '#2f3a5d' },
+                    }}
+                  >
+                    <ListItemIcon>{section.icon}</ListItemIcon>
+                    <ListItemText primary={section.displayName || section.name} sx={{ color: 'white' }} />
+                    {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
+                  </ListItemButton>
+                  <Collapse in={expandedSection === section.name} timeout="auto" unmountOnExit>
+                    <List component="div" disablePadding sx={{ p: 0 }}>
+                      {section.items.map((item) => (
+                        <ListItemButton
+                          key={item.name}
+                          component={Link}
+                          to={item.path}
+                          selected={selectedItem === item.path}
+                          onClick={() => handleItemClick(item.path)}
+                          sx={{
+                            pl: 4,
+                            borderBottom: '1px solid #3c4a6b',
+                            backgroundColor: selectedItem === item.path ? '#2f3a5d' : 'transparent',
+                            '&:hover': { backgroundColor: '#2f3a5d' },
+                          }}
+                        >
+                          <ListItemIcon>{item.icon}</ListItemIcon>
+                          <ListItemText primary={item.displayName || item.name} sx={{ color: 'white' }} />
+                        </ListItemButton>
+                      ))}
+                    </List>
+                  </Collapse>
+                </React.Fragment>
+              ))}
+            </List>
+          )}
+        </Box>
+      </Box>
     </Drawer>
   );
 };
 
 export default Menu;
-

@@ -10,6 +10,7 @@ import {
   Select,
   InputLabel,
   FormControl,
+  FormControlLabel,
   Divider,
   Tab,
   Tabs,
@@ -31,6 +32,7 @@ import { fetchRoles, fetchRolesByUserId } from '../../../../shared/services/Role
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { validateCurp } from '../../../../components/CURP/validationCurp'
+import { onlyText, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -128,6 +130,10 @@ const FormPersona = ({ token, onEdit }) => {
     } else {
       loadRoles();
       persona.curp = onEdit;
+      setPersona((prevData) => ({
+        ...prevData,
+        estado: 'ACTIVE',
+      }))
     }
   }, [onEdit]);
 
@@ -224,6 +230,27 @@ const FormPersona = ({ token, onEdit }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
+    let caracterValue;
+    if (name === 'nombre' || 
+        name === 'apellidoPaterno' || 
+        name === 'apellidoMaterno' ||
+        name === 'apellidoMaterno' ||
+        name === 'ocupacion' ||
+        name === 'domicilio.colonia' ||
+        name === 'domicilio.localidad' ||
+        name === 'domicilio.referencia'
+      ) {
+      caracterValue = onlyText(value);
+    } else if (name === 'domicilio.interior' || name === 'domicilio.exterior' || name === 'domicilio.codigoPostal') {
+      caracterValue = onlyNumbers(value);
+    } else if (name === 'curp' || name === 'rfc') {
+      caracterValue = onlyAlphaNumeric(value);
+    } else if (name === 'correoElectronico') {
+      caracterValue = onlyEmail(value);
+    } else {
+      caracterValue = value;
+    }
+
     if (name === 'celular') {
       const formattedValue = formatPhoneCelNumbers(value);
       const numericValue = value.replace(/\D/g, '');
@@ -248,13 +275,13 @@ const FormPersona = ({ token, onEdit }) => {
         ...prevData,
         domicilio: {
           ...prevData.domicilio,
-          [fieldName]: value
+          [fieldName]: caracterValue 
         }
       }));
     } else {
       setPersona((prevData) => ({
         ...prevData,
-        [name]: value
+        [name]: caracterValue
       }));
     }
 
@@ -337,6 +364,14 @@ const FormPersona = ({ token, onEdit }) => {
       }));
       return;
     }
+
+    if (!isValidEmail(persona.correoElectronico)) {
+      setErrorMessages((prevErrors) => ({
+        ...prevErrors,
+        correoElectronico: 'Correo electrónico inválido.'
+      }));
+      return;
+  }
 
     if (persona.celular.replace(/\D/g, '').length !== 10) {
       setErrorMessages((prevErrors) => ({
@@ -589,18 +624,22 @@ const FormPersona = ({ token, onEdit }) => {
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
-                <InputLabel id="estado-label">Activar o desactivar estado</InputLabel>
-                <Select
-                  labelId="estado-label"
-                  name="estado"
-                  value={persona.estado}
-                  onChange={handleChange}
-                  label="Activar o desactivar estado"
-                >
-                  <MenuItem value="ACTIVE">Activo</MenuItem>
-                  <MenuItem value="INACTIVE">Inactivo</MenuItem>
-                </Select>
+              <FormControl fullWidth variant="outlined">
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={persona.estado === "ACTIVE"}
+                      onChange={(event) => handleChange({
+                        target: {
+                          name: 'estado',
+                          value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                        }
+                      })}
+                      color="primary"
+                    />
+                  }
+                  label="Activar Persona"
+                />
                 {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
               </FormControl>
             </Grid>

@@ -17,11 +17,15 @@ import KeycloakConf from '../../../api/keycloakConf';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
+import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 
 
 export default function FormDemanda({ token }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { juicioId, nombreJuicio, materia } = location.state || {};
 
   const [actorTab, setActorTab] = useState(0);
@@ -29,6 +33,7 @@ export default function FormDemanda({ token }) {
   const [anexos, setAnexos] = useState([]);
   const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const [actorFisica, setActorFisica] = useState({
     nombreActor: '',
@@ -67,13 +72,28 @@ export default function FormDemanda({ token }) {
   };
 
   const handleAnexoChange = (index, value) => {
+    const newValue = onlyAlphaNumericSpace(value);
     const newAnexos = [...anexos];
-    newAnexos[index] = value;
+    newAnexos[index] = newValue;
     setAnexos(newAnexos);
   };
 
-  const handleInputChange = (e, setStateFunction) => {
-    const { name, value } = e.target;
+  const handleInputChange = (e, setStateFunction, field) => {
+    let { name, value } = e.target;
+    
+    if (field === 'nombreActor' || 
+        field === 'apellidoPaternoActor' || 
+        field === 'apellidoMaternoActor' || 
+        field === 'pseudonimoActor' ||
+        field === 'nombreActorMoral' ||
+        field === 'nombreDemandado' ||
+        field === 'apellidoPaternoDemandado' ||
+        field === 'apellidoMaternoDemandado' ||
+        field === 'pseudonimoDemandado' ||
+        field === 'nombreDemandadoMoral') {
+      value = onlyText(value);
+    }
+
     setStateFunction(prevState => ({
       ...prevState,
       [name]: value,
@@ -111,6 +131,10 @@ export default function FormDemanda({ token }) {
 
     if (!validateForm()) return;
 
+    setModalOpen(true);
+  };
+
+  const handleConfirm = async () => {
     const token = await getToken();
 
     // Transformar los datos al formato deseado
@@ -145,8 +169,9 @@ export default function FormDemanda({ token }) {
 
     try {
       let documento = await addDocumento(token, nuevoDocumento);
-      navigate('/api/core/tipojuicio');
-      SweetAlertSave.showSuccess();
+      
+      navigate('/api/workflow/demanda');
+      showSnackbar('Registro guardado con éxito', 'success');
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
       let link = document.createElement('a')
@@ -155,12 +180,14 @@ export default function FormDemanda({ token }) {
       link.click()
     } catch (error) {
       console.error('Error al agregar el documento:', error);
-      SweetAlertSave.showError();
+      showSnackbar('¡Algo salió mal!', 'error');
     }
+
+    setModalOpen(false);
   };
 
   const handleClose = () => {
-    navigate('/api/core/tipojuicio');
+    navigate('/api/workflow/demanda');
   };
 
   return (
@@ -173,6 +200,16 @@ export default function FormDemanda({ token }) {
           Cerrar
         </Button>
       </Box>
+
+      <ConfirmationModal
+        open = {modalOpen}
+        onClose = {() => setModalOpen(false)}
+        onConfirm = {handleConfirm}
+        title = "¿Generar demanda?"
+        message = "Se generará una nueva demanda en el sistema."
+        confirmationButton = "Si, generar"
+        closeButton= "No, cancelar"
+      />
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
         <form onSubmit={handleSubmit}>
@@ -196,7 +233,7 @@ export default function FormDemanda({ token }) {
                     name="nombreActor"
                     fullWidth
                     value={actorFisica.nombreActor}
-                    onChange={(e) => handleInputChange(e, setActorFisica)}
+                    onChange={(e) => handleInputChange(e, setActorFisica, 'nombreActor')}
                     error={!!errors.nombreActor}
                     helperText={errors.nombreActor}
                   />
@@ -207,7 +244,7 @@ export default function FormDemanda({ token }) {
                     name="apellidoPaternoActor"
                     fullWidth
                     value={actorFisica.apellidoPaternoActor}
-                    onChange={(e) => handleInputChange(e, setActorFisica)}
+                    onChange={(e) => handleInputChange(e, setActorFisica, 'apellidoPaternoActor')}
                     error={!!errors.apellidoPaternoActor}
                     helperText={errors.apellidoPaternoActor}
                   />
@@ -218,7 +255,7 @@ export default function FormDemanda({ token }) {
                     name="apellidoMaternoActor"
                     fullWidth
                     value={actorFisica.apellidoMaternoActor}
-                    onChange={(e) => handleInputChange(e, setActorFisica)}
+                    onChange={(e) => handleInputChange(e, setActorFisica, 'apellidoMaternoActor')}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -227,7 +264,7 @@ export default function FormDemanda({ token }) {
                     name="pseudonimoActor"
                     fullWidth
                     value={actorFisica.pseudonimoActor}
-                    onChange={(e) => handleInputChange(e, setActorFisica)}
+                    onChange={(e) => handleInputChange(e, setActorFisica, 'pseudonimoActor')}
                   />
                 </Grid>
               </>
@@ -240,7 +277,7 @@ export default function FormDemanda({ token }) {
                   name="nombreActorMoral"
                   fullWidth
                   value={actorMoral.nombreActorMoral}
-                  onChange={(e) => handleInputChange(e, setActorMoral)}
+                  onChange={(e) => handleInputChange(e, setActorMoral, 'nombreActorMoral')}
                   error={!!errors.nombreActorMoral}
                   helperText={errors.nombreActorMoral}
                 />
@@ -266,7 +303,7 @@ export default function FormDemanda({ token }) {
                     name="nombreDemandado"
                     fullWidth
                     value={demandadoFisica.nombreDemandado}
-                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica, 'nombreDemandado')}
                     error={!!errors.nombreDemandado}
                     helperText={errors.nombreDemandado}
                   />
@@ -277,7 +314,7 @@ export default function FormDemanda({ token }) {
                     name="apellidoPaternoDemandado"
                     fullWidth
                     value={demandadoFisica.apellidoPaternoDemandado}
-                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica, 'apellidoPaternoDemandado')}
                     error={!!errors.apellidoPaternoDemandado}
                     helperText={errors.apellidoPaternoDemandado}
                   />
@@ -288,7 +325,7 @@ export default function FormDemanda({ token }) {
                     name="apellidoMaternoDemandado"
                     fullWidth
                     value={demandadoFisica.apellidoMaternoDemandado}
-                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica, 'apellidoMaternoDemandado')}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -297,7 +334,7 @@ export default function FormDemanda({ token }) {
                     name="pseudonimoDemandado"
                     fullWidth
                     value={demandadoFisica.pseudonimoDemandado}
-                    onChange={(e) => handleInputChange(e, setDemandadoFisica)}
+                    onChange={(e) => handleInputChange(e, setDemandadoFisica, 'pseudonimoDemandado')}
                   />
                 </Grid>
               </>
@@ -310,7 +347,7 @@ export default function FormDemanda({ token }) {
                   name="nombreDemandadoMoral"
                   fullWidth
                   value={demandadoMoral.nombreDemandadoMoral}
-                  onChange={(e) => handleInputChange(e, setDemandadoMoral)}
+                  onChange={(e) => handleInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral')}
                   error={!!errors.nombreDemandadoMoral}
                   helperText={errors.nombreDemandadoMoral}
                 />
