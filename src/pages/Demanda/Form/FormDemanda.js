@@ -19,11 +19,13 @@ import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertS
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 
 
 export default function FormDemanda({ token }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { juicioId, nombreJuicio, materia } = location.state || {};
 
   const [actorTab, setActorTab] = useState(0);
@@ -169,7 +171,7 @@ export default function FormDemanda({ token }) {
       let documento = await addDocumento(token, nuevoDocumento);
       
       navigate('/api/workflow/demanda');
-      SweetAlertSave.showSuccess();
+      showSnackbar('Registro guardado con éxito', 'success');
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
       let link = document.createElement('a')
@@ -178,7 +180,7 @@ export default function FormDemanda({ token }) {
       link.click()
     } catch (error) {
       console.error('Error al agregar el documento:', error);
-      SweetAlertSave.showError();
+      showSnackbar('¡Algo salió mal!', 'error');
     }
 
     setModalOpen(false);
