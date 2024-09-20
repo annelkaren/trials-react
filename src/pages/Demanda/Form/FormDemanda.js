@@ -18,6 +18,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
+import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 
 
 export default function FormDemanda({ token }) {
@@ -30,6 +31,7 @@ export default function FormDemanda({ token }) {
   const [anexos, setAnexos] = useState([]);
   const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const [actorFisica, setActorFisica] = useState({
     nombreActor: '',
@@ -127,6 +129,10 @@ export default function FormDemanda({ token }) {
 
     if (!validateForm()) return;
 
+    setModalOpen(true);
+  };
+
+  const handleConfirm = async () => {
     const token = await getToken();
 
     // Transformar los datos al formato deseado
@@ -174,6 +180,8 @@ export default function FormDemanda({ token }) {
       console.error('Error al agregar el documento:', error);
       SweetAlertSave.showError();
     }
+
+    setModalOpen(false);
   };
 
   const handleClose = () => {
@@ -190,6 +198,16 @@ export default function FormDemanda({ token }) {
           Cerrar
         </Button>
       </Box>
+
+      <ConfirmationModal
+        open = {modalOpen}
+        onClose = {() => setModalOpen(false)}
+        onConfirm = {handleConfirm}
+        title = "¿Generar demanda?"
+        message = "Se generará una nueva demanda en el sistema."
+        confirmationButton = "Si, generar"
+        closeButton= "No, cancelar"
+      />
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
         <form onSubmit={handleSubmit}>
