@@ -62,7 +62,7 @@ const Institucion = () => {
             <Box display="flex" alignItems="center">
                 <RefreshButton onClick={loadInstituciones} />
                 &nbsp;
-                <Link to="/api/core/salas/crear_institucion">
+                <Link to="/api/core/instituciones/crear_institucion">
                     <ButtonAdd ariaLabel="añadir nueva institución" />
                 </Link>
             </Box>
