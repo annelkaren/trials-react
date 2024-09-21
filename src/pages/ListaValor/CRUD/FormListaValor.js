@@ -15,11 +15,13 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import { useNavigate } from 'react-router-dom';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const FormListaValor = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar, showConfirmDialog } = useToastAlert(); 
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate(); 
+  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [data, setData] = useState({
     id: '',
     nombre: '',
@@ -65,7 +67,7 @@ const FormListaValor = ({ token, onAdd, onEdit }) => {
       estado: { required: true }
     };
 
-    const errors = validateFields(data, rules);
+    const errors = validateFields(data, rules, showAlertValidate);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;

@@ -20,11 +20,13 @@ import {fetchEstados, fetchMunicipiosByEstadoId} from '../../../shared/services/
 import {fetchDistritos} from '../../../shared/services/DistritosService';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const FormSede = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
     const { showSnackbar, showConfirmDialog } = useToastAlert(); 
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formData, setFormData] = useState({
         id: '',
         nombre: '',
@@ -222,7 +224,7 @@ const handleSubmit = async (e) => {
         'domicilio.municipio': {required: true}
     };
 
-    const errors = validateFields(formData, rules);
+    const errors = validateFields(formData, rules, showAlertValidate);
 
     if (formData.telefono.replace(/\D/g, '').length !== 10 && formData.telefono.replace(/\D/g, '').length > 0) {
         setErrorMessages((prevErrors) => ({
