@@ -18,10 +18,12 @@ import { findAll } from '../../../Sedes/SedeService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const [juzgado, setJuzgado] = useState({
@@ -110,7 +112,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       sedeId: { required: true },
     };
 
-    const errors = validateFields(juzgado, rules);
+    const errors = validateFields(juzgado, rules, showAlertValidate);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;

@@ -20,10 +20,12 @@ import { findAll } from '../../../Sedes/SedeService';
 import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const [formData, setFormData] = useState({
@@ -140,7 +142,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       estado: { required: true },
     };
 
-    const errors = validateFields(formData, rules);
+    const errors = validateFields(formData, rules, showAlertValidate);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;

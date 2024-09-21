@@ -15,17 +15,18 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { addDocumento, getSello } from '../DemandaService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { useLocation, useNavigate } from 'react-router-dom';
-import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 
 export default function FormDemanda({ token }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { juicioId, nombreJuicio, materia } = location.state || {};
 
   const [actorTab, setActorTab] = useState(0);
@@ -115,8 +116,8 @@ export default function FormDemanda({ token }) {
       nombreDemandadoMoral: { required: true },
     };
 
-    const actorErrors = validateFields(actorTab === 0 ? actorFisica : actorMoral, actorRules);
-    const demandadoErrors = validateFields(demandadoTab === 0 ? demandadoFisica : demandadoMoral, demandadoRules);
+    const actorErrors = validateFields(actorTab === 0 ? actorFisica : actorMoral, actorRules, showAlertValidate);
+    const demandadoErrors = validateFields(demandadoTab === 0 ? demandadoFisica : demandadoMoral, demandadoRules, showAlertValidate);
 
     setErrors({
       ...actorErrors,
@@ -171,7 +172,7 @@ export default function FormDemanda({ token }) {
       let documento = await addDocumento(token, nuevoDocumento);
       
       navigate('/api/workflow/demanda');
-      showSnackbar('Registro guardado con éxito', 'success');
+      showSnackbar('Demanda generada con exito', 'success');
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
       let link = document.createElement('a')

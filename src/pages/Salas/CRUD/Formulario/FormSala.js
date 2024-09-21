@@ -12,12 +12,14 @@ import { validateFields } from '../../../../components/Alert/ValidationRequired/
 import { create, update } from '../../SalasService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchAllJueces } from '../../../Personas/PersonasService';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [formData, setFormData] = useState({
     nombre: '',
     estado: '',
@@ -106,7 +108,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     };
 
     // Validar los campos del formulario
-    const errors = validateFields(formData, rules);
+    const errors = validateFields(formData, rules, showAlertValidate);
 
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
