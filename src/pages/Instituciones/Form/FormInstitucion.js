@@ -1,15 +1,17 @@
 import { Box, Button, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material"
-import { useState } from "react";
-import {useNavigate} from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { useNavigate } from 'react-router-dom';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchEstados, fetchMunicipiosByEstadoId } from "../../../shared/services/EstadosService";
 import { fetchDistritos } from "../../../shared/services/DistritosService";
+import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import { create, fetchById, update } from "../institucionService";
 
 const FormInstitucion = ({ token, onAdd, onEdit }) => {
     const navigate = useNavigate();
-    const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+    const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [estados, setEstados] = useState([]);
@@ -23,24 +25,65 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
         estado: '',
         telefono: '',
         extension: '',
-        tipo: '',
         domicilio: {
             id: '',
             calle: '',
-            interior: '',
             exterior: '',
+            interior: '',
+            idEstado: '',
+            municipio: '',
             localidad: '',
             colonia: '',
             codigoPostal: '',
-            municipio: '',
-            idEstado: '',
             estadoRepublica: '',
             referencia: '',
         },
         distrito: {
-            id: 0
+            id: ''
         }
     });
+
+    useEffect(() => {
+        loadDistritos();
+        if (onEdit) {
+            getById();
+        } else {
+            loadEstados();
+            resetForm();
+            setFormData((prevData) => ({
+                ...prevData,
+                estado: 'ACTIVE',
+            }))
+        }
+    }, [onEdit, token]);
+
+    const getById = function (id) {
+        const loadbyId = async () => {
+            try {
+                const institucion = await fetchById(token, onEdit.id);
+                institucion.domicilio = { ...institucion.domicilio, audit: {} }
+                setFormData(institucion);
+                try {
+                    const estadosData = await fetchEstados(token);
+                    setEstados(estadosData);
+                    try {
+                        const estadoData = estadosData.filter(estado => estado.name === institucion.domicilio.estadoRepublica);
+
+                        
+                        const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
+                        setMunicipios(municipiosData);
+                    } catch (error) {
+                        console.error('Error al obtener municipios:', error);
+                    }
+                } catch (error) {
+                    console.error('Error al obtener estados:', error);
+                }
+            } catch (error) {
+                console.error('Error al obtener la institucion:', error);
+            }
+        };
+        loadbyId();
+    };
 
     const fetchMunicipios = function (event) {
         formData.domicilio.municipio = '';
@@ -48,6 +91,8 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
             try {
                 const estadoData = estados.filter(estado => estado.name === event.target.value);
                 const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
+
+               
                 setMunicipios(municipiosData);
             } catch (error) {
                 console.error('Error al obtener municipios:', error);
@@ -69,15 +114,16 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
     const loadDistritos = async () => {
         try {
             const distritosData = await fetchDistritos(token);
+
             setDistritos(distritosData);
         } catch (error) {
             console.error('Error al obtener distritos:', error);
         }
     };
-    
+
     const formatPhoneCelNumbers = (value) => {
         const numericValue = value.replace(/\D/g, '');
-        
+
         if (numericValue.length === 0) {
             return '';
         } else if (numericValue.length <= 3) {
@@ -90,16 +136,128 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
     };
 
     const handleSubmit = async (e) => {
+       
+        const rules = {
+            nombre: { required: true },
+            estado: { required: true },
+            telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
+            'domicilio.calle': { required: true },
+            'domicilio.estadoRepublica': { required: true },
+            'distrito.id': { required: true },
+            'domicilio.municipio': { required: true }
+        }
+        const errors = validateFields(formData, rules, showAlertValidate);
 
+        if (formData.telefono.replace(/\D/g, '').length !== 10 && formData.telefono.replace(/\D/g, '').length > 0) {
+            setErrorMessages((prevErrors) => ({
+                ...prevErrors,
+                telefono: 'El número de telefono debe tener 10 dígitos.'
+            }));
+            return;
+        }
+
+        if (Object.keys(errors).length > 0) {
+            setErrorMessages(errors);
+            return;
+        }
+
+        let formDataToSubmit = {
+            ...formData,
+            audit: {}
+        };
+       
+        try {
+            if (formData.id) {
+                await update(token, formDataToSubmit);
+                showUpdateSnackbar('Registro actualizado con éxito', 'success');
+            } else {
+                await create(token, formDataToSubmit);
+                showSnackbar('Registro guardado con éxito', 'success');
+            }
+
+            if (onAdd) {
+                onAdd();
+            }
+
+            resetForm();
+        } catch (error) {
+            console.error('Error al guardar el registro:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
 
     };
 
-    const handleCancel = () => {
+    const resetForm = () => {
+        setFormData({
+      
+            nombre: '',
+            estado: 'ACTIVE',
+            telefono: '',
+            extension: '',
+            domicilio: {
+                calle: '',
+                interior: '',
+                exterior: '',
+                colonia: '',
+                localidad: '',
+                codigoPostal: '',
+                municipio: '',
+                estadoRepublica: '',
+                referencia: ''
+            },
+            distrito: {
+                id: ''
+            }
 
+        });
+        setErrorMessages({});
+    };
+
+    const handleCancel = () => {
+        navigate('/api/core/instituciones');
     };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
+
+        if (name === 'telefono') {
+            const formattedValue = formatPhoneCelNumbers(value);
+            const numericValue = value.replace(/\D/g, '');
+
+            setFormData((prevData) => ({
+                ...prevData,
+                telefono: numericValue
+            }));
+            e.target.value = formattedValue;
+        } else if (name.startsWith('domicilio.')) {
+            const fieldName = name.split('.')[1];
+            setFormData((prevData) => ({
+                ...prevData,
+                domicilio: {
+                    ...prevData.domicilio,
+                    [fieldName]: value
+                }
+            }));
+        } else if (name.startsWith('distrito.')) {
+            const fieldName = name.split('.')[1];
+            setFormData((prevData) => ({
+                ...prevData,
+                distrito: {
+                    ...prevData.distrito,
+                    [fieldName]: value
+                }
+            }));
+        } else {
+            setFormData((prevData) => ({
+                ...prevData,
+                [name]: value
+            }));
+        }
+
+        setErrorMessages({
+            ...errorMessages,
+            [name]: '',
+        });
 
     };
 
@@ -127,7 +285,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
                     <TextField
                         name="nombre"
                         inputProps={{ minLength: 3, maxLength: 100 }}
-                        label="Nombre de la sede"
+                        label="Nombre de la Institución"
                         variant="outlined"
                         fullWidth
                         value={formData.nombre}
@@ -266,20 +424,15 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
                     </FormControl>
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages.tipo}>
-                        <InputLabel id="estado-label">Tipo</InputLabel>
-                        <Select
-                            labelId="estado-label"
-                            name="tipo"
-                            value={formData.tipo}
-                            onChange={handleChange}
-                            label="Tipo"
-                        >
-                            <MenuItem value="EXTERNO" defaultChecked={true}>Externo</MenuItem>
-                            <MenuItem value="INTERNO">Interno</MenuItem>
-                        </Select>
-                        {errorMessages.tipo && <FormHelperText>{errorMessages.tipo}</FormHelperText>}
-                    </FormControl>
+                    <TextField
+                        name="domicilio.referencia"
+                        inputProps={{ maxLength: 100 }}
+                        label="Referencia (Opcional)"
+                        variant="outlined"
+                        fullWidth
+                        value={formData.domicilio.referencia}
+                        onChange={handleChange}
+                    />
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
@@ -305,17 +458,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
                         onChange={handleChange}
                     />
                 </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.referencia"
-                        inputProps={{ maxLength: 100 }}
-                        label="Referencia (Opcional)"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.referencia}
-                        onChange={handleChange}
-                    />
-                </Grid>
+
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">
                         <FormControlLabel
@@ -325,13 +468,13 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
                                     onChange={(event) => handleChange({
                                         target: {
                                             name: 'estado',
-                                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                                            value: event.target.checked ? 'ACTIVA' : 'INACTIVA'
                                         }
                                     })}
                                     color="primary"
                                 />
                             }
-                            label="Activar Sede"
+                            label="Activar Institución"
                         />
                         {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                     </FormControl>

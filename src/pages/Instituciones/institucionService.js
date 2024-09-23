@@ -20,3 +20,50 @@ export const fetchInstituciones = async (token, page = 0, size = 10, sort = '', 
       throw error;
     }
   };
+
+  export const create = async (token, data) => {    
+
+    try {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al agregar el registro:', error);
+        throw error;
+    }
+};
+
+export const update = async (token, data) => {
+  try {
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          },
+
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar el registro:', error);
+      throw error;
+  }
+};
+
+export const fetchById = async (token, id) => {
+  try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+          },
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al obtener el registro:', error);
+      throw error;
+  }
+};

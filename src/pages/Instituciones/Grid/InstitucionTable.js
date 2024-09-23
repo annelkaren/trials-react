@@ -4,6 +4,7 @@ import PaginationGeneric from "../../../components/Pagination/PaginationGeneric"
 const InstitucionesTable = ({
     instituciones,
     token,
+    onEdit,
     pageable,
     page,
     setPage,
@@ -28,9 +29,10 @@ const InstitucionesTable = ({
                                 <TableRow
                                     key={item.id}
                                     hover
+                                    onClick={() => onEdit(item)}
                                     style={{ cursor: 'pointer' }}>
                                     <TableCell>{item.nombre}</TableCell>
-                                    <TableCell>{item.direccion}</TableCell>
+                                    <TableCell>{item.domicilio}</TableCell>
                                     <TableCell>{item.telefono}</TableCell>
 
                                     <TableCell>

@@ -7,7 +7,7 @@ import { fetchInstituciones } from "./institucionService";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import InstitucionesTable from "./Grid/InstitucionTable";
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ButtonAdd from "../../components/Button/ButtonAdd";
 
 const Institucion = () => {
@@ -24,6 +24,7 @@ const Institucion = () => {
     const [toastOpen, setToastOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState('success');
+    const navigate = useNavigate();
 
     useEffect(() => {
 
@@ -34,9 +35,9 @@ const Institucion = () => {
         setLoading(true);
         const token = getToken();
         try {
-            const bandejaData = await fetchInstituciones(token, page, rowsPerPage, '', searchQuery);
-            setData(bandejaData.content);
-            setPageable(bandejaData.page)
+            const institucionData = await fetchInstituciones(token, page, rowsPerPage, '', searchQuery);
+            setData(institucionData.content);
+            setPageable(institucionData.page)
         } catch (error) {
             console.error('Error cargando registros:', error);
         } finally {
@@ -56,6 +57,10 @@ const Institucion = () => {
         setToastOpen(false);
     };
 
+    const handleEdit = (item) => {
+        navigate('/api/core/instituciones/editar_institucion', { state: { item } });
+    };
+
 
     return (<>
         <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
@@ -71,7 +76,7 @@ const Institucion = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Buscar "
-                    ariaLabel="Campo de busqueda para bandeja de entrada"
+                    ariaLabel="Campo de busqueda para instituciones"
                     tooltipTitle="Escriba para buscar"
                     onKeyDown={(e) => e.key === 'Enter' && loadInstituciones()}
                 />
@@ -84,6 +89,7 @@ const Institucion = () => {
                 <InstitucionesTable
                     instituciones={instituciones}
                     token={getToken()}
+                    onEdit={ handleEdit }
                     pageable={pageable}
                     page={page}
                     setPage={setPage}
