@@ -1,4 +1,4 @@
-export const validateFields = (data, rules) => {
+export const validateFields = (data, rules, showAlertValidate) => {
   let errors = {};
 
   for (const field in rules) {
@@ -12,6 +12,7 @@ export const validateFields = (data, rules) => {
     }
     if (rules[field].required && !value) {
       errors[field] = 'Este campo es obligatorio';
+      showAlertValidate('Complete la informacion faltante', 'error', 'Informacion incompleta');
     }
   }
 

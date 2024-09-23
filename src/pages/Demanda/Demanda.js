@@ -1,13 +1,23 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box,  Divider, Paper, Grid, Button } from '@mui/material';
+import { Box,  Divider, Paper, Grid, Button, InputBase } from '@mui/material';
+import { styled, alpha } from '@mui/material/styles';
+import SearchIcon from '@mui/icons-material/Search';
 import keycloakConf from '../../api/keycloakConf';
 import { getAllTipoJuicio } from './DemandaService';
 import DemandaTable from './Grid/DemandaTable';
+import SearchInput from '../../components/Search/SearchInput';
+import { useNavigate } from 'react-router-dom';
 
 export default function Demanda() {
+  const navigate = useNavigate();
   const [datosAgrupados, setDatosAgrupados] = useState([]);
-
+  const [datosTabla, setDatosTabla] = useState([]);
   const { getToken } = useContext(keycloakConf);
+  const [openMaterias, setOpenMaterias] = useState({});
+
+  const handleCancel = () => {
+    navigate('/api/bandeja/entrada');
+  };
 
   useEffect(() => {
     const obtenerDatos = async () => {
@@ -31,7 +41,8 @@ export default function Demanda() {
           }));
 
           setDatosAgrupados(datos);
-        }
+          setDatosTabla(datos);
+         }
       } catch (error) {
         console.error('Error al cargar los juicios:', error);
       }
@@ -40,25 +51,58 @@ export default function Demanda() {
     obtenerDatos();
   }, [getToken]);
 
+  
+  const onChange = (searchTerm) => {
+    const filteredMaterias = datosAgrupados
+    .map(({ materia, juicios }) => {
+      const filteredItems = juicios.filter((item) =>
+        item.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      return {
+        materia,
+        juicios: filteredItems,
+      };
+    })
+    .filter(({ juicios }) => juicios.length > 0);
+
+    setDatosTabla(filteredMaterias);
+
+    const nuevasMateriasAbiertas = filteredMaterias.reduce((acc, { materia }) => {
+      acc[materia] = true;
+      return acc;
+    }, {});
+    setOpenMaterias(nuevasMateriasAbiertas);
+  };
+  
+
   return (
-    <>
-    <Grid item xs={12} sm={6} md={4}>
-     
-          <Button
-            variant="contained"
-            color="error"
-         
-            style={{ marginLeft: '10px' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
+    <> 
+    <Grid container spacing={2} alignItems="center">
+      <Grid item xs={12} sm={6} md={9} >
+        <Button
+          variant="contained"
+          color="error"
+          style={{ marginLeft: '10px' }}
+          onClick={handleCancel}
+        >
+          Cerrar
+        </Button>
+      </Grid>
+
+      <Grid item xs={12} sm={6} md={3} >
+        <SearchInput
+          onChange = {(e) => onChange(e.target.value)}
+        />
+      </Grid>
+    </Grid>
     
-      
-      {/* <Box   sx={{ padding: 3, height: '500px', overflowY: 'scroll' }}>         */}
-      <Box   sx={{ padding: 3 }}>        
-        <DemandaTable datos={datosAgrupados}  />
-      </Box>
+    <Box   sx={{ padding: 3 }}>
+      <DemandaTable
+          datos={datosTabla}
+          openMaterias={openMaterias}
+          setOpenMaterias={setOpenMaterias}
+      />
+    </Box>
     </>
   );
 }

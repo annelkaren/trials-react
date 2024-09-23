@@ -1,58 +1,44 @@
-import { Box, Button, Card, CardContent, CardMedia, Divider, Grid, Typography } from "@mui/material";
-import { useState, useContext } from "react";
-import KeycloakConf from '../../api/keycloakConf';
-import SweetAlertDelete from "../../components/Alert/SweetAlertDelete/SweetAlertDelete";
+import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
+import { useState } from "react";
+import SweetAlertDelete from "../../../../components/Alert/SweetAlertDelete/SweetAlertDelete";
 import { createDocument } from "./DigitalizacionService";
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import { useNavigate } from "react-router-dom";
 
-
-
-
-const handleCancel = () => {
-  // Lógica para regresar a la pantalla anterior
-};
-
-const Digitalizacion = () => {
-
-  const { getToken } = useContext(KeycloakConf); //Se coloca momentaneamente la obtención del token aqui, actualizar cuando se tenga bandeja de entrada lista.
-  //Se setea el formData momentaneamente con estos datos, cambiar a datos reales cuando se tenga la bandeja de entrada lista.
+const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de recibir las props correctamente
   const [formData, setFormData] = useState({
-    id: "1",
-    folio: "xxxxxxx",
-    expediente: "xxxxxxx",
-    tipo: "xxxx",
+    id: registro?.id || '',
+    folio: registro?.folio || '',
+    expediente: registro?.expediente || '',
+    tipo: registro?.tipoEntrada || '',
     file: "",
   });
 
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
-
+  const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!formData.file.name) {
-      alert("Por favor, cargue un archivo PDF antes de guardar.");
+      showSnackbar('Por favor, cargue un archivo PDF antes de guardar.', 'error');
       return;
     }
 
     const dataSend = new FormData();
-
     dataSend.append("file", formData.file);
 
     try {
-
-      const result = await createDocument(getToken(), dataSend, formData.id);
+      await createDocument(token, dataSend, formData.id);
       showSnackbar('Registro guardado con éxito', 'success');
-
+      onClose(); // Cierra el componente al guardar
     } catch (error) {
       console.error("Error al guardar el documento:", error);
       showSnackbar('¡Algo salió mal!', 'error');
     }
-
-
   };
 
   const handleRemoveFile = () => {
@@ -67,11 +53,8 @@ const Digitalizacion = () => {
     });
   };
 
-
   const handleFileChange = (event) => {
     const file = event.target.files[0];
-    console.log(file);
-
     if (!file) return;
 
     if (file.size > 50 * 1024 * 1024) {
@@ -91,7 +74,6 @@ const Digitalizacion = () => {
 
   return (
     <>
-      {/* Botonera */}
       <form onSubmit={handleSubmit}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6} md={4}>
@@ -102,7 +84,7 @@ const Digitalizacion = () => {
               type="button"
               variant="contained"
               color="error"
-              onClick={handleCancel}
+              onClick={onClose} // Cambia a onClose para cerrar el componente
               style={{ marginLeft: "10px" }}
             >
               Cerrar
@@ -111,24 +93,22 @@ const Digitalizacion = () => {
         </Grid>
       </form>
 
-      {/* Datos del registro */}
       <Box sx={{ marginTop: 2 }}>
         <Divider />
       </Box>
 
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>
-          <Typography variant="body1">{`Folio: ${formData.folio} `}</Typography>
+          <Typography variant="body1">{`Folio: ${formData.folio}`}</Typography>
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
-          <Typography variant="body1">{`Expediente: ${formData.expediente} `}</Typography>
+          <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
-          <Typography variant="body1">{`Tipo: ${formData.tipo} `}</Typography>
+          <Typography variant="body1">{`Tipo: ${formData.tipo}`}</Typography>
         </Grid>
       </Grid>
 
-      {/* Interfaz para cargar archivo */}
       <Box sx={{ marginTop: 3 }}>
         <Divider />
       </Box>
@@ -147,14 +127,7 @@ const Digitalizacion = () => {
         {formData.file.name && (
           <Grid container spacing={3} sx={{ marginTop: 1 }}>
             <Grid item xs={12} sm={6} md={2}>
-              <Card
-                sx={{
-                  maxWidth: 245,
-                  margin: "0 auto",
-                  position: "relative",
-                }}
-              >
-                {/* Elemento para la letra "X" */}
+              <Card sx={{ maxWidth: 245, margin: "0 auto", position: "relative" }}>
                 <Typography
                   variant="body4"
                   sx={{
@@ -171,14 +144,7 @@ const Digitalizacion = () => {
                   X
                 </Typography>
 
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    height: 100,
-                  }}
-                >
+                <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 100 }}>
                   <PictureAsPdfIcon sx={{ fontSize: 80, color: "black" }} />
                 </Box>
 
@@ -186,7 +152,6 @@ const Digitalizacion = () => {
                   <Typography variant="h6">{formData.file.name}</Typography>
                 </CardContent>
               </Card>
-
             </Grid>
           </Grid>
         )}

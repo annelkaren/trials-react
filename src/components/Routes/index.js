@@ -7,7 +7,8 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Personas/Personas';
 import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
-import Digitalizacion from '../../pages/Digitalizacion/Digitalizacion';
+import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
+import Bandeja from '../../pages/Bandeja/Bandeja';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -226,6 +227,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: '/api/bandeja/entrada/',
+        element: (
+          <ProtectedRoute>
+            <Bandeja />
+          </ProtectedRoute>
+        )
+      }
     ],
   },
 ]);

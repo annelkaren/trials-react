@@ -3,7 +3,8 @@ import {
   FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
   Select, MenuItem, InputLabel, Grid, Button, Divider,
   Box, TextField,
-  FormHelperText
+  FormHelperText,
+  Checkbox
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques, findAllJueces, findAllJuzgados } from '../../../Salas/SalasService';
@@ -11,12 +12,14 @@ import { validateFields } from '../../../../components/Alert/ValidationRequired/
 import { create, update } from '../../SalasService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchAllJueces } from '../../../Personas/PersonasService';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [formData, setFormData] = useState({
     nombre: '',
     estado: '',
@@ -39,6 +42,10 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       getById();
     } else {
       resetForm();
+      setFormData((prevData) => ({
+        ...prevData,
+        estado: 'ACTIVE',
+      }));
     }
   }, [onEdit, token]);
 
@@ -64,7 +71,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const resetForm = () => {
     setFormData({
       nombre: '',
-      estado: '',
+      estado: 'ACTIVE',
       juez: null,
       bloque: null,
       juzgado: null
@@ -101,7 +108,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     };
 
     // Validar los campos del formulario
-    const errors = validateFields(formData, rules);
+    const errors = validateFields(formData, rules, showAlertValidate);
 
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
@@ -284,18 +291,22 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
-            <InputLabel id="estado-label">Estado</InputLabel>
-            <Select
-              labelId="estado-label"
-              name="estado"
-              value={formData.estado || ''}
-              onChange={handleEstadoChange}
-              label="Estado"
-            >
-              <MenuItem value="ACTIVE">Activo</MenuItem>
-              <MenuItem value="INACTIVE">Inactivo</MenuItem>
-            </Select>
+          <FormControl fullWidth variant="outlined">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={formData.estado === "ACTIVE"}
+                  onChange={(event) => handleChange({
+                    target: {
+                      name: 'estado',
+                      value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                    }
+                  })}
+                  color="primary"
+                />
+              }
+              label="Activar Sala"
+            />
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
         </Grid>

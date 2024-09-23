@@ -4,12 +4,14 @@ import {
     Button,
     Divider,
     FormControl,
+    FormControlLabel,
     FormHelperText,
     Grid,
     InputLabel,
     MenuItem,
     Select,
-    TextField
+    TextField,
+    Checkbox
 } from '@mui/material';
 import {create, fetchById, update} from '../SedeService';
 import {validateFields} from '../../../components/Alert/ValidationRequired/validationRequired';
@@ -18,11 +20,13 @@ import {fetchEstados, fetchMunicipiosByEstadoId} from '../../../shared/services/
 import {fetchDistritos} from '../../../shared/services/DistritosService';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const FormSede = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
     const { showSnackbar, showConfirmDialog } = useToastAlert(); 
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formData, setFormData] = useState({
         id: '',
         nombre: '',
@@ -60,6 +64,10 @@ const FormSede = ({token, onAdd, onEdit}) => {
         } else {
             loadEstados();
             resetForm();
+            setFormData((prevData) => ({
+                ...prevData,
+                estado: 'ACTIVE',
+            }))
         }
     }, [onEdit, token]);
 
@@ -85,7 +93,7 @@ const FormSede = ({token, onAdd, onEdit}) => {
         setFormData({
             id: '',
             nombre: '',
-            estado: '',
+            estado: 'ACTIVE',
             domicilio: {
                 calle: '',
                 interior: '',
@@ -216,7 +224,7 @@ const handleSubmit = async (e) => {
         'domicilio.municipio': {required: true}
     };
 
-    const errors = validateFields(formData, rules);
+    const errors = validateFields(formData, rules, showAlertValidate);
 
     if (formData.telefono.replace(/\D/g, '').length !== 10 && formData.telefono.replace(/\D/g, '').length > 0) {
         setErrorMessages((prevErrors) => ({
@@ -423,22 +431,6 @@ return (
                 </FormControl>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-                <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
-                    <InputLabel id="estado-label">Activar o desactivar estado</InputLabel>
-                    <Select
-                        labelId="estado-label"
-                        name="estado"
-                        value={formData.estado}
-                        onChange={handleChange}
-                        label="Activar o desactivar estado"
-                    >
-                        <MenuItem value="ACTIVE">Activo</MenuItem>
-                        <MenuItem value="INACTIVE">Inactivo</MenuItem>
-                    </Select>
-                    {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-                </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth variant="outlined" error={!!errorMessages.tipo}>
                     <InputLabel id="estado-label">Tipo</InputLabel>
                     <Select
@@ -488,6 +480,26 @@ return (
                     value={formData.domicilio.referencia}
                     onChange={handleChange}
                 />
+            </Grid>
+            <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined">
+                    <FormControlLabel
+                    control={
+                        <Checkbox
+                        checked={formData.estado === "ACTIVE"}
+                        onChange={(event) => handleChange({
+                            target: {
+                            name: 'estado',
+                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                            }
+                        })}
+                        color="primary"
+                        />
+                    }
+                    label="Activar Sede"
+                    />
+                    {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+                </FormControl>
             </Grid>
         </Grid>
     </form>

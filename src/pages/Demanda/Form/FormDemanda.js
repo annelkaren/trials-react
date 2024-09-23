@@ -15,14 +15,18 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { addDocumento, getSello } from '../DemandaService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { useLocation, useNavigate } from 'react-router-dom';
-import SweetAlertSave from '../../../components/Alert/SweetAlertSave/SweetAlertSave';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
+import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 
 export default function FormDemanda({ token }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { juicioId, nombreJuicio, materia } = location.state || {};
 
   const [actorTab, setActorTab] = useState(0);
@@ -30,6 +34,7 @@ export default function FormDemanda({ token }) {
   const [anexos, setAnexos] = useState([]);
   const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const [actorFisica, setActorFisica] = useState({
     nombreActor: '',
@@ -111,8 +116,8 @@ export default function FormDemanda({ token }) {
       nombreDemandadoMoral: { required: true },
     };
 
-    const actorErrors = validateFields(actorTab === 0 ? actorFisica : actorMoral, actorRules);
-    const demandadoErrors = validateFields(demandadoTab === 0 ? demandadoFisica : demandadoMoral, demandadoRules);
+    const actorErrors = validateFields(actorTab === 0 ? actorFisica : actorMoral, actorRules, showAlertValidate);
+    const demandadoErrors = validateFields(demandadoTab === 0 ? demandadoFisica : demandadoMoral, demandadoRules, showAlertValidate);
 
     setErrors({
       ...actorErrors,
@@ -127,6 +132,10 @@ export default function FormDemanda({ token }) {
 
     if (!validateForm()) return;
 
+    setModalOpen(true);
+  };
+
+  const handleConfirm = async () => {
     const token = await getToken();
 
     // Transformar los datos al formato deseado
@@ -163,7 +172,7 @@ export default function FormDemanda({ token }) {
       let documento = await addDocumento(token, nuevoDocumento);
       
       navigate('/api/workflow/demanda');
-      SweetAlertSave.showSuccess();
+      showSnackbar('Demanda generada con exito', 'success');
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
       let link = document.createElement('a')
@@ -172,8 +181,10 @@ export default function FormDemanda({ token }) {
       link.click()
     } catch (error) {
       console.error('Error al agregar el documento:', error);
-      SweetAlertSave.showError();
+      showSnackbar('¡Algo salió mal!', 'error');
     }
+
+    setModalOpen(false);
   };
 
   const handleClose = () => {
@@ -190,6 +201,16 @@ export default function FormDemanda({ token }) {
           Cerrar
         </Button>
       </Box>
+
+      <ConfirmationModal
+        open = {modalOpen}
+        onClose = {() => setModalOpen(false)}
+        onConfirm = {handleConfirm}
+        title = "¿Generar demanda?"
+        message = "Se generará una nueva demanda en el sistema."
+        confirmationButton = "Si, generar"
+        closeButton= "No, cancelar"
+      />
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
         <form onSubmit={handleSubmit}>

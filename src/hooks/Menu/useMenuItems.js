@@ -17,7 +17,7 @@ const iconMapping = {
 };
 
 const nameMapping = {
-    core: 'Cátalgo',
+    core: 'Catálgo',
     bandeja: 'Bandeja',
     workflow: 'Registro',
 };
@@ -41,6 +41,7 @@ export default function useMenuItems() {
                 const menuItems = response.data.items.map(section => ({
                     ...section,
                     displayName: nameMapping[section.name] || section.displayName || section.name,
+                    path: section.path || `/${section.name}`,
                     icon: iconMapping[section.name] || <CachedIcon style={{ color: 'white' }} />,
                 }));
 

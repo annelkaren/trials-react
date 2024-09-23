@@ -20,10 +20,11 @@ import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const [juzgado, setJuzgado] = useState({
@@ -32,6 +33,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     estado: '',
     materiaId: '',
     sedeId: '',
+    contadorAsignaciones: '',
+    maxAsignacionesRonda: '',
   });
 
   const [materias, setMaterias] = useState([]);
@@ -106,7 +109,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       nombre: '',
       estado: '',
       materiaId: '',
-      sedeId: ''
+      sedeId: '',
+      contadorAsignaciones: '',
+      maxAsignacionesRonda: '',
     });
     setErrorMessages({});
   };
@@ -135,9 +140,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       estado: { required: true },
       materiaId: { required: true },
       sedeId: { required: true },
+      maxAsignacionesRonda: { required: true},
     };
 
-    const errors = validateFields(juzgado, rules);
+    const errors = validateFields(juzgado, rules, showAlertValidate);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
@@ -263,6 +269,33 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
             </Select>
             {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
           </FormControl>
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <TextField
+            name="contadorAsignaciones"
+            label="Contador de Asignaciones"
+            variant="outlined"
+            disabled
+            fullWidth
+            value={juzgado.contadorAsignaciones}
+            onChange={handleChange}
+            error={!!errorMessages.contadorAsignaciones}
+          />
+          {errorMessages.contadorAsignaciones && <FormHelperText error>{errorMessages.contadorAsignaciones}</FormHelperText>}
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <TextField
+            name="maxAsignacionesRonda"
+            label="Máximo de Asignaciones"
+            type="number"
+            min={0}
+            variant="outlined"
+            fullWidth
+            value={juzgado.maxAsignacionesRonda}
+            onChange={handleChange}
+            error={!!errorMessages.maxAsignacionesRonda}
+          />
+          {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
         </Grid>
         <Grid item xs={12} sm={12} md={12}>
           <SelectAllTransferList

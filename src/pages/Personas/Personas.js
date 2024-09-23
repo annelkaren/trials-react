@@ -11,7 +11,8 @@ import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import GenericModal from '../../components/Modal/Modal';
 import { validateCurp } from '../../components/CURP/validationCurp'
-
+import ConfirmationModal from '../../components/Modal/ConfirmationModal';
+import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
 
 const Personas = () => {
   const [personas, setPersonas] = useState([]);
@@ -29,6 +30,10 @@ const Personas = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState('');
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [curpData, setCurpData] = useState();
+
   
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
@@ -103,14 +108,19 @@ const Personas = () => {
 
     const findByCurp = async () => {
       try {
-        const data = await fetchPersonaByCurp(getToken(), curp);
-        navigate('/api/core/personas/edit', { state: { item: data } });
+        setCurpData(await fetchPersonaByCurp(getToken(), curp));
+        setModalOpen(true);
       } catch (error) {
         navigate('/api/core/personas/edit', { state: { item: curp} });
-        console.error('Error al obtener persona por curp:', error);
+        console.log('No se encontró la curp registrada', error);
       }
     };
     findByCurp();
+  };
+
+  const handleConfirm = async () => {
+    setModalOpen(false);
+    navigate('/api/core/personas/edit', { state: { item: curpData } });
   };
 
   return (
@@ -165,6 +175,16 @@ const Personas = () => {
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
         message={dialogMessage}
+      />
+
+      <ConfirmationModal
+        open = {modalOpen}
+        onClose = {() => setModalOpen(false)}
+        onConfirm = {handleConfirm}
+        title = "Usuario registrado previamente"
+        message = "La CURP proporcionada ya se encuentra registrada en el sistema, ¿Cargar los datos?"
+        confirmationButton = "Si, cargar"
+        closeButton= "No, cancelar"
       />
 
       <ToastAlertDelete
