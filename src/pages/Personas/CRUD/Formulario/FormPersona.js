@@ -21,7 +21,7 @@ import {
   ListItemText,
   Paper,
 } from '@mui/material';
-import { addPersona, fetchPersonaById, updatePersona } from '../../PersonasService';
+import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { fetchEscolaridades } from '../../../../shared/services/EscolaridadesService';
@@ -58,6 +58,7 @@ const FormPersona = ({ token, onEdit }) => {
   const [checked, setChecked] = useState([]);
   const [left, setLeft] = useState([]);
   const [right, setRight] = React.useState([]);
+  const [centrosTrabajo, setCentrosTrabajo] = useState([]);
 
   const leftChecked = intersection(checked, left);
   const rightChecked = intersection(checked, right);
@@ -109,6 +110,8 @@ const FormPersona = ({ token, onEdit }) => {
     estadoCivilId: '',
     escolaridadId: '',
     juzgadoId: '',
+    oficialiaId: '',
+    centroTrabajo: '',
     domicilio: {
       calle: '',
       interior: '',
@@ -127,6 +130,7 @@ const FormPersona = ({ token, onEdit }) => {
     loadEscolaridades();
     loadEstadoCivil();
     loadJuzgados();
+    loadCentrosTrabajo();
     if (onEdit.id) {
       loadbyId();
     } else {
@@ -184,11 +188,32 @@ const FormPersona = ({ token, onEdit }) => {
     }
   };
 
+  const loadCentrosTrabajo = async () => {
+    try{
+      const centrosTrabajoData = await fetchAllCentroTrabajo(token);
+      setCentrosTrabajo(centrosTrabajoData);
+    } catch (error){
+      console.error('Error al obtener Centros de Trabajo', error);
+    }
+  };
+
   const loadbyId = function () {
     const loadbyId = async () => {
       try {
         const personaData = await fetchPersonaById(token, onEdit.id);
         personaData.domicilio = { ...personaData.domicilio, audit: {} }
+
+        let centroTrabajo=null;
+
+        if(personaData.juzgadoId){
+          centroTrabajo = 'JUZGADO-'+personaData.juzgadoId;
+        }
+
+        if(personaData.oficialiaId){
+          centroTrabajo = 'OFICIALIA_COMUN-'+personaData.oficialiaId;
+        }
+
+        personaData.centroTrabajo = centroTrabajo;
 
         const roles = await fetchRolesByUserId(token, personaData.usuario);
         setLeft(roles);
@@ -287,6 +312,26 @@ const FormPersona = ({ token, onEdit }) => {
       }));
     }
 
+    if (name === 'centroTrabajo'){
+      let juzgadoId = null;
+      let oficialiaId = null;
+      const data = value.split('-');
+
+      if (data[0] === 'JUZGADO'){
+        juzgadoId = data[1];
+      }
+
+      if (data[0] === 'OFICIALIA_COMUN'){
+        oficialiaId = data[1];
+      }
+      
+      setPersona((prevData) => ({
+        ...prevData,
+        ["juzgadoId"]: juzgadoId,
+        ["oficialiaId"]: oficialiaId
+      }));
+    }
+
     setErrorMessages({
       ...errorMessages,
       [name]: '',
@@ -348,7 +393,7 @@ const FormPersona = ({ token, onEdit }) => {
       estado: { required: true },
       correoElectronico: { required: true },
       celular: { required: true, pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
-      juzgadoId: { required: true },
+      centroTrabajo: { required: true },
       escolaridadId: { required: true },
       estadoCivilId: { required: true },
       telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
@@ -373,7 +418,7 @@ const FormPersona = ({ token, onEdit }) => {
         correoElectronico: 'Correo electrónico inválido.'
       }));
       return;
-  }
+    }
 
     if (persona.celular.replace(/\D/g, '').length !== 10) {
       setErrorMessages((prevErrors) => ({
@@ -400,6 +445,7 @@ const FormPersona = ({ token, onEdit }) => {
       persona: {
         ...persona,
         juzgado: { id: persona.juzgadoId },
+        oficialia: {id: persona.oficialiaId},
         escolaridad: { id: persona.escolaridadId },
         estadoCivil: { id: persona.estadoCivilId },
         audit: {}
@@ -608,21 +654,21 @@ const FormPersona = ({ token, onEdit }) => {
               {errorMessages.ocupacion && <FormHelperText error>{errorMessages.ocupacion}</FormHelperText>}
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgadoId}>
-                <InputLabel id="estado-civil-label">Juzgado</InputLabel>
+              <FormControl fullWidth variant="outlined" error={!!errorMessages.centroTrabajo}>
+                <InputLabel id="centro-trabajo-label">Centro de Trabajo</InputLabel>
                 <Select
-                  labelId="estado-civil-label"
-                  name="juzgadoId"
-                  value={persona.juzgadoId}
-                  label="Juzgado"
+                  labelId="centro-trabajo-label"
+                  name="centroTrabajo"
+                  value={persona.centroTrabajo}
+                  label="Centro de Trabajo"
                   onChange={handleChange}
-                  error={!!errorMessages.juzgadoId}
+                  error={!!errorMessages.centroTrabajo}
                 >
-                  {juzgados.map((juzgado) => (
-                    <MenuItem key={juzgado.id} value={juzgado.id}>{juzgado.nombre}</MenuItem>
+                  {centrosTrabajo.map((centroTrabajo) => (
+                    <MenuItem key={centroTrabajo.id} value={centroTrabajo.tipo+'-'+centroTrabajo.id}>{centroTrabajo.nombre}</MenuItem>
                   ))}
                 </Select>
-                {errorMessages.juzgadoId && <FormHelperText error>{errorMessages.juzgadoId}</FormHelperText>}
+                {errorMessages.centroTrabajo && <FormHelperText error>{errorMessages.centroTrabajo}</FormHelperText>}
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
