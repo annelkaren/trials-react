@@ -359,11 +359,17 @@ const FormPersona = ({ token, onEdit }) => {
     };
     const errors = validateFields(persona, rules, showAlertValidate);
 
+    if (Object.keys(errors).length > 0) {
+      setErrorMessages(errors);
+      return;
+    }
+
     if (!validateCurp(persona.curp)) {
       setErrorMessages((prevErrors) => ({
         ...prevErrors,
         curp: 'CURP con formato incorrecto.'
       }));
+      showSnackbar('CURP con formato incorrecto.', 'error');
       return;
     }
 
@@ -372,14 +378,16 @@ const FormPersona = ({ token, onEdit }) => {
         ...prevErrors,
         correoElectronico: 'Correo electrónico inválido.'
       }));
+      showSnackbar('Correo electrónico inválido.', 'error');
       return;
-  }
+    }
 
     if (persona.celular.replace(/\D/g, '').length !== 10) {
       setErrorMessages((prevErrors) => ({
         ...prevErrors,
-        celular: 'El número de telefono debe tener 10 dígitos.'
+        celular: 'El número de celular debe tener 10 dígitos.'
       }));
+      showSnackbar('El número de celular debe tener 10 dígitos.', 'error');
       return;
     }
 
@@ -388,11 +396,7 @@ const FormPersona = ({ token, onEdit }) => {
         ...prevErrors,
         telefono: 'El número de telefono debe tener 10 dígitos.'
       }));
-      return;
-    }
-
-    if (Object.keys(errors).length > 0) {
-      setErrorMessages(errors);
+      showSnackbar('El número de telefono debe tener 10 dígitos.', 'error');
       return;
     }
 
