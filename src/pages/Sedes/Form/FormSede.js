@@ -224,18 +224,19 @@ const handleSubmit = async (e) => {
         'domicilio.municipio': {required: true}
     };
 
-    const errors = validateFields(formData, rules, showAlertValidate);
+    const errors = validateFields(formData, rules, showAlertValidate)
+
+    if (Object.keys(errors).length > 0) {
+        setErrorMessages(errors);
+        return;
+    }
 
     if (formData.telefono.replace(/\D/g, '').length !== 10 && formData.telefono.replace(/\D/g, '').length > 0) {
         setErrorMessages((prevErrors) => ({
             ...prevErrors,
             telefono: 'El número de telefono debe tener 10 dígitos.'
         }));
-        return;
-    }
-
-    if (Object.keys(errors).length > 0) {
-        setErrorMessages(errors);
+        showSnackbar('El número de telefono debe tener 10 dígitos.', 'error');
         return;
     }
 
