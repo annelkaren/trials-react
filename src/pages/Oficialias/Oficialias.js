@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
-import { fetchOficialias, deleteOficialia } from './OficialiasService';
+import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias } from './OficialiasService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
@@ -29,11 +29,40 @@ const Oficialias = () => {
     setLoading(true);
     const token = getToken();
     try {
-      const [oficialiasData] = await Promise.all([
-        fetchOficialias(token, page, rowsPerPage),
-      ]);
-      setOficialias(oficialiasData.content);
-      setPageable(oficialiasData.page);
+        const [oficialiasData] = await Promise.all([
+            fetchOficialiasMaterias(token, page, rowsPerPage),
+        ]);
+
+        // Agrupar materias por oficialía
+        const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {
+            const { id, nombre, tipoOficialiaNombre,materiaNombresList, juzgadoNombre, materiaNombres, materiaId, juzgadoId} = oficialia;
+
+            if (!acc[id]) {
+                acc[id] = {
+                    id,
+                    nombre,
+                    materiaNombres: [],
+                    materiaNombresList,
+                    materiaId:[],
+                    tipoOficialiaNombre,
+                    juzgadoNombre,
+                    juzgadoId
+                };
+            }
+
+            acc[id].materiaNombres.push(materiaNombres);
+            acc[id].materiaId.push(materiaId);
+            return acc;
+        }, {});
+
+        // Convertir el objeto agrupado en un array
+        const result = Object.values(groupedOficialias).map(oficialia => ({
+            ...oficialia,
+            materiaNombresList: oficialia.materiaNombres.join(', ')
+        }));
+
+        setOficialias(result);
+        setPageable(oficialiasData.page);
     } catch (error) {
       console.error('Error cargando oficialias:', error);
     } finally {
@@ -81,6 +110,7 @@ const Oficialias = () => {
 
   const handleEditOficialia = (oficialia) => {
     navigate('/api/core/oficialias/editar_oficialia', { state: { oficialia } });
+    console.log(oficialia);
   };
 
   return (

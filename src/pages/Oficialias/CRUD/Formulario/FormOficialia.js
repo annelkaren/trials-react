@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   TextField,
   Button,
+  Chip,
   Box,
   Grid,
   FormHelperText,
@@ -10,14 +11,18 @@ import {
   InputLabel,
   FormControl,
   Divider,
+  Switch,
   Checkbox,
   FormControlLabel
 } from '@mui/material';
-import { addOficialia, updateOficialia } from '../../OficialiasService';
+import { addOficialia, updateOficialia, fetchSedesDomicilio, fetchOficialiasById } from '../../OficialiasService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+import { fetchJuzgadoById } from '../../../../shared/services/JuzgadosService';
+import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
+import { fetchMaterias } from '../../../Materias/MateriasService';
+import { findAllJuzgados } from '../../../Salas/SalasService';
 import { useNavigate } from 'react-router-dom';
 import { findAll } from '../../../Sedes/SedeService';
-import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
@@ -33,24 +38,41 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     nombre: '',
     responsable: '',
     estado: '',
-    fechaAlta: '',
-    fechaEdita: '',
+    juzgadoId: '',
+    materiaNombres: [],
+    materiaId: [],
     sede: {
       id: ''
     },
     tipo: {
       id: ''
-    }
+    },
   });
 
+  const [materias, setMaterias] = useState([]);
+  const [juzgados, setJuzgados] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
   const [sedes, setSedes] = useState([]);
   const [tipos, setTipoOficialias] = useState([]);
+  const [tipoOfi, setTipoNombre] = useState("");  
+  
+  
+  const [materiaToAdd, setMateriaToAdd] = useState('');
+  const [singleSelect, setSingleSelect] = useState(false); 
+
+
 
   useEffect(() => {
-    loadSedes();
+    loadMaterias();
+    loadJuzgados();
+    loadSedesAndDomicilios();
     loadTipoOficialia();
     if (oficialiaToEdit) {
+      getOficialiaById();
+      getJuzgado();
+      if(oficialiaToEdit.tipoOficialiaNombre === 'Mayor' ){
+        setSingleSelect(true);
+      }  
       setFormData({
         ...oficialiaToEdit,
         sede: oficialiaToEdit.sede || { id: '' },
@@ -64,19 +86,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     }
   }, [token, oficialiaToEdit]);
 
-  const loadSedes = async () => {
-    try {
-      const response = await findAll(token);
-      if (response && Array.isArray(response.content)) {
-        setSedes(response.content);
-      } else {
-        console.error('La respuesta no contiene un array en `content`:', response);
-      }
-    } catch (error) {
-      console.error('Error al obtener las sedes:', error);
-    }
-  };
-
   const loadTipoOficialia = async () => {
     try {
       const tipoOficialiaData = await fetchTipoOficialia(token);
@@ -89,6 +98,126 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       console.error('Error al obtener los tipos de oficialia:', error);
     }
   };
+
+  const loadMaterias = async () => {
+    try {
+      const materias = await fetchMaterias(token);
+      setMaterias(materias);
+    } catch (error) {
+      console.error('Error al obtener materias:', error);
+    }
+  };
+
+  const loadJuzgados = async () => {
+    try {
+      const juzgados = await findAllJuzgados(token);
+      setJuzgados(juzgados || []);
+    } catch (error) {
+      console.log("Error al obtener los Juzgados");
+    }
+  };
+
+  const loadSedesAndDomicilios = async () => {
+    try {
+      const response = await fetchSedesDomicilio(token);
+      if (response && Array.isArray(response.content)) {
+        setSedes(response.content);
+      } else {
+        console.error('La respuesta no contiene un array en `content`:', response);
+      }
+    } catch (error) {
+      console.error('Error al obtener las sedes:', error);
+    } 
+  };
+  
+  const handleJuzgadoChange = (event) => {
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      juzgadoId: event.target.value 
+    }));
+  };
+
+
+  const handleAddMateria = (selectedValue) => {
+    if (singleSelect) {
+      setFormData(prevFormData => ({
+        ...prevFormData,
+        materiaNombres: [selectedValue.nombre],
+        materiaId: [ selectedValue.id] 
+      }));
+    } else {
+      if (selectedValue.id) {
+        const isMateriaExist = formData.materiaNombres.includes(selectedValue.nombre);
+        
+        if (!isMateriaExist) {
+          setFormData(prevFormData => ({
+            ...prevFormData,
+            materiaNombres: [
+              ...prevFormData.materiaNombres,
+              selectedValue.nombre
+            ],
+            materiaId: [
+              ...prevFormData.materiaId,
+              selectedValue.id 
+            ]
+          }));
+        }
+      }
+    }
+  
+    setMateriaToAdd(''); // Limpiar el campo de entrada
+  };
+  
+  const handleDeleteMateria = (materiaToDelete) => {
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      materiaNombres: prevFormData.materiaNombres.filter(materia => materia !== materiaToDelete),
+      materiaId: prevFormData.materiaId.filter((id, index) => prevFormData.materiaNombres[index] !== materiaToDelete) // Filtra por índice
+    }));
+  };
+
+  const getOficialiaById = function () {
+    const loadbyId = async () => {
+      try {
+        const oficialia = await fetchOficialiasById(token, oficialiaToEdit.id);
+        setFormData(prevFormData => ({
+          ...prevFormData,
+          id: oficialia.id,
+          nombre: oficialia.nombre,
+          tipo: oficialia.tipo
+        }));
+
+      } catch (error) {
+        console.error('Error al obtener oficialia:', error);
+      }
+    }
+    loadbyId();
+
+  }
+  const getJuzgado = function () {
+    const loadbyIdA = async () => {
+      try {
+        const juzgado = await fetchJuzgadoById(token, oficialiaToEdit.juzgadoId);
+        setFormData(prevFormData => ({
+          ...prevFormData,
+          juzgadoId: juzgado.id
+        }));
+      } catch (error) {
+        console.error('Error al obtener la juzgado:', error);
+      }
+    }
+    loadbyIdA();
+  }
+
+  const clearMaterias = () => {
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      materiaNombres: [], 
+      materiaId: [] 
+    }));
+  };
+
+
 
   const resetForm = () => {
     setFormData({
@@ -109,6 +238,18 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
+    if (name === 'tipo.id') {
+      const selectedTipoOficialia = tipos.find(tipo => tipo.id === value);
+      setTipoNombre(selectedTipoOficialia ? selectedTipoOficialia.nombre : "");
+      if(selectedTipoOficialia.nombre === 'Mayor' ){
+        setSingleSelect(true);
+        clearMaterias();
+        }else{
+          setSingleSelect(false);
+          clearMaterias();
+        } 
+    }
+    console.log(formData);
     if (name.startsWith('sede.')) {
       const fieldName = name.split('.')[1];
       setFormData(prevData => ({
@@ -213,7 +354,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
+        <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
             <InputLabel id="tipo-label">Tipo Oficialia</InputLabel>
             <Select
               labelId="tipo-label"
@@ -231,35 +372,72 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           </FormControl>
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
-          <TextField
-            name="responsable"
-            label="Responsable"
-            variant="outlined"
-            fullWidth
-            value={formData.responsable}
-            onChange={handleChange}
-            error={!!errorMessages.responsable}
-          />
-          {errorMessages.responsable && <FormHelperText error>{errorMessages.responsable}</FormHelperText>}
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
+            <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
+            <Select
+              labelId="select-juzgado-label"
+              value={formData.juzgadoId || ''}
+              onChange={handleJuzgadoChange}
+              label="Juzgado"
+              required
+            >
+              <MenuItem value="Null">N/A</MenuItem>
+              {juzgados.map((juzgado) => (
+                <MenuItem key={juzgado.id} value={juzgado.id}>
+                  {juzgado.nombre}
+                </MenuItem>
+              ))}
+            </Select>
+            {errorMessages.juzgado && <FormHelperText>{errorMessages.juzgado}</FormHelperText>}
+          </FormControl>
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid item xs={12} sm={12} md={8}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
-            <InputLabel id="sede-label">Sede</InputLabel>
+            <InputLabel id="sede-label">Domicilios</InputLabel>
             <Select
               labelId="sede-label"
               name="sede.id"
               value={formData.sede.id}
               onChange={handleChange}
-              label="Sede"
+              label="Domicilios"
               error={!!errorMessages['sede.id']}
             >
               {sedes.map((sede) => (
-                <MenuItem key={sede.id} value={sede.id}>{sede.nombre}</MenuItem>
+                <MenuItem key={sede.IdSedes} value={sede.IdSedes}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
               ))}
             </Select>
-            {errorMessages['sede.id'] && <FormHelperText>{errorMessages['sede.id']}</FormHelperText>}
+            {errorMessages['sede.IdSedes'] && <FormHelperText>{errorMessages['sede.IdSedes']}</FormHelperText>}
           </FormControl>
-        </Grid>
+
+            <h3>Materia</h3>
+            {formData.materiaNombres.map((materia, index) => (
+              <Chip
+                key={index}
+                label={materia}
+                onDelete={() => handleDeleteMateria(materia)}
+                style={{ marginRight: 5, marginBottom: 5 }}
+              />
+            ))}
+
+            <h3>Agregar Materia</h3>
+            <Select
+              value={materiaToAdd.id}
+              onChange={(e) => {
+                const selectedValue = e.target.value;
+                setMateriaToAdd(selectedValue.id);
+                handleAddMateria(selectedValue); // Llama a la función con el ID de la materia
+              }}
+              displayEmpty
+              renderValue={materiaToAdd !== '' ? undefined : () => 'Seleccionar Materia'}
+              labelId="materia-label1"
+              name="materiaId"
+            >
+              {materias.map((materia) => (
+                <MenuItem key={materia.id} value={materia}>{materia.nombre}</MenuItem>
+              ))}
+              {/* Agrega más opciones aquí */}
+            </Select>
+          </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <FormControlLabel

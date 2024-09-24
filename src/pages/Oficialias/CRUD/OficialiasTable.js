@@ -35,10 +35,10 @@ const OficialiasTable = ({
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Tipo oficilia</TableCell>
                 <TableCell>Nombre</TableCell>
-                <TableCell>Responsable</TableCell>
-                <TableCell>Estado</TableCell>
+                <TableCell>Materia</TableCell>
+                <TableCell>Tipo</TableCell>
+                <TableCell>Juzgado</TableCell>
                 <TableCell align="center">Acciones</TableCell>
               </TableRow>
             </TableHead>
@@ -51,10 +51,10 @@ const OficialiasTable = ({
                     hover // Agrega un efecto de hover
                     style={{ cursor: 'pointer' }} // Cambio del cursor al pasar por la fila
                   >
-                    <TableCell>{oficialia.tipo.nombre}</TableCell>
                     <TableCell>{oficialia.nombre}</TableCell>
-                    <TableCell>{oficialia.responsable}</TableCell>
-                    <TableCell>{oficialia.estado}</TableCell>
+                    <TableCell>{oficialia.materiaNombresList}</TableCell>
+                    <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
+                    <TableCell>{oficialia.juzgadoNombre}</TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
                         <Tooltip title="Eliminar">
@@ -64,7 +64,7 @@ const OficialiasTable = ({
                             color="error"
                             onClick={(event) => {
                               event.stopPropagation();
-                              onDelete(oficialia.id, oficialia.nombre); // Llama a la función de eliminar
+                              onDelete(oficialia.id, oficialia.oficialiaNombre); // Llama a la función de eliminar
                             }}
                           >
                             <DeleteIcon />
