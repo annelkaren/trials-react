@@ -80,15 +80,21 @@ const Institucion = () => {
         setDialogOpen(true);
     };
 
+    const handleRefresh = () => {
+        setSearchQuery("");
+        loadInstituciones();
+      };
 
     return (<>
         <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
-                <RefreshButton onClick={loadInstituciones} />
-                &nbsp;
                 <Link to="/api/core/instituciones/crear_institucion">
                     <ButtonAdd ariaLabel="añadir nueva institución" />
                 </Link>
+                &nbsp;
+                <RefreshButton onClick={handleRefresh} />
+
+
             </Box>
             <Box flexBasis="300px" ml={2}>
                 <SearchInput
