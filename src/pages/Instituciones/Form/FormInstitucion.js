@@ -468,7 +468,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
                                     onChange={(event) => handleChange({
                                         target: {
                                             name: 'estado',
-                                            value: event.target.checked ? 'ACTIVA' : 'INACTIVA'
+                                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
                                         }
                                     })}
                                     color="primary"
