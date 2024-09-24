@@ -110,20 +110,3 @@ export const findAllBloques = async (token) => {
     throw error;
   }
 };
-
-
-export const findAllJuzgados = async (token) => {
-  try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/all`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-
-    });
-
-    return response.data;
-  } catch (error) {
-    console.error('Error al listar los bloques:', error);
-    throw error;
-  }
-};
