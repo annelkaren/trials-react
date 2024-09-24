@@ -55,7 +55,7 @@ export const update = async (token, data) => {
 
 export const remove = async (token, id) => {
   try {
-    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/institucion/${id}`, {
+    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
