@@ -3,7 +3,7 @@ import RefreshButton from "../../components/Button/RefreshButton"
 import SearchInput from "../../components/Search/SearchInput"
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../api/keycloakConf";
-import { fetchInstituciones } from "./institucionService";
+import { fetchInstituciones, remove } from "./institucionService";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import InstitucionesTable from "./Grid/InstitucionTable";
@@ -24,6 +24,7 @@ const Institucion = () => {
     const [toastOpen, setToastOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState('success');
+    const [itemToDelete, setItemToDelete] = useState(null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -51,6 +52,18 @@ const Institucion = () => {
 
     const handleConfirmDelete = async () => {
         const token = getToken();
+        try {
+            await remove(token, itemToDelete);
+            setData(instituciones.filter(institucion => institucion.id !== itemToDelete));
+            setToastMessage('Registro eliminado con éxito');
+            setToastType('success');
+        } catch (error) {
+            console.error('Error eliminando registro:', error);
+            setToastMessage('El registro no fue eliminado');
+            setToastType('error');
+        }
+        setToastOpen(true);
+        setDialogOpen(false);
     };
 
     const handleCloseToast = () => {
@@ -59,6 +72,12 @@ const Institucion = () => {
 
     const handleEdit = (item) => {
         navigate('/api/core/instituciones/editar_institucion', { state: { item } });
+    };
+
+    const handleDelete = (id) => {
+        setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+        setItemToDelete(id);
+        setDialogOpen(true);
     };
 
 
@@ -89,7 +108,8 @@ const Institucion = () => {
                 <InstitucionesTable
                     instituciones={instituciones}
                     token={getToken()}
-                    onEdit={ handleEdit }
+                    onDelete={handleDelete}
+                    onEdit={handleEdit}
                     pageable={pageable}
                     page={page}
                     setPage={setPage}

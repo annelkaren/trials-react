@@ -1,9 +1,11 @@
-import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Button, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const InstitucionesTable = ({
     instituciones,
     token,
+    onDelete,
     onEdit,
     pageable,
     page,
@@ -35,8 +37,22 @@ const InstitucionesTable = ({
                                     <TableCell>{item.domicilio}</TableCell>
                                     <TableCell>{item.telefono}</TableCell>
 
-                                    <TableCell>
-                                        acciones rapidas
+                                    <TableCell align="left">
+                                        <Stack direction="row" spacing={1}>
+                                            <Tooltip title="Eliminar">
+                                                <Button
+                                                    variant="outlined"
+                                                    size="small"
+                                                    color="error"
+                                                    onClick={(event) => {
+                                                        event.stopPropagation();
+                                                        onDelete(item.id, item.nombre);
+                                                    }}
+                                                >
+                                                    <DeleteIcon />
+                                                </Button>
+                                            </Tooltip>
+                                        </Stack>
                                     </TableCell>
 
                                 </TableRow>
