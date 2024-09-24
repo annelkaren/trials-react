@@ -32,11 +32,11 @@ const Institucion = () => {
         loadInstituciones();
     }, [getToken, page, rowsPerPage]);
 
-    const loadInstituciones = async () => {
+    const loadInstituciones = async (query = "") => {
         setLoading(true);
         const token = getToken();
         try {
-            const institucionData = await fetchInstituciones(token, page, rowsPerPage, '', searchQuery);
+            const institucionData = await fetchInstituciones(token, page, rowsPerPage, '', query);
             setData(institucionData.content);
             setPageable(institucionData.page)
         } catch (error) {
@@ -103,7 +103,7 @@ const Institucion = () => {
                     placeholder="Buscar "
                     ariaLabel="Campo de busqueda para instituciones"
                     tooltipTitle="Escriba para buscar"
-                    onKeyDown={(e) => e.key === 'Enter' && loadInstituciones()}
+                    onKeyDown={(e) => e.key === 'Enter' && loadInstituciones(searchQuery)}
                 />
             </Box>
         </Box>
