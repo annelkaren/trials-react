@@ -9,6 +9,7 @@ import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
 import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
 import Bandeja from '../../pages/Bandeja/Bandeja';
+import Bloque from '../../pages/Bloques/Bloque';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -27,6 +28,8 @@ import FormDemandaFamiliar from '../../pages/Demanda/Form/FormFamiliar/FormDeman
 import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
+import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
+import EditBloque from '../../pages/Bloques/Form/EditBloque';
 
 
 
@@ -234,6 +237,30 @@ const router = createBrowserRouter([
             <Bandeja />
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/core/bloques',
+        element: (
+          <ProtectedRoute>
+            <Bloque />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/bloques/add',
+        element: (
+          <ProtectedRoute>
+            <CreateBloque />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/bloques/edit',
+        element: (
+          <ProtectedRoute>
+            <EditBloque />
+          </ProtectedRoute>
+        ),
       }
     ],
   },
