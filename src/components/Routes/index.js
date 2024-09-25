@@ -9,6 +9,8 @@ import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
 import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
 import Bandeja from '../../pages/Bandeja/Bandeja';
+import Institucion from '../../pages/Instituciones/Institucion'
+
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -29,6 +31,8 @@ import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
 import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
 
+import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
+import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 
 
 const router = createBrowserRouter([
@@ -246,7 +250,31 @@ const router = createBrowserRouter([
             <Bandeja />
           </ProtectedRoute>
         )
-      }
+      },
+      {
+        path: '/api/core/instituciones/',
+        element: (
+          <ProtectedRoute>
+            <Institucion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/core/instituciones/editar_institucion',
+        element: (
+          <ProtectedRoute>
+            <EditInstitucion />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/instituciones/crear_institucion',
+        element: (
+          <ProtectedRoute>
+            <CreateInstitucion />
+          </ProtectedRoute>
+        ),
+      },
     ],
   },
 ]);

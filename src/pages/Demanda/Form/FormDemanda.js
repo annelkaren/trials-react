@@ -36,6 +36,7 @@ export default function FormDemanda({ token, isEditable, handleEditDemanda, dema
   const { getToken } = useContext(KeycloakConf);
   const [modalOpen, setModalOpen] = useState(false);
   const [razonEdicion, setRazonEdicion] = useState('');
+  const [isEditAnexos, setIsEditAnexos] = useState(false);
 
   const [actorFisica, setActorFisica] = useState({
     nombreActor: '',
@@ -180,20 +181,37 @@ export default function FormDemanda({ token, isEditable, handleEditDemanda, dema
     );
   };
 
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+
+  //   if (!validateForm()) return;
+    
+  //   setModalOpen(true);
+   
+  // };
+
+  // const handleSubmitEdicion = () => {
+  //   if (!validateForm()) return;
+   
+  //   setModalOpen(true);
+  // };
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!validateForm()) return;
-    
-    setModalOpen(true);
+  
    
+    setIsEditAnexos(false);
+    setModalOpen(true);
   };
-
+  
   const handleSubmitEdicion = () => {
     if (!validateForm()) return;
-   
+  
+
+    setIsEditAnexos(true);
     setModalOpen(true);
   };
+  
 
   const handleConfirmEditAnexos = () => {
   
@@ -296,7 +314,8 @@ export default function FormDemanda({ token, isEditable, handleEditDemanda, dema
       </Box>
 
       <ConfirmationModal
-        open={modalOpen}
+        // open={modalOpen}
+        open={modalOpen && !isEditAnexos}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title="¿Generar demanda?"
@@ -305,7 +324,8 @@ export default function FormDemanda({ token, isEditable, handleEditDemanda, dema
         closeButton="No, cancelar"
       />
       <ConfirmationModal
-        open={modalOpen}
+        // open={modalOpen}
+        open={modalOpen && isEditAnexos}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirmEditAnexos} 
         title="¿Actualizar anexos?"
