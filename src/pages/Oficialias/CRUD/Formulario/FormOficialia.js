@@ -294,7 +294,9 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       nombre: { required: true },
       estado: { required: true },
       "tipo.id" : { required: true },
-      "sede.id": { required: true }
+      "sede.id": { required: true },
+      juzgado: { required: true  },
+      materia:{ required: true }
     };
 
     const errors = validateFields(formData, rules, showAlertValidate);
@@ -398,10 +400,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
-            <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
+            <InputLabel id="select-juzgado-label">JuzgadoYE</InputLabel>
             <Select
               labelId="select-juzgado-label"
-              value={formData.juzgadoId || ''}
+              value={formData.juzgadoId}
               onChange={handleJuzgadoChange}
               label="Juzgado"
               required
@@ -462,6 +464,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               ))}
               {/* Agrega más opciones aquí */}
             </Select>
+            {errorMessages['sede.IdSedes'] && <FormHelperText>{errorMessages['sede.IdSedes']}</FormHelperText>}
           </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
