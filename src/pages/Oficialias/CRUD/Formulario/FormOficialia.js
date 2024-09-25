@@ -22,7 +22,6 @@ import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaSer
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { findAllJuzgados } from '../../../Salas/SalasService';
 import { useNavigate } from 'react-router-dom';
-import { findAll } from '../../../Sedes/SedeService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
@@ -37,10 +36,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     id: '',
     nombre: '',
     responsable: '',
-    estado: '',
+    estado: 'ACTIVE',
     juzgadoId: '',
     materiaNombres: [],
-    materiaId: [],
+    materiaId:[],
     sede: {
       id: ''
     },
@@ -51,6 +50,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const [materias, setMaterias] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
+  const [materiaId, setMateriaId] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
   const [sedes, setSedes] = useState([]);
   const [tipos, setTipoOficialias] = useState([]);
@@ -67,16 +67,19 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     loadJuzgados();
     loadSedesAndDomicilios();
     loadTipoOficialia();
+    if(formData.tipoOficialiaNombre === 'Mayor' ){
+      setSingleSelect(true);
+    }
     if (oficialiaToEdit) {
       getOficialiaById();
       getJuzgado();
-      if(oficialiaToEdit.tipoOficialiaNombre === 'Mayor' ){
-        setSingleSelect(true);
-      }  
+      setMateriaId(prevMateriaId => [...prevMateriaId, ...oficialiaToEdit.materiaId]);
       setFormData({
         ...oficialiaToEdit,
-        sede: oficialiaToEdit.sede || { id: '' },
-        tipo: oficialiaToEdit.tipo || { id: '' }
+        sede: oficialiaToEdit.sede || { id: oficialiaToEdit.sedeId },
+        tipo: oficialiaToEdit.tipo || { id: '' },
+        materiaNombres: oficialiaToEdit.materiaNombres || [],
+        materiaId: oficialiaToEdit.materiaId || [],
       });
     } else {
       setFormData((prevData) => ({
@@ -139,12 +142,15 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
 
   const handleAddMateria = (selectedValue) => {
+    
     if (singleSelect) {
       setFormData(prevFormData => ({
         ...prevFormData,
         materiaNombres: [selectedValue.nombre],
-        materiaId: [ selectedValue.id] 
+        materiaId: [selectedValue.id],
       }));
+      setMateriaId(prevMateriaId => [...prevMateriaId, selectedValue.id]);
+
     } else {
       if (selectedValue.id) {
         const isMateriaExist = formData.materiaNombres.includes(selectedValue.nombre);
@@ -161,6 +167,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               selectedValue.id 
             ]
           }));
+          setMateriaId(prevMateriaId => [...prevMateriaId, selectedValue.id]);
+
         }
       }
     }
@@ -172,9 +180,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     setFormData(prevFormData => ({
       ...prevFormData,
       materiaNombres: prevFormData.materiaNombres.filter(materia => materia !== materiaToDelete),
-      materiaId: prevFormData.materiaId.filter((id, index) => prevFormData.materiaNombres[index] !== materiaToDelete) // Filtra por índice
+      materiaId: prevFormData.materiaId.filter((id, index) => prevFormData.materiaNombres[index] !== materiaToDelete)
     }));
   };
+  
 
   const getOficialiaById = function () {
     const loadbyId = async () => {
@@ -220,17 +229,21 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
 
   const resetForm = () => {
+    setMateriaId([]);
     setFormData({
       id: '',
       nombre: '',
       responsable: '',
       estado: 'ACTIVE',
+      juzgadoId: '',
+      materiaNombres: [],
+      materiaId: '',
       sede: {
         id: ''
       },
       tipo: {
         id: ''
-      }
+      },
     });
     setErrorMessages({});
   };
@@ -249,7 +262,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           clearMaterias();
         } 
     }
-    console.log(formData);
     if (name.startsWith('sede.')) {
       const fieldName = name.split('.')[1];
       setFormData(prevData => ({
@@ -281,6 +293,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     const rules = {
       nombre: { required: true },
       estado: { required: true },
+      "tipo.id" : { required: true },
+      "sede.id": { required: true }
     };
 
     const errors = validateFields(formData, rules, showAlertValidate);
@@ -289,18 +303,29 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       return;
     }
 
-    let formDataToSubmit = {
-      ...formData,
-      tipoOficialia: { id: formData.tipo.id },
-      audit: {}
-    };
+    const ids = materias
+      .filter(obj => formData.materiaId.includes(obj.id))
+      .map(obj => ({ id: obj.id}));
 
-    console.log(formDataToSubmit);
+    let formDataToSubmit = {
+      id: formData.id,
+      estado: formData.estado,
+      tipoOficialia: { id: formData.tipo.id },
+      nombre: formData.nombre,
+      responsable: formData.responsable,
+      sede: { id: formData.sede.id },
+      juzgado: { id: formData.juzgadoId },
+      audit: {},
+      "materia": ids
+    };
     try {
       if (formData.id) {
         await updateOficialia(token, formDataToSubmit);
         showUpdateSnackbar('Registro actualizado con éxito', 'success');
       } else {
+
+
+
         await addOficialia(token, formDataToSubmit);
         showSnackbar('Registro guardado con éxito', 'success');
       }
@@ -421,7 +446,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
             <h3>Agregar Materia</h3>
             <Select
-              value={materiaToAdd.id}
+              value={materiaToAdd.id || ''}
               onChange={(e) => {
                 const selectedValue = e.target.value;
                 setMateriaToAdd(selectedValue.id);

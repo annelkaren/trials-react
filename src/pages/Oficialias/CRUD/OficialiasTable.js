@@ -17,7 +17,9 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
-
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import FileDownloadDoneIcon from '@mui/icons-material/FileDownloadDone';
+import PlagiarismIcon from '@mui/icons-material/Plagiarism';
 const OficialiasTable = ({
   oficialias,
   onDelete,
@@ -39,7 +41,7 @@ const OficialiasTable = ({
                 <TableCell>Materia</TableCell>
                 <TableCell>Tipo</TableCell>
                 <TableCell>Juzgado</TableCell>
-                <TableCell align="center">Acciones</TableCell>
+                <TableCell align="left">Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -56,7 +58,15 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
                     <TableCell align="center">
-                      <Stack direction="row" spacing={1}>
+                      <Tooltip align="center" title="Digitalización">{<PlagiarismIcon />} </Tooltip>
+                      <Tooltip title="Digitalización">{<FileDownloadDoneIcon />} </Tooltip>
+                      <Tooltip title="Digitalización"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onDelete(oficialia); // Llama a la función de eliminar
+                        }}
+                      >{<DeleteIcon />} </Tooltip>
+                      {/* <Stack direction="row" spacing={1}>
                         <Tooltip title="Eliminar">
                           <Button
                             variant="outlined"
@@ -70,7 +80,7 @@ const OficialiasTable = ({
                             <DeleteIcon />
                           </Button>
                         </Tooltip>
-                      </Stack>
+                      </Stack> */}
                     </TableCell>
                   </TableRow>
                 ))}

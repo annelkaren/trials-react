@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
-import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias } from './OficialiasService';
+import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias,deactivateOficialia } from './OficialiasService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
@@ -35,15 +35,17 @@ const Oficialias = () => {
 
         // Agrupar materias por oficialía
         const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {
-            const { id, nombre, tipoOficialiaNombre,materiaNombresList, juzgadoNombre, materiaNombres, materiaId, juzgadoId} = oficialia;
+            const { id, nombre, estado, tipoOficialiaNombre, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId} = oficialia;
 
             if (!acc[id]) {
                 acc[id] = {
                     id,
                     nombre,
+                    estado,
                     materiaNombres: [],
                     materiaNombresList,
                     materiaId:[],
+                    sedeId,
                     tipoOficialiaNombre,
                     juzgadoNombre,
                     juzgadoId
@@ -74,10 +76,14 @@ const Oficialias = () => {
     loadOficialias();
   }, [getToken, page, rowsPerPage]);
 
-  const handleDelete = (id) => {
-    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
-    setItemToDelete(id);
-    setDialogOpen(true);
+  const handleDelete = (oficialia) => {
+    if(oficialia.materiaId){
+
+    }else{
+      setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+      setItemToDelete(oficialia.id);
+      setDialogOpen(true);
+    }
   };
 
   const handleConfirmDelete = async () => {
