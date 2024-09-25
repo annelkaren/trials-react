@@ -203,7 +203,7 @@ const FormPersona = ({ token, onEdit }) => {
         const personaData = await fetchPersonaById(token, onEdit.id);
         personaData.domicilio = { ...personaData.domicilio, audit: {} }
 
-        let centroTrabajo=null;
+        let centroTrabajo='';
 
         if(personaData.juzgadoId){
           centroTrabajo = {
@@ -218,6 +218,9 @@ const FormPersona = ({ token, onEdit }) => {
             tipo : 'OFICIALIA_COMUN'
           }
         }
+
+        if (centroTrabajo!='')
+          centroTrabajo = JSON.stringify(centroTrabajo);
 
         personaData.centroTrabajo = centroTrabajo;
 
@@ -323,12 +326,12 @@ const FormPersona = ({ token, onEdit }) => {
       let oficialiaId = null;
       const data = JSON.parse(value);
 
-      if (value.tipo === 'JUZGADO'){
-        juzgadoId = value.id
+      if (data.tipo === 'JUZGADO'){
+        juzgadoId = data.id
       }
 
-      if (value.tipo === 'OFICIALIA_COMUN'){
-        oficialiaId = value.id;
+      if (data.tipo === 'OFICIALIA_COMUN'){
+        oficialiaId = data.id;
       }
       
       setPersona((prevData) => ({
