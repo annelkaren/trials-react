@@ -29,6 +29,8 @@ import FormDemandaFamiliar from '../../pages/Demanda/Form/FormFamiliar/FormDeman
 import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
+import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
+
 import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 
@@ -190,6 +192,17 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+
+      {
+        path: '/api/workflow/demanda/edit',
+        element: (
+          <ProtectedRoute>
+           <EditFormDemanda/>
+          </ProtectedRoute>
+        ),
+      },
+
+
       {
         path: '/api/workflow/demanda/familiar',
         element: (
