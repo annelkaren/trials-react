@@ -206,11 +206,17 @@ const FormPersona = ({ token, onEdit }) => {
         let centroTrabajo=null;
 
         if(personaData.juzgadoId){
-          centroTrabajo = 'JUZGADO-'+personaData.juzgadoId;
+          centroTrabajo = {
+            id: personaData.juzgadoId,
+            tipo: 'JUZGADO'
+          }
         }
 
         if(personaData.oficialiaId){
-          centroTrabajo = 'OFICIALIA_COMUN-'+personaData.oficialiaId;
+          centroTrabajo = {
+            id: personaData.oficialiaId,
+            tipo : 'OFICIALIA_COMUN'
+          }
         }
 
         personaData.centroTrabajo = centroTrabajo;
@@ -315,20 +321,20 @@ const FormPersona = ({ token, onEdit }) => {
     if (name === 'centroTrabajo'){
       let juzgadoId = null;
       let oficialiaId = null;
-      const data = value.split('-');
+      const data = JSON.parse(value);
 
-      if (data[0] === 'JUZGADO'){
-        juzgadoId = data[1];
+      if (value.tipo === 'JUZGADO'){
+        juzgadoId = value.id
       }
 
-      if (data[0] === 'OFICIALIA_COMUN'){
-        oficialiaId = data[1];
+      if (value.tipo === 'OFICIALIA_COMUN'){
+        oficialiaId = value.id;
       }
       
       setPersona((prevData) => ({
         ...prevData,
-        ["juzgadoId"]: juzgadoId,
-        ["oficialiaId"]: oficialiaId
+        juzgadoId: juzgadoId,
+        oficialiaId: oficialiaId
       }));
     }
 
@@ -669,7 +675,7 @@ const FormPersona = ({ token, onEdit }) => {
                   error={!!errorMessages.centroTrabajo}
                 >
                   {centrosTrabajo.map((centroTrabajo) => (
-                    <MenuItem key={centroTrabajo.id} value={centroTrabajo.tipo+'-'+centroTrabajo.id}>{centroTrabajo.nombre}</MenuItem>
+                    <MenuItem key={centroTrabajo.id} value={JSON.stringify({id: centroTrabajo.id, tipo: centroTrabajo.tipo})}>{centroTrabajo.nombre}</MenuItem>
                   ))}
                 </Select>
                 {errorMessages.centroTrabajo && <FormHelperText error>{errorMessages.centroTrabajo}</FormHelperText>}

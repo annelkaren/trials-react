@@ -112,7 +112,7 @@ export const fetchAllJueces = async (token, juzgadoId) => {
 
 export const fetchAllCentroTrabajo = async (token) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centros-trabajo`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centrostrabajo`, {
       headers: {
         Authorization: `Bearer ${token}`,
       }
