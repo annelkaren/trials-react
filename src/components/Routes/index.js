@@ -10,6 +10,7 @@ import Salas from '../../pages/Salas/Salas';
 import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
 import Bandeja from '../../pages/Bandeja/Bandeja';
 import Institucion from '../../pages/Instituciones/Institucion'
+import Bloque from '../../pages/Bloques/Bloque';
 
 
 //Formularios
@@ -33,6 +34,8 @@ import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
 
 import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
+import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
+import EditBloque from '../../pages/Bloques/Form/EditBloque';
 
 
 const router = createBrowserRouter([
@@ -275,6 +278,31 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+
+        path: '/api/core/bloques',
+        element: (
+          <ProtectedRoute>
+            <Bloque />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/core/bloques/add',
+        element: (
+          <ProtectedRoute>
+            <CreateBloque />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/bloques/edit',
+        element: (
+          <ProtectedRoute>
+            <EditBloque />
+          </ProtectedRoute>
+        ),
+      }
     ],
   },
 ]);
