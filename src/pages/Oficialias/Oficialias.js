@@ -14,6 +14,7 @@ const Oficialias = () => {
   const [oficialias, setOficialias] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pageable, setPageable] = useState([]);
+  const [materias, setMaterias] = useState([]); 
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -35,7 +36,7 @@ const Oficialias = () => {
 
         // Agrupar materias por oficialía
         const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {
-            const { id, nombre, estado, tipoOficialiaNombre, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId} = oficialia;
+            const { id, nombre, estado, tipoOficialiaNombre, tipoId, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId} = oficialia;
 
             if (!acc[id]) {
                 acc[id] = {
@@ -47,6 +48,7 @@ const Oficialias = () => {
                     materiaId:[],
                     sedeId,
                     tipoOficialiaNombre,
+                    tipoId,
                     juzgadoNombre,
                     juzgadoId
                 };
@@ -82,11 +84,25 @@ const Oficialias = () => {
         setDialogMessage(`El registro será desactivado en el sistema.`);
         oficialia.estado = 'INACTIVE'; 
         try {
-            await updateOficialia(token, oficialia); 
-           
+          const ids = oficialia.materiaId.map(materiaId => ({ id: materiaId }));          
+          let formDataToSubmit = {
+            id: oficialia.id,
+            estado: oficialia.estado,
+            nombre: oficialia.nombre,
+            responsable: oficialia.responsable,
+            tipoOficialia: { id: oficialia.tipoId },
+            sede: { id: oficialia.sedeId },
+            juzgado: { id: oficialia.juzgadoId },
+            audit: {},
+            "materia": ids
+          };
+            await updateOficialia(token, formDataToSubmit); 
+            setToastMessage('Error al desactivar el registro');
+            setToastType('error');
+            setToastOpen(true);
             loadOficialias();
         } catch (error) {
-            console.error('Error updating oficialia:', error);
+
             setToastMessage('Error al desactivar el registro');
             setToastType('error');
             setToastOpen(true);
@@ -107,7 +123,6 @@ const Oficialias = () => {
       setToastMessage('Registro eliminado con éxito');
       setToastType('success');
     } catch (error) {
-      console.error('Error eliminando registro:', error);
       setToastMessage('El registro no fue eliminado');
       setToastType('error');
     }
@@ -129,7 +144,6 @@ const Oficialias = () => {
 
   const handleEditOficialia = (oficialia) => {
     navigate('/api/core/oficialias/editar_oficialia', { state: { oficialia } });
-    console.log(oficialia);
   };
 
   return (

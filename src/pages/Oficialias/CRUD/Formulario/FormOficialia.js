@@ -20,7 +20,7 @@ import { validateFields } from '../../../../components/Alert/ValidationRequired/
 import { fetchJuzgadoById } from '../../../../shared/services/JuzgadosService';
 import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { findAllJuzgados } from '../../../Salas/SalasService';
+import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
 import { useNavigate } from 'react-router-dom';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
@@ -113,12 +113,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await findAllJuzgados(token);
-      setJuzgados(juzgados || []);
+      const juzgados = await fetchJuzgados(token, 0, 20);
+      setJuzgados(juzgados.content || []);
     } catch (error) {
-      console.log("Error al obtener los Juzgados");
+      console.error("Error al obtener los Juzgados");
     }
   };
+
 
   const loadSedesAndDomicilios = async () => {
     try {
@@ -416,7 +417,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               label="Juzgado"
               required
             >
-              <MenuItem value="Null">N/A</MenuItem>
+              <MenuItem value={null}>N/A</MenuItem>
               {juzgados.map((juzgado) => (
                 <MenuItem key={juzgado.id} value={juzgado.id}>
                   {juzgado.nombre}
