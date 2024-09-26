@@ -134,10 +134,20 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   };
   
   const handleJuzgadoChange = (event) => {
+    const selectedValue = event.target.value;
+
     setFormData(prevFormData => ({
       ...prevFormData,
-      juzgadoId: event.target.value 
+      juzgadoId: selectedValue
     }));
+
+    
+    if (selectedValue !== '' && selectedValue !== 'Null') {
+      setErrorMessages(prevErrors => ({
+        ...prevErrors,
+        juzgado: ''
+      }));
+    }
   };
 
 
@@ -294,9 +304,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       nombre: { required: true },
       estado: { required: true },
       "tipo.id" : { required: true },
-      "sede.id": { required: true },
-      juzgado: { required: true  },
-      materia:{ required: true }
+      "sede.id": { required: true }
     };
 
     const errors = validateFields(formData, rules, showAlertValidate);

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
-import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias,deactivateOficialia } from './OficialiasService';
+import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias, updateOficialia } from './OficialiasService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
@@ -76,15 +76,28 @@ const Oficialias = () => {
     loadOficialias();
   }, [getToken, page, rowsPerPage]);
 
-  const handleDelete = (oficialia) => {
-    if(oficialia.materiaId){
-
-    }else{
-      setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
-      setItemToDelete(oficialia.id);
-      setDialogOpen(true);
+  const handleDelete = async (oficialia) => {
+    const token = getToken();
+    if (oficialia.materiaId) {
+        setDialogMessage(`El registro será desactivado en el sistema.`);
+        oficialia.estado = 'INACTIVE'; 
+        try {
+            await updateOficialia(token, oficialia); 
+           
+            loadOficialias();
+        } catch (error) {
+            console.error('Error updating oficialia:', error);
+            setToastMessage('Error al desactivar el registro');
+            setToastType('error');
+            setToastOpen(true);
+        }
+    } else {
+        setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+        setItemToDelete(oficialia.id);
+        setDialogOpen(true);
     }
-  };
+};
+
 
   const handleConfirmDelete = async () => {
     const token = getToken();

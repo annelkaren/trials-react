@@ -57,7 +57,7 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.materiaNombresList}</TableCell>
                     <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
-                    <TableCell align="center">
+                    <TableCell>
                       <Tooltip align="center" title="Digitalización">{<PlagiarismIcon />} </Tooltip>
                       <Tooltip title="Digitalización">{<FileDownloadDoneIcon />} </Tooltip>
                       <Tooltip title="Digitalización"
