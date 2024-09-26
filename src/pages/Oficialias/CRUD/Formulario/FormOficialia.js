@@ -409,7 +409,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
-            <InputLabel id="select-juzgado-label">JuzgadoYE</InputLabel>
+            <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
             <Select
               labelId="select-juzgado-label"
               value={formData.juzgadoId}
