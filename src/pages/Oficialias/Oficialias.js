@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
 import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias, updateOficialia } from './OficialiasService';
+import { useToastAlertUpdate } from '../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
@@ -25,6 +26,7 @@ const Oficialias = () => {
   const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
+  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const loadOficialias = async () => {
     setLoading(true);
@@ -97,9 +99,7 @@ const Oficialias = () => {
             "materia": ids
           };
             await updateOficialia(token, formDataToSubmit); 
-            setToastMessage('Error al desactivar el registro');
-            setToastType('error');
-            setToastOpen(true);
+            showUpdateSnackbar('Registro desactivado con éxito', 'success');
             loadOficialias();
         } catch (error) {
 
