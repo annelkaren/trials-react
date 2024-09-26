@@ -33,7 +33,7 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateCurp } from '../../../../components/CURP/validationCurp'
-import { onlyText, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
+import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -267,16 +267,10 @@ const FormPersona = ({ token, onEdit }) => {
     const { name, value } = e.target;
 
     let caracterValue;
-    if (name === 'nombre' || 
-        name === 'apellidoPaterno' || 
-        name === 'apellidoMaterno' ||
-        name === 'apellidoMaterno' ||
-        name === 'ocupacion' ||
-        name === 'domicilio.colonia' ||
-        name === 'domicilio.localidad' ||
-        name === 'domicilio.referencia'
-      ) {
+    if (name === 'ocupacion' || name === 'domicilio.colonia' || name === 'domicilio.localidad' || name === 'domicilio.referencia') {
       caracterValue = onlyText(value);
+    } else if (name === 'nombre' || name === 'apellidoPaterno' || name === 'apellidoMaterno' || name === 'apellidoMaterno') {
+      caracterValue = onlyNames(value);
     } else if (name === 'domicilio.interior' || name === 'domicilio.exterior' || name === 'domicilio.codigoPostal') {
       caracterValue = onlyNumbers(value);
     } else if (name === 'curp' || name === 'rfc') {

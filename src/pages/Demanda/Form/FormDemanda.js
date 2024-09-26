@@ -16,7 +16,7 @@ import { addDocumento, getSello } from '../DemandaService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
-import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
+import { onlyNames, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
@@ -136,7 +136,7 @@ export default function FormDemanda({ token, isEditable, handleEditDemanda, dema
       field === 'apellidoMaternoDemandado' ||
       field === 'pseudonimoDemandado' ||
       field === 'nombreDemandadoMoral') {
-      value = onlyText(value);
+      value = onlyNames(value);
     }
 
     setStateFunction(prevState => ({
