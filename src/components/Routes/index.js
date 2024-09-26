@@ -9,6 +9,9 @@ import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
 import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
 import Bandeja from '../../pages/Bandeja/Bandeja';
+import Institucion from '../../pages/Instituciones/Institucion'
+import Bloque from '../../pages/Bloques/Bloque';
+
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -27,7 +30,12 @@ import FormDemandaFamiliar from '../../pages/Demanda/Form/FormFamiliar/FormDeman
 import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
+import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
 
+import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
+import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
+import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
+import EditBloque from '../../pages/Bloques/Form/EditBloque';
 
 
 const router = createBrowserRouter([
@@ -187,6 +195,17 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+
+      {
+        path: '/api/workflow/demanda/edit',
+        element: (
+          <ProtectedRoute>
+           <EditFormDemanda/>
+          </ProtectedRoute>
+        ),
+      },
+
+
       {
         path: '/api/workflow/demanda/familiar',
         element: (
@@ -234,6 +253,55 @@ const router = createBrowserRouter([
             <Bandeja />
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/core/instituciones/',
+        element: (
+          <ProtectedRoute>
+            <Institucion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/core/instituciones/editar_institucion',
+        element: (
+          <ProtectedRoute>
+            <EditInstitucion />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/instituciones/crear_institucion',
+        element: (
+          <ProtectedRoute>
+            <CreateInstitucion />
+          </ProtectedRoute>
+        ),
+      },
+      {
+
+        path: '/api/core/bloques',
+        element: (
+          <ProtectedRoute>
+            <Bloque />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/core/bloques/add',
+        element: (
+          <ProtectedRoute>
+            <CreateBloque />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/core/bloques/edit',
+        element: (
+          <ProtectedRoute>
+            <EditBloque />
+          </ProtectedRoute>
+        ),
       }
     ],
   },

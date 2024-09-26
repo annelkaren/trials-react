@@ -14,6 +14,7 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchAllJueces } from '../../../Personas/PersonasService';
+import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
@@ -90,8 +91,8 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await findAllJuzgados(token);
-      setJuzgados(juzgados || []);
+      const juzgados = await fetchJuzgados(token, 0, 20);
+      setJuzgados(juzgados.content || []);
     } catch (error) {
       console.log("Error al obtener los Juzgados");
     }

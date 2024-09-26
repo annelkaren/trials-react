@@ -98,3 +98,40 @@ export const salidaDocumento = async (token, documentoId, statusId) => {
     throw error;
   }
 };
+
+// Editar anenxos y el motivo edición
+
+export const getDemandaById = async (token, id) => {
+  try {
+  
+    const response = await axios.get(urlDemanda+`/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener la demanda y editarla por ID:', error);
+    throw error;
+  }
+};
+
+export const updateAnexos = async (token, id, anexos, motivoEdita) => {
+  try {
+    const data = {
+      anexos,
+      motivoEdita
+    };
+    const response = await axios.patch(`${urlDemanda}/${id}/anexos`, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al actualizar anexos:', error);
+    throw error;
+  }
+};

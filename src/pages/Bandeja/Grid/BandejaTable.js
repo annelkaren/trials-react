@@ -31,7 +31,7 @@ const BandejaTable = ({
     const { showSnackbar } = useToastAlert();
     //States para cambiar a acciones rapidas.
     const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
-
+    
     const navigate = useNavigate();
 
     //Metodos para renderizar componentes de acciones rapidas:
@@ -39,6 +39,15 @@ const BandejaTable = ({
         setSelectedDigitalizacion(documento); // Al hacer clic, actualiza el registro seleccionado
         setIsDigitalizacion(true);
     };
+
+    const handleEditDemanda = (documentoId) => {
+        const editarDemandaDocumento = '/api/workflow/demanda/edit';
+       
+        navigate(editarDemandaDocumento, {
+            state: {documentoId}
+        });
+    
+    }
 
     //Metodo para descargar el documento 
     const handleDownloadDocumento = async (item) => {
@@ -131,13 +140,15 @@ const BandejaTable = ({
                                         <TableCell>{item.materia}</TableCell>
                                         <TableCell>{item.tipoEntrada}</TableCell>
                                         <TableCell> {new Date(item.fechaRegistro).toLocaleString()} </TableCell>
+                                       
                                         <TableCell>
                                             <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon onClick={() => handleDigitalizacion(item)} />}</Tooltip>
                                             <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon onClick={() => handleDownloadDocumento(item)} />}</Tooltip>
                                             <Tooltip title="Impresión de sello"><ApprovalIcon onClick={() => handleDownloadSello(item)} /></Tooltip>
                                             <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'EXHORTO') && <PrintIcon onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
                                             <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && <SalidaIcon onClick={() => handleSalida(item)} />}</Tooltip>
-                                            <Tooltip title="Corrección"><EditNoteIcon /></Tooltip>
+                                    
+                                            <Tooltip title="Corrección" ><EditNoteIcon  onClick={() => handleEditDemanda(item.id)} /></Tooltip>
                                         </TableCell>
 
                                     </TableRow>

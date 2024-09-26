@@ -24,6 +24,7 @@ import { useToastAlertValidation } from '../../../../components/Alert/ToastAlert
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
@@ -60,12 +61,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     const loadbyId = async () => {
       try {
         const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
-        response.juzgado.materiaId = response.juzgado.materia.id;   //
-        response.juzgado.sedeId = response.juzgado.sede.id;
-        setJuzgado(response.juzgado);
-        let objMateriaId = [{ id: response.juzgado.materia.id }];
+        setJuzgado(response);
+        let objMateriaId = [{ id: response.materiaId }];
         setMateriaId(objMateriaId);
-        let objTipoJuicioSelected = response.tipoJuicio.map(item => item.nombre);
+        let objTipoJuicioSelected = response.tipoJuicios.map(item => item.nombre);
         setTipoJuicioSelected(objTipoJuicioSelected);
       } catch (error) {
         console.error('Error al obtener la sede:', error);
@@ -154,13 +153,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       .map(obj => ({ id: obj.id }));
 
     let formData = {
-      "juzgado": {
         ...juzgado,
         materia: { id: juzgado.materiaId },
         sede: { id: juzgado.sedeId },
-        audit: {}
-      },
-      "tipoJuicio": ids
+        tipoJuicios: ids
     };
 
     try {

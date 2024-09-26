@@ -1,11 +1,10 @@
 import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
-import { useState } from "react";
+import { useState, useRef  } from "react";
 import SweetAlertDelete from "../../../../components/Alert/SweetAlertDelete/SweetAlertDelete";
 import { createDocument } from "./DigitalizacionService";
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { useNavigate } from "react-router-dom";
 
 const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de recibir las props correctamente
   const [formData, setFormData] = useState({
@@ -18,7 +17,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
 
   const { showSnackbar } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
-  const navigate = useNavigate();
+  const fileInputRef = useRef(null);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -41,13 +40,16 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
     }
   };
 
-  const handleRemoveFile = () => {
+  const handleRemoveFile = (event) => {
     SweetAlertDelete.confirmDeletion().then((response) => {
       if (response) {
         setFormData((prevState) => ({
           ...prevState,
           file: "",
         }));
+        if (fileInputRef.current) {
+          fileInputRef.current.value = null; 
+        }
         SweetAlertDelete.showSuccess();
       }
     });
@@ -84,7 +86,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
               type="button"
               variant="contained"
               color="error"
-              onClick={onClose} // Cambia a onClose para cerrar el componente
+              onClick={onClose} 
               style={{ marginLeft: "10px" }}
             >
               Cerrar
@@ -120,7 +122,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
         <Box mt={2}>
           <Button variant="contained" component="label">
             Cargar Archivo
-            <input type="file" accept="application/pdf" hidden onChange={handleFileChange} />
+            <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
           </Button>
         </Box>
 

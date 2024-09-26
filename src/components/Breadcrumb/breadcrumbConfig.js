@@ -22,7 +22,10 @@ const breadcrumbConfig = {
     '/api/workflow/demanda/familiar': 'Demanda Familiar',
     '/api/core/salas': 'Salas',
     '/api/core/salas/crear_salas': 'Crear Sala',
-    '/api/core/salas/editar_salas': 'Editar Sala'
+    '/api/core/salas/editar_salas': 'Editar Sala',
+    '/api/core/bloques': 'Bloques',
+    '/api/core/bloques/add': 'Agregar Bloque',
+    '/api/core/bloques/edit': 'Editar Bloque',
 };
   
 export default breadcrumbConfig;

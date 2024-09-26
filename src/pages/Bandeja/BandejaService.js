@@ -3,7 +3,7 @@ import axios from 'axios';
 // Función para obtener todas las entradas
 export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key = '') => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada`, { 
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -24,6 +24,7 @@ export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key =
 
 
 export const getDocumento = async(token, documentoId) =>{
+ 
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`,{
       responseType: 'arraybuffer',
@@ -32,7 +33,6 @@ export const getDocumento = async(token, documentoId) =>{
       },
     });
 
-    console.log(response);
     
     return response.data;
 

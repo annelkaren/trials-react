@@ -109,3 +109,25 @@ export const fetchAllJueces = async (token, juzgadoId) => {
     throw error;
   }
 };
+
+export const fetchAllCentroTrabajo = async (token) => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centrostrabajo`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      }
+    });
+
+    const data = response.data;
+    if (Array.isArray(data)) {
+      return data;
+    } else if (data?.content && Array.isArray(data.content)) {
+      return data.content;
+    } else {
+      return [];
+    }
+  } catch (error) {
+    console.error('Error al listar los Centros de Trabajo', error);
+    throw error;
+  }
+};

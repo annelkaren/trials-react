@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import {
   Container,
   TextField,
@@ -20,9 +20,9 @@ import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import DeleteIcon from '@mui/icons-material/Delete';
 
-
-export default function FormDemanda({ token }) {
+export default function FormDemanda({ token, isEditable, handleEditDemanda, demandaData }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
@@ -35,6 +35,8 @@ export default function FormDemanda({ token }) {
   const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
   const [modalOpen, setModalOpen] = useState(false);
+  const [razonEdicion, setRazonEdicion] = useState('');
+  const [isEditAnexos, setIsEditAnexos] = useState(false);
 
   const [actorFisica, setActorFisica] = useState({
     nombreActor: '',
@@ -60,6 +62,48 @@ export default function FormDemanda({ token }) {
 
   const [errors, setErrors] = useState({});
 
+  useEffect(() => {
+    if (demandaData) {
+      // Si la demandaData tiene información, actualiza los estados , este solo es para editar ya que solo trae los valores al form 
+      if (demandaData.actor.tipoPersona === 'fisica') {
+        setActorFisica({
+          nombreActor: demandaData.actor.nombre,
+          apellidoPaternoActor: demandaData.actor.apellidoPaterno,
+          apellidoMaternoActor: demandaData.actor.apellidoMaterno,
+          pseudonimoActor: demandaData.actor.pseudonimo,
+        });
+        setActorTab(0);
+      } else if (demandaData.actor.tipoPersona === 'moral') {
+        setActorMoral({
+          nombreActorMoral: demandaData.actor.nombre,
+        });
+        setActorTab(1);
+      }
+
+      if (demandaData.demandado.tipoPersona === 'fisica') {
+        setDemandadoFisica({
+          nombreDemandado: demandaData.demandado.nombre,
+          apellidoPaternoDemandado: demandaData.demandado.apellidoPaterno,
+          apellidoMaternoDemandado: demandaData.demandado.apellidoMaterno,
+          pseudonimoDemandado: demandaData.demandado.pseudonimo,
+        });
+        setDemandadoTab(0);
+      } else if (demandaData.demandado.tipoPersona === 'moral') {
+        setDemandadoMoral({
+          nombreDemandadoMoral: demandaData.demandado.nombre,
+        });
+        setDemandadoTab(1);
+      }
+
+      setAnexos(demandaData.anexos || []);
+    }
+  }, [demandaData]);
+  // Verifica si estamos en la ruta para poder editar 
+  const isEditRoute = location.pathname === '/api/workflow/demanda/edit';
+
+
+  const isDemandaDataComplete = demandaData && demandaData.actor && demandaData.demandado;
+
   const handleActorTabChange = (event, newValue) => {
     setActorTab(newValue);
   };
@@ -81,17 +125,17 @@ export default function FormDemanda({ token }) {
 
   const handleInputChange = (e, setStateFunction, field) => {
     let { name, value } = e.target;
-    
-    if (field === 'nombreActor' || 
-        field === 'apellidoPaternoActor' || 
-        field === 'apellidoMaternoActor' || 
-        field === 'pseudonimoActor' ||
-        field === 'nombreActorMoral' ||
-        field === 'nombreDemandado' ||
-        field === 'apellidoPaternoDemandado' ||
-        field === 'apellidoMaternoDemandado' ||
-        field === 'pseudonimoDemandado' ||
-        field === 'nombreDemandadoMoral') {
+
+    if (field === 'nombreActor' ||
+      field === 'apellidoPaternoActor' ||
+      field === 'apellidoMaternoActor' ||
+      field === 'pseudonimoActor' ||
+      field === 'nombreActorMoral' ||
+      field === 'nombreDemandado' ||
+      field === 'apellidoPaternoDemandado' ||
+      field === 'apellidoMaternoDemandado' ||
+      field === 'pseudonimoDemandado' ||
+      field === 'nombreDemandadoMoral') {
       value = onlyText(value);
     }
 
@@ -118,21 +162,76 @@ export default function FormDemanda({ token }) {
 
     const actorErrors = validateFields(actorTab === 0 ? actorFisica : actorMoral, actorRules, showAlertValidate);
     const demandadoErrors = validateFields(demandadoTab === 0 ? demandadoFisica : demandadoMoral, demandadoRules, showAlertValidate);
+   
+    const edicionErrors = isEditRoute
+      ? validateFields({ razonEdicion }, { razonEdicion: { required: true } }, showAlertValidate)
+      : {};
 
     setErrors({
       ...actorErrors,
       ...demandadoErrors,
+      ...edicionErrors,
     });
 
-    return Object.keys(actorErrors).length === 0 && Object.keys(demandadoErrors).length === 0;
+ 
+    return (
+      Object.keys(actorErrors).length === 0 &&
+      Object.keys(demandadoErrors).length === 0 &&
+      Object.keys(edicionErrors).length === 0
+    );
   };
 
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+
+  //   if (!validateForm()) return;
+    
+  //   setModalOpen(true);
+   
+  // };
+
+  // const handleSubmitEdicion = () => {
+  //   if (!validateForm()) return;
+   
+  //   setModalOpen(true);
+  // };
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!validateForm()) return;
-
+  
+   
+    setIsEditAnexos(false);
     setModalOpen(true);
+  };
+  
+  const handleSubmitEdicion = () => {
+    if (!validateForm()) return;
+  
+
+    setIsEditAnexos(true);
+    setModalOpen(true);
+  };
+  
+
+  const handleConfirmEditAnexos = () => {
+  
+    setModalOpen(false);
+    handleEditDemanda(anexos, razonEdicion);
+
+    navigate('/api/bandeja/entrada');
+  };
+
+
+
+
+  const handleButtonClick = (e) => {
+    e.preventDefault();
+
+    if (isEditRoute) {
+      handleSubmitEdicion(); // Si estamos en la ruta para editar
+    } else {
+      handleSubmit(e); // Si no estamos en la ruta y estamos para crear una nueva 
+    }
   };
 
   const handleConfirm = async () => {
@@ -170,7 +269,7 @@ export default function FormDemanda({ token }) {
 
     try {
       let documento = await addDocumento(token, nuevoDocumento);
-      
+
       navigate('/api/workflow/demanda');
       showSnackbar('Demanda generada con exito', 'success');
       const sello = await getSello(token, documento.id);
@@ -188,13 +287,25 @@ export default function FormDemanda({ token }) {
   };
 
   const handleClose = () => {
-    navigate('/api/workflow/demanda');
+
+    if (isEditRoute) {
+      navigate('/api/bandeja/entrada');
+    } else {
+      navigate('/api/workflow/demanda');
+     
+    }
   };
 
+
+  const handleRemoveAnexo = (index) => {
+    const newAnexos = anexos.filter((_, i) => i !== index);
+    setAnexos(newAnexos);
+  };
   return (
     <Container>
       <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
-        <Button type="submit" variant="contained" color="success" onClick={handleSubmit}>
+       
+        <Button type="submit" variant="contained" color="success" onClick={handleButtonClick} >
           Guardar
         </Button>
         <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
@@ -203,13 +314,24 @@ export default function FormDemanda({ token }) {
       </Box>
 
       <ConfirmationModal
-        open = {modalOpen}
-        onClose = {() => setModalOpen(false)}
-        onConfirm = {handleConfirm}
-        title = "¿Generar demanda?"
-        message = "Se generará una nueva demanda en el sistema."
-        confirmationButton = "Si, generar"
-        closeButton= "No, cancelar"
+        // open={modalOpen}
+        open={modalOpen && !isEditAnexos}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirm}
+        title="¿Generar demanda?"
+        message="Se generará una nueva demanda en el sistema."
+        confirmationButton="Si, generar"
+        closeButton="No, cancelar"
+      />
+      <ConfirmationModal
+        // open={modalOpen}
+        open={modalOpen && isEditAnexos}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirmEditAnexos} 
+        title="¿Actualizar anexos?"
+        message="Se actualizarán los anexos con el motivo de la edición en el sistema."
+        confirmationButton="Sí, actualizar"
+        closeButton="No, cancelar"
       />
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
@@ -237,6 +359,7 @@ export default function FormDemanda({ token }) {
                     onChange={(e) => handleInputChange(e, setActorFisica, 'nombreActor')}
                     error={!!errors.nombreActor}
                     helperText={errors.nombreActor}
+                    disabled={isEditable}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -248,6 +371,7 @@ export default function FormDemanda({ token }) {
                     onChange={(e) => handleInputChange(e, setActorFisica, 'apellidoPaternoActor')}
                     error={!!errors.apellidoPaternoActor}
                     helperText={errors.apellidoPaternoActor}
+                    disabled={isEditable}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -257,6 +381,7 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={actorFisica.apellidoMaternoActor}
                     onChange={(e) => handleInputChange(e, setActorFisica, 'apellidoMaternoActor')}
+                    disabled={isEditable}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -266,6 +391,7 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={actorFisica.pseudonimoActor}
                     onChange={(e) => handleInputChange(e, setActorFisica, 'pseudonimoActor')}
+                    disabled={isEditable}
                   />
                 </Grid>
               </>
@@ -281,6 +407,7 @@ export default function FormDemanda({ token }) {
                   onChange={(e) => handleInputChange(e, setActorMoral, 'nombreActorMoral')}
                   error={!!errors.nombreActorMoral}
                   helperText={errors.nombreActorMoral}
+                  disabled={isEditable}
                 />
               </Grid>
             )}
@@ -307,6 +434,7 @@ export default function FormDemanda({ token }) {
                     onChange={(e) => handleInputChange(e, setDemandadoFisica, 'nombreDemandado')}
                     error={!!errors.nombreDemandado}
                     helperText={errors.nombreDemandado}
+                    disabled={isEditable}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -318,6 +446,7 @@ export default function FormDemanda({ token }) {
                     onChange={(e) => handleInputChange(e, setDemandadoFisica, 'apellidoPaternoDemandado')}
                     error={!!errors.apellidoPaternoDemandado}
                     helperText={errors.apellidoPaternoDemandado}
+                    disabled={isEditable}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -327,6 +456,7 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={demandadoFisica.apellidoMaternoDemandado}
                     onChange={(e) => handleInputChange(e, setDemandadoFisica, 'apellidoMaternoDemandado')}
+                    disabled={isEditable}
                   />
                 </Grid>
                 <Grid item xs={6}>
@@ -336,6 +466,7 @@ export default function FormDemanda({ token }) {
                     fullWidth
                     value={demandadoFisica.pseudonimoDemandado}
                     onChange={(e) => handleInputChange(e, setDemandadoFisica, 'pseudonimoDemandado')}
+                    disabled={isEditable}
                   />
                 </Grid>
               </>
@@ -351,6 +482,38 @@ export default function FormDemanda({ token }) {
                   onChange={(e) => handleInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral')}
                   error={!!errors.nombreDemandadoMoral}
                   helperText={errors.nombreDemandadoMoral}
+                  disabled={isEditable}
+                />
+              </Grid>
+            )}
+
+            {isEditRoute && isDemandaDataComplete && (
+
+              <Grid item xs={12}>
+                <Typography variant="h6">Motivo edición</Typography>
+                <TextField
+
+                  multiline
+                  placeholder='Motivo edición'
+                  rows={4}
+                  fullWidth
+                  variant="outlined"
+                  value={razonEdicion}
+
+                  onChange={(e) => {
+                    setRazonEdicion(e.target.value);
+
+
+                    if (errors.razonEdicion) {
+                      setErrors((prevErrors) => ({
+                        ...prevErrors,
+                        razonEdicion: '',
+                      }));
+                    }
+                  }}
+                  error={!!errors.razonEdicion}
+                  helperText={errors.razonEdicion}
+                  required={isEditRoute}
                 />
               </Grid>
             )}
@@ -358,14 +521,26 @@ export default function FormDemanda({ token }) {
             <Grid item xs={12}>
               <Typography variant="h6">Anexos</Typography>
               {anexos.map((anexo, index) => (
-                <TextField
-                  key={index}
-                  label={`Anexo ${index + 1}`}
-                  fullWidth
-                  value={anexo}
-                  onChange={(e) => handleAnexoChange(index, e.target.value)}
-                  sx={{ mt: 2 }}
-                />
+                <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
+                  <Grid item xs>
+                    <TextField
+                      label={`Anexo ${index + 1}`}
+                      fullWidth
+                      value={anexo}
+                      onChange={(e) => handleAnexoChange(index, e.target.value)}
+                    />
+                  </Grid>
+                  <Grid item>
+                    <IconButton
+                      onClick={() => handleRemoveAnexo(index)}
+                      color="error" 
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </Grid>
+                </Grid>
+          
+
               ))}
               <Button
                 startIcon={<AddCircleOutlineIcon />}
