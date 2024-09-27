@@ -33,7 +33,7 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateCurp } from '../../../../components/CURP/validationCurp'
-import { onlyText, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
+import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -263,29 +263,26 @@ const FormPersona = ({ token, onEdit }) => {
     }
 };
 
+  const fieldsMap = {
+    'ocupacion': onlyText,
+    'domicilio.colonia': onlyText,
+    'domicilio.localidad': onlyText,
+    'domicilio.referencia': onlyText,
+    'nombre': onlyNames,
+    'apellidoPaterno': onlyNames,
+    'apellidoMaterno': onlyNames,
+    'domicilio.interior': onlyNumbers,
+    'domicilio.exterior': onlyNumbers,
+    'domicilio.codigoPostal': onlyNumbers,
+    'curp': onlyAlphaNumeric,
+    'rfc': onlyAlphaNumeric,
+    'correoElectronico': onlyEmail
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    let caracterValue;
-    if (name === 'nombre' || 
-        name === 'apellidoPaterno' || 
-        name === 'apellidoMaterno' ||
-        name === 'apellidoMaterno' ||
-        name === 'ocupacion' ||
-        name === 'domicilio.colonia' ||
-        name === 'domicilio.localidad' ||
-        name === 'domicilio.referencia'
-      ) {
-      caracterValue = onlyText(value);
-    } else if (name === 'domicilio.interior' || name === 'domicilio.exterior' || name === 'domicilio.codigoPostal') {
-      caracterValue = onlyNumbers(value);
-    } else if (name === 'curp' || name === 'rfc') {
-      caracterValue = onlyAlphaNumeric(value);
-    } else if (name === 'correoElectronico') {
-      caracterValue = onlyEmail(value);
-    } else {
-      caracterValue = value;
-    }
+    const caracterValue = (fieldsMap[name] || ((val) => val))(value);
 
     if (name === 'celular') {
       const formattedValue = formatPhoneCelNumbers(value);

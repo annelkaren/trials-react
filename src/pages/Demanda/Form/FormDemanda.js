@@ -16,7 +16,7 @@ import { addDocumento, getSello } from '../DemandaService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
-import { onlyText, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
+import { onlyNames, onlyAlphaNumericSpace } from '../../../components/Caracteres/caracteresEspeciales';
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
@@ -123,25 +123,27 @@ export default function FormDemanda({ token, isEditable, handleEditDemanda, dema
     setAnexos(newAnexos);
   };
 
-  const handleInputChange = (e, setStateFunction, field) => {
+  const fieldsMap  = {
+    'nombreActor': onlyNames,
+    'apellidoPaternoActor': onlyNames,
+    'apellidoMaternoActor': onlyNames,
+    'pseudonimoActor': onlyNames,
+    'nombreActorMoral': onlyNames,
+    'nombreDemandado': onlyNames,
+    'apellidoPaternoDemandado': onlyNames,
+    'apellidoMaternoDemandado': onlyNames,
+    'pseudonimoDemandado': onlyNames,
+    'nombreDemandadoMoral': onlyNames
+  };
+
+  const handleInputChange = (e, setStateFunction) => {
     let { name, value } = e.target;
 
-    if (field === 'nombreActor' ||
-      field === 'apellidoPaternoActor' ||
-      field === 'apellidoMaternoActor' ||
-      field === 'pseudonimoActor' ||
-      field === 'nombreActorMoral' ||
-      field === 'nombreDemandado' ||
-      field === 'apellidoPaternoDemandado' ||
-      field === 'apellidoMaternoDemandado' ||
-      field === 'pseudonimoDemandado' ||
-      field === 'nombreDemandadoMoral') {
-      value = onlyText(value);
-    }
+    const caracterValue = (fieldsMap[name] || ((val) => val))(value);
 
     setStateFunction(prevState => ({
       ...prevState,
-      [name]: value,
+      [name]: caracterValue,
     }));
   };
 
