@@ -136,19 +136,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   
   const handleJuzgadoChange = (event) => {
     const selectedValue = event.target.value;
-
     setFormData(prevFormData => ({
       ...prevFormData,
       juzgadoId: selectedValue
     }));
-
-    
-    if (selectedValue !== '' && selectedValue !== 'Null') {
-      setErrorMessages(prevErrors => ({
-        ...prevErrors,
-        juzgado: ''
-      }));
-    }
   };
 
 
@@ -318,6 +309,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       .filter(obj => formData.materiaId.includes(obj.id))
       .map(obj => ({ id: obj.id}));
 
+
     let formDataToSubmit = {
       id: formData.id,
       estado: formData.estado,
@@ -331,12 +323,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     };
     try {
       if (formData.id) {
+        console.log(formDataToSubmit);
         await updateOficialia(token, formDataToSubmit);
         showUpdateSnackbar('Registro actualizado con éxito', 'success');
       } else {
-
-
-
         await addOficialia(token, formDataToSubmit);
         showSnackbar('Registro guardado con éxito', 'success');
       }

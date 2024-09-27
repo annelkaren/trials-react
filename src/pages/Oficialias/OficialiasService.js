@@ -37,26 +37,6 @@ export const fetchOficialiasById = async (token, id) => {
 };
 
 
-export const fetchOficialiasMaterias = async (token, page = 0, size = 25, sort = '') => {
-    try {
-        const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/oficialias/oficialiaMateria`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            params: {
-                page,
-                size,
-                sort,   // Asegúrate de enviar el tamaño
-            },
-        });
-
-        return response.data; // Devuelve los registros paginados
-    } catch (error) {
-        console.error('Error al listar oficialias-Materias:', error.response?.status, error.message);
-        throw error;
-    }
-};
-
 export const fetchSedesDomicilio = async (token, page = 0, size = 25, sort = '') => {
     try {
         const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/sedes/domicilios`, {

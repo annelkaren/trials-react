@@ -17,9 +17,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import FileDownloadDoneIcon from '@mui/icons-material/FileDownloadDone';
-import PlagiarismIcon from '@mui/icons-material/Plagiarism';
+
 const OficialiasTable = ({
   oficialias,
   onDelete,
@@ -58,10 +56,10 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
                     <TableCell>
-                      <Tooltip title="Digitalización"
+                      <Tooltip title="eliminar"
                         onClick={(event) => {
                           event.stopPropagation();
-                          onDelete(oficialia); // Llama a la función de eliminar
+                          onDelete(oficialia); 
                         }}
                       >{<DeleteIcon />} </Tooltip>
                       {/* <Stack direction="row" spacing={1}>

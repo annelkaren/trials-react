@@ -33,7 +33,7 @@ const Oficialias = () => {
     const token = getToken();
     try {
         const [oficialiasData] = await Promise.all([
-            fetchOficialiasMaterias(token, page, rowsPerPage),
+          fetchOficialias(token, page, rowsPerPage),
         ]);
 
         // Agrupar materias por oficialía
@@ -82,11 +82,15 @@ const Oficialias = () => {
 
   const handleDelete = async (oficialia) => {
     const token = getToken();
-    if (oficialia.materiaId) {
+    const ids = oficialia.materiaId
+    .filter(materiaId => materiaId !== null)
+    .map(materiaId => ({ id: materiaId }));
+    console.log(ids);
+    console.log(oficialia.juzgadoId);
+    if (ids.length > 0 || oficialia.juzgadoId !== null) {
         setDialogMessage(`El registro será desactivado en el sistema.`);
         oficialia.estado = 'INACTIVE'; 
-        try {
-          const ids = oficialia.materiaId.map(materiaId => ({ id: materiaId }));          
+        try {         
           let formDataToSubmit = {
             id: oficialia.id,
             estado: oficialia.estado,
@@ -102,7 +106,6 @@ const Oficialias = () => {
             showUpdateSnackbar('Registro desactivado con éxito', 'success');
             loadOficialias();
         } catch (error) {
-
             setToastMessage('Error al desactivar el registro');
             setToastType('error');
             setToastOpen(true);
