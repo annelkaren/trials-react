@@ -58,8 +58,6 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
                     <TableCell>
-                      <Tooltip align="center" title="Digitalización">{<PlagiarismIcon />} </Tooltip>
-                      <Tooltip title="Digitalización">{<FileDownloadDoneIcon />} </Tooltip>
                       <Tooltip title="Digitalización"
                         onClick={(event) => {
                           event.stopPropagation();
