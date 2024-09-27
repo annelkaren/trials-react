@@ -85,11 +85,11 @@ const Juzgados = () => {
     <div>
       <h1>Juzgados</h1>
       <Box mb={2} display="flex" >
-        <RefreshButton onClick={handleRefresh} />
-        &nbsp;
         <Link to="/api/core/juzgados/crear_juzgado">
           <ButtonAdd ariaLabel="añadir nuevo juzgado" />
         </Link>
+        &nbsp;
+        <RefreshButton onClick={handleRefresh} />
       </Box>
       <Box>
         {loading ?

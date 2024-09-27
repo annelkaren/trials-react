@@ -5,11 +5,13 @@ import {
   Box,
   Grid,
   FormHelperText,
+  FormControlLabel,
   MenuItem,
   Select,
   InputLabel,
   FormControl,
-  Divider
+  Divider,
+  Checkbox
 } from '@mui/material';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
@@ -53,6 +55,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       getById();
     } else {
       resetForm();
+      setJuzgado((prevData) => ({
+        ...prevData,
+        estado: 'ACTIVE',
+      }))
     }
 
   }, [juzgadoToEdit, token]);
@@ -106,7 +112,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     setJuzgado({
       id: '',
       nombre: '',
-      estado: '',
+      estado: 'ACTIVE',
       materiaId: '',
       sedeId: '',
       contadorAsignaciones: '',
@@ -224,22 +230,6 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
-            <InputLabel id="estado-label">Estado</InputLabel>
-            <Select
-              labelId="estado-label"
-              name="estado"
-              value={juzgado.estado}
-              onChange={handleChange}
-              label="Estado"
-            >
-              <MenuItem value="ACTIVE">Activo</MenuItem>
-              <MenuItem value="INACTIVE">Inactivo</MenuItem>
-            </Select>
-            {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.materiaId}>
             <InputLabel id="materia-label">Materia</InputLabel>
             <Select
@@ -299,6 +289,26 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
             error={!!errorMessages.maxAsignacionesRonda}
           />
           {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
+        </Grid>
+        <Grid item xs={12} sm={6} md={4}>
+          <FormControl fullWidth variant="outlined">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={juzgado.estado === "ACTIVE"}
+                  onChange={(event) => handleChange({
+                  target: {
+                      name: 'estado',
+                      value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                    }
+                  })}
+                  color="primary"
+                />
+              }
+              label="Activar Juzgado"
+            />
+            {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+          </FormControl>
         </Grid>
         <Grid item xs={12} sm={12} md={12}>
           <p style={{ color: '#D32F2F', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
