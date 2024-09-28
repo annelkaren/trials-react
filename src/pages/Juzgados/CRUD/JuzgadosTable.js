@@ -52,7 +52,9 @@ const JuzgadosTable = ({
                   >
                     <TableCell>{juzgado.nombre}</TableCell>
                     <TableCell>{juzgado.materia}</TableCell>
-                    <TableCell>{juzgado.estado}</TableCell>
+                    <TableCell>
+                      {juzgado.estado === "ACTIVE" ? <span>ACTIVO</span> : <span>INACTIVO</span>}
+                    </TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
                       <Tooltip title="Eliminar">
