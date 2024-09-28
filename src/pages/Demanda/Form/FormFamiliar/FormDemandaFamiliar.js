@@ -171,7 +171,6 @@ export default function FormDemandaFamiliar() {
 
 
   const handleDeleteTiposJuiciosGenerales = (juzgado) => {
-
     let juicioSelected = juzgado;
     let juiciosTemp = nuevoDocumento.general.juicios.filter(element => element.id != juicioSelected.id)
 
@@ -186,26 +185,65 @@ export default function FormDemandaFamiliar() {
 
   const handleAddAnexo = () => {
 
+    let anexoTemp = nuevoDocumento.general.anexos;
+    anexoTemp.push('');
+
+    setNuevoDocumento(prevState => ({
+      ...prevState,
+      general: {
+        ...prevState.general,
+        anexo: anexoTemp
+      }
+    }));
   }
 
-  const handleAnexoChange = () => {
+  const handleAnexoChange = (index, value) => {
+    const newValue = value
+    const newAnexo = nuevoDocumento.general.anexos;
+
+    newAnexo[index] = newValue;
+
+    setNuevoDocumento(prevState => ({
+      ...prevState,
+      general: {
+        ...prevState.general,
+        anexos: newAnexo
+      }
+    }));
 
   }
 
-  const handleRemoveAnexo = () => {
+  const handleRemoveAnexo = (index) => {
+    console.log(index);
+    console.log(nuevoDocumento.general.anexos);
 
+
+    const newAnexos = nuevoDocumento.general.anexos.filter((_, i) => i !== index);
+    setNuevoDocumento(prevState => ({
+      ...prevState,
+      general: {
+        ...prevState.general,
+        anexos: newAnexos
+      }
+    }));
   }
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
+      <Box sx={{ display: 'flex', mb: 2 }}>
+        <Box sx={{ justifyContent: 'flex-start' }}>
+          <Button type="submit" variant="contained" color="success" onClick={handleButtonSave} >
+            Guardar
+          </Button>
+          <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
+            Cerrar
+          </Button>
+        </Box>
 
-        <Button type="submit" variant="contained" color="success" onClick={handleButtonSave} >
-          Guardar
-        </Button>
-        <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
-          Cerrar
-        </Button>
+        <Box sx={{ justifyContent: 'flex-end' }}>
+          <p>Fecha: {{ new Date().toISOString }}</p>
+        </Box>
+
       </Box>
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
@@ -369,10 +407,10 @@ export default function FormDemandaFamiliar() {
                 <Grid item xs={12}>
                   <Typography variant="h6">Anexos</Typography>
                   {nuevoDocumento.general.anexos.map((anexo, index) => (
-                    <Grid container alignItems="center" key={index} >
+                    <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
                       <Grid item xs>
                         <TextField
-                          label={`Anexo ${index + 1}`}a
+                          label={`Anexo ${index + 1}`}
                           fullWidth
                           value={anexo}
                           onChange={(e) => handleAnexoChange(index, e.target.value)}
