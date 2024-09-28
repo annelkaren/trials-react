@@ -319,7 +319,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       sede: { id: formData.sede.id },
       juzgado: { id: formData.juzgadoId },
       audit: {},
-      "materia": ids
+      "materias": ids
     };
     try {
       if (formData.id) {
@@ -429,10 +429,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               error={!!errorMessages['sede.id']}
             >
               {sedes.map((sede) => (
-                <MenuItem key={sede.IdSedes} value={sede.IdSedes}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
+                <MenuItem key={sede.sedeId} value={sede.sedeId}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
               ))}
             </Select>
-            {errorMessages['sede.IdSedes'] && <FormHelperText>{errorMessages['sede.IdSedes']}</FormHelperText>}
+            {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
           </FormControl>
 
             <h3>Materia</h3>
@@ -463,7 +463,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               ))}
               {/* Agrega más opciones aquí */}
             </Select>
-            {errorMessages['sede.IdSedes'] && <FormHelperText>{errorMessages['sede.IdSedes']}</FormHelperText>}
+            {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
           </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
