@@ -125,8 +125,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       ...errorMessages,
       [name]: '',
     });
-    if(name == "materiaId"){
-      setMateriaId(materias.filter((materia) => materia.id == value));
+    if(name === "materiaId"){
+      setMateriaId(materias.filter((materia) => materia.id === value));
       setTipoJuicioSelected([]);
     };
   };
@@ -144,6 +144,13 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
     const errors = validateFields(juzgado, rules, showAlertValidate);
     if (Object.keys(errors).length > 0) {
+      setErrorMessages(errors);
+      return;
+    }
+
+    if (tipoJuicioSelected.length === 0) {
+      errors.tipoJuicio = 'Debe seleccionar al menos un tipo de juicio';
+      showSnackbar('Debe seleccionar al menos un tipo de juicio', 'error');
       setErrorMessages(errors);
       return;
     }
@@ -294,6 +301,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
         </Grid>
         <Grid item xs={12} sm={12} md={12}>
+          <p style={{ color: '#D32F2F', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
+            {errorMessages.tipoJuicio}
+          </p>
           <SelectAllTransferList
               itemList = {tipoJuicio}
               materiaId = {materiaId}
