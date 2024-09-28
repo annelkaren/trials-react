@@ -146,7 +146,7 @@ const BandejaTable = ({
                                             <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon onClick={() => handleDownloadDocumento(item)} />}</Tooltip>
                                             <Tooltip title="Impresión de sello"><ApprovalIcon onClick={() => handleDownloadSello(item)} /></Tooltip>
                                             <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'EXHORTO') && <PrintIcon onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
-                                            <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && <SalidaIcon onClick={() => handleSalida(item)} />}</Tooltip>
+                                            <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon onClick={() => handleSalida(item)} />}</Tooltip>
                                     
                                             <Tooltip title="Corrección" ><EditNoteIcon  onClick={() => handleEditDemanda(item.id)} /></Tooltip>
                                         </TableCell>
