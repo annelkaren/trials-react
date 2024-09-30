@@ -5,6 +5,7 @@ import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
 import keycloakConf from "../../../../api/keycloakConf";
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 
 export default function FormDemandaFamiliar() {
 
@@ -13,7 +14,22 @@ export default function FormDemandaFamiliar() {
   const { getToken } = useContext(keycloakConf);
   const [juzgados, setJuzgados] = useState([]);
   const [juzgado, setjuzgado] = useState("");
-
+  
+  const validationRules = {
+    0: { // Tab "Actor"
+      'actor.nombre': { required: true },
+      'actor.apellidoPaterno': { required: true },
+      'actor.curp': { required: true }
+    },
+    1: { // Tab "Demandado"
+      'demandado.nombre': { required: true },
+      'demandado.apellidoPaterno': { required: true },
+      'demandado.curp': { required: true }
+    },
+    2: { // Tab "General"
+      'general.domicilio': { required: true }
+    }
+  };
 
   useEffect(() => {
     loadJuzgados();
@@ -22,7 +38,6 @@ export default function FormDemandaFamiliar() {
   const loadJuzgados = async () => {
     try {
       const juzgados = await fetchJuzgados(getToken(), 0, 20);
-      console.log(juzgados);
 
       setJuzgados(juzgados.content || []);
     } catch (error) {
@@ -65,7 +80,8 @@ export default function FormDemandaFamiliar() {
     }
   });
   const handleButtonSave = () => {
-
+    
+   
   }
 
   const handleClose = () => {
@@ -230,9 +246,10 @@ export default function FormDemandaFamiliar() {
 
   return (
     <>
-      <Box sx={{ display: 'flex', mb: 2 }}>
-        <Box sx={{ justifyContent: 'flex-start' }}>
-          <Button type="submit" variant="contained" color="success" onClick={handleButtonSave} >
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        {/* Sección de botones */}
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+          <Button type="submit" variant="contained" color="success" onClick={handleButtonSave}>
             Guardar
           </Button>
           <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
@@ -240,10 +257,12 @@ export default function FormDemandaFamiliar() {
           </Button>
         </Box>
 
-        <Box sx={{ justifyContent: 'flex-end' }}>
-          <p>Fecha: {{ new Date().toISOString }}</p>
+        {/* Sección de fecha y hora en una sola línea */}
+        <Box>
+          <p style={{ margin: 0 }}>
+            Fecha: {new Date().toLocaleDateString()} | Hora: {new Date().toLocaleTimeString()}
+          </p>
         </Box>
-
       </Box>
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
