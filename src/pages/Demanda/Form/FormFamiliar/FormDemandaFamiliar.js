@@ -98,7 +98,6 @@ export default function FormDemandaFamiliar() {
     actor: { // Tab "Actor"
       'actor.nombre': { required: true },
       'actor.apellidoPaterno': { required: true },
-      'actor.apellidoMaterno': { required: true },
       'actor.curp': { validate: validateCurp },
       'actor.celular': { required: true },
       'actor.domicilio': { required: true },
@@ -106,7 +105,6 @@ export default function FormDemandaFamiliar() {
     },
     demandado: { // Tab "Demandado"
       'demandado.nombre': { required: true },
-      'demandado.apellidoMaterno': { required: true },
       'demandado.apellidoPaterno': { required: true },
       'demandado.curp': { validate: validateCurp }
     },
@@ -117,21 +115,46 @@ export default function FormDemandaFamiliar() {
     }
   };
 
+  const validacionCampos = async () => {
+
+
+    // Obtener las reglas de validación para todas las secciones
+    const allValidationRules = {
+      ...validationRules.actor,
+      ...validationRules.demandado,
+      ...validationRules.general
+    };
+
+    // Validar todos los campos con las reglas combinadas
+    const validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
+
+    // Si hay errores de validación, actualiza el estado de errores y no envía el formulario
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return false;
+    }
+
+    return true;
+  }
 
 
   const handleButtonSave = async () => {
     const token = await getToken();
-   
-    try {
-      let documento = await addDocumento(token, nuevoDocumento);
+    const validacion = await validacionCampos();
 
-      showSnackbar('Demanda generada con exito', 'success');
-    } catch (error) {
-      console.error('Error al agregar el documento:', error);
-      showSnackbar('¡Algo salió mal!', 'error');
+    if (validacion) {
+      try {
+        let documento = await addDocumento(token, nuevoDocumento);
+
+        showSnackbar('Demanda generada con exito', 'success');
+      } catch (error) {
+        console.error('Error al agregar el documento:', error);
+        showSnackbar('¡Algo salió mal!', 'error');
+      }
+
+      setModalOpen(false);
     }
 
-    setModalOpen(false);
 
 
   }
@@ -143,18 +166,6 @@ export default function FormDemandaFamiliar() {
 
 
   const handleTabChange = (event, newValue) => {
-    const currentValueTab = tabvalue;
-    var rules;
-    if (tabvalue == 0) { rules = validationRules.actor }
-    else if (tabvalue == 1) { rules = validationRules.demandado }
-    else if (tabvalue == 2) { rules = validationRules.general }
-
-    const validationErrors = validateFields(nuevoDocumento, rules, showAlertValidate);
-
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
 
     setTabValue(newValue);
   };
@@ -211,6 +222,8 @@ export default function FormDemandaFamiliar() {
         current[keys[keys.length - 1]] = caracterValue;
       }
       const updatedErrors = validateFields(updatedState, validationRules, showAlertValidate);
+      console.log(updatedErrors);
+
       setErrors(updatedErrors);
 
       return updatedState;
@@ -264,7 +277,7 @@ export default function FormDemandaFamiliar() {
 
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
-        
+
         juiciosTemp.push(juzgados.filter(element => element.id == tiposJuiciosSelected)[0]);
 
         setNuevoDocumento(prevState => ({
