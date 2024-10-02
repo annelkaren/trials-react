@@ -7,13 +7,17 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateCurp } from "../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
+import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import { addDocumento } from "../../DemandaService";
 
 export default function FormDemandaFamiliar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [modalOpen, setModalOpen] = useState(false);
   const [tabvalue, setTabValue] = useState(0);
   const [domicilioGeneralSeleccionado, setGeneralDomicilioSeleccionado] = useState('');
   const { getToken } = useContext(keycloakConf);
@@ -21,6 +25,7 @@ export default function FormDemandaFamiliar() {
   const [juzgado, setjuzgado] = useState("");
   const { juicioId, nombreJuicio, materia } = location.state || {};
   const [errors, setErrors] = useState({});
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   useEffect(() => {
@@ -43,18 +48,15 @@ export default function FormDemandaFamiliar() {
     'actor.curp': onlyAlphaNumeric,
     'actpr.ine': onlyAlphaNumeric,
     'actor.celular': onlyNumbers,
-    'actor.domicilio': onlyAlphaNumeric,
-    'actor.abogado.nombre': onlyNames,
-    'actor.abogado.cedula': onlyAlphaNumeric,
-    'actor.abogado.correo': isValidEmail,
     'demandado.nombre': onlyNames,
     'demandado.apellidoPaterno': onlyNames,
     'demandado.apellidoMaterno': onlyNames,
     'demandado.curp': onlyAlphaNumeric,
     'demandado.ine': onlyAlphaNumeric,
     'demandado.celular': onlyNumbers,
-    'demandado.domicilio': onlyAlphaNumeric,
-    'general.domicilio': onlyAlphaNumeric
+    'general.domicilio': onlyAlphaNumeric,
+    'general.nombreAbogado': onlyNames,
+    'general.cedulaAbogado': onlyAlphaNumeric,
 
   };
 
@@ -68,13 +70,7 @@ export default function FormDemandaFamiliar() {
       celular: "",
       domicilio: "",
       correoElectronico: "",
-      tieneAgobado: true,
-      abogado: {
-        nombre: "",
-        cedula: "",
-        correo: ""
-      }
-
+      tipoParte: 1
     },
     demandado: {
       nombre: "",
@@ -82,15 +78,18 @@ export default function FormDemandaFamiliar() {
       apellidoMaterno: "",
       curp: "",
       ine: "",
-      celular: "",
       domicilio: "",
-      correoElectronico: ""
+      tipoParte: 2,
     },
     general: {
       domicilio: "",
-      juicios: [],
-      anexos: []
+      tieneAbogado: 1,
+      nombreAbogado: "",
+      cedulaAbogado: "",
+      correoAbogado: "",
+      tiposJuicios: [],
     },
+    anexos: [],
     tipoJuicioId: juicioId
   });
 
@@ -103,25 +102,36 @@ export default function FormDemandaFamiliar() {
       'actor.curp': { validate: validateCurp },
       'actor.celular': { required: true },
       'actor.domicilio': { required: true },
-      'actor.correoElectronico': { required: true, validate: isValidEmail },
-      'actor.abogado.cedula': { required: nuevoDocumento.actor.tieneAgobado },
-      'actor.abogado.correo': { required: nuevoDocumento.actor.tieneAgobado }
+      'actor.correoElectronico': { required: true, validate: isValidEmail }
     },
     demandado: { // Tab "Demandado"
       'demandado.nombre': { required: true },
       'demandado.apellidoMaterno': { required: true },
       'demandado.apellidoPaterno': { required: true },
-      'demandado.curp': { validate: validateCurp },
-      'demandado.correoElectronico': { required: true, validate: isValidEmail }
+      'demandado.curp': { validate: validateCurp }
     },
     general: { // Tab "General"
-      'general.domicilio': { required: true }
+      'general.domicilio': { required: true },
+      'general.cedulaAbogado': { required: nuevoDocumento.general.tieneAbogado },
+      'general.correoAbogado': { required: nuevoDocumento.general.tieneAbogado, validate: isValidEmail }
     }
   };
 
 
-  const handleButtonSave = () => {
-    console.log(nuevoDocumento);
+  const handleButtonSave = async () => {
+    const token = await getToken();
+
+    try {
+      console.log(nuevoDocumento);
+      let documento = await addDocumento(token, nuevoDocumento);
+
+      showSnackbar('Demanda generada con exito', 'success');
+    } catch (error) {
+      console.error('Error al agregar el documento:', error);
+      showSnackbar('¡Algo salió mal!', 'error');
+    }
+
+    setModalOpen(false);
 
 
   }
@@ -129,6 +139,8 @@ export default function FormDemandaFamiliar() {
   const handleClose = () => {
     navigate('/api/workflow/demanda');
   }
+
+
 
   const handleTabChange = (event, newValue) => {
     const currentValueTab = tabvalue;
@@ -141,15 +153,36 @@ export default function FormDemandaFamiliar() {
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-
+      return;
     }
 
     setTabValue(newValue);
   };
 
-  const handleSubmit = () => {
+  const handleConfirmSave = async (e) => {
+    e.preventDefault();
+    setModalOpen(true);
 
   }
+
+  const handleSubmit = () => {
+    console.log(nuevoDocumento);
+
+  }
+
+  const formatPhoneCelNumbers = (value) => {
+    const numericValue = value.replace(/\D/g, '');
+
+    if (numericValue.length === 0) {
+      return '';
+    } else if (numericValue.length <= 3) {
+      return `(${numericValue}`;
+    } else if (numericValue.length <= 6) {
+      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
+    } else {
+      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
+    }
+  };
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -164,10 +197,19 @@ export default function FormDemandaFamiliar() {
         current = current[keys[i]];
       }
 
-      const caracterValue = (fieldsMap[name] || ((val) => val))(value);
-
-      current[keys[keys.length - 1]] = caracterValue;
-
+      // Validación especial para el campo 'telefono'
+      let formattedValue = value;
+      if (name === 'actor.telefono' || name === 'demandado.telefono') {
+        // Si el campo es 'telefono', se formatea el valor
+        formattedValue = formatPhoneCelNumbers(value);
+        const numericValue = value.replace(/\D/g, ''); // Guardamos solo los dígitos
+        current[keys[keys.length - 1]] = numericValue; // Guardamos el valor numérico
+        event.target.value = formattedValue; // Mostramos el valor formateado en el input
+      } else {
+        // Si no es 'telefono', simplemente guardamos el valor como está
+        const caracterValue = (fieldsMap[name] || ((val) => val))(value);
+        current[keys[keys.length - 1]] = caracterValue;
+      }
       const updatedErrors = validateFields(updatedState, validationRules, showAlertValidate);
       setErrors(updatedErrors);
 
@@ -212,29 +254,23 @@ export default function FormDemandaFamiliar() {
   }
 
   const handleJuzgadoChange = (e) => {
-    let juicioSelected = e.target.value;
+    let tiposJuiciosSelected = e.target.value;
 
 
-    if (juicioSelected) {
-      setjuzgado(juicioSelected);
+    if (tiposJuiciosSelected) {
+      setjuzgado(tiposJuiciosSelected);
 
-      console.log("juicio seleccionado: " + juicioSelected);
-
-      nuevoDocumento.general.juicios.find((element) => {
-        console.log(element.id + " === " + juicioSelected);
-      });
-
-      let existeJuzgado = nuevoDocumento.general.juicios.find(element => element.id === juicioSelected);
+      let existeJuzgado = nuevoDocumento.general.tiposJuicios.find(element => element.id === tiposJuiciosSelected);
 
       if (!existeJuzgado) {
-        let juiciosTemp = nuevoDocumento.general.juicios;
-        juiciosTemp.push(juzgados.filter(element => element.id == juicioSelected)[0]);
+        let juiciosTemp = nuevoDocumento.general.tiposJuicios;
+        juiciosTemp.push(juzgados.filter(element => element.id == tiposJuiciosSelected)[0]);
 
         setNuevoDocumento(prevState => ({
           ...prevState,
           general: {
             ...prevState.general,
-            juicios: juiciosTemp
+            tiposJuicios: juiciosTemp
           }
         }));
       }
@@ -244,54 +280,44 @@ export default function FormDemandaFamiliar() {
 
 
   const handleDeleteTiposJuiciosGenerales = (juzgado) => {
-    let juicioSelected = juzgado;
-    let juiciosTemp = nuevoDocumento.general.juicios.filter(element => element.id != juicioSelected.id)
+    let tiposJuiciosSelected = juzgado;
+    let juiciosTemp = nuevoDocumento.general.tiposJuicios.filter(element => element.id != tiposJuiciosSelected.id)
 
     setNuevoDocumento(prevState => ({
       ...prevState,
       general: {
         ...prevState.general,
-        juicios: juiciosTemp
+        tiposJuicios: juiciosTemp
       }
     }));
   }
 
   const handleAddAnexo = () => {
 
-    let anexoTemp = nuevoDocumento.general.anexos;
+    let anexoTemp = nuevoDocumento.anexos;
     anexoTemp.push('');
 
     setNuevoDocumento(prevState => ({
       ...prevState,
-      general: {
-        ...prevState.general,
-        anexo: anexoTemp
-      }
+      anexos: anexoTemp
     }));
   }
 
   const handleAnexoChange = (index, value) => {
     const newValue = value
-    const newAnexo = nuevoDocumento.general.anexos;
+    const newAnexo = nuevoDocumento.anexos;
 
     newAnexo[index] = newValue;
 
     setNuevoDocumento(prevState => ({
       ...prevState,
-      general: {
-        ...prevState.general,
-        anexos: newAnexo
-      }
+      anexos: newAnexo
     }));
 
   }
 
   const handleRemoveAnexo = (index) => {
-    console.log(index);
-    console.log(nuevoDocumento.general.anexos);
-
-
-    const newAnexos = nuevoDocumento.general.anexos.filter((_, i) => i !== index);
+    const newAnexos = nuevoDocumento.anexos.filter((_, i) => i !== index);
     setNuevoDocumento(prevState => ({
       ...prevState,
       general: {
@@ -306,7 +332,7 @@ export default function FormDemandaFamiliar() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         {/* Sección de botones */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button type="submit" variant="contained" color="success" onClick={handleButtonSave}>
+          <Button type="submit" variant="contained" color="success" onClick={handleConfirmSave}>
             Guardar
           </Button>
           <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
@@ -321,6 +347,17 @@ export default function FormDemandaFamiliar() {
           </p>
         </Box>
       </Box>
+
+      <ConfirmationModal
+        // open={modalOpen}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleButtonSave}
+        title="¿Generar demanda?"
+        message="Se generará una nueva demanda en el sistema."
+        confirmationButton="Si, generar"
+        closeButton="No, cancelar"
+      />
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
         <form onSubmit={handleSubmit}>
@@ -340,18 +377,19 @@ export default function FormDemandaFamiliar() {
                   handleInputChange={handleInputChange}
                   prefix="actor"
                   errors={errors}
+                  formatPhoneCelNumbers={formatPhoneCelNumbers}
                 />
 
                 <Grid item xs={12}>
                   <FormControlLabel
                     control={
                       <Checkbox
-                        checked={nuevoDocumento.actor.tieneAgobado}
+                        checked={nuevoDocumento.general.tieneAbogado}
                         onChange={(e) => setNuevoDocumento(prevState => ({
                           ...prevState,
-                          actor: {
-                            ...prevState.actor,
-                            tieneAgobado: e.target.checked
+                          general: {
+                            ...prevState.general,
+                            tieneAbogado: e.target.checked ? 1 : 0
                           }
                         }))}
                         color="primary"
@@ -362,31 +400,31 @@ export default function FormDemandaFamiliar() {
 
                 </Grid>
 
-                {nuevoDocumento.actor.tieneAgobado && (
+                {nuevoDocumento.general.tieneAbogado === 1 && (
                   <>
                     <Grid item xs={4}>
                       <TextField
                         label="Nombre"
-                        name="actor.abogado.nombre"
-                        disabled={!nuevoDocumento.actor.tieneAgobado}
+                        name="general.nombreAbogado"
+                        disabled={!nuevoDocumento.general.tieneAbogado}
                         fullWidth
-                        value={nuevoDocumento.actor.abogado.nombre}
+                        value={nuevoDocumento.general.nombreAbogado}
                         onChange={handleInputChange}
-                        error={!!errors["actor.abogado.nombre"]}
-                        helperText={errors["actor.abogado.nombre"] || ''}
+                        error={!!errors["general.nombreAbogado"]}
+                        helperText={errors["general.nombreAbogado"] || ''}
                       />
                     </Grid>
 
                     <Grid item xs={4}>
                       <TextField
                         label="Cédula"
-                        name="actor.abogado.cedula"
-                        disabled={!nuevoDocumento.actor.tieneAgobado}
+                        name="general.cedulaAbogado"
+                        disabled={!nuevoDocumento.general.tieneAbogado}
                         fullWidth
-                        value={nuevoDocumento.actor.abogado.cedula}
+                        value={nuevoDocumento.general.cedulaAbogado}
                         onChange={handleInputChange}
-                        error={!!errors["actor.abogado.cedula"]}
-                        helperText={errors["actor.abogado.cedula"] || ''}
+                        error={!!errors["general.cedulaAbogado"]}
+                        helperText={errors["general.cedulaAbogado"] || ''}
 
                       />
                     </Grid>
@@ -394,33 +432,31 @@ export default function FormDemandaFamiliar() {
                     <Grid item xs={4}>
                       <TextField
                         label="Correo"
-                        name="actor.abogado.correo"
+                        name="general.correoAbogado"
                         fullWidth
-                        value={nuevoDocumento.actor.abogado.correo}
-                        disabled={!nuevoDocumento.actor.tieneAgobado}
+                        value={nuevoDocumento.general.correoAbogado}
+                        disabled={!nuevoDocumento.general.tieneAbogado}
                         onChange={handleInputChange}
-                        error={!!errors["actor.abogado.correo"]}
-                        helperText={errors["actor.abogado.correo"] || ''}
+                        error={!!errors["general.correoAbogado"]}
+                        helperText={errors["general.correoAbogado"] || ''}
                       />
                     </Grid>
                   </>
                 )
                 }
 
-
-
               </>)}
 
             {tabvalue === 1 && (
-              <>
-                <ActorDemandadoForm
-                  data={nuevoDocumento.demandado}
-                  handleInputChange={handleInputChange}
-                  prefix="demandado"
-                  errors={errors}
-                />
 
-              </>
+              <ActorDemandadoForm
+                data={nuevoDocumento.demandado}
+                handleInputChange={handleInputChange}
+                prefix="demandado"
+                errors={errors}
+                formatPhoneCelNumbers={formatPhoneCelNumbers}
+              />
+
             )}
 
             {tabvalue === 2 && (
@@ -429,7 +465,7 @@ export default function FormDemandaFamiliar() {
 
                   <Box paddingBottom={8}>
                     <Typography variant="h6">Juicios</Typography>
-                    {nuevoDocumento.general.juicios.map((juzgado) => (
+                    {nuevoDocumento.general.tiposJuicios.map((juzgado) => (
                       <Chip key={juzgado.id} id={juzgado.id} label={juzgado.nombre} onDelete={() => handleDeleteTiposJuiciosGenerales(juzgado)} />
                     ))}
 
@@ -492,13 +528,15 @@ export default function FormDemandaFamiliar() {
                     fullWidth
                     value={nuevoDocumento.general.domicilio}
                     disabled={domicilioGeneralSeleccionado != 3}
+                    error={!!errors["general.domicilio"]}
+                    helperText={errors["general.domicilio"] || ''}
                   />
 
                 </Grid>
 
                 <Grid item xs={12}>
                   <Typography variant="h6">Anexos</Typography>
-                  {nuevoDocumento.general.anexos.map((anexo, index) => (
+                  {nuevoDocumento.anexos.map((anexo, index) => (
                     <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
                       <Grid item xs>
                         <TextField

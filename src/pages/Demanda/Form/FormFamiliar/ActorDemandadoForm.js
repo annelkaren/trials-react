@@ -1,7 +1,9 @@
-import {  Grid, TextField } from "@mui/material";
+import { Grid, TextField } from "@mui/material";
 import { validateCurp } from "../../../../components/CURP/validationCurp";
 
-const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors } ) => {
+
+
+const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPhoneCelNumbers }) => {
 
   return (
     <>
@@ -12,8 +14,8 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors } ) => {
           onChange={handleInputChange}
           fullWidth
           value={data.nombre}
-          error={!!errors[`${prefix}.nombre`]} 
-          helperText={errors[`${prefix}.nombre`] || ''} 
+          error={!!errors[`${prefix}.nombre`]}
+          helperText={errors[`${prefix}.nombre`] || ''}
         />
       </Grid>
 
@@ -24,8 +26,8 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors } ) => {
           onChange={handleInputChange}
           fullWidth
           value={data.apellidoPaterno}
-          error={!!errors[`${prefix}.apellidoPaterno`]} 
-          helperText={errors[`${prefix}.apellidoPaterno`] || ''} 
+          error={!!errors[`${prefix}.apellidoPaterno`]}
+          helperText={errors[`${prefix}.apellidoPaterno`] || ''}
         />
       </Grid>
 
@@ -36,8 +38,8 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors } ) => {
           onChange={handleInputChange}
           fullWidth
           value={data.apellidoMaterno}
-          error={!!errors[`${prefix}.apellidoMaterno`]} 
-          helperText={errors[`${prefix}.apellidoMaterno`] || ''} 
+          error={!!errors[`${prefix}.apellidoMaterno`]}
+          helperText={errors[`${prefix}.apellidoMaterno`] || ''}
         />
       </Grid>
 
@@ -48,8 +50,8 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors } ) => {
           onChange={handleInputChange}
           fullWidth
           value={data.curp}
-          error={!!errors[`${prefix}.curp`]} 
-          helperText={errors[`${prefix}.curp`] || ''} 
+          error={!!errors[`${prefix}.curp`]}
+          helperText={errors[`${prefix}.curp`] || ''}
         />
       </Grid>
 
@@ -60,22 +62,24 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors } ) => {
           onChange={handleInputChange}
           fullWidth
           value={data.ine}
-          error={!!errors[`${prefix}.ine`]} 
-          helperText={errors[`${prefix}.ine`] || ''} 
+          error={!!errors[`${prefix}.ine`]}
+          helperText={errors[`${prefix}.ine`] || ''}
         />
       </Grid>
 
-      <Grid item xs={4}>
-        <TextField
-          label="Celular"
-          name={`${prefix}.celular`}
-          onChange={handleInputChange}
-          fullWidth
-          value={data.celular}
-          error={!!errors[`${prefix}.celular`]} 
-          helperText={errors[`${prefix}.celular`] || ''} 
-        />
-      </Grid>
+      {prefix === 'actor' && (
+        <Grid item xs={4}>
+          <TextField
+            label="Celular"
+            name={`${prefix}.celular`}
+            onChange={handleInputChange}
+            fullWidth
+            value={formatPhoneCelNumbers(data.celular)}
+            error={!!errors[`${prefix}.celular`]}
+            helperText={errors[`${prefix}.celular`] || ''}
+          />
+        </Grid>
+      )}
 
       <Grid item xs={8}>
         <TextField
@@ -84,23 +88,24 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors } ) => {
           onChange={handleInputChange}
           fullWidth
           value={data.domicilio}
-          error={!!errors[`${prefix}.domicilio`]} 
-          helperText={errors[`${prefix}.domicilio`] || ''} 
+          error={!!errors[`${prefix}.domicilio`]}
+          helperText={errors[`${prefix}.domicilio`] || ''}
         />
       </Grid>
 
-      <Grid item xs={4}>
-        <TextField
-          label="Correo electrónico"
-          name={`${prefix}.correoElectronico`}
-          onChange={handleInputChange}
-          fullWidth
-          value={data.correoElectronico}
-          error={!!errors[`${prefix}.correoElectronico`]} 
-          helperText={errors[`${prefix}.correoElectronico`] || ''} 
-        />
-      </Grid>
-
+      {prefix === 'actor' && (
+        <Grid item xs={4}>
+          <TextField
+            label="Correo electrónico"
+            name={`${prefix}.correoElectronico`}
+            onChange={handleInputChange}
+            fullWidth
+            value={data.correoElectronico}
+            error={!!errors[`${prefix}.correoElectronico`]}
+            helperText={errors[`${prefix}.correoElectronico`] || ''}
+          />
+        </Grid>
+      )}
     </>
   )
 
