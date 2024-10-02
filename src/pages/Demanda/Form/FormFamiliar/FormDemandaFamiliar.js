@@ -140,22 +140,18 @@ export default function FormDemandaFamiliar() {
 
   const handleButtonSave = async () => {
     const token = await getToken();
-    const validacion = await validacionCampos();
 
-    if (validacion) {
-      try {
-        let documento = await addDocumento(token, nuevoDocumento);
+    try {
+      let documento = await addDocumento(token, nuevoDocumento);
 
-        showSnackbar('Demanda generada con exito', 'success');
-      } catch (error) {
-        console.error('Error al agregar el documento:', error);
-        showSnackbar('¡Algo salió mal!', 'error');
-      }
-
-      setModalOpen(false);
+      showSnackbar('Demanda generada con exito', 'success');
+      navigate('/api/workflow/demanda');
+    } catch (error) {
+      console.error('Error al agregar el documento:', error);
+      showSnackbar('¡Algo salió mal!', 'error');
     }
 
-
+    setModalOpen(false);
 
   }
 
@@ -172,12 +168,10 @@ export default function FormDemandaFamiliar() {
 
   const handleConfirmSave = async (e) => {
     e.preventDefault();
-    setModalOpen(true);
-
-  }
-
-  const handleSubmit = () => {
-    console.log(nuevoDocumento);
+    const validacion = await validacionCampos();
+    if (validacion) {
+      setModalOpen(true);
+    }
 
   }
 
@@ -222,7 +216,6 @@ export default function FormDemandaFamiliar() {
         current[keys[keys.length - 1]] = caracterValue;
       }
       const updatedErrors = validateFields(updatedState, validationRules, showAlertValidate);
-      console.log(updatedErrors);
 
       setErrors(updatedErrors);
 
@@ -374,7 +367,7 @@ export default function FormDemandaFamiliar() {
       />
 
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
-        <form onSubmit={handleSubmit}>
+        <form>
           <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={12}>
               <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
@@ -398,7 +391,7 @@ export default function FormDemandaFamiliar() {
                   <FormControlLabel
                     control={
                       <Checkbox
-                        checked={nuevoDocumento.general.tieneAbogado}
+                        checked={nuevoDocumento.general.tieneAbogado === 1}
                         onChange={(e) => setNuevoDocumento(prevState => ({
                           ...prevState,
                           general: {
