@@ -1,7 +1,6 @@
 import { Box, Button, Checkbox, Chip, FormControl, FormControlLabel, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
-import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
 import keycloakConf from "../../../../api/keycloakConf";
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
@@ -13,6 +12,7 @@ import { validateCurp } from "../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { addDocumento } from "../../DemandaService";
+import { getAllTipoJuicioDemandas } from "../../../TipoJuicio/TipoJuicioService";
 
 export default function FormDemandaFamiliar() {
   const location = useLocation();
@@ -34,9 +34,9 @@ export default function FormDemandaFamiliar() {
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await fetchJuzgados(getToken(), 0, 20);
+      const juzgados = await getAllTipoJuicioDemandas(getToken());
 
-      setJuzgados(juzgados.content || []);
+      setJuzgados(juzgados || []);
     } catch (error) {
       console.error("Error al obtener los Juzgados", error);
     }
@@ -118,11 +118,11 @@ export default function FormDemandaFamiliar() {
   };
 
 
+
   const handleButtonSave = async () => {
     const token = await getToken();
-
+   
     try {
-      console.log(nuevoDocumento);
       let documento = await addDocumento(token, nuevoDocumento);
 
       showSnackbar('Demanda generada con exito', 'success');
@@ -264,6 +264,7 @@ export default function FormDemandaFamiliar() {
 
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
+        
         juiciosTemp.push(juzgados.filter(element => element.id == tiposJuiciosSelected)[0]);
 
         setNuevoDocumento(prevState => ({
