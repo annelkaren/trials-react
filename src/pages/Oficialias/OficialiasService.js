@@ -36,28 +36,6 @@ export const fetchOficialiasById = async (token, id) => {
     }
 };
 
-
-export const fetchSedesDomicilio = async (token, page = 0, size = 25, sort = '') => {
-    try {
-        const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/sedes/domicilios`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            params: {
-                page,
-                size,
-                sort, 
-            },
-        });
-
-        return response.data;
-    } catch (error) {
-        console.error('Error al listar los Domicilios de las Sedes:', error.response?.status, error.message);
-        throw error;
-    }
-};
-
-
 // Función para agregar una nueva oficialia
 export const addOficialia = async (token, nuevaOficialia) => {
     try {
