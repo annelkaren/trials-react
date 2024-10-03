@@ -77,6 +77,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
             value={formatPhoneCelNumbers(data.celular)}
             error={!!errors[`${prefix}.celular`]}
             helperText={errors[`${prefix}.celular`] || ''}
+            inputProps={{ maxLength: 14 }}
           />
         </Grid>
       )}

@@ -55,7 +55,6 @@ export default function FormDemandaFamiliar() {
     'demandado.curp': onlyAlphaNumeric,
     'demandado.ine': onlyAlphaNumeric,
     'demandado.celular': onlyNumbers,
-    'general.domicilio': onlyAlphaNumeric,
     'general.nombreAbogado': onlyNames,
     'general.cedulaAbogado': onlyAlphaNumeric,
 
@@ -205,17 +204,23 @@ export default function FormDemandaFamiliar() {
 
       // Validación especial para el campo 'telefono'
       let formattedValue = value;
-      if (name === 'actor.telefono' || name === 'demandado.telefono') {
+      if (name === 'actor.celular' ) {
+
+        
         // Si el campo es 'telefono', se formatea el valor
         formattedValue = formatPhoneCelNumbers(value);
-        const numericValue = value.replace(/\D/g, ''); // Guardamos solo los dígitos
+        const numericValue = value.replace(/\D/g, '');
         current[keys[keys.length - 1]] = numericValue; // Guardamos el valor numérico
+
+    
         event.target.value = formattedValue; // Mostramos el valor formateado en el input
+      
       } else {
         // Si no es 'telefono', simplemente guardamos el valor como está
         const caracterValue = (fieldsMap[name] || ((val) => val))(value);
         current[keys[keys.length - 1]] = caracterValue;
       }
+
       const updatedErrors = validateFields(updatedState, validationRules, showAlertValidate);
 
       setErrors(updatedErrors);
