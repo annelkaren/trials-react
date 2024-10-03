@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
-const urlJuiciosDemandas = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/demandas`;
+const urlJuiciosDemandas = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/oralidad`;
 
 export const getAllTipoJuicio = async (token) => {
     try {

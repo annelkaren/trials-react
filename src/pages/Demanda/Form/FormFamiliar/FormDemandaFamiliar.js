@@ -34,9 +34,10 @@ export default function FormDemandaFamiliar() {
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await getAllTipoJuicioDemandas(getToken());
+      const tiposJuiciosTemp = await getAllTipoJuicioDemandas(getToken());
+      const tiposJuicios = tiposJuiciosTemp.filter(tipoJuicio => tipoJuicio.id !== juicioId);
 
-      setJuzgados(juzgados || []);
+      setJuzgados(tiposJuicios || []);
     } catch (error) {
       console.error("Error al obtener los Juzgados", error);
     }
@@ -263,15 +264,41 @@ export default function FormDemandaFamiliar() {
     let tiposJuiciosSelected = e.target.value;
 
 
+
     if (tiposJuiciosSelected) {
+
+      let tipoJuicioObject = juzgados.find(element => element.id === tiposJuiciosSelected);
+
+      
+      let contieneUnilateral = false;
+      let contieneBilateral = false;
+
+      nuevoDocumento.general.tiposJuicios.forEach(element => {
+        if (element.nombre === "Familiar Oralidad (Divorcio Incausado Unilateral)") {
+          contieneUnilateral = true;
+        }
+
+        if (element.nombre === "Familiar Oralidad (Divorcio Incausado Bilateral)") {
+          contieneBilateral = true;
+        }
+      });
+
+      if ((contieneUnilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Bilateral)")
+        || (contieneBilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Unilateral)")) {
+        showSnackbar('No puede agregar dos tipos de juicios de divorcio Incausado', 'error');
+        return;
+      }
+
+
       setjuzgado(tiposJuiciosSelected);
 
       let existeJuzgado = nuevoDocumento.general.tiposJuicios.find(element => element.id === tiposJuiciosSelected);
 
+
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
 
-        juiciosTemp.push(juzgados.filter(element => element.id == tiposJuiciosSelected)[0]);
+        juiciosTemp.push(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
         setNuevoDocumento(prevState => ({
           ...prevState,
@@ -486,11 +513,10 @@ export default function FormDemandaFamiliar() {
                     label="Juzgado"
                     fullWidth
                     required
+                    displayEmpty
+                    renderValue={juzgado !== '' ? undefined : () => 'Seleccionar tipo de juicio'}
                   >
-                    {/* Opción por defecto deshabilitada */}
-                    <MenuItem value="" disabled>
-                      Seleccione un juzgado a agregar
-                    </MenuItem>
+
 
                     {/* Opciones de juzgados */}
                     {juzgados.map((juzgado) => (
@@ -530,6 +556,7 @@ export default function FormDemandaFamiliar() {
                   </RadioGroup>
 
                   <TextField
+                    label="Domicilio"
                     name="general.domicilio"
                     onChange={handleInputChange}
                     fullWidth
