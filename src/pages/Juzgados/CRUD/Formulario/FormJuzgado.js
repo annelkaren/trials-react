@@ -16,7 +16,7 @@ import {
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { findAll, fetchSedesDomicilio } from '../../../Sedes/SedeService';
+import { fetchSedesDomicilio } from '../../../Sedes/SedeService';
 import { getAllTipoJuicio } from '../../../TipoJuicio/TipoJuicioService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
