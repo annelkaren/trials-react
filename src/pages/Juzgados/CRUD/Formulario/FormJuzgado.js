@@ -16,7 +16,7 @@ import {
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { findAll } from '../../../Sedes/SedeService';
+import { fetchSedesDomicilio } from '../../../Sedes/SedeService';
 import { getAllTipoJuicio } from '../../../TipoJuicio/TipoJuicioService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
@@ -49,7 +49,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   useEffect(() => {
     loadMaterias();
-    loadSedes();
+    loadSedesAndDomicilios();
     loadTipoJuicio();
     if (juzgadoToEdit) {
       getById();
@@ -88,13 +88,17 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }
   };
 
-  const loadSedes = async () => {
+  const loadSedesAndDomicilios = async () => {
     try {
-      const sedes = await findAll(token);
-      setSedes(sedes.content);
+      const response = await fetchSedesDomicilio(token);
+      if (response && Array.isArray(response.content)) {
+        setSedes(response.content);
+      } else {
+        console.error('La respuesta no contiene un array en `content`:', response);
+      }
     } catch (error) {
-      console.error('Error al obtener sedes:', error);
-    }
+      console.error('Error al obtener las sedes:', error);
+    } 
   };
 
   const loadTipoJuicio = async () => {
@@ -246,21 +250,22 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
             {errorMessages.materiaId && <FormHelperText>{errorMessages.materiaId}</FormHelperText>}
           </FormControl>
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
-            <InputLabel id="sede-label">Sede</InputLabel>
+        <Grid item xs={12} sm={6} md={4}>         
+          <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
+            <InputLabel id="sede-label">Domicilios</InputLabel>
             <Select
               labelId="sede-label"
               name="sedeId"
               value={juzgado.sedeId}
               onChange={handleChange}
-              label="Sede"
+              label="Domicilios"
+              error={!!errorMessages['sede.id']}
             >
               {sedes.map((sede) => (
-                <MenuItem key={sede.id} value={sede.id}>{sede.nombre}</MenuItem>
+                <MenuItem key={sede.sedeId} value={sede.sedeId}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
               ))}
             </Select>
-            {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
+            {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
           </FormControl>
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
