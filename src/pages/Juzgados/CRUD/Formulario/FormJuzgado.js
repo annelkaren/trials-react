@@ -38,6 +38,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     sedeId: '',
     contadorAsignaciones: '',
     maxAsignacionesRonda: '',
+    instanciaJuzgado: '',
   });
 
   const [materias, setMaterias] = useState([]);
@@ -121,6 +122,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       sedeId: '',
       contadorAsignaciones: '',
       maxAsignacionesRonda: '',
+      instanciaJuzgado: '',
     });
     setErrorMessages({});
   };
@@ -150,6 +152,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       materiaId: { required: true },
       sedeId: { required: true },
       maxAsignacionesRonda: { required: true},
+      instanciaJuzgado: { required: true }, 
     };
 
     const errors = validateFields(juzgado, rules, showAlertValidate);
@@ -251,7 +254,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           </FormControl>
         </Grid>
         <Grid item xs={12} sm={6} md={4}>         
-          <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
             <InputLabel id="sede-label">Domicilios</InputLabel>
             <Select
               labelId="sede-label"
@@ -259,13 +262,13 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
               value={juzgado.sedeId}
               onChange={handleChange}
               label="Domicilios"
-              error={!!errorMessages['sede.id']}
+           
             >
               {sedes.map((sede) => (
                 <MenuItem key={sede.sedeId} value={sede.sedeId}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
               ))}
             </Select>
-            {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
+            {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
           </FormControl>
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
@@ -295,6 +298,24 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           />
           {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
         </Grid>
+
+       <Grid item xs={12} sm={6} md={4}>
+       <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
+            <InputLabel id="instancia-label">Instancia</InputLabel>
+            <Select
+              labelId="instancia-label"
+              name="instanciaJuzgado"
+              value={juzgado.instanciaJuzgado}
+              onChange={handleChange}
+              label="Instancia"
+            >
+              <MenuItem value="0">1era Instancia</MenuItem>
+              <MenuItem value="1">2da Instancia</MenuItem>
+            </Select>
+            {errorMessages.instanciaJuzgado && <FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>}
+          </FormControl>
+       </Grid>
+
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <FormControlLabel
