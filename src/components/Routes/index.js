@@ -36,7 +36,7 @@ import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion'
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
 import EditBloque from '../../pages/Bloques/Form/EditBloque';
-
+import Carpeta from '../../pages/Carpeta/Carpeta';
 
 const router = createBrowserRouter([
   {
@@ -302,7 +302,16 @@ const router = createBrowserRouter([
             <EditBloque />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: '/api/bandeja/historial',
+        element: (
+          <ProtectedRoute>
+            <Carpeta />
+          </ProtectedRoute>
+        ),
       }
+
     ],
   },
 ]);
