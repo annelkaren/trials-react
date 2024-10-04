@@ -26,6 +26,7 @@ const breadcrumbConfig = {
     '/api/core/bloques': 'Bloques',
     '/api/core/bloques/add': 'Agregar Bloque',
     '/api/core/bloques/edit': 'Editar Bloque',
+    '/api/workflow/promocion': 'Promoción',
 };
   
 export default breadcrumbConfig;

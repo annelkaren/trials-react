@@ -25,6 +25,7 @@ import Sede from '../../pages/Sedes/Sede';
 import CreateSede from '../../pages/Sedes/Form/CreateSede';
 import EditSede from '../../pages/Sedes/Form/EditSede';
 import Demanda from '../../pages/Demanda/Demanda';
+import Promocion from '../../pages/Promocion/Promocion';
 import FormDemanda from '../../pages/Demanda/Form/FormDemanda';
 import FormDemandaFamiliar from '../../pages/Demanda/Form/FormFamiliar/FormDemandaFamiliar';
 import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
@@ -211,6 +212,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
            <FormDemandaFamiliar/>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/workflow/promocion',
+        element: (
+          <ProtectedRoute>
+            <Promocion/>
           </ProtectedRoute>
         ),
       },
