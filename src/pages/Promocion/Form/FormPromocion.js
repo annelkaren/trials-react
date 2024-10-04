@@ -14,12 +14,12 @@ export default function FormPromocion({
   carpeta,
   tipoPromocion,
   setTipoPromocion,
-  errorMessages
+  errorMessages,
+  anexos,
+  setAnexos
 }) {
 
   const location = useLocation();
-  const [anexos, setAnexos] = useState([]);
-
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
   };
@@ -74,8 +74,8 @@ export default function FormPromocion({
               label="Tipo Promocion"
               error={!!errorMessages.tipoPromocion}
             >
-              <MenuItem value={"Escrito"}>Escrito</MenuItem>
-              <MenuItem value={"Oficio"}>Oficio</MenuItem>
+              <MenuItem value={"ESCRITO"}>Escrito</MenuItem>
+              <MenuItem value={"OFICIO"}>Oficio</MenuItem>
             </Select>
             {errorMessages.tipoPromocion && <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>}
           </FormControl>

@@ -7,6 +7,8 @@ import FormExpedienteJuzgado from "../../layouts/FormExpedienteJuzgado/FormExped
 import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchCarpetaActorDemandado } from '../../shared/services/CarpetaService';
+import { addPromocion } from '../../shared/services/DocumentoService';
+import { getSello } from '../Demanda/DemandaService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 
 
@@ -19,6 +21,9 @@ export default function Promocion() {
   const [tipoPromocion, setTipoPromocion] = useState({tipoPromocion: ''});
   const [modalOpen, setModalOpen] = useState(false);
   const [bandValidate, setBandValidate] = useState(false);
+  const [anexos, setAnexos] = useState([]);
+  const [displayForm, setDisplayForm] = useState(false);
+
 
   const [formData, setFormData] = useState({
     expediente: '',
@@ -59,6 +64,8 @@ export default function Promocion() {
 
       setErrorMessages({});
 
+      setModalOpen(true)
+
     }else{
       const rules = {
         expediente: { required: true },
@@ -74,7 +81,6 @@ export default function Promocion() {
       showSnackbar('Falta validar expediente, año y juzgado', 'error');
     }  
 
-    setModalOpen(true)
   };
   
   const handleValidateFEJ = (e) => {
@@ -89,8 +95,6 @@ export default function Promocion() {
       return;
     }
     searchCarpeta();
-
-
     setErrorMessages({});
   };
 
@@ -117,66 +121,50 @@ export default function Promocion() {
     }
   };
 
+  const clearFields = () => {
+    setFormData({
+      expediente: '',
+      año: '',
+      juzgado: null
+    });
+    setAnexos([]);
+    setCarpeta({
+      idCarpeta: 0,
+      actor: '',
+      demandado: ''
+    });
+    setTipoPromocion({tipoPromocion: ''});
+    setBandValidate(false);
+  }; 
 
   const handleConfirm = async () => {
-    // const token = await getToken();
+    const token = await getToken();
+    const nuevoDocumento = {
+      carpetaId: carpeta.idCarpeta,
+      tipoPromocion: tipoPromocion.tipoPromocion,
+      anexos: anexos
+    };
 
-    // // Transformar los datos al formato deseado
-    // const nuevoDocumento = {
-    //   actor:
-    //     actorTab === 0
-    //       ? {
-    //         nombre: actorFisica.nombreActor,
-    //         apellidoPaterno: actorFisica.apellidoPaternoActor,
-    //         apellidoMaterno: actorFisica.apellidoMaternoActor,
-    //         pseudonimo: actorFisica.pseudonimoActor,
-    //         tipoPersona: "fisica",
-    //         tipoParte: 1,
-    //       }
-    //       : {
-    //         nombre: actorMoral.nombreActorMoral,
-    //         tipoPersona: "moral",
-    //         tipoParte: 1,
-    //       },
-    //   demandado:
-    //     demandadoTab === 0
-    //       ? {
-    //         nombre: demandadoFisica.nombreDemandado,
-    //         apellidoPaterno: demandadoFisica.apellidoPaternoDemandado,
-    //         apellidoMaterno: demandadoFisica.apellidoMaternoDemandado,
-    //         pseudonimo: demandadoFisica.pseudonimoDemandado,
-    //         tipoPersona: "fisica",
-    //         tipoParte: 2,
-    //       }
-    //       : {
-    //         nombre: demandadoMoral.nombreDemandadoMoral,
-    //         tipoPersona: "moral",
-    //         tipoParte: 2,
-    //       },
-    //   anexos: anexos,
-    //   tipoJuicioId: tipoJuicioId,
-    // };
+    try {
+      let documento = await addPromocion(token, nuevoDocumento);
 
-    // try {
-    //   let documento = await addDocumento(token, nuevoDocumento);
+      showSnackbar("Promoción generada con exito", "success");
 
-    //   navigate("/api/workflow/promocion");
-    showSnackbar("Promoción generada con exito", "success");
-    //   const sello = await getSello(token, documento.id);
-    //   var blob = new Blob([sello], { type: "application/pdf" });
-    //   let link = document.createElement("a");
-    //   link.href = window.URL.createObjectURL(blob);
-    //   link.target = "sello.pdf";
-    //   link.click();
-    // } catch (error) {
-    //   console.error("Error al agregar el documento:", error);
-    //   showSnackbar("¡Algo salió mal!", "error");
-    // }
+      const sello = await getSello(token, documento.id);
+      var blob = new Blob([sello], { type: "application/pdf" });
+      let link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.target = "sello.pdf";
+      link.click();
+      
+      clearFields();
+    } catch (error) {
+      console.error("Error al guardar promoción.");
+      showSnackbar("¡Algo salió mal!", "error");
+    }
 
     setModalOpen(false);
   };
-
-
 
   return (
     <>
@@ -199,12 +187,16 @@ export default function Promocion() {
           errorMessages={errorMessages}
         />
       </Grid>
-      <FormPromocion 
-        carpeta = {carpeta}
-        tipoPromocion = {tipoPromocion}
-        setTipoPromocion = {setTipoPromocion}
-        errorMessages = {errorMessages}
-      />
+      {bandValidate && (
+        <FormPromocion 
+          carpeta = {carpeta}
+          tipoPromocion = {tipoPromocion}
+          setTipoPromocion = {setTipoPromocion}
+          errorMessages = {errorMessages}
+          anexos = {anexos}
+          setAnexos = {setAnexos}
+        />
+      )}
     </>
   );
 }
