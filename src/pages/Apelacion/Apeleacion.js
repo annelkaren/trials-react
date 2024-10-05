@@ -8,6 +8,9 @@ import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertS
 import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../shared/services/CarpetaService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
+import { createApelacion } from "./ApelacionService"; 
+import { getSello } from '../Demanda/DemandaService';
+
 
 export default function Apelacion() {
   const { getToken } = useContext(keycloakConf);
@@ -20,6 +23,11 @@ export default function Apelacion() {
   const [bandValidate, setBandValidate] = useState(false);
   const [anexos, setAnexos] = useState([]);
   const [displayForm, setDisplayForm] = useState(false);
+
+  const [selectedActorCheckboxes, setSelectedActorCheckboxes] = useState([]);
+  const [selectedDemandadoCheckboxes, setSelectedDemandadoCheckboxes] = useState([]);
+  const [otroNombreActor, setOtroNombreActor] = useState("");
+  const [otroNombreDemandado, setOtroNombreDemandado] = useState("");
 
   const [formData, setFormData] = useState({
     expediente: '',
@@ -46,53 +54,6 @@ export default function Apelacion() {
     obtenerDatos();
   }, [getToken]);
 
-  useEffect(() => {
-    const fetchPersonas = async () => {
-      try {
-        const staticCarpetaId = 51; // Número estático para la carpeta
-        const data = await fetchPersonasByCarpetaId(token, staticCarpetaId); // Usa el ID estático
-        setPersonas(data);
-      } catch (error) {
-        console.error('Error al obtener personas:', error);
-      }
-    };
-
-    if (token) {
-      fetchPersonas();
-    }
-  }, [token]);
-
-  const handleSubmitFEJ = async () => {
-    if(bandValidate){
-      const rules = {
-        tipoApelacion: { required: true }
-      };
-      const errors = validateFields(tipoApelacion, rules, showAlertValidate);
-      if (Object.keys(errors).length > 0) {
-        setErrorMessages(errors);
-        return;
-      }
-
-      setErrorMessages({});
-
-      setModalOpen(true)
-
-    }else{
-      const rules = {
-        expediente: { required: true },
-        año: { required: true },
-        juzgado: { required: true },
-      };
-      const errors = validateFields(formData, rules, showAlertValidate);
-      if (Object.keys(errors).length > 0) {
-        setErrorMessages(errors);
-        return;
-      }
-      setErrorMessages({});
-      showSnackbar('Falta validar expediente, año y juzgado', 'error');
-    }  
-  };
-
   const handleValidateFEJ = async (e) => {
     const rules = {
       expediente: { required: true },
@@ -104,18 +65,19 @@ export default function Apelacion() {
       setErrorMessages(errors);
       return;
     }
-    searchCarpeta();
+    searchInfo();
     setErrorMessages({});
   };
 
-  const searchCarpeta = async () => {
+  const searchInfo = async () => {
+    let response;
     try {
       const data = {
         "numExpediente": formData.expediente,
         "year": Number(formData.año),
         "idJuzgado": formData.juzgado.id
       };
-      const response = await fetchCarpetaActorDemandado(token, data);
+      response = await fetchCarpetaActorDemandado(token, data);
       setCarpeta({
         idCarpeta: response.idCarpeta,
         actor: response.actor,
@@ -127,6 +89,14 @@ export default function Apelacion() {
       setBandValidate(false);
       showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
     }
+
+    try {
+      const data = await fetchPersonasByCarpetaId(token, response.idCarpeta);
+      setPersonas(data);
+    } catch (error) {
+      console.error('Error al obtener personas:', error);
+    }
+
   };
 
   const clearFields = () => {
@@ -146,8 +116,59 @@ export default function Apelacion() {
   }; 
 
   const handleConfirm = async () => {
-    showSnackbar("Promoción generada con éxito", "success");
+    const selectedActors = selectedActorCheckboxes.map((id) => {
+      const persona = personas.find((p) => p.tiposPartesId === id);
+      return {
+        nombre: persona.nombre,
+        apellidoPaterno: persona.apellidoPaterno,
+        apellidoMaterno: persona.apellidoMaterno,
+        pseudonimo: "",
+        tipoPersona: "fisica",
+        tipoPartes: id,
+      };
+    });
+
+    const data = {
+      carpetaId: carpeta.idCarpeta,
+      apelacionPersonaRecords: selectedActors,
+      anexos: anexos.map(anexo => ({ nombre: anexo })),
+      otroNombreActor,
+      otroNombreDemandado,
+    };
+
+    try {
+      const result = await createApelacion(token, data);
+
+      const sello = await getSello(token, result.id);
+      var blob = new Blob([sello], { type: 'application/pdf' });
+      let link = document.createElement('a')
+      link.href = window.URL.createObjectURL(blob)
+      link.target = 'sello.pdf'
+      link.click()
+
+      showSnackbar("Apelación generada con éxito", "success");
+    } catch (error) {
+      console.error("Error al enviar la apelación:", error);
+      showSnackbar("¡Algo salió mal!", "error");
+    }
+
     setModalOpen(false);
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const invalidAnexos = anexos.filter(anexo => anexo.length < 3);
+    if (invalidAnexos.length > 0) {
+      showSnackbar("Todos los anexos deben tener al menos 3 caracteres.", "error");
+      return;
+    }
+    if (selectedActorCheckboxes.length === 0 && selectedDemandadoCheckboxes.length === 0) {
+      showSnackbar("Debe seleccionar al menos un actor o demandado.", "error");
+      return;
+    }
+
+    setModalOpen(true);
+    
   };
 
   return (
@@ -163,7 +184,7 @@ export default function Apelacion() {
       />
       <Grid item xs={12} sm={6} md={6}>
         <FormExpedienteJuzgado 
-          handleSubmit={handleSubmitFEJ}
+          handleSubmit={handleSubmit}
           handleValidate={handleValidateFEJ}
           formData={formData}
           setFormData={setFormData}
@@ -173,11 +194,17 @@ export default function Apelacion() {
       {bandValidate && (
         <FormApelacion 
           carpeta={carpeta}
-          tipoApelacion={tipoApelacion}
-          setTipoApelacion={setTipoApelacion}
-          errorMessages={errorMessages}
           personas={personas}
-          token={token}
+          selectedActorCheckboxes={selectedActorCheckboxes}
+          setSelectedActorCheckboxes={setSelectedActorCheckboxes}
+          selectedDemandadoCheckboxes={selectedDemandadoCheckboxes}
+          setSelectedDemandadoCheckboxes={setSelectedDemandadoCheckboxes}
+          otroNombreActor={otroNombreActor}
+          setOtroNombreActor={setOtroNombreActor}
+          otroNombreDemandado={otroNombreDemandado}
+          setOtroNombreDemandado={setOtroNombreDemandado}
+          anexos={anexos}
+          setAnexos={setAnexos}
         />
       )}
     </>

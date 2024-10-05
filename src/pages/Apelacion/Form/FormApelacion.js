@@ -17,23 +17,21 @@ import {
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { onlyAlphaNumericSpace, onlyNames } from "../../../components/Caracteres/caracteresEspeciales";
-import { createApelacion } from "../ApelacionService"; 
-import { getSello } from '../../Demanda/DemandaService';
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 export default function FormApelacion({
   carpeta,
-  token, 
-  personas, 
+  personas,
+  selectedActorCheckboxes,
+  setSelectedActorCheckboxes,
+  selectedDemandadoCheckboxes,
+  setSelectedDemandadoCheckboxes,
+  otroNombreActor,
+  setOtroNombreActor,
+  otroNombreDemandado,
+  setOtroNombreDemandado,
+  anexos,
+  setAnexos
 }) {
-  const [anexos, setAnexos] = useState([]);
-  const { showSnackbar } = useToastAlert();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const [selectedActorCheckboxes, setSelectedActorCheckboxes] = useState([]);
-  const [selectedDemandadoCheckboxes, setSelectedDemandadoCheckboxes] = useState([]);
-  const [otroNombreActor, setOtroNombreActor] = useState("");
-  const [otroNombreDemandado, setOtroNombreDemandado] = useState("");
 
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
@@ -86,61 +84,14 @@ export default function FormApelacion({
   const actores = personas.filter(persona => persona.tipoPartesNombre === "Actor");
   const demandados = personas.filter(persona => persona.tipoPartesNombre === "Demandado");
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const invalidAnexos = anexos.filter(anexo => anexo.length < 3);
-    if (invalidAnexos.length > 0) {
-      showSnackbar("Todos los anexos deben tener al menos 3 caracteres.", "error");
-      return;
-    }
-    if (selectedActorCheckboxes.length === 0 && selectedDemandadoCheckboxes.length === 0) {
-      showSnackbar("Debe seleccionar al menos un actor o demandado.", "error");
-      return;
-    }
-
-    const selectedActors = selectedActorCheckboxes.map((id) => {
-      const persona = personas.find((p) => p.tiposPartesId === id);
-      return {
-        nombre: persona.nombre,
-        apellidoPaterno: persona.apellidoPaterno,
-        apellidoMaterno: persona.apellidoMaterno,
-        pseudonimo: "",
-        tipoPersona: "fisica",
-        tipoPartes: id,
-      };
-    });
-
-    const data = {
-      carpetaId: 51,
-      apelacionPersonaRecords: selectedActors,
-      anexos: anexos.map(anexo => ({ nombre: anexo })),
-      otroNombreActor,
-      otroNombreDemandado,
-    };
-
-    console.log("Datos enviados:", data);
-
-    try {
-      const result = await createApelacion(token, data);
-      showSnackbar("Apelación generada con éxito", "success");
-
-      const sello = await getSello(token, result.id);
-      const blob = new Blob([sello], { type: 'application/pdf' });
-      const link = document.createElement('a');
-      link.href = window.URL.createObjectURL(blob);
-      link.target = 'sello.pdf';
-      link.click();
-    } catch (error) {
-      console.error("Error al enviar la apelación:", error);
-    }
-  };
+  
 
   const isActorSelected = selectedActorCheckboxes.length > 0;
   const isDemandadoSelected = selectedDemandadoCheckboxes.length > 0;
 
   return (
     <div>
-      <form onSubmit={handleSubmit}>
+      <form>
         <Grid container spacing={1} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={2}>
             <Typography variant="h6">Actor: </Typography>
@@ -261,11 +212,11 @@ export default function FormApelacion({
           </Grid>
         </Grid>
 
-        <Grid container spacing={2} sx={{ mt: 2 }}>
+        {/* <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12}>
             <Button type="submit" variant="contained">Guardar Apelación</Button>
           </Grid>
-        </Grid>
+        </Grid> */}
       </form>
     </div>
   );
