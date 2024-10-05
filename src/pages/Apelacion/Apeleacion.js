@@ -139,12 +139,12 @@ export default function Apelacion() {
     try {
       const result = await createApelacion(token, data);
 
-      const sello = await getSello(token, result.id);
-      var blob = new Blob([sello], { type: 'application/pdf' });
-      let link = document.createElement('a')
-      link.href = window.URL.createObjectURL(blob)
-      link.target = 'sello.pdf'
-      link.click()
+      // const sello = await getSello(token, result.id);
+      // var blob = new Blob([sello], { type: 'application/pdf' });
+      // let link = document.createElement('a')
+      // link.href = window.URL.createObjectURL(blob)
+      // link.target = 'sello.pdf'
+      // link.click()
 
       showSnackbar("Apelación generada con éxito", "success");
     } catch (error) {
