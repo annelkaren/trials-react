@@ -29,9 +29,7 @@ const Menu = () => {
       anchor="left"
       PaperProps={{
         style: {
-          width: drawerWidth,
-          backgroundColor: '#202a45',
-          color: 'white',
+          width: drawerWidth
         },
       }}
     >
@@ -60,12 +58,12 @@ const Menu = () => {
                   <ListItemButton
                     onClick={() => handleSectionClick(section.name)}
                     sx={{
-                      borderBottom: '1px solid #3c4a6b',
-                      '&:hover': { backgroundColor: '#2f3a5d' },
+                      borderBottom: '1px solid hwb(0deg 26.67% 73.33% / 23%)',
+                      '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
                     }}
                   >
-                    <ListItemIcon>{section.icon}</ListItemIcon>
-                    <ListItemText primary={section.displayName || section.name} sx={{ color: 'white' }} />
+                    <ListItemIcon className='menu-icon'>{section.icon}</ListItemIcon>
+                    <ListItemText primary={section.displayName || section.name} />
                     {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
                   </ListItemButton>
                   <Collapse in={expandedSection === section.name} timeout="auto" unmountOnExit>
@@ -79,13 +77,13 @@ const Menu = () => {
                           onClick={() => handleItemClick(item.path)}
                           sx={{
                             pl: 4,
-                            borderBottom: '1px solid #3c4a6b',
+                            borderBottom: '1px solid hwb(0deg 26.67% 73.33% / 23%)',
                             backgroundColor: selectedItem === item.path ? '#2f3a5d' : 'transparent',
-                            '&:hover': { backgroundColor: '#2f3a5d' },
+                            '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
                           }}
                         >
                           <ListItemIcon>{item.icon}</ListItemIcon>
-                          <ListItemText primary={item.displayName || item.name} sx={{ color: 'white' }} />
+                          <ListItemText primary={item.displayName || item.name} />
                         </ListItemButton>
                       ))}
                     </List>
