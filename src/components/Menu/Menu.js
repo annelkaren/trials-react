@@ -39,7 +39,7 @@ const Menu = () => {
           <InicioMenuItem />
         </List>
       
-        <Box sx={{ flex: 1, overflowY: 'auto' }}>
+        <Box className='menu-box' sx={{ flex: 1, overflowY: 'auto' }}>
           {cargando ? (
             <Box
               sx={{
@@ -47,6 +47,7 @@ const Menu = () => {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
+                color: '#a6a6a6 !important'
               }}
             >
               <Progress />
