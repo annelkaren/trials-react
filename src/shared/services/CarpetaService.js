@@ -17,17 +17,3 @@ export const fetchCarpetaActorDemandado = async (token, data) => {
         throw error;
     }
 };
-
-export const fetchPersonasByCarpetaId = async (token, carpetaId) => {
-    try {
-        const response = await axios.get(`${urlCarpeta}/personas/${carpetaId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        });
-        return response.data;
-    } catch (error) {
-        console.error('Error al obtener las personas:', error);
-        throw error;
-    }
-};
