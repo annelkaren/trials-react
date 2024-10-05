@@ -39,8 +39,31 @@ const SweetAlertSave = {
       // Posición del cuadro de diálogo
       position: 'center',
     });
-
+    
     return result;
+  },
+
+  confirmClose: async () => {
+    const result = await Swal.fire({
+      title: "Confirmación",
+      text: "¿Estás seguro de que deseas cerrar?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Sí, cerrar",
+      cancelButtonText: "No, seguir editando",
+      customClass: {
+        container: "custom-swal-container",
+        confirmButton: "custom-swal-button",
+        cancelButton: "custom-swal-button",
+      },
+      buttonsStyling: false,
+      backdrop: `
+        rgba(0, 0, 0, 0.7)
+      `,
+      position: 'center',
+    });
+
+    return result; 
   },
 
   showSuccess: () => {

@@ -37,6 +37,8 @@ import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion'
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
 import EditBloque from '../../pages/Bloques/Form/EditBloque';
+import FormularioExhortos from '../../pages/Exhorto/Form/FormExhorto';
+
 import Carpeta from '../../pages/Carpeta/Carpeta';
 
 const router = createBrowserRouter([
@@ -184,6 +186,15 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Demanda/>
+          </ProtectedRoute>
+        ),
+      },
+
+      {
+        path: '/api/workflow/exhorto',
+        element: (
+          <ProtectedRoute>
+            <FormularioExhortos/>
           </ProtectedRoute>
         ),
       },
