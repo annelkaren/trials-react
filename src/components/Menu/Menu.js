@@ -29,7 +29,9 @@ const Menu = () => {
       anchor="left"
       PaperProps={{
         style: {
-          width: drawerWidth
+          width: drawerWidth,
+          backgroundColor: '#202a45',
+          color: 'white',
         },
       }}
     >
@@ -39,7 +41,7 @@ const Menu = () => {
           <InicioMenuItem />
         </List>
       
-        <Box className='menu-box' sx={{ flex: 1, overflowY: 'auto' }}>
+        <Box sx={{ flex: 1, overflowY: 'auto' }}>
           {cargando ? (
             <Box
               sx={{
@@ -47,7 +49,6 @@ const Menu = () => {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                color: '#a6a6a6 !important'
               }}
             >
               <Progress />
@@ -59,12 +60,12 @@ const Menu = () => {
                   <ListItemButton
                     onClick={() => handleSectionClick(section.name)}
                     sx={{
-                      borderBottom: '1px solid hwb(0deg 26.67% 73.33% / 23%)',
-                      '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
+                      borderBottom: '1px solid #3c4a6b',
+                      '&:hover': { backgroundColor: '#2f3a5d' },
                     }}
                   >
-                    <ListItemIcon className='menu-icon'>{section.icon}</ListItemIcon>
-                    <ListItemText primary={section.displayName || section.name} />
+                    <ListItemIcon>{section.icon}</ListItemIcon>
+                    <ListItemText primary={section.displayName || section.name} sx={{ color: 'white' }} />
                     {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
                   </ListItemButton>
                   <Collapse in={expandedSection === section.name} timeout="auto" unmountOnExit>
@@ -78,13 +79,13 @@ const Menu = () => {
                           onClick={() => handleItemClick(item.path)}
                           sx={{
                             pl: 4,
-                            borderBottom: '1px solid hwb(0deg 26.67% 73.33% / 23%)',
+                            borderBottom: '1px solid #3c4a6b',
                             backgroundColor: selectedItem === item.path ? '#2f3a5d' : 'transparent',
-                            '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
+                            '&:hover': { backgroundColor: '#2f3a5d' },
                           }}
                         >
                           <ListItemIcon>{item.icon}</ListItemIcon>
-                          <ListItemText primary={item.displayName || item.name} />
+                          <ListItemText primary={item.displayName || item.name} sx={{ color: 'white' }} />
                         </ListItemButton>
                       ))}
                     </List>
