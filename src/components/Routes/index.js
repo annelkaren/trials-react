@@ -38,6 +38,7 @@ import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
 import EditBloque from '../../pages/Bloques/Form/EditBloque';
 import Carpeta from '../../pages/Carpeta/Carpeta';
+import Apelacion from '../../pages/Apelacion/Apeleacion';
 
 const router = createBrowserRouter([
   {
@@ -317,6 +318,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Carpeta />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/workflow/apelacion',
+        element: (
+          <ProtectedRoute>
+            <Apelacion />
           </ProtectedRoute>
         ),
       }
