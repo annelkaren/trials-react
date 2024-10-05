@@ -18,11 +18,9 @@ export default function Apelacion() {
   const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [errorMessages, setErrorMessages] = useState({});
-  const [tipoApelacion, setTipoApelacion] = useState({ tipoApelacion: '' });
   const [modalOpen, setModalOpen] = useState(false);
   const [bandValidate, setBandValidate] = useState(false);
   const [anexos, setAnexos] = useState([]);
-  const [displayForm, setDisplayForm] = useState(false);
 
   const [selectedActorCheckboxes, setSelectedActorCheckboxes] = useState([]);
   const [selectedDemandadoCheckboxes, setSelectedDemandadoCheckboxes] = useState([]);
@@ -105,13 +103,17 @@ export default function Apelacion() {
       año: '',
       juzgado: null
     });
-    setAnexos([]);
     setCarpeta({
       idCarpeta: 0,
       actor: '',
       demandado: ''
     });
-    setTipoApelacion({tipoApelacion: ''});
+    setPersonas([]);
+    setAnexos([]);
+    setOtroNombreActor("");
+    setOtroNombreDemandado("");
+    setSelectedActorCheckboxes([]);
+    setSelectedDemandadoCheckboxes([]);
     setBandValidate(false);
   }; 
 
@@ -152,6 +154,7 @@ export default function Apelacion() {
       showSnackbar("¡Algo salió mal!", "error");
     }
 
+    clearFields();
     setModalOpen(false);
   };
 
