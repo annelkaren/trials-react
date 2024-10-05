@@ -7,16 +7,14 @@ const InicioMenuItem = () => {
     <Link to="/home" style={{ textDecoration: 'none' }}>
       <ListItemButton
         sx={{
-          borderBottom: '1px solid hwb(0deg 26.67% 73.33% / 23%)',
-          '&:hover': { backgroundColor: '#a6a6a6', color: '#fff !important' },
+          borderBottom: '1px solid #3c4a6b',
+          '&:hover': { backgroundColor: '#2f3a5d' },
         }}
       >
-        <ListItemIcon sx={{
-          '&:hover': { color: '#fff' },
-        }}>
-          <HomeIcon />
+        <ListItemIcon>
+          <HomeIcon style={{ color: 'white' }} />
         </ListItemIcon>
-        <ListItemText primary="Inicio" sx={{ color: '#636569', '&:hover': { color: '#fff' }}} />
+        <ListItemText primary="Inicio" sx={{ color: 'white' }} />
       </ListItemButton>
     </Link>
   );
