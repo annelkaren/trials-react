@@ -48,8 +48,7 @@ const Menu = () => {
                 height: '100%',
                 display: 'flex',
                 justifyContent: 'center',
-                alignItems: 'center',
-                color: '#a6a6a6 !important'
+                alignItems: 'center'
               }}
             >
               <Progress />
@@ -65,7 +64,7 @@ const Menu = () => {
                       '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
                     }}
                   >
-                    <ListItemIcon className='menu-icon'>{section.icon}</ListItemIcon>
+                    <ListItemIcon>{section.icon}</ListItemIcon>
                     <ListItemText primary={section.displayName || section.name} />
                     {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
                   </ListItemButton>
