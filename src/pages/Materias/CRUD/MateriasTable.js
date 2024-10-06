@@ -40,7 +40,7 @@ const MateriasTable = ({ materias, onDelete, onEdit }) => {
           </Typography>
         </Toolbar>
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-          <Table sx={{ minWidth: 750 }}>
+          <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
                 {/* <TableCell>ID</TableCell> */}

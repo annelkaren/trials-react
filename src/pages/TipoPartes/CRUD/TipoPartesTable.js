@@ -93,7 +93,7 @@ const TipoPartesTable = ({ tipoPartes, onDelete }) => {
           ) : null}
         </Toolbar>
         <TableContainer>
-          <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
+          <Table stickyHeader sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
             <TableHead>
               <TableRow>
                 <TableCell padding="checkbox">

@@ -37,7 +37,7 @@ const SalasTable = ({
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-          <Table sx={{ minWidth: 750 }}>
+          <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
                 <TableCell className='table-header'>Sala</TableCell>
