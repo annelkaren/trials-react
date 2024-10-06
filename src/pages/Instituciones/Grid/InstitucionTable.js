@@ -1,10 +1,18 @@
-import { Box, Button, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Button, Paper, Stack, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import DeleteIcon from '@mui/icons-material/Delete';
 
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+    '&:nth-of-type(odd)': {
+        backgroundColor: theme.palette.action.hover,
+    },
+    '&:last-child td, &:last-child th': {
+        border: 0,
+    },
+}));
+
 const InstitucionesTable = ({
     instituciones,
-    token,
     onDelete,
     onEdit,
     pageable,
@@ -20,15 +28,15 @@ const InstitucionesTable = ({
                     <Table sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell>Nombre</TableCell>
-                                <TableCell>Dirección</TableCell>
-                                <TableCell>Telefono</TableCell>
-                                <TableCell align="left">Acciones rápidas</TableCell>
+                                <TableCell className='table-header'>Nombre</TableCell>
+                                <TableCell className='table-header'>Dirección</TableCell>
+                                <TableCell className='table-header'>Telefono</TableCell>
+                                <TableCell className='table-header'>Acciones</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {instituciones.map((item) => (
-                                <TableRow
+                                <StyledTableRow
                                     key={item.id}
                                     hover
                                     onClick={() => onEdit(item)}
@@ -40,22 +48,18 @@ const InstitucionesTable = ({
                                     <TableCell align="left">
                                         <Stack direction="row" spacing={1}>
                                             <Tooltip title="Eliminar">
-                                                <Button
-                                                    variant="outlined"
-                                                    size="small"
-                                                    color="error"
+                                                <DeleteIcon className="icon-color"
                                                     onClick={(event) => {
                                                         event.stopPropagation();
                                                         onDelete(item.id, item.nombre);
                                                     }}
                                                 >
-                                                    <DeleteIcon />
-                                                </Button>
+                                                </DeleteIcon>
                                             </Tooltip>
                                         </Stack>
                                     </TableCell>
 
-                                </TableRow>
+                                </StyledTableRow>
                             ))}
                             {instituciones.length === 0 && (
                                 <TableRow>

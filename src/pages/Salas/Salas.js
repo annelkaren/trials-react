@@ -34,7 +34,7 @@ const Salas = () => {
     try {
       const salasData = await fetchSalas(token, page, rowsPerPage, '', searchQuery);
       console.log(salasData);
-      
+
       setSalas(salasData.content);
       setPageable(salasData.page)
     } catch (error) {
@@ -91,7 +91,7 @@ const Salas = () => {
 
   const handleSearchKeyDown = (event) => {
     if (event.key === 'Enter') {
-      loadSalas(); 
+      loadSalas();
     }
   };
 
@@ -101,29 +101,26 @@ const Salas = () => {
 
   return (
     <>
-      <h1>Salas</h1>
       <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+        <Box display="flex" alignItems="center">
+          <Link to="/api/core/salas/crear_salas">
+            <ButtonAdd ariaLabel="añadir nueva sala" />
+          </Link>
+          &nbsp;
+          <RefreshButton onClick={handleRefresh} />
+        </Box>
 
-      <Box display="flex" alignItems="center">
-        <RefreshButton onClick={handleRefresh} />
-        &nbsp;
-        <Link to="/api/core/salas/crear_salas">
-          <ButtonAdd ariaLabel="añadir nueva sala" />
-        </Link>
+        <Box flexBasis="300px" ml={2}>
+          <SearchInput
+            value={searchQuery}
+            onChange={handleSearchChange}
+            placeholder="Buscar Sala..."
+            ariaLabel="Campo de busqueda para salas"
+            tooltipTitle="Escriba para buscar"
+            onKeyDown={handleSearchKeyDown}
+          />
+        </Box>
       </Box>
-
-
-      <Box flexBasis="300px" ml={2}>
-        <SearchInput
-          value={searchQuery}
-          onChange={handleSearchChange}
-          placeholder="Buscar Sala..."
-          ariaLabel="Campo de busqueda para salas"
-          tooltipTitle="Escriba para buscar"
-          onKeyDown={ handleSearchKeyDown }
-        />
-      </Box>
-    </Box>
 
       <Box>
         {loading ? <p>Cargando ...</p> : (
@@ -131,11 +128,11 @@ const Salas = () => {
             salas={salas}
             onDelete={handleDelete}
             onEdit={handleEditSalas}
-            pageable = {pageable}
-            page = {page}
-            setPage = {setPage}
-            rowsPerPage = {rowsPerPage}
-            setRowsPerPage = {setRowsPerPage}
+            pageable={pageable}
+            page={page}
+            setPage={setPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
           />
         )}
       </Box>

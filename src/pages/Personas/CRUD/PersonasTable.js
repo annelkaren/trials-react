@@ -3,6 +3,7 @@ import React from 'react';
 import {
   Box,
   Paper,
+  styled,
   Table,
   TableBody,
   TableCell,
@@ -11,6 +12,15 @@ import {
   TableRow,
 } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  '&:nth-of-type(odd)': {
+    backgroundColor: theme.palette.action.hover,
+  },
+  '&:last-child td, &:last-child th': {
+    border: 0,
+  },
+}));
 
 const PersonasTable = ({ 
   personas, 
@@ -43,9 +53,9 @@ const PersonasTable = ({
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Nombre</TableCell>
-                <TableCell>Correo electrónico</TableCell>
-                <TableCell>Celular</TableCell>
+                <TableCell className='table-header'>Nombre</TableCell>
+                <TableCell className='table-header'>Correo electrónico</TableCell>
+                <TableCell className='table-header'>Celular</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

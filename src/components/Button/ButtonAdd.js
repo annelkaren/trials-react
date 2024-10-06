@@ -5,11 +5,11 @@ import AddIcon from '@mui/icons-material/Add';
 import { Tooltip } from '@mui/material';
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
-    backgroundColor: 'green', // Color de fondo del botón
+    backgroundColor: '#636569', // Color de fondo del botón
     color: 'white', // Color del ícono
     borderRadius: '50%', // Hace que sea circular
     '&:hover': {
-        backgroundColor: 'darkgreen', // Color al pasar el mouse
+        backgroundColor: '#a6a6a6', // Color al pasar el mouse
     },
 }));
 

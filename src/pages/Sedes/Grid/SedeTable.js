@@ -17,11 +17,11 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 
-const SedeTable = ({ 
-  sedes, 
-  onDelete, 
+const SedeTable = ({
+  sedes,
+  onDelete,
   onEdit,
-  pageable, 
+  pageable,
   page,
   setPage,
   rowsPerPage,
@@ -34,9 +34,9 @@ const SedeTable = ({
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Nombre</TableCell>
-                <TableCell>Estado</TableCell>
-                <TableCell align="left">Acciones</TableCell>
+                <TableCell className='table-header'>Nombre</TableCell>
+                <TableCell className='table-header'>Estado</TableCell>
+                <TableCell className='table-header'>Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -54,17 +54,14 @@ const SedeTable = ({
                     <TableCell align="left">
                       <Stack direction="row" spacing={1}>
                         <Tooltip title="Eliminar">
-                          <Button
-                            variant="outlined"
-                            size="small"
-                            color="error"
+                          <DeleteIcon
+                            className='icon-color'
                             onClick={(event) => {
                               event.stopPropagation();
                               onDelete(item.id, item.nombre);
                             }}
                           >
-                            <DeleteIcon />
-                          </Button>
+                          </DeleteIcon>
                         </Tooltip>
                       </Stack>
                     </TableCell>
@@ -81,11 +78,11 @@ const SedeTable = ({
           </Table>
         </TableContainer>
         <PaginationGeneric
-          pageable = {pageable}
-          page = {page}
-          setPage = {setPage}
-          rowsPerPage = {rowsPerPage}
-          setRowsPerPage = {setRowsPerPage}
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
         />
       </Paper>
     </Box>

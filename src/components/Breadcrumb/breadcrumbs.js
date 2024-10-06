@@ -41,18 +41,18 @@ const Breadcrumbs = () => {
 
   return (
     <Box sx={{ mb: 1.5, borderBottom: '1px solid #e0e0e0', pb: 1 }}>
-      <MUIBreadcrumbs aria-label="breadcrumb" separator=">">
+      <MUIBreadcrumbs aria-label="breadcrumb" separator="/">
         {filteredBreadcrumbs.map((breadcrumb, index) => {
           const isMenuItem = items.some(item => item.path === breadcrumb.path);
 
           return (
             <React.Fragment key={index}>
               {index === filteredBreadcrumbs.length - 1 ? (
-                <Typography color="textPrimary">{breadcrumb.label}</Typography>
+                <Typography>{breadcrumb.label}</Typography>
               ) : isMenuItem ? (
-                <Typography color="textSecondary">{breadcrumb.label}</Typography>
+                <Typography>{breadcrumb.label}</Typography>
               ) : (
-                <Link to={breadcrumb.path}>{breadcrumb.label}</Link>
+                <Link style={{ textDecoration: 'none', color: '#636569' }} to={breadcrumb.path}>{breadcrumb.label}</Link>
               )}
             </React.Fragment>
           );

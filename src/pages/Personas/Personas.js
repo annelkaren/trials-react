@@ -34,7 +34,7 @@ const Personas = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [curpData, setCurpData] = useState();
 
-  
+
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
 
@@ -111,7 +111,7 @@ const Personas = () => {
         setCurpData(await fetchPersonaByCurp(getToken(), curp));
         setModalOpen(true);
       } catch (error) {
-        navigate('/api/core/personas/edit', { state: { item: curp} });
+        navigate('/api/core/personas/edit', { state: { item: curp } });
         console.log('No se encontró la curp registrada', error);
       }
     };
@@ -125,11 +125,10 @@ const Personas = () => {
 
   return (
     <div>
-      <h1>Personas</h1>
       <Box mb={2}>
-        <RefreshButton onClick={handleRefresh} />
-        &nbsp;
         <ButtonAdd onClick={handleOpen} />
+        &nbsp;
+        <RefreshButton onClick={handleRefresh} />
       </Box>
       <Box>
         <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Buscar por CURP"} >
@@ -157,15 +156,15 @@ const Personas = () => {
           </Grid>
         </GenericModal>
         {loading ? <p>Cargando...</p> : (
-          <PersonasTable 
-            personas={personas} 
+          <PersonasTable
+            personas={personas}
             onDelete={handleDelete}
             onEdit={handleEditPersona} // Pasamos la función de editar
-            pageable = {pageable}
-            page = {page}
-            setPage = {setPage}
-            rowsPerPage = {rowsPerPage}
-            setRowsPerPage = {setRowsPerPage}
+            pageable={pageable}
+            page={page}
+            setPage={setPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
           />
         )}
       </Box>
@@ -178,13 +177,13 @@ const Personas = () => {
       />
 
       <ConfirmationModal
-        open = {modalOpen}
-        onClose = {() => setModalOpen(false)}
-        onConfirm = {handleConfirm}
-        title = "Usuario registrado previamente"
-        message = "La CURP proporcionada ya se encuentra registrada en el sistema, ¿Cargar los datos?"
-        confirmationButton = "Si, cargar"
-        closeButton= "No, cancelar"
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirm}
+        title="Usuario registrado previamente"
+        message="La CURP proporcionada ya se encuentra registrada en el sistema, ¿Cargar los datos?"
+        confirmationButton="Si, cargar"
+        closeButton="No, cancelar"
       />
 
       <ToastAlertDelete

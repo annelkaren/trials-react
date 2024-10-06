@@ -8,21 +8,27 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
-  Toolbar,
-  Typography,
   Stack,
-  Button,
   Tooltip,
+  styled,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 
-const JuzgadosTable = ({ 
-  juzgados, 
-  onDelete, 
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  '&:nth-of-type(odd)': {
+    backgroundColor: theme.palette.action.hover,
+  },
+  '&:last-child td, &:last-child th': {
+    border: 0,
+  },
+}));
+
+const JuzgadosTable = ({
+  juzgados,
+  onDelete,
   onEdit,
-  pageable, 
+  pageable,
   page,
   setPage,
   rowsPerPage,
@@ -35,16 +41,16 @@ const JuzgadosTable = ({
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Nombre</TableCell>
-                <TableCell>Materia</TableCell>
-                <TableCell>Estado</TableCell>
-                <TableCell align="center">Acciones</TableCell>
+                <TableCell className='table-header'>Nombre</TableCell>
+                <TableCell className='table-header'>Materia</TableCell>
+                <TableCell className='table-header'>Estado</TableCell>
+                <TableCell className='table-header'>Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {juzgados
                 .map((juzgado) => (
-                  <TableRow
+                  <StyledTableRow
                     key={juzgado.id}
                     onClick={() => onEdit(juzgado)} // Acción al hacer click en la fila
                     hover // Agrega un efecto de hover
@@ -57,22 +63,16 @@ const JuzgadosTable = ({
                     </TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
-                      <Tooltip title="Eliminar">
-                        <Button
-                          variant="outlined"
-                          size="small"
-                          color="error"
-                          onClick={(event) => {
+                        <Tooltip title="Eliminar">
+                          <DeleteIcon className='icon-color' onClick={(event) => {
                             event.stopPropagation();
                             onDelete(juzgado.id, juzgado.nombre); // Llama a la función de eliminar
-                          }}
-                        >
-                          <DeleteIcon />
-                        </Button>
+                          }}>
+                          </DeleteIcon>
                         </Tooltip>
                       </Stack>
                     </TableCell>
-                  </TableRow>
+                  </StyledTableRow>
                 ))}
               {juzgados.length === 0 && (
                 <TableRow>
@@ -85,11 +85,11 @@ const JuzgadosTable = ({
           </Table>
         </TableContainer>
         <PaginationGeneric
-          pageable = {pageable}
-          page = {page}
-          setPage = {setPage}
-          rowsPerPage = {rowsPerPage}
-          setRowsPerPage = {setRowsPerPage}
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
         />
       </Paper>
     </Box>

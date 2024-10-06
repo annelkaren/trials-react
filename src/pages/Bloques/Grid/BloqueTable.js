@@ -9,17 +9,26 @@ import {
   TableHead,
   TableRow,
   Stack,
-  Button,
   Tooltip,
+  styled,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 
-const BloqueTable = ({ 
-  bloques, 
-  onDelete, 
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  '&:nth-of-type(odd)': {
+    backgroundColor: theme.palette.action.hover,
+  },
+  '&:last-child td, &:last-child th': {
+    border: 0,
+  },
+}));
+
+const BloqueTable = ({
+  bloques,
+  onDelete,
   onEdit,
-  pageable, 
+  pageable,
   page,
   setPage,
   rowsPerPage,
@@ -32,16 +41,16 @@ const BloqueTable = ({
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Hora Inicial</TableCell>
-                <TableCell>Hora Final</TableCell>
-                <TableCell>Estado</TableCell>
-                <TableCell align="left">Acciones</TableCell>
+                <TableCell className='table-header'>Hora Inicial</TableCell>
+                <TableCell className='table-header'>Hora Final</TableCell>
+                <TableCell className='table-header'>Estado</TableCell>
+                <TableCell className='table-header'>Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {bloques
                 .map((item) => (
-                  <TableRow
+                  <StyledTableRow
                     key={item.id}
                     onClick={() => onEdit(item)}
                     hover
@@ -54,21 +63,17 @@ const BloqueTable = ({
                     <TableCell align="left">
                       <Stack direction="row" spacing={1}>
                         <Tooltip title="Eliminar">
-                          <Button
-                            variant="outlined"
-                            size="small"
-                            color="error"
+                          <DeleteIcon className='icon-color'
                             onClick={(event) => {
                               event.stopPropagation();
                               onDelete(item.id, item.nombre);
                             }}
                           >
-                            <DeleteIcon />
-                          </Button>
+                          </DeleteIcon>
                         </Tooltip>
                       </Stack>
                     </TableCell>
-                  </TableRow>
+                  </StyledTableRow>
                 ))}
               {bloques.length === 0 && (
                 <TableRow>
@@ -81,11 +86,11 @@ const BloqueTable = ({
           </Table>
         </TableContainer>
         <PaginationGeneric
-          pageable = {pageable}
-          page = {page}
-          setPage = {setPage}
-          rowsPerPage = {rowsPerPage}
-          setRowsPerPage = {setRowsPerPage}
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
         />
       </Paper>
     </Box>

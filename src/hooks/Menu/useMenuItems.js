@@ -17,7 +17,7 @@ const iconMapping = {
 };
 
 const nameMapping = {
-    core: 'Catálgo',
+    core: 'Catálogo',
     bandeja: 'Bandeja',
     workflow: 'Registro',
 };
