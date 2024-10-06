@@ -2,21 +2,26 @@ import React from 'react';
 import {
   Box,
   Paper,
+  styled,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  TablePagination,
-  Toolbar,
-  Typography,
-  Stack,
-  Button,
   Tooltip,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  '&:nth-of-type(odd)': {
+    backgroundColor: theme.palette.action.hover,
+  },
+  '&:last-child td, &:last-child th': {
+    border: 0,
+  },
+}));
 
 const OficialiasTable = ({
   oficialias,
@@ -35,17 +40,17 @@ const OficialiasTable = ({
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Nombre</TableCell>
-                <TableCell>Materia</TableCell>
-                <TableCell>Tipo</TableCell>
-                <TableCell>Juzgado</TableCell>
-                <TableCell align="left">Acciones</TableCell>
+                <TableCell className='table-header'>Nombre</TableCell>
+                <TableCell className='table-header'>Materia</TableCell>
+                <TableCell className='table-header'>Tipo</TableCell>
+                <TableCell className='table-header'>Juzgado</TableCell>
+                <TableCell className='table-header'>Acciones</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {oficialias
                 .map((oficialia) => (
-                  <TableRow
+                  <StyledTableRow
                     key={oficialia.id}
                     onClick={() => onEdit(oficialia)} // Acción al hacer click en la fila
                     hover // Agrega un efecto de hover
@@ -56,29 +61,15 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
                     <TableCell>
-                      <Tooltip title="eliminar"
-                        onClick={(event) => {
+                      <Tooltip title="eliminar">
+                        <DeleteIcon className='icon-color' onClick={(event) => {
                           event.stopPropagation();
-                          onDelete(oficialia); 
-                        }}
-                      >{<DeleteIcon />} </Tooltip>
-                      {/* <Stack direction="row" spacing={1}>
-                        <Tooltip title="Eliminar">
-                          <Button
-                            variant="outlined"
-                            size="small"
-                            color="error"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              onDelete(oficialia.id, oficialia.oficialiaNombre); // Llama a la función de eliminar
-                            }}
-                          >
-                            <DeleteIcon />
-                          </Button>
-                        </Tooltip>
-                      </Stack> */}
+                          onDelete(oficialia);
+                        }}>
+                        </DeleteIcon>
+                      </Tooltip>
                     </TableCell>
-                  </TableRow>
+                  </StyledTableRow>
                 ))}
               {oficialias.length === 0 && (
                 <TableRow>

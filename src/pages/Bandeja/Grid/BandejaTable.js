@@ -1,4 +1,4 @@
-import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from 'react-router-dom';
 import SalidaIcon from '@mui/icons-material/Upload';
@@ -14,6 +14,15 @@ import { useState } from "react";
 import { getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../Demanda/DemandaService";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+    '&:nth-of-type(odd)': {
+        backgroundColor: theme.palette.action.hover,
+    },
+    '&:last-child td, &:last-child th': {
+        border: 0,
+    },
+}));
 
 const BandejaTable = ({
     bandejas,
@@ -31,7 +40,7 @@ const BandejaTable = ({
     const { showSnackbar } = useToastAlert();
     //States para cambiar a acciones rapidas.
     const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
-    
+
     const navigate = useNavigate();
 
     //Metodos para renderizar componentes de acciones rapidas:
@@ -42,11 +51,11 @@ const BandejaTable = ({
 
     const handleEditDemanda = (documentoId) => {
         const editarDemandaDocumento = '/api/workflow/demanda/edit';
-       
+
         navigate(editarDemandaDocumento, {
-            state: {documentoId}
+            state: { documentoId }
         });
-    
+
     }
 
     //Metodo para descargar el documento 
@@ -105,7 +114,7 @@ const BandejaTable = ({
             const response = await salidaDocumento(token, item.id, 1);
             showSnackbar('Estatus actualizado con éxito', 'success');
             loadBandejas();
-            
+
         } catch (error) {
             console.error('Error al cambiar status:', error);
             showSnackbar('¡Algo salió mal!', 'error');
@@ -121,17 +130,17 @@ const BandejaTable = ({
                         <Table sx={{ minWidth: 750 }}>
                             <TableHead>
                                 <TableRow>
-                                    <TableCell>Folio</TableCell>
-                                    <TableCell>No. Expediente</TableCell>
-                                    <TableCell>Materia</TableCell>
-                                    <TableCell>Tipo de entrada</TableCell>
-                                    <TableCell>Fecha y hora</TableCell>
-                                    <TableCell align="left">Acciones rápidas</TableCell>
+                                    <TableCell className='table-header'>Folio</TableCell>
+                                    <TableCell className='table-header'>No. Expediente</TableCell>
+                                    <TableCell className='table-header'>Materia</TableCell>
+                                    <TableCell className='table-header'>Tipo de entrada</TableCell>
+                                    <TableCell className='table-header'>Fecha y hora</TableCell>
+                                    <TableCell className='table-header'>Acciones rápidas</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {bandejas.map((item) => (
-                                    <TableRow
+                                    <StyledTableRow
                                         key={item.id}
                                         hover
                                         style={{ cursor: 'pointer' }}>
@@ -140,18 +149,18 @@ const BandejaTable = ({
                                         <TableCell>{item.materia}</TableCell>
                                         <TableCell>{item.tipoEntrada}</TableCell>
                                         <TableCell> {new Date(item.fechaRegistro).toLocaleString()} </TableCell>
-                                       
+
                                         <TableCell>
-                                            <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon onClick={() => handleDigitalizacion(item)} />}</Tooltip>
-                                            <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon onClick={() => handleDownloadDocumento(item)} />}</Tooltip>
-                                            <Tooltip title="Impresión de sello"><ApprovalIcon onClick={() => handleDownloadSello(item)} /></Tooltip>
-                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'EXHORTO') && <PrintIcon onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
-                                            <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon onClick={() => handleSalida(item)} />}</Tooltip>
-                                    
-                                            <Tooltip title="Corrección" ><EditNoteIcon  onClick={() => handleEditDemanda(item.id)} /></Tooltip>
+                                            <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon className='icon-color' onClick={() => handleDigitalizacion(item)} />}</Tooltip>
+                                            <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon className='icon-color' onClick={() => handleDownloadDocumento(item)} />}</Tooltip>
+                                            <Tooltip title="Impresión de sello"><ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} /></Tooltip>
+                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'EXHORTO') && <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
+                                            <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon className='icon-color' onClick={() => handleSalida(item)} />}</Tooltip>
+
+                                            <Tooltip title="Corrección" ><EditNoteIcon className='icon-color' onClick={() => handleEditDemanda(item.id)} /></Tooltip>
                                         </TableCell>
 
-                                    </TableRow>
+                                    </StyledTableRow>
                                 ))}
                                 {bandejas.length === 0 && (
                                     <TableRow>
@@ -177,7 +186,7 @@ const BandejaTable = ({
                     loadBandejas();
                     setSelectedDigitalizacion(null);
                     setIsDigitalizacion(false);
-                    
+
                 }} />
             )}
         </Box>

@@ -83,7 +83,7 @@ const Institucion = () => {
     const handleRefresh = () => {
         setSearchQuery("");
         loadInstituciones();
-      };
+    };
 
     return (<>
         <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">

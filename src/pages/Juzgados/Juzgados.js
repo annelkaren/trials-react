@@ -83,7 +83,6 @@ const Juzgados = () => {
 
   return (
     <div>
-      <h1>Juzgados</h1>
       <Box mb={2} display="flex" >
         <Link to="/api/core/juzgados/crear_juzgado">
           <ButtonAdd ariaLabel="añadir nuevo juzgado" />

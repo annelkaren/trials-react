@@ -156,14 +156,14 @@ function FormularioExhortos() {
 
     return (
         <Container maxWidth={false} sx={{ px: 4 }}>
-           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, pb: 1, borderBottom: '1px solid #e0e0e0'}}>
-           <Box sx={{ display: 'flex', gap: 2 }}>
+           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', mb: 1, pb: 1, borderBottom: '1px solid #e0e0e0'}}>
+           <Box >
             
             <Button type="button" variant="contained" color="success" onClick={handleButtonClick}>
               Guardar
             </Button>
 
-              <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
+              <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 1 }}>
                 Cerrar
               </Button>
               </Box>

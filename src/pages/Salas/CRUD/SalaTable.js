@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Box,
   Paper,
+  styled,
   Table,
   TableBody,
   TableCell,
@@ -10,10 +11,17 @@ import {
   TableRow,
   Toolbar,
   Typography,
-  Stack,
-  Button,
 } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+  '&:nth-of-type(odd)': {
+    backgroundColor: theme.palette.action.hover,
+  },
+  '&:last-child td, &:last-child th': {
+    border: 0,
+  },
+}));
 
 const SalasTable = ({ 
   salas, 
@@ -28,27 +36,22 @@ const SalasTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
-        <Toolbar>
-          <Typography sx={{ flex: '1 1 100%' }} variant="h6" component="div">
-            Lista de Salas
-          </Typography>
-        </Toolbar>
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
           <Table sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell>Sala</TableCell>
-                <TableCell>Juez</TableCell>
-                <TableCell>Juzgado</TableCell>
-                <TableCell>Horario</TableCell>
-                <TableCell>Estatus</TableCell>
+                <TableCell className='table-header'>Sala</TableCell>
+                <TableCell className='table-header'>Juez</TableCell>
+                <TableCell className='table-header'>Juzgado</TableCell>
+                <TableCell className='table-header'>Horario</TableCell>
+                <TableCell className='table-header'>Estatus</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {salas
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                 .map((sala) => (
-                  <TableRow
+                  <StyledTableRow
                     key={sala.id}
                     onClick={() => onEdit(sala)}
                     hover
@@ -62,7 +65,7 @@ const SalasTable = ({
                       {sala.estado == "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
                    
-                  </TableRow>
+                  </StyledTableRow>
                 ))}
               {salas.length === 0 && (
                 <TableRow>

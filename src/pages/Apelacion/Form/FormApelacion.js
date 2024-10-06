@@ -211,12 +211,6 @@ export default function FormApelacion({
             </Button>
           </Grid>
         </Grid>
-
-        {/* <Grid container spacing={2} sx={{ mt: 2 }}>
-          <Grid item xs={12}>
-            <Button type="submit" variant="contained">Guardar Apelación</Button>
-          </Grid>
-        </Grid> */}
       </form>
     </div>
   );

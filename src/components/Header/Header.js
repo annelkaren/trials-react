@@ -33,7 +33,7 @@ const Header = () => {
 
   return (
     <StyledAppBar position="fixed">
-      <Toolbar>
+      <Toolbar sx={{ color: '#fff', background: '#636569'}}>
         <Box sx={{ flexGrow: 1 }} />
         <Typography variant="h6">{firstName} {lastName}</Typography> 
         <IconButton edge="end" color="inherit" onClick={handleClick}>
@@ -44,10 +44,9 @@ const Header = () => {
           open={Boolean(anchorEl)}
           onClose={handleClose}
         >
-          {/* <MenuItem disabled>{`${firstName} ${lastName}`}</MenuItem> */}
           <MenuItem disabled>{userEmail}</MenuItem>
           <MenuItem>
-            <Button variant="outlined" color="primary" onClick={() => { 
+            <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc'}} onClick={() => { 
               logout(); 
               handleClose(); 
             }}>

@@ -9,15 +9,15 @@ import PublicIcon from '@mui/icons-material/Public';
 import MarkAsUnreadIcon from '@mui/icons-material/MarkAsUnread';
 import DescriptionIcon from '@mui/icons-material/Description';
 const iconMapping = {
-    core: <AutoStoriesIcon style={{ color: 'white' }} />,
-    estados: <PublicIcon style={{ color: 'white' }} />,
-    bandeja: < MarkAsUnreadIcon  style={{ color: 'white' }} />,
-    workflow: < DescriptionIcon  style={{ color: 'white' }} />
+    core: <AutoStoriesIcon style={{ color: '#636569' }} />,
+    estados: <PublicIcon style={{ color: '#636569' }} />,
+    bandeja: < MarkAsUnreadIcon  style={{ color: '#636569' }} />,
+    workflow: < DescriptionIcon  style={{ color: '#636569' }} />
 
 };
 
 const nameMapping = {
-    core: 'Catálgo',
+    core: 'Catálogo',
     bandeja: 'Bandeja',
     workflow: 'Registro',
 };
