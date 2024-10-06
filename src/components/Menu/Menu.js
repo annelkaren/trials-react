@@ -5,7 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import useMenuItems from '../../hooks/Menu/useMenuItems';
 import Progress from '../Progress/Progress';
-import InicioMenuItem from './InicioMenuItem'; 
+import InicioMenuItem from './InicioMenuItem';
 
 const drawerWidth = 240;
 
@@ -40,7 +40,7 @@ const Menu = () => {
         <List sx={{ p: 0, m: 0 }}>
           <InicioMenuItem />
         </List>
-      
+
         <Box className='menu-box' sx={{ flex: 1, overflowY: 'auto' }}>
           {cargando ? (
             <Box
