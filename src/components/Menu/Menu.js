@@ -29,7 +29,9 @@ const Menu = () => {
       anchor="left"
       PaperProps={{
         style: {
-          width: drawerWidth
+          width: drawerWidth,
+          backgroundColor: '#ebe6d6',
+          color: '#636569',
         },
       }}
     >
