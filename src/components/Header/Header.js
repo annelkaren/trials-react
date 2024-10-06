@@ -44,10 +44,9 @@ const Header = () => {
           open={Boolean(anchorEl)}
           onClose={handleClose}
         >
-          {/* <MenuItem disabled>{`${firstName} ${lastName}`}</MenuItem> */}
           <MenuItem disabled>{userEmail}</MenuItem>
           <MenuItem>
-            <Button variant="outlined" color="primary" onClick={() => { 
+            <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc'}} onClick={() => { 
               logout(); 
               handleClose(); 
             }}>
