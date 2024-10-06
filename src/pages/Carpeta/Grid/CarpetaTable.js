@@ -2,6 +2,7 @@ import React from 'react';
 import {
     Box,
     Paper,
+    styled,
     Table,
     TableBody,
     TableCell,
@@ -11,12 +12,21 @@ import {
     Tooltip
 } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
-import ApprovalIcon from '@mui/icons-material/Approval'; 
+import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
-import { getCaratula, getSello } from '../../Demanda/DemandaService'; 
+import { getCaratula, getSello } from '../../Demanda/DemandaService';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 
-const CarpetaTable = ({ 
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+    '&:nth-of-type(odd)': {
+        backgroundColor: theme.palette.action.hover,
+    },
+    '&:last-child td, &:last-child th': {
+        border: 0,
+    },
+}));
+
+const CarpetaTable = ({
     data,
     token,
     pageable,
@@ -65,21 +75,21 @@ const CarpetaTable = ({
                     <Table sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell>Folio</TableCell>
-                                <TableCell>No. Expediente</TableCell>
-                                <TableCell>Estatus</TableCell>
-                                <TableCell>Materia</TableCell>
-                                <TableCell>Tipo Entrada</TableCell>
-                                <TableCell>Fecha y hora</TableCell>
-                                <TableCell align="left">Acciones rápidas</TableCell>
+                                <TableCell className='table-header'>Folio</TableCell>
+                                <TableCell className='table-header'>No. Expediente</TableCell>
+                                <TableCell className='table-header'>Estatus</TableCell>
+                                <TableCell className='table-header'>Materia</TableCell>
+                                <TableCell className='table-header'>Tipo Entrada</TableCell>
+                                <TableCell className='table-header'>Fecha y hora</TableCell>
+                                <TableCell className='table-header'>Acciones</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {sortedData.map((item, index) => (
-                                <TableRow 
-                                key={index}
-                                hover
-                                style={{ cursor: 'pointer' }}
+                                <StyledTableRow
+                                    key={index}
+                                    hover
+                                    style={{ cursor: 'pointer' }}
                                 >
                                     <TableCell>{item.folio}</TableCell>
                                     <TableCell>{item.expediente}</TableCell>
@@ -89,15 +99,15 @@ const CarpetaTable = ({
                                     <TableCell>{new Date(item.fechaRegistro).toLocaleString()}</TableCell>
                                     <TableCell align="left">
                                         <Tooltip title="Impresión de sello">
-                                            <ApprovalIcon onClick={() => handleDownloadSello(item)} />
+                                            <ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} />
                                         </Tooltip>
                                         {(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'PROMOCION') && (
                                             <Tooltip title="Impresión de carátula">
-                                                <PrintIcon onClick={() => handleDownloadCaratula(item)} />
+                                                <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />
                                             </Tooltip>
                                         )}
                                     </TableCell>
-                                </TableRow>
+                                </StyledTableRow>
                             ))}
                             {sortedData.length === 0 && (
                                 <TableRow>

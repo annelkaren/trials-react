@@ -61,7 +61,7 @@ const PersonasTable = ({
             <TableBody>
               {personas
                 .map((item) => (
-                  <TableRow 
+                  <StyledTableRow 
                     key={item.id}
                     onClick={() => onEdit(item)}
                     hover
@@ -69,7 +69,7 @@ const PersonasTable = ({
                     <TableCell>{item.nombre}</TableCell>
                     <TableCell>{item.email}</TableCell>
                     <TableCell>{formatPhoneCelNumbers(item.celular)}</TableCell>
-                  </TableRow>
+                  </StyledTableRow>
               ))}
               {personas.length === 0 && (
                 <TableRow>
