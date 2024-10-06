@@ -6,6 +6,7 @@ import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import useMenuItems from '../../hooks/Menu/useMenuItems';
 import Progress from '../Progress/Progress';
 import InicioMenuItem from './InicioMenuItem';
+import logoPJ from '../../assets/images/logo.png';
 
 const drawerWidth = 240;
 
@@ -35,7 +36,10 @@ const Menu = () => {
         },
       }}
     >
-      <Toolbar />
+      <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+        <img src={logoPJ} alt="Logo" style={{ maxWidth: '80%', height: 'auto' }} />
+      </Box>
+      {/* <Toolbar /> */}
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <List sx={{ p: 0, m: 0 }}>
           <InicioMenuItem />
