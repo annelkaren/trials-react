@@ -33,7 +33,7 @@ const Header = () => {
 
   return (
     <StyledAppBar position="fixed">
-      <Toolbar>
+      <Toolbar sx={{ color: '#fff', background: '#636569'}}>
         <Box sx={{ flexGrow: 1 }} />
         <Typography variant="h6">{firstName} {lastName}</Typography> 
         <IconButton edge="end" color="inherit" onClick={handleClick}>
