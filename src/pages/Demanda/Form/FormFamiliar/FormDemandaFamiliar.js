@@ -13,6 +13,7 @@ import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../..
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { addDocumento } from "../../DemandaService";
 import { getAllTipoJuicioDemandas } from "../../../TipoJuicio/TipoJuicioService";
+import { getSello } from "../../DemandaService";
 
 export default function FormDemandaFamiliar() {
   const location = useLocation();
@@ -145,6 +146,13 @@ export default function FormDemandaFamiliar() {
       let documento = await addDocumento(token, nuevoDocumento);
 
       showSnackbar('Demanda generada con exito', 'success');
+
+      const sello = await getSello(token, documento.id);
+      var blob = new Blob([sello], { type: 'application/pdf' });
+      let link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.target = 'sello.pdf';
+      link.click(); 
       navigate('/api/workflow/demanda');
     } catch (error) {
       console.error('Error al agregar el documento:', error);
