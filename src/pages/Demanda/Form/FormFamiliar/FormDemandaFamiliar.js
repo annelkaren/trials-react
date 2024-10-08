@@ -27,9 +27,17 @@ export default function FormDemandaFamiliar() {
   const [errors, setErrors] = useState({});
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
 
   useEffect(() => {
     loadJuzgados();
+
+    const interval = setInterval(() => {
+      const now = new Date();
+      setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
+    }, 1000);
+    
+    return () => clearInterval(interval);
   }, []);
 
   const loadJuzgados = async () => {
@@ -380,11 +388,9 @@ export default function FormDemandaFamiliar() {
         </Box>
 
         {/* Sección de fecha y hora en una sola línea */}
-        <Box>
-          <p style={{ margin: 0 }}>
-            Fecha: {new Date().toLocaleDateString()} | Hora: {new Date().toLocaleTimeString()}
-          </p>
-        </Box>
+        <Typography variant="body1">
+          Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
+        </Typography>
       </Box>
 
       <ConfirmationModal

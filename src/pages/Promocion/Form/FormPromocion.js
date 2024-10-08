@@ -62,57 +62,71 @@ export default function FormPromocion({
             <Divider/>
         </Box>
 
-      <Grid container>
-        <Grid item xs={12} sm={6} md={2}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.tipoPromocion}>
-            <InputLabel id="select-tipo-promocion-label">Tipo Promoción</InputLabel>
-            <Select
-              labelId="select-tipo-promocion-label"
-              name="tipoPromocion"
-              value={tipoPromocion.tipoPromocion}
-              onChange={handleChange}
-              label="Tipo Promocion"
-              error={!!errorMessages.tipoPromocion}
-            >
-              <MenuItem value={"ESCRITO"}>Escrito</MenuItem>
-              <MenuItem value={"OFICIO"}>Oficio</MenuItem>
-            </Select>
-            {errorMessages.tipoPromocion && <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>}
-          </FormControl>
+        <Grid container spacing={2} sx={{ marginTop: 2 }}>
+          <Grid item xs={12} sm={6} md={2}>
+            <Typography variant="h6">Tipo promoción</Typography>
+          </Grid>
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined" error={!!errorMessages.tipoPromocion}>
+              <InputLabel id="select-tipo-promocion-label"></InputLabel>
+              <Select
+                labelId="select-tipo-promocion-label"
+                name="tipoPromocion"
+                value={tipoPromocion.tipoPromocion}
+                onChange={handleChange}
+                label=""
+                error={!!errorMessages.tipoPromocion}
+                displayEmpty
+                renderValue={(selected) => {
+                  if (!selected) {
+                    return <span style={{ color: 'gray' }}>Selecciona uno</span>;
+                  }
+                  return selected;
+                }}
+              >
+                <MenuItem value={"ESCRITO"}>Escrito</MenuItem>
+                <MenuItem value={"OFICIO"}>Oficio</MenuItem>
+              </Select>
+              {errorMessages.tipoPromocion && <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>}
+            </FormControl>
+          </Grid>
         </Grid>
-      </Grid>
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12}>
-            <Typography variant="h6">Anexos</Typography>
-            {anexos.map((anexo, index) => (
-              <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
-                <Grid item xs>
-                  <TextField
-                    label={`Anexo ${index + 1}`}
-                    fullWidth
-                    value={anexo}
-                    onChange={(e) => handleAnexoChange(index, e.target.value)}
-                  />
-                </Grid>
-                <Grid item>
-                  <IconButton
-                    onClick={() => handleRemoveAnexo(index)}
-                    color="error"
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                </Grid>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Typography variant="h6" sx={{ minWidth: '150px' }}>Anexos</Typography>
+              <Box sx={{ flexGrow: 2 }}>
+                {anexos.map((anexo, index) => (
+                  <Grid container key={index} sx={{ mb: 1 }} alignItems="center">
+                    <Grid item xs={11}>
+                      <TextField
+                        label={`Anexo ${index + 1}`}
+                        fullWidth
+                        value={anexo}
+                        onChange={(e) => handleAnexoChange(index, e.target.value)}
+                      />
+                    </Grid>
+                    <Grid item>
+                      <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
+                        <DeleteIcon />
+                      </IconButton>
+                    </Grid>
+                  </Grid>
+                ))}
+              </Box>
+            </Box>
+            <Grid item xs={12}>
+              <Grid container justifyContent="flex-start" sx={{ mt: 1 }}>
+                <Button
+                  startIcon={<AddCircleOutlineIcon />}
+                  variant="contained"
+                  onClick={handleAddAnexo}
+                >
+                  Agregar Anexo
+                </Button>
               </Grid>
-            ))}
-            <Button
-              startIcon={<AddCircleOutlineIcon />}
-              variant="contained"
-              onClick={handleAddAnexo}
-              sx={{ marginTop: 2 }}
-            >
-              Agregar Anexo
-            </Button>
+            </Grid>
           </Grid>
         </Grid>
 

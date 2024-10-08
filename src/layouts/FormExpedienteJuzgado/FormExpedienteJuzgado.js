@@ -80,8 +80,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
           </Button>
         </Grid>
         <Grid item xs={12} sm={6} md={6} container justifyContent="flex-end">
-          <Typography variant="body1">Fecha: {date}</Typography>
-          <Typography variant="body1" sx={{ marginLeft: 2 }}>Hora: {time}</Typography>
+          <Typography variant="body1">Fecha: {date} | Hora: {time}</Typography>
         </Grid>
       </Grid>
 
