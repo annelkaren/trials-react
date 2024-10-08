@@ -34,6 +34,7 @@ function FormularioExhortos() {
 
 
     const [isEditAnexos, setIsEditAnexos] = useState(false);
+    const [isButtonClicked, setIsButtonClicked] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
 
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
@@ -125,11 +126,16 @@ function FormularioExhortos() {
 
     const handleAddAnexo = () => {
         setFormData({ ...formData, anexos: [...formData.anexos, ''] });
+        setIsButtonClicked(true);
     };
 
     const handleRemoveAnexo = (index) => {
         const newAnexos = formData.anexos.filter((_, i) => i !== index);
         setFormData({ ...formData, anexos: newAnexos });
+
+        if (newAnexos.length === 0) {
+            setIsButtonClicked(false);
+          }
     };
 
     const isEditRoute = location.pathname === '/api/workflow/exhorto';
@@ -154,7 +160,7 @@ function FormularioExhortos() {
 
     return (
         <form onSubmit={handleSubmit}>
-            <Grid container spacing={2}>
+            <Grid container>
                 <Grid item xs={12}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, pb: 2, borderBottom: '1px solid #e0e0e0' }}>
                     <Box>
@@ -171,8 +177,8 @@ function FormularioExhortos() {
                     </Box>
                 </Grid>
 
-                <Grid item xs={12}>
-                <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto' }}>
+                <Grid>
+                <Box sx={{ p: 3, mx: 'auto' }}>
                     <Grid container spacing={2}>
                     <Grid item xs={12}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -254,6 +260,7 @@ function FormularioExhortos() {
                         <Grid item xs={12}>
                         <Grid container justifyContent="flex-start" sx={{ mt: 1 }}>
                             <Button
+                            sx={{ ml: isButtonClicked ? 20.6 : 0 }}
                             startIcon={<AddCircleOutlineIcon />}
                             variant="contained"
                             onClick={handleAddAnexo}

@@ -18,10 +18,11 @@ export default function FormPromocion({
   anexos,
   setAnexos
 }) {
-
+  const [isButtonClicked, setIsButtonClicked] = useState(false);
   const location = useLocation();
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
+    setIsButtonClicked(true);
   };
 
   const handleAnexoChange = (index, value) => {
@@ -34,6 +35,10 @@ export default function FormPromocion({
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
+
+    if (newAnexos.length === 0) {
+      setIsButtonClicked(false);
+    }
   };
 
   const handleChange = (event) => {
@@ -63,32 +68,32 @@ export default function FormPromocion({
         </Box>
 
         <Grid container spacing={2} sx={{ marginTop: 2 }}>
-          <Grid item xs={12} sm={6} md={2}>
-            <Typography variant="h6">Tipo promoción</Typography>
-          </Grid>
           <Grid item xs={12} sm={6} md={4}>
-            <FormControl fullWidth variant="outlined" error={!!errorMessages.tipoPromocion}>
-              <InputLabel id="select-tipo-promocion-label"></InputLabel>
-              <Select
-                labelId="select-tipo-promocion-label"
-                name="tipoPromocion"
-                value={tipoPromocion.tipoPromocion}
-                onChange={handleChange}
-                label=""
-                error={!!errorMessages.tipoPromocion}
-                displayEmpty
-                renderValue={(selected) => {
-                  if (!selected) {
-                    return <span style={{ color: 'gray' }}>Selecciona uno</span>;
-                  }
-                  return selected;
-                }}
-              >
-                <MenuItem value={"ESCRITO"}>Escrito</MenuItem>
-                <MenuItem value={"OFICIO"}>Oficio</MenuItem>
-              </Select>
-              {errorMessages.tipoPromocion && <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>}
-            </FormControl>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Typography variant="h6" sx={{ minWidth: '150px' }}>Tipo promoción</Typography>
+              <FormControl fullWidth variant="outlined" error={!!errorMessages.tipoPromocion}>
+                <InputLabel id="select-tipo-promocion-label"></InputLabel>
+                <Select
+                  labelId="select-tipo-promocion-label"
+                  name="tipoPromocion"
+                  value={tipoPromocion.tipoPromocion}
+                  onChange={handleChange}
+                  label=""
+                  error={!!errorMessages.tipoPromocion}
+                  displayEmpty
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return <span style={{ color: 'gray' }}>Selecciona uno</span>;
+                    }
+                    return selected === "ESCRITO" ? "Escrito" : "Oficio"; 
+                  }}
+                >
+                  <MenuItem value="ESCRITO">Escrito</MenuItem>
+                  <MenuItem value="OFICIO">Oficio</MenuItem>
+                </Select>
+                {errorMessages.tipoPromocion && <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>}
+              </FormControl>
+            </Box>
           </Grid>
         </Grid>
 
@@ -119,6 +124,7 @@ export default function FormPromocion({
             <Grid item xs={12}>
               <Grid container justifyContent="flex-start" sx={{ mt: 1 }}>
                 <Button
+                  sx={{ ml: isButtonClicked ? 20.6 : 0 }}
                   startIcon={<AddCircleOutlineIcon />}
                   variant="contained"
                   onClick={handleAddAnexo}

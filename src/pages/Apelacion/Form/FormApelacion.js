@@ -33,8 +33,10 @@ export default function FormApelacion({
   setAnexos
 }) {
 
+  const [isButtonClicked, setIsButtonClicked] = useState(false);
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
+    setIsButtonClicked(true);
   };
 
   const handleAnexoChange = (index, value) => {
@@ -47,6 +49,10 @@ export default function FormApelacion({
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
+
+    if (newAnexos.length === 0) {
+      setIsButtonClicked(false);
+    }
   };
 
   const handleActorCheckboxChange = (id) => {
@@ -205,6 +211,7 @@ export default function FormApelacion({
             <Grid item xs={12}>
               <Grid container justifyContent="flex-start" sx={{ mt: 1 }}>
                 <Button
+                  sx={{ ml: isButtonClicked ? 20.6 : 0 }}
                   startIcon={<AddCircleOutlineIcon />}
                   variant="contained"
                   onClick={handleAddAnexo}
