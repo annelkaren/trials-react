@@ -1,17 +1,23 @@
 import axios from 'axios';
 
 // Función para obtener todos los juzgados
-export const fetchJuzgados = async (token, page = 0, size = 10, sort = '') => {
+export const fetchJuzgados = async (token, page = 0, size = 10, sort, key) => {
     try {
+        //defaults
+        const params = new URLSearchParams();
+        params.append("sort", encodeURI('estado'));
+        params.append("sort", encodeURI('materia.nombre'));
+        params.append("sort", encodeURI('nombre'));
+        params.append("page", page);
+        params.append("size", size);
+        params.append("key", key);
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
-            params: {
-                page,
-                size,
-                sort,
-            },
+            params: 
+                params
+            ,
         });
 
         return response.data; // Devuelve el contenido de los juzgados
