@@ -34,20 +34,19 @@ function FormularioExhortos() {
 
 
     const [isEditAnexos, setIsEditAnexos] = useState(false);
+    const [isButtonClicked, setIsButtonClicked] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
 
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
 
     useEffect(() => {
-      const obtenerFechaHora = () => {
-          const ahora = new Date();
-          const fecha = ahora.toLocaleDateString(); 
-          const hora = ahora.toLocaleTimeString();  
-          setFechaHoraActual({ fecha, hora });
-      };
-
-      obtenerFechaHora();
-  }, []);
+        const interval = setInterval(() => {
+            const now = new Date();
+            setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
+        }, 1000);
+        
+        return () => clearInterval(interval);
+    }, []);
 
     const location = useLocation();
     const navigate = useNavigate();
@@ -127,11 +126,16 @@ function FormularioExhortos() {
 
     const handleAddAnexo = () => {
         setFormData({ ...formData, anexos: [...formData.anexos, ''] });
+        setIsButtonClicked(true);
     };
 
     const handleRemoveAnexo = (index) => {
         const newAnexos = formData.anexos.filter((_, i) => i !== index);
         setFormData({ ...formData, anexos: newAnexos });
+
+        if (newAnexos.length === 0) {
+            setIsButtonClicked(false);
+          }
     };
 
     const isEditRoute = location.pathname === '/api/workflow/exhorto';
@@ -155,136 +159,132 @@ function FormularioExhortos() {
     }
 
     return (
-        <Container maxWidth={false} sx={{ px: 4 }}>
-           <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', mb: 1, pb: 1, borderBottom: '1px solid #e0e0e0'}}>
-           <Box >
-            
-            <Button type="button" variant="contained" color="success" onClick={handleButtonClick}>
-              Guardar
-            </Button>
+        <form onSubmit={handleSubmit}>
+            <Grid container>
+                <Grid item xs={12}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, pb: 2, borderBottom: '1px solid #e0e0e0' }}>
+                    <Box>
+                    <Button type="button" variant="contained" color="success" onClick={handleButtonClick}>
+                        Guardar
+                    </Button>
+                    <Button variant="contained" color="error" onClick={handleClose} style={{ marginLeft: '10px' }}>
+                        Cerrar
+                    </Button>
+                    </Box>
+                        <Grid item xs={12} sm={6} md={6} container justifyContent="flex-end">
+                            <Typography variant="body1">Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}</Typography>
+                        </Grid>
+                    </Box>
+                </Grid>
 
-              <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 1 }}>
-                Cerrar
-              </Button>
-              </Box>
-              <Box sx={{ textAlign: 'right', fontSize: '13px', color: '#666', display: 'flex', gap: 2  }}>
-                  <Typography variant="body1" sx={{ mr: 2 }}>Fecha: {fechaHoraActual.fecha}</Typography>
-                  <Typography variant="body1" >Hora: {fechaHoraActual.hora}</Typography>
-                 
-              </Box>
-          </Box>
+                <Grid>
+                <Box sx={{ p: 3, mx: 'auto' }}>
+                    <Grid container spacing={2}>
+                    <Grid item xs={12}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Typography variant="h6" sx={{ minWidth: '150px' }}>Tipo </Typography>
+                        <FormControl fullWidth>
+                            <InputLabel>Tipo</InputLabel>
+                            <Select value={formData.tipoExhorto} label="Tipo" onChange={handleTipoExhortoChange}>
+                            {tiposExhortos.map((tipo) => (
+                                <MenuItem key={tipo} value={tipo} disabled={tipo !== 'Exhorto'}>
+                                {tipo}
+                                </MenuItem>
+                            ))}
+                            </Select>
+                            <Typography color="red" variant="caption" sx={{ display: errors.tipoExhorto && touched.tipoExhorto ? 'block' : 'none' }}>
+                            *Campo requerido
+                            </Typography>
+                        </FormControl>
+                        </Box>
+                    </Grid>
 
-          <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: 2 }}>
-              <form onSubmit={handleSubmit}>
-                  <Grid container spacing={2}>
-                      <Grid item xs={12}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant="h6" sx={{ minWidth: '150px' }}>Tipo </Typography>
-      
-                      <FormControl fullWidth>
-                          <InputLabel>Tipo</InputLabel>
-                          <Select value={formData.tipoExhorto} label="Tipo" onChange={handleTipoExhortoChange}>
-                              {tiposExhortos.map((tipo) => (
-                                  <MenuItem key={tipo} value={tipo} disabled={tipo !== 'Exhorto'}>
-                                      {tipo}
-                                  </MenuItem>
-                              ))}
-                              error={errors.procedencia && touched.procedencia}
-                          </Select>
-                          <Typography color="red" variant="caption" sx={{ display: errors.tipoExhorto && touched.tipoExhorto ? 'block' : 'none' }}>
-                              *Campo requerido
-                          </Typography>
-                      </FormControl>
-                      </Box>
-                             
-                      </Grid>
-                      <Grid item xs={12}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant="h6" sx={{ minWidth: '150px' }}>Procedencia</Typography>     
-                      <TextField
-                          fullWidth
+                    <Grid item xs={12}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Typography variant="h6" sx={{ minWidth: '150px' }}>Procedencia</Typography>
+                        <TextField
+                            fullWidth
                             label="Procedencia"
                             name="procedencia"
                             value={formData.procedencia}
                             onChange={handleChange}
                             placeholder="Procedencia"
-                            error={errors.procedencia && touched.procedencia} 
+                            error={errors.procedencia && touched.procedencia}
                             helperText={errors.procedencia && touched.procedencia ? '*Campo requerido' : ''}
                             InputProps={{
-                                style: {
-                                    color: errors.procedencia && touched.procedencia ? 'red' : 'black'
-                                }
+                            style: {
+                                color: errors.procedencia && touched.procedencia ? 'red' : 'black'
+                            }
                             }}
                         />
                         </Box>
-                      </Grid>
+                    </Grid>
 
-                      <Grid item xs={12}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant="h6" sx={{ minWidth: '150px' }}>Observaciones</Typography>  
-                          <TextField
-                              fullWidth
-                              label="Observaciones"
-                              name="observaciones"
-                              value={formData.observaciones}
-                              onChange={handleChange}
-                              placeholder="Observaciones"
-                          />
+                    <Grid item xs={12}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Typography variant="h6" sx={{ minWidth: '150px' }}>Observaciones</Typography>
+                        <TextField
+                            fullWidth
+                            label="Observaciones"
+                            name="observaciones"
+                            value={formData.observaciones}
+                            onChange={handleChange}
+                            placeholder="Observaciones"
+                        />
                         </Box>
-                      </Grid>
-                      
-                   
-                      <Grid item xs={12}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <Typography variant="h6" sx={{ minWidth: '150px' }}>Anexos</Typography>
-                      <Box sx={{ flexGrow: 2 }}>
-                          {formData.anexos.map((anexo, index) => (
-                              <Grid container key={index} sx={{ mb: 1 }}>
-                              <Grid item xs={11}>
-                                      <TextField
-                                          label={`Anexo ${index + 1}`}
-                                          fullWidth
-                                          value={anexo}
-                                          onChange={(e) => handleAnexoChange(index, e.target.value)}
-                                      />
-                                  </Grid>
-                                  <Grid item>
-                                      <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
-                                          <DeleteIcon />
-                                      </IconButton>
-                                  </Grid>
-                                  
-                              </Grid>
-                          ))}
-                          </Box>
-                          </Box>
-                          <Grid item xs={12}>
-                            <Grid container justifyContent="flex-end">
-                                <Button
-                                startIcon={<AddCircleOutlineIcon />}
-                                variant="contained"
-                                onClick={handleAddAnexo}
-                                >
-                                Agregar Anexo
-                                </Button>
-                            </Grid>
-                            </Grid>
-                      </Grid>
-                      
-                  </Grid>
-              </form>
-          </Box>
-        <ConfirmationModal
-            open={modalOpen && !isEditAnexos}
-            onClose={() => setModalOpen(false)}
-            onConfirm={handleConfirm}  // Aquí se llama la función de confirmación
-            title="¿Generar exhorto?"
-            message="Se generará un nuevo exhorto en el sistema."
-            confirmationButton="Sí, generar"
-            closeButton="No, cancelar"
-        />
-                </Container>
+                    </Grid>
 
+                    <Grid item xs={12}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Typography variant="h6" sx={{ minWidth: '150px' }}>Anexos</Typography>
+                        <Box sx={{ flexGrow: 2 }}>
+                            {formData.anexos.map((anexo, index) => (
+                            <Grid container key={index} sx={{ mb: 1 }}>
+                                <Grid item xs={11}>
+                                <TextField
+                                    label={`Anexo ${index + 1}`}
+                                    fullWidth
+                                    value={anexo}
+                                    onChange={(e) => handleAnexoChange(index, e.target.value)}
+                                />
+                                </Grid>
+                                <Grid item>
+                                <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
+                                    <DeleteIcon />
+                                </IconButton>
+                                </Grid>
+                            </Grid>
+                            ))}
+                        </Box>
+                        </Box>
+                        <Grid item xs={12}>
+                        <Grid container justifyContent="flex-start" sx={{ mt: 1 }}>
+                            <Button
+                            sx={{ ml: isButtonClicked ? 20.6 : 0 }}
+                            startIcon={<AddCircleOutlineIcon />}
+                            variant="contained"
+                            onClick={handleAddAnexo}
+                            >
+                            Agregar Anexo
+                            </Button>
+                        </Grid>
+                        </Grid>
+                    </Grid>
+                    </Grid>
+                </Box>
+                </Grid>
+            </Grid>
+
+            <ConfirmationModal
+                open={modalOpen && !isEditAnexos}
+                onClose={() => setModalOpen(false)}
+                onConfirm={handleConfirm}
+                title="¿Generar exhorto?"
+                message="Se generará un nuevo exhorto en el sistema."
+                confirmationButton="Sí, generar"
+                closeButton="No, cancelar"
+            />
+        </form>
     );
 }
 
