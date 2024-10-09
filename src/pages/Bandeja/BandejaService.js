@@ -61,3 +61,25 @@ export const UpdateEstatus = async(token, documentoId, status) => {
     
   }
 }
+
+
+export const UpdateEstatusAnexos = async(token, anexos, personaId, documentoId) => {
+  try {
+    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,
+     {},
+     {
+       headers: {
+         Authorization: `Bearer ${token}`,
+         anexos: anexos,
+         personaId:personaId,
+         documentoId:documentoId
+       }
+     }
+    );
+
+    return response.data;
+ } catch (error) {
+   console.log('Error al actualizar el estado del documento: ', error);
+   
+ }
+}

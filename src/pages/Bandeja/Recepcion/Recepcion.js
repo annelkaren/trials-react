@@ -1,57 +1,91 @@
 import { Box, Button, Card, Checkbox, Divider, FormControlLabel, Grid, Typography } from "@mui/material";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import keycloakConf from "../../../api/keycloakConf";
+import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { UpdateEstatusAnexos } from "../BandejaService";
 
 const Recepcion = () => {
-
+    const [modalOpen, setModalOpen] = useState(false);
+    const { getToken } = useContext(keycloakConf);
+    const { showSnackbar, showConfirmDialog } = useToastAlert();
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formData, setFormData] = useState({
-        folio: "",
-        expediente: "",
-        tipo: "",
-        digitalizacion: "",
-        anexos: [{ id:1, recibido:1, descripcion:"CURP" }, { id:2, recibido:0, descripcion:"INE" }]
+        folio: "2",
+        expediente: "3",
+        tipo: "4",
+        digitalizacion: "53434",
+        anexos: [{ id: 1, recibido: 1, descripcion: "CURP" }, { id: 2, recibido: 0, descripcion: "INE" }]
     })
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
+        const token = await getToken();
+        let personaId = ""; //setear con el id de la persona logueada. 
+        let documentoId = ""; //setear con el id del documento,deberia de pasarse por prop desde la bandeja de recibido a este metodo.
+
+        try {
+            const anexos = await UpdateEstatusAnexos(token, formData.anexos, personaId, documentoId);
+
+            showSnackbar('Anexos actualizados con exito', 'success');
+
+        } catch (error) {
+            console.error('Error al actualizar el estatus de los anexos :', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
 
     }
 
-    const onCancel = () => {
 
+    const onCancel = () => {
+        //se seteara con el navigate a la bandeja de recibidos cuando este lista. 
     }
 
     const setAnexoRecibido = (e, anexoId) => {
         const recibido = e.target.checked ? 1 : 0;
-    
+
         setFormData(prevState => ({
             ...prevState,
-            anexos: prevState.anexos.map(anexo => 
+            anexos: prevState.anexos.map(anexo =>
                 anexo.id === anexoId ? { ...anexo, recibido } : anexo
             )
         }));
     };
 
     return <>
-        <form onSubmit={handleSubmit}>
-            <Grid container spacing={2}>
-                <Grid item xs={12} sm={6} md={4}>
-                    <Button type="submit" variant="contained" color="success">
-                        Recibir
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="contained"
-                        color="error"
-                        onClick={onCancel}
-                        style={{ marginLeft: "10px" }}
-                    >
-                        Cerrar
-                    </Button>
-                </Grid>
+
+        <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={4}>
+                <Button type="submit" variant="contained" color="success" onClick={() => setModalOpen(true)}>
+                    Recibir
+                </Button>
+                <Button
+                    type="button"
+                    variant="contained"
+                    color="error"
+                    onClick={onCancel}
+                    style={{ marginLeft: "10px" }}
+                >
+                    Cerrar
+                </Button>
             </Grid>
-        </form>
+        </Grid>
+
+
+
         <Box sx={{ marginTop: 2 }}>
             <Divider />
         </Box>
+
+        <ConfirmationModal
+            open={modalOpen}
+            onClose={() => setModalOpen(false)}
+            onConfirm={handleSubmit}
+            title="¿Desea continuar ?"
+            message="Se actualizara el estatus de los anexos en el sistema."
+            confirmationButton="Si, continuar"
+            closeButton="No, cancelar"
+        />
 
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
             <Grid item xs={12} sm={6} md={4}>
