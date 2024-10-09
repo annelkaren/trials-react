@@ -65,7 +65,7 @@ export const UpdateEstatus = async(token, documentoId, status) => {
 
 export const UpdateEstatusAnexos = async(token, anexos, personaId, documentoId) => {
   try {
-    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion`,
      {},
      {
        headers: {
