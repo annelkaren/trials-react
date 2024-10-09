@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Función para obtener todos los juzgados
-export const fetchJuzgados = async (token, page = 0, size = 10, sort, key) => {
+export const fetchJuzgados = async (token, page = 0, size = 10, sort = '', key = '') => {
     try {
         //defaults
         const params = new URLSearchParams();
