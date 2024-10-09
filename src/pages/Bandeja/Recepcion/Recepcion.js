@@ -1,5 +1,5 @@
 import { Box, Button, Card, Checkbox, Divider, FormControlLabel, Grid, Typography } from "@mui/material";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
@@ -11,6 +11,17 @@ const Recepcion = () => {
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            const now = new Date();
+            setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, []);
+
     const [formData, setFormData] = useState({
         folio: "2",
         expediente: "3",
@@ -54,8 +65,11 @@ const Recepcion = () => {
 
     return <>
 
-        <Grid container spacing={2}>
-            <Grid item xs={12} sm={6} md={4}>
+
+
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            {/* Sección de botones */}
+            <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
                 <Button type="submit" variant="contained" color="success" onClick={() => setModalOpen(true)}>
                     Recibir
                 </Button>
@@ -68,9 +82,13 @@ const Recepcion = () => {
                 >
                     Cerrar
                 </Button>
-            </Grid>
-        </Grid>
+            </Box>
 
+            {/* Sección de fecha y hora en una sola línea */}
+            <Typography variant="body1">
+                Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
+            </Typography>
+        </Box>
 
 
         <Box sx={{ marginTop: 2 }}>
