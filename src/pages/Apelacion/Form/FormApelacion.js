@@ -33,8 +33,10 @@ export default function FormApelacion({
   setAnexos
 }) {
 
+  const [isButtonClicked, setIsButtonClicked] = useState(false);
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
+    setIsButtonClicked(true);
   };
 
   const handleAnexoChange = (index, value) => {
@@ -47,6 +49,10 @@ export default function FormApelacion({
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
+
+    if (newAnexos.length === 0) {
+      setIsButtonClicked(false);
+    }
   };
 
   const handleActorCheckboxChange = (id) => {
@@ -180,35 +186,40 @@ export default function FormApelacion({
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12}>
-            <Typography variant="h6">Anexos</Typography>
-            {anexos.map((anexo, index) => (
-              <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
-                <Grid item xs>
-                  <TextField
-                    label={`Anexo ${index + 1}`}
-                    fullWidth
-                    value={anexo}
-                    onChange={(e) => handleAnexoChange(index, e.target.value)}
-                  />
-                </Grid>
-                <Grid item>
-                  <IconButton
-                    onClick={() => handleRemoveAnexo(index)}
-                    color="error"
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                </Grid>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Typography variant="h6" sx={{ minWidth: '150px' }}>Anexos</Typography>
+              <Box sx={{ flexGrow: 2 }}>
+                {anexos.map((anexo, index) => (
+                  <Grid container key={index} sx={{ mb: 1 }} alignItems="center">
+                    <Grid item xs={11}>
+                      <TextField
+                        label={`Anexo ${index + 1}`}
+                        fullWidth
+                        value={anexo}
+                        onChange={(e) => handleAnexoChange(index, e.target.value)}
+                      />
+                    </Grid>
+                    <Grid item>
+                      <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
+                        <DeleteIcon />
+                      </IconButton>
+                    </Grid>
+                  </Grid>
+                ))}
+              </Box>
+            </Box>
+            <Grid item xs={12}>
+              <Grid container justifyContent="flex-start" sx={{ mt: 1 }}>
+                <Button
+                  sx={{ ml: isButtonClicked ? 20.6 : 0 }}
+                  startIcon={<AddCircleOutlineIcon />}
+                  variant="contained"
+                  onClick={handleAddAnexo}
+                >
+                  Agregar Anexo
+                </Button>
               </Grid>
-            ))}
-            <Button
-              startIcon={<AddCircleOutlineIcon />}
-              variant="contained"
-              onClick={handleAddAnexo}
-              sx={{ marginTop: 2 }}
-            >
-              Agregar Anexo
-            </Button>
+            </Grid>
           </Grid>
         </Grid>
       </form>

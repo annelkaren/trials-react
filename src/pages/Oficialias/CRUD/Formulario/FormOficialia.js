@@ -351,12 +351,12 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     <form onSubmit={handleSubmit}>
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6} md={4}>
-          <Button type="button" onClick={handleSubmit} variant="contained" color="success">
+          <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
             Guardar
           </Button>
           <Button
             variant="outlined"
-            color="error"
+            className="button-close"
             onClick={handleCancel}
             style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
           >

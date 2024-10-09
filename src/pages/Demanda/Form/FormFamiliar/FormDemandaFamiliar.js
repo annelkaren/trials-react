@@ -13,6 +13,7 @@ import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../..
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { addDocumento } from "../../DemandaService";
 import { getAllTipoJuicioDemandas } from "../../../TipoJuicio/TipoJuicioService";
+import { getSello } from "../../DemandaService";
 
 export default function FormDemandaFamiliar() {
   const location = useLocation();
@@ -27,9 +28,17 @@ export default function FormDemandaFamiliar() {
   const [errors, setErrors] = useState({});
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
 
   useEffect(() => {
     loadJuzgados();
+
+    const interval = setInterval(() => {
+      const now = new Date();
+      setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
+    }, 1000);
+    
+    return () => clearInterval(interval);
   }, []);
 
   const loadJuzgados = async () => {
@@ -145,6 +154,13 @@ export default function FormDemandaFamiliar() {
       let documento = await addDocumento(token, nuevoDocumento);
 
       showSnackbar('Demanda generada con exito', 'success');
+
+      const sello = await getSello(token, documento.id);
+      var blob = new Blob([sello], { type: 'application/pdf' });
+      let link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.target = 'sello.pdf';
+      link.click(); 
       navigate('/api/workflow/demanda');
     } catch (error) {
       console.error('Error al agregar el documento:', error);
@@ -371,20 +387,18 @@ export default function FormDemandaFamiliar() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         {/* Sección de botones */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button type="submit" variant="contained" color="success" onClick={handleConfirmSave}>
+          <Button type="submit" variant="contained" className="button-save" onClick={handleConfirmSave}>
             Guardar
           </Button>
-          <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
+          <Button variant="contained" className="button-close" onClick={handleClose} sx={{ ml: 2 }}>
             Cerrar
           </Button>
         </Box>
 
         {/* Sección de fecha y hora en una sola línea */}
-        <Box>
-          <p style={{ margin: 0 }}>
-            Fecha: {new Date().toLocaleDateString()} | Hora: {new Date().toLocaleTimeString()}
-          </p>
-        </Box>
+        <Typography variant="body1">
+          Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
+        </Typography>
       </Box>
 
       <ConfirmationModal

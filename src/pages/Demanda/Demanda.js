@@ -81,7 +81,7 @@ export default function Demanda() {
       <Grid item xs={12} sm={6} md={9} >
         <Button
           variant="contained"
-          color="error"
+          className="button-close"
           style={{ marginLeft: '10px' }}
           onClick={handleCancel}
         >

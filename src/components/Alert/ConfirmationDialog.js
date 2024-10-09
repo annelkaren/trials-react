@@ -35,17 +35,9 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, message }) => {
       <DialogActions style={dialogActionsStyle}>
         <Button
           variant="outlined"
-          color="error"
+          className="button-close"
           onClick={onClose}
-          style={buttonStyle}
-          sx={{
-            textTransform: 'none',
-            '&:hover': {
-              backgroundColor: '#f44336',
-              color: '#ffffff',
-              border: 'red'
-            },
-          }}
+          style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}
         >
           No, cancelar
         </Button>
@@ -55,9 +47,8 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, message }) => {
             onConfirm();
             onClose();
           }}
-          color="success"
-          style={buttonStyle}
-          className="custom-swal-button mui-button mui-button--success"
+          style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+          className="button-save"
         >
           Si, eliminar
         </Button>
