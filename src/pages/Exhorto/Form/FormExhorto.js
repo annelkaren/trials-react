@@ -164,10 +164,10 @@ function FormularioExhortos() {
                 <Grid item xs={12}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, pb: 2, borderBottom: '1px solid #e0e0e0' }}>
                     <Box>
-                    <Button type="button" variant="contained" color="success" onClick={handleButtonClick}>
+                    <Button type="button" variant="contained" className="button-save" onClick={handleButtonClick}>
                         Guardar
                     </Button>
-                    <Button variant="contained" color="error" onClick={handleClose} style={{ marginLeft: '10px' }}>
+                    <Button variant="contained" className="button-close" onClick={handleClose} style={{ marginLeft: '10px' }}>
                         Cerrar
                     </Button>
                     </Box>

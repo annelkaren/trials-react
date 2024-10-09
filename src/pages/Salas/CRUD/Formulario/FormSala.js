@@ -196,13 +196,13 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     <form>
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6} md={4}>
-          <Button type="button" variant="contained" onClick={handleSubmit} color="success">
+          <Button type="button" variant="contained" onClick={handleSubmit} className="button-save">
             Guardar
           </Button>
           <Button
             type="button"
             variant="contained"
-            color="error"
+            className="button-close"
             onClick={handleCancel}
             style={{ marginLeft: '10px' }}
           >

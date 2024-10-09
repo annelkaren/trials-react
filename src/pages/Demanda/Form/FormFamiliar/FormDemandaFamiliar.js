@@ -387,10 +387,10 @@ export default function FormDemandaFamiliar() {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         {/* Sección de botones */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button type="submit" variant="contained" color="success" onClick={handleConfirmSave}>
+          <Button type="submit" variant="contained" className="button-save" onClick={handleConfirmSave}>
             Guardar
           </Button>
-          <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
+          <Button variant="contained" className="button-close" onClick={handleClose} sx={{ ml: 2 }}>
             Cerrar
           </Button>
         </Box>

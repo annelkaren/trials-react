@@ -135,12 +135,12 @@ const FormListaValor = ({ token, onAdd, onEdit }) => {
         </Grid>
       </Grid>
       <Box sx={{ marginTop: 2 }}>
-        <Button type="submit" variant="contained" color="success">
+        <Button type="submit" variant="contained" className="button-save">
           Guardar
         </Button>
         <Button
           variant="outlined"
-          color="error"
+          className="button-close"
           onClick={handleCancel}
           style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
         >

@@ -65,14 +65,14 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
             type="button" 
             variant="contained" 
             onClick={handleSubmit} 
-            color="success"
+            className="button-save"
           >
             Guardar
           </Button>
           <Button
             type="button"
             variant="contained"
-            color="error"
+            className="button-close"
             onClick={handleCancel}
             style={{ marginLeft: '10px' }}
           >
