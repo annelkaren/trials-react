@@ -63,7 +63,7 @@ export const UpdateEstatus = async(token, documentoId, status) => {
 }
 
 
-export const UpdateEstatusAnexos = async(token, anexos, personaId, documentoId) => {
+export const UpdateEstatusAnexos = async(token, anexos, documentoId) => {
   try {
     const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion`,
      {},
@@ -71,7 +71,6 @@ export const UpdateEstatusAnexos = async(token, anexos, personaId, documentoId) 
        headers: {
          Authorization: `Bearer ${token}`,
          anexos: anexos,
-         personaId:personaId,
          documentoId:documentoId
        }
      }

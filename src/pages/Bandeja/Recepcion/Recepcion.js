@@ -27,16 +27,15 @@ const Recepcion = () => {
         expediente: "3",
         tipo: "4",
         digitalizacion: "53434",
-        anexos: [{ id: 1, recibido: 1, descripcion: "CURP" }, { id: 2, recibido: 0, descripcion: "INE" }]
+        anexos: [{ id: 1, estado: 1, nombre: "CURP" }, { id: 2, estado: 0, nombre: "INE" }]
     })
 
     const handleSubmit = async () => {
         const token = await getToken();
-        let personaId = ""; //setear con el id de la persona logueada. 
         let documentoId = ""; //setear con el id del documento,deberia de pasarse por prop desde la bandeja de recibido a este metodo.
 
         try {
-            const anexos = await UpdateEstatusAnexos(token, formData.anexos, personaId, documentoId);
+            const anexos = await UpdateEstatusAnexos(token, formData.anexos, documentoId);
 
             showSnackbar('Anexos actualizados con exito', 'success');
 
@@ -52,13 +51,13 @@ const Recepcion = () => {
         //se seteara con el navigate a la bandeja de recibidos cuando este lista. 
     }
 
-    const setAnexoRecibido = (e, anexoId) => {
-        const recibido = e.target.checked ? 1 : 0;
+    const setAnexoEstado = (e, anexoId) => {
+        const estado = e.target.checked ? 1 : 0;
 
         setFormData(prevState => ({
             ...prevState,
             anexos: prevState.anexos.map(anexo =>
-                anexo.id === anexoId ? { ...anexo, recibido } : anexo
+                anexo.id === anexoId ? { ...anexo, estado } : anexo
             )
         }));
     };
@@ -132,12 +131,12 @@ const Recepcion = () => {
                     <FormControlLabel
                         control={
                             <Checkbox
-                                checked={anexo.recibido === 1}
-                                onChange={(e) => setAnexoRecibido(e, anexo.id)}
+                                checked={anexo.estado === 1}
+                                onChange={(e) => setAnexoEstado(e, anexo.id)}
                                 color="primary"
                             />
                         }
-                        label={anexo.descripcion}
+                        label={anexo.nombre}
                     />
                 </Grid>
             ))}
