@@ -106,6 +106,14 @@ function FormularioExhortos() {
           const response = await sendExhorto(token, formData);
       
           showSnackbar('Exhorto generado con éxito', 'success');
+
+          const sello = await getSello(token, response.id);
+          var blob = new Blob([sello], { type: "application/pdf" });
+          let link = document.createElement("a");
+          link.href = window.URL.createObjectURL(blob);
+          link.target = "sello.pdf";
+          link.click();
+
           navigate('/api/bandeja/entrada');
         } catch (error) {
           showSnackbar('Error al generar exhorto', 'error');
