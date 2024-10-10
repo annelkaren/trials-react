@@ -11,6 +11,7 @@ import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/D
 import Bandeja from '../../pages/Bandeja/Bandeja';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
+import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 
 
 //Formularios
@@ -339,6 +340,14 @@ const router = createBrowserRouter([
             <Apelacion />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: '/api/bandeja/recepcion/',
+        element: (
+          <ProtectedRoute>
+            <Recepcion />
+          </ProtectedRoute>
+        )
       }
 
     ],
