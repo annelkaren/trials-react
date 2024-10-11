@@ -1,23 +1,24 @@
-import { Box, Button, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState } from "react";
-import RefreshButton from "../../components/Button/RefreshButton";
+import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 
-const Documentos = (
-  tipoDocumentoData, 
-  loadTipoDocumentos, 
-  documentosData,
-  pageable, 
-  page,
-  setPage,
-  setRowsPerPage
-) => {
+const Documentos = ({
+    tipoDocumentoData,
+    loadTipoDocumentos,
+    documentosData,
+    pageable,
+    page,
+    setPage,
+    rowsPerPage,
+    setRowsPerPage
+}) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
-
+    const [open, setOpen] = useState(false);
     const handleTipoDocumentoChange = () => {
 
     }
@@ -38,10 +39,27 @@ const Documentos = (
 
     }
 
+    const handleOpen = () => {
+        setOpen(true);
+    };
+
+    // Función para cerrar el modal
+    const handleClose = () => {
+        setOpen(false);
+    };
+
+    const StyledTableRow = styled(TableRow)(({ theme }) => ({
+        '&:nth-of-type(odd)': {
+            backgroundColor: theme.palette.action.hover,
+        },
+        '&:last-child td, &:last-child th': {
+            border: 0,
+        },
+    }));
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item xs={3}>
+            <Grid item xs={2}>
                 <FormControl fullWidth variant="outlined">
                     <InputLabel id="select-juzgado-label">Seleccione una opción</InputLabel>
                     <Select
@@ -59,6 +77,8 @@ const Documentos = (
                     </Select>
                 </FormControl>
             </Grid>
+
+            <Grid item xs={2}></Grid>
 
             <Grid item xs={2}>
                 <Button variant="contained" className="button-save" onClick={handlePieza}>
@@ -84,9 +104,13 @@ const Documentos = (
                 </Button>
             </Grid>
         </Grid>
-        <Box display="flex" alignItems="center">
-            <RefreshButton onClick={loadTipoDocumentos} />
+
+        <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
+            <Box display="flex" alignItems="center">
+                <RefreshButton onClick={loadTipoDocumentos} />
+            </Box>
         </Box>
+
         <Box sx={{ width: '100%' }}>
             <Paper sx={{ width: '100%', mb: 2 }}>
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
@@ -104,7 +128,7 @@ const Documentos = (
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {documentosData
+                            {(documentosData ?? [])
                                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                                 .map((documento) => (
                                     <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}>
@@ -114,10 +138,23 @@ const Documentos = (
                                         <TableCell>{documento.fechaRecepcion}</TableCell>
                                         <TableCell>{documento.observaciones}</TableCell>
                                         <TableCell>
-                                            <PictureAsPdfIcon />
-                                            <DriveFolderUploadIcon style={{ transform: 'rotate(45deg)' }} />
-                                            <DriveFolderUploadIcon />
-                                            <DoNotDisturbAltIcon />
+
+                                            {(documento.tipo != 'Pieza') && (
+                                                <PictureAsPdfIcon />
+                                            )}
+
+                                            {(documento.tipo == 'Pieza') && (
+                                                <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }} />
+                                            )}
+
+                                            {(documento.tipo != 'Pieza') && (
+                                                <DriveFolderUploadIcon onClick={handleOpen} />
+                                            )}
+
+                                            {(documento.tipo != 'Promoción' && documento.tipo != 'Amparo' && documento.tipo != 'Presentación de Demanda') && (
+                                                <DoNotDisturbAltIcon />
+                                            )}
+
                                         </TableCell>
 
 
@@ -156,6 +193,3 @@ const Documentos = (
 }
 
 export default Documentos;
-
-
-origen, tipo identificador fecha de ReduceCapacityOutlined, observaciones acciones rápidas.
