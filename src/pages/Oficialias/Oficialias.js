@@ -35,6 +35,7 @@ const Oficialias = () => {
       const [oficialiasData] = await Promise.all([
         fetchOficialias(token, page, rowsPerPage),
       ]);
+      console.log("jrje", oficialiasData);
 
       // Agrupar materias por oficialía
       const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {
@@ -56,8 +57,12 @@ const Oficialias = () => {
           };
         }
 
-        acc[id].materiaNombres.push(materiaNombres);
-        acc[id].materiaId.push(materiaId);
+        if (!acc[id].materiaNombres.includes(materiaNombres)) {
+          acc[id].materiaNombres.push(materiaNombres);
+        }
+        if (!acc[id].materiaId.includes(materiaId)) {
+          acc[id].materiaId.push(materiaId);
+        }
         return acc;
       }, {});
 

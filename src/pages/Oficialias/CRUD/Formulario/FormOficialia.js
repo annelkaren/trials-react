@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { fetchJuzgadoByOficialiaId } from '../../../../shared/services/JuzgadosService';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
@@ -45,7 +46,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       id: ''
     },
     tipo: {
-      id: ''
+      id: '',
+      nombre: '' 
     },
   });
 
@@ -61,27 +63,43 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const [materiaToAdd, setMateriaToAdd] = useState('');
   const [singleSelect, setSingleSelect] = useState(false); 
 
+ 
+  const [juzgadoToAdd, setJuzgadoToAdd] = useState('');
+  const [juzgadosSeleccionados, setJuzgadosSeleccionados] = useState([]);  
 
 
+  
   useEffect(() => {
     loadMaterias();
     loadJuzgados();
     loadSedesAndDomicilios();
     loadTipoOficialia();
-    if(formData.tipoOficialiaNombre === 'Mayor' ){
-      setSingleSelect(true);
-    }
+  
     if (oficialiaToEdit) {
       getOficialiaById();
-      getJuzgado();
-      setMateriaId(prevMateriaId => [...prevMateriaId, ...oficialiaToEdit.materiaId]);
-      setFormData({
-        ...oficialiaToEdit,
-        sede: oficialiaToEdit.sede || { id: oficialiaToEdit.sedeId },
-        tipo: oficialiaToEdit.tipo || { id: '' },
-        materiaNombres: oficialiaToEdit.materiaNombres || [],
-        materiaId: oficialiaToEdit.materiaId || [],
-      });
+      getJuzgadoByOficialiaId();
+
+      if (oficialiaToEdit.tipo && oficialiaToEdit.tipo.nombre === "Mayor") {
+        setFormData(prevData => ({
+          ...prevData,
+          materiaNombres: oficialiaToEdit.materiaNombres ? [oficialiaToEdit.materiaNombres[0]] : [],
+          materiaId: oficialiaToEdit.materiaId ? [oficialiaToEdit.materiaId[0]] : [],
+        }));
+        setJuzgadosSeleccionados(prevJuzgados => 
+          prevJuzgados.length > 0 ? [prevJuzgados[0]] : []
+        );
+      } else {
+        
+        setFormData(prevData => ({
+          ...prevData,
+          ...oficialiaToEdit,
+          sede: oficialiaToEdit.sede || { id: oficialiaToEdit.sedeId },
+          tipo: oficialiaToEdit.tipo || { id: '', nombre: '' },
+          materiaNombres: oficialiaToEdit.materiaNombres || [],
+          materiaId: oficialiaToEdit.materiaId || [],
+          juzgadoId: oficialiaToEdit.juzgadoId || ''
+        }));
+      }
     } else {
       setFormData((prevData) => ({
         ...prevData,
@@ -89,6 +107,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       }));
     }
   }, [token, oficialiaToEdit]);
+  
+  
 
   const loadTipoOficialia = async () => {
     try {
@@ -114,13 +134,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await fetchJuzgados(token, 0, 20);
-      setJuzgados(juzgados.content || []);
+      const juzgadosData = await fetchJuzgados(token, 0, 20); 
+      setJuzgados(juzgadosData.content || []); 
     } catch (error) {
-      console.error("Error al obtener los Juzgados");
+      console.error('Error al obtener los Juzgados:', error);
     }
   };
-
+  
 
   const loadSedesAndDomicilios = async () => {
     try {
@@ -134,30 +154,22 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       console.error('Error al obtener las sedes:', error);
     } 
   };
-  
-  const handleJuzgadoChange = (event) => {
-    const selectedValue = event.target.value;
-    setFormData(prevFormData => ({
-      ...prevFormData,
-      juzgadoId: selectedValue
-    }));
-  };
 
 
   const handleAddMateria = (selectedValue) => {
+    const isMayor = formData.tipo.nombre === "Mayor";
     
-    if (singleSelect) {
+    if (isMayor) {
       setFormData(prevFormData => ({
         ...prevFormData,
         materiaNombres: [selectedValue.nombre],
         materiaId: [selectedValue.id],
       }));
-      setMateriaId(prevMateriaId => [...prevMateriaId, selectedValue.id]);
-
+      setMateriaId([selectedValue.id]);
     } else {
       if (selectedValue.id) {
         const isMateriaExist = formData.materiaNombres.includes(selectedValue.nombre);
-        
+
         if (!isMateriaExist) {
           setFormData(prevFormData => ({
             ...prevFormData,
@@ -171,12 +183,11 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             ]
           }));
           setMateriaId(prevMateriaId => [...prevMateriaId, selectedValue.id]);
-
         }
       }
     }
-  
-    setMateriaToAdd(''); // Limpiar el campo de entrada
+
+    setMateriaToAdd('');
   };
   
   const handleDeleteMateria = (materiaToDelete) => {
@@ -198,6 +209,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           nombre: oficialia.nombre,
           tipo: oficialia.tipo
         }));
+        
+        getJuzgadoByOficialiaId();
 
       } catch (error) {
         console.error('Error al obtener oficialia:', error);
@@ -206,20 +219,27 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     loadbyId();
 
   }
-  const getJuzgado = function () {
-    const loadbyIdA = async () => {
+
+  
+  const getJuzgadoByOficialiaId = function () {
+    const loadJuzgados = async () => {
       try {
-        const juzgado = await fetchJuzgadoById(token, oficialiaToEdit.juzgadoId);
-        setFormData(prevFormData => ({
-          ...prevFormData,
-          juzgadoId: juzgado.id
-        }));
+        const juzgados = await fetchJuzgadoByOficialiaId(token, oficialiaToEdit.id);
+        if (juzgados && juzgados.length > 0) {
+          setJuzgadosSeleccionados(juzgados);
+          setFormData(prevFormData => ({
+            ...prevFormData,
+            juzgadoId: juzgados.map(juzgado => juzgado.id)
+          }));
+        }
       } catch (error) {
-        console.error('Error al obtener la juzgado:', error);
+        console.error('Error al obtener los juzgados:', error);
       }
     }
-    loadbyIdA();
+    loadJuzgados();
   }
+
+  
 
   const clearMaterias = () => {
     setFormData(prevFormData => ({
@@ -228,8 +248,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       materiaId: [] 
     }));
   };
-
-
 
   const resetForm = () => {
     setMateriaId([]);
@@ -245,7 +263,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         id: ''
       },
       tipo: {
-        id: ''
+        id: '',
+        nombre: ''
       },
     });
     setErrorMessages({});
@@ -253,29 +272,29 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
+    console.log(`handleChange: ${name} = ${value}`);
+    
     if (name === 'tipo.id') {
       const selectedTipoOficialia = tipos.find(tipo => tipo.id === value);
+      const isMayor = selectedTipoOficialia && selectedTipoOficialia.nombre === 'Mayor';
       setTipoNombre(selectedTipoOficialia ? selectedTipoOficialia.nombre : "");
-      if(selectedTipoOficialia.nombre === 'Mayor' ){
-        setSingleSelect(true);
+      setSingleSelect(isMayor);
+      setFormData(prevData => ({
+        ...prevData,
+        tipo: { 
+          id: value,
+          nombre: selectedTipoOficialia ? selectedTipoOficialia.nombre : ""
+        }
+      }));
+      if(isMayor){
         clearMaterias();
-        }else{
-          setSingleSelect(false);
-          clearMaterias();
-        } 
-    }
-    if (name.startsWith('sede.')) {
+        clearJuzgados();
+      } 
+    } else if (name.startsWith('sede.')) {
       const fieldName = name.split('.')[1];
       setFormData(prevData => ({
         ...prevData,
         sede: { ...prevData.sede, [fieldName]: value }
-      }));
-    } else if (name.startsWith('tipo.')) {
-      const fieldName = name.split('.')[1];
-      setFormData(prevData => ({
-        ...prevData,
-        tipo: { ...prevData.tipo, [fieldName]: value }
       }));
     } else {
       setFormData(prevData => ({
@@ -288,7 +307,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       ...prevErrors,
       [name]: ''
     }));
-  };
+  };  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -306,11 +325,14 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       return;
     }
 
+    if (!validateJuzgados()) {
+      return; 
+    }
+
+    const uniqueMaterias = [...new Set(formData.materiaId)];
     const ids = materias
-      .filter(obj => formData.materiaId.includes(obj.id))
+      .filter(obj => uniqueMaterias.includes(obj.id))
       .map(obj => ({ id: obj.id}));
-
-
     let formDataToSubmit = {
       id: formData.id,
       estado: formData.estado,
@@ -320,11 +342,11 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       sede: { id: formData.sede.id },
       juzgado: { id: formData.juzgadoId },
       audit: {},
-      "materias": ids
+      "materias": ids,
+      juzgados: juzgadosSeleccionados.map(juzgado => ({ id: juzgado.id }))
     };
     try {
       if (formData.id) {
-        console.log(formDataToSubmit);
         await updateOficialia(token, formDataToSubmit);
         showUpdateSnackbar('Registro actualizado con éxito', 'success');
       } else {
@@ -337,6 +359,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       }
 
       resetForm();
+      clearJuzgados();
     } catch (error) {
       console.error('Error al guardar oficialia:', error);
       showSnackbar('¡Algo salió mal!', 'error');
@@ -345,6 +368,54 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const handleCancel = () => {
     navigate('/api/core/oficialias');
+  };
+
+  const handleAddJuzgado = (selectedJuzgado) => {
+    const isMayor = formData.tipo.nombre === "Mayor";
+
+    if (isMayor) {
+      setJuzgadosSeleccionados([selectedJuzgado]);
+    } else {
+      const isJuzgadoExist = juzgadosSeleccionados.some((j) => j.id === selectedJuzgado.id);
+      
+      if (!isJuzgadoExist) {
+        setJuzgadosSeleccionados((prevJuzgados) => [...prevJuzgados, selectedJuzgado]);
+      }
+    }
+
+    setJuzgadoToAdd('');
+};
+  
+  const validateJuzgados = () => {
+    const isMayor = formData.tipo.nombre === "Mayor";
+    
+    if (isMayor) {
+      if (juzgadosSeleccionados.length !== 1) {
+        showSnackbar('Las oficialías de tipo Mayor deben tener exactamente un juzgado.', 'error');
+        return false;
+      }
+    } else {
+      if (juzgadosSeleccionados.length < 2) {
+        showSnackbar('Las oficialías de tipo Común deben tener al menos dos juzgados.', 'error');
+        return false;
+      }
+    }
+    return true;  
+  };
+
+  // eliminar juzgado... 
+  const handleDeleteJuzgado = (juzgadoToDelete) => {
+    setJuzgadosSeleccionados((prevJuzgados) =>
+      prevJuzgados.filter((juzgado) => juzgado.id !== juzgadoToDelete.id)
+    );
+  };
+
+  const clearJuzgados = () => {
+    setJuzgadosSeleccionados([]);  
+    setFormData(prevFormData => ({
+      ...prevFormData,
+      juzgadoId: '', 
+    }));
   };
 
   return (
@@ -398,26 +469,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             {errorMessages['tipo.id'] && <FormHelperText>{errorMessages['tipo.id']}</FormHelperText>}
           </FormControl>
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
-            <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
-            <Select
-              labelId="select-juzgado-label"
-              value={formData.juzgadoId}
-              onChange={handleJuzgadoChange}
-              label="Juzgado"
-              required
-            >
-              <MenuItem value={null}>N/A</MenuItem>
-              {juzgados.map((juzgado) => (
-                <MenuItem key={juzgado.id} value={juzgado.id}>
-                  {juzgado.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-            {errorMessages.juzgado && <FormHelperText>{errorMessages.juzgado}</FormHelperText>}
-          </FormControl>
-        </Grid>
+        
         <Grid item xs={12} sm={12} md={8}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
             <InputLabel id="sede-label">Domicilios</InputLabel>
@@ -436,23 +488,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
           </FormControl>
 
-            <h3>Materia</h3>
-            {formData.materiaNombres.map((materia, index) => (
-              <Chip
-                key={index}
-                label={materia}
-                onDelete={() => handleDeleteMateria(materia)}
-                style={{ marginRight: 5, marginBottom: 5 }}
-              />
-            ))}
-
             <h3>Agregar Materia</h3>
             <Select
               value={materiaToAdd.id || ''}
               onChange={(e) => {
                 const selectedValue = e.target.value;
                 setMateriaToAdd(selectedValue.id);
-                handleAddMateria(selectedValue); // Llama a la función con el ID de la materia
+                handleAddMateria(selectedValue);
               }}
               displayEmpty
               renderValue={materiaToAdd !== '' ? undefined : () => 'Seleccionar Materia'}
@@ -462,8 +504,42 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               {materias.map((materia) => (
                 <MenuItem key={materia.id} value={materia}>{materia.nombre}</MenuItem>
               ))}
-              {/* Agrega más opciones aquí */}
             </Select>
+
+            <h3>Materias seleccionadas</h3>
+            {formData.materiaNombres.map((materia, index) => (
+              <Chip
+                key={index}
+                label={materia}
+                onDelete={() => handleDeleteMateria(materia)}
+                style={{ marginRight: 5, marginBottom: 5 }}
+              />
+            ))}
+
+            <h3>Agregar Juzgado</h3>
+            <Select
+              labelId="juzgado-label"
+              value={juzgadoToAdd || ''}
+              onChange={(e) => handleAddJuzgado(e.target.value)}
+              displayEmpty
+              renderValue={juzgadoToAdd !== '' ? undefined : () => 'Seleccionar Juzgado'}
+            >
+              {juzgados.map((juzgado) => (
+                <MenuItem key={juzgado.id} value={juzgado}>
+                  {juzgado.nombre}
+                </MenuItem>
+              ))}
+            </Select>
+
+            <h3>Juzgados seleccionados</h3>
+            {juzgadosSeleccionados.map((juzgado, index) => (
+              <Chip
+                key={index}
+                label={juzgado.nombre}
+                onDelete={() => handleDeleteJuzgado(juzgado)}
+                style={{ marginRight: 5, marginBottom: 5 }}
+              />
+            ))}
             {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
           </Grid>
         <Grid item xs={12} sm={6} md={4}>
