@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
 import TipoPartesTable from './CRUD/TipoPartesTable';
-// import AddJuzgado from './CRUD/AddJuzgado'; // Comentado, no se usa por ahora
-// import { fetchJuzgados, addJuzgado, deleteJuzgado } from './JuzgadosService';
 import { fetchTipoPartes, deleteTipoPartes  } from './TipoPartesService';
 import KeycloakConf from '../../api/keycloakConf'; 
 
@@ -24,20 +22,6 @@ const TipoPartes = () => {
   
       loadJuzgados();
     }, []);
-  
-    // Función para agregar un nuevo juzgado, comentada por ahora
-    /*
-    const handleAddJuzgado = async (sdescription, scodigo) => {
-      const token = getToken();
-      try {
-        await addJuzgado(token, sdescription, scodigo);
-        const updatedJuzgados = await fetchJuzgados(token); 
-        setJuzgados(updatedJuzgados);
-      } catch (error) {
-        console.error('Error agregando juzgado:', error);
-      }
-    };
-    */
   
     const handleDeleteTipoPartes = async (id) => {
       try {

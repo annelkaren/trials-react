@@ -65,14 +65,14 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
             type="button" 
             variant="contained" 
             onClick={handleSubmit} 
-            color="success"
+            className="button-save"
           >
             Guardar
           </Button>
           <Button
             type="button"
             variant="contained"
-            color="error"
+            className="button-close"
             onClick={handleCancel}
             style={{ marginLeft: '10px' }}
           >
@@ -80,8 +80,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
           </Button>
         </Grid>
         <Grid item xs={12} sm={6} md={6} container justifyContent="flex-end">
-          <Typography variant="body1">Fecha: {date}</Typography>
-          <Typography variant="body1" sx={{ marginLeft: 2 }}>Hora: {time}</Typography>
+          <Typography variant="body1">Fecha: {date} | Hora: {time}</Typography>
         </Grid>
       </Grid>
 

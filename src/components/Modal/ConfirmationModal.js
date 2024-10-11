@@ -35,17 +35,9 @@ const ConfirmationModal = ({ open, onClose, onConfirm, message, title, confirmat
       <DialogActions style={dialogActionsStyle}>
         <Button
           variant="outlined"
-          color="error"
+          className="button-close"
           onClick={onClose}
-          style={buttonStyle}
-          sx={{
-            textTransform: 'none',
-            '&:hover': {
-              backgroundColor: '#D32F2F',
-              color: '#ffffff',
-              border: '#D32F2F'
-            },
-          }}
+          style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}
         >
           {closeButton}
         </Button>
@@ -55,16 +47,8 @@ const ConfirmationModal = ({ open, onClose, onConfirm, message, title, confirmat
             onConfirm();
             onClose();
           }}
-          color="success"
-          style={buttonStyle}
-          sx={{
-            textTransform: 'none',
-            '&:hover': {
-              backgroundColor: '#2E7D32',
-              color: '#ffffff',
-              border: '#2E7D32'
-            },
-          }}
+          className="button-save"
+          style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
         >
           {confirmationButton}
         </Button>

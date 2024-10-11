@@ -12,7 +12,6 @@ import Bandeja from '../../pages/Bandeja/Bandeja';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
 
-
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
@@ -41,7 +40,8 @@ import FormularioExhortos from '../../pages/Exhorto/Form/FormExhorto';
 
 import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
-import Recepcion from '../../pages/Recepcion/Recepcion';
+import Recepcion from '../../pages/Bandeja/Recepcion/RecepcionList';
+import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
 
 const router = createBrowserRouter([
   {
@@ -345,7 +345,7 @@ const router = createBrowserRouter([
         path: '/api/bandeja/recepcion',
         element: (
           <ProtectedRoute>
-            <Recepcion />
+            <RecepcionList />
           </ProtectedRoute>
         ),
       }

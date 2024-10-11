@@ -9,9 +9,11 @@ import ButtonAdd from '../../components/Button/ButtonAdd';
 import RefreshButton from '../../components/Button/RefreshButton';
 import { deleteJuzgado, fetchJuzgados } from '../../shared/services/JuzgadosService';
 import Progress from '../../components/Progress/Progress';
+import SearchInput from '../../components/Search/SearchInput';
 const Juzgados = () => {
 
   const [juzgados, setJuzgados] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
@@ -29,7 +31,7 @@ const Juzgados = () => {
     setLoading(true);
     const token = getToken();
     try {
-      const juzgadosData = await fetchJuzgados(token, page, rowsPerPage);
+      const juzgadosData = await fetchJuzgados(token, page, rowsPerPage, '', searchQuery);
       setJuzgados(juzgadosData.content);
       setPageable(juzgadosData.page);
     } catch (error) {
@@ -74,6 +76,7 @@ const Juzgados = () => {
   };
 
   const handleRefresh = (item) => {
+    setSearchQuery("");
     loadJuzgados();
   };
 
@@ -81,37 +84,58 @@ const Juzgados = () => {
     navigate('/api/core/juzgados/editar_juzgado', { state: { juzgado } });
   };
 
+  const handleSearchChange = (event) => {
+    setSearchQuery(event.target.value);
+  }
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      loadJuzgados();
+    }
+  };
+
   return (
     <div>
-      <Box mb={2} display="flex" >
-        <Link to="/api/core/juzgados/crear_juzgado">
-          <ButtonAdd ariaLabel="añadir nuevo juzgado" />
-        </Link>
-        &nbsp;
-        <RefreshButton onClick={handleRefresh} />
+      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+        <Box display="flex" alignItems="center">
+          <Link to="/api/core/juzgados/crear_juzgado">
+            <ButtonAdd ariaLabel="añadir nuevo juzgado" />
+          </Link>
+          &nbsp;
+          <RefreshButton onClick={handleRefresh} />
+        </Box>
+        <Box flexBasis="300px" ml={2}>
+          <SearchInput
+            value={searchQuery}
+            onChange={handleSearchChange}
+            placeholder="Buscar..."
+            ariaLabel="Campo de búsqueda para juzgados"
+            onKeyDown={handleSearchKeyDown}
+          />
+        </Box>
       </Box>
       <Box>
         {loading ?
-        <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        // height="50vh"  
-      >
-        <Progress />
-      </Box>
-         : (
-          <JuzgadosTable
-            juzgados={juzgados}
-            onDelete={handleDelete}
-            onEdit={handleEditJuzgado}
-            pageable = {pageable}
-            page = {page}
-            setPage = {setPage}
-            rowsPerPage = {rowsPerPage}
-            setRowsPerPage = {setRowsPerPage}
-          />
-        )}
+          <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+          // height="50vh"  
+          >
+            <Progress />
+          </Box>
+          : (
+            <JuzgadosTable
+              juzgados={juzgados}
+              onDelete={handleDelete}
+              onEdit={handleEditJuzgado}
+              pageable={pageable}
+              page={page}
+              setPage={setPage}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+            />
+          )}
       </Box>
 
       <ConfirmationDialog

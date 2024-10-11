@@ -47,9 +47,9 @@ const SedeTable = ({
                     onClick={() => onEdit(item)}
                     hover
                     style={{ cursor: 'pointer' }}>
-                    <TableCell>{item.nombre}</TableCell>
+                    <TableCell>{item.nombre}, C.{item.domicilio.calle}, No.{item.domicilio.exterior}, Col:{item.domicilio.colonia}, {item.domicilio.estadoRepublica}, CP:{item.domicilio.codigoPostal}</TableCell>
                     <TableCell>
-                      {item.estado == "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
+                      {item.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
                     <TableCell align="left">
                       <Stack direction="row" spacing={1}>

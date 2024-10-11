@@ -1,12 +1,12 @@
 import { Box } from "@mui/material";
 
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../api/keycloakConf";
+import keycloakConf from "../../../api/keycloakConf";
 import { fetchList } from "./BandejaService";
 import RecepcionTable from "./RecepcionTable";
-import RefreshButton from "../../components/Button/RefreshButton";
+import RefreshButton from "../../../components/Button/RefreshButton";
 
-const Recepcion = () => {
+const RecepcionList = () => {
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const { getToken } = useContext(keycloakConf);
@@ -66,4 +66,4 @@ const Recepcion = () => {
     )
 };
 
-export default Recepcion;
+export default RecepcionList;

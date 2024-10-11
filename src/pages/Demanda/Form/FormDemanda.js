@@ -307,10 +307,10 @@ export default function FormDemanda({ token, isEditable, handleEditDemanda, dema
     <Container>
       <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 2 }}>
        
-        <Button type="submit" variant="contained" color="success" onClick={handleButtonClick} >
+        <Button type="submit" variant="contained" className="button-save" onClick={handleButtonClick} >
           Guardar
         </Button>
-        <Button variant="contained" color="error" onClick={handleClose} sx={{ ml: 2 }}>
+        <Button variant="contained" className="button-close" onClick={handleClose} sx={{ ml: 2 }}>
           Cerrar
         </Button>
       </Box>
