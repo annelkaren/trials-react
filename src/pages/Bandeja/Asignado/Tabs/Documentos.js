@@ -1,5 +1,5 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
@@ -7,18 +7,58 @@ import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 
-const Documentos = ({
-    tipoDocumentoData,
-    loadTipoDocumentos,
-    documentosData,
-    pageable,
-    page,
-    setPage,
-    rowsPerPage,
-    setRowsPerPage
-}) => {
+const Documentos = () => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
+    //variables de documentos
+    const [pageable, setPageable] = useState([]);
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [documentosData, setDocumentos] = useState([]);
+    const [tipoDocumentoData, setTipoDocumentos] = useState([
+        { id: 1, nombre: "General" },
+        { id: 2, nombre: "Promoción" },
+        { id: 3, nombre: "Amparo" },
+        { id: 4, nombre: "Pieza" },
+        { id: 5, nombre: "Oficio" },
+        { id: 6, nombre: "pieza" },
+        { id: 7, nombre: "Presentación de Demanda" }
+    ]);
+
+    useEffect(() => {
+        loadDocumentos(); 
+    }, []);
+
+    const loadDocumentos = async () => {
+        //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
+
+        try {
+            const documentosData = {
+                content: [
+                    { id: 1, origen: 'Oficialia Común', tipo: 'Promoción', identificador: '123456', fechaRecepcion: new Date().toISOString(), observaciones: 'Requerimiento' },
+                    { id: 2, origen: 'Secretario', tipo: 'Amparo', identificador: '22456', fechaRecepcion: new Date().toISOString(), observaciones: 'Urgente' },
+                    { id: 3, origen: 'Secretario', tipo: 'Pieza', identificador: '000122/2024/AM01', fechaRecepcion: new Date().toISOString(), observaciones: '' },
+                    { id: 4, origen: 'Oficial Mayor', tipo: 'Oficio', identificador: '22156', fechaRecepcion: new Date().toISOString(), observaciones: 'Entrega directa' },
+                    { id: 5, origen: 'Oficial Mayor', tipo: 'Pieza', identificador: '000122/2024/AC01', fechaRecepcion: new Date().toISOString(), observaciones: '' },
+                    { id: 6, origen: 'Oficialia Común', tipo: 'Presentación de Demanda', identificador: '1123545', fechaRecepcion: new Date().toISOString(), observaciones: '' },
+                ],
+                page: {
+                    number: 0,
+                    size: 25,
+                    totalElements: 4,
+                    totalPages: 1
+                }
+            }
+            setDocumentos(documentosData.content);
+            setPageable(documentosData.page)
+        } catch (error) {
+
+        } finally {
+
+        }
+    }
+
+
     const handleTipoDocumentoChange = () => {
 
     }
@@ -107,7 +147,7 @@ const Documentos = ({
 
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
-                <RefreshButton onClick={loadTipoDocumentos} />
+                <RefreshButton onClick={loadDocumentos} />
             </Box>
         </Box>
 

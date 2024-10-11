@@ -4,9 +4,26 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TablaActores from "./TablaActores";
+import { useState } from "react";
 
-const General = ({ general }) => {
-
+const General = () => {
+    const [general, setGeneral] = useState({
+        tipoProcedimiento: "PROCEDIMIENTOS ESPECIALES",
+        tipoJuicio: "Oralidad Familiar (Alimentos)",
+        tipoCausa: "Orden de aprensión",
+        juezAsignado: "Juan Ramon Santos Ayala",
+        fechaPresentacion: "26/12/2024 a las 9:10:00 horas.",
+        tipoProcedimientos2: "Jornadas inhumanas, arrendamiento de habitaciones, determinación de anriguedad, pago de prima de antiguerdad, indeminización por caso de muerte.",
+        asunto: "texto generico",
+        etapaProcesal: "FASE DE AUDIENCIA DE JUICIO",
+        tipoDemanda: "Laboral",
+        participantes: [
+            { tipo: "Actores", data: [{ id: 1, nombre: "Saul Santos Mendoza" }, { id: 2, nombre: "Miguel Lopez Sanchez" }] },
+            { tipo: "Demandados", data: [] },
+            { tipo: "Tercero Involucrado", data: [] }
+        ]
+    })
+    
     const handleDetalle = () => {
 
     }

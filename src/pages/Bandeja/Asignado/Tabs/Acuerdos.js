@@ -4,19 +4,46 @@ import ButtonAdd from "../../../../components/Button/ButtonAdd";
 import { Link } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 
-const Acuerdos = ({
-    loadAcuerdos,
-    data,
-    pageable,
-    page,
-    setPage,
-    rowsPerPage,
-    setRowsPerPage }) => {
+const Acuerdos = () => {
+
+    const [pageable, setPageable] = useState([]);
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [acuerdos, setAcuerdos] = useState([]);
+
     const [open, setOpen] = useState(false);
+    useEffect(() => {
+        loadAcuerdos(); 
+    }, []); 
+    
+    const loadAcuerdos = async () => {
+
+        try {
+            const acuerdosData = {
+                content: [
+                    { id: 1, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Creado" },
+                    { id: 2, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Publicado" },
+                    { id: 3, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Publicado" },
+                ],
+                page: {
+                    number: 0,
+                    size: 25,
+                    totalElements: 4,
+                    totalPages: 1
+                }
+            }
+            setAcuerdos(acuerdosData.content);
+            setPageable(acuerdosData.page);
+        } catch (error) {
+
+        } finally {
+
+        }
+    }
 
     // Función para abrir el modal
     const handleOpen = () => {
@@ -90,7 +117,7 @@ const Acuerdos = ({
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {(data ?? [])
+                            {(acuerdos ?? [])
                                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }}>
@@ -124,7 +151,7 @@ const Acuerdos = ({
 
                                     </StyledTableRow>
                                 ))}
-                            {data.length === 0 && (
+                            {acuerdos.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
                                         No hay Documentos.
