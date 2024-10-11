@@ -6,6 +6,11 @@ import Historico from "./Tabs/Historico";
 
 const Asignado = () => {
     const [tabvalue, setTabValue] = useState(0);
+    const [pageableDocumento, setPageableDocumento] = useState([]);
+    const [pageDocumento, setPageDocumento] = useState(0);
+    const [rowsPerPageDocumento, setRowsPerPageDocumento] = useState(25);
+  
+    
     const [data, setData] = useState({
         general: {
             tipoProcedimiento: "PROCEDIMIENTOS ESPECIALES",
@@ -27,8 +32,41 @@ const Asignado = () => {
             data: [
                 { origen: "Oficialia comun", destino: "Oficialia Mayor", fechaEnvio: new Date().toISOString, fechaRecepcion: new Date().toISOString, conceptoEnvio: "Distribuir", conceptoRecepcion: "Distribuir", diasTermino: 1 }
             ]
+        },
+        documento: {
+
         }
     })
+
+    //carga datos tab Documentos:
+    const loadDocumentos = async () => {
+        //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
+        
+        try{
+            const documentosData =  {
+                content: [
+                    {id: 1, origen: 'Oficialia Común', tipo: 'Promoción', identificador: '123456', fechaRecepcion: new Date().toISOString, observaciones: 'Requerimiento' },
+                    {id: 2, origen: 'Secretario', tipo: 'Amparo', identificador: '22456', fechaRecepcion: new Date().toISOString, observaciones: 'Urgente' },
+                    {id: 3, origen: 'Secretario', tipo: 'Pieza', identificador: '000122/2024/AM01', fechaRecepcion: new Date().toISOString, observaciones: '' },
+                    {id: 4, origen: 'Oficial Mayor', tipo: 'Oficio', identificador: '22156', fechaRecepcion: new Date().toISOString, observaciones: 'Entrega directa' },
+                    {id: 5, origen: 'Oficial Mayor', tipo: 'Pieza', identificador: '000122/2024/AC01', fechaRecepcion: new Date().toISOString, observaciones: '' },
+                    {id: 6, origen: 'Oficialia Común', tipo: 'Presentación de Demanda', identificador: '1123545', fechaRecepcion: new Date().toISOString, observaciones: '' },
+                ],
+                page:{
+                    number: 0,
+                    size: 25, 
+                    totalElements: 4, 
+                    totalPages: 1
+                }
+
+            setDocumentos(documentos)
+            }  
+        }catch(error) {
+
+        } finally {
+
+        }
+    }
 
     const accion1 = () => {
         alert("Accion 1 lista");
