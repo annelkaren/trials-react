@@ -30,6 +30,7 @@ const breadcrumbConfig = {
     '/api/bandeja/historial': 'Historial',
     '/api/bandeja/entrada': 'Entrada',
     '/api/workflow/apelacion': 'Apelación',
+    '/api/bandeja/recepcion': 'Recepción',
 };
   
 export default breadcrumbConfig;

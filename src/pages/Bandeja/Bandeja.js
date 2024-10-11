@@ -25,7 +25,6 @@ const Bandeja = () => {
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
 
     useEffect(() => {
-        console.log("1");
         loadBandejas();
     }, [getToken, page, rowsPerPage]);
 
