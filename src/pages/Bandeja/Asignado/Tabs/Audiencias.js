@@ -2,21 +2,48 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, I
 import { Link } from "react-router-dom";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
 import RefreshButton from "../../../../components/Button/RefreshButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
-const Audiencias = ({loadAudiencias,
-    data,
-    pageable,
-    page,
-    setPage,
-    rowsPerPage,
-    setRowsPerPage
-}) => {
-    // Función para cerrar el modal
+const Audiencias = () => {
+    const [pageable, setPageable] = useState([]);
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [audiencias, setAudiencias] = useState([]);
     const [open, setOpen] = useState(false);
 
+    useEffect(() => {
+        loadAudiencias(); 
+    }, []); 
+
+    const loadAudiencias = async () => {
+        //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
+        try {
+           const audienciasData = {
+               content: [
+                   {  id:1, tipo: "Presentación de Pruebas", juez: "Raul Santos Lopez", lugar:"Privada del Juez", fecha:"28 de abril 2024", horario:"11:30:00", estatus:"Programada" },
+                   {  id:2, tipo: "Presentación de Pruebas", juez: "Raul Santos Lopez", lugar:"Privada del Juez", fecha:"28 de abril 2024", horario:"11:30:00", estatus:"Programada"},
+                   {  id:3, tipo: "Presentación de Pruebas", juez: "Raul Santos Lopez", lugar:"Privada del Juez", fecha:"27 de abril 2024", horario:"11:30:00", estatus:"Incomparecencia"},
+                   {  id:4, tipo: "Audiencia Inicial", juez: "Raul Santos Lopez", lugar:"Sala 1", fecha:"26 de abril 2024", horario:"11:30:00", estatus:"Desahogada"},
+                   {  id:5, tipo: "Audiencia Inicial", juez: "Raul Santos Lopez",  lugar:"Sala 1", fecha:"25 de abril 2024", horario:"11:30:00", estatus:"Desahogada"},
+                   {  id:6, tipo: "Audiencia Inicial", juez: "Raul Santos Lopez",  lugar:"Sala 1", fecha:"24 de abril 2024", horario:"11:30:00", estatus:"Desahogada"},
+               ],
+               page: {
+                   number: 0,
+                   size: 25,
+                   totalElements: 4,
+                   totalPages: 1
+               }
+           }
+           setAudiencias(audienciasData.content);
+           setPageable(audienciasData.page);
+       } catch (error) {
+
+       } finally {
+
+       }
+   }
 
     const handleOpen = () => {
         setOpen(true);
@@ -67,7 +94,7 @@ const Audiencias = ({loadAudiencias,
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {(data ?? [])
+                            {(audiencias ?? [])
                                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }}>
@@ -99,7 +126,7 @@ const Audiencias = ({loadAudiencias,
 
                                     </StyledTableRow>
                                 ))}
-                            {data.length === 0 && (
+                            {audiencias.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
                                         No hay Documentos.
