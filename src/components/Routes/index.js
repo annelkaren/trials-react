@@ -12,6 +12,7 @@ import Bandeja from '../../pages/Bandeja/Bandeja';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
+import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 
 
 //Formularios
@@ -348,7 +349,18 @@ const router = createBrowserRouter([
             <Recepcion />
           </ProtectedRoute>
         )
-      }
+      },
+      /* se comenta ruta de expediente.
+      {
+        path: '/api/bandeja/expediente/',
+        element: (
+          <ProtectedRoute>
+            <Asignado />
+          </ProtectedRoute>
+        )
+      },
+       */
+      
 
     ],
   },
