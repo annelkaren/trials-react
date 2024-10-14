@@ -23,6 +23,7 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { CleaningServices } from '@mui/icons-material';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const [materiaId, setMateriaId] = useState([]);
   const [tipoJuicioSelected, setTipoJuicioSelected] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
-
+  const [esExhorto, setEsExhorto] = useState(false);
   useEffect(() => {
     loadMaterias();
     loadSedesAndDomicilios();
@@ -59,20 +60,31 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       setJuzgado((prevData) => ({
         ...prevData,
         estado: 'ACTIVE',
-      }))
+      }));
     }
-
   }, [juzgadoToEdit, token]);
 
   const getById = function (id) {
     const loadbyId = async () => {
       try {
         const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
-        setJuzgado(response);
+        const instancia = response.instanciaJuzgado;
+        const mappedInstancia =
+          instancia === 0 ? "0" : instancia === 1 ? "1" : "2";
+       
+        setJuzgado({
+          ...response,
+          instanciaJuzgado: mappedInstancia, 
+        });
         let objMateriaId = [{ id: response.materiaId }];
         setMateriaId(objMateriaId);
-        let objTipoJuicioSelected = response.tipoJuicios.map(item => item.nombre);
+        let objTipoJuicioSelected = response.tipoJuicios.map(
+          (item) => item.nombre
+        );
         setTipoJuicioSelected(objTipoJuicioSelected);
+
+        setEsExhorto(response.materiaId === 350);
+        
       } catch (error) {
         console.error('Error al obtener la sede:', error);
       }
@@ -125,6 +137,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       instanciaJuzgado: '',
     });
     setErrorMessages({});
+    setEsExhorto(false);
   };
 
   const handleChange = (e) => {
@@ -137,10 +150,19 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       ...errorMessages,
       [name]: '',
     });
-    if(name === "materiaId"){
+    if (name === "materiaId") {
       setMateriaId(materias.filter((materia) => materia.id === value));
       setTipoJuicioSelected([]);
-    };
+
+      const materiaSeleccionada = materias.find(
+        (materia) => materia.id === value
+      );
+      if (materiaSeleccionada && materiaSeleccionada.nombre === "EXHORTO") {
+        setEsExhorto(true);
+      } else {
+        setEsExhorto(false);
+      }
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -152,7 +174,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       materiaId: { required: true },
       sedeId: { required: true },
       maxAsignacionesRonda: { required: true},
-      instanciaJuzgado: { required: true }, 
+      instanciaJuzgado: { required: !esExhorto },
     };
 
     const errors = validateFields(juzgado, rules, showAlertValidate);
@@ -169,14 +191,15 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }
 
     const ids = tipoJuicio
-      .filter(obj => tipoJuicioSelected.includes(obj.nombre))
-      .map(obj => ({ id: obj.id }));
+      .filter((obj) => tipoJuicioSelected.includes(obj.nombre))
+      .map((obj) => ({ id: obj.id }));
 
     let formData = {
         ...juzgado,
         materia: { id: juzgado.materiaId },
         sede: { id: juzgado.sedeId },
-        tipoJuicios: ids
+        tipoJuicios: ids,
+        instanciaJuzgado: esExhorto ? '2' : juzgado.instanciaJuzgado, 
     };
 
     try {
@@ -253,7 +276,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
             {errorMessages.materiaId && <FormHelperText>{errorMessages.materiaId}</FormHelperText>}
           </FormControl>
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>         
+        <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
             <InputLabel id="sede-label">Domicilios</InputLabel>
             <Select
@@ -298,9 +321,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           />
           {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
         </Grid>
-
-       <Grid item xs={12} sm={6} md={4}>
-       <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
+        {!esExhorto && (
+        <Grid item xs={12} sm={6} md={4}>
+         
+          <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
             <InputLabel id="instancia-label">Instancia</InputLabel>
             <Select
               labelId="instancia-label"
@@ -312,10 +336,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
               <MenuItem value="0">1era Instancia</MenuItem>
               <MenuItem value="1">2da Instancia</MenuItem>
             </Select>
-            {errorMessages.instanciaJuzgado && <FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>}
-          </FormControl>
-       </Grid>
-
+            {errorMessages.instanciaJuzgado && (<FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>)}</FormControl>
+        </Grid>
+  )}
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <FormControlLabel
