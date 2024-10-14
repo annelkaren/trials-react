@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useContext } from 'react';
 import {
   FormControl, Select, MenuItem, InputLabel, Grid, Button, Divider,
-  Box, TextField, Typography, FormHelperText
+  Box, TextField, Typography, FormHelperText, Autocomplete
 } from '@mui/material';
 import keycloakConf from '../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
-import { fetchJuzgados } from '../../shared/services/JuzgadosService';
+import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
 
 const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages}) => {
   const navigate = useNavigate();
@@ -29,17 +29,17 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
   const loadJuzgados = async () => {
     try {
       const token = getToken();
-      const juzgados = await fetchJuzgados(token, 0, 20);
+      const juzgados = await fetchJuzgadosAutocomplete(token, 0, 20);
       setJuzgados(juzgados.content || []);
     } catch (error) {
       console.log("Error al obtener los Juzgados");
     }
   };
 
-  const handleJuzgadoChange = (event) => {
+  const handleJuzgadoChange = (event, newValue) => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      juzgado: { id: event.target.value }
+      juzgado: newValue 
     }));
   };
 
@@ -127,23 +127,22 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
-            <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
-            <Select
-              labelId="select-juzgado-label"
-              value={formData?.juzgado?.id || ''}
-              onChange={handleJuzgadoChange}
-              label="Juzgado"
-              required
-            >
-              {juzgados.map((juzgado) => (
-                <MenuItem key={juzgado.id} value={juzgado.id}>
-                  {juzgado.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-            {errorMessages.juzgado && <FormHelperText>{errorMessages.juzgado}</FormHelperText>}
-          </FormControl>
+          <Autocomplete
+            options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+            getOptionLabel={(option) => option.nombre}
+            groupBy={(option) => option.materia}
+            value={formData?.juzgado || null}
+            onChange={handleJuzgadoChange}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Juzgado"
+                variant="outlined"
+                error={!!errorMessages.juzgado}
+                helperText={errorMessages.juzgado}
+              />
+            )}
+          />
         </Grid>
       </Grid>
 
