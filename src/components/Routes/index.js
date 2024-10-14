@@ -350,6 +350,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+      /* se comenta ruta de expediente.
       {
         path: '/api/bandeja/expediente/',
         element: (
@@ -358,6 +359,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+       */
       
 
     ],
