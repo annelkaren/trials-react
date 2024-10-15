@@ -5,6 +5,7 @@ import keycloakConf from "../../../api/keycloakConf";
 import { fetchList } from "./BandejaService";
 import RecepcionTable from "./RecepcionTable";
 import RefreshButton from "../../../components/Button/RefreshButton";
+import SearchInput from "../../../components/Search/SearchInput";
 
 const RecepcionList = () => {
     const [bandejas, setData] = useState([]);
@@ -44,6 +45,15 @@ const RecepcionList = () => {
             <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                 <Box display="flex" alignItems="center">
                     <RefreshButton onClick={handleRefresh} />
+                </Box>
+                <Box flexBasis="300px" ml={2}>
+                    <SearchInput
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Buscar "
+                        tooltipTitle="Escriba para buscar"
+                        onKeyDown={(e) => e.key === 'Enter' && loadBandejas()}
+                    />
                 </Box>
             </Box>
             <Box>
