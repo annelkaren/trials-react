@@ -79,13 +79,13 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
       <form onSubmit={handleSubmit}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6} md={4}>
-            <Button type="submit" variant="contained" color="success">
+            <Button type="submit" variant="contained" className="button-save">
               Guardar
             </Button>
             <Button
               type="button"
               variant="contained"
-              color="error"
+              className="button-close"
               onClick={onClose} 
               style={{ marginLeft: "10px" }}
             >

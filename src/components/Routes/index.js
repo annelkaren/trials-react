@@ -9,6 +9,7 @@ import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
 import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
 import Bandeja from '../../pages/Bandeja/Bandeja';
+import BandejaSalida from '../../pages/BandejaSalida/BandejaSalida';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
 
@@ -277,6 +278,14 @@ const router = createBrowserRouter([
         )
       },
       {
+        path: '/api/bandeja/salida/',
+        element: (
+          <ProtectedRoute>
+            <BandejaSalida />
+          </ProtectedRoute>
+        )
+      },
+      {
         path: '/api/core/instituciones/',
         element: (
           <ProtectedRoute>
@@ -347,8 +356,19 @@ const router = createBrowserRouter([
           <ProtectedRoute>
             <RecepcionList />
           </ProtectedRoute>
-        ),
-      }
+        )
+      },
+      /* se comenta ruta de expediente.
+      {
+        path: '/api/bandeja/expediente/',
+        element: (
+          <ProtectedRoute>
+            <Asignado />
+          </ProtectedRoute>
+        )
+      },
+       */
+      
 
     ],
   },

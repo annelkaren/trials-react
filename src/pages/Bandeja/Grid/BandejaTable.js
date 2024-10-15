@@ -154,7 +154,7 @@ const BandejaTable = ({
                                             <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon className='icon-color' onClick={() => handleDigitalizacion(item)} />}</Tooltip>
                                             <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon className='icon-color' onClick={() => handleDownloadDocumento(item)} />}</Tooltip>
                                             <Tooltip title="Impresión de sello"><ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} /></Tooltip>
-                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'EXHORTO') && <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
+                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA') && item.tipoEntrada !== 'PROMOCION' && <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
                                             <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon className='icon-color' onClick={() => handleSalida(item)} />}</Tooltip>
 
                                             <Tooltip title="Corrección" ><EditNoteIcon className='icon-color' onClick={() => handleEditDemanda(item.id)} /></Tooltip>
