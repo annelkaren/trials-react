@@ -31,6 +31,7 @@ const breadcrumbConfig = {
     '/api/bandeja/entrada': 'Entrada',
     '/api/bandeja/salida': 'Salida',
     '/api/workflow/apelacion': 'Apelación',
+    '/api/bandeja/recepcion': 'Recepción',
 };
   
 export default breadcrumbConfig;

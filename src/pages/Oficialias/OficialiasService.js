@@ -61,7 +61,7 @@ export const updateOficialia = async (token, oficialia) => {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
-
+            
         });
         return response.data; // Devuelve la respuesta de la API
     } catch (error) {
