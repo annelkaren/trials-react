@@ -21,6 +21,31 @@ export const fetchInstituciones = async (token, page = 0, size = 10, sort = '', 
   }
 };
 
+export const fetchInstitucionesAutoComplete = async (token, page = 0, size = 10,  nombre = '') => {
+
+  console.log(page);
+  console.log(size);
+  
+  
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/autocomplete`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        page,
+        size,
+        nombre
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar Instituciones:', error);
+    throw error;
+  }
+};
+
 export const create = async (token, data) => {
 
   try {
