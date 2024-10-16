@@ -1,6 +1,6 @@
 import { Autocomplete, Box, Button, Divider, FormControl, FormHelperText, FormLabel, Grid, InputLabel, MenuItem, Select, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import Acciones from "../../components/Acciones/Acciones";
-import { useEffect, useState, useCallback, useContext } from "react";
+import { useEffect, useState, useCallback, useContext, useRef } from "react";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
@@ -9,16 +9,21 @@ import { onlyAlphaNumeric, onlyAlphaNumericSpace, onlyNumbers } from "../../comp
 import { fetchInstitucionesAutoComplete } from "../Instituciones/institucionService";
 import keycloakConf from "../../api/keycloakConf";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
+import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
+    const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [errors, setErrors] = useState({});
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const { getToken } = useContext(keycloakConf);
     const [carpeta, setCarpeta] = useState({});
+    const references = useRef(); //refierencias hacia las importaciones
+
     const [formdata, setFormData] = useState({
         tipoOficio: "jurisdiccional",
         numeroExpediente: "",
@@ -44,8 +49,6 @@ const RegistroOficios = () => {
             const token = getToken();
             let instituciones = await fetchInstitucionesAutoComplete(token, 0, 20);
 
-            console.log(instituciones);
-
             instituciones.content.push({ id: "otra", nombre: "Otra", telefono: "", domicilio: "" })
             setInstituciones(instituciones.content);
 
@@ -68,11 +71,8 @@ const RegistroOficios = () => {
         const { name, value } = e.target;
 
 
-        if (name == "institucionId" && value != "otra") {
-            setFormData((prevState) => ({
-                ...prevState,
-                otraInstitucion: ""
-            }));
+        if (name == "institucionId" && value == "otra") {
+            setModalOpenInstitucion(true);
         }
 
 
@@ -105,8 +105,6 @@ const RegistroOficios = () => {
         const errores = validateFields(formdata, rulesExpediente, showAlertValidate);
         setErrors(errores);
 
-        console.log(errores);
-
         if (Object.keys(errores).length == 0) {
             const data = {
                 "numExpediente": formdata.numeroExpediente,
@@ -122,8 +120,10 @@ const RegistroOficios = () => {
                     demandado: response.demandado
                 });
 
-            } catch (error) {
+                showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
 
+            } catch (error) {
+                showAlertValidate('Los datos ingresados son incorrectos.', 'error', 'Error en la validación');
             }
         }
 
@@ -154,20 +154,10 @@ const RegistroOficios = () => {
                 <Divider />
             </Box>
 
-            <ConfirmationModal
-                open={modalOpen}
-                onClose={() => setModalOpen(false)}
-                onConfirm={handlerCancel}
-                title="¿Salir sin generar Oficio?"
-                message="Se perderán los datos del Oficio"
-                confirmationButton="Si, salir"
-                closeButton="No, cancelar"
-            />
-
             <Grid container spacing={2}>
-                <Grid item xs={12} sm={12}>
+                <Grid item xs={12} sm={12} mb={2}>
                     <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}>
-                        <FormLabel component="legend">¿Administrativo o Jurisdiccional?</FormLabel>
+                        <FormLabel component="legend">Tipo de oficio:</FormLabel>
                         <ToggleButtonGroup
                             color="primary"
                             value={formdata.tipoOficio}
@@ -213,7 +203,7 @@ const RegistroOficios = () => {
                         </Grid>
 
 
-                        <Grid item xs={4}>
+                        <Grid item xs={12} mb={4}>
                             <Button
                                 variant="contained"
                                 color="primary"
@@ -228,7 +218,7 @@ const RegistroOficios = () => {
                 {(formdata.tipoOficio == "administrativo" || (formdata.tipoOficio == "jurisdiccional" && Object.keys(carpeta).length > 0)) && (
 
                     <>
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={8}>
                             <Autocomplete
                                 options={instituciones}
                                 getOptionLabel={(option) => option.nombre}
@@ -255,39 +245,7 @@ const RegistroOficios = () => {
 
                         </Grid>
 
-                        <Grid item xs={12} sm={6}>
-                            {formdata.institucionId == "otra" && (
-                                <TextField
-                                    label="Otra"
-                                    variant="outlined"
-                                    name="otraInstitucion"
-                                    value={formdata.otraInstitucion}
-                                    onChange={handleInputChange}
-                                    error={!!errors.otraInstitucion}
-                                    helperText={errors.otraInstitucion}
-                                    fullWidth
-                                />
-                            )}
-
-                        </Grid>
-
-
-                        <Grid item xs={12} sm={6}>
-                            <TextField
-                                label="Asunto"
-                                name="asunto"
-                                multiline
-                                rows={4}
-                                variant="outlined"
-                                value={formdata.asunto}
-                                onChange={handleInputChange}
-                                fullWidth
-                                error={!!errors.asunto}
-                                helperText={errors.asunto}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6}>
+                        <Grid item xs={12} sm={4}>
                             <TextField
                                 label="Fecha de emisión"
                                 type="date"
@@ -302,10 +260,63 @@ const RegistroOficios = () => {
                                 fullWidth
                             />
                         </Grid>
+
+                        <Grid item xs={12} sm={8}>
+                            <TextField
+                                label="Asunto"
+                                name="asunto"
+                                multiline
+                                rows={4}
+                                variant="outlined"
+                                value={formdata.asunto}
+                                onChange={handleInputChange}
+                                fullWidth
+                                error={!!errors.asunto}
+                                helperText={errors.asunto}
+                            />
+                        </Grid>
+
+                        
                     </>
                 )}
 
             </Grid>
+
+            {  /*  Seccion de modales */}
+            <ConfirmationDialog
+                open={modalOpenInstitucion}
+                onClose={() => setModalOpenInstitucion(false)}
+
+                onConfirm={() => { references.current?.guardar() }}
+                title="Alta de institución"
+                message={
+                    <FormInstitucion
+                        token={getToken()}
+                        onCancel={async () => {
+                            await loadInstituciones();
+                            setModalOpenInstitucion(false);
+
+                        }
+                        }
+                        ref={(el) => { references.current = el; }}
+                    />
+                }
+                btnLeft="Salir"
+                btnRight="Crear"
+                widthGeneric="90%"
+                autoClose={false}
+            ></ConfirmationDialog>
+
+
+            <ConfirmationModal
+                open={modalOpen}
+                onClose={() => setModalOpen(false)}
+                onConfirm={handlerCancel}
+                title="¿Salir sin generar Oficio?"
+                message="Se perderán los datos del Oficio"
+                confirmationButton="Si, salir"
+                closeButton="No, cancelar"
+            />
         </>
     );
 };

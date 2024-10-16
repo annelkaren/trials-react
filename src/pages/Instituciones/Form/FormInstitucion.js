@@ -1,5 +1,5 @@
 import { Box, Button, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material"
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
@@ -9,7 +9,7 @@ import { fetchDistritos } from "../../../shared/services/DistritosService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { create, fetchById, update } from "../institucionService";
 
-const FormInstitucion = ({ token, onAdd, onEdit }) => {
+const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => {
     const navigate = useNavigate();
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
@@ -69,7 +69,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
                     try {
                         const estadoData = estadosData.filter(estado => estado.name === institucion.domicilio.estadoRepublica);
 
-                        
+
                         const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
                         setMunicipios(municipiosData);
                     } catch (error) {
@@ -92,7 +92,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
                 const estadoData = estados.filter(estado => estado.name === event.target.value);
                 const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
 
-               
+
                 setMunicipios(municipiosData);
             } catch (error) {
                 console.error('Error al obtener municipios:', error);
@@ -136,7 +136,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
     };
 
     const handleSubmit = async (e) => {
-       
+
         const rules = {
             nombre: { required: true },
             estado: { required: true },
@@ -165,7 +165,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
             ...formData,
             audit: {}
         };
-       
+
         try {
             if (formData.id) {
                 await update(token, formDataToSubmit);
@@ -178,8 +178,14 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
             if (onAdd) {
                 onAdd();
             }
-
+            
             resetForm();
+
+            if(onCancel){
+                onCancel();
+            }
+
+
         } catch (error) {
             console.error('Error al guardar el registro:', error);
             showSnackbar('¡Algo salió mal!', 'error');
@@ -189,7 +195,7 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
 
     const resetForm = () => {
         setFormData({
-      
+
             nombre: '',
             estado: 'ACTIVE',
             telefono: '',
@@ -214,7 +220,12 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
     };
 
     const handleCancel = () => {
-        navigate('/api/core/instituciones');
+        if (onCancel) {
+            onCancel();
+        } else {
+            navigate('/api/core/instituciones');
+        }
+
     };
 
     const handleChange = (e) => {
@@ -261,25 +272,41 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
 
     };
 
+    
+
+    // Exponer las funciones a través de la ref
+    useImperativeHandle(ref, () => ({
+        guardar: handleSubmit,
+        cancelar: handleCancel
+    }));
+
     return (
         <form>
-            <Grid container spacing={2}>
-                <Grid item xs={12} sm={6} md={4}>
-                    <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
-                        Guardar
-                    </Button>
-                    <Button
-                        variant="contained"
-                        className="button-close"
-                        onClick={handleCancel}
-                        style={{ marginLeft: '10px' }}
-                    >
-                        Cerrar
-                    </Button>
-                </Grid></Grid>
-            <Box sx={{ marginTop: 2 }}>
-                <Divider />
-            </Box>
+            {onCancel == null  && (
+                <>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} md={4}>
+                            <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
+                                Guardar
+                            </Button>
+                            <Button
+                                variant="contained"
+                                className="button-close"
+                                onClick={handleCancel}
+                                style={{ marginLeft: '10px' }}
+                            >
+                                Cerrar
+                            </Button>
+                        </Grid></Grid>
+                    <Box sx={{ marginTop: 2 }}>
+                        <Divider />
+                    </Box>
+                </>
+            )}
+
+
+
+
             <Grid container spacing={2} sx={{ marginTop: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
@@ -482,6 +509,6 @@ const FormInstitucion = ({ token, onAdd, onEdit }) => {
             </Grid>
         </form>
     )
-}
+});
 
 export default FormInstitucion;
