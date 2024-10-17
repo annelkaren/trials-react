@@ -8,7 +8,7 @@ export const fetchEstados = async (token) => {
             }
         });
 
-        return response.data.data;
+        return response.data;
     } catch (error) {
         console.error('Error al listar de estados:', error);
         throw error;
@@ -23,7 +23,7 @@ export const fetchMunicipiosByEstadoId = async (token, id) => {
             }
         });
 
-        return response.data.data;
+        return response.data;
     } catch (error) {
         console.error('Error al listar de municipios:', error);
         throw error;
