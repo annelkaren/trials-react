@@ -86,10 +86,17 @@ export const fetchJuzgadoById = async (token, id) => {
                 'Content-Type': 'application/json',
             },
         });
+        if (!response.data) {
+            throw new Error('No se encontró el juzgado');
+        }
         return response.data;
     } catch (error) {
         console.error('Error al obtener el juzgado:', error);
-        throw error;
+        if (error.response) {
+            console.error('Respuesta del servidor:', error.response.data);
+            console.error('Código de estado:', error.response.status);
+        }
+        throw new Error('No se pudo obtener el juzgado. Por favor, verifica la conexión e intenta de nuevo.');
     }
 };
 
@@ -113,5 +120,28 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
     } catch (error) {
         console.error('Error al buscar juzgados:', error);
         throw error;
+    }
+};
+
+
+export const fetchJuzgadoByOficialiaId = async (token, id) => {
+    try {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/oficialias/${id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        if (!response.data) {
+            throw new Error('No se encontró el juzgado relacionado a la oficialia');
+        }
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el juzgado relacionado a la oficialia:', error);
+        if (error.response) {
+            console.error('Respuesta del servidor:', error.response.data);
+            console.error('Código de estado:', error.response.status);
+        }
+        throw new Error('No se pudo obtener el juzgado relacionado a la oficialia. Por favor, verifica la conexión e intenta de nuevo.');
     }
 };
