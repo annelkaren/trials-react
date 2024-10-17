@@ -17,7 +17,6 @@ import { fetchEncargadosCarrito } from "../../../shared/services/PersonasService
 const HeaderBandejaSalida = ({
   errorMessages,
   loadBandejas,
-  folioEscaneado,
   searchQuery,
   setSearchQuery,
   encargadosCarrito,
@@ -121,10 +120,6 @@ const HeaderBandejaSalida = ({
 
         <Grid item xs={12} sm={12} md={2}>
           <Grid container sx={{ marginLeft: "2px" }} alignItems="center">
-            <Grid item>Folio escaneado:</Grid>
-            <Grid item sx={{ ml: 3 }} >
-              {folioEscaneado}
-            </Grid>
           </Grid>
         </Grid>
 
