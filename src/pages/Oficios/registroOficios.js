@@ -11,12 +11,13 @@ import keycloakConf from "../../api/keycloakConf";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
-
+import { generarFolio } from "./registroOficiosService";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
+    const [modalOpenOficioGenerado, setModalOpenOficioGenerado] = useState(false);
     const [errors, setErrors] = useState({});
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -34,7 +35,7 @@ const RegistroOficios = () => {
     });
 
     const formatos = {
-        'numeroExpediente': onlyAlphaNumeric,
+        'numeroExpediente': onlyNumbers,
         'anioExpediente': onlyNumbers,
         'asunto': onlyAlphaNumericSpace
     }
@@ -42,6 +43,20 @@ const RegistroOficios = () => {
     useEffect(() => {
         loadInstituciones();
     }, []);
+
+    const limpiarFormulario = () =>{
+        setFormData({
+            tipoOficio: "jurisdiccional",
+            numeroExpediente: "",
+            anioExpediente: "",
+            institucionId: "",
+            asunto: "",
+            fechaEmision: ""
+        });
+
+        setCarpeta({});
+
+    }
 
     const loadInstituciones = async () => {
         try {
@@ -86,16 +101,28 @@ const RegistroOficios = () => {
 
     };
 
-    const handlerSave = () => {
-        
+    const handlerSave = async () => {
+        try {
+            let dataSend = {
+                institucionId: formdata.institucionId,
+                fechaEmision: formdata.fechaEmision,
+                asunto: formdata.asunto,
+                carpetaId: carpeta.idCarpeta
+            }
 
+            let response = await generarFolio(getToken(), dataSend);
+            showAlertValidate('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
+            limpiarFormulario();
+        } catch (error) {
+
+        }
     };
 
     const handlerCancel = () => {
         // Implementar la lógica para cancelar
     };
 
-    const handleValidate = async () => {
+    const handleValidate = async (imprimirMensaje=true) => {
         const token = getToken();
         let rulesExpediente = {
             numeroExpediente: { required: true },
@@ -119,12 +146,14 @@ const RegistroOficios = () => {
                     actor: response.actor,
                     demandado: response.demandado
                 });
-
-                showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                if(imprimirMensaje){
+                    showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                }
+               
 
             } catch (error) {
                 setCarpeta({});
-                showAlertValidate('Los datos ingresados son incorrectos.', 'error', 'Error en la validación');
+                showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
             }
         }
 
@@ -143,14 +172,20 @@ const RegistroOficios = () => {
         }
 
         let validationErrors = validateFields(formdata, rules, showAlertValidate);
-        
-        if(formdata.institucionId == "otra"){
-            validationErrors.institucionId = "Seleccione una opción correcta" 
+
+        if (formdata.institucionId == "otra") {
+            validationErrors.institucionId = "Seleccione una opción correcta"
         }
-        
+
         setErrors(validationErrors);
-        if (Object.keys(validationErrors).length == 0) { 
-            handlerSave();
+        if (Object.keys(validationErrors).length == 0) {
+            if(formdata.tipoOficio == "jurisdiccional"){
+                handleValidate(false);
+                handlerSave();
+            }else{
+                handlerSave();
+            }
+           
         }
     }
 
@@ -162,7 +197,7 @@ const RegistroOficios = () => {
             </Box>
 
             <Grid container spacing={2}>
-                
+
                 <Grid item xs={12} sm={12} mb={2}>
                     <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}>
                         <FormLabel component="legend">Tipo de oficio:</FormLabel>
@@ -201,6 +236,9 @@ const RegistroOficios = () => {
                                 label="Año de expediente"
                                 variant="outlined"
                                 name="anioExpediente"
+                                inputProps={{
+                                    maxLength: 4,
+                                }}
                                 value={formdata.anioExpediente}
                                 onChange={handleInputChange}
                                 disabled={formdata.tipoOficio === "administrativo"}
@@ -284,7 +322,7 @@ const RegistroOficios = () => {
                             />
                         </Grid>
 
-                        
+
                     </>
                 )}
 
