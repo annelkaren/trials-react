@@ -13,26 +13,27 @@ import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import SearchInput from "../../../components/Search/SearchInput";
 import keycloakConf from "../../../api/keycloakConf";
 import { fetchEncargadosCarrito } from "../../../shared/services/PersonasService";
+import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const HeaderBandejaSalida = ({
   errorMessages,
+  setErrorMessages,
   loadBandejas,
-  folioEscaneado,
   searchQuery,
   setSearchQuery,
   encargadosCarrito,
   setEncargadosCarrito,
   setDrawerOpen,
-  setDialogOpen
+  setDialogOpen,
+  formData,
+  setFormData
 }) => {
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
-
-  const [formData, setFormData] = useState({
-    expediente: "",
-    año: "",
-    respEntrega: null,
-  });
+  const { showSnackbar } = useToastAlert();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   useEffect(() => {
     loadEncargadosCarrito();
@@ -49,7 +50,16 @@ const HeaderBandejaSalida = ({
   };
 
   const handleSubmitSalida = async (e) => {
+    const rules = {
+      respEntrega: { required: true },
+    };
+    const errors = validateFields(formData, rules, showAlertValidate);
+    if (Object.keys(errors).length > 0) {
+      setErrorMessages(errors);
+      return;
+    }
     setDialogOpen(true);
+    setErrorMessages({});
   };
 
   const handleCancel = () => {
@@ -61,7 +71,7 @@ const HeaderBandejaSalida = ({
   const handleResponsableChange = (event) => {
     setFormData((prevFormData) => ({
       ...prevFormData,
-      respEntrega: { id: event.target.value },
+      respEntrega:  encargadosCarrito.find((item) => item.id === event.target.value)
     }));
   };
 
@@ -97,7 +107,7 @@ const HeaderBandejaSalida = ({
           <FormControl
             fullWidth
             variant="outlined"
-            error={!!errorMessages.encargadoCarrito}
+            error={!!errorMessages.respEntrega}
           >
             <InputLabel id="select-responsable-entrega-label">Responsable de la entrega</InputLabel>
             <Select
@@ -113,18 +123,14 @@ const HeaderBandejaSalida = ({
                 </MenuItem>
               ))}
             </Select>
-            {errorMessages.encargadoCarrito && (
-              <FormHelperText>{errorMessages.encargadoCarrito}</FormHelperText>
+            {errorMessages.respEntrega && (
+              <FormHelperText>{errorMessages.respEntrega}</FormHelperText>
             )}
           </FormControl>
         </Grid>
 
         <Grid item xs={12} sm={12} md={2}>
           <Grid container sx={{ marginLeft: "2px" }} alignItems="center">
-            <Grid item>Folio escaneado:</Grid>
-            <Grid item sx={{ ml: 3 }} >
-              {folioEscaneado}
-            </Grid>
           </Grid>
         </Grid>
 
