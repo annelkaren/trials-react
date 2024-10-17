@@ -29,7 +29,6 @@ const RegistroOficios = () => {
         numeroExpediente: "",
         anioExpediente: "",
         institucionId: "",
-        otraInstitucion: "",
         asunto: "",
         fechaEmision: ""
     });
@@ -88,7 +87,8 @@ const RegistroOficios = () => {
     };
 
     const handlerSave = () => {
-        // Implementar la lógica para guardar
+        
+
     };
 
     const handlerCancel = () => {
@@ -123,6 +123,7 @@ const RegistroOficios = () => {
                 showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
 
             } catch (error) {
+                setCarpeta({});
                 showAlertValidate('Los datos ingresados son incorrectos.', 'error', 'Error en la validación');
             }
         }
@@ -137,14 +138,20 @@ const RegistroOficios = () => {
             numeroExpediente: { required: formdata.tipoOficio === "jurisdiccional" },
             anioExpediente: { required: formdata.tipoOficio === "jurisdiccional" },
             institucionId: { required: true },
-            otraInstitucion: { required: formdata.institucionId == "otra" },
             asunto: { required: true },
             fechaEmision: { required: true }
         }
 
-        const validationErrors = validateFields(formdata, rules, showAlertValidate);
-
+        let validationErrors = validateFields(formdata, rules, showAlertValidate);
+        
+        if(formdata.institucionId == "otra"){
+            validationErrors.institucionId = "Seleccione una opción correcta" 
+        }
+        
         setErrors(validationErrors);
+        if (Object.keys(validationErrors).length == 0) { 
+            handlerSave();
+        }
     }
 
     return (
@@ -155,6 +162,7 @@ const RegistroOficios = () => {
             </Box>
 
             <Grid container spacing={2}>
+                
                 <Grid item xs={12} sm={12} mb={2}>
                     <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}>
                         <FormLabel component="legend">Tipo de oficio:</FormLabel>
@@ -163,7 +171,7 @@ const RegistroOficios = () => {
                             value={formdata.tipoOficio}
                             exclusive
                             onChange={handleToggleChange}
-                            aria-label="¿Administrativo o Jurisdiccional?"
+                            aria-label="Tipo de oficio"
                         >
                             <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
                             <ToggleButton value="administrativo">Administrativo</ToggleButton>
