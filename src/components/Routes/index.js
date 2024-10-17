@@ -12,6 +12,7 @@ import Bandeja from '../../pages/Bandeja/Bandeja';
 import BandejaSalida from '../../pages/BandejaSalida/BandejaSalida';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
+import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -368,6 +369,14 @@ const router = createBrowserRouter([
         )
       },
        */
+      {
+        path: '/api/bandeja/asignados/',
+        element: (
+          <ProtectedRoute>
+            <BandejaAsignados />
+          </ProtectedRoute>
+        )
+      },
       
 
     ],
