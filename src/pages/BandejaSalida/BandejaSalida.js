@@ -30,7 +30,6 @@ const Bandeja = () => {
   );
   const [toastTitle, setToastTitle] = useState("Seleccione Registros");
   const [errorMessages, setErrorMessages] = useState({});
-  const [folioEscaneado, setFolioEscaneado] = useState("-");
   const [encargadosCarrito, setEncargadosCarrito] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
@@ -118,7 +117,6 @@ const Bandeja = () => {
       />
 
       <HeaderBandejaSalida
-        folioEscaneado={folioEscaneado}
         errorMessages={errorMessages}
         setErrorMessages={setErrorMessages}
         loadBandejas={loadBandejaSalida}
