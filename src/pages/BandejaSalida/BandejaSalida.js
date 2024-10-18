@@ -1,26 +1,19 @@
 import {
   Box,
   Divider,
-  Modal,
-  IconButton,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
 } from "@mui/material";
 
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../api/keycloakConf";
 import BandejaSalidaTable from "./Grid/BandejaSalidaTable";
-import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import ConfirmationModal from "./ConfirmationModal/ConfirmationModal";
+import Carrito from "./Carrito/Carrito";
 import ToastAlertInfo from "../../components/Alert/ToastAlertInfo/ToastAlertInfo";
-import { fetchSalidas } from "../../shared/services/DocumentoService";
+import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { fetchSalidas, turnadoDocumento } from "../../shared/services/DocumentoService";
+import { getReporteMovimiento } from "../../shared/services/MovimientoService";
 import { useNavigate } from "react-router-dom";
 import HeaderBandejaSalida from "./Grid/HeaderBandejaSalida";
-import CloseIcon from "@mui/icons-material/Close";
 
 const Bandeja = () => {
   const [bandejas, setData] = useState([]);
@@ -30,32 +23,18 @@ const Bandeja = () => {
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState("");
+  const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(
     "Ningun registro seleccionado."
   );
   const [toastTitle, setToastTitle] = useState("Seleccione Registros");
   const [errorMessages, setErrorMessages] = useState({});
-  const [folioEscaneado, setFolioEscaneado] = useState("-");
   const [encargadosCarrito, setEncargadosCarrito] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
-  const navigate = useNavigate();
-
-  const modalStyle = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    width: "35%",
-    bgcolor: "background.paper",
-    boxShadow: 24,
-    p: 4,
-    maxHeight: "80vh",
-    overflowY: "auto",
-  };
+  const [formData, setFormData] = useState({ respEntrega: null });
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
 
   useEffect(() => {
     loadBandejaSalida();
@@ -84,12 +63,32 @@ const Bandeja = () => {
     }
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
+  const handleConfirmarSalida = async () => {
+      let body = {
+        idList: cartItems.map(obj => obj.movid),
+        personaCarrito: formData.respEntrega.id
+      };
+      const token = getToken();
+      try {
+        let response = await turnadoDocumento(token, body);
+        console.log("response: ", response);
+        
+        let pdf = await getReporteMovimiento(token, response);
+        var blob = new Blob([pdf], { type: "application/pdf" });
+        let link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "ReporteMovimientoSalida.pdf";
+        link.click();
 
-  const handleConfirmSalida = async () => {
-    const token = getToken();
+        setFormData({ respEntrega: null });
+        setCartItems([]);
+        setConfirmationModalOpen(false);
+        loadBandejaSalida();
+        showSnackbar('Envío de Carrito exitoso', 'success');
+      } catch (error) {
+        console.error('Error al dar Salida a carrito:', error);
+        showSnackbar('¡Algo salió mal!', 'error');
+      }
   };
 
   const handleCloseToast = () => {
@@ -110,71 +109,25 @@ const Bandeja = () => {
 
   return (
     <>
-      <Modal
-        open={isModalOpen}
-        onClose={() => setModalOpen(false)}
-        aria-labelledby="modal-carrito-title"
-        aria-describedby="modal-carrito-description"
-      >
-        <Box sx={modalStyle}>
-          <h3 id="modal-carrito-title">Carrito</h3>
-          {cartItems.length === 0 ? (
-            <p id="modal-carrito-description">No hay items en el carrito.</p>
-          ) : (
-            <TableContainer component={Paper}>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell align="center">Folio</TableCell>
-                    <TableCell align="center">No. Expediente</TableCell>
-                    <TableCell align="center">Acciones</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {cartItems.map((item) => (
-                    <TableRow key={item.movid}>
-                      <TableCell align="center">{item.folio}</TableCell>
-                      <TableCell align="center">{item.expediente}</TableCell>
-                      <TableCell align="center">
-                        <IconButton
-                          onClick={() => handleRemoveFromCart(item.movid)}
-                        >
-                          <CloseIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          )}
-          {cartItems.length === 0 ? (
-            <></>
-          ) : (
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                marginTop: 2,
-                marginBottom: -4,
-              }}
-            >
-              <p>Total de registros: {cartItems.length}</p>
-            </Box>
-          )}
-        </Box>
-      </Modal>
+      <Carrito
+        isModalOpen={isModalOpen}
+        setModalOpen={setModalOpen}
+        cartItems={cartItems}
+        handleRemoveFromCart={handleRemoveFromCart}
+      />
 
       <HeaderBandejaSalida
-        folioEscaneado={folioEscaneado}
         errorMessages={errorMessages}
+        setErrorMessages={setErrorMessages}
         loadBandejas={loadBandejaSalida}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         encargadosCarrito={encargadosCarrito}
         setEncargadosCarrito={setEncargadosCarrito}
         setDrawerOpen={setModalOpen}
-        setDialogOpen={setDialogOpen}
+        setDialogOpen={setConfirmationModalOpen}
+        formData={formData}
+        setFormData={setFormData}
       />
 
       <Box sx={{ marginTop: 2, marginBottom: 3 }}>
@@ -198,14 +151,12 @@ const Bandeja = () => {
         setToastTitle={setToastTitle}
       />
 
-      <ConfirmationDialog
-        open={dialogOpen}
-        onClose={handleCloseDialog}
-        onConfirm={handleConfirmSalida}
-        message={dialogMessage}
-        title={"Confirmar Salida"}
-        btnLeft={"No, cancelar"}
-        btnRight={"Si, dar Salida"}
+      <ConfirmationModal
+        isModalOpen={confirmationModalOpen}
+        setModalOpen={setConfirmationModalOpen}
+        cartItems={cartItems}
+        handleConfirmarSalida={handleConfirmarSalida}
+        formData={formData}
       />
 
       <ToastAlertInfo

@@ -39,3 +39,20 @@ export const fetchSalidas = async (token, page = 0, size = 10, sort = '', key = 
       throw error;
     }
   };
+
+// Función para dar Salida a TURNADO
+export const turnadoDocumento = async (token, body) => {
+  try {
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, body, { 
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al cambiar estatus de items del carrito:', error);
+    throw error;
+  }
+};
