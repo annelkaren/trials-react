@@ -137,9 +137,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      // const juzgadosData = await fetchJuzgados(token, 0, 20); 
       const juzgadosData = await fetchJuzgadosAutocomplete(token, 0, 20);
-      console.log("JuzgadoData -->  ", juzgadosData)
       setJuzgados(juzgadosData.content || []);
     } catch (error) {
       console.error('Error al obtener los Juzgados:', error);
@@ -277,8 +275,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    console.log(`handleChange: ${name} = ${value}`);
-
     if (name === 'tipo.id') {
       const selectedTipoOficialia = tipos.find(tipo => tipo.id === value);
       const isMayor = selectedTipoOficialia && selectedTipoOficialia.nombre === 'Mayor';
