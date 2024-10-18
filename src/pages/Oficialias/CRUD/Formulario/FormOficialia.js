@@ -11,7 +11,9 @@ import {
   InputLabel,
   FormControl,
   Divider,
+  Autocomplete,
   Switch,
+  Typography,
   Checkbox,
   FormControlLabel
 } from '@mui/material';
@@ -27,6 +29,7 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchJuzgadoByOficialiaId } from '../../../../shared/services/JuzgadosService';
+import { fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
@@ -41,13 +44,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     estado: 'ACTIVE',
     juzgadoId: '',
     materiaNombres: [],
-    materiaId:[],
+    materiaId: [],
     sede: {
       id: ''
     },
     tipo: {
       id: '',
-      nombre: '' 
+      nombre: ''
     },
   });
 
@@ -57,24 +60,24 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const [errorMessages, setErrorMessages] = useState({});
   const [sedes, setSedes] = useState([]);
   const [tipos, setTipoOficialias] = useState([]);
-  const [tipoOfi, setTipoNombre] = useState("");  
-  
-  
+  const [tipoOfi, setTipoNombre] = useState("");
+
+
   const [materiaToAdd, setMateriaToAdd] = useState('');
-  const [singleSelect, setSingleSelect] = useState(false); 
+  const [singleSelect, setSingleSelect] = useState(false);
 
- 
+
   const [juzgadoToAdd, setJuzgadoToAdd] = useState('');
-  const [juzgadosSeleccionados, setJuzgadosSeleccionados] = useState([]);  
+  const [juzgadosSeleccionados, setJuzgadosSeleccionados] = useState([]);
 
 
-  
+
   useEffect(() => {
     loadMaterias();
     loadJuzgados();
     loadSedesAndDomicilios();
     loadTipoOficialia();
-  
+
     if (oficialiaToEdit) {
       getOficialiaById();
       getJuzgadoByOficialiaId();
@@ -85,11 +88,11 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           materiaNombres: oficialiaToEdit.materiaNombres ? [oficialiaToEdit.materiaNombres[0]] : [],
           materiaId: oficialiaToEdit.materiaId ? [oficialiaToEdit.materiaId[0]] : [],
         }));
-        setJuzgadosSeleccionados(prevJuzgados => 
+        setJuzgadosSeleccionados(prevJuzgados =>
           prevJuzgados.length > 0 ? [prevJuzgados[0]] : []
         );
       } else {
-        
+
         setFormData(prevData => ({
           ...prevData,
           ...oficialiaToEdit,
@@ -107,8 +110,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       }));
     }
   }, [token, oficialiaToEdit]);
-  
-  
+
+
 
   const loadTipoOficialia = async () => {
     try {
@@ -134,13 +137,15 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgadosData = await fetchJuzgados(token, 0, 20); 
-      setJuzgados(juzgadosData.content || []); 
+      // const juzgadosData = await fetchJuzgados(token, 0, 20); 
+      const juzgadosData = await fetchJuzgadosAutocomplete(token, 0, 20);
+      console.log("JuzgadoData -->  ", juzgadosData)
+      setJuzgados(juzgadosData.content || []);
     } catch (error) {
       console.error('Error al obtener los Juzgados:', error);
     }
   };
-  
+
 
   const loadSedesAndDomicilios = async () => {
     try {
@@ -152,13 +157,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       }
     } catch (error) {
       console.error('Error al obtener las sedes:', error);
-    } 
+    }
   };
 
 
   const handleAddMateria = (selectedValue) => {
     const isMayor = formData.tipo.nombre === "Mayor";
-    
+
     if (isMayor) {
       setFormData(prevFormData => ({
         ...prevFormData,
@@ -179,7 +184,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             ],
             materiaId: [
               ...prevFormData.materiaId,
-              selectedValue.id 
+              selectedValue.id
             ]
           }));
           setMateriaId(prevMateriaId => [...prevMateriaId, selectedValue.id]);
@@ -189,7 +194,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
     setMateriaToAdd('');
   };
-  
+
   const handleDeleteMateria = (materiaToDelete) => {
     setFormData(prevFormData => ({
       ...prevFormData,
@@ -197,7 +202,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       materiaId: prevFormData.materiaId.filter((id, index) => prevFormData.materiaNombres[index] !== materiaToDelete)
     }));
   };
-  
+
 
   const getOficialiaById = function () {
     const loadbyId = async () => {
@@ -209,7 +214,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           nombre: oficialia.nombre,
           tipo: oficialia.tipo
         }));
-        
+
         getJuzgadoByOficialiaId();
 
       } catch (error) {
@@ -220,7 +225,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   }
 
-  
+
   const getJuzgadoByOficialiaId = function () {
     const loadJuzgados = async () => {
       try {
@@ -239,13 +244,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     loadJuzgados();
   }
 
-  
+
 
   const clearMaterias = () => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      materiaNombres: [], 
-      materiaId: [] 
+      materiaNombres: [],
+      materiaId: []
     }));
   };
 
@@ -273,7 +278,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     console.log(`handleChange: ${name} = ${value}`);
-    
+
     if (name === 'tipo.id') {
       const selectedTipoOficialia = tipos.find(tipo => tipo.id === value);
       const isMayor = selectedTipoOficialia && selectedTipoOficialia.nombre === 'Mayor';
@@ -281,15 +286,15 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       setSingleSelect(isMayor);
       setFormData(prevData => ({
         ...prevData,
-        tipo: { 
+        tipo: {
           id: value,
           nombre: selectedTipoOficialia ? selectedTipoOficialia.nombre : ""
         }
       }));
-      if(isMayor){
+      if (isMayor) {
         clearMaterias();
         clearJuzgados();
-      } 
+      }
     } else if (name.startsWith('sede.')) {
       const fieldName = name.split('.')[1];
       setFormData(prevData => ({
@@ -307,7 +312,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       ...prevErrors,
       [name]: ''
     }));
-  };  
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -315,7 +320,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     const rules = {
       nombre: { required: true },
       estado: { required: true },
-      "tipo.id" : { required: true },
+      "tipo.id": { required: true },
       "sede.id": { required: true }
     };
 
@@ -326,13 +331,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     }
 
     if (!validateJuzgados()) {
-      return; 
+      return;
     }
 
     const uniqueMaterias = [...new Set(formData.materiaId)];
     const ids = materias
       .filter(obj => uniqueMaterias.includes(obj.id))
-      .map(obj => ({ id: obj.id}));
+      .map(obj => ({ id: obj.id }));
     let formDataToSubmit = {
       id: formData.id,
       estado: formData.estado,
@@ -377,18 +382,18 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       setJuzgadosSeleccionados([selectedJuzgado]);
     } else {
       const isJuzgadoExist = juzgadosSeleccionados.some((j) => j.id === selectedJuzgado.id);
-      
+
       if (!isJuzgadoExist) {
         setJuzgadosSeleccionados((prevJuzgados) => [...prevJuzgados, selectedJuzgado]);
       }
     }
 
     setJuzgadoToAdd('');
-};
-  
+  };
+
   const validateJuzgados = () => {
     const isMayor = formData.tipo.nombre === "Mayor";
-    
+
     if (isMayor) {
       if (juzgadosSeleccionados.length !== 1) {
         showSnackbar('Las oficialías de tipo Mayor deben tener exactamente un juzgado.', 'error');
@@ -400,10 +405,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         return false;
       }
     }
-    return true;  
+    return true;
   };
-
-  // eliminar juzgado... 
   const handleDeleteJuzgado = (juzgadoToDelete) => {
     setJuzgadosSeleccionados((prevJuzgados) =>
       prevJuzgados.filter((juzgado) => juzgado.id !== juzgadoToDelete.id)
@@ -411,10 +414,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   };
 
   const clearJuzgados = () => {
-    setJuzgadosSeleccionados([]);  
+    setJuzgadosSeleccionados([]);
     setFormData(prevFormData => ({
       ...prevFormData,
-      juzgadoId: '', 
+      juzgadoId: '',
     }));
   };
 
@@ -439,7 +442,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         <Divider />
       </Box>
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid item xs={4}  >
           <TextField
             name="nombre"
             label="Nombre"
@@ -451,8 +454,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           />
           {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
         </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-        <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
+        <Grid item xs={4} >
+          <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
             <InputLabel id="tipo-label">Tipo Oficialia</InputLabel>
             <Select
               labelId="tipo-label"
@@ -469,80 +472,9 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             {errorMessages['tipo.id'] && <FormHelperText>{errorMessages['tipo.id']}</FormHelperText>}
           </FormControl>
         </Grid>
-        
-        <Grid item xs={12} sm={12} md={8}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
-            <InputLabel id="sede-label">Domicilios</InputLabel>
-            <Select
-              labelId="sede-label"
-              name="sede.id"
-              value={formData.sede.id}
-              onChange={handleChange}
-              label="Domicilios"
-              error={!!errorMessages['sede.id']}
-            >
-              {sedes.map((sede) => (
-                <MenuItem key={sede.sedeId} value={sede.sedeId}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
-              ))}
-            </Select>
-            {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
-          </FormControl>
 
-            <h3>Agregar Materia</h3>
-            <Select
-              value={materiaToAdd.id || ''}
-              onChange={(e) => {
-                const selectedValue = e.target.value;
-                setMateriaToAdd(selectedValue.id);
-                handleAddMateria(selectedValue);
-              }}
-              displayEmpty
-              renderValue={materiaToAdd !== '' ? undefined : () => 'Seleccionar Materia'}
-              labelId="materia-label1"
-              name="materiaId"
-            >
-              {materias.map((materia) => (
-                <MenuItem key={materia.id} value={materia}>{materia.nombre}</MenuItem>
-              ))}
-            </Select>
 
-            <h3>Materias seleccionadas</h3>
-            {formData.materiaNombres.map((materia, index) => (
-              <Chip
-                key={index}
-                label={materia}
-                onDelete={() => handleDeleteMateria(materia)}
-                style={{ marginRight: 5, marginBottom: 5 }}
-              />
-            ))}
-
-            <h3>Agregar Juzgado</h3>
-            <Select
-              labelId="juzgado-label"
-              value={juzgadoToAdd || ''}
-              onChange={(e) => handleAddJuzgado(e.target.value)}
-              displayEmpty
-              renderValue={juzgadoToAdd !== '' ? undefined : () => 'Seleccionar Juzgado'}
-            >
-              {juzgados.map((juzgado) => (
-                <MenuItem key={juzgado.id} value={juzgado}>
-                  {juzgado.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-
-            <h3>Juzgados seleccionados</h3>
-            {juzgadosSeleccionados.map((juzgado, index) => (
-              <Chip
-                key={index}
-                label={juzgado.nombre}
-                onDelete={() => handleDeleteJuzgado(juzgado)}
-                style={{ marginRight: 5, marginBottom: 5 }}
-              />
-            ))}
-            {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
-          </Grid>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid item xs={4}>
           <FormControl fullWidth variant="outlined">
             <FormControlLabel
               control={
@@ -562,6 +494,137 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
         </Grid>
+
+        <Grid item xs={12} sm={12} >
+          <Grid item xs={8}>
+            <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
+              <InputLabel id="sede-label">Domicilios</InputLabel>
+              <Select
+                labelId="sede-label"
+                name="sede.id"
+                value={formData.sede.id}
+                onChange={handleChange}
+                label="Domicilios"
+                error={!!errorMessages['sede.id']}
+              >
+                {sedes.map((sede) => (
+                  <MenuItem key={sede.sedeId} value={sede.sedeId}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
+                ))}
+              </Select>
+              {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
+            </FormControl>
+          </Grid>
+          <Grid container spacing={2} mt={1}>
+            <Grid item xs={6}>
+              <Box mb={1}>
+                <Typography variant="h6" sx={{ minWidth: '150px' }}>Agregar Materias</Typography>
+              </Box>
+
+              <Select
+                value={materiaToAdd.id || ''}
+                onChange={(e) => {
+                  const selectedValue = e.target.value;
+                  setMateriaToAdd(selectedValue.id);
+                  handleAddMateria(selectedValue);
+                }}
+                displayEmpty
+                renderValue={materiaToAdd !== '' ? undefined : () => 'Seleccionar Materia'}
+                labelId="materia-label1"
+                name="materiaId"
+                fullWidth
+              >
+                {materias.map((materia) => (
+                  <MenuItem key={materia.id} value={materia}>{materia.nombre}</MenuItem>
+                ))}
+              </Select>
+            </Grid>
+
+            <Grid item xs={6}>
+
+
+              {formData.materiaNombres.length > 0 && (
+                <>
+
+                  <Typography variant="h6" sx={{ minWidth: '150px' }}>Materias seleccionadas</Typography>
+
+                  <Box >
+                    {formData.materiaNombres.map((materia, index) => (
+                      <Chip
+                        key={index}
+                        label={materia}
+                        onDelete={() => handleDeleteMateria(materia)}
+                        style={{ marginRight: 5, marginBottom: 5 }}
+                      />
+                    ))}
+                  </Box>
+                </>
+              )
+
+              }
+
+            </Grid>
+          </Grid>
+
+          <Grid container spacing={2} mt={1}>
+            <Grid item xs={6}>
+              <Box mb={1}>
+                <Typography variant="h6" sx={{ minWidth: '150px' }}>Agregar Juzgado</Typography>
+              </Box>
+              <Autocomplete
+                multiple
+                id="juzgado-label"
+                options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+                getOptionLabel={(option) => option.nombre}
+                groupBy={(option) => option.materia}
+                value={juzgadosSeleccionados}
+                onChange={(event, newValue) => {
+
+                  newValue.forEach(juzgado => handleAddJuzgado(juzgado));
+
+                  setFormData(prevData => ({
+                    ...prevData,
+                    juzgadoId: newValue.map(juzgado => juzgado.id)
+                  }));
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Seleccionar Juzgados"
+
+                    error={!!errorMessages.juzgadoId}
+                    helperText={errorMessages.juzgadoId || ''}
+                  />
+                )}
+                renderTags={() => null}
+              />
+            </Grid>
+
+            <Grid item xs={6}>
+
+              {juzgadosSeleccionados.length > 0 && (
+                <>
+                  <Typography variant="h6" sx={{ minWidth: '150px' }}>Juzgados seleccionados</Typography>
+                  <Box >
+                    {juzgadosSeleccionados.map((juzgado, index) => (
+                      <Chip
+                        key={index}
+                        label={juzgado.nombre}
+                        onDelete={() => handleDeleteJuzgado(juzgado)}
+                        style={{ marginRight: 5, marginBottom: 5 }}
+                      />
+                    ))}
+                    {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
+                  </Box>
+                </>
+              )
+              }
+
+
+            </Grid>
+          </Grid>
+
+        </Grid>
+
       </Grid>
     </form>
   );
