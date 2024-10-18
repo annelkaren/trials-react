@@ -3,6 +3,7 @@ import PaginationGeneric from "../../../components/Pagination/PaginationGeneric"
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
 import ChatIcon from '@mui/icons-material/Chat';
+import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -25,6 +26,9 @@ const RecepcionTable = ({
 ) => {
     return (
         <Box sx={{ width: '100%' }}>
+            <IndicadoresComponent 
+                isRecepcion={true} 
+            />
             <Paper sx={{ width: '100%', mb: 2 }}>
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
