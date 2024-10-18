@@ -15,9 +15,15 @@ import {
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import SendIcon from '@mui/icons-material/Send';
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SendButton from "../../../components/Button/SendButton";
+import ReplayIcon from '@mui/icons-material/Replay';
+import SendIcon from '@mui/icons-material/Send';
+import PublishIcon from '@mui/icons-material/Publish';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
+import ObservacionesIcon from '@mui/icons-material/Feedback';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -204,11 +210,43 @@ const TableBandejaAsignados= ({
                             {item.estatus}
                           </TableCell>
                           <TableCell align="center">
+                            <Tooltip title="">
+                              <ObservacionesIcon
+                                className="icon-color"
+                                onClick={() =>
+                                  null //handleSingleTurnar(item.movid)
+                                }
+                              />
+                            </Tooltip>
                             <Tooltip title="Turnar">
                               <SendIcon
                                 className="icon-color"
                                 onClick={() =>
-                                  handleSingleTurnar(item.movid)
+                                  null //handleSingleTurnar(item.movid)
+                                }
+                              />
+                            </Tooltip>
+                            <Tooltip title="Adjuntar">
+                              <SendIcon
+                                className="icon-color"
+                                onClick={() =>
+                                  null //handleSingleTurnar(item.movid)
+                                }
+                              />
+                            </Tooltip>
+                            <Tooltip title="Turnar">
+                              <SendIcon
+                                className="icon-color"
+                                onClick={() =>
+                                  null //handleSingleTurnar(item.movid)
+                                }
+                              />
+                            </Tooltip>
+                            <Tooltip title="Turnar">
+                              <SendIcon
+                                className="icon-color"
+                                onClick={() =>
+                                  null //handleSingleTurnar(item.movid)
                                 }
                               />
                             </Tooltip>
