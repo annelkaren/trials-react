@@ -3,6 +3,7 @@ import PaginationGeneric from "../../../components/Pagination/PaginationGeneric"
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
 import ChatIcon from '@mui/icons-material/Chat';
+import { useNavigate } from "react-router-dom";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -13,6 +14,9 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
     },
 }));
 
+
+
+
 const RecepcionTable = ({
     bandejas,
     pageable,
@@ -22,7 +26,13 @@ const RecepcionTable = ({
     setRowsPerPage
 }
 
+
 ) => {
+    const navigate = useNavigate();
+    const handleRecepcion = (item) => {
+        
+        navigate('/api/bandeja/recepcion/anexos', { state: { item } });
+    }
     return (
         <Box sx={{ width: '100%' }}>
             <Paper sx={{ width: '100%', mb: 2 }}>
@@ -55,7 +65,7 @@ const RecepcionTable = ({
                                         <Tooltip title="Devolver">
                                             <UndoIcon className='icon-color' />
                                         </Tooltip>
-                                        <Tooltip title="Recepción">
+                                        <Tooltip title="Recepción" onClick={ () => {handleRecepcion(item)} }>
                                             <AddTaskIcon className='icon-color' />
                                         </Tooltip>
                                         <Tooltip title="Observaciones">

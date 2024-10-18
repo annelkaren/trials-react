@@ -5,6 +5,8 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { UpdateEstatusAnexos } from "../BandejaService";
+import { useLocation } from "react-router-dom";
+import { fetchItemById } from "./BandejaService";
 
 const Recepcion = () => {
     const [modalOpen, setModalOpen] = useState(false);
@@ -12,22 +14,34 @@ const Recepcion = () => {
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
+    const location = useLocation();
+    const { item } = location.state || {};
 
     useEffect(() => {
         const interval = setInterval(() => {
             const now = new Date();
             setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
         }, 1000);
-
+        loadData()
         return () => clearInterval(interval);
     }, []);
 
+
+    const loadData =  async() => {
+        try {
+            const data = await fetchItemById(getToken(), item.id);
+            setFormData(data);
+        } catch (error) {
+            
+        }
+    }
+
     const [formData, setFormData] = useState({
-        folio: "2",
-        expediente: "3",
-        tipo: "4",
-        digitalizacion: "53434",
-        anexos: [{ id: 1, estado: 1, nombre: "CURP" }, { id: 2, estado: 0, nombre: "INE" }]
+        folio: "",
+        expediente: "",
+        tipoEntrada: "",
+        digitalizacion: "",
+        anexos: []
     })
 
     const handleSubmit = async () => {
@@ -112,7 +126,7 @@ const Recepcion = () => {
                 <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Tipo: ${formData.tipo}`}</Typography>
+                <Typography variant="body1">{`Tipo: ${formData.tipoEntrada}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
                 <Typography variant="body1">{`Digitalización: ${formData.digitalizacion}`}</Typography>
