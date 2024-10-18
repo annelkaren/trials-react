@@ -56,3 +56,22 @@ export const turnadoDocumento = async (token, body) => {
     throw error;
   }
 };
+
+
+export const fetchIndicadores = async (token, isRecepcion) => {
+  try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/indicadores`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+          },
+          params: {
+            isRecepcion,
+          },
+      });
+      
+      return response.data;
+  } catch (error) {
+      console.error('Error al obtener indicadores:', error);
+      throw error;
+  }
+};
