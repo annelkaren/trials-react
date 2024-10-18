@@ -17,7 +17,7 @@ const style = {
   width: '100%',
 };
 
-const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave }) => {
+const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handleRefresh }) => {
   const [motivoPersonalizado, setMotivoPersonalizado] = useState(''); 
   const [motivo, setMotivo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -60,6 +60,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave }) => 
       await createMotivoDevolucion(token, motivoFinal, documentoId);
       handleSave(motivoFinal);
       handleSaveSuccess(); 
+      handleRefresh();
     } catch (error) {
       console.error('Error al crear el motivo de devolución:', error);
       setError('Hubo un error al guardar el motivo de devolución. Por favor, intente nuevamente.');
@@ -139,7 +140,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave }) => 
             disabled={isLoading || !motivo}
             sx={{ mr: 2 }} 
           >
-            {isLoading ? 'Guardando...' : 'Guardar'}
+            {isLoading ? 'Devolviendo...' : 'Devolver'}
           </Button>
         </Box>
       </Box>
