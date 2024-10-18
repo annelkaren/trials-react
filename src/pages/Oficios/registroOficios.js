@@ -334,7 +334,7 @@ const RegistroOficios = () => {
                 onClose={() => setModalOpenInstitucion(false)}
 
                 onConfirm={() => { references.current?.guardar() }}
-                title="Alta de institución"
+                title="Agregar institución"
                 message={
                     <FormInstitucion
                         token={getToken()}
@@ -347,8 +347,8 @@ const RegistroOficios = () => {
                         ref={(el) => { references.current = el; }}
                     />
                 }
-                btnLeft="Salir"
-                btnRight="Crear"
+                btnLeft="Cancelar"
+                btnRight="Guardar"
                 widthGeneric="90%"
                 autoClose={false}
             ></ConfirmationDialog>
