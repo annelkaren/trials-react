@@ -372,7 +372,7 @@ const router = createBrowserRouter([
        */
 
       {
-        path: '/api/registro/oficios/',
+        path: '/api/workflow/oficio/',
         element: (
           <ProtectedRoute>
             <RegistroOficios />
