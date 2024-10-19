@@ -33,7 +33,7 @@ const SweetAlert = {
 
   showError: (message) => {
     Swal.fire({
-      title: "Error",
+      title: "¡Error!",
       text: `El registro de ${message} no fue eliminado`,
       icon: "error",
       confirmButtonText: "Aceptar",
