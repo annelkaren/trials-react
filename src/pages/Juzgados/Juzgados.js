@@ -59,8 +59,7 @@ const Juzgados = () => {
       setToastMessage('Registro eliminado con éxito');
       setToastType('success');
     } catch (error) {
-      console.error('Error eliminando registro:', error);
-      setToastMessage('El registro no fue eliminado');
+      setToastMessage(error.response.data[0].message);
       setToastType('error');
     }
     setToastOpen(true);

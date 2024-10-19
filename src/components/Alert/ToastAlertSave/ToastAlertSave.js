@@ -39,9 +39,9 @@ export const ToastAlertSaveProvider = ({ children }) => {
   const getIcon = () => {
     switch (snackbarSeverity) {
       case 'success':
-        return <CheckCircleIcon style={{ color: 'white' }} />;
+        return <CheckCircleIcon style={{ color: 'green' }} />;
       case 'error':
-        return <ErrorIcon style={{ color: 'white' }} />;
+        return <ErrorIcon style={{ color: 'red' }} />;
       case 'info':
         return <InfoIcon style={{ color: 'white' }} />;
       default:
@@ -67,11 +67,9 @@ export const ToastAlertSaveProvider = ({ children }) => {
           style={{
             display: 'flex',
             alignItems: 'center',
-            backgroundColor:
-              snackbarSeverity === 'success' ? 'green' :
-              snackbarSeverity === 'error' ? 'red' :
-              snackbarSeverity === 'info' ? 'blue' : 'gray',
-            color: 'white',
+            backgroundColor: 'white',
+            color: snackbarSeverity === 'success' ? 'green' : 'red',
+            borderBottom: snackbarSeverity === 'success' ? '3px solid #66bb6a' : '3px solid #db5858',
           }}
           message={
             <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -80,9 +78,9 @@ export const ToastAlertSaveProvider = ({ children }) => {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <div style={{ fontWeight: 'bold' }}>
-                  {snackbarSeverity === 'success' ? '¡Excelente!' : 'Error'}
+                  {snackbarSeverity === 'success' ? '¡Excelente!' : '¡Error!'}
                 </div>
-                <div>
+                <div style={{ color: 'black' }}>
                   {snackbarMessage}
                 </div>
               </div>

@@ -1,9 +1,11 @@
+import React, { useState } from 'react';
 import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
 import ChatIcon from '@mui/icons-material/Chat';
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
+import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -21,9 +23,24 @@ const RecepcionTable = ({
     setPage,
     rowsPerPage,
     setRowsPerPage
-}
+}) => {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedExpediente, setSelectedExpediente] = useState(null);
 
-) => {
+    const handleOpenModal = (expediente, documentoId) => {
+        setSelectedExpediente({expediente, documentoId}); 
+        setIsModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setSelectedExpediente(null);
+    };
+
+    const handleSave = (data) => {
+        handleCloseModal();
+    };
+
     return (
         <Box sx={{ width: '100%' }}>
             <IndicadoresComponent 
@@ -54,10 +71,13 @@ const RecepcionTable = ({
                                     <TableCell>{item.tipoEntrada}</TableCell>
                                     <TableCell>{item.origen}</TableCell>
                                     <TableCell>{item.concepto}</TableCell>
-                                    <TableCell> {new Date(item.fechaHoraEnvio).toLocaleString()} </TableCell>
+                                    <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
                                     <TableCell>
                                         <Tooltip title="Devolver">
-                                            <UndoIcon className='icon-color' />
+                                        <UndoIcon 
+                                            className='icon-color' 
+                                            onClick={() => handleOpenModal(item.expediente, item.id)} 
+                                        />
                                         </Tooltip>
                                         <Tooltip title="Recepción">
                                             <AddTaskIcon className='icon-color' />
@@ -66,7 +86,6 @@ const RecepcionTable = ({
                                             <ChatIcon className='icon-color' />
                                         </Tooltip>
                                     </TableCell>
-
                                 </StyledTableRow>
                             ))}
                             {bandejas.length === 0 && (
@@ -87,6 +106,12 @@ const RecepcionTable = ({
                     setRowsPerPage={setRowsPerPage}
                 />
             </Paper>
+            <ReturnTurnadoModal
+                isOpen={isModalOpen}
+                handleClose={handleCloseModal}
+                expediente={selectedExpediente}
+                handleSave={handleSave}
+            />
         </Box>
     )
 };
