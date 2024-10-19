@@ -33,7 +33,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
 
       <Grid item xs={4}>
         <TextField
-          label="Apellido materno (opcional)"
+          label="Apellido materno"
           name={`${prefix}.apellidoMaterno`}
           onChange={handleInputChange}
           fullWidth
@@ -82,7 +82,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
         </Grid>
       )}
 
-      <Grid item xs={8}>
+      <Grid item xs={4}>
         <TextField
           label="Domicilio"
           name={`${prefix}.domicilio`}

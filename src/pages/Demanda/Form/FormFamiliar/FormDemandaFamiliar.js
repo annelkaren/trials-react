@@ -415,13 +415,14 @@ export default function FormDemandaFamiliar() {
       <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
         <form>
           <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item xs={12}>
+            <Grid item xs={8}>
               <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="Actor" />
                 <Tab label="Demandado" />
                 <Tab label="General" />
               </Tabs>
             </Grid>
+            <Grid item xs={4}></Grid>
 
             {tabvalue === 0 && (
               <>
