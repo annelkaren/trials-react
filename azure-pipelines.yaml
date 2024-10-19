@@ -1,0 +1,120 @@
+# Node.js with React
+# Build a Node.js project that uses React.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+  - main
+  - develop
+
+variables:
+  # Container registry service connection established during pipeline creation
+  dockerRegistryServiceConnection: '61927f2e-b580-4647-9b3a-6b59e0eb9f32'
+  imageRepository: 'trialsreact'
+  containerRegistry: 'pjpuebla.azurecr.io'
+  dockerfilePath: '**/Dockerfile'
+  tag: '$(Build.BuildNumber)'
+  vmImageName: 'ubuntu-latest'
+
+stages:
+  - stage: Build
+    displayName: Build and push stage
+    jobs:
+      - job: Build
+        displayName: Build
+        pool:
+          vmImage: $(vmImageName)
+        steps:
+          - task: UseNode@1
+            inputs:
+              version: '20.x'
+            displayName: 'Install Node.js'
+
+          - script: |
+              yarn install
+              yarn build
+              pwd
+              cp .env.alpha .env.staging
+            displayName: 'yarn install and build'
+
+          - script: |
+              cp .env.alpha .env.staging
+            displayName: 'Prepare Alpha'
+            condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+
+          - script: |
+              cp .env.beta .env.staging
+            displayName: 'Prepare Beta'
+            condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+
+          - task: Docker@2
+            condition: and(succeeded(), in(variables['Build.SourceBranch'], 'refs/heads/develop', 'refs/heads/main'))
+            displayName: Build and push an image to container registry
+            inputs:
+              command: buildAndPush
+              repository: $(imageRepository)
+              dockerfile: $(dockerfilePath)
+              containerRegistry: $(dockerRegistryServiceConnection)
+              tags: |
+                $(tag)
+
+  - stage: Deploy
+    dependsOn: Build
+    jobs:
+      - deployment: Deploy_Alpha
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+        pool:
+          vmImage: $(vmImageName)
+        environment: alpha-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: KubernetesManifest@1
+                  name: bake
+                  displayName: Kustomize
+                  inputs:
+                    action: bake
+                    renderType: kustomize
+                    containers: '$(containerRegistry)/$(imageRepository):$(tag)'
+                    kustomizationPath: '$(Build.SourcesDirectory)/kustomize/overlays/alpha'
+                    namespace: 'trials'
+
+                - task: KubernetesManifest@1
+                  displayName: Deploy
+                  inputs:
+                    action: deploy
+                    kubernetesServiceConnection: 'alpha-latest-trials-1726267947420'
+                    namespace: 'trials'
+                    manifests: $(bake.manifestsBundle)
+
+      - deployment: Deploy_Beta
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        pool:
+          vmImage: $(vmImageName)
+        environment: beta-test
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: KubernetesManifest@1
+                  name: bake
+                  displayName: Kustomize
+                  inputs:
+                    action: bake
+                    renderType: kustomize
+                    containers: '$(containerRegistry)/$(imageRepository):$(tag)'
+                    kustomizationPath: '$(Build.SourcesDirectory)/kustomize/overlays/beta'
+                    namespace: 'trials'
+
+                - task: KubernetesManifest@1
+                  displayName: Deploy
+                  inputs:
+                    action: deploy
+                    kubernetesServiceConnection: 'beta-test-trials-1729214160171'
+                    namespace: 'trials'
+                    manifests: $(bake.manifestsBundle)

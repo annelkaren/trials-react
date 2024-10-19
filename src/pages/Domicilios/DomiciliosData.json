@@ -1,0 +1,36 @@
+{
+    "domicilios": [
+        {
+            "psid": "123e4567-e89b-12d3-a456-426614174000",
+            "nversion": 1,
+            "scalle": "Avenida Siempre Viva",
+            "sinterior": "101",
+            "sexterior": "102",
+            "scolonia": "Centro",
+            "ncp": "12345",
+            "smunicipio": "Springfield",
+            "sestado": "Illinois",
+            "sstate": "A",
+            "tfechaalta": "2024-08-08T12:34:56Z",
+            "tfechaedita": "2024-08-08T12:34:56Z",
+            "susuarioalta": "223e4567-e89b-12d3-a456-426614174001",
+            "susuarioedita": "323e4567-e89b-12d3-a456-426614174002"
+          },
+          {
+            "psid": "223e4567-e89b-12d3-a456-426614174003",
+            "nversion": 2,
+            "scalle": "Calle Falsa",
+            "sinterior": "201",
+            "sexterior": "202",
+            "scolonia": "Norte",
+            "ncp": "67890",
+            "smunicipio": "Shelbyville",
+            "sestado": "Texas",
+            "sstate": "D",
+            "tfechaalta": "2024-08-09T14:45:56Z",
+            "tfechaedita": "2024-08-09T14:45:56Z",
+            "susuarioalta": "423e4567-e89b-12d3-a456-426614174004",
+            "susuarioedita": "523e4567-e89b-12d3-a456-426614174005"
+          }
+    ]
+}

@@ -1,0 +1,134 @@
+import React from 'react';
+import {
+    Box,
+    Paper,
+    styled,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Tooltip
+} from '@mui/material';
+import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+import ApprovalIcon from '@mui/icons-material/Approval';
+import PrintIcon from '@mui/icons-material/Print';
+import { getCaratula, getSello } from '../../Demanda/DemandaService';
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
+    '&:nth-of-type(odd)': {
+        backgroundColor: theme.palette.action.hover,
+    },
+    '&:last-child td, &:last-child th': {
+        border: 0,
+    },
+}));
+
+const CarpetaTable = ({
+    data,
+    token,
+    pageable,
+    page,
+    setPage,
+    rowsPerPage,
+    setRowsPerPage
+}) => {
+    const { showSnackbar } = useToastAlert();
+
+    const handleDownloadSello = async (item) => {
+        try {
+            const sello = await getSello(token, item.id);
+            let blob = new Blob([sello], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = item.ruta
+            link.click()
+        } catch (error) {
+            console.error('Error al generar el documento:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
+    }
+
+    const handleDownloadCaratula = async (item) => {
+        try {
+            const sello = await getCaratula(token, item.id);
+            let blob = new Blob([sello], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = item.ruta
+            link.click()
+        } catch (error) {
+            console.error('Error al generar el documento:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
+    }
+
+
+    const sortedData = [...data].sort((a, b) => new Date(b.fechaRegistro) - new Date(a.fechaRegistro));
+
+    return (
+        <Box sx={{ width: '100%' }}>
+            <Paper sx={{ width: '100%', mb: 2 }}>
+                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
+                    <Table stickyHeader sx={{ minWidth: 750 }}>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell className='table-header'>Folio</TableCell>
+                                <TableCell className='table-header'>No. Expediente</TableCell>
+                                <TableCell className='table-header'>Estatus</TableCell>
+                                <TableCell className='table-header'>Materia</TableCell>
+                                <TableCell className='table-header'>Tipo Entrada</TableCell>
+                                <TableCell className='table-header'>Fecha y hora</TableCell>
+                                <TableCell className='table-header'>Acciones</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {sortedData.map((item, index) => (
+                                <StyledTableRow
+                                    key={index}
+                                    hover
+                                    style={{ cursor: 'pointer' }}
+                                >
+                                    <TableCell>{item.folio}</TableCell>
+                                    <TableCell>{item.expediente}</TableCell>
+                                    <TableCell>{item.estatus}</TableCell>
+                                    <TableCell>{item.materia}</TableCell>
+                                    <TableCell>{item.tipoEntrada}</TableCell>
+                                    <TableCell>{new Date(item.fechaRegistro).toLocaleString()}</TableCell>
+                                    <TableCell align="left">
+                                        <Tooltip title="Impresión de sello">
+                                            <ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} />
+                                        </Tooltip>
+                                        {(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'PROMOCION') && (
+                                            <Tooltip title="Impresión de carátula">
+                                                <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />
+                                            </Tooltip>
+                                        )}
+                                    </TableCell>
+                                </StyledTableRow>
+                            ))}
+                            {sortedData.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={7} align="center">
+                                        No hay registros disponibles.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+                <PaginationGeneric
+                    pageable={pageable}
+                    page={page}
+                    setPage={setPage}
+                    rowsPerPage={rowsPerPage}
+                    setRowsPerPage={setRowsPerPage}
+                />
+            </Paper>
+        </Box>
+    );
+};
+
+export default CarpetaTable;

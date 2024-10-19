@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trials-react
+spec:
+  replicas: 1
+  selector: { }
+  template:
+    spec:
+      serviceAccountName: build-robot
+      containers:
+        - name: trials-ui
+          image: pjpuebla.azurecr.io/trialsreact:0.0.1
+          ports:
+            - name: http
+              containerPort: 80
