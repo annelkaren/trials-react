@@ -71,7 +71,7 @@ const Bandeja = () => {
       const token = getToken();
       try {
         let response = await turnadoDocumento(token, body);
-        console.log("response: ", response);
+        
         
         let pdf = await getReporteMovimiento(token, response);
         var blob = new Blob([pdf], { type: "application/pdf" });
