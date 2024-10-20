@@ -17,7 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SendButton from "../../../components/Button/SendButton";
-import ReplayIcon from '@mui/icons-material/Replay';
+import DevolverIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
 import PublishIcon from '@mui/icons-material/Publish';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
@@ -78,9 +78,14 @@ const TableBandejaAsignados= ({
   const handleSingleTurnar = (movid) => {
     const itemToAdd = bandejas.find((item) => item.movid === movid);
     const isItemInCart = cartItems.some((cartItem) => cartItem.movid === movid);
-    if (!isItemInCart && itemToAdd) {
-      setCartItems([...cartItems, itemToAdd]);
-    }
+    // if (!isItemInCart && itemToAdd) {
+    //   setCartItems([...cartItems, itemToAdd]);
+    // }
+    // alert(movid);
+
+    setToastTitle("Turnado");
+    setToastMessage("Expediente");
+    setToastOpen(true);
   };
 
   const handleSelectAll = (event) => {
@@ -184,8 +189,8 @@ const TableBandejaAsignados= ({
                           key={item.movid}
                           hover
                           style={{ cursor: "pointer" }}
-                          selected={isItemSelected}
-                          onClick={() => handleSelectRow(item.movid)}
+                          //selected={isItemSelected}
+                          //onClick={() => handleSelectRow(item.movid)}
                         >
                           <TableCell padding="checkbox">
                             <Checkbox
@@ -210,7 +215,7 @@ const TableBandejaAsignados= ({
                             {item.estatus}
                           </TableCell>
                           <TableCell align="center">
-                            <Tooltip title="">
+                            <Tooltip title={item.observaciones}>
                               <ObservacionesIcon
                                 className="icon-color"
                                 onClick={() =>
@@ -218,8 +223,8 @@ const TableBandejaAsignados= ({
                                 }
                               />
                             </Tooltip>
-                            <Tooltip title="Turnar">
-                              <SendIcon
+                            <Tooltip title="Publicar">
+                              <PublishIcon
                                 className="icon-color"
                                 onClick={() =>
                                   null //handleSingleTurnar(item.movid)
@@ -227,7 +232,15 @@ const TableBandejaAsignados= ({
                               />
                             </Tooltip>
                             <Tooltip title="Adjuntar">
-                              <SendIcon
+                              <AttachFileIcon
+                                className="icon-color"
+                                onClick={() =>
+                                  null //handleSingleTurnar(item.movid)
+                                }
+                              />
+                            </Tooltip>
+                            <Tooltip title="Notificaciones">
+                              <NotificationsIcon
                                 className="icon-color"
                                 onClick={() =>
                                   null //handleSingleTurnar(item.movid)
@@ -238,12 +251,20 @@ const TableBandejaAsignados= ({
                               <SendIcon
                                 className="icon-color"
                                 onClick={() =>
+                                  handleSingleTurnar(item.id)
+                                }
+                              />
+                            </Tooltip>
+                            <Tooltip title="Devolver">
+                              <DevolverIcon
+                                className="icon-color"
+                                onClick={() =>
                                   null //handleSingleTurnar(item.movid)
                                 }
                               />
                             </Tooltip>
-                            <Tooltip title="Turnar">
-                              <SendIcon
+                            <Tooltip title="Crear Pieza">
+                              <DriveFolderUploadIcon
                                 className="icon-color"
                                 onClick={() =>
                                   null //handleSingleTurnar(item.movid)

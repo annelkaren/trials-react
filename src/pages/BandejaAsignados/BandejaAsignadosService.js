@@ -29,3 +29,39 @@ export const fetchAsignados = async (token, page = 0, size = 10, sort = '', key 
     throw error;
   }
 };
+
+export const postTurnado = async (token, turnados, persona) => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados`, { 
+      headers: {
+        Authorization: `Bearer ${token}`,
+      }
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los documentos asignados:', error);
+    throw error;
+  }
+};
+
+export const fetchNotificaciones = async (token, page = 0, size = 10, sort = '', key = '', expediente) => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados`, { 
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        page,
+        size,
+        sort,
+        key
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los documentos asignados:', error);
+    throw error;
+  }
+};
