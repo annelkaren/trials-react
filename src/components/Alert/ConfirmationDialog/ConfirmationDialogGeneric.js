@@ -5,11 +5,13 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Button from '@mui/material/Button';
 
-const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft, btnRight }) => {
+const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft, btnRight, widthGeneric="700px", autoClose=true }) => {
   const dialogTitleStyle = { textAlign: 'left', fontWeight: 'bold', fontSize: '22px', color: '#000000B3' };
   const dialogContentStyle = { textAlign: 'left', wordWrap: 'break-word', overflowWrap: 'break-word'};
   const dialogActionsStyle = { justifyContent: 'right' };
   const buttonStyle = { textTransform: 'none' };
+
+  
 
   return (
     <Dialog 
@@ -17,7 +19,7 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft,
     onClose={onClose}
     PaperProps={{
       style: {
-        width: '700px',
+        width: widthGeneric,
         maxWidth: '90vw',
         padding: '5px',
         position: 'fixed',
@@ -32,6 +34,7 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft,
       <DialogContent style={dialogContentStyle}>
         {message}
       </DialogContent>
+
       <DialogActions style={dialogActionsStyle}>
         <Button
           variant="outlined"
@@ -45,7 +48,9 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft,
           variant="outlined"
           onClick={() => {
             onConfirm();
-            onClose();
+            if(autoClose){
+              onClose();
+            }
           }}
           style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
           className="button-save"

@@ -35,7 +35,6 @@ const Oficialias = () => {
       const [oficialiasData] = await Promise.all([
         fetchOficialias(token, page, rowsPerPage),
       ]);
-      console.log("jrje", oficialiasData);
 
       // Agrupar materias por oficialía
       const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {

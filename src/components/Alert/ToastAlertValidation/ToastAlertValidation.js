@@ -29,9 +29,9 @@ export const ToastAlertValidation = ({ children }) => {
   const getIcon = () => {
     switch (snackbarSeverity) {
       case 'success':
-        return <CheckCircleIcon style={{ color: 'white' }} />;
+        return <CheckCircleIcon style={{ color: 'green' }} />;
       case 'error':
-        return <ErrorIcon style={{ color: 'white' }} />;
+        return <ErrorIcon style={{ color: 'red' }} />;
       case 'info':
         return <InfoIcon style={{ color: 'white' }} />;
       default:
@@ -57,11 +57,9 @@ export const ToastAlertValidation = ({ children }) => {
           style={{
             display: 'flex',
             alignItems: 'center',
-            backgroundColor:
-              snackbarSeverity === 'success' ? 'green' :
-              snackbarSeverity === 'error' ? 'red' :
-              snackbarSeverity === 'info' ? 'orange' : 'gray',
-            color: 'white',
+            backgroundColor: 'white',
+            color: snackbarSeverity === 'success' ? 'green' : 'red',
+            borderBottom: snackbarSeverity === 'success' ? '3px solid #66bb6a' : '3px solid #db5858',
           }}
           message={
             <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -72,7 +70,7 @@ export const ToastAlertValidation = ({ children }) => {
                 <div style={{ fontWeight: 'bold' }}>
                   {snackbarTitle}
                 </div>
-                <div>
+                <div style={{ color: 'black' }}>
                   {snackbarMessage}
                 </div>
               </div>

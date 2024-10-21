@@ -17,15 +17,15 @@ const Acciones = ({ accion1, textoBoton1 = "Guardar", accion2, textoAccion2 = "C
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             {/* Sección de botones */}
             <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <Button type="submit" variant="contained" color="success" onClick={accion1}>
+                <Button type="submit" variant="contained"  className="button-save" onClick={accion1}>
                     <Typography variant="button">{textoBoton1}</Typography> 
                 </Button>
                 <Button
                     type="button"
                     variant="contained"
-                    color="error"
+                    className="button-close"
                     onClick={accion2}
-                    sx={{ ml: 1 }}
+                    style={{ marginLeft: '10px' }}
                 >
                     <Typography variant="button">{textoAccion2}</Typography> 
                 </Button>

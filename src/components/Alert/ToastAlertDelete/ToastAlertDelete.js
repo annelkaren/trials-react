@@ -5,22 +5,23 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
-import { styled } from '@mui/system';
+import { borderBottom, styled } from '@mui/system';
 
 const StyledSnackbarContent = styled(SnackbarContent)(({ type }) => ({
-  backgroundColor: type === 'success' ? 'green' : 'red',
-  color: 'white',
+  backgroundColor: 'white',
+  color: type === 'success' ? 'green' : 'red',
   display: 'flex',
   alignItems: 'center',
   padding: '8px 16px',
   borderRadius: 4,
+  borderBottom: type === 'success' ? '3px solid #66bb6a' : '3px solid #db5858',
   width: 'auto',
   maxWidth: 'calc(100% - 32px)',
 }));
 
 const ToastAlertDelete = ({ open, onClose, message, type }) => {
   const icon = type === 'success' ? <CheckCircleIcon /> : <ErrorIcon />;
-  
+
   return (
     <Snackbar
       open={open}
@@ -46,9 +47,9 @@ const ToastAlertDelete = ({ open, onClose, message, type }) => {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ fontWeight: 'bold' }}>
-                {type === 'success' ? '¡Excelente!' : 'Error'}
+                {type === 'success' ? '¡Excelente!' : '¡Error!'}
               </div>
-              <div>
+              <div style={{ color: 'black' }}>
                 {message}
               </div>
             </div>

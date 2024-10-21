@@ -7,11 +7,13 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Personas/Personas';
 import Oficialias from '../../pages/Oficialias/Oficialias';
 import Salas from '../../pages/Salas/Salas';
-import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion' 
+import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion'
 import Bandeja from '../../pages/Bandeja/Bandeja';
 import BandejaSalida from '../../pages/BandejaSalida/BandejaSalida';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
+import Asignado from '../../pages/Bandeja/Asignado/Asignado';
+import RegistroOficios from '../../pages/Oficios/registroOficios';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -188,7 +190,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/demanda',
         element: (
           <ProtectedRoute>
-            <Demanda/>
+            <Demanda />
           </ProtectedRoute>
         ),
       },
@@ -197,7 +199,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/exhorto',
         element: (
           <ProtectedRoute>
-            <FormularioExhortos/>
+            <FormularioExhortos />
           </ProtectedRoute>
         ),
       },
@@ -206,7 +208,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/demanda/add',
         element: (
           <ProtectedRoute>
-          <FormDemanda/>
+            <FormDemanda />
           </ProtectedRoute>
         ),
       },
@@ -215,7 +217,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/demanda/edit',
         element: (
           <ProtectedRoute>
-           <EditFormDemanda/>
+            <EditFormDemanda />
           </ProtectedRoute>
         ),
       },
@@ -225,7 +227,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/demanda/familiar',
         element: (
           <ProtectedRoute>
-           <FormDemandaFamiliar/>
+            <FormDemandaFamiliar />
           </ProtectedRoute>
         ),
       },
@@ -233,7 +235,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/promocion',
         element: (
           <ProtectedRoute>
-            <Promocion/>
+            <Promocion />
           </ProtectedRoute>
         ),
       },
@@ -376,7 +378,15 @@ const router = createBrowserRouter([
         )
       },
        */
-      
+
+      {
+        path: '/api/workflow/oficio/',
+        element: (
+          <ProtectedRoute>
+            <RegistroOficios />
+          </ProtectedRoute>
+        )
+      },
 
     ],
   },

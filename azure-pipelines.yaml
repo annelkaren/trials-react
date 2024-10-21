@@ -34,10 +34,21 @@ stages:
               yarn install
               yarn build
               pwd
+              cp .env.alpha .env.staging
             displayName: 'yarn install and build'
 
-          - task: Docker@2
+          - script: |
+              cp .env.alpha .env.staging
+            displayName: 'Prepare Alpha'
             condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+
+          - script: |
+              cp .env.beta .env.staging
+            displayName: 'Prepare Beta'
+            condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+
+          - task: Docker@2
+            condition: and(succeeded(), in(variables['Build.SourceBranch'], 'refs/heads/develop', 'refs/heads/main'))
             displayName: Build and push an image to container registry
             inputs:
               command: buildAndPush
@@ -46,11 +57,12 @@ stages:
               containerRegistry: $(dockerRegistryServiceConnection)
               tags: |
                 $(tag)
+
   - stage: Deploy
     dependsOn: Build
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
     jobs:
       - deployment: Deploy_Alpha
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
         pool:
           vmImage: $(vmImageName)
         environment: alpha-latest
@@ -59,10 +71,7 @@ stages:
             deploy:
               steps:
                 - checkout: self
-                - script: |
-                    echo $(Build.SourcesDirectory)
-                    ls -al $(Build.SourcesDirectory)
-                  displayName: 'List directory contents'
+
                 - task: KubernetesManifest@1
                   name: bake
                   displayName: Kustomize
@@ -70,12 +79,42 @@ stages:
                     action: bake
                     renderType: kustomize
                     containers: '$(containerRegistry)/$(imageRepository):$(tag)'
-                    kustomizationPath: '$(Build.SourcesDirectory)/kustomize/base'
+                    kustomizationPath: '$(Build.SourcesDirectory)/kustomize/overlays/alpha'
                     namespace: 'trials'
+
                 - task: KubernetesManifest@1
                   displayName: Deploy
                   inputs:
                     action: deploy
                     kubernetesServiceConnection: 'alpha-latest-trials-1726267947420'
+                    namespace: 'trials'
+                    manifests: $(bake.manifestsBundle)
+
+      - deployment: Deploy_Beta
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        pool:
+          vmImage: $(vmImageName)
+        environment: beta-test
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: KubernetesManifest@1
+                  name: bake
+                  displayName: Kustomize
+                  inputs:
+                    action: bake
+                    renderType: kustomize
+                    containers: '$(containerRegistry)/$(imageRepository):$(tag)'
+                    kustomizationPath: '$(Build.SourcesDirectory)/kustomize/overlays/beta'
+                    namespace: 'trials'
+
+                - task: KubernetesManifest@1
+                  displayName: Deploy
+                  inputs:
+                    action: deploy
+                    kubernetesServiceConnection: 'beta-test-trials-1729214160171'
                     namespace: 'trials'
                     manifests: $(bake.manifestsBundle)

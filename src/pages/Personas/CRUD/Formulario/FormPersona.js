@@ -20,6 +20,7 @@ import {
   ListItemIcon,
   ListItemText,
   Paper,
+  Autocomplete
 } from '@mui/material';
 import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
@@ -321,20 +322,28 @@ const FormPersona = ({ token, onEdit }) => {
     if (name === 'centroTrabajo'){
       let juzgadoId = null;
       let oficialiaId = null;
-      const data = JSON.parse(value);
-
-      if (data.tipo === 'JUZGADO'){
-        juzgadoId = data.id
-      }
-
-      if (data.tipo === 'OFICIALIA_COMUN'){
-        oficialiaId = data.id;
-      }
       
+      if (value) {
+        try {
+          const data = JSON.parse(value);
+  
+          if (data.tipo === 'JUZGADO') {
+            juzgadoId = data.id;
+          }
+  
+          if (data.tipo === 'OFICIALIA_COMUN') {
+            oficialiaId = data.id;
+          }
+  
+        } catch (error) {
+          console.error("Error al parsear centroTrabajo:", error);
+        }
+      }
+
       setPersona((prevData) => ({
         ...prevData,
-        juzgadoId: juzgadoId,
-        oficialiaId: oficialiaId
+        juzgadoId,
+        oficialiaId,
       }));
     }
 
@@ -665,20 +674,31 @@ const FormPersona = ({ token, onEdit }) => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <FormControl fullWidth variant="outlined" error={!!errorMessages.centroTrabajo}>
-                <InputLabel id="centro-trabajo-label">Centro de Trabajo</InputLabel>
-                <Select
-                  labelId="centro-trabajo-label"
-                  name="centroTrabajo"
-                  value={persona.centroTrabajo}
-                  label="Centro de Trabajo"
-                  onChange={handleChange}
-                  error={!!errorMessages.centroTrabajo}
-                >
-                  {centrosTrabajo.map((centroTrabajo) => (
-                    <MenuItem key={centroTrabajo.id} value={JSON.stringify({id: centroTrabajo.id, tipo: centroTrabajo.tipo})}>{centroTrabajo.nombre}</MenuItem>
-                  ))}
-                </Select>
-                {errorMessages.centroTrabajo && <FormHelperText error>{errorMessages.centroTrabajo}</FormHelperText>}
+                <Autocomplete
+                  options={centrosTrabajo}
+                  getOptionLabel={(option) => option.nombre}
+                  onChange={(event, newValue) => {
+                    handleChange({
+                      target: {
+                        name: 'centroTrabajo',
+                        value: newValue ? JSON.stringify({ id: newValue.id, tipo: newValue.tipo }) : '',
+                      },
+                    });
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Centro de Trabajo"
+                      variant="outlined"
+                      error={!!errorMessages.centroTrabajo}
+                    />
+                  )}
+                  value={centrosTrabajo.find((centro) => 
+                    JSON.stringify({ id: centro.id, tipo: centro.tipo }) === persona.centroTrabajo) || null}
+                />
+                {errorMessages.centroTrabajo && (
+                  <FormHelperText error>{errorMessages.centroTrabajo}</FormHelperText>
+                )}
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
