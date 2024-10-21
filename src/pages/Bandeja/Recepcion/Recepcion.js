@@ -5,7 +5,7 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { UpdateEstatusAnexos } from "../BandejaService";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { fetchItemById } from "./BandejaService";
 
 const Recepcion = () => {
@@ -16,6 +16,7 @@ const Recepcion = () => {
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
     const location = useLocation();
     const { item } = location.state || {};
+    const navigate = useNavigate();
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -62,7 +63,7 @@ const Recepcion = () => {
 
 
     const onCancel = () => {
-        //se seteara con el navigate a la bandeja de recibidos cuando este lista. 
+        navigate('/api/bandeja/recepcion');
     }
 
     const setAnexoEstado = (e, anexoId) => {

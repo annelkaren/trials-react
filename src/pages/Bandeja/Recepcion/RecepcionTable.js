@@ -27,7 +27,10 @@ const RecepcionTable = ({
     setPage,
     rowsPerPage,
     setRowsPerPage
-}) => {
+}
+
+) => {
+    const navigate = useNavigate();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
 
@@ -44,12 +47,6 @@ const RecepcionTable = ({
     const handleSave = (data) => {
         handleCloseModal();
     };
-
-}
-
-
-) => {
-    const navigate = useNavigate();
     const handleRecepcion = (item) => {
         
         navigate('/api/bandeja/recepcion/anexos', { state: { item } });
