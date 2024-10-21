@@ -33,11 +33,8 @@ const Item = styled(Paper)(({ theme }) => ({
 const HeaderBandejaAsignados = ({
   errorMessages,
   loadBandejas,
-  folioEscaneado,
   searchQuery,
   setSearchQuery,
-  encargadosCarrito,
-  setEncargadosCarrito,
   setDrawerOpen,
   setDialogOpen
 }) => {
@@ -51,29 +48,16 @@ const HeaderBandejaAsignados = ({
   });
 
   useEffect(() => {
-    loadEncargadosCarrito();
   }, [getToken]);
 
-  const loadEncargadosCarrito = async () => {
-    try {
-      const token = getToken();
-      const encargados = await fetchEncargadosCarrito(token);
-      setEncargadosCarrito(encargados || []);
-    } catch (error) {
-      console.log("Error al obtener los Encargados Carrito");
-    }
-  };
-
-  const handleSubmitSalida = async (e) => {
+  const handleSubmitTurnado = async (e) => {
     setDialogOpen(true);
   };
 
   const handleCancel = () => {
     navigate("/");
   };
-
-  const handleVerCarrito = () => {setDrawerOpen(true);};
-
+  
   const handleResponsableChange = (event) => {
     setFormData((prevFormData) => ({
       ...prevFormData,

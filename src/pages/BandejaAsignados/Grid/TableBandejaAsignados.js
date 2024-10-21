@@ -9,7 +9,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Tooltip,
   Checkbox,
 } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
@@ -17,13 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SendButton from "../../../components/Button/SendButton";
-import DevolverIcon from '@mui/icons-material/Replay';
-import SendIcon from '@mui/icons-material/Send';
-import PublishIcon from '@mui/icons-material/Publish';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
-import ObservacionesIcon from '@mui/icons-material/Feedback';
+import ButtonsAccionRapida from "./ButtonsAccionRapida";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -35,7 +28,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 }));
 
 const TableBandejaAsignados= ({
-  bandejas,
+  bandeja,
   pageable,
   page,
   setPage,
@@ -46,6 +39,7 @@ const TableBandejaAsignados= ({
   loading,
   cartItems,
   setCartItems,
+  setSearchQuery,
   setToastMessage,
   setToastTitle,
 }) => {
@@ -75,13 +69,13 @@ const TableBandejaAsignados= ({
     setSelected(newSelected);
   };
 
-  const handleSingleTurnar = (movid) => {
-    const itemToAdd = bandejas.find((item) => item.movid === movid);
-    const isItemInCart = cartItems.some((cartItem) => cartItem.movid === movid);
-    // if (!isItemInCart && itemToAdd) {
-    //   setCartItems([...cartItems, itemToAdd]);
-    // }
-    // alert(movid);
+  const handleSingleTurnar = (id) => {
+    const itemToAdd = bandeja.find((item) => item.id === id);
+    const isItemInCart = cartItems.some((cartItem) => cartItem.id === id);
+
+    if (!isItemInCart && itemToAdd) {
+      setCartItems([...cartItems, itemToAdd]);
+    }
 
     setToastTitle("Turnado");
     setToastMessage("Expediente");
@@ -90,20 +84,26 @@ const TableBandejaAsignados= ({
 
   const handleSelectAll = (event) => {
     if (event.target.checked) {
-      const newSelecteds = bandejas.map((item) => item.movid);
+      const newSelecteds = bandeja.map((item) => item.id);
       setSelected(newSelecteds);
     } else {
       setSelected([]);
     }
   };
 
+  const handleRefresh = () => {
+    setSearchQuery('');
+    setPage(0);
+    loadBandejaAsignados();
+  };
+
   const addToTurnado = () => {
-    const selectedItems = bandejas.filter((item) =>
-      selected.includes(item.movid)
+    const selectedItems = bandeja.filter((item) =>
+      selected.includes(item.id)
     );
 
     const newItemsToAdd = selectedItems.filter(
-      (item) => !cartItems.some((cartItem) => cartItem.movid === item.movid)
+      (item) => !cartItems.some((cartItem) => cartItem.id === item.id)
     );
 
     setCartItems([...cartItems, ...newItemsToAdd]);
@@ -121,13 +121,15 @@ const TableBandejaAsignados= ({
     setToastOpen(true);
   };
 
-  const remainingItems = bandejas.filter((item) => !cartItems.includes(item));
+  const verExpediente = (id) =>{
+    console.log(id);
+  }
 
   return (
     <>
       <Box mb={2} display="flex" alignItems="center">
         <Box display="flex" alignItems="center">
-          <RefreshButton onClick={loadBandejaAsignados} />
+          <RefreshButton onClick={handleRefresh} />
         </Box>
 
         <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
@@ -149,11 +151,11 @@ const TableBandejaAsignados= ({
                         <Checkbox
                           indeterminate={
                             selected.length > 0 &&
-                            selected.length < remainingItems.length
+                            selected.length < bandeja.length
                           }
                           checked={
-                            remainingItems.length > 0 &&
-                            selected.length === remainingItems.length
+                            bandeja.length > 0 &&
+                            selected.length === bandeja.length
                           }
                           onChange={handleSelectAll}
                         />
@@ -182,20 +184,25 @@ const TableBandejaAsignados= ({
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {remainingItems.map((item) => {
-                      const isItemSelected = isSelected(item.movid);
+                    {bandeja.map((item) => {
+                      const isItemSelected = isSelected(item.id);
                       return (
                         <StyledTableRow
-                          key={item.movid}
+                          key={item.id}
                           hover
                           style={{ cursor: "pointer" }}
-                          //selected={isItemSelected}
-                          //onClick={() => handleSelectRow(item.movid)}
+                          selected={isItemSelected}
+                          onClick={()=>{
+                            verExpediente(item.id);
+                          }}
                         >
                           <TableCell padding="checkbox">
                             <Checkbox
                               checked={isItemSelected}
-                              onChange={() => handleSelectRow(item.movid)}
+                              disabled={
+                                item.estatus === "TURNADO"
+                              }
+                              onChange={() => handleSelectRow(item.id)}
                             />
                           </TableCell>
                           <TableCell align="center">
@@ -215,67 +222,15 @@ const TableBandejaAsignados= ({
                             {item.estatus}
                           </TableCell>
                           <TableCell align="center">
-                            <Tooltip title={item.observaciones}>
-                              <ObservacionesIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  null //handleSingleTurnar(item.movid)
-                                }
-                              />
-                            </Tooltip>
-                            <Tooltip title="Publicar">
-                              <PublishIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  null //handleSingleTurnar(item.movid)
-                                }
-                              />
-                            </Tooltip>
-                            <Tooltip title="Adjuntar">
-                              <AttachFileIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  null //handleSingleTurnar(item.movid)
-                                }
-                              />
-                            </Tooltip>
-                            <Tooltip title="Notificaciones">
-                              <NotificationsIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  null //handleSingleTurnar(item.movid)
-                                }
-                              />
-                            </Tooltip>
-                            <Tooltip title="Turnar">
-                              <SendIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  handleSingleTurnar(item.id)
-                                }
-                              />
-                            </Tooltip>
-                            <Tooltip title="Devolver">
-                              <DevolverIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  null //handleSingleTurnar(item.movid)
-                                }
-                              />
-                            </Tooltip>
-                            <Tooltip title="Crear Pieza">
-                              <DriveFolderUploadIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  null //handleSingleTurnar(item.movid)
-                                }
-                              />
-                            </Tooltip>
+                            <ButtonsAccionRapida
+                              item={item}
+                              handleSingleTurnar={handleSingleTurnar}
+                            />
                           </TableCell>
                         </StyledTableRow>
                       );
                     })}
-                    {remainingItems.length === 0 && (
+                    {bandeja.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={8} align="center">
                           No hay registros disponibles.

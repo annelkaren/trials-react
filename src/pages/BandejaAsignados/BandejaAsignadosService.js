@@ -2,12 +2,6 @@ import axios from 'axios';
 
 /**
  * Función para obtener todos los documentos asignados
- * @param {*} token 
- * @param {*} page 
- * @param {*} size 
- * @param {*} sort 
- * @param {*} key 
- * @returns 
  */
 export const fetchAsignados = async (token, page = 0, size = 10, sort = '', key = '') => {
   try {
@@ -30,6 +24,8 @@ export const fetchAsignados = async (token, page = 0, size = 10, sort = '', key 
   }
 };
 
+
+//Turnar
 export const postTurnado = async (token, turnados, persona) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados`, { 
@@ -45,6 +41,8 @@ export const postTurnado = async (token, turnados, persona) => {
   }
 };
 
+
+//Notificaciones
 export const fetchNotificaciones = async (token, page = 0, size = 10, sort = '', key = '', expediente) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados`, { 

@@ -14,7 +14,7 @@ import {
   
   import { useContext, useEffect, useState } from "react";
   import keycloakConf from "../../api/keycloakConf";
-  import TableBandejaSalida from "./Grid/TableBandejaAsignados";
+  import TableBandejaAsignados from "./Grid/TableBandejaAsignados";
   import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
   import ToastAlertInfo from "../../components/Alert/ToastAlertInfo/ToastAlertInfo";
   import { fetchAsignados } from "./BandejaAsignadosService";
@@ -23,7 +23,7 @@ import {
   import CloseIcon from "@mui/icons-material/Close";
   
   const Bandeja = () => {
-    const [bandejas, setData] = useState([]);
+    const [bandeja, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const { getToken } = useContext(keycloakConf);
     const [loading, setLoading] = useState(true);
@@ -38,8 +38,6 @@ import {
     );
     const [toastTitle, setToastTitle] = useState("Seleccione Registros");
     const [errorMessages, setErrorMessages] = useState({});
-    const [folioEscaneado, setFolioEscaneado] = useState("-");
-    const [encargadosCarrito, setEncargadosCarrito] = useState([]);
     const [cartItems, setCartItems] = useState([]);
     const [isModalOpen, setModalOpen] = useState(false);
     const navigate = useNavigate();
@@ -102,7 +100,7 @@ import {
       const removedItem = cartItems.find((item) => item.movid === movid);
       if (
         removedItem &&
-        !bandejas.some((item) => item.movid === removedItem.movid)
+        !bandeja.some((item) => item.movid === removedItem.movid)
       ) {
         setData((prevBandejas) => [...prevBandejas, removedItem]);
       }
@@ -166,13 +164,10 @@ import {
         </Modal>
   
         <HeaderBandejaAsignados
-          folioEscaneado={folioEscaneado}
           errorMessages={errorMessages}
           loadBandejas={loadBandejaAsignados}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
-          encargadosCarrito={encargadosCarrito}
-          setEncargadosCarrito={setEncargadosCarrito}
           setDrawerOpen={setModalOpen}
           setDialogOpen={setDialogOpen}
         />
@@ -181,19 +176,20 @@ import {
           <Divider />
         </Box>
   
-        <TableBandejaSalida
-          bandejas={bandejas}
+        <TableBandejaAsignados
+          bandeja={bandeja}
           pageable={pageable}
           page={page}
           setPage={setPage}
           rowsPerPage={rowsPerPage}
           setRowsPerPage={setRowsPerPage}
-          loadBandejaSalida={loadBandejaAsignados}
+          loadBandejaAsignados={loadBandejaAsignados}
           toastOpen={toastOpen}
           setToastOpen={setToastOpen}
           loading={loading}
           cartItems={cartItems}
           setCartItems={setCartItems}
+          setSearchQuery={setSearchQuery}
           setToastMessage={setToastMessage}
           setToastTitle={setToastTitle}
         />
