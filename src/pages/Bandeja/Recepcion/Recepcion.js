@@ -28,12 +28,12 @@ const Recepcion = () => {
     }, []);
 
 
-    const loadData =  async() => {
+    const loadData = async () => {
         try {
             const data = await fetchItemById(getToken(), item.id);
             setFormData(data);
         } catch (error) {
-            
+
         }
     }
 
@@ -84,13 +84,13 @@ const Recepcion = () => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             {/* Sección de botones */}
             <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <Button type="submit" variant="contained" color="success" onClick={() => setModalOpen(true)}>
+                <Button type="button" variant="contained" className="button-save" onClick={() => setModalOpen(true)}>
                     Recibir
                 </Button>
                 <Button
                     type="button"
                     variant="contained"
-                    color="error"
+                    className="button-close"
                     onClick={onCancel}
                     style={{ marginLeft: "10px" }}
                 >
