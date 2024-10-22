@@ -261,7 +261,12 @@ const handleSubmit = async (e) => {
         resetForm();
     } catch (error) {
         console.error('Error al guardar el registro:', error);
-        showSnackbar('¡Algo salió mal!', 'error');
+        if (error.response && error.response.status === 409) {
+            showSnackbar("No pueden existir 2 sedes con el mismo nombre", 'error');
+            setErrorMessages({ ...errorMessages, nombre: 'Nombre de la sede ya existe' });
+        } else {
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
     }
 };
 

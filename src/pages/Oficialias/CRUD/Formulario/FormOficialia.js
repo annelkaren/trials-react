@@ -363,7 +363,12 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       clearJuzgados();
     } catch (error) {
       console.error('Error al guardar oficialia:', error);
+      if (error.response && error.response.status === 409) {
+        showSnackbar("No pueden existir 2 oficialias con el mismo nombre", 'error');
+        setErrorMessages({ ...errorMessages, nombre: 'Nombre de oficialia ya existe' });
+      } else {
       showSnackbar('¡Algo salió mal!', 'error');
+      }
     }
   };
 
