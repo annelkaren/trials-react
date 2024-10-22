@@ -26,6 +26,9 @@ const RecepcionTable = ({
     page,
     setPage,
     rowsPerPage,
+    setRowsPerPage,
+    handleRefresh
+}) => {
     setRowsPerPage
 }
 
@@ -121,6 +124,7 @@ const RecepcionTable = ({
                 handleClose={handleCloseModal}
                 expediente={selectedExpediente}
                 handleSave={handleSave}
+                handleRefresh={handleRefresh}
             />
         </Box>
     )
