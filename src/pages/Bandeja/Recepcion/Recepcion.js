@@ -53,6 +53,7 @@ const Recepcion = () => {
             const anexos = await UpdateEstatusAnexos(token, formData.anexos, documentoId);
 
             showSnackbar('Anexos actualizados con exito', 'success');
+            navigate('/api/bandeja/recepcion');
 
         } catch (error) {
             console.error('Error al actualizar el estatus de los anexos :', error);
@@ -78,7 +79,6 @@ const Recepcion = () => {
     };
 
     return <>
-
 
 
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
