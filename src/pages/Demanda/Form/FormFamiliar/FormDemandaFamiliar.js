@@ -29,12 +29,6 @@ export default function FormDemandaFamiliar() {
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
-  const [tabsWithError, setTabsWithError] = useState({
-    "actor": false,
-    "demandado": false,
-    "general": false
-  }); // Estado para rastrear errores en cada tab
-  const [indicatorColor, setIndicatorColor] = useState("blue"); // Color del indicador
 
   useEffect(() => {
     loadJuzgados();
@@ -147,32 +141,6 @@ export default function FormDemandaFamiliar() {
     // Validar todos los campos con las reglas combinadas
     const validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
 
-    //validacion para colores de tab:
-    let errores = (Object.keys(validationErrors));
-    errores.forEach(item => {
-      if (item.includes("actor")) {
-        setTabsWithError((prevState) => ({
-          ...prevState,
-          actor: true
-        }));
-
-      } else if (item.includes("demandado")) {
-        setTabsWithError((prevState) => ({
-          ...prevState,
-          demandado: true
-        }));
-      } else if (item.includes("general")) {
-        setTabsWithError((prevState) => ({
-          ...prevState,
-          general: true
-        }));
-      }
-
-    })
-
-    console.log(tabsWithError);
-    
-
     // Cambio de tab y seteo de errores.
     if (Object.keys(validationErrors).length > 0) {
       let inputName = Object.keys(validationErrors)[0];
@@ -184,9 +152,7 @@ export default function FormDemandaFamiliar() {
       return false;
     }
 
-    // Si no hay errores, limpiar el estado de errores
-    setTabsWithError([false, false, false]);
-    setIndicatorColor("blue"); // Cambiar el color del indicador a azul
+    setErrors({});
     return true;
   };
 
@@ -221,12 +187,10 @@ export default function FormDemandaFamiliar() {
   }
 
 
-
   const handleTabChange = (event, newValue) => {
 
     setTabValue(newValue);
-    // Cambiar el color del indicador al cambiar de tab
-    setIndicatorColor(tabsWithError[newValue] ? "red" : "blue");
+
   };
 
   const handleConfirmSave = async (e) => {
@@ -291,7 +255,6 @@ export default function FormDemandaFamiliar() {
       return updatedState;
     }
     );
-    validacionCampos();
   };
 
   const handleChangeDomicilioGeneral = (e) => {
@@ -469,33 +432,11 @@ export default function FormDemandaFamiliar() {
               <Tabs
                 value={tabvalue}
                 onChange={handleTabChange}
-                sx={{
-                  '& .MuiTabs-indicator': {
-                    backgroundColor: 
-                      (tabvalue === 0 && tabsWithError.actor) ? 'red !important' : (tabvalue === 0 && !tabsWithError.actor ? 'blue !important' : 'gray !important')
-                    ? (tabvalue === 1 && tabsWithError.demandado) ? 'red !important' : (tabvalue === 1 && tabsWithError.demandado ? 'blue !important' : 'gray !important')
-                    : (tabvalue === 2 && tabsWithError.general) ? 'red !important' : (tabvalue === 2 && tabsWithError.general ? 'blue !important' : 'gray !important'),
-                  },
-                }}
+               
               >
-                <Tab
-                  label="Actor"
-                  sx={{
-                    color: (tabvalue === 0 && tabsWithError.actor) ? 'red !important' : (tabvalue === 0 && !tabsWithError.actor ? 'blue !important' : 'gray !important')
-                  }}
-                />
-                <Tab
-                  label="Demandado"
-                  sx={{
-                    color: (tabvalue === 1 && tabsWithError.demandado) ? 'red !important' : (tabvalue === 1 && tabsWithError.demandado ? 'blue !important' : 'gray !important')
-                  }}
-                />
-                <Tab
-                  label="General"
-                  sx={{
-                    color: (tabvalue === 2 && tabsWithError.general) ? 'red !important' : (tabvalue === 2 && tabsWithError.general ? 'blue !important' : 'gray !important')
-                  }}
-                />
+                <Tab label="Actor" />
+                <Tab label="Demandado" />
+                <Tab label="General" />
               </Tabs>
 
 
