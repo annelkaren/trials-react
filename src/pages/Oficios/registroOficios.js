@@ -44,7 +44,7 @@ const RegistroOficios = () => {
         loadInstituciones();
     }, []);
 
-    const limpiarFormulario = () =>{
+    const limpiarFormulario = () => {
         setFormData({
             tipoOficio: "jurisdiccional",
             numeroExpediente: "",
@@ -62,8 +62,6 @@ const RegistroOficios = () => {
         try {
             const token = getToken();
             let instituciones = await fetchInstitucionesAutoComplete(token, 0, 20);
-
-            instituciones.content.push({ id: "otra", nombre: "Otra", telefono: "", domicilio: "" })
             setInstituciones(instituciones.content);
 
         } catch (error) {
@@ -122,7 +120,7 @@ const RegistroOficios = () => {
         // Implementar la lógica para cancelar
     };
 
-    const handleValidate = async (imprimirMensaje=true) => {
+    const handleValidate = async (imprimirMensaje = true) => {
         const token = getToken();
         let rulesExpediente = {
             numeroExpediente: { required: true },
@@ -146,19 +144,16 @@ const RegistroOficios = () => {
                     actor: response.actor,
                     demandado: response.demandado
                 });
-                if(imprimirMensaje){
+                if (imprimirMensaje) {
                     showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
                 }
-               
+
 
             } catch (error) {
                 setCarpeta({});
                 showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
             }
         }
-
-
-
     }
 
     const validacionCampos = () => {
@@ -179,13 +174,13 @@ const RegistroOficios = () => {
 
         setErrors(validationErrors);
         if (Object.keys(validationErrors).length == 0) {
-            if(formdata.tipoOficio == "jurisdiccional"){
+            if (formdata.tipoOficio == "jurisdiccional") {
                 handleValidate(false);
                 handlerSave();
-            }else{
+            } else {
                 handlerSave();
             }
-           
+
         }
     }
 
@@ -266,9 +261,16 @@ const RegistroOficios = () => {
                     <>
                         <Grid item xs={12} sm={8}>
                             <Autocomplete
-                                options={instituciones}
+                                options={
+                                    [ ...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
+                                        (option, index, self) =>
+                                            index === self.findIndex((o) => o.id === option.id) // Eliminar duplicados
+                                    )
+                                }
                                 getOptionLabel={(option) => option.nombre}
-                                value={instituciones.find((institucion) => institucion.id === formdata.institucionId) || null}
+                                value={
+                                    instituciones.find((institucion) => institucion.id === formdata.institucionId) || null
+                                }
                                 onChange={(event, newValue) => {
                                     handleInputChange({
                                         target: {
@@ -276,6 +278,16 @@ const RegistroOficios = () => {
                                             value: newValue ? newValue.id : ''
                                         }
                                     });
+                                }}
+                                filterOptions={(options, state) => {
+                                    const filtered = options.filter((option) =>
+                                        option.nombre.toLowerCase().includes(state.inputValue.toLowerCase())
+                                    );
+                                    // Asegurarse de que "Registrar nueva" siempre esté visible
+                                    if (!filtered.some((option) => option.id === 'otra')) {
+                                        filtered.unshift({ id: 'otra', nombre: 'Registrar nueva' });
+                                    }
+                                    return filtered;
                                 }}
                                 renderInput={(params) => (
                                     <TextField
@@ -288,6 +300,7 @@ const RegistroOficios = () => {
                                     />
                                 )}
                             />
+
 
                         </Grid>
 

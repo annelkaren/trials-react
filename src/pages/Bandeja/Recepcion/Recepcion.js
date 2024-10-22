@@ -138,24 +138,31 @@ const Recepcion = () => {
             <Divider />
         </Box>
 
-        <Typography variant="h5">Anexos: </Typography>
-        <Card variant="outlined">
-            {formData.anexos.map((anexo) => (
+        <Grid container sx={{ marginTop: 4 }}>
 
-                <Grid item xs={3} key={anexo.id}>
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={anexo.estado === 1}
-                                onChange={(e) => setAnexoEstado(e, anexo.id)}
-                                color="primary"
+            <Grid item sm={4}>
+                <Typography variant="body1">Anexos: </Typography>
+                <Card variant="outlined">
+                    {formData.anexos.map((anexo) => (
+
+                        <Grid item xs={3} key={anexo.id}>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={anexo.estado === 1}
+                                        onChange={(e) => setAnexoEstado(e, anexo.id)}
+                                        color="primary"
+                                    />
+                                }
+                                label={anexo.nombre}
                             />
-                        }
-                        label={anexo.nombre}
-                    />
-                </Grid>
-            ))}
-        </Card>
+                        </Grid>
+                    ))}
+                </Card>
+            </Grid>
+        </Grid>
+
+
 
     </>
 }

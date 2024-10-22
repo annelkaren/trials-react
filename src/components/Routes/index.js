@@ -396,7 +396,7 @@ const router = createBrowserRouter([
             <RegistroOficios />
           </ProtectedRoute>
         )
-      },
+      }
 
     ],
   },
