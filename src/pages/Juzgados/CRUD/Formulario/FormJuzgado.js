@@ -218,7 +218,13 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       resetForm();
     } catch (error) {
       console.error('Error al guardar juzgado:', error);
-      showSnackbar('¡Algo salió mal!', 'error');
+
+      if (error.response && error.response.status === 409) {
+        showSnackbar("No pueden existir 2 juzgados con el mismo nombre", 'error');
+        setErrorMessages({ ...errorMessages, nombre: 'Nombre de juzgado ya existe' });
+      } else {
+        showSnackbar('¡Algo salió mal!', 'error');
+      }
     }
   };
 
