@@ -65,7 +65,7 @@ const FormPersona = ({ token, onEdit }) => {
   const rightChecked = intersection(checked, right);
   const customList = (items, header) => (
 
-    <Paper sx={{ width: 200, height: 230, overflow: 'auto' }}>
+    <Paper sx={{ width: 300, height: 270, overflow: 'auto', mt:2 }}>
       <p style={{ textAlign: 'center' }}>{header}</p>
       <Divider />
       <List dense component="div" role="list">
