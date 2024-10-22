@@ -18,8 +18,6 @@ const breadcrumbConfig = {
     '/api/core/sedes/edit': 'Editar sede',
     '/api/workflow/demanda': 'Demanda',
     '/api/workflow/exhorto': 'Exhorto',
-    '/api/workflow/demanda/add': 'Agregar demanda',
-    '/api/workflow/demanda/familiar': 'Demanda familiar',
     '/api/core/salas': 'Salas',
     '/api/core/salas/crear_salas': 'Agregar sala',
     '/api/core/salas/editar_salas': 'Editar sala',

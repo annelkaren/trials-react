@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableContainer, TableRow, Paper, Typograph
 import { useNavigate } from 'react-router-dom';
 import { ExpandLess, ExpandMore } from '@mui/icons-material'; 
 
-export default function DemandaTable({ datos, openMaterias, setOpenMaterias }) {
+export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJuicioSeleccionado }) {
   const navigate = useNavigate();
 
   const handleCellClick = (nombreJuicio, materia, juicioId) => {
@@ -13,6 +13,7 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias }) {
     const materiaFamiliar = (materia === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
     const navigateForm = materiaFamiliar ? formDemanda : (materia === 'FAMILIAR' ? formFamiliar : formDemanda);
 
+    onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio });
     navigate(navigateForm, {
       state: { juicioId, nombreJuicio, materia }
     });

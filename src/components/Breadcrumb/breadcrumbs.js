@@ -3,11 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import breadcrumbConfig from "./breadcrumbConfig";
 import { Breadcrumbs as MUIBreadcrumbs, Typography, Box } from "@mui/material";
 import useMenuItems from "../../hooks/Menu/useMenuItems";
+import { useJuicio } from "./JuicioContext";
 
 const Breadcrumbs = () => {
   const location = useLocation();
   const pathnames = location.pathname.split("/").filter((x) => x);
   const { items } = useMenuItems();
+  const { juicioSeleccionado } = useJuicio();
 
   const breadcrumbs = pathnames.map((_, index, arr) => {
     const path = `/${arr.slice(0, index + 1).join("/")}`;
@@ -53,6 +55,18 @@ const Breadcrumbs = () => {
       }
     }
   });
+
+  const validPaths = [
+    '/api/workflow/demanda/add',
+    '/api/workflow/demanda/familiar'
+  ];
+  
+  if (juicioSeleccionado && validPaths.includes(location.pathname)) {
+    filteredBreadcrumbs.push({
+      path: `/api/workflow/demanda/${juicioSeleccionado.id}`,
+      label: juicioSeleccionado.nombre,
+    });
+  }
 
   return (
     <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1 }}>
