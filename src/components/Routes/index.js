@@ -388,15 +388,7 @@ const router = createBrowserRouter([
             <RegistroOficios />
           </ProtectedRoute>
         )
-      },
-      {
-        path: '/api/bandeja/recepcion2',
-        element: (
-          <ProtectedRoute>
-            <Recepcion />
-          </ProtectedRoute>
-        )
-      },
+      }
 
     ],
   },
