@@ -89,11 +89,16 @@ const Oficialias = () => {
     const ids = oficialia.materiaId
       .filter(materiaId => materiaId !== null)
       .map(materiaId => ({ id: materiaId }));
-    console.log(ids);
-    console.log(oficialia.juzgadoId);
+
+  const nuevoEstado = oficialia.estado === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+  const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
+
+
     if (ids.length > 0 || oficialia.juzgadoId !== null) {
-      setDialogMessage(`El registro será desactivado en el sistema.`);
-      oficialia.estado = 'INACTIVE';
+      
+      setDialogMessage(`El registro será ${mensajeAccion} en el sistema.`)
+      oficialia.estado = nuevoEstado;
+    
       try {
         let formDataToSubmit = {
           id: oficialia.id,
@@ -107,10 +112,13 @@ const Oficialias = () => {
           "materia": ids
         };
         await updateOficialia(token, formDataToSubmit);
-        showUpdateSnackbar('Registro desactivado con éxito', 'success');
+    
+        const toastMessage = `Registro ${mensajeAccion} con éxito`;
+        showUpdateSnackbar(toastMessage, 'success');
         loadOficialias();
       } catch (error) {
-        setToastMessage('Error al desactivar el registro');
+     
+        setToastMessage(`Error al ${mensajeAccion} el registro`);
         setToastType('error');
         setToastOpen(true);
       }
