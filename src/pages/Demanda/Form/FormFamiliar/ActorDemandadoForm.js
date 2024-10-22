@@ -82,7 +82,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
         </Grid>
       )}
 
-      <Grid item xs={4}>
+      <Grid item xs={8}>
         <TextField
           label="Domicilio"
           name={`${prefix}.domicilio`}

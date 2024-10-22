@@ -43,7 +43,7 @@ import FormularioExhortos from '../../pages/Exhorto/Form/FormExhorto';
 
 import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
-import Recepcion from '../../pages/Bandeja/Recepcion/RecepcionList';
+import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
 
 const router = createBrowserRouter([
@@ -376,6 +376,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <RegistroOficios />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/recepcion2',
+        element: (
+          <ProtectedRoute>
+            <Recepcion />
           </ProtectedRoute>
         )
       },
