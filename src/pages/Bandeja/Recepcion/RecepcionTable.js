@@ -6,6 +6,7 @@ import UndoIcon from '@mui/icons-material/Undo';
 import ChatIcon from '@mui/icons-material/Chat';
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
+import { useNavigate } from "react-router-dom";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -16,6 +17,9 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
     },
 }));
 
+
+
+
 const RecepcionTable = ({
     bandejas,
     pageable,
@@ -25,6 +29,7 @@ const RecepcionTable = ({
     setRowsPerPage,
     handleRefresh
 }) => {
+    const navigate = useNavigate();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
 
@@ -41,7 +46,10 @@ const RecepcionTable = ({
     const handleSave = (data) => {
         handleCloseModal();
     };
-
+    const handleRecepcion = (item) => {
+        
+        navigate('/api/bandeja/recepcion/anexos', { state: { item } });
+    }
     return (
         <Box sx={{ width: '100%' }}>
             <IndicadoresComponent 
@@ -80,7 +88,7 @@ const RecepcionTable = ({
                                             onClick={() => handleOpenModal(item.expediente, item.id)} 
                                         />
                                         </Tooltip>
-                                        <Tooltip title="Recepción">
+                                        <Tooltip title="Recepción" onClick={ () => {handleRecepcion(item)} }>
                                             <AddTaskIcon className='icon-color' />
                                         </Tooltip>
                                         <Tooltip title="Observaciones">

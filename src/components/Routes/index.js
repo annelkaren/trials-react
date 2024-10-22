@@ -361,6 +361,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+      {
+        path: '/api/bandeja/recepcion/anexos',
+        element: (
+          <ProtectedRoute>
+            <Recepcion />
+          </ProtectedRoute>
+        )
+      },
       /* se comenta ruta de expediente.
       {
         path: '/api/bandeja/expediente/',

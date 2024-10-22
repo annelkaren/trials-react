@@ -5,6 +5,8 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { UpdateEstatusAnexos } from "../BandejaService";
+import { useLocation, useNavigate } from "react-router-dom";
+import { fetchItemById } from "./BandejaService";
 
 const Recepcion = () => {
     const [modalOpen, setModalOpen] = useState(false);
@@ -12,22 +14,35 @@ const Recepcion = () => {
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
+    const location = useLocation();
+    const { item } = location.state || {};
+    const navigate = useNavigate();
 
     useEffect(() => {
         const interval = setInterval(() => {
             const now = new Date();
             setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
         }, 1000);
-
+        loadData()
         return () => clearInterval(interval);
     }, []);
 
+
+    const loadData = async () => {
+        try {
+            const data = await fetchItemById(getToken(), item.id);
+            setFormData(data);
+        } catch (error) {
+
+        }
+    }
+
     const [formData, setFormData] = useState({
-        folio: "2",
-        expediente: "3",
-        tipo: "4",
-        digitalizacion: "53434",
-        anexos: [{ id: 1, estado: 1, nombre: "CURP" }, { id: 2, estado: 0, nombre: "INE" }]
+        folio: "",
+        expediente: "",
+        tipoEntrada: "",
+        digitalizacion: "",
+        anexos: []
     })
 
     const handleSubmit = async () => {
@@ -38,6 +53,7 @@ const Recepcion = () => {
             const anexos = await UpdateEstatusAnexos(token, formData.anexos, documentoId);
 
             showSnackbar('Anexos actualizados con exito', 'success');
+            navigate('/api/bandeja/recepcion');
 
         } catch (error) {
             console.error('Error al actualizar el estatus de los anexos :', error);
@@ -48,7 +64,7 @@ const Recepcion = () => {
 
 
     const onCancel = () => {
-        //se seteara con el navigate a la bandeja de recibidos cuando este lista. 
+        navigate('/api/bandeja/recepcion');
     }
 
     const setAnexoEstado = (e, anexoId) => {
@@ -65,17 +81,16 @@ const Recepcion = () => {
     return <>
 
 
-
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             {/* Sección de botones */}
             <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <Button type="submit" variant="contained" color="success" onClick={() => setModalOpen(true)}>
+                <Button type="button" variant="contained" className="button-save" onClick={() => setModalOpen(true)}>
                     Recibir
                 </Button>
                 <Button
                     type="button"
                     variant="contained"
-                    color="error"
+                    className="button-close"
                     onClick={onCancel}
                     style={{ marginLeft: "10px" }}
                 >
@@ -112,7 +127,7 @@ const Recepcion = () => {
                 <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Tipo: ${formData.tipo}`}</Typography>
+                <Typography variant="body1">{`Tipo: ${formData.tipoEntrada}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
                 <Typography variant="body1">{`Digitalización: ${formData.digitalizacion}`}</Typography>
