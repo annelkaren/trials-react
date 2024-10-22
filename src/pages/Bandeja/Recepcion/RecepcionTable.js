@@ -29,10 +29,6 @@ const RecepcionTable = ({
     setRowsPerPage,
     handleRefresh
 }) => {
-    setRowsPerPage
-}
-
-) => {
     const navigate = useNavigate();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
