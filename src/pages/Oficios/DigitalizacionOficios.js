@@ -442,6 +442,7 @@ const DigitalizacionOficios = () => {
                     <FormControl fullWidth>
                         <InputLabel id="select-tamanio-papel-label">Tamaño de papel</InputLabel>
                         <Select
+                            name="oficio.tamanioPapel"
                             labelId="select-tamanio-papel-label"
                             value={formData.oficio.tamanioPapel}
                             onChange={handleInputChange}
@@ -459,6 +460,7 @@ const DigitalizacionOficios = () => {
                     <Button
                         component="label"
                         variant="contained"
+                        disabled={ formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE" }
                         startIcon={<CloudUploadIcon />}
                     >
                         Cargar oficio pdf
@@ -477,6 +479,7 @@ const DigitalizacionOficios = () => {
 
                     <Button
                         component="label"
+                        disabled={ formData.general.estatus == "CANCELADO" }
                         role={undefined}
                         variant="contained"
                         tabIndex={-1}
@@ -570,7 +573,7 @@ const DigitalizacionOficios = () => {
                     <TextField
                         label="Comentario "
                         name="oficio.comentario"
-
+                        disabled={ formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE" }
                         fullWidth
                         value={formData.oficio.comentario}
                         onChange={handleInputChange}
