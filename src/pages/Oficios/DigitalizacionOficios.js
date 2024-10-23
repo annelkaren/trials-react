@@ -77,7 +77,6 @@ const DigitalizacionOficios = () => {
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
-            console.log(oficio);
             
             setFormData((prevState) => ({
                 ...prevState,
