@@ -15,6 +15,7 @@ import Bloque from '../../pages/Bloques/Bloque';
 import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import RegistroOficios from '../../pages/Oficios/registroOficios';
+import DigitalizacionOficios from '../../pages/Oficios/DigitalizacionOficios';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -396,7 +397,15 @@ const router = createBrowserRouter([
             <RegistroOficios />
           </ProtectedRoute>
         )
-      }
+      },
+      {
+        path: '/api/workflow/oficio/digitalizacion',
+        element: (
+          <ProtectedRoute>
+            <DigitalizacionOficios />
+          </ProtectedRoute>
+        )
+      },
 
     ],
   },
