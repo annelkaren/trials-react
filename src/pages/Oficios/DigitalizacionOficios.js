@@ -17,6 +17,7 @@ import { actualizarOficio, cancelarOficio, obtenerDatosOficio } from "./registro
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { Editor } from '@tinymce/tinymce-react';
 
+
 const DigitalizacionOficios = () => {
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -26,6 +27,7 @@ const DigitalizacionOficios = () => {
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useToastAlert();
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
+    const [modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const fileInputRefOficio = useRef(null);
@@ -65,6 +67,7 @@ const DigitalizacionOficios = () => {
             asunto: ""
         },
         oficio: {
+            oicioFile: "",
             tamanioPapel: "",
             acuseFile: "",
             comentario: ""
@@ -199,6 +202,8 @@ const DigitalizacionOficios = () => {
     }
 
     const handleRemoveFileAcuse = () => {
+         //TODO Implementar logica para eliminar Acuse, modal ? solo con apretar boton.
+
         setFormData((prevState) => ({
             ...prevState,
             oficio: {
@@ -210,6 +215,31 @@ const DigitalizacionOficios = () => {
             fileInputRefAcuse.current.value = null;
         }
     }
+
+    const handleRemoveFileOficio = () => {
+
+        //TODO Implementar logica para eliminar oficio, modal ? solo con apretar boton.
+
+        setFormData((prevState) => ({
+            ...prevState,
+            oficio: {
+                ...prevState.oficio,
+                oicioFile: "",
+            },
+        }));
+        if (fileInputRefAcuse.current) {
+            fileInputRefAcuse.current.value = null;
+        }
+    }
+
+    const handleGuardarTextoEditor = () => {
+        alert("progreso guardado");
+    }
+
+    const handlePublicarOficio = () => {
+        alert("oficio publicado");
+    }
+
 
     return <>
         <Acciones accion1={actualizarInformacion} accion2={() => setModalOpen(true)} />
@@ -405,7 +435,7 @@ const DigitalizacionOficios = () => {
         {tabvalue == 1 && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
 
-                <Grid item xs={4}>
+                <Grid item xs={3}>
                     <FormControl fullWidth>
                         <InputLabel id="select-tamanio-papel-label">Tamaño de papel</InputLabel>
                         <Select
@@ -422,7 +452,13 @@ const DigitalizacionOficios = () => {
                 </Grid>
 
 
-                <Grid item xs={4}>
+                <Grid item xs={3}>
+                    <InputLabel id="select-oficio-label">Oficio</InputLabel>
+
+                   
+                </Grid>
+
+                <Grid item xs={3}>
                     <InputLabel id="select-oficio-label">Acuse</InputLabel>
 
                     <Button
@@ -442,7 +478,7 @@ const DigitalizacionOficios = () => {
                     </Button>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={3}>
                     <TextField
                         label="Estatus del oficio:"
                         name="general.estatus"
@@ -453,10 +489,41 @@ const DigitalizacionOficios = () => {
                 </Grid>
 
 
-                <Grid item xs={4}></Grid>
+                <Grid item xs={3}></Grid>
 
+                { /*  CONTAINER OFICIO */ }
+                <Grid item xs={3}>
+                    {formData.oficio.oicioFile.name && (
+                        <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
+                            <Typography
+                                variant="body4"
+                                sx={{
+                                    position: "absolute",
+                                    top: 10,
+                                    right: 10,
+                                    cursor: "pointer",
+                                    fontWeight: "bold",
+                                    color: "red",
+                                    zIndex: 1,
+                                }}
+                                onClick={handleRemoveFileOficio}
+                            >
+                                X
+                            </Typography>
 
-                <Grid item xs={4}>
+                            <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
+                                <PictureAsPdfIcon sx={{ fontSize: 75, color: "black" }} />
+                            </Box>
+
+                            <CardContent>
+                                <Typography variant="body1">{formData.oficio.oicioFile.name}</Typography>
+                            </CardContent>
+                        </Card>
+                    )}
+                </Grid>
+
+                { /*  CONTAINER ACUSE */ }
+                <Grid item xs={3}>
                     {formData.oficio.acuseFile.name && (
                         <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
                             <Typography
@@ -480,13 +547,13 @@ const DigitalizacionOficios = () => {
                             </Box>
 
                             <CardContent>
-                                <Typography variant="h6">{formData.oficio.acuseFile.name}</Typography>
+                                <Typography variant="body1">{formData.oficio.acuseFile.name}</Typography>
                             </CardContent>
                         </Card>
                     )}
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid item xs={3}>
                     <TextField
                         label="Comentario "
                         name="oficio.comentario"
@@ -505,24 +572,37 @@ const DigitalizacionOficios = () => {
                         onInit={(_evt, editor) => editorRef.current = editor}
                         initialValue="<p>This is the initial content of the editor.</p>"
                         init={{
-                            height: 500,
-                            menubar: false,
+                            height: 400,
+                            menubar: 'edit insert view format table',
+                            menu: {
+                                edit: { title: 'Edit', items: 'cut copy paste pastetext | selectall | searchreplace' },
+                                view: { title: 'View', items: 'visualaid visualchars visualblocks | spellchecker  | showcomments' },
+                                insert: { title: 'Insert', items: 'image link  addcomment pageembed codesample inserttable | math | charmap emoticons hr' },
+                                format: { title: 'Format', items: 'underline strikethrough superscript subscript codeformat | styles blocks fontfamily fontsize align lineheight | forecolor backcolor | language | removeformat' },
+                                tools: { title: 'Tools', items: 'spellchecker spellcheckerlanguage | a11ycheck code wordcount' },
+                                table: { title: 'Table', items: 'inserttable | cell row column | advtablesort | tableprops deletetable' },
+                            },
+                            language: 'es',
+                            branding: false,
                             plugins: [
                                 'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
                                 'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
-                                'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
+                                'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount', 'table', 'anchor'
                             ],
                             toolbar: 'undo redo | blocks | ' +
                                 'bold italic forecolor | alignleft aligncenter ' +
-                                'alignright alignjustify | bullist numlist outdent indent | ' +
-                                'removeformat | help',
+                                'alignright alignjustify | bullist numlist outdent indent | removeformat',
+                            statusbar: false,
                             content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
                         }}
                     />
-                    <button onClick={log}>Log editor content</button>
+                    <Button type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true) } sx={{ mt: 2 }}>
+                        <Typography variant="button">Publicar</Typography>
+                    </Button>
                 </Grid>
             </Grid>
         )}
+
 
         { /*  SECCIÓN DE MODALES */}
         <ConfirmationModal
@@ -532,6 +612,16 @@ const DigitalizacionOficios = () => {
             title="¿Cancelar Oficio?"
             message={"Se cancelará el Oficio " + formData.general.numeroOficio + " de manera permanente."}
             confirmationButton="Sí, cancelar"
+            closeButton="No, salir"
+        />
+
+        <ConfirmationModal
+            open={modalOpenPublicarOficio}
+            onClose={() => setModalOpenPublicarOficio(false)}
+            onConfirm={handlePublicarOficio}
+            title="¿Publicar Oficio?"
+            message={"Se publicara el oficio."}
+            confirmationButton="Sí, publicar"
             closeButton="No, salir"
         />
 
