@@ -419,8 +419,29 @@ const FormPersona = ({ token, onEdit }) => {
     };
     const errors = validateFields(persona, rules, showAlertValidate);
 
+    const tabFieldsMap = {
+    
+      0: ['nombre', 'apellidoPaterno', 'curp', 'fechaNacimiento', 'sexo','ocupacion',
+           'estado', 'centroTrabajo','escolaridadId',
+           'estadoCivilId','telefono'
+      ],
+      1: ['domicilio.calle', 'domicilio.exterior', 'domicilio.estadoRepublica', 'domicilio.municipio', 'correoElectronico', 'celular',]
+    };
+
     if (Object.keys(errors).length > 0) {
+      // setErrorMessages(errors);
       setErrorMessages(errors);
+
+      // Cambiar a la tab
+      const firstErrorField = Object.keys(errors)[0];
+      console.log(firstErrorField);
+      const tabIndex = Object.keys(tabFieldsMap).find(index => 
+        tabFieldsMap[index].includes(firstErrorField)
+      );
+  
+      if (tabIndex !== undefined) {
+        setInfoTab(parseInt(tabIndex, 10));
+      }
       return;
     }
 
@@ -524,7 +545,7 @@ const FormPersona = ({ token, onEdit }) => {
       </Box>
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12}>
-          <Tabs value={infoTab} onChange={handleTabChange} variant="fullWidth">
+          <Tabs value={infoTab} onChange={handleTabChange} >
             <Tab label="Datos generales" />
             <Tab label="Datos de contacto" />
             <Tab label="Permisos" />
