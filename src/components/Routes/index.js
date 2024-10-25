@@ -10,6 +10,7 @@ import Salas from '../../pages/Salas/Salas';
 import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion'
 import Bandeja from '../../pages/Bandeja/Bandeja';
 import BandejaSalida from '../../pages/BandejaSalida/BandejaSalida';
+import BandejaOficios from '../../pages/BandejaOficios/BandejaOficios';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
 import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
@@ -286,6 +287,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <BandejaSalida />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/oficios/',
+        element: (
+          <ProtectedRoute>
+            <BandejaOficios />
           </ProtectedRoute>
         )
       },

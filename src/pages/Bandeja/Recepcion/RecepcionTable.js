@@ -82,12 +82,14 @@ const RecepcionTable = ({
                                     <TableCell>{item.concepto}</TableCell>
                                     <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
                                     <TableCell>
-                                        <Tooltip title="Devolver">
-                                        <UndoIcon 
-                                            className='icon-color' 
-                                            onClick={() => handleOpenModal(item.expediente, item.id)} 
-                                        />
-                                        </Tooltip>
+                                        {item.isInterno && (
+                                            <Tooltip title="Devolver">
+                                                <UndoIcon 
+                                                    className='icon-color' 
+                                                    onClick={() => handleOpenModal(item.expediente, item.id)} 
+                                                />
+                                            </Tooltip>
+                                        )}
                                         <Tooltip title="Recepción" onClick={ () => {handleRecepcion(item)} }>
                                             <AddTaskIcon className='icon-color' />
                                         </Tooltip>
