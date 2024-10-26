@@ -20,7 +20,7 @@ export const obtenerDatosOficio = async (token, documentoId) => {
     
     try {
         
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/oficio/digitalizacion/${documentoId}`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido/${documentoId}`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             }
@@ -35,7 +35,7 @@ export const obtenerDatosOficio = async (token, documentoId) => {
 
 export const actualizarOficio = async (token, data) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/oficio/digitalizacion`, data, {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido`, data, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -51,7 +51,7 @@ export const actualizarOficio = async (token, data) => {
 
 export const cancelarOficio = async(token, documentoId) => {
     try {
-       const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL +  `/api/workflow/oficio/digitalizacion/${documentoId}`,
+       const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL +  `/api/workflow/documentoContenido/${documentoId}`,
         {},
         {
           headers: {

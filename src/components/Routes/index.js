@@ -408,7 +408,7 @@ const router = createBrowserRouter([
         )
       },
       {
-        path: '/api/workflow/oficio/digitalizacion',
+        path: '/api/workflow/documentoContenido',
         element: (
           <ProtectedRoute>
             <DigitalizacionOficios />
