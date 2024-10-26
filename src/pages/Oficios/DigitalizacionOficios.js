@@ -12,7 +12,7 @@ import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertS
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 import { onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, obtenerDatosOficio } from "./registroOficiosService";
+import { actualizarOficio, cancelarOficio, obtenerDatosOficio, obtenerOficioCargado, publicarOficio } from "./registroOficiosService";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { Editor } from '@tinymce/tinymce-react';
 
@@ -125,7 +125,6 @@ const DigitalizacionOficios = () => {
             dependencia:formData.general.dependencia,
             asunto:formData.general.asunto,
             tamanioPapel:formData.oficio.tamanioPapel, 
-            existeOficio:"",
             nombreAcuse:"",
             comentario:formData.oficio.comentario,
             textoEditor:editorRef.current.getContent()
@@ -225,26 +224,84 @@ const DigitalizacionOficios = () => {
         }
     }
 
-    const handleRemoveFileOficio = () => {
+    const handleRemoveFileOficio = async () => {
+        let documentoId = 53; //sustituir por el id que venga de la bandeja.
 
-        //TODO Implementar logica para eliminar oficio, modal ? solo con apretar boton.
+        try {
+            const token = getToken();
+            const oficio = await publicarOficio(token, documentoId, "NO");
+            
+            if(oficio === 1){
+                setFormData((prevState) => ({
+                    ...prevState,
+                    oficio: {
+                        ...prevState.oficio,
+                        oficioPublicado: "NO",
+                    },
+                }));
+                
+    
+                showAlertValidate('Oficio eliminado exitosamente.', 'success', '¡Excelente!');
+            }else{
+                showSnackbar('Ha ocurrido un error', 'error');
+            }
+           
 
-        setFormData((prevState) => ({
-            ...prevState,
-            oficio: {
-                ...prevState.oficio,
-                oficioPublicado: "",
-            },
-        }));
-        if (fileInputRefAcuse.current) {
-            fileInputRefAcuse.current.value = null;
+        } catch (error) {
+            console.log("Error al actualizar el oficio");
+        }
+    }
+
+    const handleObtenerOficioCargado = async () => {
+        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        try {
+            const token = getToken();
+            let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
+            console.log(documento);
+            
+            /*
+            let blob = new Blob([documento], { type: 'application/pdf' });
+                let link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob)
+                link.target = "oficio.pdf"
+                link.click()
+                */
+        } catch (error) {
+            console.log("Error al obtener el oficio");
+        }
+
+      
+    }
+
+
+    const handlePublicarOficio = async () => {
+        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        try {
+            const token = getToken();
+            const oficio = await publicarOficio(token, documentoId, "SI");
+            
+            if(oficio === 1){
+                setFormData((prevState) => ({
+                    ...prevState,
+                    oficio: {
+                        ...prevState.oficio,
+                        oficioPublicado: "SI",
+                    },
+                }));
+                
+    
+                showAlertValidate('Oficio publicado exitosamente.', 'success', '¡Excelente!');
+            }else{
+                showSnackbar('Ha ocurrido un error', 'error');
+            }
+           
+
+        } catch (error) {
+            console.log("Error al actualizar el oficio");
         }
     }
 
 
-    const handlePublicarOficio = () => {
-        alert("oficio publicado");
-    }
 
 
     return <>
@@ -438,7 +495,7 @@ const DigitalizacionOficios = () => {
             </Grid>
         )}
 
-        {tabvalue == 1 && (
+        {tabvalue === 1 && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
 
                 <Grid item xs={3}>
@@ -501,7 +558,7 @@ const DigitalizacionOficios = () => {
                 { /*  CONTAINER OFICIO */}
                 <Grid item xs={3}>
                     {formData.oficio.oficioPublicado === "SI" && (
-                        <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
+                        <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }} onClick={ handleObtenerOficioCargado }>
                             <Typography
                                 variant="body4"
                                 sx={{
