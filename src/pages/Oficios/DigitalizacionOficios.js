@@ -74,11 +74,10 @@ const DigitalizacionOficios = () => {
     }, []);
 
     const loadOficio = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
-            console.log(oficio);
 
             setFormData((prevState) => ({
                 ...prevState,
@@ -121,16 +120,14 @@ const DigitalizacionOficios = () => {
 
     const actualizarInformacion = async () => {
         const data = {
-            idOficio: 53, //actualizar ocn el id del documento
-            dependencia:formData.general.dependencia,
-            asunto:formData.general.asunto,
-            tamanioPapel:formData.oficio.tamanioPapel, 
-            nombreAcuse:"",
-            comentario:formData.oficio.comentario,
-            textoEditor:editorRef.current.getContent()
-          }
-   
-          console.log(data);
+            idOficio: 51, //actualizar ocn el id del documento
+            dependencia: formData.general.dependencia,
+            asunto: formData.general.asunto,
+            tamanioPapel: formData.oficio.tamanioPapel,
+            nombreAcuse: "",
+            comentario: formData.oficio.comentario,
+            textoEditor: editorRef.current.getContent()
+        }
 
         try {
             const token = getToken();
@@ -178,7 +175,7 @@ const DigitalizacionOficios = () => {
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = 53;  //actualizar ocn el id del documento
+            let documentoId = 51;  //actualizar ocn el id del documento
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
@@ -225,13 +222,13 @@ const DigitalizacionOficios = () => {
     }
 
     const handleRemoveFileOficio = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
 
         try {
             const token = getToken();
             const oficio = await publicarOficio(token, documentoId, "NO");
-            
-            if(oficio === 1){
+
+            if (oficio === 1) {
                 setFormData((prevState) => ({
                     ...prevState,
                     oficio: {
@@ -239,13 +236,13 @@ const DigitalizacionOficios = () => {
                         oficioPublicado: "NO",
                     },
                 }));
-                
-    
+
+
                 showAlertValidate('Oficio eliminado exitosamente.', 'success', '¡Excelente!');
-            }else{
+            } else {
                 showSnackbar('Ha ocurrido un error', 'error');
             }
-           
+
 
         } catch (error) {
             console.log("Error al actualizar el oficio");
@@ -253,34 +250,32 @@ const DigitalizacionOficios = () => {
     }
 
     const handleObtenerOficioCargado = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
-            console.log(documento);
-            
-            /*
+
             let blob = new Blob([documento], { type: 'application/pdf' });
-                let link = document.createElement('a');
-                link.href = window.URL.createObjectURL(blob)
-                link.target = "oficio.pdf"
-                link.click()
-                */
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = "oficio.pdf"
+            link.click()
+
         } catch (error) {
             console.log("Error al obtener el oficio");
         }
 
-      
+
     }
 
 
     const handlePublicarOficio = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
             const oficio = await publicarOficio(token, documentoId, "SI");
-            
-            if(oficio === 1){
+
+            if (oficio === 1) {
                 setFormData((prevState) => ({
                     ...prevState,
                     oficio: {
@@ -288,13 +283,13 @@ const DigitalizacionOficios = () => {
                         oficioPublicado: "SI",
                     },
                 }));
-                
-    
+
+
                 showAlertValidate('Oficio publicado exitosamente.', 'success', '¡Excelente!');
-            }else{
+            } else {
                 showSnackbar('Ha ocurrido un error', 'error');
             }
-           
+
 
         } catch (error) {
             console.log("Error al actualizar el oficio");
@@ -558,7 +553,7 @@ const DigitalizacionOficios = () => {
                 { /*  CONTAINER OFICIO */}
                 <Grid item xs={3}>
                     {formData.oficio.oficioPublicado === "SI" && (
-                        <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }} onClick={ handleObtenerOficioCargado }>
+                        <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }} onClick={handleObtenerOficioCargado}>
                             <Typography
                                 variant="body4"
                                 sx={{
@@ -621,9 +616,19 @@ const DigitalizacionOficios = () => {
 
                 <Grid item xs={12}>
                     <Editor
+
                         apiKey='yyx29rtycwcn6ah3hylli7g8kdg3fxwov5qmain2f9mn8rtz'
                         onInit={(_evt, editor) => editorRef.current = editor}
-                        initialValue={ formData.oficio.textoEditor }
+                        value={formData.oficio.textoEditor}
+                        onEditorChange={(newValue) =>
+                            setFormData((prevState) => ({
+                                ...prevState,
+                                oficio: {
+                                    ...prevState.oficio,
+                                    textoEditor: newValue
+                                }
+                            }))
+                        }
                         init={{
                             height: 400,
                             menubar: 'edit insert view format table',
