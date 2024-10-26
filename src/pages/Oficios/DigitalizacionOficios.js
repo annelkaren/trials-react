@@ -7,7 +7,6 @@ import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { useToastAlertUpdate } from "../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import SweetAlertDelete from "../../components/Alert/SweetAlertDelete/SweetAlertDelete";
 
 import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -30,15 +29,9 @@ const DigitalizacionOficios = () => {
     const [modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-    const fileInputRefOficio = useRef(null);
     const fileInputRefAcuse = useRef(null);
     const references = useRef(); //refierencias hacia las importaciones
     const editorRef = useRef(null);
-    const log = () => {
-        if (editorRef.current) {
-            console.log(editorRef.current.getContent());
-        }
-    };
     const VisuallyHiddenInput = styled('input')({
         clip: 'rect(0 0 0 0)',
         clipPath: 'inset(50%)',
@@ -67,10 +60,11 @@ const DigitalizacionOficios = () => {
             asunto: ""
         },
         oficio: {
-            oicioFile: "",
+            oficioPublicado: "",
             tamanioPapel: "",
             acuseFile: "",
-            comentario: ""
+            comentario: "",
+            textoEditor: "",
         }
     })
 
@@ -84,6 +78,7 @@ const DigitalizacionOficios = () => {
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
+            console.log(oficio);
 
             setFormData((prevState) => ({
                 ...prevState,
@@ -97,6 +92,13 @@ const DigitalizacionOficios = () => {
                     estatus: oficio.estatus || "",
                     asunto: oficio.asunto || ""
                 },
+                oficio: {
+                    oficioPublicado: oficio.oficioPublicado,
+                    tamanioPapel: oficio.tamanioPapel,
+                    acuseFile: "",
+                    comentario: "",
+                    textoEditor: oficio.textoEditor
+                }
             }));
 
         } catch (error) {
@@ -118,11 +120,18 @@ const DigitalizacionOficios = () => {
     };
 
     const actualizarInformacion = async () => {
-        let data = {
+        const data = {
             idOficio: 53, //actualizar ocn el id del documento
-            dependencia: formData.general.dependencia,
-            asunto: formData.general.asunto
-        }
+            dependencia:formData.general.dependencia,
+            asunto:formData.general.asunto,
+            tamanioPapel:formData.oficio.tamanioPapel, 
+            existeOficio:"",
+            nombreAcuse:"",
+            comentario:formData.oficio.comentario,
+            textoEditor:editorRef.current.getContent()
+          }
+   
+          console.log(data);
 
         try {
             const token = getToken();
@@ -202,7 +211,7 @@ const DigitalizacionOficios = () => {
     }
 
     const handleRemoveFileAcuse = () => {
-         //TODO Implementar logica para eliminar Acuse, modal ? solo con apretar boton.
+        //TODO Implementar logica para eliminar Acuse, modal ? solo con apretar boton.
 
         setFormData((prevState) => ({
             ...prevState,
@@ -224,7 +233,7 @@ const DigitalizacionOficios = () => {
             ...prevState,
             oficio: {
                 ...prevState.oficio,
-                oicioFile: "",
+                oficioPublicado: "",
             },
         }));
         if (fileInputRefAcuse.current) {
@@ -232,9 +241,6 @@ const DigitalizacionOficios = () => {
         }
     }
 
-    const handleGuardarTextoEditor = () => {
-        alert("progreso guardado");
-    }
 
     const handlePublicarOficio = () => {
         alert("oficio publicado");
@@ -445,8 +451,8 @@ const DigitalizacionOficios = () => {
                             onChange={handleInputChange}
                             label="Tamaño de papel"
                         >
-                            <MenuItem value="carta">Carta</MenuItem>
-                            <MenuItem value="oficio">Oficio</MenuItem>
+                            <MenuItem value="c">Carta</MenuItem>
+                            <MenuItem value="o">Oficio</MenuItem>
                         </Select>
                     </FormControl>
                 </Grid>
@@ -455,7 +461,7 @@ const DigitalizacionOficios = () => {
                 <Grid item xs={3}>
                     <InputLabel id="select-oficio-label">Oficio</InputLabel>
 
-                   
+
                 </Grid>
 
                 <Grid item xs={3}>
@@ -480,20 +486,21 @@ const DigitalizacionOficios = () => {
 
                 <Grid item xs={3}>
                     <TextField
-                        label="Estatus del oficio:"
-                        name="general.estatus"
-                        disabled={true}
+                        label="Comentario "
+                        name="oficio.comentario"
+                        disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
                         fullWidth
-                        value={formData.general.estatus}
+                        value={formData.oficio.comentario}
+                        onChange={handleInputChange}
                     />
                 </Grid>
 
 
                 <Grid item xs={3}></Grid>
 
-                { /*  CONTAINER OFICIO */ }
+                { /*  CONTAINER OFICIO */}
                 <Grid item xs={3}>
-                    {formData.oficio.oicioFile.name && (
+                    {formData.oficio.oficioPublicado === "SI" && (
                         <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
                             <Typography
                                 variant="body4"
@@ -516,13 +523,13 @@ const DigitalizacionOficios = () => {
                             </Box>
 
                             <CardContent>
-                                <Typography variant="body1">{formData.oficio.oicioFile.name}</Typography>
+                                <Typography variant="body1">Oficio.pdf</Typography>
                             </CardContent>
                         </Card>
                     )}
                 </Grid>
 
-                { /*  CONTAINER ACUSE */ }
+                { /*  CONTAINER ACUSE */}
                 <Grid item xs={3}>
                     {formData.oficio.acuseFile.name && (
                         <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
@@ -553,24 +560,13 @@ const DigitalizacionOficios = () => {
                     )}
                 </Grid>
 
-                <Grid item xs={3}>
-                    <TextField
-                        label="Comentario "
-                        name="oficio.comentario"
-                        disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
-                        fullWidth
-                        value={formData.oficio.comentario}
-                        onChange={handleInputChange}
 
-
-                    />
-                </Grid>
 
                 <Grid item xs={12}>
                     <Editor
                         apiKey='yyx29rtycwcn6ah3hylli7g8kdg3fxwov5qmain2f9mn8rtz'
                         onInit={(_evt, editor) => editorRef.current = editor}
-                        initialValue="<p>This is the initial content of the editor.</p>"
+                        initialValue={ formData.oficio.textoEditor }
                         init={{
                             height: 400,
                             menubar: 'edit insert view format table',
@@ -596,7 +592,7 @@ const DigitalizacionOficios = () => {
                             content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
                         }}
                     />
-                    <Button type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true) } sx={{ mt: 2 }}>
+                    <Button type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)} sx={{ mt: 2 }}>
                         <Typography variant="button">Publicar</Typography>
                     </Button>
                 </Grid>
