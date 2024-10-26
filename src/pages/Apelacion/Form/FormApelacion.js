@@ -206,20 +206,19 @@ export default function FormApelacion({
                     </Grid>
                   </Grid>
                 ))}
-              </Box>
-            </Box>
-            <Grid item xs={12}>
-              <Grid container justifyContent="flex-start" sx={{ mt: 1 }}>
+
+                <Grid item xs ={12}>
                 <Button
-                  sx={{ ml: isButtonClicked ? 20.6 : 0 }}
                   startIcon={<AddCircleOutlineIcon />}
                   variant="contained"
                   onClick={handleAddAnexo}
                 >
                   Agregar Anexo
                 </Button>
-              </Grid>
-            </Grid>
+                </Grid>
+              </Box>
+            </Box>
+           
           </Grid>
         </Grid>
       </form>
