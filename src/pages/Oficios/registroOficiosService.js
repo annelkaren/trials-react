@@ -72,7 +72,7 @@ export const actualizarOficio = async (token, data) => {
 
 export const publicarOficio = async (token, documentoId, status) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido/${documentoId}/status/${status}`, {}, {
+        const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido/${documentoId}/status/${status}`, {}, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'

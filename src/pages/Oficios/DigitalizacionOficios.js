@@ -126,7 +126,7 @@ const DigitalizacionOficios = () => {
             tamanioPapel: formData.oficio.tamanioPapel,
             nombreAcuse: "",
             comentario: formData.oficio.comentario,
-            textoEditor: editorRef.current.getContent()
+            textoEditor: formData.oficio.textoEditor
         }
 
         try {
@@ -144,6 +144,9 @@ const DigitalizacionOficios = () => {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+
+        console.log(formData.oficio.textoEditor);
+        
 
         if (name === "general.dependencia" && value === "otra") {
             setModalOpenInstitucion(true);
@@ -169,6 +172,9 @@ const DigitalizacionOficios = () => {
 
             return newFormData;
         });
+
+        console.log(formData);
+        
     };
 
 
@@ -226,14 +232,14 @@ const DigitalizacionOficios = () => {
 
         try {
             const token = getToken();
-            const oficio = await publicarOficio(token, documentoId, "NO");
+            const oficio = await publicarOficio(token, documentoId, "N");
 
             if (oficio === 1) {
                 setFormData((prevState) => ({
                     ...prevState,
                     oficio: {
                         ...prevState.oficio,
-                        oficioPublicado: "NO",
+                        oficioPublicado: "N",
                     },
                 }));
 
@@ -273,14 +279,14 @@ const DigitalizacionOficios = () => {
         let documentoId = 51; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
-            const oficio = await publicarOficio(token, documentoId, "SI");
+            const oficio = await publicarOficio(token, documentoId, "S");
 
             if (oficio === 1) {
                 setFormData((prevState) => ({
                     ...prevState,
                     oficio: {
                         ...prevState.oficio,
-                        oficioPublicado: "SI",
+                        oficioPublicado: "S",
                     },
                 }));
 
@@ -377,9 +383,7 @@ const DigitalizacionOficios = () => {
                         disabled={true}
                         fullWidth
                         value={formData.general.idOficio}
-                        onChange={handleInputChange}
-                        error={!!errors["general.idOficio"]}
-                        helperText={errors["general.idOficio"] || ''}
+        
 
                     />
                 </Grid>
@@ -439,10 +443,6 @@ const DigitalizacionOficios = () => {
                             shrink: true,
                         }}
                         value={formData.general.fechaEntrega}
-                        onChange={handleInputChange}
-                        error={!!errors["general.fechaEntrega"]}
-                        helperText={errors["general.fechaEntrega"] || ''}
-
                     />
                 </Grid>
 
@@ -453,10 +453,6 @@ const DigitalizacionOficios = () => {
                         disabled={true}
                         fullWidth
                         value={formData.general.estatus}
-                        onChange={handleInputChange}
-                        error={!!errors["general.estatus"]}
-                        helperText={errors["general.estatus"] || ''}
-
                     />
                 </Grid>
 
@@ -552,8 +548,8 @@ const DigitalizacionOficios = () => {
 
                 { /*  CONTAINER OFICIO */}
                 <Grid item xs={3}>
-                    {formData.oficio.oficioPublicado === "SI" && (
-                        <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }} onClick={handleObtenerOficioCargado}>
+                    {formData.oficio.oficioPublicado === "S" && (
+                        <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
                             <Typography
                                 variant="body4"
                                 sx={{
@@ -575,7 +571,7 @@ const DigitalizacionOficios = () => {
                             </Box>
 
                             <CardContent>
-                                <Typography variant="body1">Oficio.pdf</Typography>
+                                <a href="#"  onClick={handleObtenerOficioCargado}>oficio.pdf</a>
                             </CardContent>
                         </Card>
                     )}
@@ -616,7 +612,6 @@ const DigitalizacionOficios = () => {
 
                 <Grid item xs={12}>
                     <Editor
-
                         apiKey='yyx29rtycwcn6ah3hylli7g8kdg3fxwov5qmain2f9mn8rtz'
                         onInit={(_evt, editor) => editorRef.current = editor}
                         value={formData.oficio.textoEditor}
