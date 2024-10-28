@@ -120,7 +120,7 @@ const DigitalizacionOficios = () => {
 
     const actualizarInformacion = async () => {
         const data = {
-            idOficio: 51, //actualizar ocn el id del documento
+            idOficio: 51, //actualizar con el id del documento
             dependencia: formData.general.dependencia,
             asunto: formData.general.asunto,
             tamanioPapel: formData.oficio.tamanioPapel,
@@ -143,10 +143,7 @@ const DigitalizacionOficios = () => {
     }
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
-
-        console.log(formData.oficio.textoEditor);
-        
+        const { name, value } = e.target;        
 
         if (name === "general.dependencia" && value === "otra") {
             setModalOpenInstitucion(true);
@@ -172,8 +169,6 @@ const DigitalizacionOficios = () => {
 
             return newFormData;
         });
-
-        console.log(formData);
         
     };
 
@@ -181,7 +176,7 @@ const DigitalizacionOficios = () => {
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = 51;  //actualizar ocn el id del documento
+            let documentoId = 51;  //actualizar con el id del documento
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
