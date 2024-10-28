@@ -54,8 +54,9 @@ const PersonasTable = ({
             <TableHead>
               <TableRow>
                 <TableCell className='table-header'>Nombre</TableCell>
+                <TableCell className='table-header'>Centro de trabajo</TableCell>
                 <TableCell className='table-header'>Correo electrónico</TableCell>
-                <TableCell className='table-header'>Celular</TableCell>
+                <TableCell className='table-header'>Teléfono</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -67,6 +68,7 @@ const PersonasTable = ({
                     hover
                     style={{ cursor: 'pointer' }}>
                     <TableCell>{item.nombre}</TableCell>
+                    <TableCell>{item.juzgado}</TableCell>
                     <TableCell>{item.email}</TableCell>
                     <TableCell>{formatPhoneCelNumbers(item.celular)}</TableCell>
                   </StyledTableRow>

@@ -13,6 +13,7 @@ import {
   Divider,
   Autocomplete,
   Switch,
+  FormLabel,
   Typography,
   Checkbox,
   FormControlLabel
@@ -457,7 +458,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         </Grid>
         <Grid item xs={4} >
           <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
-            <InputLabel id="tipo-label">Tipo Oficialia</InputLabel>
+            <InputLabel id="tipo-label">Tipo oficialía</InputLabel>
             <Select
               labelId="tipo-label"
               name="tipo.id"
@@ -490,7 +491,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                   color="primary"
                 />
               }
-              label="Activar Oficialia"
+              label="Activar oficialía"
             />
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
@@ -518,9 +519,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           <Grid container spacing={2} mt={1}>
             <Grid item xs={6}>
               <Box mb={1}>
-                <Typography variant="h6" sx={{ minWidth: '150px' }}>Agregar Materias</Typography>
+                {/* <Typography variant="h6" sx={{ minWidth: '150px' }}>Agregar Materias</Typography> */}
+                <FormLabel component="legend">Agregar materias:</FormLabel>
               </Box>
-
+ 
               <Select
                 value={materiaToAdd.id || ''}
                 onChange={(e) => {
@@ -529,7 +531,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                   handleAddMateria(selectedValue);
                 }}
                 displayEmpty
-                renderValue={materiaToAdd !== '' ? undefined : () => 'Seleccionar Materia'}
+                renderValue={materiaToAdd !== '' ? undefined : () => 'Seleccionar materia'}
                 labelId="materia-label1"
                 name="materiaId"
                 fullWidth
@@ -569,7 +571,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           <Grid container spacing={2} mt={1}>
             <Grid item xs={6}>
               <Box mb={1}>
-                <Typography variant="h6" sx={{ minWidth: '150px' }}>Agregar Juzgado</Typography>
+                {/* <Typography variant="h6" sx={{ minWidth: '150px' }}></Typography> */}
+                <FormLabel component="legend">Agregar juzgado:</FormLabel>
               </Box>
               <Autocomplete
                 multiple
@@ -590,7 +593,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Seleccionar Juzgados"
+                    label="Seleccionar juzgados"
 
                     error={!!errorMessages.juzgadoId}
                     helperText={errorMessages.juzgadoId || ''}
