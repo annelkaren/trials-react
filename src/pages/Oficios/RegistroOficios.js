@@ -11,7 +11,7 @@ import keycloakConf from "../../api/keycloakConf";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
-import { generarFolio } from "./registroOficiosService";
+import { generarFolio } from "./RegistroOficiosService";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);

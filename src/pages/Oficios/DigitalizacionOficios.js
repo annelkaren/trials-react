@@ -12,7 +12,7 @@ import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertS
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 import { onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, obtenerDatosOficio, obtenerOficioCargado, publicarOficio } from "./registroOficiosService";
+import { actualizarOficio, cancelarOficio, obtenerDatosOficio, obtenerOficioCargado, publicarOficio } from "./RegistroOficiosService";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { Editor } from '@tinymce/tinymce-react';
 
