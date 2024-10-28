@@ -94,7 +94,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/personas/edit',
+        path: '/api/core/personal/edit',
         element: (
           <ProtectedRoute>
             <EditPersona />

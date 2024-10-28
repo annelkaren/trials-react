@@ -429,12 +429,10 @@ const FormPersona = ({ token, onEdit }) => {
     };
 
     if (Object.keys(errors).length > 0) {
-      // setErrorMessages(errors);
       setErrorMessages(errors);
 
       // Cambiar a la tab
       const firstErrorField = Object.keys(errors)[0];
-      console.log(firstErrorField);
       const tabIndex = Object.keys(tabFieldsMap).find(index => 
         tabFieldsMap[index].includes(firstErrorField)
       );
