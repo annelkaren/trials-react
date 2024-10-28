@@ -91,7 +91,7 @@ export const cancelOficio = async(token, documentoId) => {
      return response.data;
   } catch (error) {
     console.log('Error al cancelar el oficio: ', error);
-    
+    throw error;
   }
 }
 
@@ -100,7 +100,7 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
   try {
     const params = new URLSearchParams();
         params.append("sort", encodeURI('estatus'));
-        //params.append("sort", encodeURI('data.fechaEmision'));
+        params.append("sort", encodeURI('dd.fechaEmision,desc'));
         params.append("page", page);
         params.append("size", size);
         params.append("key", key);
