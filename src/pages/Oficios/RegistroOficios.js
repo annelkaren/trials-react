@@ -320,18 +320,22 @@ const RegistroOficios = () => {
                             />
                         </Grid>
 
-                        <Grid item xs={12} sm={8}>
+                        <Grid item xs={12} >
                             <TextField
                                 label="Asunto"
                                 name="asunto"
-                                multiline
-                                rows={4}
+                                fullWidth
                                 variant="outlined"
                                 value={formdata.asunto}
                                 onChange={handleInputChange}
-                                fullWidth
                                 error={!!errors.asunto}
-                                helperText={errors.asunto}
+                                helperText={
+                                    <Box display="flex" justifyContent="space-between">
+                                        <span>{errors.asunto}</span>
+                                        <span>{`${formdata.asunto.length}/150 caracteres`}</span>
+                                    </Box>
+                                }
+                                inputProps={{ maxLength: 150 }}
                             />
                         </Grid>
 

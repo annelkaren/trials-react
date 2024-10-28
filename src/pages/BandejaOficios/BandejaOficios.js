@@ -47,9 +47,13 @@ const Bandeja = () => {
   //Cancela Oficio
   const handleConfirm = async () => {
     const token = getToken();
-    await cancelOficio(token, idDoc.id);
-    loadBandeja();
-    showSnackbar("Oficio cancelado " + idDoc.folio + " con éxito", "success");
+    try {
+      await cancelOficio(token, idDoc.id);
+      loadBandeja();
+      showSnackbar("Oficio cancelado " + idDoc.folio + " con éxito", "success");
+    } catch (error) {
+      showSnackbar("Error al cancelar el oficio: " + idDoc.folio, "error");
+    }
     setIdDoc({id: 0, folio: ''});
   }
 
