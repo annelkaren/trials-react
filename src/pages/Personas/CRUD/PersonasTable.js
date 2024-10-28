@@ -68,7 +68,7 @@ const PersonasTable = ({
                     hover
                     style={{ cursor: 'pointer' }}>
                     <TableCell>{item.nombre}</TableCell>
-                    <TableCell>{item.juzgado}</TableCell>
+                    <TableCell>{item.centroTrabajo}</TableCell>
                     <TableCell>{item.email}</TableCell>
                     <TableCell>{formatPhoneCelNumbers(item.celular)}</TableCell>
                   </StyledTableRow>

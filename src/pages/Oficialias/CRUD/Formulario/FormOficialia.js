@@ -519,7 +519,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           <Grid container spacing={2} mt={1}>
             <Grid item xs={6}>
               <Box mb={1}>
-                {/* <Typography variant="h6" sx={{ minWidth: '150px' }}>Agregar Materias</Typography> */}
+             
                 <FormLabel component="legend">Agregar materias:</FormLabel>
               </Box>
  
@@ -571,7 +571,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           <Grid container spacing={2} mt={1}>
             <Grid item xs={6}>
               <Box mb={1}>
-                {/* <Typography variant="h6" sx={{ minWidth: '150px' }}></Typography> */}
+              
                 <FormLabel component="legend">Agregar juzgado:</FormLabel>
               </Box>
               <Autocomplete
