@@ -15,7 +15,7 @@ import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
 import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 import Asignado from '../../pages/Bandeja/Asignado/Asignado';
-import RegistroOficios from '../../pages/Oficios/registroOficios';
+import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/DigitalizacionOficios';
 
 //Formularios
