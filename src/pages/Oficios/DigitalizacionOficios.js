@@ -7,14 +7,14 @@ import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { useToastAlertUpdate } from "../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import SweetAlertDelete from "../../components/Alert/SweetAlertDelete/SweetAlertDelete";
 
 import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 import { onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, obtenerDatosOficio } from "./registroOficiosService";
+import { actualizarOficio, cancelarOficio, obtenerDatosOficio, obtenerOficioCargado, publicarOficio } from "./RegistroOficiosService";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { Editor } from '@tinymce/tinymce-react';
 
 
 const DigitalizacionOficios = () => {
@@ -26,12 +26,12 @@ const DigitalizacionOficios = () => {
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useToastAlert();
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
+    const [modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-    const fileInputRefOficio = useRef(null);
     const fileInputRefAcuse = useRef(null);
     const references = useRef(); //refierencias hacia las importaciones
-
+    const editorRef = useRef(null);
     const VisuallyHiddenInput = styled('input')({
         clip: 'rect(0 0 0 0)',
         clipPath: 'inset(50%)',
@@ -60,10 +60,11 @@ const DigitalizacionOficios = () => {
             asunto: ""
         },
         oficio: {
+            oficioPublicado: "",
             tamanioPapel: "",
-            oficioFile: "",
             acuseFile: "",
-            comentario: ""
+            comentario: "",
+            textoEditor: "",
         }
     })
 
@@ -73,24 +74,31 @@ const DigitalizacionOficios = () => {
     }, []);
 
     const loadOficio = async () => {
-        let documentoId = 453; //sustituir por el id que venga de la bandeja.
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
-            
+
             setFormData((prevState) => ({
                 ...prevState,
                 general: {
-                  numeroOficio: oficio.numeroFolio || "",  
-                  expediente: oficio.expediente || "",      
-                  fechaEmision: oficio.fechaEmision || "",   
-                  idOficio: oficio.idOficio || "",          
-                  dependencia: oficio.dependencia || "",    
-                  fechaEntrega: oficio.fechaEntrega || "",   
-                  estatus: oficio.estatus || "",             
-                  asunto: oficio.asunto || ""        
+                    numeroOficio: oficio.numeroFolio || "",
+                    expediente: oficio.expediente || "",
+                    fechaEmision: oficio.fechaEmision || "",
+                    idOficio: oficio.idOficio || "",
+                    dependencia: oficio.dependencia || "",
+                    fechaEntrega: oficio.fechaEntrega || "",
+                    estatus: oficio.estatus || "",
+                    asunto: oficio.asunto || ""
                 },
-              }));
+                oficio: {
+                    oficioPublicado: oficio.oficioPublicado,
+                    tamanioPapel: oficio.tamanioPapel,
+                    acuseFile: "",
+                    comentario: "",
+                    textoEditor: oficio.textoEditor
+                }
+            }));
 
         } catch (error) {
             console.log("Error al obtener las instituciones");
@@ -111,10 +119,14 @@ const DigitalizacionOficios = () => {
     };
 
     const actualizarInformacion = async () => {
-        let data = {
-            idOficio:453, //actualizar ocn el id del documento
+        const data = {
+            idOficio: 51, //actualizar con el id del documento
             dependencia: formData.general.dependencia,
-            asunto: formData.general.asunto
+            asunto: formData.general.asunto,
+            tamanioPapel: formData.oficio.tamanioPapel,
+            nombreAcuse: "",
+            comentario: formData.oficio.comentario,
+            textoEditor: formData.oficio.textoEditor
         }
 
         try {
@@ -122,7 +134,7 @@ const DigitalizacionOficios = () => {
             let response = await actualizarOficio(token, data);
             showAlertValidate('Información actualizada exitosamente.', 'success', '¡Excelente!');
         } catch (error) {
-            
+
         }
     }
 
@@ -131,81 +143,46 @@ const DigitalizacionOficios = () => {
     }
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
-    
+        const { name, value } = e.target;        
+
         if (name === "general.dependencia" && value === "otra") {
             setModalOpenInstitucion(true);
         }
-    
+
         // Verificar si el campo es uno que necesita la función de limpieza
         const caracterValue = (formatos[name] || ((val) => val))(value);
-    
+
         // Dividir el name para saber en qué parte del objeto anidado debe ir el valor
         const nameParts = name.split('.');  // Dividimos por el punto: ["general", "asunto"]
-    
+
         setFormData((prevState) => {
             let newFormData = { ...prevState };  // Clonamos el estado actual
-    
+
             // Navegamos hasta el nivel correcto del objeto anidado
             let currentLevel = newFormData;
             for (let i = 0; i < nameParts.length - 1; i++) {
                 currentLevel = currentLevel[nameParts[i]];
             }
-    
+
             // Actualizamos el campo correcto
             currentLevel[nameParts[nameParts.length - 1]] = caracterValue;
-    
+
             return newFormData;
         });
+        
     };
-    
+
 
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = 453;  //actualizar ocn el id del documento
+            let documentoId = 51;  //actualizar con el id del documento
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
         } catch (error) {
-            
+
         }
-    }
-
-    const handleRemoveFileOficio = () => {
-        setFormData((prevState) => ({
-            ...prevState,
-            oficio: {
-                ...prevState.oficio,
-                oficioFile: "",
-            },
-        }));
-        if (fileInputRefOficio.current) {
-            fileInputRefOficio.current.value = null;
-        }
-    }
-
-    const preLoadOficio = (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-        if (file.size > 50 * 1024 * 1024) {
-            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
-            return;
-        }
-        if (file.type !== "application/pdf") {
-            showSnackbar("Solo se permiten archivos PDF.", "error");
-            return;
-        }
-
-
-        setFormData((prevState) => ({
-            ...prevState,
-            oficio: {
-                ...prevState.oficio,
-                oficioFile: file,
-            },
-        }));
-
     }
 
     const preLoadAcuse = (event) => {
@@ -231,6 +208,8 @@ const DigitalizacionOficios = () => {
     }
 
     const handleRemoveFileAcuse = () => {
+        //TODO Implementar logica para eliminar Acuse, modal ? solo con apretar boton.
+
         setFormData((prevState) => ({
             ...prevState,
             oficio: {
@@ -242,6 +221,84 @@ const DigitalizacionOficios = () => {
             fileInputRefAcuse.current.value = null;
         }
     }
+
+    const handleRemoveFileOficio = async () => {
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
+
+        try {
+            const token = getToken();
+            const oficio = await publicarOficio(token, documentoId, "N");
+
+            if (oficio === 1) {
+                setFormData((prevState) => ({
+                    ...prevState,
+                    oficio: {
+                        ...prevState.oficio,
+                        oficioPublicado: "N",
+                    },
+                }));
+
+
+                showAlertValidate('Oficio eliminado exitosamente.', 'success', '¡Excelente!');
+            } else {
+                showSnackbar('Ha ocurrido un error', 'error');
+            }
+
+
+        } catch (error) {
+            console.log("Error al actualizar el oficio");
+        }
+    }
+
+    const handleObtenerOficioCargado = async () => {
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
+        try {
+            const token = getToken();
+            let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
+
+            let blob = new Blob([documento], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = "oficio.pdf"
+            link.click()
+
+        } catch (error) {
+            console.log("Error al obtener el oficio");
+        }
+
+
+    }
+
+
+    const handlePublicarOficio = async () => {
+        let documentoId = 51; //sustituir por el id que venga de la bandeja.
+        try {
+            const token = getToken();
+            const oficio = await publicarOficio(token, documentoId, "S");
+
+            if (oficio === 1) {
+                setFormData((prevState) => ({
+                    ...prevState,
+                    oficio: {
+                        ...prevState.oficio,
+                        oficioPublicado: "S",
+                    },
+                }));
+
+
+                showAlertValidate('Oficio publicado exitosamente.', 'success', '¡Excelente!');
+            } else {
+                showSnackbar('Ha ocurrido un error', 'error');
+            }
+
+
+        } catch (error) {
+            console.log("Error al actualizar el oficio");
+        }
+    }
+
+
+
 
     return <>
         <Acciones accion1={actualizarInformacion} accion2={() => setModalOpen(true)} />
@@ -321,16 +378,14 @@ const DigitalizacionOficios = () => {
                         disabled={true}
                         fullWidth
                         value={formData.general.idOficio}
-                        onChange={handleInputChange}
-                        error={!!errors["general.idOficio"]}
-                        helperText={errors["general.idOficio"] || ''}
+        
 
                     />
                 </Grid>
 
                 <Grid item xs={4}>
                     <Autocomplete
-                    disabled={ formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE" }
+                        disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
                         options={
                             [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                                 (option, index, self) =>
@@ -383,10 +438,6 @@ const DigitalizacionOficios = () => {
                             shrink: true,
                         }}
                         value={formData.general.fechaEntrega}
-                        onChange={handleInputChange}
-                        error={!!errors["general.fechaEntrega"]}
-                        helperText={errors["general.fechaEntrega"] || ''}
-
                     />
                 </Grid>
 
@@ -397,10 +448,6 @@ const DigitalizacionOficios = () => {
                         disabled={true}
                         fullWidth
                         value={formData.general.estatus}
-                        onChange={handleInputChange}
-                        error={!!errors["general.estatus"]}
-                        helperText={errors["general.estatus"] || ''}
-
                     />
                 </Grid>
 
@@ -409,7 +456,7 @@ const DigitalizacionOficios = () => {
                         label="Asunto"
                         name="general.asunto"
                         multiline
-                        disabled={ formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE" }
+                        disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
                         variant="outlined"
                         value={formData.general.asunto}
                         onChange={handleInputChange}
@@ -421,7 +468,7 @@ const DigitalizacionOficios = () => {
 
                 <Grid item xs={4}>
                     <Button
-                        disabled={ formData.general.estatus == "CANCELADO" }
+                        disabled={formData.general.estatus == "CANCELADO"}
                         type="button"
                         variant="contained"
                         className="button-close"
@@ -434,7 +481,7 @@ const DigitalizacionOficios = () => {
             </Grid>
         )}
 
-        {tabvalue == 1 && (
+        {tabvalue === 1 && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
 
                 <Grid item xs={3}>
@@ -447,29 +494,16 @@ const DigitalizacionOficios = () => {
                             onChange={handleInputChange}
                             label="Tamaño de papel"
                         >
-                            <MenuItem value="carta">Carta</MenuItem>
-                            <MenuItem value="oficio">Oficio</MenuItem>
+                            <MenuItem value="c">Carta</MenuItem>
+                            <MenuItem value="o">Oficio</MenuItem>
                         </Select>
                     </FormControl>
                 </Grid>
 
+
                 <Grid item xs={3}>
                     <InputLabel id="select-oficio-label">Oficio</InputLabel>
 
-                    <Button
-                        component="label"
-                        variant="contained"
-                        disabled={ formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE" }
-                        startIcon={<CloudUploadIcon />}
-                    >
-                        Cargar oficio pdf
-                        <input
-                            type="file"
-                            style={{ display: 'none' }}
-                            onChange={preLoadOficio}
-                            ref={fileInputRefOficio}
-                        />
-                    </Button>
 
                 </Grid>
 
@@ -478,7 +512,7 @@ const DigitalizacionOficios = () => {
 
                     <Button
                         component="label"
-                        disabled={ formData.general.estatus == "CANCELADO" }
+                        disabled={formData.general.estatus == "CANCELADO"}
                         role={undefined}
                         variant="contained"
                         tabIndex={-1}
@@ -495,19 +529,21 @@ const DigitalizacionOficios = () => {
 
                 <Grid item xs={3}>
                     <TextField
-                        label="Estatus del oficio:"
-                        name="general.estatus"
-                        disabled={true}
+                        label="Comentario "
+                        name="oficio.comentario"
+                        disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
                         fullWidth
-                        value={formData.general.estatus}
+                        value={formData.oficio.comentario}
+                        onChange={handleInputChange}
                     />
                 </Grid>
 
 
                 <Grid item xs={3}></Grid>
 
+                { /*  CONTAINER OFICIO */}
                 <Grid item xs={3}>
-                    {formData.oficio.oficioFile.name && (
+                    {formData.oficio.oficioPublicado === "S" && (
                         <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
                             <Typography
                                 variant="body4"
@@ -530,14 +566,13 @@ const DigitalizacionOficios = () => {
                             </Box>
 
                             <CardContent>
-                                <Typography variant="h6">{formData.oficio.oficioFile.name}</Typography>
+                                <a href="#"  onClick={handleObtenerOficioCargado}>oficio.pdf</a>
                             </CardContent>
                         </Card>
                     )}
-
-
                 </Grid>
 
+                { /*  CONTAINER ACUSE */}
                 <Grid item xs={3}>
                     {formData.oficio.acuseFile.name && (
                         <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
@@ -562,30 +597,60 @@ const DigitalizacionOficios = () => {
                             </Box>
 
                             <CardContent>
-                                <Typography variant="h6">{formData.oficio.acuseFile.name}</Typography>
+                                <Typography variant="body1">{formData.oficio.acuseFile.name}</Typography>
                             </CardContent>
                         </Card>
                     )}
                 </Grid>
 
-                <Grid item xs={3}>
-                    <TextField
-                        label="Comentario "
-                        name="oficio.comentario"
-                        disabled={ formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE" }
-                        fullWidth
-                        value={formData.oficio.comentario}
-                        onChange={handleInputChange}
 
-
-                    />
-                </Grid>
 
                 <Grid item xs={12}>
-                    <p>AQUI VA EL EDITOR DE TEXTO</p>
+                    <Editor
+                        apiKey='yyx29rtycwcn6ah3hylli7g8kdg3fxwov5qmain2f9mn8rtz'
+                        onInit={(_evt, editor) => editorRef.current = editor}
+                        value={formData.oficio.textoEditor}
+                        onEditorChange={(newValue) =>
+                            setFormData((prevState) => ({
+                                ...prevState,
+                                oficio: {
+                                    ...prevState.oficio,
+                                    textoEditor: newValue
+                                }
+                            }))
+                        }
+                        init={{
+                            height: 400,
+                            menubar: 'edit insert view format table',
+                            menu: {
+                                edit: { title: 'Edit', items: 'cut copy paste pastetext | selectall | searchreplace' },
+                                view: { title: 'View', items: 'visualaid visualchars visualblocks | spellchecker  | showcomments' },
+                                insert: { title: 'Insert', items: 'image link  addcomment pageembed codesample inserttable | math | charmap emoticons hr' },
+                                format: { title: 'Format', items: 'underline strikethrough superscript subscript codeformat | styles blocks fontfamily fontsize align lineheight | forecolor backcolor | language | removeformat' },
+                                tools: { title: 'Tools', items: 'spellchecker spellcheckerlanguage | a11ycheck code wordcount' },
+                                table: { title: 'Table', items: 'inserttable | cell row column | advtablesort | tableprops deletetable' },
+                            },
+                            language: 'es',
+                            branding: false,
+                            plugins: [
+                                'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                                'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                                'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount', 'table', 'anchor'
+                            ],
+                            toolbar: 'undo redo | blocks | ' +
+                                'bold italic forecolor | alignleft aligncenter ' +
+                                'alignright alignjustify | bullist numlist outdent indent | removeformat',
+                            statusbar: false,
+                            content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
+                        }}
+                    />
+                    <Button type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)} sx={{ mt: 2 }}>
+                        <Typography variant="button">Publicar</Typography>
+                    </Button>
                 </Grid>
             </Grid>
         )}
+
 
         { /*  SECCIÓN DE MODALES */}
         <ConfirmationModal
@@ -595,6 +660,16 @@ const DigitalizacionOficios = () => {
             title="¿Cancelar Oficio?"
             message={"Se cancelará el Oficio " + formData.general.numeroOficio + " de manera permanente."}
             confirmationButton="Sí, cancelar"
+            closeButton="No, salir"
+        />
+
+        <ConfirmationModal
+            open={modalOpenPublicarOficio}
+            onClose={() => setModalOpenPublicarOficio(false)}
+            onConfirm={handlePublicarOficio}
+            title="¿Publicar Oficio?"
+            message={"Se publicara el oficio."}
+            confirmationButton="Sí, publicar"
             closeButton="No, salir"
         />
 

@@ -11,7 +11,7 @@ import keycloakConf from "../../api/keycloakConf";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
-import { generarFolio } from "./registroOficiosService";
+import { generarFolio } from "./RegistroOficiosService";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
@@ -83,7 +83,7 @@ const RegistroOficios = () => {
         const { name, value } = e.target;
 
 
-        if (name == "institucionId" && value == "otra") {
+        if (name === "institucionId" && value === "otra") {
             setModalOpenInstitucion(true);
         }
 
@@ -130,7 +130,7 @@ const RegistroOficios = () => {
         const errores = validateFields(formdata, rulesExpediente, showAlertValidate);
         setErrors(errores);
 
-        if (Object.keys(errores).length == 0) {
+        if (Object.keys(errores).length === 0) {
             const data = {
                 "numExpediente": formdata.numeroExpediente,
                 "year": formdata.anioExpediente,
@@ -168,13 +168,13 @@ const RegistroOficios = () => {
 
         let validationErrors = validateFields(formdata, rules, showAlertValidate);
 
-        if (formdata.institucionId == "otra") {
+        if (formdata.institucionId === "otra") {
             validationErrors.institucionId = "Seleccione una opción correcta"
         }
 
         setErrors(validationErrors);
-        if (Object.keys(validationErrors).length == 0) {
-            if (formdata.tipoOficio == "jurisdiccional") {
+        if (Object.keys(validationErrors).length === 0) {
+            if (formdata.tipoOficio === "jurisdiccional") {
                 handleValidate(false);
                 handlerSave();
             } else {
@@ -210,7 +210,7 @@ const RegistroOficios = () => {
                     </FormControl>
                 </Grid>
 
-                {formdata.tipoOficio == "jurisdiccional" && (
+                {formdata.tipoOficio === "jurisdiccional" && (
                     <>
                         <Grid item xs={12} sm={4}>
                             <TextField
@@ -256,7 +256,7 @@ const RegistroOficios = () => {
                     </>
                 )}
 
-                {(formdata.tipoOficio == "administrativo" || (formdata.tipoOficio == "jurisdiccional" && Object.keys(carpeta).length > 0)) && (
+                {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && Object.keys(carpeta).length > 0)) && (
 
                     <>
                         <Grid item xs={12} sm={8}>
