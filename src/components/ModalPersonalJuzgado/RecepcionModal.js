@@ -139,12 +139,11 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
                     )}
                 </Grid>
 
-                <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, marginTop: 1 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2}}>
                     <Button
                         variant="contained"
                         className="button-save"
                         onClick={handleReceive}
-                        sx={{ textTransform: 'none' }}
                     >
                         Recibir
                     </Button>
@@ -152,7 +151,6 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
                         variant="outlined"
                         onClick={onClose}
                         className="button-close"
-                        sx={{ textTransform: 'none' }}
                     >
                         Cerrar
                     </Button>
