@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import Acciones from "../../components/Acciones/Acciones";
-import { Autocomplete, Box, Button, Card, CardContent, Divider, FormControl, Grid, InputLabel, MenuItem, Select, styled, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Button, Card, CardContent, Divider, FormControl,  Grid,  InputLabel, MenuItem, Select, styled, Tab, Tabs, TextField, Typography } from "@mui/material";
 import keycloakConf from "../../api/keycloakConf";
 import { fetchInstitucionesAutoComplete } from "../Instituciones/institucionService";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
@@ -15,11 +15,12 @@ import { onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEsp
 import { actualizarOficio, cancelarOficio, obtenerDatosOficio, obtenerOficioCargado, publicarOficio } from "./RegistroOficiosService";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { Editor } from '@tinymce/tinymce-react';
-
+import DigitalizarAcuseModal from "../../components/Modal/ModalDigitalizacionAcuse";
 
 const DigitalizacionOficios = () => {
 
     const [modalOpen, setModalOpen] = useState(false);
+    const [modalOpenUploadAcuse, setModalOpenUploadAcuse] = useState(false);
     const [instituciones, setInstituciones] = useState([]);
     const [tabvalue, setTabValue] = useState(0);
     const { getToken } = useContext(keycloakConf);
@@ -143,7 +144,7 @@ const DigitalizacionOficios = () => {
     }
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;        
+        const { name, value } = e.target;
 
         if (name === "general.dependencia" && value === "otra") {
             setModalOpenInstitucion(true);
@@ -169,7 +170,7 @@ const DigitalizacionOficios = () => {
 
             return newFormData;
         });
-        
+
     };
 
 
@@ -186,6 +187,8 @@ const DigitalizacionOficios = () => {
     }
 
     const preLoadAcuse = (event) => {
+        setModalOpenUploadAcuse(true);
+        return
         const file = event.target.files[0];
         if (!file) return;
         if (file.size > 50 * 1024 * 1024) {
@@ -378,7 +381,7 @@ const DigitalizacionOficios = () => {
                         disabled={true}
                         fullWidth
                         value={formData.general.idOficio}
-        
+
 
                     />
                 </Grid>
@@ -515,15 +518,12 @@ const DigitalizacionOficios = () => {
                         disabled={formData.general.estatus == "CANCELADO"}
                         role={undefined}
                         variant="contained"
+                        onClick={preLoadAcuse}
                         tabIndex={-1}
                         startIcon={<CloudUploadIcon />}
                     >
                         Cargar acuse pdf
-                        <VisuallyHiddenInput
-                            type="file"
-                            onChange={preLoadAcuse}
-                            multiple
-                        />
+
                     </Button>
                 </Grid>
 
@@ -566,7 +566,7 @@ const DigitalizacionOficios = () => {
                             </Box>
 
                             <CardContent>
-                                <a href="#"  onClick={handleObtenerOficioCargado}>oficio.pdf</a>
+                                <a href="#" onClick={handleObtenerOficioCargado}>oficio.pdf</a>
                             </CardContent>
                         </Card>
                     )}
@@ -696,6 +696,12 @@ const DigitalizacionOficios = () => {
             widthGeneric="90%"
             autoClose={false}
         ></ConfirmationDialog>
+
+        <DigitalizarAcuseModal
+            isOpen={modalOpenUploadAcuse}
+            handleClose={() => { setModalOpenUploadAcuse(false); }}>
+
+        </DigitalizarAcuseModal>
     </>
 }
 
