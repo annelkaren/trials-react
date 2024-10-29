@@ -17,13 +17,13 @@ import { validateFields } from '../../../../components/Alert/ValidationRequired/
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { fetchSedesDomicilio } from '../../../Sedes/SedeService';
-import { getAllTipoJuicio } from '../../../TipoJuicio/TipoJuicioService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../shared/services/JuzgadosService';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { CleaningServices } from '@mui/icons-material';
+import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
@@ -115,9 +115,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   };
 
   const loadTipoJuicio = async () => {
+    if (!juzgado.materiaId) return; 
     try {
-      const tipoJuicio = await getAllTipoJuicio(token);
-      setTipoJuicio(tipoJuicio.content);
+      const tipoJuicio = await fetchTipoJuicioByMateria(token, juzgado.materiaId);
+      setTipoJuicio(tipoJuicio);
     } catch (error) {
       console.error('Error al obtener tipos de juicio:', error);
     }
@@ -140,7 +141,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     setEsExhorto(false);
   };
 
-  const handleChange = (e) => {
+  const handleChange = async (e) => {
     const { name, value } = e.target;
     setJuzgado({
       ...juzgado,
@@ -151,12 +152,18 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       [name]: '',
     });
     if (name === "materiaId") {
-      setMateriaId(materias.filter((materia) => materia.id === value));
+      setMateriaId(value); 
       setTipoJuicioSelected([]);
 
       const materiaSeleccionada = materias.find(
         (materia) => materia.id === value
       );
+      try {
+        const tiposJuicio = await fetchTipoJuicioByMateria(token, value);
+        setTipoJuicio(tiposJuicio); 
+      } catch (error) {
+        console.error('Error al cargar tipos de juicio:', error);
+      }
       if (materiaSeleccionada && materiaSeleccionada.nombre === "EXHORTO") {
         setEsExhorto(true);
       } else {
