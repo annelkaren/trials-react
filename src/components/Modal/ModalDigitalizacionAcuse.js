@@ -3,6 +3,9 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Box, Button, Card, CardContent, FormControl, FormControlLabel, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
+import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
+
 
 const style = {
     position: 'absolute',
@@ -16,19 +19,43 @@ const style = {
     p: 4,
 };
 
-const DigitalizarAcuseModal = ({ isOpen, handleClose }) => {
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [entregoOficio, setEntregoOficio] = useState(null);
-    const [fechaEntrega, setFechaEntrega] = useState('');
-    const [comentario, setComentario] = useState('');
-
+const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, fechaEntrega, comentario, existeAcuse }) => {
+    const { showSnackbar } = useToastAlert();
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const handleFileUpload = (event) => {
-        setSelectedFile(event.target.files[0]);
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 50 * 1024 * 1024) {
+            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
+            return;
+        }
+        if (file.type !== "application/pdf") {
+            showSnackbar("Solo se permiten archivos PDF.", "error");
+            return;
+        }
+
+
+        setFormData((prevState) => ({
+            ...prevState,
+            oficio: {
+                ...prevState.oficio,
+                acuseFile: file,
+            },
+        }));
+
     };
 
     const handleRemoveFile = () => {
-        setSelectedFile(null);
+        setFormData((prevState) => ({
+            ...prevState,
+            oficio: {
+                ...prevState.oficio,
+                acuseFile: "",
+            },
+        }));
     };
+
+
 
     return (
         <Modal open={isOpen} onClose={handleClose}>
@@ -50,7 +77,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose }) => {
                         </Button>
                     </Grid>
 
-                    {selectedFile && (
+                    {formData.oficio.acuseFile && (
                         <Grid item xs={12} sm={4}>
                             <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
                                 <Typography
@@ -79,7 +106,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose }) => {
                                 </Box>
                                 <CardContent sx={{ textAlign: 'center', padding: 1 }}>
                                     <Typography variant="body2" component="a" href="#">
-                                        {selectedFile.name}
+                                        acuse.pdf
                                     </Typography>
                                 </CardContent>
                             </Card>
@@ -91,8 +118,16 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose }) => {
                     <FormLabel component="legend">¿Se entregó el oficio?</FormLabel>
                     <RadioGroup
                         row
-                        value={entregoOficio}
-                        onChange={(e) => setEntregoOficio(e.target.value)}
+                        value={formData.oficio.oficioEntregado || ""}
+                        onChange={(e) => {
+                            setFormData((prevState) => ({
+                                ...prevState,
+                                oficio: {
+                                    ...prevState.oficio,
+                                    oficioEntregado: e.target.value,
+                                },
+                            }));
+                        }}
                     >
                         <FormControlLabel value="si" control={<Radio />} label="Sí" />
                         <FormControlLabel value="no" control={<Radio />} label="No" />
@@ -105,8 +140,16 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose }) => {
                     </Typography>
                     <TextField
                         type="date"
-                        value={fechaEntrega}
-                        onChange={(e) => setFechaEntrega(e.target.value)}
+                        value={formData.oficio.fechaEntregaOficio || ""}
+                        onChange={(e) => {
+                            setFormData((prevState) => ({
+                                ...prevState,
+                                oficio: {
+                                    ...prevState.oficio,
+                                    fechaEntregaOficio: e.target.value,
+                                },
+                            }));
+                        }}
                         InputProps={{
                             endAdornment: <CalendarTodayIcon />,
                         }}
@@ -119,16 +162,25 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose }) => {
                     multiline
                     rows={3}
                     fullWidth
-                    value={comentario}
-                    onChange={(e) => setComentario(e.target.value)}
+                    value={formData.oficio.acuseComentario || ""}
+                    onChange={(e) => {
+
+                        setFormData((prevState) => ({
+                            ...prevState,
+                            oficio: {
+                                ...prevState.oficio,
+                                acuseComentario: e.target.value,
+                            },
+                        }));
+                    }}
                     sx={{ mb: 3 }}
                 />
 
                 <Box display="flex" justifyContent="space-between">
-                    <Button variant="contained" color="primary" onClick={() => alert('Guardar')}>
+                    <Button variant="contained" className="button-save" onClick={() => alert('Guardar')}>
                         Guardar
                     </Button>
-                    <Button variant="outlined" color="secondary" onClick={handleClose}>
+                    <Button variant="outlined" className="button-close" onClick={handleClose}>
                         Cancelar
                     </Button>
                 </Box>

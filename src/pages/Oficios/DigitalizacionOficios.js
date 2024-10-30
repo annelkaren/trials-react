@@ -61,10 +61,14 @@ const DigitalizacionOficios = () => {
             asunto: ""
         },
         oficio: {
-            oficioPublicado: "",
             tamanioPapel: "",
+            oficioPublicado: "",
+            
+            oficioEntregado: "",
+            fechaEntregaOficio: "",
+           
             acuseFile: "",
-            comentario: "",
+            acuseComentario: "",
             textoEditor: "",
         }
     })
@@ -94,7 +98,7 @@ const DigitalizacionOficios = () => {
                 },
                 oficio: {
                     oficioPublicado: oficio.oficioPublicado,
-                    tamanioPapel: oficio.tamanioPapel,
+                    tamanioPapel: oficio.tamanioPapel === ' ' ? '' : oficio.tamanioPapel,
                     acuseFile: "",
                     comentario: "",
                     textoEditor: oficio.textoEditor
@@ -124,7 +128,7 @@ const DigitalizacionOficios = () => {
             idOficio: 51, //actualizar con el id del documento
             dependencia: formData.general.dependencia,
             asunto: formData.general.asunto,
-            tamanioPapel: formData.oficio.tamanioPapel,
+            tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
             nombreAcuse: "",
             comentario: formData.oficio.comentario,
             textoEditor: formData.oficio.textoEditor
@@ -189,25 +193,7 @@ const DigitalizacionOficios = () => {
     const preLoadAcuse = (event) => {
         setModalOpenUploadAcuse(true);
         return
-        const file = event.target.files[0];
-        if (!file) return;
-        if (file.size > 50 * 1024 * 1024) {
-            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
-            return;
-        }
-        if (file.type !== "application/pdf") {
-            showSnackbar("Solo se permiten archivos PDF.", "error");
-            return;
-        }
-
-
-        setFormData((prevState) => ({
-            ...prevState,
-            oficio: {
-                ...prevState.oficio,
-                acuseFile: file,
-            },
-        }));
+       
     }
 
     const handleRemoveFileAcuse = () => {
@@ -300,7 +286,15 @@ const DigitalizacionOficios = () => {
         }
     }
 
-
+    const handleSaveAcuseFile = (file) => {
+        setFormData((prevData) => ({
+          ...prevData,
+          oficio: {
+            ...prevData.oficio,
+            acuseFile: file
+          }
+        }));
+      };
 
 
     return <>
@@ -493,7 +487,7 @@ const DigitalizacionOficios = () => {
                         <Select
                             name="oficio.tamanioPapel"
                             labelId="select-tamanio-papel-label"
-                            value={formData.oficio.tamanioPapel}
+                            value={formData.oficio.tamanioPapel || "" }
                             onChange={handleInputChange}
                             label="Tamaño de papel"
                         >
@@ -699,7 +693,22 @@ const DigitalizacionOficios = () => {
 
         <DigitalizarAcuseModal
             isOpen={modalOpenUploadAcuse}
-            handleClose={() => { setModalOpenUploadAcuse(false); }}>
+            handleClose={() => {  
+                 setModalOpenUploadAcuse(false);
+                 setFormData((prevState) => ({
+                    ...prevState,
+                    oficio: {
+                        ...prevState.oficio,
+                        oficioEntregado: "",
+                        fechaEntregaOficio: "",
+                        acuseFile: "",
+                        acuseComentario: "",
+                    },
+                }));
+            }}
+            handleSaveAcuseFile={handleSaveAcuseFile}
+            setFormData={ setFormData }
+            formData={  formData }>
 
         </DigitalizarAcuseModal>
     </>
