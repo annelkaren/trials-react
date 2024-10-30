@@ -4,6 +4,7 @@ import PaginationGeneric from "../../../components/Pagination/PaginationGeneric"
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
 import ChatIcon from '@mui/icons-material/Chat';
+import text from '../../../assets/Glosario';
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
 import { useNavigate } from "react-router-dom";
@@ -73,13 +74,13 @@ const RecepcionTable = ({
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell className='table-header'>Folio</TableCell>
-                                <TableCell className='table-header'>No. Expediente</TableCell>
-                                <TableCell className='table-header'>Tipo de entrada</TableCell>
-                                <TableCell className='table-header'>Origen</TableCell>
-                                <TableCell className='table-header'>Concepto</TableCell>
-                                <TableCell className='table-header'>Fecha y hora envío</TableCell>
-                                <TableCell className='table-header'>Acciones rápidas</TableCell>
+                                <TableCell className='table-header'>{text.Folio}</TableCell>
+                                <TableCell className='table-header'>{text.NoExpediente}</TableCell>
+                                <TableCell className='table-header'>{text.TipoEntrada}</TableCell>
+                                <TableCell className='table-header'>{text.Origin}</TableCell>
+                                <TableCell className='table-header'>{text.Concepto}</TableCell>
+                                <TableCell className='table-header'>{text.FechaHoraEnvio}</TableCell>
+                                <TableCell className='table-header'>{text.Acciones}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

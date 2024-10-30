@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+import text from '../../../assets/Glosario';
 import CheckIcon from '@mui/icons-material/Check'; 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
@@ -41,11 +42,11 @@ const OficialiasTable = ({
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell className='table-header'>Nombre</TableCell>
-                <TableCell className='table-header'>Materia</TableCell>
-                <TableCell className='table-header'>Tipo</TableCell>
-                <TableCell className='table-header'>Juzgado</TableCell>
-                <TableCell className='table-header'>Acciones</TableCell>
+                <TableCell className='table-header'>{text.Nombre}</TableCell>
+                <TableCell className='table-header'>{text.Mate}</TableCell>
+                <TableCell className='table-header'>{text.Tipo}</TableCell>
+                <TableCell className='table-header'>{text.Juzgado}</TableCell>
+                <TableCell className='table-header'>{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

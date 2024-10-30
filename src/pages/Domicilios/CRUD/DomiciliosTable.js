@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { alpha } from '@mui/material/styles';
+import text from '../../../assets/Glosario';
 
 const DomiciliosTable = ({ domicilios, onDelete }) => {
   const [page, setPage] = React.useState(0);
@@ -104,11 +105,11 @@ const DomiciliosTable = ({ domicilios, onDelete }) => {
                     onChange={handleSelectAllClick}
                   />
                 </TableCell>
-                <TableCell>ID</TableCell>
-                <TableCell>Calle</TableCell>
-                <TableCell>N.Interior</TableCell>
-                <TableCell>Colonia</TableCell>
-                <TableCell align="right">Acciones</TableCell>
+                <TableCell>{text.Id}</TableCell>
+                <TableCell>{text.Calle}</TableCell>
+                <TableCell>{text.NInterior}</TableCell>
+                <TableCell>{text.Colonia}</TableCell>
+                <TableCell align="right">{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

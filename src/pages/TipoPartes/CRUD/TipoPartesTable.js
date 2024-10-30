@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { alpha } from '@mui/material/styles';
+import text from '../../../assets/Glosario';
 
 const TipoPartesTable = ({ tipoPartes, onDelete }) => {
   const [page, setPage] = React.useState(0);
@@ -104,11 +105,11 @@ const TipoPartesTable = ({ tipoPartes, onDelete }) => {
                     onChange={handleSelectAllClick}
                   />
                 </TableCell>
-                <TableCell>ID</TableCell>
-                <TableCell>Nombre</TableCell>
-                <TableCell>Estado</TableCell>
-                <TableCell>Fecha de Alta</TableCell>
-                <TableCell align="right">Acciones</TableCell>
+                <TableCell>{text.Id}</TableCell>
+                <TableCell>{text.Nombre}</TableCell>
+                <TableCell>{text.Estatus}</TableCell>
+                <TableCell>{text.FechaAlta}</TableCell>
+                <TableCell align="right">{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
