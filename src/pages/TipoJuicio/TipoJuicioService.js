@@ -32,3 +32,19 @@ export const getAllTipoJuicio = async (token) => {
       throw error;
     }
   }
+
+  export const getAllTipoJuicioDemandasHijos = async (token, tipoJuicioPadreId) => {
+    try {
+      const url = urlJuicios +  `/${tipoJuicioPadreId}/juicios`;
+      const response = await axios.get( url, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      
+      return response.data;
+    } catch (error) {
+      console.error('Error al obtener las juicios', error);
+      throw error;
+    }
+  }
