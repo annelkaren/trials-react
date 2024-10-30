@@ -34,7 +34,6 @@ const Bandeja = () => {
         "",
         searchQuery
       );
-      console.log("bandejadata: ", bandejaData.content);
       setData(bandejaData.content);
       setPageable(bandejaData.page);
     } catch (error) {
