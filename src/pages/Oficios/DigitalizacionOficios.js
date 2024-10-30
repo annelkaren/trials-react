@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import Acciones from "../../components/Acciones/Acciones";
-import { Autocomplete, Box, Button, Card, CardContent, Divider, FormControl,  Grid,  InputLabel, MenuItem, Select, styled, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Button, Card, CardContent, Divider, FormControl, Grid, InputLabel, MenuItem, Select, styled, Tab, Tabs, TextField, Typography } from "@mui/material";
 import keycloakConf from "../../api/keycloakConf";
 import { fetchInstitucionesAutoComplete } from "../Instituciones/institucionService";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
@@ -16,6 +16,7 @@ import { actualizarOficio, cancelarOficio, obtenerDatosOficio, obtenerOficioCarg
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { Editor } from '@tinymce/tinymce-react';
 import DigitalizarAcuseModal from "../../components/Modal/ModalDigitalizacionAcuse";
+import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
 
 const DigitalizacionOficios = () => {
 
@@ -63,10 +64,8 @@ const DigitalizacionOficios = () => {
         oficio: {
             tamanioPapel: "",
             oficioPublicado: "",
-            
             oficioEntregado: "",
             fechaEntregaOficio: "",
-           
             acuseFile: "",
             acuseComentario: "",
             textoEditor: "",
@@ -193,7 +192,7 @@ const DigitalizacionOficios = () => {
     const preLoadAcuse = (event) => {
         setModalOpenUploadAcuse(true);
         return
-       
+
     }
 
     const handleRemoveFileAcuse = () => {
@@ -206,6 +205,8 @@ const DigitalizacionOficios = () => {
                 acuseFile: "",
             },
         }));
+        console.log(fileInputRefAcuse);
+
         if (fileInputRefAcuse.current) {
             fileInputRefAcuse.current.value = null;
         }
@@ -287,14 +288,28 @@ const DigitalizacionOficios = () => {
     }
 
     const handleSaveAcuseFile = (file) => {
+        const rules = {
+            acuseFile: { required: true },
+            oficioEntregado: { required: true },
+            fechaEntregaOficio: { required: true },
+            acuseComentario: { required: true }
+        };
+        const errors = validateFields(formData.oficio, rules, showAlertValidate);
+        if (Object.keys(errors).length > 0) {
+            setErrors(errors);
+            return;
+        }
+
+        setErrors({});
+
         setFormData((prevData) => ({
-          ...prevData,
-          oficio: {
-            ...prevData.oficio,
-            acuseFile: file
-          }
+            ...prevData,
+            oficio: {
+                ...prevData.oficio,
+                acuseFile: file
+            }
         }));
-      };
+    };
 
 
     return <>
@@ -329,9 +344,6 @@ const DigitalizacionOficios = () => {
                         fullWidth
                         value={formData.general.numeroOficio}
                         onChange={handleInputChange}
-                        error={!!errors["general.numeroOficio"]}
-                        helperText={errors["general.numeroOficio"] || ''}
-
                     />
 
                 </Grid>
@@ -344,9 +356,6 @@ const DigitalizacionOficios = () => {
                         fullWidth
                         value={formData.general.expediente}
                         onChange={handleInputChange}
-                        error={!!errors["general.expediente"]}
-                        helperText={errors["general.expediente"] || ''}
-
                     />
                 </Grid>
 
@@ -362,9 +371,6 @@ const DigitalizacionOficios = () => {
                         }}
                         value={formData.general.fechaEmision}
                         onChange={handleInputChange}
-                        error={!!errors["general.fechaEmision"]}
-                        helperText={errors["general.fechaEmision"] || ''}
-
                     />
                 </Grid>
 
@@ -416,8 +422,6 @@ const DigitalizacionOficios = () => {
                                 {...params}
                                 label="Seleccione una dependencia"
                                 variant="outlined"
-                                error={!!errors.dependencia}
-                                helperText={errors.dependencia}
                                 required
                             />
                         )}
@@ -458,8 +462,6 @@ const DigitalizacionOficios = () => {
                         value={formData.general.asunto}
                         onChange={handleInputChange}
                         fullWidth
-                        error={!!errors["general.asunto"]}
-                        helperText={errors["general.asunto"] || ''}
                     />
                 </Grid>
 
@@ -487,7 +489,7 @@ const DigitalizacionOficios = () => {
                         <Select
                             name="oficio.tamanioPapel"
                             labelId="select-tamanio-papel-label"
-                            value={formData.oficio.tamanioPapel || "" }
+                            value={formData.oficio.tamanioPapel || ""}
                             onChange={handleInputChange}
                             label="Tamaño de papel"
                         >
@@ -693,9 +695,9 @@ const DigitalizacionOficios = () => {
 
         <DigitalizarAcuseModal
             isOpen={modalOpenUploadAcuse}
-            handleClose={() => {  
-                 setModalOpenUploadAcuse(false);
-                 setFormData((prevState) => ({
+            handleClose={() => {
+                setModalOpenUploadAcuse(false);
+                setFormData((prevState) => ({
                     ...prevState,
                     oficio: {
                         ...prevState.oficio,
@@ -707,8 +709,12 @@ const DigitalizacionOficios = () => {
                 }));
             }}
             handleSaveAcuseFile={handleSaveAcuseFile}
-            setFormData={ setFormData }
-            formData={  formData }>
+            setFormData={setFormData}
+            formData={formData}
+            handleRemoveFileAcuse={handleRemoveFileAcuse}
+            fileInputRefAcuse={fileInputRefAcuse}
+            errors={errors}
+        >
 
         </DigitalizarAcuseModal>
     </>
