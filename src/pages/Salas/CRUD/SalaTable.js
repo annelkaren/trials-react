@@ -13,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+import text from '../../../assets/Glosario';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
@@ -40,11 +41,11 @@ const SalasTable = ({
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell className='table-header'>Sala</TableCell>
-                <TableCell className='table-header'>Juez</TableCell>
-                <TableCell className='table-header'>Juzgado</TableCell>
-                <TableCell className='table-header'>Horario</TableCell>
-                <TableCell className='table-header'>Estatus</TableCell>
+                <TableCell className='table-header'>{text.Sala}</TableCell>
+                <TableCell className='table-header'>{text.Juez}</TableCell>
+                <TableCell className='table-header'>{text.Juzgado}</TableCell>
+                <TableCell className='table-header'>{text.Horario}</TableCell>
+                <TableCell className='table-header'>{text.Estatus}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

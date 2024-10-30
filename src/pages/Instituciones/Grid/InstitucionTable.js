@@ -1,6 +1,7 @@
 import { Box, Button, Paper, Stack, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import DeleteIcon from '@mui/icons-material/Delete';
+import text from "../../../assets/Glosario";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -28,10 +29,10 @@ const InstitucionesTable = ({
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell className='table-header'>Nombre</TableCell>
-                                <TableCell className='table-header'>Dirección</TableCell>
-                                <TableCell className='table-header'>Telefono</TableCell>
-                                <TableCell className='table-header'>Acciones</TableCell>
+                                <TableCell className='table-header'>{text.Nombre}</TableCell>
+                                <TableCell className='table-header'>{text.Direccion}</TableCell>
+                                <TableCell className='table-header'>{text.Telefono}</TableCell>
+                                <TableCell className='table-header'>{text.Acciones}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
