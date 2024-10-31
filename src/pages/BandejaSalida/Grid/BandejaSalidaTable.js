@@ -18,6 +18,7 @@ import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAle
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import AddCartButton from "../../../components/Button/AddCartButton";
+import text from "../../../assets/Glosario";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -148,25 +149,25 @@ const BandejaSalidaTable = ({
                         />
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Folio
+                        {text.Folio}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        No. Expediente
+                       {text.NoExpediente}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Tipo de entrada
+                        {text.TipoEntrada}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Materia
+                        {text.Mate}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Destino
+                        {text.Destino}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Fecha y hora
+                        {text.FechaHora}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Acciones rápidas
+                        {text.Acciones}
                       </TableCell>
                     </TableRow>
                   </TableHead>

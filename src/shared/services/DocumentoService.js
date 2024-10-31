@@ -91,7 +91,7 @@ export const cancelOficio = async(token, documentoId) => {
      return response.data;
   } catch (error) {
     console.log('Error al cancelar el oficio: ', error);
-    
+    throw error;
   }
 }
 
@@ -100,7 +100,7 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
   try {
     const params = new URLSearchParams();
         params.append("sort", encodeURI('estatus'));
-        //params.append("sort", encodeURI('data.fechaEmision'));
+        params.append("sort", encodeURI('dd.fechaEmision,desc'));
         params.append("page", page);
         params.append("size", size);
         params.append("key", key);
@@ -115,6 +115,22 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
     return response.data;
   } catch (error) {
     console.error('Error al obtener los oficios:', error);
+    throw error;
+  }
+};
+
+export const movimientoPersonalJuzgado = async (token, record) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+      });
+
+      return response.data;
+  } catch (error) {
+    console.error('Error al realizar movimiento personal en juzgado: ', error);
     throw error;
   }
 };

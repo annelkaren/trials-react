@@ -397,13 +397,30 @@ export default function FormDemandaFamiliar() {
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
         {/* Sección de botones */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button type="submit" variant="contained" className="button-save" onClick={handleConfirmSave}>
+        <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
+          <Button
+            type="submit"
+            variant="contained"
+            className="button-save"
+            onClick={handleConfirmSave}
+          >
             Guardar
           </Button>
-          <Button variant="contained" className="button-close" onClick={handleClose} sx={{ ml: 2 }}>
+          <Button
+            variant="contained"
+            className="button-close"
+            onClick={handleClose}
+            sx={{ ml: 2 }}
+          >
             Cerrar
           </Button>
         </Box>
@@ -424,22 +441,17 @@ export default function FormDemandaFamiliar() {
         confirmationButton="Si, generar"
         closeButton="No, cancelar"
       />
-
-      <Paper elevation={8} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
+  <Divider />
+      <>
         <form>
-          <Grid container spacing={2} sx={{ mt: 2 }}>
+     
+          <Grid container spacing={2} sx={{ padding: 4, flex: 1, overflowY: "auto"}}>
             <Grid item xs={8}>
-              <Tabs
-                value={tabvalue}
-                onChange={handleTabChange}
-               
-              >
+              <Tabs value={tabvalue} onChange={handleTabChange}>
                 <Tab label="Actor" />
                 <Tab label="Demandado" />
                 <Tab label="General" />
               </Tabs>
-
-
             </Grid>
             <Grid item xs={4}></Grid>
 
@@ -458,19 +470,20 @@ export default function FormDemandaFamiliar() {
                     control={
                       <Checkbox
                         checked={nuevoDocumento.general.tieneAbogado === 1}
-                        onChange={(e) => setNuevoDocumento(prevState => ({
-                          ...prevState,
-                          general: {
-                            ...prevState.general,
-                            tieneAbogado: e.target.checked ? 1 : 0
-                          }
-                        }))}
+                        onChange={(e) =>
+                          setNuevoDocumento((prevState) => ({
+                            ...prevState,
+                            general: {
+                              ...prevState.general,
+                              tieneAbogado: e.target.checked ? 1 : 0,
+                            },
+                          }))
+                        }
                         color="primary"
                       />
                     }
                     label="Tiene abogado"
                   />
-
                 </Grid>
 
                 {nuevoDocumento.general.tieneAbogado === 1 && (
@@ -498,7 +511,6 @@ export default function FormDemandaFamiliar() {
                         onChange={handleInputChange}
                         error={!!errors["general.cedulaAbogado"]}
                         helperText={errors["general.cedulaAbogado"] || ''}
-
                       />
                     </Grid>
 
@@ -515,13 +527,11 @@ export default function FormDemandaFamiliar() {
                       />
                     </Grid>
                   </>
-                )
-                }
-
-              </>)}
+                )}
+              </>
+            )}
 
             {tabvalue === 1 && (
-
               <ActorDemandadoForm
                 data={nuevoDocumento.demandado}
                 handleInputChange={handleInputChange}
@@ -529,7 +539,6 @@ export default function FormDemandaFamiliar() {
                 errors={errors}
                 formatPhoneCelNumbers={formatPhoneCelNumbers}
               />
-
             )}
 
             {tabvalue === 2 && (
@@ -539,14 +548,19 @@ export default function FormDemandaFamiliar() {
                   <Grid item xs={12} md={6}>
                     <Box paddingBottom={2}>
                       <Typography variant="h6">Juicios</Typography>
-                      <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: 'auto' }}>
+                      <Paper
+                        elevation={1}
+                        sx={{ padding: 2, flex: 1, overflowY: "auto" }}
+                      >
                         {nuevoDocumento.general.tiposJuicios.map((juzgado) => (
                           <Chip
                             sx={{ mx: 1, mb: 1 }}
                             key={juzgado.id}
                             id={juzgado.id}
                             label={juzgado.nombre}
-                            onDelete={() => handleDeleteTiposJuiciosGenerales(juzgado)}
+                            onDelete={() =>
+                              handleDeleteTiposJuiciosGenerales(juzgado)
+                            }
                           />
                         ))}
                       </Paper>
@@ -561,7 +575,11 @@ export default function FormDemandaFamiliar() {
                       fullWidth
                       required
                       displayEmpty
-                      renderValue={juzgado !== '' ? undefined : () => 'Seleccionar tipo de juicio'}
+                      renderValue={
+                        juzgado !== ""
+                          ? undefined
+                          : () => "Seleccionar tipo de juicio"
+                      }
                     >
                       {/* Opciones de juzgados */}
                       {juzgados.map((juzgado) => (
@@ -574,12 +592,21 @@ export default function FormDemandaFamiliar() {
 
                   {/* Divider Vertical */}
                   <Grid item xs={12} md={1}>
-                    <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', md: 'block' }, height: '100%' }} />
+                    <Divider
+                      orientation="vertical"
+                      flexItem
+                      sx={{
+                        display: { xs: "none", md: "block" },
+                        height: "100%",
+                      }}
+                    />
                   </Grid>
 
                   {/* Último domicilio familiar */}
                   <Grid item xs={12} md={5}>
-                    <Typography variant="h6">Último domicilio familiar</Typography>
+                    <Typography variant="h6">
+                      Último domicilio familiar
+                    </Typography>
                     <RadioGroup onChange={handleChangeDomicilioGeneral}>
                       <FormControlLabel
                         key={1}
@@ -611,52 +638,69 @@ export default function FormDemandaFamiliar() {
                       error={!!errors["general.domicilio"]}
                       helperText={errors["general.domicilio"] || ''}
                     />
-
-
                   </Grid>
 
                   {/* Divider Horizontal */}
                   <Grid item xs={12}>
-                    <Divider orientation="horizontal" flexItem sx={{ mt: 2, width: '100%' }} />
+                    <Divider
+                      orientation="horizontal"
+                      flexItem
+                      sx={{ mt: 2, width: "100%" }}
+                    />
                   </Grid>
 
                   {/* Sección de Anexos */}
                   <Grid item xs={12}>
-                    <Typography variant="h6">Anexos</Typography>
-                    {nuevoDocumento.anexos.map((anexo, index) => (
-                      <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
-                        <Grid item xs>
-                          <TextField
-                            label={`Anexo ${index + 1}`}
-                            fullWidth
-                            value={anexo}
-                            onChange={(e) => handleAnexoChange(index, e.target.value)}
-                          />
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                      <Typography variant="h6">Anexos</Typography>
+                      <Box sx={{ flexGrow: 2 }}>
+                        {nuevoDocumento.anexos.map((anexo, index) => (
+                          <Grid
+                            container
+                            alignItems="center"
+                            key={index}
+                            sx={{ mb: 2 }}
+                          >
+                            <Grid item xs={11}>
+                              <TextField
+                                label={`Anexo ${index + 1}`}
+                                fullWidth
+                                value={anexo}
+                                onChange={(e) =>
+                                  handleAnexoChange(index, e.target.value)
+                                }
+                              />
+                            </Grid>
+                            <Grid item>
+                              <IconButton
+                                onClick={() => handleRemoveAnexo(index)}
+                                color="error"
+                              >
+                                <DeleteIcon />
+                              </IconButton>
+                            </Grid>
+                          </Grid>
+                        ))}
+  {/* Button anexos */}
+                        <Grid item xs={12}>
+                          <Button
+                            startIcon={<AddCircleOutlineIcon />}
+                            variant="contained"
+                            onClick={handleAddAnexo}
+                          >
+                            Agregar Anexo
+                          </Button>
                         </Grid>
-                        <Grid item>
-                          <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
-                            <DeleteIcon />
-                          </IconButton>
-                        </Grid>
-                      </Grid>
-                    ))}
-
-                    <Button startIcon={<AddCircleOutlineIcon />} variant="contained" onClick={handleAddAnexo}>
-                      Agregar Anexo
-                    </Button>
+                      </Box>
+                    </Box>
+                    
                   </Grid>
                 </Grid>
-
-
               </>
             )}
-
           </Grid>
-
         </form>
-
-
-      </Paper>
+      </>
     </>
   );
 }

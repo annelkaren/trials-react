@@ -186,22 +186,22 @@ export default function FormDemanda({
     const actorRules =
       actorTab === 0
         ? {
-            nombreActor: { required: true },
-            apellidoPaternoActor: { required: true },
-          }
+          nombreActor: { required: true },
+          apellidoPaternoActor: { required: true },
+        }
         : {
-            nombreActorMoral: { required: true },
-          };
+          nombreActorMoral: { required: true },
+        };
 
     const demandadoRules =
       demandadoTab === 0
         ? {
-            nombreDemandado: { required: true },
-            apellidoPaternoDemandado: { required: true },
-          }
+          nombreDemandado: { required: true },
+          apellidoPaternoDemandado: { required: true },
+        }
         : {
-            nombreDemandadoMoral: { required: true },
-          };
+          nombreDemandadoMoral: { required: true },
+        };
 
     const actorErrors = validateFields(
       actorTab === 0 ? actorFisica : actorMoral,
@@ -216,10 +216,10 @@ export default function FormDemanda({
 
     const edicionErrors = isEditRoute
       ? validateFields(
-          { razonEdicion },
-          { razonEdicion: { required: true } },
-          showAlertValidate
-        )
+        { razonEdicion },
+        { razonEdicion: { required: true } },
+        showAlertValidate
+      )
       : {};
 
     setErrors({
@@ -275,33 +275,33 @@ export default function FormDemanda({
       actor:
         actorTab === 0
           ? {
-              nombre: actorFisica.nombreActor,
-              apellidoPaterno: actorFisica.apellidoPaternoActor,
-              apellidoMaterno: actorFisica.apellidoMaternoActor,
-              pseudonimo: actorFisica.pseudonimoActor,
-              tipoPersona: "fisica",
-              tipoParte: 1,
-            }
+            nombre: actorFisica.nombreActor,
+            apellidoPaterno: actorFisica.apellidoPaternoActor,
+            apellidoMaterno: actorFisica.apellidoMaternoActor,
+            pseudonimo: actorFisica.pseudonimoActor,
+            tipoPersona: "fisica",
+            tipoParte: 1,
+          }
           : {
-              nombre: actorMoral.nombreActorMoral,
-              tipoPersona: "moral",
-              tipoParte: 1,
-            },
+            nombre: actorMoral.nombreActorMoral,
+            tipoPersona: "moral",
+            tipoParte: 1,
+          },
       demandado:
         demandadoTab === 0
           ? {
-              nombre: demandadoFisica.nombreDemandado,
-              apellidoPaterno: demandadoFisica.apellidoPaternoDemandado,
-              apellidoMaterno: demandadoFisica.apellidoMaternoDemandado,
-              pseudonimo: demandadoFisica.pseudonimoDemandado,
-              tipoPersona: "fisica",
-              tipoParte: 2,
-            }
+            nombre: demandadoFisica.nombreDemandado,
+            apellidoPaterno: demandadoFisica.apellidoPaternoDemandado,
+            apellidoMaterno: demandadoFisica.apellidoMaternoDemandado,
+            pseudonimo: demandadoFisica.pseudonimoDemandado,
+            tipoPersona: "fisica",
+            tipoParte: 2,
+          }
           : {
-              nombre: demandadoMoral.nombreDemandadoMoral,
-              tipoPersona: "moral",
-              tipoParte: 2,
-            },
+            nombre: demandadoMoral.nombreDemandadoMoral,
+            tipoPersona: "moral",
+            tipoParte: 2,
+          },
       anexos: anexos,
       tipoJuicioId: tipoJuicioId,
     };
@@ -395,7 +395,7 @@ export default function FormDemanda({
         closeButton="No, cancelar"
       />
       <ConfirmationModal
-    
+
         open={modalOpen && isEditAnexos}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirmEditAnexos}
@@ -501,7 +501,7 @@ export default function FormDemanda({
                     </Grid>
                   </Grid>
                 )}
-          
+
                 {actorTab === 1 && (
                   <Grid item xs={12}>
                     <TextField
@@ -642,34 +642,46 @@ export default function FormDemanda({
                 )}
               </Grid>
             </Grid>
+            {/* MOTIVO EDICIÓN */}
 
             {isEditRoute && isDemandaDataComplete && (
               <Grid item xs={12}>
                 <Divider sx={{ my: 5 }} />
-                <Typography variant="h6">Motivo edición</Typography>
-                <TextField
-                  multiline
-                  placeholder="Motivo edición"
-                  rows={4}
-                  fullWidth
-                  variant="outlined"
-                  value={razonEdicion}
-                  onChange={(e) => {
-                    setRazonEdicion(e.target.value);
+                <Grid container spacing={2}>
 
-                    if (errors.razonEdicion) {
-                      setErrors((prevErrors) => ({
-                        ...prevErrors,
-                        razonEdicion: "",
-                      }));
-                    }
-                  }}
-                  error={!!errors.razonEdicion}
-                  helperText={errors.razonEdicion}
-                  required={isEditRoute}
-                />
+                  <Grid item xs={12} sm={1}>
+                    <Typography variant="h6">Motivo edición: </Typography>
+                  </Grid>
+
+                  <Grid item xs={10} mb={2} ml={7}>
+                    <TextField
+                      multiline
+                      placeholder="Motivo edición"
+                      rows={4}
+                      fullWidth
+                      variant="outlined"
+                      value={razonEdicion}
+                      onChange={(e) => {
+                        setRazonEdicion(e.target.value);
+
+                        if (errors.razonEdicion) {
+                          setErrors((prevErrors) => ({
+                            ...prevErrors,
+                            razonEdicion: "",
+                          }));
+                        }
+                      }}
+                      error={!!errors.razonEdicion}
+                      helperText={errors.razonEdicion}
+                      required={isEditRoute}
+                    />
+
+                  </Grid>
+                </Grid>
               </Grid>
+
             )}
+
 
             <Divider sx={{ my: 5 }} />
 
@@ -700,9 +712,9 @@ export default function FormDemanda({
                       <IconButton
                         onClick={() => handleRemoveAnexo(index)}
                         color="error"
-                       
+
                       >
-                        <DeleteIcon  />
+                        <DeleteIcon />
                       </IconButton>
                     </Grid>
                   </Grid>
