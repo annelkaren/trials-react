@@ -31,6 +31,13 @@ const SedeTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
+      <PaginationGeneric
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
+        />
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
