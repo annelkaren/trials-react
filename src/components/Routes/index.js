@@ -16,8 +16,7 @@ import Bloque from '../../pages/Bloques/Bloque';
 import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
-import DigitalizacionOficios from '../../pages/Oficios/DigitalizacionOficios';
-
+import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
