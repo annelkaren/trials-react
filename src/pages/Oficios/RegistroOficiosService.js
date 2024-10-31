@@ -106,3 +106,21 @@ export const cancelarOficio = async (token, documentoId) => {
     }
 }
 
+
+export const digitalizarAcuse = async (token, data) => {
+
+    try {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse`, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al digitalizar el documento:', error);
+        throw error;
+    }
+};
+

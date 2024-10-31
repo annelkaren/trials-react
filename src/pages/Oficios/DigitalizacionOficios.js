@@ -12,7 +12,7 @@ import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertS
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 import { onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, obtenerDatosOficio, obtenerOficioCargado, publicarOficio } from "./RegistroOficiosService";
+import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, obtenerOficioCargado, publicarOficio } from "./RegistroOficiosService";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { Editor } from '@tinymce/tinymce-react';
 import DigitalizarAcuseModal from "../../components/Modal/ModalDigitalizacionAcuse";
@@ -64,7 +64,8 @@ const DigitalizacionOficios = () => {
         oficio: {
             tamanioPapel: "",
             oficioPublicado: "",
-            oficioEntregado: "",
+            estatusAcuse: "",
+            existeAcuse: "",
             fechaEntregaOficio: "",
             acuseFile: "",
             acuseComentario: "",
@@ -82,6 +83,7 @@ const DigitalizacionOficios = () => {
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
+            console.log(oficio);
 
             setFormData((prevState) => ({
                 ...prevState,
@@ -96,11 +98,14 @@ const DigitalizacionOficios = () => {
                     asunto: oficio.asunto || ""
                 },
                 oficio: {
-                    oficioPublicado: oficio.oficioPublicado,
                     tamanioPapel: oficio.tamanioPapel === ' ' ? '' : oficio.tamanioPapel,
+                    oficioPublicado: oficio.oficioPublicado,
+                    estatusAcuse: oficio.estatusAcuse,
+                    fechaEntregaOficio: oficio.fechaEntrega,
                     acuseFile: "",
-                    comentario: "",
-                    textoEditor: oficio.textoEditor
+                    acuseComentario: oficio.comentario,
+                    textoEditor: oficio.textoEditor,
+                    existeAcuse: oficio.estatusAcuse != "CREADO" ? true : false
                 }
             }));
 
@@ -287,10 +292,10 @@ const DigitalizacionOficios = () => {
         }
     }
 
-    const handleSaveAcuseFile = (file) => {
+    const handleSaveAcuseFile = async () => {
         const rules = {
             acuseFile: { required: true },
-            oficioEntregado: { required: true },
+            estatusAcuse: { required: true },
             fechaEntregaOficio: { required: true },
             acuseComentario: { required: true }
         };
@@ -302,13 +307,20 @@ const DigitalizacionOficios = () => {
 
         setErrors({});
 
-        setFormData((prevData) => ({
-            ...prevData,
-            oficio: {
-                ...prevData.oficio,
-                acuseFile: file
-            }
-        }));
+        // hacemos la petición al end point:
+        const data = {
+            documentoId: 51,
+            file: formData.oficio.acuseFile,
+            estado: formData.oficio.estatusAcuse,
+            fechaEntrega: formData.oficio.fechaEntregaOficio,
+            comentario: formData.oficio.acuseComentario
+        }
+
+        const digitalizacion = await digitalizarAcuse(getToken(), data);
+
+
+
+
     };
 
 
@@ -322,7 +334,6 @@ const DigitalizacionOficios = () => {
                 <Tabs
                     value={tabvalue}
                     onChange={handleTabChange}
-
                 >
                     <Tab label="General" />
                     <Tab label="Oficio" />
@@ -525,12 +536,11 @@ const DigitalizacionOficios = () => {
 
                 <Grid item xs={3}>
                     <TextField
-                        label="Comentario "
-                        name="oficio.comentario"
-                        disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
+                        label="Estado del oficio"
+                        name="oficio.estatusAcuse"
+                        disabled
                         fullWidth
-                        value={formData.oficio.comentario}
-                        onChange={handleInputChange}
+                        value={formData.oficio.estatusAcuse}
                     />
                 </Grid>
 
@@ -570,7 +580,7 @@ const DigitalizacionOficios = () => {
 
                 { /*  CONTAINER ACUSE */}
                 <Grid item xs={3}>
-                    {formData.oficio.acuseFile.name && (
+                    {formData.oficio.existeAcuse  && (
                         <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
                             <Typography
                                 variant="body4"
@@ -593,12 +603,21 @@ const DigitalizacionOficios = () => {
                             </Box>
 
                             <CardContent>
-                                <Typography variant="body1">{formData.oficio.acuseFile.name}</Typography>
+                                <Typography variant="body1">Acuse.pdf</Typography>
                             </CardContent>
                         </Card>
                     )}
                 </Grid>
+                <Grid item xs={3}>
+                    <TextField
+                        label="Comentario "
+                        name="oficio.acuseComentario"
+                        disabled
+                        fullWidth
+                        value={formData.oficio.acuseComentario}
 
+                    />
+                </Grid>
 
 
                 <Grid item xs={12}>
@@ -701,7 +720,7 @@ const DigitalizacionOficios = () => {
                     ...prevState,
                     oficio: {
                         ...prevState.oficio,
-                        oficioEntregado: "",
+                        estatusAcuse: "",
                         fechaEntregaOficio: "",
                         acuseFile: "",
                         acuseComentario: "",

@@ -1,7 +1,6 @@
 import axios from 'axios';
 
 export const createDocument = async (token, documentoNuevo, documentoId) => {
-    console.log("EL TOKEN ES: ", token);
     
     try {
       

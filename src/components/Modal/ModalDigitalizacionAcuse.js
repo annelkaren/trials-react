@@ -34,7 +34,6 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
             return;
         }
 
-
         setFormData((prevState) => ({
             ...prevState,
             oficio: {
@@ -44,6 +43,15 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
         }));
 
     };
+
+    const handlePreviewFile = (event) => {
+        const file = formData.oficio.acuseFile;
+        let blob = new Blob([file], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = "acuse.pdf"
+            link.click()
+    }
 
     return (
         <Modal open={isOpen} onClose={handleClose}>
@@ -106,7 +114,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
                                     <PictureAsPdfIcon sx={{ fontSize: 50, color: 'black' }} />
                                 </Box>
                                 <CardContent sx={{ textAlign: 'center', padding: 1 }}>
-                                    <Typography variant="body2" component="a" href="#">
+                                    <Typography onClick={ handlePreviewFile } variant="body2" component="a" href="#">
                                         acuse.pdf
                                     </Typography>
                                 </CardContent>
@@ -122,26 +130,26 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
 
                 <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
                     <Grid item xs={12} sm={6}>
-                        <FormControl component="fieldset" fullWidth error={!!errors.oficioEntregado}>
+                        <FormControl component="fieldset" fullWidth error={!!errors.estatusAcuse}>
                             <FormLabel component="legend">¿Se entregó el oficio?</FormLabel>
                             <RadioGroup
                                 row
-                                value={formData.oficio.oficioEntregado || ""}
+                                value={formData.oficio.estatusAcuse || ""}
                                 onChange={(e) => {
                                     setFormData((prevState) => ({
                                         ...prevState,
                                         oficio: {
                                             ...prevState.oficio,
-                                            oficioEntregado: e.target.value,
+                                            estatusAcuse: e.target.value,
                                         },
                                     }));
                                 }}
                             >
-                                <FormControlLabel value="si" control={<Radio />} label="Sí" />
-                                <FormControlLabel value="no" control={<Radio />} label="No" />
+                                <FormControlLabel value="ENTREGADO" control={<Radio />} label="Sí" />
+                                <FormControlLabel value="NOENTREGADO" control={<Radio />} label="No" />
                             </RadioGroup>
-                            {errors.oficioEntregado && (
-                                <FormHelperText>{errors.oficioEntregado}</FormHelperText>
+                            {errors.estatusAcuse && (
+                                <FormHelperText>{errors.estatusAcuse}</FormHelperText>
                             )}
                         </FormControl>
                     </Grid>
