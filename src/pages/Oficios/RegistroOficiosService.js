@@ -36,10 +36,28 @@ export const obtenerDatosOficio = async (token, documentoId) => {
 export const obtenerOficioCargado = async (token, documentoId, tamanio) => {
 
     
-    let formato = tamanio == 'o' ? true : false;
+    let formato = tamanio === 'o' ? true : false;
     try {
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/oficio/${formato}/${documentoId}`, {
+            responseType: 'arraybuffer',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            }
+        });
+
+        return response.data;
+
+    } catch (error) {
+        console.error("Error al obtener el oficio: ", error)
+    }
+}
+
+export const obtenerAcuseCargado = async (token, documentoId) => {
+   
+    try {
+
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse/${documentoId}`, {
             responseType: 'arraybuffer',
             headers: {
                 Authorization: `Bearer ${token}`,
@@ -105,4 +123,22 @@ export const cancelarOficio = async (token, documentoId) => {
 
     }
 }
+
+
+export const digitalizarAcuse = async (token, data) => {
+
+    try {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse`, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al digitalizar el documento:', error);
+        throw error;
+    }
+};
 
