@@ -43,7 +43,8 @@ const SedeTable = ({
             <TableHead>
               <TableRow>
                 <TableCell className='table-header'>{text.Nombre}</TableCell>
-                <TableCell className='table-header'>{text.Estatus}</TableCell>
+                <TableCell className='table-header'>{text.Direccion}</TableCell>
+                <TableCell className='table-header'>{text.Telefono}</TableCell>
                 <TableCell className='table-header'>{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
@@ -55,9 +56,10 @@ const SedeTable = ({
                     onClick={() => onEdit(item)}
                     hover
                     style={{ cursor: 'pointer' }}>
-                    <TableCell>{item.nombre}, C.{item.domicilio.calle}, No.{item.domicilio.exterior}, Col:{item.domicilio.colonia}, {item.domicilio.estadoRepublica}, CP:{item.domicilio.codigoPostal}</TableCell>
+                    <TableCell>{item.nombre}</TableCell>
+                    <TableCell>C.{item.domicilio.calle}, No.{item.domicilio.exterior}, Col:{item.domicilio.colonia}, {item.domicilio.estadoRepublica}, CP:{item.domicilio.codigoPostal}</TableCell>
                     <TableCell>
-                      {item.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
+                      {item.telefono}
                     </TableCell>
                     <TableCell align="left">
                       <Stack direction="row" spacing={1}>
