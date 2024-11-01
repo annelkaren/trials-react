@@ -10,11 +10,13 @@ import Salas from '../../pages/Salas/Salas';
 import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion'
 import Bandeja from '../../pages/Bandeja/Bandeja';
 import BandejaSalida from '../../pages/BandejaSalida/BandejaSalida';
+import BandejaOficios from '../../pages/BandejaOficios/BandejaOficios';
 import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
+import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 import Asignado from '../../pages/Bandeja/Asignado/Asignado';
-import RegistroOficios from '../../pages/Oficios/registroOficios';
-
+import RegistroOficios from '../../pages/Oficios/RegistroOficios';
+import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
@@ -43,7 +45,7 @@ import FormularioExhortos from '../../pages/Exhorto/Form/FormExhorto';
 
 import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
-import Recepcion from '../../pages/Bandeja/Recepcion/RecepcionList';
+import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
 
 const router = createBrowserRouter([
@@ -91,7 +93,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/personas/edit',
+        path: '/api/core/personal/edit',
         element: (
           <ProtectedRoute>
             <EditPersona />
@@ -288,6 +290,14 @@ const router = createBrowserRouter([
         )
       },
       {
+        path: '/api/bandeja/oficios/',
+        element: (
+          <ProtectedRoute>
+            <BandejaOficios />
+          </ProtectedRoute>
+        )
+      },
+      {
         path: '/api/core/instituciones/',
         element: (
           <ProtectedRoute>
@@ -360,6 +370,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+      {
+        path: '/api/bandeja/recepcion/anexos',
+        element: (
+          <ProtectedRoute>
+            <Recepcion />
+          </ProtectedRoute>
+        )
+      },
       /* se comenta ruta de expediente.
       {
         path: '/api/bandeja/expediente/',
@@ -370,12 +388,29 @@ const router = createBrowserRouter([
         )
       },
        */
+      {
+        path: '/api/bandeja/asignados/',
+        element: (
+          <ProtectedRoute>
+            <BandejaAsignados />
+          </ProtectedRoute>
+        )
+      },
+      
 
       {
         path: '/api/workflow/oficio/',
         element: (
           <ProtectedRoute>
             <RegistroOficios />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/documentoContenido',
+        element: (
+          <ProtectedRoute>
+            <DigitalizacionOficios />
           </ProtectedRoute>
         )
       },

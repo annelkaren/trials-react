@@ -77,7 +77,7 @@ const HeaderBandejaSalida = ({
 
   return (
     <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={12} md={4}>
+        <Grid item xs={12} sm={12} md={5}>
           <Button
             type="button"
             onClick={handleSubmitSalida}
@@ -92,7 +92,7 @@ const HeaderBandejaSalida = ({
             onClick={handleCancel}
             style={{ marginLeft: "10px" }}
           >
-            Cerrar
+            Cerrar 
           </Button>
           <Button
             variant="contained"
@@ -103,7 +103,7 @@ const HeaderBandejaSalida = ({
           </Button>
         </Grid>
 
-        <Grid item xs={12} sm={12} md={3} sx={{ paddingRight: { md: 4, xs: 0 } }}>
+        <Grid item xs={12} sm={12} md={4} sx={{ paddingRight: { md: 4, xs: 0 } }}>
           <FormControl
             fullWidth
             variant="outlined"
@@ -128,18 +128,13 @@ const HeaderBandejaSalida = ({
             )}
           </FormControl>
         </Grid>
-
-        <Grid item xs={12} sm={12} md={2}>
-          <Grid container sx={{ marginLeft: "2px" }} alignItems="center">
-          </Grid>
-        </Grid>
-
+        
         <Grid item xs={12} sm={12} md={3}>
           <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar "
-            ariaLabel="Campo de busqueda para bandeja de entrada"
+            ariaLabel="Campo de busqueda para bandeja de salida"
             tooltipTitle="Escriba para buscar"
             onKeyDown={(e) => e.key === "Enter" && loadBandejas()}
           />

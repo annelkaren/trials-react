@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Chip, FormControl, FormControlLabel, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
 import keycloakConf from "../../../../api/keycloakConf";
@@ -12,7 +12,7 @@ import { validateCurp } from "../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { addDocumento } from "../../DemandaService";
-import { getAllTipoJuicioDemandas } from "../../../TipoJuicio/TipoJuicioService";
+import { getAllTipoJuicioDemandasHijos } from "../../../TipoJuicio/TipoJuicioService";
 import { getSello } from "../../DemandaService";
 
 export default function FormDemandaFamiliar() {
@@ -37,13 +37,13 @@ export default function FormDemandaFamiliar() {
       const now = new Date();
       setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
     }, 1000);
-    
+
     return () => clearInterval(interval);
   }, []);
 
   const loadJuzgados = async () => {
     try {
-      const tiposJuiciosTemp = await getAllTipoJuicioDemandas(getToken());
+      const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(getToken(), juicioId);
       const tiposJuicios = tiposJuiciosTemp.filter(tipoJuicio => tipoJuicio.id !== juicioId);
 
       setJuzgados(tiposJuicios || []);
@@ -125,7 +125,11 @@ export default function FormDemandaFamiliar() {
   };
 
   const validacionCampos = async () => {
-
+    const tabs = {
+      "actor": 0,
+      "demandado": 1,
+      "general": 2
+    };
 
     // Obtener las reglas de validación para todas las secciones
     const allValidationRules = {
@@ -137,14 +141,21 @@ export default function FormDemandaFamiliar() {
     // Validar todos los campos con las reglas combinadas
     const validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
 
-    // Si hay errores de validación, actualiza el estado de errores y no envía el formulario
+    // Cambio de tab y seteo de errores.
     if (Object.keys(validationErrors).length > 0) {
+      let inputName = Object.keys(validationErrors)[0];
+      let [tab, campo] = inputName.split(".");
+
+      handleTabChange(this, tabs[tab]); // Cambiar a la tab correspondiente
+
       setErrors(validationErrors);
       return false;
     }
 
+    setErrors({});
     return true;
-  }
+  };
+
 
 
   const handleButtonSave = async () => {
@@ -160,7 +171,7 @@ export default function FormDemandaFamiliar() {
       let link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);
       link.target = 'sello.pdf';
-      link.click(); 
+      link.click();
       navigate('/api/workflow/demanda');
     } catch (error) {
       console.error('Error al agregar el documento:', error);
@@ -176,10 +187,10 @@ export default function FormDemandaFamiliar() {
   }
 
 
-
   const handleTabChange = (event, newValue) => {
 
     setTabValue(newValue);
+
   };
 
   const handleConfirmSave = async (e) => {
@@ -220,17 +231,17 @@ export default function FormDemandaFamiliar() {
 
       // Validación especial para el campo 'telefono'
       let formattedValue = value;
-      if (name === 'actor.celular' ) {
+      if (name === 'actor.celular') {
 
-        
+
         // Si el campo es 'telefono', se formatea el valor
         formattedValue = formatPhoneCelNumbers(value);
         const numericValue = value.replace(/\D/g, '');
         current[keys[keys.length - 1]] = numericValue; // Guardamos el valor numérico
 
-    
+
         event.target.value = formattedValue; // Mostramos el valor formateado en el input
-      
+
       } else {
         // Si no es 'telefono', simplemente guardamos el valor como está
         const caracterValue = (fieldsMap[name] || ((val) => val))(value);
@@ -242,7 +253,8 @@ export default function FormDemandaFamiliar() {
       setErrors(updatedErrors);
 
       return updatedState;
-    });
+    }
+    );
   };
 
   const handleChangeDomicilioGeneral = (e) => {
@@ -290,7 +302,7 @@ export default function FormDemandaFamiliar() {
 
       let tipoJuicioObject = juzgados.find(element => element.id === tiposJuiciosSelected);
 
-      
+
       let contieneUnilateral = false;
       let contieneBilateral = false;
 
@@ -372,25 +384,43 @@ export default function FormDemandaFamiliar() {
   }
 
   const handleRemoveAnexo = (index) => {
+    console.log(index);
+
     const newAnexos = nuevoDocumento.anexos.filter((_, i) => i !== index);
+    console.log(newAnexos);
+
     setNuevoDocumento(prevState => ({
       ...prevState,
-      general: {
-        ...prevState.general,
-        anexos: newAnexos
-      }
+      anexos: newAnexos
     }));
   }
 
   return (
     <>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
         {/* Sección de botones */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <Button type="submit" variant="contained" className="button-save" onClick={handleConfirmSave}>
+        <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
+          <Button
+            type="submit"
+            variant="contained"
+            className="button-save"
+            onClick={handleConfirmSave}
+          >
             Guardar
           </Button>
-          <Button variant="contained" className="button-close" onClick={handleClose} sx={{ ml: 2 }}>
+          <Button
+            variant="contained"
+            className="button-close"
+            onClick={handleClose}
+            sx={{ ml: 2 }}
+          >
             Cerrar
           </Button>
         </Box>
@@ -411,17 +441,19 @@ export default function FormDemandaFamiliar() {
         confirmationButton="Si, generar"
         closeButton="No, cancelar"
       />
-
-      <Paper elevation={9} sx={{ padding: 4, flex: 1, overflowY: 'auto' }}>
+  <Divider />
+      <>
         <form>
-          <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item xs={12}>
-              <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
+     
+          <Grid container spacing={2} sx={{ padding: 4, flex: 1, overflowY: "auto"}}>
+            <Grid item xs={8}>
+              <Tabs value={tabvalue} onChange={handleTabChange}>
                 <Tab label="Actor" />
                 <Tab label="Demandado" />
                 <Tab label="General" />
               </Tabs>
             </Grid>
+            <Grid item xs={4}></Grid>
 
             {tabvalue === 0 && (
               <>
@@ -438,19 +470,20 @@ export default function FormDemandaFamiliar() {
                     control={
                       <Checkbox
                         checked={nuevoDocumento.general.tieneAbogado === 1}
-                        onChange={(e) => setNuevoDocumento(prevState => ({
-                          ...prevState,
-                          general: {
-                            ...prevState.general,
-                            tieneAbogado: e.target.checked ? 1 : 0
-                          }
-                        }))}
+                        onChange={(e) =>
+                          setNuevoDocumento((prevState) => ({
+                            ...prevState,
+                            general: {
+                              ...prevState.general,
+                              tieneAbogado: e.target.checked ? 1 : 0,
+                            },
+                          }))
+                        }
                         color="primary"
                       />
                     }
                     label="Tiene abogado"
                   />
-
                 </Grid>
 
                 {nuevoDocumento.general.tieneAbogado === 1 && (
@@ -478,7 +511,6 @@ export default function FormDemandaFamiliar() {
                         onChange={handleInputChange}
                         error={!!errors["general.cedulaAbogado"]}
                         helperText={errors["general.cedulaAbogado"] || ''}
-
                       />
                     </Grid>
 
@@ -495,13 +527,11 @@ export default function FormDemandaFamiliar() {
                       />
                     </Grid>
                   </>
-                )
-                }
-
-              </>)}
+                )}
+              </>
+            )}
 
             {tabvalue === 1 && (
-
               <ActorDemandadoForm
                 data={nuevoDocumento.demandado}
                 handleInputChange={handleInputChange}
@@ -509,125 +539,168 @@ export default function FormDemandaFamiliar() {
                 errors={errors}
                 formatPhoneCelNumbers={formatPhoneCelNumbers}
               />
-
             )}
 
             {tabvalue === 2 && (
               <>
-                <Grid item xs={6}>
+                <Grid container spacing={2} mt={2}>
+                  {/* Sección de Juicios */}
+                  <Grid item xs={12} md={6}>
+                    <Box paddingBottom={2}>
+                      <Typography variant="h6">Juicios</Typography>
+                      <Paper
+                        elevation={1}
+                        sx={{ padding: 2, flex: 1, overflowY: "auto" }}
+                      >
+                        {nuevoDocumento.general.tiposJuicios.map((juzgado) => (
+                          <Chip
+                            sx={{ mx: 1, mb: 1 }}
+                            key={juzgado.id}
+                            id={juzgado.id}
+                            label={juzgado.nombre}
+                            onDelete={() =>
+                              handleDeleteTiposJuiciosGenerales(juzgado)
+                            }
+                          />
+                        ))}
+                      </Paper>
+                    </Box>
 
-                  <Box paddingBottom={8}>
-                    <Typography variant="h6">Juicios</Typography>
-                    {nuevoDocumento.general.tiposJuicios.map((juzgado) => (
-                      <Chip key={juzgado.id} id={juzgado.id} label={juzgado.nombre} onDelete={() => handleDeleteTiposJuiciosGenerales(juzgado)} />
-                    ))}
+                    <Typography variant="h6">Agregar Juicio</Typography>
+                    <Select
+                      labelId="select-juzgado-label"
+                      value={juzgado}
+                      onChange={handleJuzgadoChange}
+                      label="Juzgado"
+                      fullWidth
+                      required
+                      displayEmpty
+                      renderValue={
+                        juzgado !== ""
+                          ? undefined
+                          : () => "Seleccionar tipo de juicio"
+                      }
+                    >
+                      {/* Opciones de juzgados */}
+                      {juzgados.map((juzgado) => (
+                        <MenuItem key={juzgado.id} value={juzgado.id}>
+                          {juzgado.nombre}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </Grid>
 
-                  </Box>
-                  <Typography variant="h6">Agregar Juicio</Typography>
-
-                  <Select
-                    labelId="select-juzgado-label"
-                    value={juzgado}
-                    onChange={handleJuzgadoChange}
-                    label="Juzgado"
-                    fullWidth
-                    required
-                    displayEmpty
-                    renderValue={juzgado !== '' ? undefined : () => 'Seleccionar tipo de juicio'}
-                  >
-
-
-                    {/* Opciones de juzgados */}
-                    {juzgados.map((juzgado) => (
-                      <MenuItem key={juzgado.id} value={juzgado.id}>
-                        {juzgado.nombre}
-                      </MenuItem>
-                    ))}
-                  </Select>
-
-                </Grid>
-
-                <Grid item xs={6}>
-                  <Typography variant="h6">Último domicilio familiar</Typography>
-                  <RadioGroup onChange={handleChangeDomicilioGeneral}  >
-
-                    <FormControlLabel
-                      key={1}
-                      value="1"
-                      control={<Radio />}
-                      label={`Mismo que el domicilio del actor`}
+                  {/* Divider Vertical */}
+                  <Grid item xs={12} md={1}>
+                    <Divider
+                      orientation="vertical"
+                      flexItem
+                      sx={{
+                        display: { xs: "none", md: "block" },
+                        height: "100%",
+                      }}
                     />
+                  </Grid>
 
-                    <FormControlLabel
-                      key={2}
-                      value="2"
-                      control={<Radio />}
-                      label={`Mismo que el domicilio del demandado`}
+                  {/* Último domicilio familiar */}
+                  <Grid item xs={12} md={5}>
+                    <Typography variant="h6">
+                      Último domicilio familiar
+                    </Typography>
+                    <RadioGroup onChange={handleChangeDomicilioGeneral}>
+                      <FormControlLabel
+                        key={1}
+                        value="1"
+                        control={<Radio />}
+                        label={`Mismo que el domicilio del actor`}
+                      />
+                      <FormControlLabel
+                        key={2}
+                        value="2"
+                        control={<Radio />}
+                        label={`Mismo que el domicilio del demandado`}
+                      />
+                      <FormControlLabel
+                        key={3}
+                        value="3"
+                        control={<Radio />}
+                        label={`Otro domicilio`}
+                      />
+                    </RadioGroup>
+
+                    <TextField
+                      label="Domicilio"
+                      name="general.domicilio"
+                      onChange={handleInputChange}
+                      fullWidth
+                      value={nuevoDocumento.general.domicilio}
+                      disabled={domicilioGeneralSeleccionado != 3}
+                      error={!!errors["general.domicilio"]}
+                      helperText={errors["general.domicilio"] || ''}
                     />
+                  </Grid>
 
-                    <FormControlLabel
-                      key={3}
-                      value="3"
-                      control={<Radio />}
-                      label={`Otro domicilio`}
+                  {/* Divider Horizontal */}
+                  <Grid item xs={12}>
+                    <Divider
+                      orientation="horizontal"
+                      flexItem
+                      sx={{ mt: 2, width: "100%" }}
                     />
+                  </Grid>
 
-                  </RadioGroup>
-
-                  <TextField
-                    label="Domicilio"
-                    name="general.domicilio"
-                    onChange={handleInputChange}
-                    fullWidth
-                    value={nuevoDocumento.general.domicilio}
-                    disabled={domicilioGeneralSeleccionado != 3}
-                    error={!!errors["general.domicilio"]}
-                    helperText={errors["general.domicilio"] || ''}
-                  />
-
-                </Grid>
-
-                <Grid item xs={12}>
-                  <Typography variant="h6">Anexos</Typography>
-                  {nuevoDocumento.anexos.map((anexo, index) => (
-                    <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
-                      <Grid item xs>
-                        <TextField
-                          label={`Anexo ${index + 1}`}
-                          fullWidth
-                          value={anexo}
-                          onChange={(e) => handleAnexoChange(index, e.target.value)}
-                        />
-                      </Grid>
-                      <Grid item>
-                        <IconButton
-                          onClick={() => handleRemoveAnexo(index)}
-                          color="error"
-                        >
-                          <DeleteIcon />
-                        </IconButton>
-                      </Grid>
-                    </Grid>
-
-
-                  ))}
-                  <Button
-                    startIcon={<AddCircleOutlineIcon />}
-                    variant="contained"
-                    onClick={handleAddAnexo}
-                  >
-                    Agregar Anexo
-                  </Button>
+                  {/* Sección de Anexos */}
+                  <Grid item xs={12}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                      <Typography variant="h6">Anexos</Typography>
+                      <Box sx={{ flexGrow: 2 }}>
+                        {nuevoDocumento.anexos.map((anexo, index) => (
+                          <Grid
+                            container
+                            alignItems="center"
+                            key={index}
+                            sx={{ mb: 2 }}
+                          >
+                            <Grid item xs={11}>
+                              <TextField
+                                label={`Anexo ${index + 1}`}
+                                fullWidth
+                                value={anexo}
+                                onChange={(e) =>
+                                  handleAnexoChange(index, e.target.value)
+                                }
+                              />
+                            </Grid>
+                            <Grid item>
+                              <IconButton
+                                onClick={() => handleRemoveAnexo(index)}
+                                color="error"
+                              >
+                                <DeleteIcon />
+                              </IconButton>
+                            </Grid>
+                          </Grid>
+                        ))}
+  {/* Button anexos */}
+                        <Grid item xs={12}>
+                          <Button
+                            startIcon={<AddCircleOutlineIcon />}
+                            variant="contained"
+                            onClick={handleAddAnexo}
+                          >
+                            Agregar Anexo
+                          </Button>
+                        </Grid>
+                      </Box>
+                    </Box>
+                    
+                  </Grid>
                 </Grid>
               </>
             )}
-
           </Grid>
-
         </form>
-
-
-      </Paper>
+      </>
     </>
   );
 }

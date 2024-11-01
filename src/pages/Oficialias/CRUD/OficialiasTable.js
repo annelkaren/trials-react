@@ -10,10 +10,12 @@ import {
   TableHead,
   TableRow,
   Tooltip,
+  IconButton,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
-
+import text from '../../../assets/Glosario';
+import CheckIcon from '@mui/icons-material/Check'; 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
     backgroundColor: theme.palette.action.hover,
@@ -36,15 +38,22 @@ const OficialiasTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
+      <PaginationGeneric
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
+        />
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell className='table-header'>Nombre</TableCell>
-                <TableCell className='table-header'>Materia</TableCell>
-                <TableCell className='table-header'>Tipo</TableCell>
-                <TableCell className='table-header'>Juzgado</TableCell>
-                <TableCell className='table-header'>Acciones</TableCell>
+                <TableCell className='table-header'>{text.Nombre}</TableCell>
+                <TableCell className='table-header'>{text.Mate}</TableCell>
+                <TableCell className='table-header'>{text.Tipo}</TableCell>
+                <TableCell className='table-header'>{text.Juzgado}</TableCell>
+                <TableCell className='table-header'>{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -61,13 +70,17 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
                     <TableCell>
-                      <Tooltip title="eliminar">
-                        <DeleteIcon className='icon-color' onClick={(event) => {
+                    <Tooltip title={oficialia.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
+                      <IconButton
+                        onClick={(event) => {
                           event.stopPropagation();
+                          
                           onDelete(oficialia);
-                        }}>
-                        </DeleteIcon>
-                      </Tooltip>
+                        }}
+                      >
+                        <CheckIcon />
+                      </IconButton>
+                    </Tooltip>
                     </TableCell>
                   </StyledTableRow>
                 ))}

@@ -4,8 +4,11 @@ import PaginationGeneric from "../../../components/Pagination/PaginationGeneric"
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
 import ChatIcon from '@mui/icons-material/Chat';
+import text from '../../../assets/Glosario';
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
+import { useNavigate } from "react-router-dom";
+import RecepcionModal from '../../../components/ModalPersonalJuzgado/RecepcionModal';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -16,16 +19,23 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
     },
 }));
 
+
+
+
 const RecepcionTable = ({
     bandejas,
     pageable,
     page,
     setPage,
     rowsPerPage,
-    setRowsPerPage
+    setRowsPerPage,
+    handleRefresh
 }) => {
+    const navigate = useNavigate();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
+    const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
+    const [recepcionItem, setRecepcionItem] = useState(null);
 
     const handleOpenModal = (expediente, documentoId) => {
         setSelectedExpediente({expediente, documentoId}); 
@@ -41,23 +51,43 @@ const RecepcionTable = ({
         handleCloseModal();
     };
 
+    const handleRecepcionAnexos = (item) => {   
+        navigate('/api/bandeja/recepcion/anexos', { state: { item } });
+    };
+
+    const handleRecepcion = (item) => {  
+        setRecepcionItem(item);
+        setIsRecepcionModalOpen(true);
+    };
+
+    const handleCloseRecepcionModal = () => {
+        setIsRecepcionModalOpen(false);
+    };
+
     return (
         <Box sx={{ width: '100%' }}>
             <IndicadoresComponent 
                 isRecepcion={true} 
             />
             <Paper sx={{ width: '100%', mb: 2 }}>
+            <PaginationGeneric
+                    pageable={pageable}
+                    page={page}
+                    setPage={setPage}
+                    rowsPerPage={rowsPerPage}
+                    setRowsPerPage={setRowsPerPage}
+                />
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell className='table-header'>Folio</TableCell>
-                                <TableCell className='table-header'>No. Expediente</TableCell>
-                                <TableCell className='table-header'>Tipo de entrada</TableCell>
-                                <TableCell className='table-header'>Origen</TableCell>
-                                <TableCell className='table-header'>Concepto</TableCell>
-                                <TableCell className='table-header'>Fecha y hora envío</TableCell>
-                                <TableCell className='table-header'>Acciones rápidas</TableCell>
+                                <TableCell className='table-header'>{text.Folio}</TableCell>
+                                <TableCell className='table-header'>{text.NoExpediente}</TableCell>
+                                <TableCell className='table-header'>{text.TipoEntrada}</TableCell>
+                                <TableCell className='table-header'>{text.Origin}</TableCell>
+                                <TableCell className='table-header'>{text.Concepto}</TableCell>
+                                <TableCell className='table-header'>{text.FechaHoraEnvio}</TableCell>
+                                <TableCell className='table-header'>{text.Acciones}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -73,14 +103,19 @@ const RecepcionTable = ({
                                     <TableCell>{item.concepto}</TableCell>
                                     <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
                                     <TableCell>
-                                        <Tooltip title="Devolver">
-                                        <UndoIcon 
-                                            className='icon-color' 
-                                            onClick={() => handleOpenModal(item.expediente, item.id)} 
-                                        />
-                                        </Tooltip>
+                                        {item.isInterno && (
+                                            <Tooltip title="Devolver">
+                                                <UndoIcon 
+                                                    className='icon-color' 
+                                                    onClick={() => handleOpenModal(item.expediente, item.id)} 
+                                                />
+                                            </Tooltip>
+                                        )}
                                         <Tooltip title="Recepción">
-                                            <AddTaskIcon className='icon-color' />
+                                            <AddTaskIcon 
+                                                className='icon-color' 
+                                                onClick={() => item.isInterno ? handleRecepcion(item) : handleRecepcionAnexos(item)} 
+                                            />
                                         </Tooltip>
                                         <Tooltip title="Observaciones">
                                             <ChatIcon className='icon-color' />
@@ -111,6 +146,13 @@ const RecepcionTable = ({
                 handleClose={handleCloseModal}
                 expediente={selectedExpediente}
                 handleSave={handleSave}
+                handleRefresh={handleRefresh}
+            />
+            <RecepcionModal
+                open={isRecepcionModalOpen}
+                onClose={handleCloseRecepcionModal}
+                item={recepcionItem}
+                handleRefresh={handleRefresh}
             />
         </Box>
     )

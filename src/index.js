@@ -7,6 +7,7 @@ import { KeycloakProvider } from './api/keycloakConf';
 import { ToastAlertSaveProvider } from './components/Alert/ToastAlertSave/ToastAlertSave';
 import { ToastAlertUpdateProvider } from './components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { ToastAlertValidation } from './components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { JuicioProvider } from './components/Breadcrumb/JuicioContext';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -14,7 +15,9 @@ root.render(
     <ToastAlertSaveProvider>
       <ToastAlertUpdateProvider>
         <ToastAlertValidation>
-          <App />
+          <JuicioProvider>
+            <App />
+          </JuicioProvider>
         </ToastAlertValidation>
       </ToastAlertUpdateProvider>
     </ToastAlertSaveProvider>
