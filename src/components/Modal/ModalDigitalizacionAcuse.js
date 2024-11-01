@@ -19,9 +19,15 @@ const style = {
     p: 4,
 };
 
-const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, handleRemoveFileAcuse, fileInputRefAcuse, handleSaveAcuseFile, errors }) => {
+const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcuse, handleSaveAcuseFile, errors }) => {
     const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const [formDataTemp, setFormDataTemp] = useState({
+        acuseFile: formData.acuseFile,
+        estatusAcuse: formData.estatusAcuse,
+        fechaEntregaOficio: formData.fechaEntregaOficio,
+        acuseComentario: formData.acuseComentario
+    });
     const handleFileUpload = (event) => {
         const file = event.target.files[0];
         if (!file) return;
@@ -34,18 +40,15 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
             return;
         }
 
-        setFormData((prevState) => ({
+        setFormDataTemp((prevState) => ({
             ...prevState,
-            oficio: {
-                ...prevState.oficio,
-                acuseFile: file,
-            },
+            acuseFile: file
         }));
 
     };
 
     const handlePreviewFile = (event) => {
-        const file = formData.oficio.acuseFile;
+        const file = formDataTemp.acuseFile;
         let blob = new Blob([file], { type: 'application/pdf' });
             let link = document.createElement('a');
             link.href = window.URL.createObjectURL(blob)
@@ -86,7 +89,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
                     
                     <Grid item xs={0} sm={2}></Grid>
 
-                    {formData.oficio.acuseFile && (
+                    {formDataTemp.acuseFile && (
                         <Grid item xs={12} sm={4}>
                             <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
                                 <Typography
@@ -99,7 +102,18 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
                                         fontWeight: 'bold',
                                         color: 'red',
                                     }}
-                                    onClick={handleRemoveFileAcuse}
+                                    onClick={ () => {
+                                        setFormDataTemp((prevState) => ({
+                                            ...prevState,
+                                            acuseFile: ""
+                                        }));
+
+                                        if (fileInputRefAcuse.current) {
+                                            fileInputRefAcuse.current.value = null; 
+                                          }
+                                    } 
+                                   
+                                }
                                 >
                                     X
                                 </Typography>
@@ -134,14 +148,11 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
                             <FormLabel component="legend">¿Se entregó el oficio?</FormLabel>
                             <RadioGroup
                                 row
-                                value={formData.oficio.estatusAcuse || ""}
+                                value={ (formDataTemp.estatusAcuse === 'CREADO' ? "" : formDataTemp.estatusAcuse) || ""}
                                 onChange={(e) => {
-                                    setFormData((prevState) => ({
+                                    setFormDataTemp((prevState) => ({
                                         ...prevState,
-                                        oficio: {
-                                            ...prevState.oficio,
-                                            estatusAcuse: e.target.value,
-                                        },
+                                        estatusAcuse: e.target.value
                                     }));
                                 }}
                             >
@@ -158,17 +169,14 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
                         <TextField
                             label="Fecha de Entrega"
                             type="date"
-                            value={formData.oficio.fechaEntregaOficio || ""}
+                            value={formDataTemp.fechaEntregaOficio || ""}
                             error={!!errors.fechaEntregaOficio}
                             helperText={errors.fechaEntregaOficio}
                             InputLabelProps={{ shrink: true }}
                             onChange={(e) => {
-                                setFormData((prevState) => ({
+                                setFormDataTemp((prevState) => ({
                                     ...prevState,
-                                    oficio: {
-                                        ...prevState.oficio,
-                                        fechaEntregaOficio: e.target.value,
-                                    },
+                                    fechaEntregaOficio: e.target.value
                                 }));
                             }}
                             fullWidth
@@ -184,23 +192,22 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, setFormData, han
                     multiline
                     rows={3}
                     fullWidth
-                    value={formData.oficio.acuseComentario || ""}
+                    value={formDataTemp.acuseComentario || ""}
                     error={!!errors.acuseComentario} helperText={errors.acuseComentario}
                     onChange={(e) => {
 
-                        setFormData((prevState) => ({
+                        setFormDataTemp((prevState) => ({
                             ...prevState,
-                            oficio: {
-                                ...prevState.oficio,
-                                acuseComentario: e.target.value,
-                            },
+                            acuseComentario: e.target.value
                         }));
                     }}
                     sx={{ mb: 3 }}
                 />
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <Button variant="contained" className="button-save" onClick={handleSaveAcuseFile}>
+                    <Button variant="contained" className="button-save" onClick={() => {
+                        handleSaveAcuseFile(formDataTemp);
+                    }}>
                         Guardar
                     </Button>
                     <Button variant="outlined" className="button-close" onClick={handleClose}  style={{ marginLeft: '10px' }}>

@@ -36,10 +36,30 @@ export const obtenerDatosOficio = async (token, documentoId) => {
 export const obtenerOficioCargado = async (token, documentoId, tamanio) => {
 
     
-    let formato = tamanio == 'o' ? true : false;
+    let formato = tamanio === 'o' ? true : false;
     try {
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/oficio/${formato}/${documentoId}`, {
+            responseType: 'arraybuffer',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            }
+        });
+
+        return response.data;
+
+    } catch (error) {
+        console.error("Error al obtener el oficio: ", error)
+    }
+}
+
+export const obtenerAcuseCargado = async (token, documentoId) => {
+
+    
+   
+    try {
+
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/obtenerAcuse/${documentoId}`, {
             responseType: 'arraybuffer',
             headers: {
                 Authorization: `Bearer ${token}`,

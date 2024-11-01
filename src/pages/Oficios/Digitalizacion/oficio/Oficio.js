@@ -3,49 +3,35 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Editor } from '@tinymce/tinymce-react';
 import { useContext, useRef } from "react";
-import {  obtenerOficioCargado, publicarOficio } from "../../RegistroOficiosService";
+import {  obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
-const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse, handleRemoveFileAcuse, setModalOpenPublicarOficio  }) => {
+
+const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse,  setModalOpenPublicarOficio  }) => {
     const editorRef = useRef(null);
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlert();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-
-    const handleRemoveFileOficio = async () => {
-        let documentoId = 51; //sustituir por el id que venga de la bandeja.
-
-        try {
-            const token = getToken();
-            const oficio = await publicarOficio(token, documentoId, "N");
-
-            if (oficio === 1) {
-                setFormData((prevState) => ({
-                    ...prevState,
-                    oficio: {
-                        ...prevState.oficio,
-                        oficioPublicado: "N",
-                    },
-                }));
-
-
-                showAlertValidate('Oficio eliminado exitosamente.', 'success', '¡Excelente!');
-            } else {
-                showSnackbar('Ha ocurrido un error', 'error');
-            }
-
-
-        } catch (error) {
-            console.log("Error al actualizar el oficio");
-        }
-    }
 
     const handleObtenerOficioCargado = async () => {
-        let documentoId = 51; //sustituir por el id que venga de la bandeja.
+        let documentoId = 53; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
+
+            let blob = new Blob([documento], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob)
+            link.target = "oficio.pdf"
+            link.click()
+
+        } catch (error) {
+            console.log("Error al obtener el oficio");
+        }
+    }
+
+    const handleObtenerAcuseCargado = async () => {
+        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        try {
+            const token = getToken();
+            let documento = await obtenerAcuseCargado(token, documentoId, formData.oficio.tamanioPapel);
 
             let blob = new Blob([documento], { type: 'application/pdf' });
             let link = document.createElement('a');
@@ -64,8 +50,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
     }
 
-
-    return <>
+    return(
         <Grid container spacing={2} sx={{ mt: 2 }}>
 
             <Grid item xs={3}>
@@ -74,6 +59,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     <Select
                         name="oficio.tamanioPapel"
                         labelId="select-tamanio-papel-label"
+                        disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
                         value={formData.oficio.tamanioPapel || ""}
                         onChange={handleInputChange}
                         label="Tamaño de papel"
@@ -96,7 +82,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
                 <Button
                     component="label"
-                    disabled={formData.general.estatus == "CANCELADO"}
+                    disabled={ formData.oficio.rutaAcuse !== "" }
                     role={undefined}
                     variant="contained"
                     onClick={preLoadAcuse}
@@ -125,22 +111,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
             <Grid item xs={3}>
                 {formData.oficio.oficioPublicado === "S" && (
                     <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
-                        <Typography
-                            variant="body4"
-                            sx={{
-                                position: "absolute",
-                                top: 10,
-                                right: 10,
-                                cursor: "pointer",
-                                fontWeight: "bold",
-                                color: "red",
-                                zIndex: 1,
-                            }}
-                            onClick={handleRemoveFileOficio}
-                        >
-                            X
-                        </Typography>
-
+                    
                         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
                             <PictureAsPdfIcon sx={{ fontSize: 75, color: "black" }} />
                         </Box>
@@ -154,30 +125,15 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
             { /*  CONTAINER ACUSE */}
             <Grid item xs={3}>
-                {formData.oficio.existeAcuse && (
+                {formData.oficio.rutaAcuse !== "" && (
                     <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
-                        <Typography
-                            variant="body4"
-                            sx={{
-                                position: "absolute",
-                                top: 10,
-                                right: 10,
-                                cursor: "pointer",
-                                fontWeight: "bold",
-                                color: "red",
-                                zIndex: 1,
-                            }}
-                            onClick={handleRemoveFileAcuse}
-                        >
-                            X
-                        </Typography>
 
                         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
                             <PictureAsPdfIcon sx={{ fontSize: 75, color: "black" }} />
                         </Box>
 
                         <CardContent>
-                            <Typography variant="body1">Acuse.pdf</Typography>
+                            <a href="#" onClick={handleObtenerAcuseCargado}>Acuse.pdf</a>
                         </CardContent>
                     </Card>
                 )}
@@ -198,6 +154,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     apiKey='yyx29rtycwcn6ah3hylli7g8kdg3fxwov5qmain2f9mn8rtz'
                     onInit={(_evt, editor) => editorRef.current = editor}
                     value={formData.oficio.textoEditor}
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
                     onEditorChange={(newValue) =>
                         setFormData((prevState) => ({
                             ...prevState,
@@ -232,12 +189,14 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
                     }}
                 />
-                <Button type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)} sx={{ mt: 2 }}>
+                <Button
+                disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" } 
+                 type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)} sx={{ mt: 2 }}>
                     <Typography variant="button">Publicar</Typography>
                 </Button>
             </Grid>
         </Grid>
-    </>;
+    )
 }
 
 

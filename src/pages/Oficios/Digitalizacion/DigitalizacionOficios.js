@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import Acciones from "../../../components/Acciones/Acciones";
-import { Box,  Divider,  Grid, Tab, Tabs } from "@mui/material";
+import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import keycloakConf from "../../../api/keycloakConf";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useToastAlertUpdate } from "../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
@@ -29,7 +29,7 @@ const DigitalizacionOficios = () => {
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const fileInputRefAcuse = useRef(null);
-    
+
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
     const [formData, setFormData] = useState({
@@ -47,11 +47,11 @@ const DigitalizacionOficios = () => {
             tamanioPapel: "",
             oficioPublicado: "",
             estatusAcuse: "",
-            existeAcuse: "",
             fechaEntregaOficio: "",
             acuseFile: "",
             acuseComentario: "",
             textoEditor: "",
+            rutaAcuse: ""
         }
     })
 
@@ -60,7 +60,7 @@ const DigitalizacionOficios = () => {
     }, []);
 
     const loadOficio = async () => {
-        let documentoId = 51; //sustituir por el id que venga de la bandeja.
+        let documentoId = 53; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
@@ -84,9 +84,12 @@ const DigitalizacionOficios = () => {
                     acuseFile: "",
                     acuseComentario: oficio.comentario,
                     textoEditor: oficio.textoEditor,
-                    existeAcuse: oficio.estatusAcuse != "CREADO" ? true : false
+                    rutaAcuse: oficio.rutaAcuse
                 }
+
+
             }));
+            console.log(formData);
 
         } catch (error) {
             console.log("Error al obtener los datos del oficio", error);
@@ -96,7 +99,7 @@ const DigitalizacionOficios = () => {
 
     const actualizarInformacion = async () => {
         const data = {
-            idOficio: 51, //actualizar con el id del documento
+            idOficio: 53, //actualizar con el id del documento
             dependencia: formData.general.dependencia,
             asunto: formData.general.asunto,
             tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
@@ -148,40 +151,8 @@ const DigitalizacionOficios = () => {
 
     };
 
-    const handleCancelOficio = async () => {
-        try {
-            const token = getToken();
-            let documentoId = 51;  //actualizar con el id del documento
-            let response = await cancelarOficio(token, documentoId);
-            showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
-            loadOficio();
-        } catch (error) {
-
-        }
-    }
-
-
-
-    const handleRemoveFileAcuse = () => {
-        //TODO Implementar logica para eliminar Acuse, modal ? solo con apretar boton.
-
-        setFormData((prevState) => ({
-            ...prevState,
-            oficio: {
-                ...prevState.oficio,
-                acuseFile: "",
-            },
-        }));
-        console.log(fileInputRefAcuse);
-
-        if (fileInputRefAcuse.current) {
-            fileInputRefAcuse.current.value = null;
-        }
-    }
-
-
     const handlePublicarOficio = async () => {
-        let documentoId = 51; //sustituir por el id que venga de la bandeja.
+        let documentoId = 53; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
             const oficio = await publicarOficio(token, documentoId, "S");
@@ -207,14 +178,21 @@ const DigitalizacionOficios = () => {
         }
     }
 
-    const handleSaveAcuseFile = async () => {
+    const handleSaveAcuseFile = async (formTemp) => {
         const rules = {
             acuseFile: { required: true },
             estatusAcuse: { required: true },
             fechaEntregaOficio: { required: true },
             acuseComentario: { required: true }
         };
-        const errors = validateFields(formData.oficio, rules, showAlertValidate);
+
+
+        let errors = validateFields(formTemp, rules, showAlertValidate);
+
+        if (formTemp.estatusAcuse === "CREADO") {
+            errors["estatusAcuse"] = "Este campo es obligatorio";
+        }
+
         if (Object.keys(errors).length > 0) {
             setErrors(errors);
             return;
@@ -224,20 +202,38 @@ const DigitalizacionOficios = () => {
 
         // hacemos la petición al end point:
         const data = {
-            documentoId: 51,
-            file: formData.oficio.acuseFile,
-            estado: formData.oficio.estatusAcuse,
-            fechaEntrega: formData.oficio.fechaEntregaOficio,
-            comentario: formData.oficio.acuseComentario
+            documentoId: 53,
+            file: formTemp.acuseFile,
+            estado: formTemp.estatusAcuse,
+            fechaEntrega: formTemp.fechaEntregaOficio,
+            comentario: formTemp.acuseComentario
         }
 
         const digitalizacion = await digitalizarAcuse(getToken(), data);
 
-
-
-
+        if (digitalizacion === 1) {
+            showAlertValidate('Acuse guardado exitosamente.', 'success', '¡Excelente!');
+            await loadOficio();
+        }
     };
 
+
+
+    const handleObtenerAcuseCargado = () => {
+
+    }
+
+    const handleCancelOficio = async () => {
+        try {
+            const token = getToken();
+            let documentoId = 53;  //actualizar con el id del documento
+            let response = await cancelarOficio(token, documentoId);
+            showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
+            loadOficio();
+        } catch (error) {
+
+        }
+    }
 
     return <>
         <Acciones accion1={actualizarInformacion} accion2={() => setModalOpen(true)} />
@@ -254,7 +250,7 @@ const DigitalizacionOficios = () => {
             <Grid item xs={4}></Grid>
         </Grid>
 
-        {tabvalue == 0 && (
+        {tabvalue === 0 && (
             <General
                 formData={formData}
                 handleInputChange={handleInputChange}
@@ -265,7 +261,13 @@ const DigitalizacionOficios = () => {
         )}
 
         {tabvalue === 1 && (
-            <Oficio 
+            <Oficio
+                formData={formData}
+                setFormData={setFormData}
+                handleInputChange={handleInputChange}
+                setModalOpenUploadAcuse={setModalOpenUploadAcuse}
+                setModalOpenPublicarOficio={setModalOpenPublicarOficio}
+                handleObtenerAcuseCargado={handleObtenerAcuseCargado}
             />
         )}
 
@@ -293,23 +295,10 @@ const DigitalizacionOficios = () => {
 
         <DigitalizarAcuseModal
             isOpen={modalOpenUploadAcuse}
-            handleClose={() => {
-                setModalOpenUploadAcuse(false);
-                setFormData((prevState) => ({
-                    ...prevState,
-                    oficio: {
-                        ...prevState.oficio,
-                        estatusAcuse: "",
-                        fechaEntregaOficio: "",
-                        acuseFile: "",
-                        acuseComentario: "",
-                    },
-                }));
-            }}
+            handleClose={() => { setModalOpenUploadAcuse(false); }}
             handleSaveAcuseFile={handleSaveAcuseFile}
             setFormData={setFormData}
             formData={formData}
-            handleRemoveFileAcuse={handleRemoveFileAcuse}
             fileInputRefAcuse={fileInputRefAcuse}
             errors={errors}
         >

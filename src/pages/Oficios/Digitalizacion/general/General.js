@@ -25,7 +25,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
     };
 
-    return <>
+    return(
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={4}>
                 <TextField
@@ -72,7 +72,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
             <Grid item xs={4}>
                 <Autocomplete
-                    disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
                     options={
                         [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                             (option, index, self) =>
@@ -141,7 +141,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     label="Asunto"
                     name="general.asunto"
                     multiline
-                    disabled={formData.general.estatus == "CANCELADO" || formData.general.estatus == "CONACUSE"}
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
                     variant="outlined"
                     value={formData.general.asunto}
                     onChange={handleInputChange}
@@ -151,7 +151,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
             <Grid item xs={4}>
                 <Button
-                    disabled={formData.general.estatus == "CANCELADO"}
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
                     type="button"
                     variant="contained"
                     className="button-close"
@@ -185,8 +185,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                 autoClose={false}
             ></ConfirmationDialog>
 
-        </Grid>
-    </>
+        </Grid>)
 }
 
 
