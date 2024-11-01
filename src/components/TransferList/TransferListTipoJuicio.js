@@ -41,7 +41,6 @@ export default function SelectAllTransferList(
           .map(left => left.nombre);
       setLeft(not(arrayLeft, properties.tipoJuicioSelected));
     }else{
-      //const allItems = properties.itemList.map(left => left.nombre);
       setLeft(properties.itemList);
     }
   }, [properties.materiaId, properties.itemList]);
