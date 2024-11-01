@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+import text from '../../../assets/Glosario';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
@@ -37,14 +38,21 @@ const BloqueTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
+      <PaginationGeneric
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
+        />
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell className='table-header'>Hora Inicial</TableCell>
-                <TableCell className='table-header'>Hora Final</TableCell>
-                <TableCell className='table-header'>Estado</TableCell>
-                <TableCell className='table-header'>Acciones</TableCell>
+                <TableCell className='table-header'>{text.HoraInicial}</TableCell>
+                <TableCell className='table-header'>{text.HoraFinal}</TableCell>
+                <TableCell className='table-header'>{text.Estatus}</TableCell>
+                <TableCell className='table-header'>{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

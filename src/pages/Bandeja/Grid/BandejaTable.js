@@ -7,6 +7,7 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import FindInPageIcon from '@mui/icons-material/FindInPage';
 import ApprovalIcon from '@mui/icons-material/Approval';
 import EditNoteIcon from '@mui/icons-material/EditNote';
+import text from "../../../assets/Glosario";
 
 //Modulos acciones rapidas
 import Digitalizacion from '../AccionesRapidas/Digitalizacion/Digitalizacion';
@@ -126,16 +127,23 @@ const BandejaTable = ({
         <Box sx={{ width: '100%' }}>
             {!selectedDigitalizacion ? (
                 <Paper sx={{ width: '100%', mb: 2 }}>
+                    <PaginationGeneric
+                        pageable={pageable}
+                        page={page}
+                        setPage={setPage}
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                    />
                     <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                         <Table stickyHeader sx={{ minWidth: 750 }}>
                             <TableHead>
                                 <TableRow>
-                                    <TableCell className='table-header'>Folio</TableCell>
-                                    <TableCell className='table-header'>No. Expediente</TableCell>
-                                    <TableCell className='table-header'>Materia</TableCell>
-                                    <TableCell className='table-header'>Tipo de entrada</TableCell>
-                                    <TableCell className='table-header'>Fecha y hora</TableCell>
-                                    <TableCell className='table-header'>Acciones rápidas</TableCell>
+                                    <TableCell className='table-header'>{text.Folio}</TableCell>
+                                    <TableCell className='table-header'>{text.NoExpediente}</TableCell>
+                                    <TableCell className='table-header'>{text.Mate}</TableCell>
+                                    <TableCell className='table-header'>{text.TipoEntrada}</TableCell>
+                                    <TableCell className='table-header'>{text.FechaHora}</TableCell>
+                                    <TableCell className='table-header'>{text.Acciones}</TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>

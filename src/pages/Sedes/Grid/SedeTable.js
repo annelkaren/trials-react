@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+import text from '../../../assets/Glosario';
 
 const SedeTable = ({
   sedes,
@@ -30,13 +31,21 @@ const SedeTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
+      <PaginationGeneric
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
+        />
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell className='table-header'>Nombre</TableCell>
-                <TableCell className='table-header'>Estado</TableCell>
-                <TableCell className='table-header'>Acciones</TableCell>
+                <TableCell className='table-header'>{text.Nombre}</TableCell>
+                <TableCell className='table-header'>{text.Direccion}</TableCell>
+                <TableCell className='table-header'>{text.Telefono}</TableCell>
+                <TableCell className='table-header'>{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -47,9 +56,10 @@ const SedeTable = ({
                     onClick={() => onEdit(item)}
                     hover
                     style={{ cursor: 'pointer' }}>
-                    <TableCell>{item.nombre}, C.{item.domicilio.calle}, No.{item.domicilio.exterior}, Col:{item.domicilio.colonia}, {item.domicilio.estadoRepublica}, CP:{item.domicilio.codigoPostal}</TableCell>
+                    <TableCell>{item.nombre}</TableCell>
+                    <TableCell>C.{item.domicilio.calle}, No.{item.domicilio.exterior}, Col:{item.domicilio.colonia}, {item.domicilio.estadoRepublica}, CP:{item.domicilio.codigoPostal}</TableCell>
                     <TableCell>
-                      {item.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
+                      {item.telefono}
                     </TableCell>
                     <TableCell align="left">
                       <Stack direction="row" spacing={1}>

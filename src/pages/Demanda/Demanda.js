@@ -7,9 +7,11 @@ import { getAllTipoJuicio } from './DemandaService';
 import DemandaTable from './Grid/DemandaTable';
 import SearchInput from '../../components/Search/SearchInput';
 import { useNavigate } from 'react-router-dom';
+import { useJuicio } from '../../components/Breadcrumb/JuicioContext';
 
 export default function Demanda() {
   const navigate = useNavigate();
+  const { setJuicioSeleccionado } = useJuicio();
   const [datosAgrupados, setDatosAgrupados] = useState([]);
   const [datosTabla, setDatosTabla] = useState([]);
   const { getToken } = useContext(keycloakConf);
@@ -73,7 +75,11 @@ export default function Demanda() {
     }, {});
     setOpenMaterias(nuevasMateriasAbiertas);
   };
-  
+
+  const handleJuicioSeleccionado = (juicio) => {
+    setJuicioSeleccionado(juicio);
+    localStorage.setItem('juicioSeleccionado', JSON.stringify(juicio));
+  };
 
   return (
     <> 
@@ -101,6 +107,7 @@ export default function Demanda() {
           datos={datosTabla}
           openMaterias={openMaterias}
           setOpenMaterias={setOpenMaterias}
+          onJuicioSeleccionado={handleJuicioSeleccionado}
       />
     </Box>
     </>

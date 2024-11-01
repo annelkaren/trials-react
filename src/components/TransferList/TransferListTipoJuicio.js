@@ -24,7 +24,7 @@ function union(a, b) {
 }
 
 export default function SelectAllTransferList(
-  itemList
+  properties
 ) {
   const [checked, setChecked] = React.useState([]);
   const [left, setLeft] = React.useState([]);
@@ -34,17 +34,16 @@ export default function SelectAllTransferList(
   const rightChecked = intersection(checked, right);
 
   React.useEffect(() => {
-    setRight(itemList.tipoJuicioSelected);
-    if ('materiaId' in itemList && itemList.materiaId && Object.keys(itemList.materiaId).length > 0){
-      let arrayLeft = itemList.itemList
-          .filter(item => item.materiaRecord.id === itemList.materiaId[0].id)
+    setRight(properties.tipoJuicioSelected);
+    if ('materiaId' in properties && properties.materiaId && Object.keys(properties.materiaId).length > 0){
+      let arrayLeft = properties.itemList
+          .filter(item => item.materiaRecord.id === properties.materiaId[0].id)
           .map(left => left.nombre);
-      setLeft(not(arrayLeft, itemList.tipoJuicioSelected));
+      setLeft(not(arrayLeft, properties.tipoJuicioSelected));
     }else{
-      const allItems = itemList.itemList.map(left => left.nombre);
-      setLeft(allItems);
+      setLeft(properties.itemList);
     }
-  }, [itemList.materiaId, itemList.itemList]);
+  }, [properties.materiaId, properties.itemList]);
 
   const handleToggle = (value) => () => {
     const currentIndex = checked.indexOf(value);
@@ -74,7 +73,7 @@ export default function SelectAllTransferList(
     setRight(newright);
     setLeft(not(left, leftChecked));
     setChecked(not(checked, leftChecked));
-    itemList.setTipoJuicioSelected(newright);
+    properties.setTipoJuicioSelected(newright);
   };
 
   const handleCheckedLeft = () => {
@@ -82,7 +81,7 @@ export default function SelectAllTransferList(
     let newright = not(right, rightChecked);
     setRight(newright);
     setChecked(not(checked, rightChecked));
-    itemList.setTipoJuicioSelected(newright);
+    properties.setTipoJuicioSelected(newright);
   };
 
   const customList = (title, items) => (
@@ -118,10 +117,10 @@ export default function SelectAllTransferList(
         role="list"
       >
         {items.map((value) => {
-          const labelId = `transfer-list-all-item-${value}-label`;
+          const labelId = `transfer-list-all-item-${value.id}-label`;
           return (
             <ListItemButton
-              key={value}
+              key={value.id}
               role="listitem"
               onClick={handleToggle(value)}
             >
@@ -135,7 +134,7 @@ export default function SelectAllTransferList(
                   }}
                 />
               </ListItemIcon>
-              <ListItemText id={labelId} primary={value} />
+              <ListItemText id={labelId} primary={value.nombre} />
             </ListItemButton>
           );
         })}

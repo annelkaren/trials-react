@@ -63,15 +63,13 @@ export const UpdateEstatus = async(token, documentoId, status) => {
 }
 
 
-export const UpdateEstatusAnexos = async(token, anexos, documentoId) => {
+export const UpdateEstatusAnexos = async(token, documentoId, data) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion`,
-     {},
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion/${documentoId}`, data,
      {
        headers: {
          Authorization: `Bearer ${token}`,
-         anexos: anexos,
-         documentoId:documentoId
+         'Content-Type': 'application/json',
        }
      }
     );
@@ -79,6 +77,6 @@ export const UpdateEstatusAnexos = async(token, anexos, documentoId) => {
     return response.data;
  } catch (error) {
    console.log('Error al actualizar el estado del documento: ', error);
-   
- }
+   throw error;
+  }
 }

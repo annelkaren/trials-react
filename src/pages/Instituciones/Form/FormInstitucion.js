@@ -188,7 +188,12 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
 
         } catch (error) {
             console.error('Error al guardar el registro:', error);
-            showSnackbar('¡Algo salió mal!', 'error');
+            if (error.response && error.response.status === 409) {
+                showSnackbar("No pueden existir 2 instituciones con el mismo nombre", 'error');
+                setErrorMessages({ ...errorMessages, nombre: 'Nombre de institucion ya existe' });
+            } else {
+                showSnackbar('¡Algo salió mal!', 'error');
+            }
         }
 
     };

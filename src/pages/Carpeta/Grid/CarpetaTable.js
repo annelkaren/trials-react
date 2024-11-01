@@ -16,6 +16,7 @@ import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
 import { getCaratula, getSello } from '../../Demanda/DemandaService';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import text from '../../../assets/Glosario';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -71,17 +72,24 @@ const CarpetaTable = ({
     return (
         <Box sx={{ width: '100%' }}>
             <Paper sx={{ width: '100%', mb: 2 }}>
+            <PaginationGeneric
+                    pageable={pageable}
+                    page={page}
+                    setPage={setPage}
+                    rowsPerPage={rowsPerPage}
+                    setRowsPerPage={setRowsPerPage}
+                />
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell className='table-header'>Folio</TableCell>
-                                <TableCell className='table-header'>No. Expediente</TableCell>
-                                <TableCell className='table-header'>Estatus</TableCell>
-                                <TableCell className='table-header'>Materia</TableCell>
-                                <TableCell className='table-header'>Tipo Entrada</TableCell>
-                                <TableCell className='table-header'>Fecha y hora</TableCell>
-                                <TableCell className='table-header'>Acciones</TableCell>
+                                <TableCell className='table-header'>{text.Folio}</TableCell>
+                                <TableCell className='table-header'>{text.NoExpediente}</TableCell>
+                                <TableCell className='table-header'>{text.Estatus}</TableCell>
+                                <TableCell className='table-header'>{text.Mate}</TableCell>
+                                <TableCell className='table-header'>{text.TipoEntrada}</TableCell>
+                                <TableCell className='table-header'>{text.FechaHora}</TableCell>
+                                <TableCell className='table-header'>{text.Acciones}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

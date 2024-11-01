@@ -95,7 +95,7 @@ const Personas = () => {
   };
 
   const handleEditPersona = (item) => {
-    navigate('/api/core/personas/edit', { state: { item } });
+    navigate('/api/core/personal/edit', { state: { item } });
   };
 
   const findByCurp = () => {
@@ -111,7 +111,7 @@ const Personas = () => {
         setCurpData(await fetchPersonaByCurp(getToken(), curp));
         setModalOpen(true);
       } catch (error) {
-        navigate('/api/core/personas/edit', { state: { item: curp } });
+        navigate('/api/core/personal/edit', { state: { item: curp } });
         console.log('No se encontró la curp registrada', error);
       }
     };
@@ -120,7 +120,7 @@ const Personas = () => {
 
   const handleConfirm = async () => {
     setModalOpen(false);
-    navigate('/api/core/personas/edit', { state: { item: curpData } });
+    navigate('/api/core/personal/edit', { state: { item: curpData } });
   };
 
   return (
