@@ -117,11 +117,11 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     try {
       const tipoJuiciosResponse = await fetchTipoJuicioByMateria(token, id);
 
-      const jajaja = tipoJuiciosResponse
+      const tiposJuicio = tipoJuiciosResponse
       .filter((tjr) => !tiposJuicios
       .find((tjs) => (tjs.id == tjr.id)));
 
-      setTipoJuicio(jajaja);
+      setTipoJuicio(tiposJuicio);
     } catch (error) {
       console.error('Error al obtener tipos de juicio:', error);
     }
@@ -218,7 +218,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     try {
       if (juzgado.id) {
         if (!tipoJuiciosIds.length) {
-          showSnackbar("No nonono", 'error');
+          showSnackbar("Error al enviar tipos de juicio", 'error');
           return;
         }
         await updateJuzgado(token, formData);
