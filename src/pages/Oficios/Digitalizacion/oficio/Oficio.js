@@ -31,12 +31,12 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
         let documentoId = 53; //sustituir por el id que venga de la bandeja.
         try {
             const token = getToken();
-            let documento = await obtenerAcuseCargado(token, documentoId, formData.oficio.tamanioPapel);
+            let documento = await obtenerAcuseCargado(token, documentoId);
 
             let blob = new Blob([documento], { type: 'application/pdf' });
             let link = document.createElement('a');
             link.href = window.URL.createObjectURL(blob)
-            link.target = "oficio.pdf"
+            link.target = "acuse.pdf"
             link.click()
 
         } catch (error) {

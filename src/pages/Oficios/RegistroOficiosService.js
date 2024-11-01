@@ -54,12 +54,10 @@ export const obtenerOficioCargado = async (token, documentoId, tamanio) => {
 }
 
 export const obtenerAcuseCargado = async (token, documentoId) => {
-
-    
    
     try {
 
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/obtenerAcuse/${documentoId}`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse/${documentoId}`, {
             responseType: 'arraybuffer',
             headers: {
                 Authorization: `Bearer ${token}`,
