@@ -70,10 +70,7 @@ import {
           "",
           searchQuery
         );
-        const filteredData = bandejaData.content.filter(
-          (item) => !cartItems.some((cartItem) => cartItem.movid === item.movid)
-        );
-        setData(filteredData);
+        setData(bandejaData.content);
         setPageable(bandejaData.page);
       } catch (error) {
         console.error("Error cargando registros:", error);

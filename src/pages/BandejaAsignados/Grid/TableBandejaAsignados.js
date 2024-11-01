@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   Paper,
@@ -18,6 +18,7 @@ import RefreshButton from "../../../components/Button/RefreshButton";
 import SendButton from "../../../components/Button/SendButton";
 import text from "../../../assets/Glosario";
 import ButtonsAccionRapida from "./ButtonsAccionRapida";
+import ModalTurnado from "../../../components/ModalTurnarPersonalJuzgado/ModalTurnar";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -28,7 +29,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   },
 }));
 
-const TableBandejaAsignados= ({
+const TableBandejaAsignados = ({
   bandeja,
   pageable,
   page,
@@ -41,14 +42,24 @@ const TableBandejaAsignados= ({
   cartItems,
   setCartItems,
   setSearchQuery,
-  setToastMessage,
-  setToastTitle,
 }) => {
   const { showSnackbar } = useToastAlert();
   const navigate = useNavigate();
   const [selected, setSelected] = useState([]);
+  const [openModal, setOpenModal] = useState(false);
+  const [modalData, setModalData] = useState([]);
 
   const isSelected = (id) => selected.indexOf(id) !== -1;
+
+  const handleOpenModal = (items) => {
+    setModalData(items);
+    setOpenModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setOpenModal(false);
+    setCartItems([]);
+  };
 
   const handleSelectRow = (id) => {
     const selectedIndex = selected.indexOf(id);
@@ -68,19 +79,16 @@ const TableBandejaAsignados= ({
     }
 
     setSelected(newSelected);
-  };
+  }
 
   const handleSingleTurnar = (id) => {
     const itemToAdd = bandeja.find((item) => item.id === id);
     const isItemInCart = cartItems.some((cartItem) => cartItem.id === id);
 
     if (!isItemInCart && itemToAdd) {
-      setCartItems([...cartItems, itemToAdd]);
+      setCartItems((prevItems) => [...prevItems, itemToAdd]);
+      handleOpenModal([itemToAdd]);
     }
-
-    setToastTitle("Turnado");
-    setToastMessage("Expediente");
-    setToastOpen(true);
   };
 
   const handleSelectAll = (event) => {
@@ -99,27 +107,16 @@ const TableBandejaAsignados= ({
   };
 
   const addToTurnado = () => {
-    const selectedItems = bandeja.filter((item) =>
-      selected.includes(item.id)
-    );
-
+    const selectedItems = bandeja.filter((item) => selected.includes(item.id));
     const newItemsToAdd = selectedItems.filter(
       (item) => !cartItems.some((cartItem) => cartItem.id === item.id)
     );
 
     setCartItems([...cartItems, ...newItemsToAdd]);
     setSelected([]);
-
     if (newItemsToAdd.length > 0) {
-      setToastTitle("Registros Agregados");
-      setToastMessage(
-        "Se agregaron " + newItemsToAdd.length + " registros para Turnar"
-      );
-    } else {
-      setToastTitle("Seleccione Registros");
-      setToastMessage("Ningun registro seleccionado.");
+      handleOpenModal(newItemsToAdd);
     }
-    setToastOpen(true);
   };
 
   const verExpediente = (id) =>{
@@ -135,6 +132,12 @@ const TableBandejaAsignados= ({
 
         <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
           <SendButton onClick={addToTurnado} />
+          <ModalTurnado 
+            open={openModal}
+            onClose={handleCloseModal}
+            data={modalData}
+            handleRefresh={handleRefresh}
+          />
         </Box>
       </Box>
 
