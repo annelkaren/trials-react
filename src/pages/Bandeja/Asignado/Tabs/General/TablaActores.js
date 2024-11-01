@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Dialog, DialogTitle, DialogContent, DialogActions, Button, IconButton } from "@mui/material";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
-
+import text from "../../../../../assets/Glosario";
 const TablaActores = ({ data }) => {
     const [open, setOpen] = useState(false);
 
@@ -31,9 +31,9 @@ const TablaActores = ({ data }) => {
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell className='table-header'>Nombre</TableCell>
-                                <TableCell className='table-header'>Tipo</TableCell>
-                                <TableCell className='table-header'>Acciones rápidas</TableCell>
+                                <TableCell className='table-header'>{text.Nombre}</TableCell>
+                                <TableCell className='table-header'>{text.Tipo}</TableCell>
+                                <TableCell className='table-header'>{text.Acciones}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

@@ -16,6 +16,7 @@ import RefreshButton from "../../../components/Button/RefreshButton";
 import SearchInput from "../../../components/Search/SearchInput";
 import BlockIcon from "@mui/icons-material/Block";
 import PrintIcon from "@mui/icons-material/Print";
+import text from "../../../assets/Glosario";
 import ApprovalIcon from "@mui/icons-material/Approval";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -105,26 +106,33 @@ const TableBandejaOficios = ({
         ) : (
           <Box sx={{ width: "100%" }}>
             <Paper sx={{ width: "100%", mb: 2 }}>
+            <PaginationGeneric
+                pageable={pageable}
+                page={page}
+                setPage={setPage}
+                rowsPerPage={rowsPerPage}
+                setRowsPerPage={setRowsPerPage}
+              />
               <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
                 <Table stickyHeader sx={{ minWidth: 750 }}>
                   <TableHead>
                     <TableRow>
                       <TableCell className="table-header">
-                        Número de Oficio
+                        {text.NumeroOficio}
                       </TableCell>
                       <TableCell className="table-header">
-                        Dependencia
+                        {text.Dependencia}
                       </TableCell>
                       <TableCell className="table-header">Asunto</TableCell>
                       <TableCell className="table-header">Estatus</TableCell>
                       <TableCell className="table-header">
-                        Fecha de Emisión
+                        {text.FechaEmision}
                       </TableCell>
                       <TableCell className="table-header">
-                        Fecha de Entrega
+                        {text.FechaEntrega}
                       </TableCell>
                       <TableCell className="table-header">
-                        Acciones Rápidas
+                        {text.Acciones}
                       </TableCell>
                     </TableRow>
                   </TableHead>

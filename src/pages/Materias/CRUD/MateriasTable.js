@@ -16,6 +16,7 @@ import {
   Button,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import text from '../../../assets/Glosario';
 import EditIcon from '@mui/icons-material/Edit';
 
 const MateriasTable = ({ materias, onDelete, onEdit }) => {
@@ -44,10 +45,10 @@ const MateriasTable = ({ materias, onDelete, onEdit }) => {
             <TableHead>
               <TableRow>
                 {/* <TableCell>ID</TableCell> */}
-                <TableCell>Nombre</TableCell>
-                <TableCell>Estado</TableCell>
-                <TableCell>Fecha de Alta</TableCell>
-                <TableCell align="right">Acciones</TableCell>
+                <TableCell>{text.Nombre}</TableCell>
+                <TableCell>{text.Estatus}</TableCell>
+                <TableCell>{text.FechaAlta}</TableCell>
+                <TableCell align="right">{text.Acciones}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

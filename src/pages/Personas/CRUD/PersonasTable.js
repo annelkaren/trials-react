@@ -12,6 +12,7 @@ import {
   TableRow,
 } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+import text from '../../../assets/Glosario';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
@@ -49,14 +50,21 @@ const PersonasTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
+      <PaginationGeneric
+          pageable = {pageable}
+          page = {page}
+          setPage = {setPage}
+          rowsPerPage = {rowsPerPage}
+          setRowsPerPage = {setRowsPerPage}
+        />
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell className='table-header'>Nombre</TableCell>
-                <TableCell className='table-header'>Centro de trabajo</TableCell>
-                <TableCell className='table-header'>Correo electrónico</TableCell>
-                <TableCell className='table-header'>Teléfono</TableCell>
+                <TableCell className='table-header'>{text.Nombre}</TableCell>
+                <TableCell className='table-header'>{text.Centrotrabajo}</TableCell>
+                <TableCell className='table-header'>{text.CorreoElectronico}</TableCell>
+                <TableCell className='table-header'>{text.Telefono}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

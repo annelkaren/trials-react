@@ -118,3 +118,19 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
     throw error;
   }
 };
+
+export const movimientoPersonalJuzgado = async (token, record) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+      });
+
+      return response.data;
+  } catch (error) {
+    console.error('Error al realizar movimiento personal en juzgado: ', error);
+    throw error;
+  }
+};

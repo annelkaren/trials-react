@@ -1,4 +1,4 @@
-import { Box, Button, Card, Checkbox, Divider, FormControlLabel, Grid, Typography } from "@mui/material";
+import { Box, Button, Card, Checkbox, Divider, FormControlLabel, Grid, Typography, TextField } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import keycloakConf from "../../../api/keycloakConf";
@@ -31,7 +31,10 @@ const Recepcion = () => {
     const loadData = async () => {
         try {
             const data = await fetchItemById(getToken(), item.id);
-            setFormData(data);
+            setFormData((prevFormData) => ({
+                ...prevFormData,
+                ...data,
+            }));
         } catch (error) {
 
         }
@@ -42,15 +45,21 @@ const Recepcion = () => {
         expediente: "",
         tipoEntrada: "",
         digitalizacion: "",
-        anexos: []
+        anexos: [],
+        observaciones: "",
+        recomendaciones: ""
     })
 
     const handleSubmit = async () => {
         const token = await getToken();
-        let documentoId = ""; //setear con el id del documento,deberia de pasarse por prop desde la bandeja de recibido a este metodo.
+        const bodyData= {
+            "anexos": formData.anexos,
+            "observaciones": formData.observaciones,
+            "recomendaciones": formData.recomendaciones
+        };
 
         try {
-            const anexos = await UpdateEstatusAnexos(token, formData.anexos, documentoId);
+            await UpdateEstatusAnexos(token, item.id, bodyData );
 
             showSnackbar('Anexos actualizados con exito', 'success');
             navigate('/api/bandeja/recepcion');
@@ -78,9 +87,15 @@ const Recepcion = () => {
         }));
     };
 
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prevFormData) => ({
+            ...prevFormData,
+            [name]: value,
+        }));
+    };
+
     return <>
-
-
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             {/* Sección de botones */}
             <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
@@ -138,7 +153,7 @@ const Recepcion = () => {
             <Divider />
         </Box>
 
-        <Grid container sx={{ marginTop: 4 }}>
+        <Grid container spacing={2} sx={{ marginTop: 4 }}>
 
             <Grid item sm={4}>
                 <Typography variant="body1">Anexos: </Typography>
@@ -160,6 +175,43 @@ const Recepcion = () => {
                     ))}
                 </Card>
             </Grid>
+
+            <Grid item sm={4}>
+                <TextField
+                    label="Observaciones"
+                    name="observaciones"
+                    fullWidth
+                    variant="outlined"
+                    value={formData.observaciones}
+                    onChange={handleInputChange}
+                    helperText={`${formData.observaciones.length}/300 caracteres`}
+                    inputProps={{ maxLength: 300 }}
+                    multiline
+                    maxRows={4}
+                    FormHelperTextProps={{
+                        style: { textAlign: 'right' }
+                    }}
+                />
+            </Grid>
+
+            <Grid item sm={4}>
+                <TextField
+                    label="Recomendaciones"
+                    name="recomendaciones"
+                    fullWidth
+                    variant="outlined"
+                    value={formData.recomendaciones}
+                    onChange={handleInputChange}
+                    helperText={`${formData.recomendaciones.length}/60 caracteres`}
+                    inputProps={{ maxLength: 60 }}
+                    multiline
+                    maxRows={2}
+                    FormHelperTextProps={{
+                        style: { textAlign: 'right' }
+                    }}
+                />
+            </Grid>
+
         </Grid>
 
 

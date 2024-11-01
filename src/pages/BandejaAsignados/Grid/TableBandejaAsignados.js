@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SendButton from "../../../components/Button/SendButton";
+import text from "../../../assets/Glosario";
 import ButtonsAccionRapida from "./ButtonsAccionRapida";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -143,6 +144,13 @@ const TableBandejaAsignados= ({
         ) : (
           <Box sx={{ width: "100%" }}>
             <Paper sx={{ width: "100%", mb: 2 }}>
+            <PaginationGeneric
+                pageable={pageable}
+                page={page}
+                setPage={setPage}
+                rowsPerPage={rowsPerPage}
+                setRowsPerPage={setRowsPerPage}
+              />
               <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
                 <Table stickyHeader sx={{ minWidth: 750 }}>
                   <TableHead>
@@ -161,25 +169,25 @@ const TableBandejaAsignados= ({
                         />
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        No. Expediente
+                        {text.NoExpediente}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Tipo de entrada
+                        {text.TipoEntrada}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Concepto
+                        {text.Concepto}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Fecha turnado
+                        {text.FechaTurnado}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Fecha termino
+                        {text.FechaTermino}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Estatus
+                        {text.Estatus}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                        Acciones rápidas
+                        {text.Acciones}
                       </TableCell>
                     </TableRow>
                   </TableHead>
