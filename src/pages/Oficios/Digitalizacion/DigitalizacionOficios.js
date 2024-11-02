@@ -209,12 +209,20 @@ const DigitalizacionOficios = () => {
             comentario: formTemp.acuseComentario
         }
 
-        const digitalizacion = await digitalizarAcuse(getToken(), data);
-
-        if (digitalizacion === 1) {
-            showAlertValidate('Acuse guardado exitosamente.', 'success', '¡Excelente!');
-            await loadOficio();
-        }
+        try {
+            const digitalizacion = await digitalizarAcuse(getToken(), data);
+            if (digitalizacion.rutaArchivo) {
+                showAlertValidate('Acuse guardado exitosamente.', 'success', '¡Excelente!');
+                await loadOficio();
+            } else {
+                showAlertValidate("Error al guardar la información", "error", "Error al guardar");
+            }
+          } catch (error) {
+            showAlertValidate("Error al guardar la información", "error", "Error al guardar");
+            console.log(error);
+          }
+          
+          setModalOpenUploadAcuse(false);
     };
 
 
