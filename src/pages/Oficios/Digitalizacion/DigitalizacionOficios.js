@@ -34,7 +34,6 @@ const DigitalizacionOficios = () => {
     const navigate = useNavigate();
     
     const { documentoId:idDocument } = location.state || {};
-    console.log(idDocument);
     
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
@@ -95,7 +94,6 @@ const DigitalizacionOficios = () => {
 
 
             }));
-            console.log(formData);
 
         } catch (error) {
             console.log("Error al obtener los datos del oficio", error);
@@ -240,7 +238,7 @@ const DigitalizacionOficios = () => {
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = idDocument;  //actualizar con el id del documento
+            let documentoId = idDocument;  
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
@@ -286,6 +284,7 @@ const DigitalizacionOficios = () => {
                 setModalOpenUploadAcuse={setModalOpenUploadAcuse}
                 setModalOpenPublicarOficio={setModalOpenPublicarOficio}
                 handleObtenerAcuseCargado={handleObtenerAcuseCargado}
+                idDocumento={idDocument}
             />
         )}
 

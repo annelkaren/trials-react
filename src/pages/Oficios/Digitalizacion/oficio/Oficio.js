@@ -6,12 +6,12 @@ import { useContext, useRef } from "react";
 import {  obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 
-const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse,  setModalOpenPublicarOficio  }) => {
+const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse,  setModalOpenPublicarOficio, idDocumento  }) => {
     const editorRef = useRef(null);
     const { getToken } = useContext(keycloakConf);
 
     const handleObtenerOficioCargado = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = idDocumento;
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
@@ -28,7 +28,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
     }
 
     const handleObtenerAcuseCargado = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = idDocumento;
         try {
             const token = getToken();
             let documento = await obtenerAcuseCargado(token, documentoId);
@@ -82,7 +82,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
                 <Button
                     component="label"
-                    disabled={ formData.oficio.rutaAcuse !== "" }
+                    disabled={ formData.oficio.rutaAcuse !== "" & formData.oficio.rutaAcuse !== null }
                     role={undefined}
                     variant="contained"
                     onClick={preLoadAcuse}
@@ -125,7 +125,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
             { /*  CONTAINER ACUSE */}
             <Grid item xs={3}>
-                {formData.oficio.rutaAcuse !== "" && (
+                {formData.oficio.rutaAcuse !== "" && formData.oficio.rutaAcuse !== null && (
                     <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
 
                         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
