@@ -1,0 +1,216 @@
+import { CheckBox } from "@mui/icons-material";
+import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
+import { useEffect, useState } from "react";
+
+const General = ({ formData, handleInputChange, errorMessages }) => {
+    const [tipoAcuerdos, setTipoAcuerdos] = useState([]);
+    const [etapasProcesales, setEtapasProcesales] = useState([]);
+    const [rubros, setRubros] = useState([]);
+    const [rubro, setRubro] = useState();
+    const StyledTableRow = styled(TableRow)(({ theme }) => ({
+        '&:nth-of-type(odd)': {
+            backgroundColor: theme.palette.action.hover,
+        },
+        '&:last-child td, &:last-child th': {
+            border: 0,
+        },
+    }));
+    const loadTipoAcuerdos = async () => {
+        try {
+
+        } catch (error) {
+            console.log(error);
+
+        }
+
+        setTipoAcuerdos([{ "id": 1, "nombre": "prueba" }, { "id": 2, "nombre": "prueba2" }]);
+    }
+
+    const loadEtapasProcesales = async () => {
+        try {
+
+        } catch (error) {
+            console.log(error);
+
+        }
+
+        setEtapasProcesales([{ "id": 1, "nombre": "etapa procesal 1" }, { "id": 2, "nombre": "etapa procesal 2" }]);
+    }
+
+
+    const loadRubros = async () => {
+        try {
+
+        } catch (error) {
+            console.log(error);
+
+        }
+
+        setRubros([{ id: 1, "nombre": "rubro 1" }, { id: 2, "nombre": "rubro 2" }]);
+    }
+
+    const handleAddRubro = () => {
+
+    }
+
+    const handleEliminarRubro = () => {
+
+    }
+
+    useEffect(() => {
+        loadTipoAcuerdos();
+        loadEtapasProcesales();
+        loadRubros();
+    }, [])
+
+
+    return (<>
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid item sm={4}>
+                <FormControl fullWidth variant="outlined">
+                    <InputLabel id="select-tipoAcuerdo-label">Seleccione una opción</InputLabel>
+                    <Select
+                        labelId="select-acuerdo-label"
+                        value={formData?.general.tipoAcuerdo || ''}
+                        onChange={handleInputChange}
+                        label="Tipo de Acuerdo"
+                        required
+                    >
+                        {tipoAcuerdos.map((tipoAcuerdo) => (
+                            <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.id}>
+                                {tipoAcuerdo.nombre}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            </Grid>
+
+            <Grid item sm={4}>
+                <TextField
+                    label="Fecha de resolución: "
+                    name="general.fechaResolucion"
+                    fullWidth
+                    type="date"
+                    InputLabelProps={{ shrink: true }}
+                    value={formData.general.fechaResolucion}
+                />
+            </Grid>
+
+            <Grid item sm={4}>
+                <FormControl fullWidth variant="outlined">
+                    <InputLabel id="select-etapa-procesal-label">Seleccione una opción</InputLabel>
+                    <Select
+                        labelId="select-etapa-procesa-label"
+                        value={formData?.general.etapaProcesal || ''}
+                        onChange={handleInputChange}
+                        label="Etapa procesal"
+                        required
+                    >
+                        {etapasProcesales.map((etapaProcesal) => (
+                            <MenuItem key={etapaProcesal.id} value={etapaProcesal.id}>
+                                {etapaProcesal.nombre}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            </Grid>
+        </Grid>
+
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid item sm={4}>
+                <Autocomplete
+                    options={rubros}
+                    getOptionLabel={(option) => option.nombre}
+                    value={rubro}
+                    onChange={handleAddRubro}
+                    renderInput={(params) => (
+                        <TextField
+                            {...params}
+                            label="Rubros"
+                            variant="outlined"
+                            error={!!errorMessages.rubros}
+                            helperText={errorMessages.rubros}
+                        />
+                    )}
+                />
+            </Grid>
+
+            <Grid item sm={8}>
+
+                <Box paddingBottom={2}>
+                    <Typography variant="body1">Rubros</Typography>
+                    <Paper
+                        elevation={1}
+                        sx={{ padding: 2, flex: 1, overflowY: "auto" }}
+                    >
+                        {formData.general.rubros.map((rubro) => (
+                            <Chip
+                                sx={{ mx: 1, mb: 1 }}
+                                key={rubro.id}
+                                id={rubro.id}
+                                label={rubro.nombre}
+                                onDelete={() =>
+                                    handleEliminarRubro(rubro)
+                                }
+                            />
+                        ))}
+                    </Paper>
+                </Box>
+
+            </Grid>
+
+        </Grid>
+
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid item sm={8}>
+                <Typography variant="body1">Promociones relacionadas</Typography>
+                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
+                    <Table stickyHeader sx={{ minWidth: 750 }}>
+
+                        <TableBody>
+                            {formData.general.promocionesRelacionadas.map((item) => (
+                                <StyledTableRow
+                                    key={item.id}
+                                    hover
+                                    style={{ cursor: 'pointer' }}>
+                                    <TableCell> <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={item.check}
+                                            />
+                                        }
+                                    /></TableCell>
+                                    <TableCell>{item.nombre}</TableCell>
+                                    <TableCell>{item.archivo}</TableCell>
+
+                                </StyledTableRow>
+                            ))}
+                            {formData.general.promocionesRelacionadas.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={6} align="center">
+                                        No hay registros disponibles.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Grid>
+
+            <Grid item sm={4}>
+                <Typography variant="body1">Recomendaciones:</Typography>
+                <Paper
+                    elevation={1}
+                    sx={{ padding: 2, flex: 1, overflowY: "auto" }}
+                >
+                    {formData.general.recomendaciones.map((recomendacion) => (
+                        <Typography variant="body1" key={recomendacion}>{recomendacion}</Typography>
+                    ))}
+                </Paper>
+            </Grid>
+        </Grid>
+
+    </>)
+}
+
+export default General;
