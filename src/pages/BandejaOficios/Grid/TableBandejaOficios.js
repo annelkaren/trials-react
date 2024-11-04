@@ -18,6 +18,7 @@ import BlockIcon from "@mui/icons-material/Block";
 import PrintIcon from "@mui/icons-material/Print";
 import text from "../../../assets/Glosario";
 import ApprovalIcon from "@mui/icons-material/Approval";
+import { useNavigate } from "react-router-dom";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -43,6 +44,7 @@ const TableBandejaOficios = ({
   setSearchQuery,
 }) => {
   const { showSnackbar } = useToastAlert();
+  const navigate = useNavigate();
 
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
@@ -77,6 +79,13 @@ const TableBandejaOficios = ({
     setModalOpen(true);
     setIdDoc({ folio: item.folio, id: item.docId });
   };
+
+  // Mostrar campos del oficio editables:
+  const handleEditOficio = (item) =>{
+    navigate('/api/workflow/documentoContenido',{
+      state: { documentoId: item }
+    })
+  }
 
   return (
     <>
@@ -140,6 +149,7 @@ const TableBandejaOficios = ({
                     {bandejas.map((item) => {
                       return (
                         <StyledTableRow
+                          onClick={ () => { handleEditOficio(item.docId) } }
                           key={item.docId}
                           hover
                           style={{
