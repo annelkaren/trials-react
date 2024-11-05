@@ -1,8 +1,7 @@
-import { CheckBox } from "@mui/icons-material";
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
-const General = ({ formData, handleInputChange, errorMessages }) => {
+const General = ({ formData, setFormData, handleInputChange, errorMessages }) => {
     const [tipoAcuerdos, setTipoAcuerdos] = useState([]);
     const [etapasProcesales, setEtapasProcesales] = useState([]);
     const [rubros, setRubros] = useState([]);
@@ -49,13 +48,58 @@ const General = ({ formData, handleInputChange, errorMessages }) => {
         setRubros([{ id: 1, "nombre": "rubro 1" }, { id: 2, "nombre": "rubro 2" }]);
     }
 
-    const handleAddRubro = () => {
+    const handleAddRubro = (value) => {
+        let rubroSelected = value;
+        
+        if(rubroSelected){
+            let existeRubro = formData.general.rubros.find(element => element.id === rubroSelected.id);
+
+            if(!existeRubro){
+                let rubrosTemp = formData.general.rubros;
+                rubrosTemp.push(rubroSelected);
+
+                setFormData((prevState) => ({
+                    ...prevState,
+                    general: {
+                        ...prevState.general,
+                        rubros: rubrosTemp
+                    }
+                }))
+            }
+
+            console.log(formData);
+            
+        }
 
     }
 
-    const handleEliminarRubro = () => {
+    const handleEliminarRubro = (rubro) => {
+        let rubrosTemp = formData.general.rubros.filter(item => item.id !== rubro.id);
 
+        setFormData((prevState) => ({
+            ...prevState,
+            general: {
+                ...prevState.general,
+                rubros: rubrosTemp
+            }
+        }))
+        
     }
+
+    const handleCheckPromocion = (itemPromocion, isChecked) => {
+
+    const tempPromociones = formData.general.promocionesRelacionadas.map(item => 
+        item.id === itemPromocion.id ? { ...item, check: isChecked } : item
+    );
+
+        setFormData((prevState) => ({
+            ...prevState,
+            general: {
+                ...prevState.general,
+                promocionesRelacionadas: tempPromociones
+            }
+        }));
+    };
 
     useEffect(() => {
         loadTipoAcuerdos();
@@ -125,7 +169,9 @@ const General = ({ formData, handleInputChange, errorMessages }) => {
                     options={rubros}
                     getOptionLabel={(option) => option.nombre}
                     value={rubro}
-                    onChange={handleAddRubro}
+                    onChange={ (event, item) => { 
+                        handleAddRubro(item); 
+                    }  }
                     renderInput={(params) => (
                         <TextField
                             {...params}
@@ -180,6 +226,9 @@ const General = ({ formData, handleInputChange, errorMessages }) => {
                                         control={
                                             <Checkbox
                                                 checked={item.check}
+                                                onChange={(e) => {
+                                                    handleCheckPromocion(item, e.target.checked)
+                                                }}
                                             />
                                         }
                                     /></TableCell>

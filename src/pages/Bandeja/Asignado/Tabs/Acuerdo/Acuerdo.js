@@ -31,9 +31,9 @@ const Acuerdo = () => {
             etapaProcesal:"",
             rubros:[],
             promocionesRelacionadas:[
-                {id:1, nombre:"nombre 1", archivo:"archivo 1", check:true},
-                {id:2, nombre:"nombre 2", archivo:"archivo 2", check:false},
-                {id:3, nombre:"nombre 3", archivo:"archivo 3", check:false}
+                {id:1, nombre:"nombre 1", archivo:"archivo 1"},
+                {id:2, nombre:"nombre 2", archivo:"archivo 2"},
+                {id:3, nombre:"nombre 3", archivo:"archivo 3"}
             ],
             recomendaciones:["Requerimiento y prevención", "requerimiento 2"]
         },
@@ -86,8 +86,7 @@ const Acuerdo = () => {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        console.log(name)
-        console.log(value)
+
         // Verificar si el campo es uno que necesita la función de limpieza
         const caracterValue = (formatos[name] || ((val) => val))(value);
 
@@ -135,6 +134,7 @@ const Acuerdo = () => {
                         formData={formdata} 
                         handleInputChange={handleInputChange}
                         errorMessages={errorMessages}
+                        setFormData={setFormData}
                     />
                 )}
 
