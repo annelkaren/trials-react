@@ -71,6 +71,7 @@ const General = ({ formData, handleInputChange, errorMessages }) => {
                     <InputLabel id="select-tipoAcuerdo-label">Seleccione una opción</InputLabel>
                     <Select
                         labelId="select-acuerdo-label"
+                        name="general.tipoAcuerdo"
                         value={formData?.general.tipoAcuerdo || ''}
                         onChange={handleInputChange}
                         label="Tipo de Acuerdo"
@@ -89,6 +90,7 @@ const General = ({ formData, handleInputChange, errorMessages }) => {
                 <TextField
                     label="Fecha de resolución: "
                     name="general.fechaResolucion"
+                    onChange={handleInputChange}
                     fullWidth
                     type="date"
                     InputLabelProps={{ shrink: true }}
@@ -101,6 +103,7 @@ const General = ({ formData, handleInputChange, errorMessages }) => {
                     <InputLabel id="select-etapa-procesal-label">Seleccione una opción</InputLabel>
                     <Select
                         labelId="select-etapa-procesa-label"
+                        name="general.etapaProcesal"
                         value={formData?.general.etapaProcesal || ''}
                         onChange={handleInputChange}
                         label="Etapa procesal"

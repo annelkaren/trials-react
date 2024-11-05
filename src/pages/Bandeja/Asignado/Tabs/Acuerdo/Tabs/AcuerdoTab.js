@@ -88,8 +88,8 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData }) => {
                     onEditorChange={(newValue) =>
                         setFormData((prevState) => ({
                             ...prevState,
-                            oficio: {
-                                ...prevState.oficio,
+                            acuerdo: {
+                                ...prevState.acuerdo,
                                 textoEditor: newValue
                             }
                         }))

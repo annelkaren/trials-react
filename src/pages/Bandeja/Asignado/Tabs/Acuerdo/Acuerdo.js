@@ -86,14 +86,29 @@ const Acuerdo = () => {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-
+        console.log(name)
+        console.log(value)
         // Verificar si el campo es uno que necesita la función de limpieza
         const caracterValue = (formatos[name] || ((val) => val))(value);
 
-        setFormData((prevState) => ({
-            ...prevState,
-            [name]: caracterValue,
-        }));
+        // Dividir el name para saber en qué parte del objeto anidado debe ir el valor
+        const nameParts = name.split('.');  // Dividimos por el punto: ["general", "acuerdo"]
+
+        setFormData((prevState) => {
+            let newFormData = { ...prevState };  // Clonamos el estado actual
+
+            // Navegamos hasta el nivel correcto del objeto anidado
+            let currentLevel = newFormData;
+            for (let i = 0; i < nameParts.length - 1; i++) {
+                currentLevel = currentLevel[nameParts[i]];
+            }
+
+            // Actualizamos el campo correcto
+            currentLevel[nameParts[nameParts.length - 1]] = caracterValue;
+
+            return newFormData;
+        });
+
     };
 
     const handleTabChange = (event, tabnewValue) => {
@@ -127,6 +142,7 @@ const Acuerdo = () => {
                     <AcuerdoTab 
                         formData={formdata}
                         handleInputChange={handleInputChange}
+                        setFormData={setFormData}
                     />
                 )}
 
