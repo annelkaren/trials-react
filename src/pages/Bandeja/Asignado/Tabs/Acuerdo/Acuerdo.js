@@ -1,13 +1,14 @@
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../api/keycloakConf";
-import Acciones from "../../components/Acciones/Acciones";
-import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import { onlyAlphaNumericSpace, onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
+import keycloakConf from "../../../../../api/keycloakConf";
+import Acciones from "../../../../../components/Acciones/Acciones";
+import { useToastAlert } from "../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { validateFields } from "../../../../../components/Alert/ValidationRequired/validationRequired";
+import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
+import { useNavigate } from "react-router-dom";
 
 const Acuerdo = () => {
     const [modalOpen, setModalOpen] = useState(false);
@@ -16,6 +17,7 @@ const Acuerdo = () => {
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [errorMessages, setErrorMessages] = useState({});
+    const navigate = useNavigate();
     const [tabvalue, setTabValue] = useState(0);
     const formatos = {
         'numeroExpediente': onlyNumbers,
@@ -92,8 +94,6 @@ const Acuerdo = () => {
             ...prevState,
             [name]: caracterValue,
         }));
-
-
     };
 
     const handleTabChange = (event, tabnewValue) => {
@@ -102,7 +102,7 @@ const Acuerdo = () => {
 
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={() => setModalOpen(true)} />
+            <Acciones accion1={validacionCampos} accion2={() =>  { navigate("/api/bandeja/expediente") } } />
             <Box sx={{ marginTop: 2, marginBottom: 4 }}>
                 <Divider />
             </Box>

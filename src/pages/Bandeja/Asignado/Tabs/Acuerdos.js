@@ -1,7 +1,7 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import { useEffect, useState } from "react";
@@ -14,6 +14,7 @@ const Acuerdos = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
+    const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
     useEffect(() => {
@@ -55,12 +56,9 @@ const Acuerdos = () => {
         setOpen(false);
     };
 
-    const handleAcuerdo = () => {
-
-    }
-
-    const handleNotificacion = () => {
-
+    //funcion para dirigir a crear un acuerdo.
+    const handleAddAcuerdos = () => {
+        navigate('/api/bandeja/expediente/agregarAcuerdo');
     }
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -73,28 +71,11 @@ const Acuerdos = () => {
     }));
 
     return <>
-        <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
-            <Box display="flex" alignItems="center">
 
-                <Grid item xs={2} mr={4}>
-                    <Button variant="contained" className="button-save" onClick={handleAcuerdo}>
-                        + Acuerdo
-                    </Button>
-                </Grid>
-
-                <Grid item xs={2}>
-                    <Button variant="contained" className="button-save" onClick={handleNotificacion}>
-                        Ver notificaciones
-                    </Button>
-                </Grid>
-
-
-            </Box>
-        </Box>
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
                 <Link to="">
-                    <ButtonAdd />
+                    <ButtonAdd onClick={handleAddAcuerdos} />
                 </Link>
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />
