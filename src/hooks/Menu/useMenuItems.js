@@ -14,12 +14,6 @@ const iconMapping = {
 
 };
 
-const nameMapping = {
-    core: 'Catálogo',
-    bandeja: 'Bandeja',
-    workflow: 'Registro',
-};
-
 export default function useMenuItems() {
     const [items, setItems] = useState([]);
     const [cargando, setCargando] = useState(false);
@@ -35,7 +29,6 @@ export default function useMenuItems() {
                         Authorization: `Bearer ${token}`,
                     },
                 });
-                console.log(response.data);
                 const menuItems = response.data.map(section => ({
                     ...section,
                     displayName: section.name,
