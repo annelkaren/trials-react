@@ -1,11 +1,9 @@
 import React, { useState, useContext, useEffect } from "react";
 import {
-  Container,
   TextField,
   IconButton,
   Typography,
   Grid,
-  Paper,
   Button,
   Box,
   ToggleButtonGroup,
@@ -27,7 +25,6 @@ import { useToastAlertValidation } from "../../../components/Alert/ToastAlertVal
 import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function FormDemanda({
-  token,
   isEditable,
   handleEditDemanda,
   demandaData,
@@ -318,8 +315,11 @@ export default function FormDemanda({
       link.target = "sello.pdf";
       link.click();
     } catch (error) {
-      console.error("Error al agregar el documento:", error);
-      showSnackbar("¡Algo salió mal!", "error");
+      if (error.response && error.response.data[0]) {
+        showSnackbar(error.response.data[0].message, "error");
+      } else {
+        showSnackbar("¡Algo salió mal!", "error");
+      }
     }
 
     setModalOpen(false);
