@@ -1,7 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box,  Divider, Paper, Grid, Button, InputBase } from '@mui/material';
-import { styled, alpha } from '@mui/material/styles';
-import SearchIcon from '@mui/icons-material/Search';
+import { Box, Grid, Button } from '@mui/material';
 import keycloakConf from '../../api/keycloakConf';
 import { getAllTipoJuicio } from './DemandaService';
 import DemandaTable from './Grid/DemandaTable';

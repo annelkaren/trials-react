@@ -22,7 +22,6 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { CleaningServices } from '@mui/icons-material';
 import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
