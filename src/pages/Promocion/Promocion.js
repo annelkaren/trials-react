@@ -23,6 +23,7 @@ export default function Promocion() {
   const [bandValidate, setBandValidate] = useState(false);
   const [anexos, setAnexos] = useState([]);
   const [displayForm, setDisplayForm] = useState(false);
+  const [anexosErrors, setAnexosErrors] = useState([]);
 
 
   const [formData, setFormData] = useState({
@@ -59,6 +60,20 @@ export default function Promocion() {
       const errors = validateFields(tipoPromocion, rules, showAlertValidate);
       if (Object.keys(errors).length > 0) {
         setErrorMessages(errors);
+        return;
+      }
+
+      const newAnexosErrors = anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
+      setAnexosErrors(newAnexosErrors);
+
+      const errorsAnexos = newAnexosErrors.filter((error) => error !== "");
+      if (errorsAnexos.length === 1) {
+        const errorMessage = `El anexo ${errorsAnexos.join(", ")} debe tener al menos 3 caracteres.`;
+        showSnackbar(errorMessage, "error");
+        return;
+      } else if (errorsAnexos.length > 0) {
+        const errorMessage = `Los anexos ${errorsAnexos.join(", ")} deben tener al menos 3 caracteres.`;
+        showSnackbar(errorMessage, "error");
         return;
       }
 
