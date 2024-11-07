@@ -25,7 +25,6 @@ const Header = () => {
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
-    console.log(userPayload);
   };
 
   const handleClose = () => {
