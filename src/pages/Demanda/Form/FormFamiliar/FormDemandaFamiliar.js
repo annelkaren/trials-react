@@ -164,7 +164,7 @@ export default function FormDemandaFamiliar() {
     try {
       let documento = await addDocumento(token, nuevoDocumento);
 
-      showSnackbar('Demanda generada con exito', 'success');
+      showSnackbar('Demanda generada con éxito', 'success');
 
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
@@ -438,7 +438,7 @@ export default function FormDemandaFamiliar() {
         onConfirm={handleButtonSave}
         title="¿Generar demanda?"
         message="Se generará una nueva demanda en el sistema."
-        confirmationButton="Si, generar"
+        confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
   <Divider />

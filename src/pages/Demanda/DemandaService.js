@@ -36,8 +36,6 @@ export const getAllTipoJuicio = async (token) => {
 
 
 export const addDocumento = async (token, nuevoDocumento) => {
-  console.log("entre a la demanda");
-  
   try {
     const response = await axios.post(urlDemanda, nuevoDocumento, {
       headers: {

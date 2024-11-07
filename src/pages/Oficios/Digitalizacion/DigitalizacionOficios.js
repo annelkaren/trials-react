@@ -15,6 +15,7 @@ import DigitalizarAcuseModal from "../../../components/Modal/ModalDigitalizacion
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import General from "./general/General";
 import Oficio from "./oficio/Oficio";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const DigitalizacionOficios = () => {
 
@@ -29,7 +30,12 @@ const DigitalizacionOficios = () => {
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const fileInputRefAcuse = useRef(null);
-
+    const location = useLocation();
+    const navigate = useNavigate();
+    
+    const { documentoId:idDocument } = location.state || {};
+    console.log(idDocument);
+    
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
     const [formData, setFormData] = useState({
@@ -60,7 +66,7 @@ const DigitalizacionOficios = () => {
     }, []);
 
     const loadOficio = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = idDocument;
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
@@ -99,7 +105,7 @@ const DigitalizacionOficios = () => {
 
     const actualizarInformacion = async () => {
         const data = {
-            idOficio: 53, //actualizar con el id del documento
+            idOficio: idDocument, //actualizar con el id del documento
             dependencia: formData.general.dependencia,
             asunto: formData.general.asunto,
             tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
@@ -152,7 +158,7 @@ const DigitalizacionOficios = () => {
     };
 
     const handlePublicarOficio = async () => {
-        let documentoId = 53; //sustituir por el id que venga de la bandeja.
+        let documentoId = idDocument;
         try {
             const token = getToken();
             const oficio = await publicarOficio(token, documentoId, "S");
@@ -202,19 +208,27 @@ const DigitalizacionOficios = () => {
 
         // hacemos la petición al end point:
         const data = {
-            documentoId: 53,
+            documentoId: idDocument,
             file: formTemp.acuseFile,
             estado: formTemp.estatusAcuse,
             fechaEntrega: formTemp.fechaEntregaOficio,
             comentario: formTemp.acuseComentario
         }
 
-        const digitalizacion = await digitalizarAcuse(getToken(), data);
-
-        if (digitalizacion === 1) {
-            showAlertValidate('Acuse guardado exitosamente.', 'success', '¡Excelente!');
-            await loadOficio();
-        }
+        try {
+            const digitalizacion = await digitalizarAcuse(getToken(), data);
+            if (digitalizacion.rutaArchivo) {
+                showAlertValidate('Acuse guardado exitosamente.', 'success', '¡Excelente!');
+                await loadOficio();
+            } else {
+                showAlertValidate("Error al guardar la información", "error", "Error al guardar");
+            }
+          } catch (error) {
+            showAlertValidate("Error al guardar la información", "error", "Error al guardar");
+            console.log(error);
+          }
+          
+          setModalOpenUploadAcuse(false);
     };
 
 
@@ -226,7 +240,7 @@ const DigitalizacionOficios = () => {
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = 53;  //actualizar con el id del documento
+            let documentoId = idDocument;  //actualizar con el id del documento
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
@@ -235,8 +249,12 @@ const DigitalizacionOficios = () => {
         }
     }
 
+    const handleBackBandejaOficios = () => {
+        navigate('/api/bandeja/oficios');
+    }
+
     return <>
-        <Acciones accion1={actualizarInformacion} accion2={() => setModalOpen(true)} />
+        <Acciones accion1={actualizarInformacion} accion2={ handleBackBandejaOficios } />
         <Box sx={{ marginTop: 2 }}>
             <Divider />
         </Box>
