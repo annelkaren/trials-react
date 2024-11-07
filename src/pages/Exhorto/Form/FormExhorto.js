@@ -5,7 +5,6 @@ import {
   Grid,
   TextField,
   Typography,
-  Container,
   IconButton,
   Select,
   MenuItem,
@@ -18,7 +17,6 @@ import {
 } from "@mui/icons-material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  ToastAlertValidation,
   useToastAlertValidation,
 } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
 import SweetAlertSave from "../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
@@ -141,7 +139,11 @@ function FormularioExhortos() {
 
       navigate("/api/bandeja/entrada");
     } catch (error) {
-      showSnackbar("Error al generar exhorto", "error");
+      if (error.response && error.response.data[0]) {
+        showSnackbar(error.response.data[0].message, "error");
+      } else {
+        showSnackbar("¡Algo salió mal!", "error");
+      }
     } finally {
       setModalOpen(false);
     }

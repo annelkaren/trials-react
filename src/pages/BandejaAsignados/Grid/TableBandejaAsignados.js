@@ -119,8 +119,8 @@ const TableBandejaAsignados = ({
     }
   };
 
-  const verExpediente = (id) =>{
-    console.log(id);
+  const verExpediente = (item) =>{
+    navigate('/api/bandeja/expediente', { state: { item } });
   }
 
   return (
@@ -204,7 +204,7 @@ const TableBandejaAsignados = ({
                           style={{ cursor: "pointer" }}
                           selected={isItemSelected}
                           onClick={()=>{
-                            verExpediente(item.id);
+                            verExpediente(item);
                           }}
                         >
                           <TableCell padding="checkbox">

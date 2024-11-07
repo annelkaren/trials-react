@@ -59,9 +59,8 @@ const Oficialias = () => {
         if (!acc[id].materiaNombres.includes(materiaNombres)) {
           acc[id].materiaNombres.push(materiaNombres);
         }
-        if (!acc[id].materiaId.includes(materiaId)) {
-          acc[id].materiaId.push(materiaId);
-        }
+
+        acc[id].materiaId = materiaId;
         return acc;
       }, {});
 

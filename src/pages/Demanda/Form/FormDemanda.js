@@ -1,11 +1,9 @@
 import React, { useState, useContext, useEffect } from "react";
 import {
-  Container,
   TextField,
   IconButton,
   Typography,
   Grid,
-  Paper,
   Button,
   Box,
   ToggleButtonGroup,
@@ -27,7 +25,6 @@ import { useToastAlertValidation } from "../../../components/Alert/ToastAlertVal
 import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function FormDemanda({
-  token,
   isEditable,
   handleEditDemanda,
   demandaData,
@@ -310,7 +307,7 @@ export default function FormDemanda({
       let documento = await addDocumento(token, nuevoDocumento);
 
       navigate("/api/workflow/demanda");
-      showSnackbar("Demanda generada con exito", "success");
+      showSnackbar("Demanda generada con éxito", "success");
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -318,8 +315,11 @@ export default function FormDemanda({
       link.target = "sello.pdf";
       link.click();
     } catch (error) {
-      console.error("Error al agregar el documento:", error);
-      showSnackbar("¡Algo salió mal!", "error");
+      if (error.response && error.response.data[0]) {
+        showSnackbar(error.response.data[0].message, "error");
+      } else {
+        showSnackbar("¡Algo salió mal!", "error");
+      }
     }
 
     setModalOpen(false);
@@ -391,7 +391,7 @@ export default function FormDemanda({
         onConfirm={handleConfirm}
         title="¿Generar demanda?"
         message="Se generará una nueva demanda en el sistema."
-        confirmationButton="Si, generar"
+        confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
       <ConfirmationModal
