@@ -148,7 +148,7 @@ export default function Promocion() {
     try {
       let documento = await addPromocion(token, nuevoDocumento);
 
-      showSnackbar("Promoción generada con exito", "success");
+      showSnackbar("Promoción generada con éxito", "success");
 
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
@@ -174,7 +174,7 @@ export default function Promocion() {
         onConfirm={handleConfirm}
         title="¿Generar Promoción?"
         message="Se generará una nueva Promoción en el sistema, con la información proporcionada."
-        confirmationButton="Si, generar"
+        confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
 
