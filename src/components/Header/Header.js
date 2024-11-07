@@ -18,13 +18,14 @@ const Header = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   
   const token = getToken();
-  const userPayload = token ? JSON.parse(atob(token.split('.')[1])) : null; 
+  const userPayload = token ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), c => c.charCodeAt(0)))) : null;
   const firstName = userPayload ? userPayload.given_name : 'Nombre no disponible'; 
   const lastName = userPayload ? userPayload.family_name : 'Apellido no disponible';
   const userEmail = userPayload ? userPayload.email : 'Correo no disponible'; 
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
+    console.log(userPayload);
   };
 
   const handleClose = () => {
