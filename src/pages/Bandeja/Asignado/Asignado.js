@@ -44,7 +44,7 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-        { tabvalue === 0 && ( <General /> ) }
+        { tabvalue === 0 && ( <General item={item} /> ) }
 
         { tabvalue === 1 && ( <Documentos /> )}
 

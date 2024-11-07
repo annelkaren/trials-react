@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Dialog, DialogTitle, DialogContent, DialogActions, Button, IconButton } from "@mui/material";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import text from "../../../../../assets/Glosario";
-const TablaActores = ({ data }) => {
+const TablaActores = ({ data, tipo }) => {
     const [open, setOpen] = useState(false);
 
     // Función para abrir el modal
@@ -37,10 +37,10 @@ const TablaActores = ({ data }) => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {data.map((actor) => (
-                                <StyledTableRow key={actor.id} hover style={{ cursor: 'pointer' }}>
-                                    <TableCell>{actor.nombre}</TableCell>
-                                    <TableCell>Actor</TableCell>
+                            {data.map((actor, index) => (
+                                <StyledTableRow key={index} hover style={{ cursor: 'pointer' }}>
+                                    <TableCell>{actor}</TableCell>
+                                    <TableCell>{tipo}</TableCell>
                                     <TableCell>
                                         <IconButton onClick={handleOpen}>
                                             <NotificationsNoneIcon />
@@ -51,7 +51,7 @@ const TablaActores = ({ data }) => {
                             {data.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
-                                        No hay Actores.
+                                        No hay participantes.
                                     </TableCell>
                                 </TableRow>
                             )}
