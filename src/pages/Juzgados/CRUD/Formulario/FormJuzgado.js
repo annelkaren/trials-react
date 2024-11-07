@@ -319,7 +319,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         <Grid item xs={12} sm={6} md={4}>
           <TextField
             name="contadorAsignaciones"
-            label="Contador de Asignaciones"
+            label="Contador de asignaciones"
             variant="outlined"
             disabled
             fullWidth
@@ -332,7 +332,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         <Grid item xs={12} sm={6} md={4}>
           <TextField
             name="maxAsignacionesRonda"
-            label="Máximo de Asignaciones"
+            label="Máximo de asignaciones"
             type="number"
             min={0}
             variant="outlined"
@@ -376,7 +376,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
                   color="primary"
                 />
               }
-              label="Activar Juzgado"
+              label="Activar juzgado"
             />
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>

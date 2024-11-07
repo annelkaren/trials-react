@@ -9,7 +9,6 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import { setSelectionRange } from '@testing-library/user-event/dist/utils';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -173,7 +172,7 @@ export default function SelectAllTransferList(
           </Button>
         </Grid>
       </Grid>
-      <Grid item>{customList('Tipo de Juicios Asignados', right)}</Grid>
+      <Grid item>{customList('Tipo de juicios asignados', right)}</Grid>
     </Grid>
   );
 }
