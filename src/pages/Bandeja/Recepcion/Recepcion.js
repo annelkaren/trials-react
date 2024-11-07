@@ -61,7 +61,7 @@ const Recepcion = () => {
         try {
             await UpdateEstatusAnexos(token, item.id, bodyData );
 
-            showSnackbar('Anexos actualizados con exito', 'success');
+            showSnackbar('Anexos actualizados con éxito', 'success');
             navigate('/api/bandeja/recepcion');
 
         } catch (error) {
