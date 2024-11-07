@@ -8,16 +8,17 @@ import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Ca
 import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
-import { useLocation, useNavigate } from "react-router-dom";
-import { fetchRubrosAutoComplete } from "./AcuerdoService";
+import { useItem } from "../../ItemContext";
+import { useNavigate } from "react-router-dom";
 
 const Acuerdo = () => {
-    const location = useLocation();
 
+    
+    const item = useItem();
 
     const [modalOpen, setModalOpen] = useState(false);
     const [errors, setErrors] = useState({});
-    const { getToken } = useContext(keycloakConf);
+
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [errorMessages, setErrorMessages] = useState({});
@@ -51,7 +52,6 @@ const Acuerdo = () => {
 
     useEffect(() => {
         loadTipoAcuerdos();
-        loadRubros();
     }, []);
 
     const loadTipoAcuerdos = async () => {
@@ -59,14 +59,7 @@ const Acuerdo = () => {
         setTiposAcuerdos(tiposAcuerdos);
     }
 
-    const loadRubros = async() => {
-        const token = getToken();
 
-        
-        //let rubros = await fetchRubrosAutoComplete(token, 0, 20, item.id);
-        //console.log(rubros);
-        
-    }
 
     const handlerSave = async () => {
         try {

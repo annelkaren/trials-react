@@ -7,6 +7,7 @@ import TaskIcon from '@mui/icons-material/Task';
 import { useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
+import { useItem } from "../ItemContext";
 
 const Acuerdos = () => {
     const location = useLocation();
@@ -14,7 +15,8 @@ const Acuerdos = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
-    
+    const item = useItem();
+
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
@@ -60,7 +62,7 @@ const Acuerdos = () => {
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
         
-        navigate('/api/bandeja/expediente/agregarAcuerdo');
+        navigate('/api/bandeja/expediente/agregarAcuerdo'); 
     }
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({

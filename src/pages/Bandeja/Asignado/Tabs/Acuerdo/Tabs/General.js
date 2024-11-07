@@ -1,10 +1,14 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { fetchRubrosAutoComplete } from "../AcuerdoService";
+import keycloakConf from "../../../../../../api/keycloakConf";
 
 const General = ({ formData, setFormData, handleInputChange, errorMessages, tiposAcuerdos }) => {
+    const { getToken } = useContext(keycloakConf);
     const [etapasProcesales, setEtapasProcesales] = useState([]);
+    const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubros, setRubros] = useState([]);
-    const [rubro, setRubro] = useState();
+    const [rubroAux, setRubroAux] = useState();
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
             backgroundColor: theme.palette.action.hover,
@@ -26,19 +30,26 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
         setEtapasProcesales([{ "id": 1, "nombre": "etapa procesal 1" }, { "id": 2, "nombre": "etapa procesal 2" }]);
     }
 
-
-    const loadRubros = async () => {
+    const loadRubros = async(query="") => {
+        const token = getToken();
         try {
-
+            let rubros = await fetchRubrosAutoComplete(token, 0, 200, 51, query); //sustituir 51 por el id principal
+            setRubros(rubros.content);
         } catch (error) {
-            console.log(error);
-
-        }
-
-        setRubros([{ id: 1, "nombre": "rubro 1" }, { id: 2, "nombre": "rubro 2" }]);
+            console.log("Ha ocurrido un error: ", error);
+            
+        } 
     }
 
+    useEffect(() => {
+        loadEtapasProcesales();
+        loadRubros();
+    }, [])
+
+
     const handleAddRubro = (value) => {
+        console.log(value);
+        
         let rubroSelected = value;
         
         if(rubroSelected){
@@ -91,17 +102,12 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
         }));
     };
 
-    useEffect(() => {
-        loadEtapasProcesales();
-        loadRubros();
-    }, [])
-
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item sm={4}>
                 <FormControl fullWidth variant="outlined">
-                    <InputLabel id="select-tipoAcuerdo-label">Seleccione una opción</InputLabel>
+                    <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
                     <Select
                         labelId="select-acuerdo-label"
                         name="general.tipoAcuerdo"
@@ -133,7 +139,7 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
 
             <Grid item sm={4}>
                 <FormControl fullWidth variant="outlined">
-                    <InputLabel id="select-etapa-procesal-label">Seleccione una opción</InputLabel>
+                    <InputLabel id="select-etapa-procesal-label">Etapas procesales:</InputLabel>
                     <Select
                         labelId="select-etapa-procesa-label"
                         name="general.etapaProcesal"
@@ -155,12 +161,17 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item sm={4}>
                 <Autocomplete
-                    options={rubros}
+                    options={ inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
                     getOptionLabel={(option) => option.nombre}
-                    value={rubro}
+                    value={rubroAux}
                     onChange={ (event, item) => { 
                         handleAddRubro(item); 
                     }  }
+                    onInputChange={(event, newInputValue) => {
+                        setInputValueAutoComplete(newInputValue);
+                        // Opcional: podrías cargar datos adicionales si es necesario
+                        // loadRubros(newInputValue);
+                    }}
                     renderInput={(params) => (
                         <TextField
                             {...params}
