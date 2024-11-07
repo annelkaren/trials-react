@@ -307,7 +307,7 @@ export default function FormDemanda({
       let documento = await addDocumento(token, nuevoDocumento);
 
       navigate("/api/workflow/demanda");
-      showSnackbar("Demanda generada con exito", "success");
+      showSnackbar("Demanda generada con éxito", "success");
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -391,7 +391,7 @@ export default function FormDemanda({
         onConfirm={handleConfirm}
         title="¿Generar demanda?"
         message="Se generará una nueva demanda en el sistema."
-        confirmationButton="Si, generar"
+        confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
       <ConfirmationModal
