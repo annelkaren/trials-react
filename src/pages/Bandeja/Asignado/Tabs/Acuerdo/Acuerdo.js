@@ -14,7 +14,7 @@ import { fetchRubrosAutoComplete } from "./AcuerdoService";
 const Acuerdo = () => {
     const location = useLocation();
 
-    
+
     const [modalOpen, setModalOpen] = useState(false);
     const [errors, setErrors] = useState({});
     const { getToken } = useContext(keycloakConf);
