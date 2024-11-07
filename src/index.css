@@ -17,6 +17,10 @@
     background-color: #7a7f9e !important;
 }
 
+* {
+    font-family: 'Montserrat', sans-serif !important;
+}
+
 .button-close {
     background-color: #636569 !important;
     color: white !important;
