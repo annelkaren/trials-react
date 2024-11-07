@@ -8,9 +8,13 @@ import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Ca
 import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { fetchRubrosAutoComplete } from "./AcuerdoService";
 
 const Acuerdo = () => {
+    const location = useLocation();
+
+    
     const [modalOpen, setModalOpen] = useState(false);
     const [errors, setErrors] = useState({});
     const { getToken } = useContext(keycloakConf);
@@ -24,6 +28,7 @@ const Acuerdo = () => {
         'anioExpediente': onlyNumbers,
         'asunto': onlyAlphaNumericSpace
     }
+    const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
     const [formdata, setFormData] = useState({
         general:{
             tipoAcuerdo:"",
@@ -45,8 +50,23 @@ const Acuerdo = () => {
     });
 
     useEffect(() => {
-
+        loadTipoAcuerdos();
+        loadRubros();
     }, []);
+
+    const loadTipoAcuerdos = async () => {
+        let tipoAcuerdo = [];
+        setTiposAcuerdos(tiposAcuerdos);
+    }
+
+    const loadRubros = async() => {
+        const token = getToken();
+
+        
+        //let rubros = await fetchRubrosAutoComplete(token, 0, 20, item.id);
+        //console.log(rubros);
+        
+    }
 
     const handlerSave = async () => {
         try {
@@ -132,9 +152,10 @@ const Acuerdo = () => {
                 {tabvalue === 0 && (
                     <General
                         formData={formdata} 
+                        setFormData={setFormData}
                         handleInputChange={handleInputChange}
                         errorMessages={errorMessages}
-                        setFormData={setFormData}
+                        tiposAcuerdos={tiposAcuerdos}
                     />
                 )}
 

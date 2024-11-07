@@ -48,7 +48,7 @@ const Asignado = () => {
 
         { tabvalue === 1 && ( <Documentos /> )}
 
-        { tabvalue === 2 && ( <Acuerdos /> )}
+        { tabvalue === 2 && ( <Acuerdos item={item} /> )}
 
         { tabvalue === 3 && ( <Audiencias /> )}
 

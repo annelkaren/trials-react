@@ -1,7 +1,7 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
-import { Link, useNavigate } from "react-router-dom";
+import { useLocation, Link, useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import { useEffect, useState } from "react";
@@ -9,11 +9,12 @@ import PaginationGeneric from "../../../../components/Pagination/PaginationGener
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 
 const Acuerdos = () => {
-
+    const location = useLocation();
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
+    
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
@@ -58,6 +59,7 @@ const Acuerdos = () => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
+        
         navigate('/api/bandeja/expediente/agregarAcuerdo');
     }
 

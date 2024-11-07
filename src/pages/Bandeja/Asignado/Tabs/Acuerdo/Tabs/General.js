@@ -1,8 +1,7 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
-const General = ({ formData, setFormData, handleInputChange, errorMessages }) => {
-    const [tipoAcuerdos, setTipoAcuerdos] = useState([]);
+const General = ({ formData, setFormData, handleInputChange, errorMessages, tiposAcuerdos }) => {
     const [etapasProcesales, setEtapasProcesales] = useState([]);
     const [rubros, setRubros] = useState([]);
     const [rubro, setRubro] = useState();
@@ -14,16 +13,7 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
             border: 0,
         },
     }));
-    const loadTipoAcuerdos = async () => {
-        try {
 
-        } catch (error) {
-            console.log(error);
-
-        }
-
-        setTipoAcuerdos([{ "id": 1, "nombre": "prueba" }, { "id": 2, "nombre": "prueba2" }]);
-    }
 
     const loadEtapasProcesales = async () => {
         try {
@@ -102,7 +92,6 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
     };
 
     useEffect(() => {
-        loadTipoAcuerdos();
         loadEtapasProcesales();
         loadRubros();
     }, [])
@@ -121,7 +110,7 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                         label="Tipo de Acuerdo"
                         required
                     >
-                        {tipoAcuerdos.map((tipoAcuerdo) => (
+                        {tiposAcuerdos.map((tipoAcuerdo) => (
                             <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.id}>
                                 {tipoAcuerdo.nombre}
                             </MenuItem>
