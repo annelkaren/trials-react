@@ -71,7 +71,7 @@ export const KeycloakProvider = ({ children }) => {
 
   return (
     <keycloakConf.Provider value={{ authenticated, loading, login, logout, getToken }}>
-      {loading ? <div></div> : children}
+      {!loading && children}
     </keycloakConf.Provider>
   );
 };
