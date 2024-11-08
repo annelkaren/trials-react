@@ -25,6 +25,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
         estado: '',
         telefono: '',
         extension: '',
+        tipoInstitucion: '',
         domicilio: {
             id: '',
             calle: '',
@@ -144,7 +145,8 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
             'domicilio.calle': { required: true },
             'domicilio.estadoRepublica': { required: true },
             'distrito.id': { required: true },
-            'domicilio.municipio': { required: true }
+            'domicilio.municipio': { required: true },
+            'tipoInstitucion': { required: true }
         }
         const errors = validateFields(formData, rules, showAlertValidate);
 
@@ -205,6 +207,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
             estado: 'ACTIVE',
             telefono: '',
             extension: '',
+            tipoInstitucion: '',
             domicilio: {
                 calle: '',
                 interior: '',
@@ -483,7 +486,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                     <TextField
                         name="extension"
                         inputProps={{ maxLength: 6 }}
-                        label="Extensión (Opcional)"
+                        label="Extension (Opcional)"
                         variant="outlined"
                         fullWidth
                         value={formData.extension}
@@ -491,7 +494,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                     />
                 </Grid>
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid item xs={12} sm={6} md={5}>
                     <FormControl fullWidth variant="outlined">
                         <FormControlLabel
                             control={
@@ -509,6 +512,25 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                             label="Activar Institución"
                         />
                         {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+                    </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                    <FormControl fullWidth variant="outlined" error={!!errorMessages['tipoInstitucion']}>
+                        <InputLabel id="tipoInstitucion-label">Tipo de  Institución</InputLabel>
+                        <Select
+                            labelId="tipoInstitución-label"
+                            name="tipoInstitucion"
+                            value={formData.tipoInstitucion}
+                            onChange={handleChange}
+                            label="Tipo de Institución"
+                            error={!!errorMessages.tipoInstitucion}
+                        >
+                              <MenuItem key="Externa" value="Externa">Externa</MenuItem>
+                              <MenuItem key="Tribunal Federal" value="Tribunal Federal">Tribunal Federal</MenuItem>
+
+                        </Select>
+                        {errorMessages['tipoInstitucion'] &&
+                            <FormHelperText>{errorMessages['tipoInstitucion']}</FormHelperText>}
                     </FormControl>
                 </Grid>
             </Grid>
