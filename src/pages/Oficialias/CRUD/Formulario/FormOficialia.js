@@ -500,13 +500,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         <Grid item xs={12} sm={12} >
           <Grid item xs={8}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
-              <InputLabel id="sede-label">Domicilios</InputLabel>
+              <InputLabel id="sede-label">Domicilio</InputLabel>
               <Select
                 labelId="sede-label"
                 name="sede.id"
                 value={formData.sede.id}
                 onChange={handleChange}
-                label="Domicilios"
+                label="Domicilio"
                 error={!!errorMessages['sede.id']}
               >
                 {sedes.map((sede) => (

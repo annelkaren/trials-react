@@ -42,9 +42,9 @@ const IndicadoresComponent = ({ isRecepcion }) => {
                         <TableHead>
                             <StyledTableRow>
                                 <TableCell align="center" className='table-header'>{isRecepcion ? 'Pendientes de recepción:' : 'Expedientes asignados:'}</TableCell>
-                                <TableCell align="center" className='table-header'>{isRecepcion ? 'Enviados hoy:' : 'Termino rebasado:'}</TableCell>
-                                <TableCell align="center" className='table-header'>{isRecepcion ? 'Enviados ayer:' : 'Termino en 24 horas:'}</TableCell>
-                                <TableCell align="center" className='table-header'>{isRecepcion ? 'Enviados hace más de 3 días:' : 'Termino en 3 días:'}</TableCell>
+                                <TableCell align="center" className='table-header'>{isRecepcion ? 'Enviados hoy:' : 'Término rebasado:'}</TableCell>
+                                <TableCell align="center" className='table-header'>{isRecepcion ? 'Enviados ayer:' : 'Término en 24 horas:'}</TableCell>
+                                <TableCell align="center" className='table-header'>{isRecepcion ? 'Enviados hace más de 3 días:' : 'Término en 3 días:'}</TableCell>
                             </StyledTableRow>
                         </TableHead>
                         <TableBody>

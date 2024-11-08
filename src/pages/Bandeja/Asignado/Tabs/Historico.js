@@ -78,11 +78,11 @@ const Historico = () => {
                             <TableRow>
                                 <TableCell className='table-header'>Origen</TableCell>
                                 <TableCell className='table-header'>Destino</TableCell>
-                                <TableCell className='table-header'>Fecha de envio</TableCell>
+                                <TableCell className='table-header'>Fecha de envío</TableCell>
                                 <TableCell className='table-header'>Fecha de recepción</TableCell>
-                                <TableCell className='table-header'>Concepto de envio</TableCell>
+                                <TableCell className='table-header'>Concepto de envío</TableCell>
                                 <TableCell className='table-header'>Concepto de recepción</TableCell>
-                                <TableCell className='table-header'>Días termino</TableCell>
+                                <TableCell className='table-header'>Días término</TableCell>
 
                             </TableRow>
                         </TableHead>

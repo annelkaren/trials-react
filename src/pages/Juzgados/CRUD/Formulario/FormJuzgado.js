@@ -300,13 +300,13 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         </Grid>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
-            <InputLabel id="sede-label">Domicilios</InputLabel>
+            <InputLabel id="sede-label">Domicilio</InputLabel>
             <Select
               labelId="sede-label"
               name="sedeId"
               value={juzgado.sedeId}
               onChange={handleChange}
-              label="Domicilios"
+              label="Domicilio"
            
             >
               {sedes.map((sede) => (

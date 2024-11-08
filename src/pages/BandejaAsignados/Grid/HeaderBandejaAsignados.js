@@ -79,9 +79,9 @@ const HeaderBandejaAsignados = ({
         </Grid>
         <Grid item xs={12} sm={12} md={6}>
           <Stack direction="row" spacing={1}>
-            <Item>Termino rebasado</Item>
-            <Item>Termino en 24 horas</Item>
-            <Item>Termino en 3 días</Item>
+            <Item>Término rebasado</Item>
+            <Item>Término en 24 horas</Item>
+            <Item>Término en 3 días</Item>
           </Stack>
         </Grid>
 
