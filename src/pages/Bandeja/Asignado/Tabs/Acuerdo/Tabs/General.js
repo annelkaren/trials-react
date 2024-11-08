@@ -1,14 +1,16 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
-import { fetchRubrosAutoComplete } from "../AcuerdoService";
+import { fetchEtapasProcesaes, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "../AcuerdoService";
 import keycloakConf from "../../../../../../api/keycloakConf";
 
-const General = ({ formData, setFormData, handleInputChange, errorMessages, tiposAcuerdos }) => {
+const General = ({ formData, setFormData, handleInputChange, errorMessages }) => {
     const { getToken } = useContext(keycloakConf);
     const [etapasProcesales, setEtapasProcesales] = useState([]);
+    const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubros, setRubros] = useState([]);
     const [rubroAux, setRubroAux] = useState();
+    const tipoJuicio = 100; //debe de enviarse desde el grid
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
             backgroundColor: theme.palette.action.hover,
@@ -20,14 +22,13 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
 
 
     const loadEtapasProcesales = async () => {
+        const token = getToken();
         try {
-
+            let etapasProcesales = await fetchEtapasProcesaes(token, tipoJuicio);
+            setEtapasProcesales(etapasProcesales);
         } catch (error) {
             console.log(error);
-
         }
-
-        setEtapasProcesales([{ "id": 1, "nombre": "etapa procesal 1" }, { "id": 2, "nombre": "etapa procesal 2" }]);
     }
 
     const loadRubros = async(query="") => {
@@ -41,9 +42,21 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
         } 
     }
 
+    const loadTipoAcuerdos = async() => {
+        const token = getToken();
+        try {
+            let rubros = await fetchTipoAcuerdos(token, 51); //sustituir 51 por el id principal
+            setTiposAcuerdos(rubros);
+        } catch (error) {
+            console.log("Ha ocurrido un error: ", error);
+            
+        } 
+    }
+
     useEffect(() => {
         loadEtapasProcesales();
         loadRubros();
+        loadTipoAcuerdos();
     }, [])
 
 
@@ -67,9 +80,6 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
                     }
                 }))
             }
-
-            console.log(formData);
-            
         }
 
     }
@@ -118,7 +128,7 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
                     >
                         {tiposAcuerdos.map((tipoAcuerdo) => (
                             <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.id}>
-                                {tipoAcuerdo.nombre}
+                                {tipoAcuerdo.nombreAcuerdo}
                             </MenuItem>
                         ))}
                     </Select>
@@ -145,12 +155,12 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages, tipo
                         name="general.etapaProcesal"
                         value={formData?.general.etapaProcesal || ''}
                         onChange={handleInputChange}
-                        label="Etapa procesal"
+                        label="Etapas procesales:"
                         required
                     >
                         {etapasProcesales.map((etapaProcesal) => (
                             <MenuItem key={etapaProcesal.id} value={etapaProcesal.id}>
-                                {etapaProcesal.nombre}
+                                {etapaProcesal.etapaProcesal}
                             </MenuItem>
                         ))}
                     </Select>
