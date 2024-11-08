@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import {
-  FormControl,
-  Select,
-  MenuItem,
-  InputLabel,
+  Box,
+  CircularProgress,
   Grid,
   Button,
   FormHelperText,
@@ -14,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import SearchInput from "../../../components/Search/SearchInput";
 import keycloakConf from "../../../api/keycloakConf";
 import { fetchEncargadosCarrito } from "../../../shared/services/PersonasService";
+import { fetchIndicadores } from '../../../shared/services/DocumentoService';
 import { styled } from '@mui/material/styles';
 
 const Item = styled(Paper)(({ theme }) => ({
@@ -40,6 +39,7 @@ const HeaderBandejaAsignados = ({
 }) => {
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
+  const [indicadores, setIndicadores] = useState(null);
 
   const [formData, setFormData] = useState({
     expediente: "",
@@ -47,7 +47,18 @@ const HeaderBandejaAsignados = ({
     respEntrega: null,
   });
 
+  const loadIndicadores = async () => {
+    try {
+        const token = getToken(); 
+        const data = await fetchIndicadores(token, false);
+        setIndicadores(data);
+    } catch (error) {
+        console.error('Error al cargar indicadores:', error);
+    }
+  };
+
   useEffect(() => {
+    loadIndicadores();
   }, [getToken]);
 
   const handleSubmitTurnado = async (e) => {
@@ -65,6 +76,14 @@ const HeaderBandejaAsignados = ({
     }));
   };
 
+  if (!indicadores) {
+    return (
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+            <CircularProgress />
+        </Box>
+    );
+}
+
   return (
     <Grid container spacing={2} alignItems="center">
         <Grid item xs={12} sm={12} md={2}>
@@ -79,9 +98,9 @@ const HeaderBandejaAsignados = ({
         </Grid>
         <Grid item xs={12} sm={12} md={6}>
           <Stack direction="row" spacing={1}>
-            <Item>Termino rebasado</Item>
-            <Item>Termino en 24 horas</Item>
-            <Item>Termino en 3 días</Item>
+            <Item>Termino rebasado<br/>{indicadores.indicador2}</Item>
+            <Item>Termino en 24 horas<br/>{indicadores.indicador3}</Item>
+            <Item>Termino en 3 días<br/>{indicadores.indicador4}</Item>
           </Stack>
         </Grid>
 
