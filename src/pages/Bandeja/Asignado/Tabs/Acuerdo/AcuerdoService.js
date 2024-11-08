@@ -61,3 +61,23 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocu
     }
   
   }
+
+  export const fetchPromocionesCarpeta = async(token, idCarpeta) =>{
+ 
+    try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}`,{
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+  
+      
+      return response.data;
+  
+    } catch (error) {
+      console.log('Error al descargar el documento: ', error);
+      
+      
+    }
+  
+  }

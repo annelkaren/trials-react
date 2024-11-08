@@ -1,12 +1,13 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
-import { fetchEtapasProcesaes, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "../AcuerdoService";
+import { fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "../AcuerdoService";
 import keycloakConf from "../../../../../../api/keycloakConf";
 
 const General = ({ formData, setFormData, handleInputChange, errorMessages }) => {
     const { getToken } = useContext(keycloakConf);
     const [etapasProcesales, setEtapasProcesales] = useState([]);
     const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
+    const [promociones, setPromociones] = useState([]);
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubros, setRubros] = useState([]);
     const [rubroAux, setRubroAux] = useState();
@@ -53,10 +54,25 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
         } 
     }
 
+    const loadPromociones = async() => {
+        const token = getToken();
+        try {
+            let promociones = await fetchPromocionesCarpeta(token, 51); //sustituir 51 por el id principal
+            setPromociones(promociones);
+            console.log(promociones);
+            
+            
+        } catch (error) {
+            console.log("Ha ocurrido un error: ", error);
+            
+        } 
+    }
+
     useEffect(() => {
         loadEtapasProcesales();
         loadRubros();
         loadTipoAcuerdos();
+        loadPromociones();
     }, [])
 
 
@@ -227,7 +243,7 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
 
                         <TableBody>
-                            {formData.general.promocionesRelacionadas.map((item) => (
+                            {promociones.map((item) => (
                                 <StyledTableRow
                                     key={item.id}
                                     hover
@@ -243,11 +259,11 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                                         }
                                     /></TableCell>
                                     <TableCell>{item.nombre}</TableCell>
-                                    <TableCell>{item.archivo}</TableCell>
+                                    <TableCell>{item.nombreArchivo}</TableCell>
 
                                 </StyledTableRow>
                             ))}
-                            {formData.general.promocionesRelacionadas.length === 0 && (
+                            {promociones.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
                                         No hay registros disponibles.

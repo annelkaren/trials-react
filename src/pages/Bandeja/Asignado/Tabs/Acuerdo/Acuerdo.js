@@ -36,11 +36,6 @@ const Acuerdo = () => {
             fechaResolucion:"",
             etapaProcesal:"",
             rubros:[],
-            promocionesRelacionadas:[
-                {id:1, nombre:"nombre 1", archivo:"archivo 1"},
-                {id:2, nombre:"nombre 2", archivo:"archivo 2"},
-                {id:3, nombre:"nombre 3", archivo:"archivo 3"}
-            ],
             recomendaciones:["Requerimiento y prevención", "requerimiento 2"]
         },
         acuerdo: {
