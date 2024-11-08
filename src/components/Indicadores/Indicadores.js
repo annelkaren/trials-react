@@ -48,9 +48,9 @@ const IndicadoresComponent = ({ isRecepcion }) => {
             <Grid item xs={12} sm={12} md={12}>
                 <Stack direction="row" spacing={1}>
                     <Item>{isRecepcion ? 'Pendientes de recepción:' : 'Expedientes asignados:'}<br/>{indicadores.indicador1}</Item>
-                    <Item>{isRecepcion ? 'Enviados hoy:' : 'Termino rebasado:'}<br/>{indicadores.indicador2}</Item>
-                    <Item>{isRecepcion ? 'Enviados ayer:' : 'Termino en 24 horas:'}<br/>{indicadores.indicador3}</Item>
-                    <Item>{isRecepcion ? 'Enviados hace más de 3 días:' : 'Termino en 3 días:'}<br/>{indicadores.indicador4}</Item>
+                    <Item>{isRecepcion ? 'Enviados hoy:' : 'Término rebasado:'}<br/>{indicadores.indicador2}</Item>
+                    <Item>{isRecepcion ? 'Enviados ayer:' : 'Término en 24 horas:'}<br/>{indicadores.indicador3}</Item>
+                    <Item>{isRecepcion ? 'Enviados hace más de 3 días:' : 'Término en 3 días:'}<br/>{indicadores.indicador4}</Item>
                 </Stack>
             </Grid>
         </Grid>

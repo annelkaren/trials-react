@@ -98,9 +98,9 @@ const HeaderBandejaAsignados = ({
         </Grid>
         <Grid item xs={12} sm={12} md={6}>
           <Stack direction="row" spacing={1}>
-            <Item>Termino rebasado<br/>{indicadores.indicador2}</Item>
-            <Item>Termino en 24 horas<br/>{indicadores.indicador3}</Item>
-            <Item>Termino en 3 días<br/>{indicadores.indicador4}</Item>
+            <Item>Término rebasado<br/>{indicadores.indicador2}</Item>
+            <Item>Término en 24 horas<br/>{indicadores.indicador3}</Item>
+            <Item>Término en 3 días<br/>{indicadores.indicador4}</Item>
           </Stack>
         </Grid>
 
