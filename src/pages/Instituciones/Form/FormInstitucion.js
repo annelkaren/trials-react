@@ -495,13 +495,13 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined" error={!!errorMessages['tipoInstitucion']}>
-                        <InputLabel id="tipoInstitucion-label">Tipo de  Institución</InputLabel>
+                        <InputLabel id="tipoInstitucion-label">Tipo de institución</InputLabel>
                         <Select
                             labelId="tipoInstitución-label"
                             name="tipoInstitucion"
                             value={formData.tipoInstitucion}
                             onChange={handleChange}
-                            label="Tipo de Institución"
+                            label="Tipo de institución"
                             error={!!errorMessages.tipoInstitucion}
                         >
                               <MenuItem key="Externa" value="Externa">Externa</MenuItem>
