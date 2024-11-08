@@ -1,11 +1,11 @@
-import { Box, Button, Card, CardContent, FormControl, Grid, InputLabel, MenuItem, Select, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useState } from "react";
 import { Editor } from "@tinymce/tinymce-react";
 
-const AcuerdoTab = ({ formData, handleInputChange, setFormData }) => {
-    const [template, setTemplate] = useState();
-    const [templates, setTemplates] = useState([]);
+const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
+    const [template, setTemplate] = useState("");
+    const [templates, setTemplates] = useState([{ id: 1, nombreCompleto: 'dsd' }]);
 
     const handleObtenerOficioCargado = () => {
 
@@ -30,10 +30,12 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData }) => {
                         value={formData.acuerdo.tamanioPapel || ""}
                         onChange={handleInputChange}
                         label="Tamaño de papel"
+                        error={!!errors["tamanioPapel"]}
                     >
                         <MenuItem value="c">Carta</MenuItem>
                         <MenuItem value="o">Oficio</MenuItem>
                     </Select>
+                    <FormHelperText >{errors["tamanioPapel"] || ''}</FormHelperText>
                 </FormControl>
             </Grid>
 
@@ -78,7 +80,7 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData }) => {
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item sm={12}>
-                <Button sx={{ mb:2 }} variant="contained" className="button-save" onClick={handlePublicarAcuerdo}>
+                <Button sx={{ mb: 2 }} variant="contained" className="button-save" onClick={handlePublicarAcuerdo}>
                     <Typography variant="button">Publicar</Typography>
                 </Button>
 
@@ -119,7 +121,15 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData }) => {
                         content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
                     }}
                 />
+
+
             </Grid>
+            <Grid item sm={12}>
+                <FormControl fullWidth>
+                    <FormHelperText >{errors["textoEditor"] || ''}</FormHelperText>
+                </FormControl>
+            </Grid>
+
         </Grid>
     </>
 }

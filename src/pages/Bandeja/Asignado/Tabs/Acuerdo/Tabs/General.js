@@ -1,17 +1,18 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
+import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
-import { fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "../AcuerdoService";
-import keycloakConf from "../../../../../../api/keycloakConf";
 
-const General = ({ formData, setFormData, handleInputChange, errorMessages }) => {
-    const { getToken } = useContext(keycloakConf);
-    const [etapasProcesales, setEtapasProcesales] = useState([]);
-    const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
-    const [promociones, setPromociones] = useState([]);
+const General = ({ 
+    formData,
+    setFormData,
+    handleInputChange,
+    errors, 
+    etapasProcesales,
+    tiposAcuerdos,
+    promociones,
+    rubros  }) => {
+   
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
-    const [rubros, setRubros] = useState([]);
     const [rubroAux, setRubroAux] = useState();
-    const tipoJuicio = 100; //debe de enviarse desde el grid
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
             backgroundColor: theme.palette.action.hover,
@@ -21,78 +22,21 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
         },
     }));
 
-
-    const loadEtapasProcesales = async () => {
-        const token = getToken();
-        try {
-            let etapasProcesales = await fetchEtapasProcesaes(token, tipoJuicio);
-            setEtapasProcesales(etapasProcesales);
-        } catch (error) {
-            console.log(error);
-        }
-    }
-
-    const loadRubros = async(query="") => {
-        const token = getToken();
-        try {
-            let rubros = await fetchRubrosAutoComplete(token, 0, 200, 51, query); //sustituir 51 por el id principal
-            setRubros(rubros.content);
-        } catch (error) {
-            console.log("Ha ocurrido un error: ", error);
-            
-        } 
-    }
-
-    const loadTipoAcuerdos = async() => {
-        const token = getToken();
-        try {
-            let rubros = await fetchTipoAcuerdos(token, 51); //sustituir 51 por el id principal
-            setTiposAcuerdos(rubros);
-        } catch (error) {
-            console.log("Ha ocurrido un error: ", error);
-            
-        } 
-    }
-
-    const loadPromociones = async() => {
-        const token = getToken();
-        try {
-            let promociones = await fetchPromocionesCarpeta(token, 51); //sustituir 51 por el id principal
-            setPromociones(promociones);
-            console.log(promociones);
-            
-            
-        } catch (error) {
-            console.log("Ha ocurrido un error: ", error);
-            
-        } 
-    }
-
-    useEffect(() => {
-        loadEtapasProcesales();
-        loadRubros();
-        loadTipoAcuerdos();
-        loadPromociones();
-    }, [])
-
-
+    
     const handleAddRubro = (value) => {
-        console.log(value);
-        
-        let rubroSelected = value;
-        
-        if(rubroSelected){
-            let existeRubro = formData.general.rubros.find(element => element.id === rubroSelected.id);
 
-            if(!existeRubro){
-                let rubrosTemp = formData.general.rubros;
-                rubrosTemp.push(rubroSelected);
+        let rubroSelected = value;
+
+        if (rubroSelected) {
+            let existeRubro = formData.general.rubros.some(element => element.id === rubroSelected.id);
+
+            if (!existeRubro) {
 
                 setFormData((prevState) => ({
                     ...prevState,
                     general: {
                         ...prevState.general,
-                        rubros: rubrosTemp
+                        rubros: [...prevState.general.rubros, rubroSelected.nombre ]
                     }
                 }))
             }
@@ -101,7 +45,7 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
     }
 
     const handleEliminarRubro = (rubro) => {
-        let rubrosTemp = formData.general.rubros.filter(item => item.id !== rubro.id);
+        let rubrosTemp = formData.general.rubros.filter(item => item !== rubro);
 
         setFormData((prevState) => ({
             ...prevState,
@@ -110,22 +54,42 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                 rubros: rubrosTemp
             }
         }))
-        
+
     }
 
-    const handleCheckPromocion = (itemPromocion, isChecked) => {
+    const handleCheckPromocion = (promocion, isChecked) => {
+        setFormData(prevFormData => {
+            //verificamos si el elemento seleccionado existe en el arreglo de promociones relacionadas:
+            const existePromocion = prevFormData.general.promocionesRelacionadas.some(
+                item => item.id === promocion.id
+            );
 
-    const tempPromociones = formData.general.promocionesRelacionadas.map(item => 
-        item.id === itemPromocion.id ? { ...item, check: isChecked } : item
-    );
-
-        setFormData((prevState) => ({
-            ...prevState,
-            general: {
-                ...prevState.general,
-                promocionesRelacionadas: tempPromociones
+            if (existePromocion) {
+                // Eliminar la promoción si ya está seleccionada y se desmarca el checkbox
+                return {
+                    ...prevFormData,
+                    general: {
+                        ...prevFormData.general,
+                        promocionesRelacionadas: prevFormData.general.promocionesRelacionadas.filter(
+                            item => item.id !== promocion.id
+                        )
+                    }
+                };
+            } else {
+                // Agregar la promoción si no existe en el array y se marca el checkbox
+                return {
+                    ...prevFormData,
+                    general: {
+                        ...prevFormData.general,
+                        promocionesRelacionadas: [
+                            ...prevFormData.general.promocionesRelacionadas,
+                            promocion
+                        ]
+                    }
+                };
             }
-        }));
+        })
+
     };
 
 
@@ -140,14 +104,16 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                         value={formData?.general.tipoAcuerdo || ''}
                         onChange={handleInputChange}
                         label="Tipo de Acuerdo"
+                        error={!!errors["general.tipoAcuerdo"]}
                         required
                     >
                         {tiposAcuerdos.map((tipoAcuerdo) => (
-                            <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.id}>
+                            <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.nombreAcuerdo}>
                                 {tipoAcuerdo.nombreAcuerdo}
-                            </MenuItem>
+                            </MenuItem>  
                         ))}
                     </Select>
+                    <FormHelperText >{errors["general.tipoAcuerdo"] || ''}</FormHelperText>
                 </FormControl>
             </Grid>
 
@@ -159,7 +125,9 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                     fullWidth
                     type="date"
                     InputLabelProps={{ shrink: true }}
-                    value={formData.general.fechaResolucion}
+                    error={!!errors?.general?.fechaResolucion}
+                    helperText={errors?.general?.fechaResolucion}
+                    value={formData?.general?.fechaResolucion}
                 />
             </Grid>
 
@@ -171,15 +139,17 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                         name="general.etapaProcesal"
                         value={formData?.general.etapaProcesal || ''}
                         onChange={handleInputChange}
+                        error={!!errors["general.etapaProcesal"]}
                         label="Etapas procesales:"
                         required
                     >
                         {etapasProcesales.map((etapaProcesal) => (
-                            <MenuItem key={etapaProcesal.id} value={etapaProcesal.id}>
+                            <MenuItem key={etapaProcesal.id} value={etapaProcesal.etapaProcesal}>
                                 {etapaProcesal.etapaProcesal}
                             </MenuItem>
                         ))}
                     </Select>
+                    <FormHelperText >{errors["general.etapaProcesal"] || ''}</FormHelperText>
                 </FormControl>
             </Grid>
         </Grid>
@@ -187,24 +157,23 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item sm={4}>
                 <Autocomplete
-                    options={ inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
+                    options={inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
                     getOptionLabel={(option) => option.nombre}
                     value={rubroAux}
-                    onChange={ (event, item) => { 
-                        handleAddRubro(item); 
-                    }  }
+                    onChange={(event, item) => {
+                        handleAddRubro(item);
+                    }}
                     onInputChange={(event, newInputValue) => {
                         setInputValueAutoComplete(newInputValue);
-                        // Opcional: podrías cargar datos adicionales si es necesario
-                        // loadRubros(newInputValue);
                     }}
                     renderInput={(params) => (
                         <TextField
                             {...params}
                             label="Rubros"
+                            name="general.rubros"
                             variant="outlined"
-                            error={!!errorMessages.rubros}
-                            helperText={errorMessages.rubros}
+                            error={!!errors.general?.rubros}
+                            helperText={errors.general?.rubros}
                         />
                     )}
                 />
@@ -217,13 +186,14 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                     <Paper
                         elevation={1}
                         sx={{ padding: 2, flex: 1, overflowY: "auto" }}
+                        
                     >
                         {formData.general.rubros.map((rubro) => (
                             <Chip
                                 sx={{ mx: 1, mb: 1 }}
-                                key={rubro.id}
-                                id={rubro.id}
-                                label={rubro.nombre}
+                                key={rubro}
+                                id={rubro}
+                                label={rubro}
                                 onDelete={() =>
                                     handleEliminarRubro(rubro)
                                 }
@@ -243,23 +213,25 @@ const General = ({ formData, setFormData, handleInputChange, errorMessages }) =>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
 
                         <TableBody>
-                            {promociones.map((item) => (
+                            {promociones.map((promocion) => (
                                 <StyledTableRow
-                                    key={item.id}
+                                    key={promocion.id}
                                     hover
                                     style={{ cursor: 'pointer' }}>
                                     <TableCell> <FormControlLabel
                                         control={
                                             <Checkbox
-                                                checked={item.check}
+                                                checked={formData.general.promocionesRelacionadas.some(
+                                                    item => item.id === promocion.id
+                                                )}
                                                 onChange={(e) => {
-                                                    handleCheckPromocion(item, e.target.checked)
+                                                    handleCheckPromocion(promocion, e.target.checked)
                                                 }}
                                             />
                                         }
                                     /></TableCell>
-                                    <TableCell>{item.nombre}</TableCell>
-                                    <TableCell>{item.nombreArchivo}</TableCell>
+                                    <TableCell>{promocion.nombre}</TableCell>
+                                    <TableCell>{promocion.nombreArchivo}</TableCell>
 
                                 </StyledTableRow>
                             ))}

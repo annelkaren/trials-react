@@ -81,3 +81,19 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocu
     }
   
   }
+
+  
+export const crearAcuerdo = async (token, acuerdoData) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearAcuerdo', acuerdoData, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al crear el acuerdo:', error);
+      throw error;
+  }
+};

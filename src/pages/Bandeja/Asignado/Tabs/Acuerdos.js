@@ -31,7 +31,7 @@ const Acuerdos = () => {
                 content: [
                     { id: 1, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Creado" },
                     { id: 2, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Publicado" },
-                    { id: 3, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Publicado" },
+                    { id: 3, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Publicado" }
                 ],
                 page: {
                     number: 0,

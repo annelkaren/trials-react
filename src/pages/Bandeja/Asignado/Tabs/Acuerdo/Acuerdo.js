@@ -10,18 +10,21 @@ import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
 import { useItem } from "../../ItemContext";
 import { useNavigate } from "react-router-dom";
+import { crearAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
 
 const Acuerdo = () => {
 
     
     const item = useItem();
 
-    const [modalOpen, setModalOpen] = useState(false);
+    const { getToken } = useContext(keycloakConf);
     const [errors, setErrors] = useState({});
-
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
+    const tipoJuicio = 100; //debe de enviarse desde el grid
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-    const [errorMessages, setErrorMessages] = useState({});
+    const [etapasProcesales, setEtapasProcesales] = useState([]);
+    const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
+    const [promociones, setPromociones] = useState([]);
+    const [rubros, setRubros] = useState([]);
     const navigate = useNavigate();
     const [tabvalue, setTabValue] = useState(0);
     const formatos = {
@@ -29,13 +32,13 @@ const Acuerdo = () => {
         'anioExpediente': onlyNumbers,
         'asunto': onlyAlphaNumericSpace
     }
-    const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
     const [formdata, setFormData] = useState({
         general:{
             tipoAcuerdo:"",
             fechaResolucion:"",
             etapaProcesal:"",
             rubros:[],
+            promocionesRelacionadas:[],
             recomendaciones:["Requerimiento y prevención", "requerimiento 2"]
         },
         acuerdo: {
@@ -46,47 +49,96 @@ const Acuerdo = () => {
     });
 
     useEffect(() => {
+        loadEtapasProcesales();
+        loadRubros();
         loadTipoAcuerdos();
-    }, []);
+        loadPromociones();
+    }, [])
 
-    const loadTipoAcuerdos = async () => {
-        let tipoAcuerdo = [];
-        setTiposAcuerdos(tiposAcuerdos);
+    const loadEtapasProcesales = async () => {
+        const token = getToken();
+        try {
+            let etapasProcesales = await fetchEtapasProcesaes(token, tipoJuicio);
+            setEtapasProcesales(etapasProcesales);
+        } catch (error) {
+            console.log(error);
+        }
     }
 
+    const loadRubros = async (query = "") => {
+        const token = getToken();
+        try {
+            let rubros = await fetchRubrosAutoComplete(token, 0, 200, 51, query); //sustituir 51 por el id principal
+            setRubros(rubros.content);
+        } catch (error) {
+            console.log("Ha ocurrido un error: ", error);
+        }
+    }
 
+    const loadTipoAcuerdos = async () => {
+        const token = getToken();
+        try {
+            let rubros = await fetchTipoAcuerdos(token, 51); //sustituir 51 por el id principal
+            setTiposAcuerdos(rubros);
+        } catch (error) {
+            console.log("Ha ocurrido un error: ", error);
+
+        }
+    }
+
+    const loadPromociones = async () => {
+        const token = getToken();
+        try {
+            let promociones = await fetchPromocionesCarpeta(token, 51); //sustituir 51 por el id principal
+            setPromociones(promociones);
+        } catch (error) {
+            console.log("Ha ocurrido un error: ", error);
+
+        }
+    }
 
     const handlerSave = async () => {
         try {
-            let dataSend = {
-
+            const dataSend = {
+                carpetaId: 51, // cambiar por el id correspondiente
+                documentoId: 51, // cambiar por el id correspondiente.
+                tipoAcuerdo: formdata.general.tipoAcuerdo,
+                fechaResolucion: formdata.general.fechaResolucion,
+                etapaProcesal: formdata.general.etapaProcesal,
+                rubros: formdata.general.rubros,
+                promocionesRelacionadas: formdata.general.promocionesRelacionadas,
+                tamanioPapel: formdata.acuerdo.tamanioPapel,
+                textoEditor: formdata.acuerdo.textoEditor,
             }
 
-            //let response = await generarFolio(getToken(), dataSend);
-            //showAlertValidate('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
-            //limpiarFormulario();
+            console.log(dataSend);
+            
+
+            let response = await crearAcuerdo(getToken(), dataSend);
+            console.log(response);
+            
+            showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
+            
         } catch (error) {
 
         }
     };
 
     const validacionCampos = () => {
+        handlerSave();
+        return;
         let rules = {
-            tipoOficio: { required: true },
-            numeroExpediente: { required: formdata.tipoOficio === "jurisdiccional" },
-            anioExpediente: { required: formdata.tipoOficio === "jurisdiccional" },
-            institucionId: { required: true },
-            asunto: { required: true },
-            fechaEmision: { required: true }
+            "general.tipoAcuerdo": { required: true },
+            "general.fechaResolucion": { required: true },
+            "general.etapaProcesal": { required: true },
+            "general.rubros": { required: true },
+            "acuerdo.tamanioPapel": { required: true },
+            "acuerdo.textoEditor": { required: true }
         }
 
         let validationErrors = validateFields(formdata, rules, showAlertValidate);
-
-        if (formdata.institucionId === "otra") {
-            validationErrors.institucionId = "Seleccione una opción correcta"
-        }
-
         setErrors(validationErrors);
+
         if (Object.keys(validationErrors).length === 0) {
             handlerSave();
         }
@@ -142,8 +194,11 @@ const Acuerdo = () => {
                         formData={formdata} 
                         setFormData={setFormData}
                         handleInputChange={handleInputChange}
-                        errorMessages={errorMessages}
+                        errors={errors}
+                        etapasProcesales={etapasProcesales}
                         tiposAcuerdos={tiposAcuerdos}
+                        promociones={promociones}
+                        rubros={rubros}
                     />
                 )}
 
@@ -152,6 +207,7 @@ const Acuerdo = () => {
                         formData={formdata}
                         handleInputChange={handleInputChange}
                         setFormData={setFormData}
+                        errors={errors}
                     />
                 )}
 

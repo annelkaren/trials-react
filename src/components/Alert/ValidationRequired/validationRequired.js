@@ -3,11 +3,20 @@ export const validateFields = (data, rules, showAlertValidate) => {
 
   for (const field in rules) {
     const fieldParts = field.split('.');
-    let value = data;
+    //console.log(fieldParts);
 
+    let value = data;
+    console.log(value);
+    
     for (const part of fieldParts) {
       if (value) {
         value = value[part];
+        console.log("buscando parte: " + part);
+        
+        console.log("buscanod elemento: " + value[part]);
+        
+        console.log("valor del emento:" + value);
+        
       }
     }
     if (rules[field].required && !value) {

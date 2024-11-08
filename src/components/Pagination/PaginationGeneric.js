@@ -9,7 +9,7 @@ export default function PaginationGeneric({
     rowsPerPage,
     setRowsPerPage,
   }) {
-
+    
     const handleChangePage = (event, newPage) => {
         setPage(newPage);
     };
