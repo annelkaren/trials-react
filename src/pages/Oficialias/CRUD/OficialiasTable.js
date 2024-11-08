@@ -87,7 +87,7 @@ const OficialiasTable = ({
               {oficialias.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} align="center">
-                    No hay oficialias disponibles.
+                    No hay oficialías disponibles.
                   </TableCell>
                 </TableRow>
               )}
