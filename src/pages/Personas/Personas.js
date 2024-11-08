@@ -182,7 +182,7 @@ const Personas = () => {
         onConfirm={handleConfirm}
         title="Usuario registrado previamente"
         message="La CURP proporcionada ya se encuentra registrada en el sistema, ¿Cargar los datos?"
-        confirmationButton="Si, cargar"
+        confirmationButton="Sí, cargar"
         closeButton="No, cancelar"
       />
 

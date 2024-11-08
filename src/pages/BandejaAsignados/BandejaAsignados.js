@@ -198,7 +198,7 @@ import {
           message={dialogMessage}
           title={"Confirmar Salida"}
           btnLeft={"No, cancelar"}
-          btnRight={"Si, dar Salida"}
+          btnRight={"Sí, dar Salida"}
         />
   
         <ToastAlertInfo
