@@ -493,27 +493,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                         onChange={handleChange}
                     />
                 </Grid>
-
-                <Grid item xs={12} sm={6} md={5}>
-                    <FormControl fullWidth variant="outlined">
-                        <FormControlLabel
-                            control={
-                                <Checkbox
-                                    checked={formData.estado === "ACTIVE"}
-                                    onChange={(event) => handleChange({
-                                        target: {
-                                            name: 'estado',
-                                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
-                                        }
-                                    })}
-                                    color="primary"
-                                />
-                            }
-                            label="Activar Institución"
-                        />
-                        {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-                    </FormControl>
-                </Grid>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined" error={!!errorMessages['tipoInstitucion']}>
                         <InputLabel id="tipoInstitucion-label">Tipo de  Institución</InputLabel>
@@ -531,6 +510,27 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                         </Select>
                         {errorMessages['tipoInstitucion'] &&
                             <FormHelperText>{errorMessages['tipoInstitucion']}</FormHelperText>}
+                    </FormControl>
+                </Grid>
+
+                <Grid item xs={12} sm={6} md={4}>
+                    <FormControl fullWidth variant="outlined">
+                        <FormControlLabel
+                            control={
+                                <Checkbox
+                                    checked={formData.estado === "ACTIVE"}
+                                    onChange={(event) => handleChange({
+                                        target: {
+                                            name: 'estado',
+                                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                                        }
+                                    })}
+                                    color="primary"
+                                />
+                            }
+                            label="Activar institución"
+                        />
+                        {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                     </FormControl>
                 </Grid>
             </Grid>
