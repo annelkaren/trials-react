@@ -132,7 +132,7 @@ const ConfirmationModal = ({
                 }}
                 className="button-save"
               >
-                {"Si, dar Salida"}
+                {"Sí, dar Salida"}
               </Button>
             </Box>
           </>
