@@ -16,7 +16,7 @@ const Acuerdo = () => {
 
     
     const item = useItem();
-
+    console.log("imprimiendo idDocumento del tercer  nivel: " + item );
     const { getToken } = useContext(keycloakConf);
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //debe de enviarse desde el grid

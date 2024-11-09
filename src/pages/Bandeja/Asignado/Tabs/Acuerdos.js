@@ -16,7 +16,7 @@ const Acuerdos = () => {
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
     const item = useItem();
-
+    console.log("imprimiendo idDocumento del segundo nivel: " + item.id );
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
