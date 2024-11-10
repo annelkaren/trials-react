@@ -127,7 +127,17 @@ const General = ({item}) => {
     const handleDetalle = () => {
 
     }
-
+    const handleDeleteParticipante = (id) => {
+        setGeneral((prev) => ({
+            ...prev,
+            participantes: prev.participantes.map((participante) => ({
+                ...participante,
+                data: participante.data.filter((actor) => actor.id !== id),
+            })),
+        }));
+    };
+    
+    
     const demandaConfig = demandTypeConfig[tipoDemanda] || {};
 
     const capitalize = (word) => word.charAt(0).toUpperCase() + word.slice(1);
@@ -188,27 +198,27 @@ const General = ({item}) => {
                     <AccordionDetails>
                         {/* Campos mostrados para expediente */}
                         {participante.tipo === "Actor"  && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Actor"} />
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Actor"}  onDelete={handleDeleteParticipante} />
                         )}
                         {participante.tipo === "Demandado" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Demandado"}/>
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Demandado"} onDelete={handleDeleteParticipante} />
                         )}
                         {participante.tipo === "Ministerio Público" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Ministerio Público"}/>
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} />
                         )}
                         {participante.tipo === "Tercero Involucrado" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Tercero Involucrado"}/>
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} />
                         )}
                         
                         {/* Campos mostrados para penal */}
                         {participante.tipo === "Víctimas" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Víctimas"}/>
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Víctimas"} onDelete={handleDeleteParticipante} />
                         )}
                         {participante.tipo === "Imputados" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Imputados"}/>
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Imputados"} onDelete={handleDeleteParticipante} />
                         )}
                         {participante.tipo === "Parte Ofendida" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Parte Ofendida"}/>
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} />
                         )}
                     </AccordionDetails>
             </Accordion>
