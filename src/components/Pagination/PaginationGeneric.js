@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {TablePagination} from '@mui/material';
-import { findAll } from '../../pages/ListaValor/ListaValorService.js';
 
 export default function PaginationGeneric({ 
     pageable,
@@ -26,8 +25,8 @@ export default function PaginationGeneric({
             count={pageable.totalElements}
             rowsPerPage={rowsPerPage}
             page={page}
-            labelRowsPerPage="Registros"
-            labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
+            labelRowsPerPage="Filas por página"
+            labelDisplayedRows={({ from, to, count }) => `Registros ${from}–${to} de ${count}`}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
         />

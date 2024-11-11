@@ -70,7 +70,7 @@ const JuzgadosTable = ({
                     <TableCell>{juzgado.nombre}</TableCell>
                     <TableCell>{juzgado.materia}</TableCell>
                     <TableCell>
-                      {juzgado.estado === "ACTIVE" ? <span>ACTIVO</span> : <span>INACTIVO</span>}
+                      {juzgado.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
