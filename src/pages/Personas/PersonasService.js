@@ -121,8 +121,8 @@ export const fetchAllCentroTrabajo = async (token) => {
     const data = response.data;
     if (Array.isArray(data)) {
       return data;
-    } else if (data?.content && Array.isArray(data.content)) {
-      return data.content;
+    } else if (data && Array.isArray(data)) {
+      return data;
     } else {
       return [];
     }

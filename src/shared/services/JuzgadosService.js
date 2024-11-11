@@ -124,7 +124,6 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
         params.append("sort", encodeURI('materia.nombre'));
         params.append("sort", encodeURI('nombre'));
         params.append("key", key);
-        params.append("page", page);
         params.append("size", size);
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/autocomplete`, {
@@ -133,7 +132,7 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
             },
             params: params,
         });
-
+        console.log(response.data);
         return response.data;
     } catch (error) {
         console.error('Error al buscar juzgados:', error);
