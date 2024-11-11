@@ -6,14 +6,12 @@ const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja
 
 export const findAllHistorialRegistroOficialias = async (token, page = 0, size = 10, searchQuery) => { 
     try {
-        const sort = 'audit.fechaAlta,desc';
+        const sort = 'fechaAsignacion,desc';
         const params = { sort, page, size };
 
        
         if (searchQuery) {
-            // params.folio = searchQuery; 
-            params.expediente  = searchQuery; 
-          
+            params.key  = searchQuery; 
         }
 
         const response = await axios.get(urlCarpeta, { 

@@ -44,7 +44,8 @@ export const KeycloakProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     if (keycloak) {
-      keycloak.logout();
+      localStorage.removeItem('keycloak_token');
+      keycloak.logout({ redirectUri: window.location.origin });
     }
   }, [keycloak]);
 

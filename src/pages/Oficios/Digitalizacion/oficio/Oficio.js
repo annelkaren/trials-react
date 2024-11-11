@@ -171,7 +171,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                             edit: { title: 'Edit', items: 'cut copy paste pastetext | selectall | searchreplace' },
                             view: { title: 'View', items: 'visualaid visualchars visualblocks | spellchecker  | showcomments' },
                             insert: { title: 'Insert', items: 'image link  addcomment pageembed codesample inserttable | math | charmap emoticons hr' },
-                            format: { title: 'Format', items: 'underline strikethrough superscript subscript codeformat | styles blocks fontfamily fontsize align lineheight | forecolor backcolor | language | removeformat' },
+                            format: { title: 'Format', items: 'underline strikethrough superscript subscript codeformat | styles blocks fontsize align lineheight | forecolor backcolor | language | removeformat' },
                             tools: { title: 'Tools', items: 'spellchecker spellcheckerlanguage | a11ycheck code wordcount' },
                             table: { title: 'Table', items: 'inserttable | cell row column | advtablesort | tableprops deletetable' },
                         },

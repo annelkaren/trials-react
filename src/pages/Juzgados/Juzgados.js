@@ -7,7 +7,7 @@ import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlert
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import RefreshButton from '../../components/Button/RefreshButton';
-import { deleteJuzgado, fetchJuzgados } from '../../shared/services/JuzgadosService';
+import { deleteJuzgado, fetchJuzgados, updateJuzgado, updateStatus } from '../../shared/services/JuzgadosService';
 import Progress from '../../components/Progress/Progress';
 import SearchInput from '../../components/Search/SearchInput';
 const Juzgados = () => {
@@ -66,6 +66,23 @@ const Juzgados = () => {
     setDialogOpen(false);
   };
 
+  const handleUpdateStatus = async (item) => {
+    const nuevoEstado = item.estado === 'ACTIVE' ? 1 : 0;
+    const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
+
+    try {
+      await updateStatus(getToken(), item.id, nuevoEstado);
+
+      const toastMessage = `Registro ${mensajeAccion} con éxito`;
+      setToastMessage(toastMessage, 'success');
+      loadJuzgados();
+    } catch (error) {
+      setToastMessage(`Error al ${mensajeAccion} el registro`);
+      setToastType('error');
+      setToastOpen(true);
+    }
+
+  };
   const handleCloseDialog = () => {
     setDialogOpen(false);
   };
@@ -133,6 +150,7 @@ const Juzgados = () => {
               setPage={setPage}
               rowsPerPage={rowsPerPage}
               setRowsPerPage={setRowsPerPage}
+              onUpdateStatus={handleUpdateStatus}
             />
           )}
       </Box>

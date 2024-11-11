@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   TextField,
   Divider,
@@ -33,10 +33,18 @@ export default function FormApelacion({
   setAnexos
 }) {
 
+  const anexoRefs = useRef([]);
+  const [anexosErrors, setAnexosErrors] = useState([]);
+
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
     setIsButtonClicked(true);
+
+    setTimeout(() => {
+      const lastAnexoRef = anexoRefs.current[anexos.length];
+      if (lastAnexoRef) lastAnexoRef.focus();
+    }, 0);
   };
 
   const handleAnexoChange = (index, value) => {
@@ -44,6 +52,10 @@ export default function FormApelacion({
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
+
+    const newAnexosErrors = [...anexosErrors];
+    newAnexosErrors[index] = newValue.length < 3 ? `El anexo debe tener al menos 3 caracteres.` : "";
+    setAnexosErrors(newAnexosErrors);
   };
 
   const handleRemoveAnexo = (index) => {
@@ -166,7 +178,7 @@ export default function FormApelacion({
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12} sm={6}>
             <TextField
-              label="Otro Nombre Actor"
+              label="Otro nombre actor"
               fullWidth
               value={otroNombreActor}
               onChange={handleOtroNombreActorChange}
@@ -175,7 +187,7 @@ export default function FormApelacion({
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
-              label="Otro Nombre Demandado"
+              label="Otro nombre demandado"
               fullWidth
               value={otroNombreDemandado}
               onChange={handleOtroNombreDemandadoChange}
@@ -197,6 +209,13 @@ export default function FormApelacion({
                         fullWidth
                         value={anexo}
                         onChange={(e) => handleAnexoChange(index, e.target.value)}
+                        inputRef={(el) => (anexoRefs.current[index] = el)}
+                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
+                        FormHelperTextProps={{
+                          style: {
+                            color: anexosErrors[index] ? "#d32f2f" : "inherit",
+                          },
+                        }}
                       />
                     </Grid>
                     <Grid item>

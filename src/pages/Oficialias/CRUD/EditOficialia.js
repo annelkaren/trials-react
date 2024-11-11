@@ -21,7 +21,7 @@ const EditOficialia = () => {
                     oficialiaToEdit={oficialia}
                 />
             ) : (
-                <p>No se encontró la oficialia.</p>
+                <p>No se encontró la oficialía.</p>
             )}
         </div>
     );

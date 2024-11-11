@@ -114,7 +114,7 @@ const Salas = () => {
           <SearchInput
             value={searchQuery}
             onChange={handleSearchChange}
-            placeholder="Buscar Sala..."
+            placeholder="Buscar..."
             ariaLabel="Campo de busqueda para salas"
             tooltipTitle="Escriba para buscar"
             onKeyDown={handleSearchKeyDown}
