@@ -1,13 +1,12 @@
 import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
-import { createContext, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General/General";
 import Historico from "./Tabs/Historico";
 import Documentos from "./Tabs/Documentos";
 import Acuerdos from "./Tabs/Acuerdos";
 import Audiencias from "./Tabs/Audiencias";
-import { ItemProvider } from "./ItemContext";
 
 const Asignado = () => {
     const location = useLocation();
@@ -46,17 +45,15 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-        <ItemProvider item={item}>
             {tabvalue === 0 && (<General item={item} />)}
 
-            {tabvalue === 1 && (<Documentos />)}
+            {tabvalue === 1 && (<Documentos  />)}
 
-            {tabvalue === 2 && (<Acuerdos />)}
+            {tabvalue === 2 && (<Acuerdos item={item} />)}
 
             {tabvalue === 3 && (<Audiencias />)}
 
             {tabvalue === 4 && (<Historico />)}
-        </ItemProvider>
 
     </>
 }

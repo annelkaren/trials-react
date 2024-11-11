@@ -8,16 +8,17 @@ import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Ca
 import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
-import { useItem } from "../../ItemContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { crearAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
 
 const Acuerdo = () => {
 
-    
-    const item = useItem();
-    console.log("imprimiendo idDocumento del tercer  nivel: " + item );
     const { getToken } = useContext(keycloakConf);
+    const location  = useLocation();
+    const { item2 } = location.state || {};
+    console.log(item2);
+    
+    
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //debe de enviarse desde el grid
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -53,6 +54,7 @@ const Acuerdo = () => {
         loadRubros();
         loadTipoAcuerdos();
         loadPromociones();
+        console.log(item2)
     }, [])
 
     const loadEtapasProcesales = async () => {

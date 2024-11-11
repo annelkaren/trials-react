@@ -1,22 +1,19 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
-import { useLocation, Link, useNavigate } from "react-router-dom";
+import {  Link, useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import { useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
-import { useItem } from "../ItemContext";
 
-const Acuerdos = () => {
-    const location = useLocation();
+const Acuerdos = ({ item }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
-    const item = useItem();
-    console.log("imprimiendo idDocumento del segundo nivel: " + item.id );
+   
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
@@ -61,8 +58,12 @@ const Acuerdos = () => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
+        console.log(item);
+        let item2 = item;
         
-        navigate('/api/bandeja/expediente/agregarAcuerdo'); 
+        navigate('/api/bandeja/expediente/agregarAcuerdo', {
+            state: { item2 }
+        }); 
     }
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
