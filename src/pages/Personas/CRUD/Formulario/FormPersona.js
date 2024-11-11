@@ -272,8 +272,8 @@ const FormPersona = ({ token, onEdit }) => {
     'nombre': onlyNames,
     'apellidoPaterno': onlyNames,
     'apellidoMaterno': onlyNames,
-    'domicilio.interior': onlyNumbers,
-    'domicilio.exterior': onlyNumbers,
+    'domicilio.interior': onlyAlphaNumeric,
+    'domicilio.exterior': onlyAlphaNumeric,
     'domicilio.codigoPostal': onlyNumbers,
     'curp': onlyAlphaNumeric,
     'rfc': onlyAlphaNumeric,
@@ -707,7 +707,7 @@ const FormPersona = ({ token, onEdit }) => {
                   renderInput={(params) => (
                     <TextField
                       {...params}
-                      label="Centro de Trabajo"
+                      label="Centro de trabajo"
                       variant="outlined"
                       error={!!errorMessages.centroTrabajo}
                     />
@@ -735,7 +735,7 @@ const FormPersona = ({ token, onEdit }) => {
                       color="primary"
                     />
                   }
-                  label="Activar Persona"
+                  label="Activar persona"
                 />
                 {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
               </FormControl>
@@ -761,20 +761,20 @@ const FormPersona = ({ token, onEdit }) => {
             <Grid item xs={12} sm={6} md={4}>
               <TextField
                 name="domicilio.exterior"
-                inputProps={{ maxLength: 20 }}
+                inputProps={{ minLength: 1, maxLength: 20 }}
                 label="Número exterior"
                 variant="outlined"
                 fullWidth
                 value={persona.domicilio.exterior}
                 onChange={handleChange}
-                error={!!errorMessages.exterior}
+                error={!!errorMessages['domicilio.exterior']}
               />
-              {errorMessages.exterior && <FormHelperText error>{errorMessages.exterior}</FormHelperText>}
+              {errorMessages['domicilio.exterior'] && <FormHelperText error>{errorMessages['domicilio.exterior']}</FormHelperText>}
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
               <TextField
                 name="domicilio.interior"
-                inputProps={{ maxLength: 20 }}
+                inputProps={{ minLength: 1, maxLength: 20 }}
                 label="Número interior (Opcional)"
                 variant="outlined"
                 fullWidth

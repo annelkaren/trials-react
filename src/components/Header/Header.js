@@ -35,7 +35,7 @@ const Header = () => {
     <StyledAppBar position="fixed">
       <Toolbar sx={{ color: '#fff', background: '#636569'}}>
         <Box sx={{ flexGrow: 1 }} />
-        <Typography variant="h6">{firstName} {lastName}</Typography> 
+        <Typography variant="h7">{firstName} {lastName}</Typography> 
         <IconButton edge="end" color="inherit" onClick={handleClick}>
           <AccountCircle />
         </IconButton>

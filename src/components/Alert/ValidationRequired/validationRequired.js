@@ -12,7 +12,7 @@ export const validateFields = (data, rules, showAlertValidate) => {
     }
     if (rules[field].required && !value) {
       errors[field] = 'Este campo es obligatorio';
-      showAlertValidate('Complete la informacion faltante', 'error', 'Informacion incompleta');
+      showAlertValidate('Complete la información faltante', 'error', 'Información incompleta');
     }
 
 

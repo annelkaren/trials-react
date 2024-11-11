@@ -295,8 +295,8 @@ const DigitalizacionOficios = () => {
             open={modalOpen}
             onClose={() => setModalOpen(false)}
             onConfirm={handleCancelOficio}
-            title="¿Cancelar Oficio?"
-            message={"Se cancelará el Oficio " + formData.general.numeroOficio + " de manera permanente."}
+            title="¿Cancelar oficio?"
+            message={"Se cancelará el oficio " + formData.general.numeroOficio + " de manera permanente."}
             confirmationButton="Sí, cancelar"
             closeButton="No, salir"
         />

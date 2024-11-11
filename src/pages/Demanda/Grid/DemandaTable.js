@@ -36,7 +36,7 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
                 <TableRow>
                   <TableCell colSpan={2} align="left">
                     <ListItemButton onClick={() => toggleMateria(materia)}>
-                      <Typography variant="h6" component="p" sx={{ flexGrow: 1 }}>
+                      <Typography  component="p" sx={{ flexGrow: 1, fontSize: '1.1rem' }}>
                         {materia}
                       </Typography>
                       {openMaterias[materia] ? <ExpandLess /> : <ExpandMore />}
