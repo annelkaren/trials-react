@@ -26,7 +26,7 @@ export default function PaginationGeneric({
             rowsPerPage={rowsPerPage}
             page={page}
             labelRowsPerPage="Filas por página"
-            labelDisplayedRows={({ from, to, count }) => `Registros ${from}–${to} de ${count}`}
+            labelDisplayedRows={({ from, to, count }) => `Registros ${from} – ${to} de ${count}`}
             onPageChange={handleChangePage}
             onRowsPerPageChange={handleChangeRowsPerPage}
         />
