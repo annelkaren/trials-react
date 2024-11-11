@@ -13,9 +13,9 @@ import { crearAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchRubro
 const Acuerdo = () => {
 
     const { getToken } = useContext(keycloakConf);
-    const location  = useLocation();
+    const location = useLocation();
     const { item } = location.state || {};
-    
+
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //debe de enviarse desde el grid
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -31,17 +31,17 @@ const Acuerdo = () => {
         'asunto': onlyAlphaNumericSpace
     }
     const [formdata, setFormData] = useState({
-        general:{
-            tipoAcuerdo:"",
-            fechaResolucion:"",
-            etapaProcesal:"",
-            rubros:[],
-            promocionesRelacionadas:[]
+        general: {
+            tipoAcuerdo: "",
+            fechaResolucion: "",
+            etapaProcesal: "",
+            rubros: [],
+            promocionesRelacionadas: []
         },
         acuerdo: {
-            tamanioPapel:"",
-            textoEditor:"",
-            acuerdoPublicado:""
+            tamanioPapel: "",
+            textoEditor: "",
+            acuerdoPublicado: ""
         }
     });
 
@@ -66,7 +66,7 @@ const Acuerdo = () => {
     const loadRubros = async (query = "") => {
         const token = getToken();
         try {
-            let rubros = await fetchRubrosAutoComplete(token, 0, 200, item.id, query); 
+            let rubros = await fetchRubrosAutoComplete(token, 0, 200, item.id, query);
             setRubros(rubros.content);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -76,7 +76,7 @@ const Acuerdo = () => {
     const loadTipoAcuerdos = async () => {
         const token = getToken();
         try {
-            let rubros = await fetchTipoAcuerdos(token, item.id); 
+            let rubros = await fetchTipoAcuerdos(token, item.id);
             setTiposAcuerdos(rubros);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -87,7 +87,7 @@ const Acuerdo = () => {
     const loadPromociones = async () => {
         const token = getToken();
         try {
-            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId); 
+            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId);
             setPromociones(promociones);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -98,7 +98,7 @@ const Acuerdo = () => {
     const handlerSave = async () => {
         try {
             const dataSend = {
-                carpetaId: item.carpetaId, 
+                carpetaId: item.carpetaId,
                 documentoId: item.id,
                 tipoAcuerdo: formdata.general.tipoAcuerdo,
                 fechaResolucion: formdata.general.fechaResolucion,
@@ -110,12 +110,12 @@ const Acuerdo = () => {
             }
 
             console.log(dataSend);
-            
+
             let response = await crearAcuerdo(getToken(), dataSend);
 
             loadPromociones();
             showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
-            
+
         } catch (error) {
 
         }
@@ -133,16 +133,16 @@ const Acuerdo = () => {
         }
 
         let validationErrorsGeneral = validateFields(formdata, rules, showAlertValidate);
-        
+
         //valdiaciones de arreglos:
-        if(formdata.general.rubros.length === 0){
+        if (formdata.general.rubros.length === 0) {
             validationErrorsGeneral['general.rubros'] = "Es necesario elegir al menos un rubro";
         }
-        
+
         setErrors(validationErrorsGeneral);
 
         if (Object.keys(validationErrorsGeneral).length === 0) {
-           handlerSave();
+            handlerSave();
         }
     }
 
@@ -178,42 +178,47 @@ const Acuerdo = () => {
 
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={() =>  { navigate("/api/bandeja/expediente") } } />
-            <Box sx={{ marginTop: 2, marginBottom: 4 }}>
+            <Acciones accion1={validacionCampos} accion2={() => { navigate("/api/bandeja/expediente") }} textoAccion2="CERRAR" />
+            <Box sx={{ marginTop: 2, marginBottom: 1 }}>
                 <Divider />
             </Box>
-            <Grid container spacing={2} sx={{ mt: 2 }}>
-                <Grid item xs={8}>
-                    <Tabs value={tabvalue} onChange={handleTabChange}>
-                        <Tab label="General" />
-                        <Tab label="Acuerdo" />
-                    </Tabs>
+            <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
+                <Grid container spacing={2} sx={{ mt: 2 }}>
+                    <Grid item xs={8}>
+                        <Tabs value={tabvalue} onChange={handleTabChange}>
+                            <Tab label="General" />
+                            <Tab label="Acuerdo" />
+                        </Tabs>
+                    </Grid>
+                    <Grid item xs={4}></Grid>
+
+                    {tabvalue === 0 && (
+                        <General
+                            formData={formdata}
+                            setFormData={setFormData}
+                            handleInputChange={handleInputChange}
+                            errors={errors}
+                            etapasProcesales={etapasProcesales}
+                            tiposAcuerdos={tiposAcuerdos}
+                            promociones={promociones}
+                            rubros={rubros}
+                        />
+                    )}
+
+                    {tabvalue === 1 && (
+                        <AcuerdoTab
+                            formData={formdata}
+                            handleInputChange={handleInputChange}
+                            setFormData={setFormData}
+                            errors={errors}
+                        />
+                    )}
+
                 </Grid>
-                <Grid item xs={4}></Grid>
+            </Box>
 
-                {tabvalue === 0 && (
-                    <General
-                        formData={formdata} 
-                        setFormData={setFormData}
-                        handleInputChange={handleInputChange}
-                        errors={errors}
-                        etapasProcesales={etapasProcesales}
-                        tiposAcuerdos={tiposAcuerdos}
-                        promociones={promociones}
-                        rubros={rubros}
-                    />
-                )}
 
-                {tabvalue === 1 && (
-                    <AcuerdoTab 
-                        formData={formdata}
-                        handleInputChange={handleInputChange}
-                        setFormData={setFormData}
-                        errors={errors}
-                    />
-                )}
 
-            </Grid>
         </>
     )
 }
