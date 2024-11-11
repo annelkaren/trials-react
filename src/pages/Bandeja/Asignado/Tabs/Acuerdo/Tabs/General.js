@@ -58,6 +58,7 @@ const General = ({
     }
 
     const handleCheckPromocion = (promocion, isChecked) => {
+        
         setFormData(prevFormData => {
             //verificamos si el elemento seleccionado existe en el arreglo de promociones relacionadas:
             const existePromocion = prevFormData.general.promocionesRelacionadas.some(
@@ -88,8 +89,7 @@ const General = ({
                     }
                 };
             }
-        })
-
+        });
     };
 
 
@@ -100,7 +100,7 @@ const General = ({
                     <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
                     <Select
                         labelId="select-acuerdo-label"
-                        name="tipoAcuerdo"
+                        name="general.tipoAcuerdo"
                         value={formData?.general.tipoAcuerdo || ''}
                         onChange={handleInputChange}
                         label="Tipo de Acuerdo"
@@ -249,12 +249,9 @@ const General = ({
 
             <Grid item sm={4}>
                 <Typography variant="body1">Recomendaciones:</Typography>
-                <Paper
-                    elevation={1}
-                    sx={{ padding: 2, flex: 1, overflowY: "auto" }}
-                >
-                    {formData.general.recomendaciones.map((recomendacion) => (
-                        <Typography variant="body1" key={recomendacion}>{recomendacion}</Typography>
+                <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: "auto" }}>
+                    {formData.general.promocionesRelacionadas.map((promocion) => (
+                        <Typography variant="body1" key={promocion.recomendacion}>{promocion.recomendacion}</Typography>
                     ))}
                 </Paper>
             </Grid>
