@@ -1,7 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../../../api/keycloakConf";
 import Acciones from "../../../../../components/Acciones/Acciones";
-import { useToastAlert } from "../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { validateFields } from "../../../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
@@ -16,8 +15,6 @@ const Acuerdo = () => {
     const { getToken } = useContext(keycloakConf);
     const location  = useLocation();
     const { item } = location.state || {};
-    console.log(item);
-    
     
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //debe de enviarse desde el grid
@@ -70,7 +67,7 @@ const Acuerdo = () => {
     const loadRubros = async (query = "") => {
         const token = getToken();
         try {
-            let rubros = await fetchRubrosAutoComplete(token, 0, 200, 51, query); //sustituir 51 por el id principal
+            let rubros = await fetchRubrosAutoComplete(token, 0, 200, item.id, query); 
             setRubros(rubros.content);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -80,7 +77,7 @@ const Acuerdo = () => {
     const loadTipoAcuerdos = async () => {
         const token = getToken();
         try {
-            let rubros = await fetchTipoAcuerdos(token, 51); //sustituir 51 por el id principal
+            let rubros = await fetchTipoAcuerdos(token, item.id); 
             setTiposAcuerdos(rubros);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -91,7 +88,7 @@ const Acuerdo = () => {
     const loadPromociones = async () => {
         const token = getToken();
         try {
-            let promociones = await fetchPromocionesCarpeta(token, 51); //sustituir 51 por el id principal
+            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId); 
             setPromociones(promociones);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -102,8 +99,8 @@ const Acuerdo = () => {
     const handlerSave = async () => {
         try {
             const dataSend = {
-                carpetaId: 51, // cambiar por el id correspondiente
-                documentoId: 51, // cambiar por el id correspondiente.
+                carpetaId: item.carpetaId, 
+                documentoId: item.id,
                 tipoAcuerdo: formdata.general.tipoAcuerdo,
                 fechaResolucion: formdata.general.fechaResolucion,
                 etapaProcesal: formdata.general.etapaProcesal,
@@ -115,10 +112,9 @@ const Acuerdo = () => {
 
             console.log(dataSend);
             
-
             let response = await crearAcuerdo(getToken(), dataSend);
-            console.log(response);
-            
+
+            loadPromociones();
             showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
             
         } catch (error) {
@@ -127,8 +123,7 @@ const Acuerdo = () => {
     };
 
     const validacionCampos = () => {
-        handlerSave();
-        return;
+
         let rules = {
             "general.tipoAcuerdo": { required: true },
             "general.fechaResolucion": { required: true },
@@ -138,11 +133,17 @@ const Acuerdo = () => {
             "acuerdo.textoEditor": { required: true }
         }
 
-        let validationErrors = validateFields(formdata, rules, showAlertValidate);
-        setErrors(validationErrors);
+        let validationErrorsGeneral = validateFields(formdata, rules, showAlertValidate);
+        
+        //valdiaciones de arreglos:
+        if(formdata.general.rubros.length === 0){
+            validationErrorsGeneral['general.rubros'] = "Es necesario elegir al menos un rubro";
+        }
+        
+        setErrors(validationErrorsGeneral);
 
-        if (Object.keys(validationErrors).length === 0) {
-            handlerSave();
+        if (Object.keys(validationErrorsGeneral).length === 0) {
+           handlerSave();
         }
     }
 

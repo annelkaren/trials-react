@@ -30,12 +30,12 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
                         value={formData.acuerdo.tamanioPapel || ""}
                         onChange={handleInputChange}
                         label="Tamaño de papel"
-                        error={!!errors["tamanioPapel"]}
+                        error={!!errors["acuerdo.tamanioPapel"]}
                     >
                         <MenuItem value="c">Carta</MenuItem>
                         <MenuItem value="o">Oficio</MenuItem>
                     </Select>
-                    <FormHelperText >{errors["tamanioPapel"] || ''}</FormHelperText>
+                    <FormHelperText >{errors["acuerdo.tamanioPapel"] || ''}</FormHelperText>
                 </FormControl>
             </Grid>
 
@@ -100,8 +100,8 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
                         height: 400,
                         menubar: 'edit insert view format table',
                         menu: {
-                            edit: { title: 'Edit', items: 'cut copy paste pastetext | selectall | searchreplace' },
-                            view: { title: 'View', items: 'visualaid visualchars visualblocks | spellchecker  | showcomments' },
+                            edit:  { title: 'Edit', items: 'cut copy paste pastetext | selectall | searchreplace' },
+                            view:  { title: 'View', items: 'visualaid visualchars visualblocks | spellchecker  | showcomments' },
                             insert: { title: 'Insert', items: 'image link  addcomment pageembed codesample inserttable | math | charmap emoticons hr' },
                             format: { title: 'Format', items: 'underline strikethrough superscript subscript codeformat | styles blocks fontfamily fontsize align lineheight | forecolor backcolor | language | removeformat' },
                             tools: { title: 'Tools', items: 'spellchecker spellcheckerlanguage | a11ycheck code wordcount' },
@@ -125,8 +125,8 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
 
             </Grid>
             <Grid item sm={12}>
-                <FormControl fullWidth>
-                    <FormHelperText >{errors["textoEditor"] || ''}</FormHelperText>
+                <FormControl fullWidth >
+                    <FormHelperText >{errors["acuerdo.textoEditor"] || ''}</FormHelperText>
                 </FormControl>
             </Grid>
 

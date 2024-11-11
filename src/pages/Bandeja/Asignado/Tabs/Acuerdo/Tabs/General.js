@@ -1,5 +1,5 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
+import { useState } from "react";
 
 const General = ({ 
     formData,
@@ -100,7 +100,7 @@ const General = ({
                     <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
                     <Select
                         labelId="select-acuerdo-label"
-                        name="general.tipoAcuerdo"
+                        name="tipoAcuerdo"
                         value={formData?.general.tipoAcuerdo || ''}
                         onChange={handleInputChange}
                         label="Tipo de Acuerdo"
@@ -125,9 +125,9 @@ const General = ({
                     fullWidth
                     type="date"
                     InputLabelProps={{ shrink: true }}
-                    error={!!errors?.general?.fechaResolucion}
-                    helperText={errors?.general?.fechaResolucion}
-                    value={formData?.general?.fechaResolucion}
+                    error={!!errors["general.fechaResolucion"]}
+                    helperText={errors["general.fechaResolucion"]}
+                    value={formData.general.fechaResolucion}
                 />
             </Grid>
 
@@ -172,8 +172,8 @@ const General = ({
                             label="Rubros"
                             name="general.rubros"
                             variant="outlined"
-                            error={!!errors.general?.rubros}
-                            helperText={errors.general?.rubros}
+                            error={!!errors["general.rubros"]}
+                            helperText={errors["general.rubros"]}
                         />
                     )}
                 />

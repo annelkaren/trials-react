@@ -13,7 +13,6 @@ const Asignado = () => {
     const { item } = location.state || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const [tabvalue, setTabValue] = useState(0);
     const navigate = useNavigate();
-    console.log("imprimiendo idDocumento del primer nivel: " + item.id );
     
     const accion1 = () => {
         alert("Accion 1 lista");
