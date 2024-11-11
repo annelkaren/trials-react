@@ -66,7 +66,7 @@ const Bandeja = () => {
                         <SearchInput
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Buscar "
+                            placeholder="Buscar..."
                             ariaLabel="Campo de busqueda para bandeja de entrada"
                             tooltipTitle="Escriba para buscar"
                             onKeyDown={(e) => e.key === 'Enter' && loadBandejas()}

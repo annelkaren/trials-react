@@ -15,7 +15,6 @@ const Oficialias = () => {
   const [oficialias, setOficialias] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pageable, setPageable] = useState([]);
-  const [materias, setMaterias] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [dialogOpen, setDialogOpen] = useState(false);

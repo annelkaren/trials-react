@@ -78,6 +78,24 @@ export const deleteJuzgado = async (token, id) => {
 };
 
 
+export const updateStatus = async (token, id, status) => {
+    try {
+        const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}/status/${status}`,
+         {},
+         {
+           headers: {
+             Authorization: `Bearer ${token}`,
+           }
+         }
+        );
+   
+        return response.data;
+     } catch (error) {
+       console.log('Error al actualizar el estado del documento: ', error);
+       
+     }
+};
+
 export const fetchJuzgadoById = async (token, id) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
