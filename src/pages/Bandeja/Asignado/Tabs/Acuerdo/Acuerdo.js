@@ -15,8 +15,8 @@ const Acuerdo = () => {
 
     const { getToken } = useContext(keycloakConf);
     const location  = useLocation();
-    const { item2 } = location.state || {};
-    console.log(item2);
+    const { item } = location.state || {};
+    console.log(item);
     
     
     const [errors, setErrors] = useState({});
@@ -54,7 +54,7 @@ const Acuerdo = () => {
         loadRubros();
         loadTipoAcuerdos();
         loadPromociones();
-        console.log(item2)
+        console.log(item)
     }, [])
 
     const loadEtapasProcesales = async () => {

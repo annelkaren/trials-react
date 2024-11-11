@@ -58,11 +58,10 @@ const Acuerdos = ({ item }) => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
-        console.log(item);
-        let item2 = item;
+
         
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
-            state: { item2 }
+            state: { item }
         }); 
     }
 
@@ -79,9 +78,9 @@ const Acuerdos = ({ item }) => {
 
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
-                <Link to="">
-                    <ButtonAdd onClick={handleAddAcuerdos} />
-                </Link>
+               
+                <ButtonAdd onClick={handleAddAcuerdos} />
+              
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />
             </Box>
