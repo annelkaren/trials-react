@@ -178,7 +178,7 @@ export default function FormApelacion({
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12} sm={6}>
             <TextField
-              label="Otro Nombre Actor"
+              label="Otro nombre actor"
               fullWidth
               value={otroNombreActor}
               onChange={handleOtroNombreActorChange}
@@ -187,7 +187,7 @@ export default function FormApelacion({
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
-              label="Otro Nombre Demandado"
+              label="Otro nombre demandado"
               fullWidth
               value={otroNombreDemandado}
               onChange={handleOtroNombreDemandadoChange}

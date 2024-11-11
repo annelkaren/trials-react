@@ -133,7 +133,7 @@ const HeaderBandejaSalida = ({
           <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar "
+            placeholder="Buscar..."
             ariaLabel="Campo de busqueda para bandeja de salida"
             tooltipTitle="Escriba para buscar"
             onKeyDown={(e) => e.key === "Enter" && loadBandejas()}

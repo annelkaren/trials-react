@@ -33,7 +33,6 @@ const Carpeta = () => {
     const token = getToken();
     try {
       const data = await findAllHistorialRegistroOficialias(token, page, rowsPerPage, searchQuery);
-      console.log('Datos recibidos de la API:', data);
       setCarpetaData(data.content || []);
       setPageable(data.page || {});
     } catch (error) {
@@ -65,7 +64,7 @@ const Carpeta = () => {
             <SearchInput
               value={searchQuery}
               onChange={handleSearchChange}
-              placeholder="Búsqueda"
+              placeholder="Buscar..."
               ariaLabel="Campo de búsqueda para carpeta"
               tooltipTitle="Escriba para buscar"
             />
