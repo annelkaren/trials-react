@@ -67,7 +67,6 @@ const Juzgados = () => {
   };
 
   const handleUpdateStatus = async (item) => {
-    console.log("Emtrp aqio ");
     const nuevoEstado = item.estado === 'ACTIVE' ? 1 : 0;
     const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
 
