@@ -112,16 +112,16 @@ export default function FormApelacion({
       <form>
         <Grid container spacing={1} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography variant="h6">Actor: </Typography>
+            <Typography>Actor: </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography variant="h6" style={{ color: 'gray' }}>{carpeta.actor}</Typography>
+            <Typography style={{ color: 'gray' }}>{carpeta.actor}</Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography variant="h6">Demandado: </Typography>
+            <Typography >Demandado: </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography variant="h6" style={{ color: 'gray' }}>{carpeta.demandado || ''}</Typography>
+            <Typography style={{ color: 'gray' }}>{carpeta.demandado || ''}</Typography>
           </Grid>
         </Grid>
 
@@ -132,7 +132,7 @@ export default function FormApelacion({
         <Grid container spacing={2} sx={{ mt: 4 }}>
           <Grid item xs={6}>
             <Card>
-              <Typography variant="h6" sx={{ padding: 2 }}>Actores</Typography>
+              <Typography sx={{ padding: 2 }}>Actores</Typography>
               <List dense component="div" role="list">
                 {actores.map((actor) => (
                   <ListItemButton key={actor.tiposPartesId}>
@@ -154,7 +154,7 @@ export default function FormApelacion({
           
           <Grid item xs={6}>
             <Card>
-              <Typography variant="h6" sx={{ padding: 2 }}>Demandados</Typography>
+              <Typography sx={{ padding: 2 }}>Demandados</Typography>
               <List dense component="div" role="list">
                 {demandados.map((demandado) => (
                   <ListItemButton key={demandado.tiposPartesId}>
@@ -199,7 +199,7 @@ export default function FormApelacion({
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Typography variant="h6" sx={{ minWidth: '150px' }}>Anexos</Typography>
+              <Typography sx={{ minWidth: '150px' }}>Anexos</Typography>
               <Box sx={{ flexGrow: 2 }}>
                 {anexos.map((anexo, index) => (
                   <Grid container key={index} sx={{ mb: 1 }} alignItems="center">
