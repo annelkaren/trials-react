@@ -41,7 +41,7 @@ export const fetchInfoExpediente = async (token, carpetaId) => {
         });
         return response.data;
     } catch (error) {
-        console.error('Error al obtener la informacion del expediente:', error);
+        console.error('Error al obtener la información del expediente:', error);
         throw error;
     }
 };

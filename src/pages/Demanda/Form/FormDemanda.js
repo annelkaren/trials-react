@@ -435,7 +435,7 @@ export default function FormDemanda({
           <Grid sx={{ mt: 4 }}>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={1}>
-                <Typography variant="h6">Actor: </Typography>
+                <Typography>Actor: </Typography>
               </Grid>
 
               <Grid item xs={4} mb={2} ml={7}>
@@ -551,7 +551,7 @@ export default function FormDemanda({
 
             <Grid container spacing={2}>
               <Grid item xs={12} sm={1}>
-                <Typography variant="h6">Demandado: </Typography>
+                <Typography>Demandado: </Typography>
               </Grid>
 
               <Grid item xs={4} mb={2} ml={7}>
@@ -675,7 +675,7 @@ export default function FormDemanda({
                 <Grid container spacing={2}>
 
                   <Grid item xs={12} sm={1}>
-                    <Typography variant="h6">Motivo edición: </Typography>
+                    <Typography>Motivo edición: </Typography>
                   </Grid>
 
                   <Grid item xs={10} mb={2} ml={7}>
@@ -712,7 +712,7 @@ export default function FormDemanda({
 
             <Grid container spacing={12}>
               <Grid item xs={12} sm={1} mt={2}>
-                <Typography variant="h6">Anexos: </Typography>
+                <Typography>Anexos: </Typography>
               </Grid>
 
               <Grid item xs={10} mb={2} ml={7}>

@@ -244,7 +244,7 @@ const TableBandejaOficios = ({
                               </Tooltip>
                             ) : null}
                             {item.estatus !== "CANCELADO" && (
-                              <Tooltip title="Cancelar Oficio">
+                              <Tooltip title="Cancelar oficio">
                                 <BlockIcon
                                   className="icon-color"
                                   onClick={() => handleCancelOficio(item)}

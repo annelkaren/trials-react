@@ -30,7 +30,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
     try {
       const token = getToken();
       const juzgados = await fetchJuzgadosAutocomplete(token, 0, 20);
-      setJuzgados(juzgados.content || []);
+      setJuzgados(juzgados || []);
     } catch (error) {
       console.log("Error al obtener los Juzgados");
     }

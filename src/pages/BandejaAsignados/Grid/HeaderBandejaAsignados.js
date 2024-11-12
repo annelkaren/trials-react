@@ -4,14 +4,12 @@ import {
   CircularProgress,
   Grid,
   Button,
-  FormHelperText,
   Stack,
   Paper
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import SearchInput from "../../../components/Search/SearchInput";
 import keycloakConf from "../../../api/keycloakConf";
-import { fetchEncargadosCarrito } from "../../../shared/services/PersonasService";
 import { fetchIndicadores } from '../../../shared/services/DocumentoService';
 import { styled } from '@mui/material/styles';
 
@@ -30,11 +28,9 @@ const Item = styled(Paper)(({ theme }) => ({
 }));
 
 const HeaderBandejaAsignados = ({
-  errorMessages,
   loadBandejas,
   searchQuery,
   setSearchQuery,
-  setDrawerOpen,
   setDialogOpen
 }) => {
   const navigate = useNavigate();
@@ -90,6 +86,7 @@ const HeaderBandejaAsignados = ({
           <Button
             variant="contained"
             color="error"
+            className="button-close"
             onClick={handleCancel}
             style={{ marginLeft: "10px" }}
           >

@@ -270,7 +270,7 @@ function FormularioExhortos() {
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography variant="h6" sx={{ minWidth: "150px" }}>
+                  <Typography sx={{ minWidth: "150px" }}>
                     Tipo{" "}
                   </Typography>
                   <FormControl fullWidth>
@@ -308,7 +308,7 @@ function FormularioExhortos() {
 
               <Grid item xs={12}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography variant="h6" sx={{ minWidth: "150px" }}>
+                  <Typography sx={{ minWidth: "150px" }}>
                     Procedencia
                   </Typography>
                   <TextField
@@ -338,7 +338,7 @@ function FormularioExhortos() {
 
               <Grid item xs={12}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography variant="h6" sx={{ minWidth: "150px" }}>
+                  <Typography sx={{ minWidth: "150px" }}>
                     Observaciones
                   </Typography>
                   <TextField
@@ -354,7 +354,7 @@ function FormularioExhortos() {
 
               <Grid item xs={12}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography variant="h6" sx={{ minWidth: "150px" }}>
+                  <Typography sx={{ minWidth: "150px" }}>
                     Anexos
                   </Typography>
                   <Box sx={{ flexGrow: 2 }}>
