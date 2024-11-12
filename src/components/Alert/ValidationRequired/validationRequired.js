@@ -2,12 +2,16 @@ export const validateFields = (data, rules, showAlertValidate) => {
   let errors = {};
 
   for (const field in rules) {
+
+    
     const fieldParts = field.split('.');
+    
     let value = data;
 
     for (const part of fieldParts) {
+
       if (value) {
-        value = value[part];
+        value = value[part]; 
       }
     }
     if (rules[field].required && !value) {
