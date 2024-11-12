@@ -4,13 +4,16 @@ import ButtonAdd from "../../../../components/Button/ButtonAdd";
 import {  Link, useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
+import { fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
+import keycloakConf from "../../../../api/keycloakConf";
 
 const Acuerdos = ({ item }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
+    const { getToken } = useContext(keycloakConf);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
    
@@ -22,21 +25,10 @@ const Acuerdos = ({ item }) => {
     }, []); 
     
     const loadAcuerdos = async () => {
-
+        const token = getToken();
         try {
-            const acuerdosData = {
-                content: [
-                    { id: 1, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Creado" },
-                    { id: 2, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Publicado" },
-                    { id: 3, numeroAcuerdo: "3532312", fechaAcuerdo: "26 feb 2021", resumen: "Admisión", estatus: "Publicado" }
-                ],
-                page: {
-                    number: 0,
-                    size: 25,
-                    totalElements: 4,
-                    totalPages: 1
-                }
-            }
+            const acuerdosData = await fetchGetAcuerdos(token, 0, 10, item.carpetaId);
+            
             setAcuerdos(acuerdosData.content);
             setPageable(acuerdosData.page);
         } catch (error) {
@@ -93,7 +85,7 @@ const Acuerdos = ({ item }) => {
                         <TableHead>
                             <TableRow>
                                 <TableCell className='table-header'>Número de acuerdo</TableCell>
-                                <TableCell className='table-header'>Fecha de publicación</TableCell>
+                                <TableCell className='table-header'>Fecha de publicación/resolución ?</TableCell>
                                 <TableCell className='table-header'>Resumen</TableCell>
                                 <TableCell className='table-header'>Estatus</TableCell>
                                 <TableCell className='table-header'>Acciones rapidas</TableCell>
@@ -107,7 +99,7 @@ const Acuerdos = ({ item }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }}>
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
-                                        <TableCell>{acuerdo.fechaAcuerdo}</TableCell>
+                                        <TableCell>{acuerdo.fechaResolucion}</TableCell>
                                         <TableCell>{acuerdo.resumen}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
 
