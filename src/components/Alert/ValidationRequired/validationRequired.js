@@ -5,14 +5,11 @@ export const validateFields = (data, rules, showAlertValidate) => {
 
     
     const fieldParts = field.split('.');
-    console.log(fieldParts);
     
     let value = data;
 
-    
     for (const part of fieldParts) {
-      console.log("part: " + part);
-      
+
       if (value) {
         value = value[part]; 
       }

@@ -103,7 +103,7 @@ const General = ({
                         name="general.tipoAcuerdo"
                         value={formData?.general.tipoAcuerdo || ''}
                         onChange={handleInputChange}
-                        label="Tipo de Acuerdo"
+                        label="Tipo de acuerdo"
                         error={!!errors["general.tipoAcuerdo"]}
                         required
                     >
