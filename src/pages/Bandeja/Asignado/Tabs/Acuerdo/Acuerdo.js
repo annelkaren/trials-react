@@ -20,7 +20,7 @@ const Acuerdo = () => {
     
     const { setExpedienteSeleccionado } = useExpediente();
     const [errors, setErrors] = useState({});
-    const tipoJuicio = 100; //debe de enviarse desde el grid
+    const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [etapasProcesales, setEtapasProcesales] = useState([]);
     const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
