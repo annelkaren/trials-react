@@ -9,6 +9,7 @@ import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
 import { useNavigate, useLocation } from "react-router-dom";
 import { crearAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
+import { useExpediente } from "../../../../../components/Breadcrumb/ExpedienteContext";
 
 const Acuerdo = () => {
 
@@ -16,6 +17,8 @@ const Acuerdo = () => {
     const location = useLocation();
     const { item } = location.state || {};
 
+    
+    const { setExpedienteSeleccionado } = useExpediente();
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //debe de enviarse desde el grid
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -50,7 +53,7 @@ const Acuerdo = () => {
         loadRubros();
         loadTipoAcuerdos();
         loadPromociones();
-        console.log(item)
+       
     }, [])
 
     const loadEtapasProcesales = async () => {
