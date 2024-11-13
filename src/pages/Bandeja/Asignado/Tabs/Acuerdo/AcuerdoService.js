@@ -97,3 +97,25 @@ export const crearAcuerdo = async (token, acuerdoData) => {
       throw error;
   }
 };
+
+
+export const fetchGetAcuerdos = async (token, page = 0, size = 10, carpetaId, key) => {
+  
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdos/${carpetaId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        page,
+        size,
+        key
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los Acuerdos:', error);
+    throw error;
+  }
+};
