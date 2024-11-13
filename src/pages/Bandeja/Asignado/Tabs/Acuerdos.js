@@ -85,7 +85,7 @@ const Acuerdos = ({ item }) => {
                         <TableHead>
                             <TableRow>
                                 <TableCell className='table-header'>{ texto.NumAcuerdo }</TableCell>
-                                <TableCell className='table-header'>{ texto.FechaResolucion }</TableCell>
+                                <TableCell className='table-header'>{ texto.FechaPublicacion }</TableCell>
                                 <TableCell className='table-header'>{ texto.Resumen }</TableCell>
                                 <TableCell className='table-header'>{ texto.Estatus }</TableCell>
                                 <TableCell className='table-header'>{ texto.AccionesRapidas }</TableCell>
@@ -99,7 +99,7 @@ const Acuerdos = ({ item }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }}>
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
-                                        <TableCell>{acuerdo.fechaResolucion}</TableCell>
+                                        <TableCell>{acuerdo.fechaPublicacion}</TableCell>
                                         <TableCell>{acuerdo.resumen}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
 

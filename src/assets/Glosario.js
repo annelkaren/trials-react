@@ -35,6 +35,7 @@ const Glosario = {
   Horario: "Horario",
   NumAcuerdo: "Número de acuerdo",
   FechaResolucion: "Fecha de resolución",
+  FechaPublicacion: "Fecha de publicación",
   Resumen: "Resumen",
   AccionesRapidas: "Acciones rapidas"
 };
