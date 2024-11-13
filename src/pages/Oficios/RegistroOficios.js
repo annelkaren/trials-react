@@ -186,7 +186,23 @@ const RegistroOficios = () => {
 
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={() => setModalOpen(true)} />
+            <Acciones accion1={validacionCampos} accion2={() => {
+                let informacionVacia = true;
+                for(const key of Object.keys(formdata) ){
+                    if(key != 'tipoOficio' && formdata[key] != ""){
+                       informacionVacia = false;                      
+                    }
+                }
+
+                if(informacionVacia){
+                    alert("Adelante")
+                }else{
+                    setModalOpen(true);
+                }
+
+                
+
+            } } />
             <Box sx={{ marginTop: 2, marginBottom: 4 }}>
                 <Divider />
             </Box>
