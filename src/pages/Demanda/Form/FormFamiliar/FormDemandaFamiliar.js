@@ -176,8 +176,7 @@ export default function FormDemandaFamiliar() {
       link.click();
       navigate('/api/workflow/demanda');
     } catch (error) {
-      console.error('Error al agregar el documento:', error);
-      showSnackbar('¡Algo salió mal!', 'error');
+      showSnackbar(error.response.data[0].message, 'error');
     }
 
     setModalOpen(false);
