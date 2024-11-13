@@ -33,6 +33,10 @@ const Glosario = {
   Sala: "Sala",
   Juez: "Juez",
   Horario: "Horario",
+  NumAcuerdo: "Número de acuerdo",
+  FechaResolucion: "Fecha de publicación/resolución ?",
+  Resumen: "Resumen",
+  AccionesRapidas: "Acciones rapidas"
 };
 
 export default Glosario;
