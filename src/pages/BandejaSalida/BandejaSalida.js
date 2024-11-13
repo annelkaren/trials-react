@@ -84,7 +84,7 @@ const Bandeja = () => {
         setCartItems([]);
         setConfirmationModalOpen(false);
         loadBandejaSalida();
-        showSnackbar('Envío de Carrito exitoso', 'success');
+        showSnackbar('Envío de carrito exitoso', 'success');
       } catch (error) {
         console.error('Error al dar Salida a carrito:', error);
         showSnackbar('¡Algo salió mal!', 'error');
