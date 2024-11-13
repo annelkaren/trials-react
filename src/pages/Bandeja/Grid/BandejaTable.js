@@ -1,4 +1,4 @@
-import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Paper, Stack, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from 'react-router-dom';
 import SalidaIcon from '@mui/icons-material/Upload';
@@ -151,6 +151,7 @@ const BandejaTable = ({
                                     <StyledTableRow
                                         key={item.id}
                                         hover
+                                        onClick={() => handleEditDemanda(item.id)} // Acción al hacer click en la fila
                                         style={{ cursor: 'pointer' }}>
                                         <TableCell>{item.folio}</TableCell>
                                         <TableCell>{item.expediente}</TableCell>
@@ -158,14 +159,14 @@ const BandejaTable = ({
                                         <TableCell>{item.tipoEntrada}</TableCell>
                                         <TableCell> {new Date(item.fechaRegistro).toLocaleString()} </TableCell>
 
-                                        <TableCell>
-                                            <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon className='icon-color' onClick={() => handleDigitalizacion(item)} />}</Tooltip>
-                                            <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon className='icon-color' onClick={() => handleDownloadDocumento(item)} />}</Tooltip>
-                                            <Tooltip title="Impresión de sello"><ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} /></Tooltip>
-                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA') && item.tipoEntrada !== 'PROMOCION' && <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />}</Tooltip>
-                                            <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon className='icon-color' onClick={() => handleSalida(item)} />}</Tooltip>
-
-                                            <Tooltip title="Corrección" ><EditNoteIcon className='icon-color' onClick={() => handleEditDemanda(item.id)} /></Tooltip>
+                                        <TableCell align="center">
+                                        <Stack direction="row">
+                                            <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDigitalizacion(item)}} />}</Tooltip>
+                                            <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDownloadDocumento(item)}} />}</Tooltip>
+                                            <Tooltip title="Impresión de sello"><ApprovalIcon className='icon-color' onClick={(event) => {event.stopPropagation();handleDownloadSello(item)}} /></Tooltip>
+                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA') && item.tipoEntrada !== 'PROMOCION' && <PrintIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDownloadCaratula(item)}} />}</Tooltip>
+                                            <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon className='icon-color' onClick={(event) => {event.stopPropagation();handleSalida(item)}} />}</Tooltip>
+                                        </Stack>
                                         </TableCell>
 
                                     </StyledTableRow>
