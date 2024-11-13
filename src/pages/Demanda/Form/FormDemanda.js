@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useRef } from "react";
 import {
   TextField,
   IconButton,
@@ -34,6 +34,8 @@ export default function FormDemanda({
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { juicioId, nombreJuicio, materia } = location.state || {};
+  const anexoRefs = useRef([]);
+  const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
@@ -139,6 +141,11 @@ export default function FormDemanda({
 
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
+
+    setTimeout(() => {
+      const lastAnexoRef = anexoRefs.current[anexos.length];
+      if (lastAnexoRef) lastAnexoRef.focus();
+    }, 0);
   };
 
   const handleAnexoChange = (index, value) => {
@@ -146,6 +153,10 @@ export default function FormDemanda({
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
+
+    const newAnexosErrors = [...anexosErrors];
+    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+    setAnexosErrors(newAnexosErrors);
   };
 
   const fieldsMap = {
@@ -235,6 +246,20 @@ export default function FormDemanda({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
+
+    const newAnexosErrors = anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
+    setAnexosErrors(newAnexosErrors);
+
+    const errors = newAnexosErrors.filter((error) => error !== "");
+    if (errors.length === 1) {
+      const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
+      showSnackbar(errorMessage, "error");
+      return;
+    } else if (errors.length > 0) {
+      const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
+      showSnackbar(errorMessage, "error");
+      return;
+    }
 
     setIsEditAnexos(false);
     setModalOpen(true);
@@ -410,7 +435,7 @@ export default function FormDemanda({
           <Grid sx={{ mt: 4 }}>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={1}>
-                <Typography variant="h6">Actor: </Typography>
+                <Typography>Actor: </Typography>
               </Grid>
 
               <Grid item xs={4} mb={2} ml={7}>
@@ -526,7 +551,7 @@ export default function FormDemanda({
 
             <Grid container spacing={2}>
               <Grid item xs={12} sm={1}>
-                <Typography variant="h6">Demandado: </Typography>
+                <Typography>Demandado: </Typography>
               </Grid>
 
               <Grid item xs={4} mb={2} ml={7}>
@@ -650,7 +675,7 @@ export default function FormDemanda({
                 <Grid container spacing={2}>
 
                   <Grid item xs={12} sm={1}>
-                    <Typography variant="h6">Motivo edición: </Typography>
+                    <Typography>Motivo edición: </Typography>
                   </Grid>
 
                   <Grid item xs={10} mb={2} ml={7}>
@@ -687,7 +712,7 @@ export default function FormDemanda({
 
             <Grid container spacing={12}>
               <Grid item xs={12} sm={1} mt={2}>
-                <Typography variant="h6">Anexos: </Typography>
+                <Typography>Anexos: </Typography>
               </Grid>
 
               <Grid item xs={10} mb={2} ml={7}>
@@ -703,9 +728,14 @@ export default function FormDemanda({
                         label={`Anexo ${index + 1}`}
                         fullWidth
                         value={anexo}
-                        onChange={(e) =>
-                          handleAnexoChange(index, e.target.value)
-                        }
+                        onChange={(e) => handleAnexoChange(index, e.target.value)}
+                        inputRef={(el) => (anexoRefs.current[index] = el)}
+                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
+                        FormHelperTextProps={{
+                          style: {
+                            color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
+                          },
+                        }}
                       />
                     </Grid>
                     <Grid item >

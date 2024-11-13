@@ -100,7 +100,7 @@ const Institucion = () => {
                 <SearchInput
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar "
+                    placeholder="Buscar..."
                     ariaLabel="Campo de busqueda para instituciones"
                     tooltipTitle="Escriba para buscar"
                     onKeyDown={(e) => e.key === 'Enter' && loadInstituciones(searchQuery)}

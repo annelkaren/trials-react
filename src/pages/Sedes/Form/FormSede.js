@@ -469,7 +469,7 @@ return (
                 <TextField
                     name="extension"
                     inputProps={{maxLength: 6}}
-                    label="Extension (Opcional)"
+                    label="Extensión (Opcional)"
                     variant="outlined"
                     fullWidth
                     value={formData.extension}
@@ -502,7 +502,7 @@ return (
                         color="primary"
                         />
                     }
-                    label="Activar Sede"
+                    label="Activar sede"
                     />
                     {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                 </FormControl>

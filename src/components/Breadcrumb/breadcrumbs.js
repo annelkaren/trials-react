@@ -4,12 +4,14 @@ import breadcrumbConfig from "./breadcrumbConfig";
 import { Breadcrumbs as MUIBreadcrumbs, Typography, Box } from "@mui/material";
 import useMenuItems from "../../hooks/Menu/useMenuItems";
 import { useJuicio } from "./JuicioContext";
+import { useExpediente } from "./ExpedienteContext";
 
 const Breadcrumbs = () => {
   const location = useLocation();
   const pathnames = location.pathname.split("/").filter((x) => x);
   const { items } = useMenuItems();
   const { juicioSeleccionado } = useJuicio();
+  const { expedienteSeleccionado } = useExpediente();
 
   const breadcrumbs = pathnames.map((_, index, arr) => {
     const path = `/${arr.slice(0, index + 1).join("/")}`;
@@ -65,6 +67,20 @@ const Breadcrumbs = () => {
     filteredBreadcrumbs.push({
       path: `/api/workflow/demanda/${juicioSeleccionado.id}`,
       label: juicioSeleccionado.nombre,
+    });
+  }
+
+  if (location.pathname === '/api/bandeja/expediente') {
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado,
+    });
+  }
+
+  if(location.pathname === '/api/bandeja/expediente/agregarAcuerdo'){
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado + " / crear acuerdo",
     });
   }
 

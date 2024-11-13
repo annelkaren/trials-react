@@ -50,7 +50,7 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, message }) => {
           style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
           className="button-save"
         >
-          Si, eliminar
+          Sí, eliminar
         </Button>
       </DialogActions>
     </Dialog>

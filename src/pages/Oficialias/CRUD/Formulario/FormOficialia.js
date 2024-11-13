@@ -12,7 +12,6 @@ import {
   FormControl,
   Divider,
   Autocomplete,
-  Switch,
   FormLabel,
   Typography,
   Checkbox,
@@ -21,10 +20,8 @@ import {
 import { addOficialia, updateOficialia, fetchOficialiasById } from '../../OficialiasService';
 import { fetchSedesDomicilio } from '../../../Sedes/SedeService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { fetchJuzgadoById } from '../../../../shared/services/JuzgadosService';
 import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
 import { useNavigate } from 'react-router-dom';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
@@ -139,7 +136,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const loadJuzgados = async () => {
     try {
       const juzgadosData = await fetchJuzgadosAutocomplete(token, 0, 20);
-      setJuzgados(juzgadosData.content || []);
+      setJuzgados(juzgadosData || []);
     } catch (error) {
       console.error('Error al obtener los Juzgados:', error);
     }
@@ -500,13 +497,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         <Grid item xs={12} sm={12} >
           <Grid item xs={8}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
-              <InputLabel id="sede-label">Domicilios</InputLabel>
+              <InputLabel id="sede-label">Domicilio</InputLabel>
               <Select
                 labelId="sede-label"
                 name="sede.id"
                 value={formData.sede.id}
                 onChange={handleChange}
-                label="Domicilios"
+                label="Domicilio"
                 error={!!errorMessages['sede.id']}
               >
                 {sedes.map((sede) => (

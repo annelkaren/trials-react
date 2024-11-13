@@ -109,11 +109,9 @@ const CarpetaTable = ({
                                         <Tooltip title="Impresión de sello">
                                             <ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} />
                                         </Tooltip>
-                                        {(item.tipoEntrada === 'DEMANDA' || item.tipoEntrada === 'PROMOCION') && (
                                             <Tooltip title="Impresión de carátula">
                                                 <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />
                                             </Tooltip>
-                                        )}
                                     </TableCell>
                                 </StyledTableRow>
                             ))}

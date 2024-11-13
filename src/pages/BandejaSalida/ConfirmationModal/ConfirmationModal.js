@@ -51,7 +51,7 @@ const ConfirmationModal = ({
       aria-describedby="modal-confirmar-salida-description"
     >
       <Box sx={modalStyle}>
-        <h3 id="modal-confirmar-salida-title">¿Confirmar Salida?</h3>
+        <h3 id="modal-confirmar-salida-title">¿Confirmar salida?</h3>
 
         {cartItems.length === 0 ? (
           <Typography id="modal-confirmar-salida-description">
@@ -132,7 +132,7 @@ const ConfirmationModal = ({
                 }}
                 className="button-save"
               >
-                {"Si, dar Salida"}
+                {"Sí, dar salida"}
               </Button>
             </Box>
           </>

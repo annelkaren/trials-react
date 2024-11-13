@@ -130,7 +130,7 @@ const Recepcion = () => {
             onConfirm={handleSubmit}
             title="¿Desea continuar ?"
             message="Se actualizara el estatus de los anexos en el sistema."
-            confirmationButton="Si, continuar"
+            confirmationButton="Sí, continuar"
             closeButton="No, cancelar"
         />
 

@@ -8,11 +8,8 @@ trigger:
   - develop
 
 variables:
-  # Container registry service connection established during pipeline creation
-  dockerRegistryServiceConnection: '61927f2e-b580-4647-9b3a-6b59e0eb9f32'
   imageRepository: 'trialsreact'
   containerRegistry: 'pjpuebla.azurecr.io'
-  dockerfilePath: '**/Dockerfile'
   tag: '$(Build.BuildNumber)'
   vmImageName: 'ubuntu-latest'
 
@@ -51,13 +48,12 @@ stages:
             condition: and(succeeded(), in(variables['Build.SourceBranch'], 'refs/heads/develop', 'refs/heads/main'))
             displayName: Build and push an image to container registry
             inputs:
-              command: buildAndPush
+              containerRegistry: 'pjpueblanov'
               repository: $(imageRepository)
-              dockerfile: $(dockerfilePath)
-              containerRegistry: $(dockerRegistryServiceConnection)
+              command: 'buildAndPush'
+              Dockerfile: '**/Dockerfile'
               tags: |
                 $(tag)
-
   - stage: Deploy
     dependsOn: Build
     jobs:

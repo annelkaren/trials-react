@@ -10,8 +10,8 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
     const formDemanda = '/api/workflow/demanda/add';
     const formFamiliar = '/api/workflow/demanda/familiar';
 
-    const materiaFamiliar = (materia === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
-    const navigateForm = materiaFamiliar ? formDemanda : (materia === 'FAMILIAR' ? formFamiliar : formDemanda);
+    const materiaFamiliar = (materia.toUpperCase() === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
+    const navigateForm = materiaFamiliar ? formDemanda : (materia.toUpperCase() === 'FAMILIAR' ? formFamiliar : formDemanda);
 
     onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio });
     navigate(navigateForm, {
@@ -36,7 +36,7 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
                 <TableRow>
                   <TableCell colSpan={2} align="left">
                     <ListItemButton onClick={() => toggleMateria(materia)}>
-                      <Typography variant="h6" component="p" sx={{ flexGrow: 1 }}>
+                      <Typography  component="p" sx={{ flexGrow: 1, fontSize: '1.1rem' }}>
                         {materia}
                       </Typography>
                       {openMaterias[materia] ? <ExpandLess /> : <ExpandMore />}

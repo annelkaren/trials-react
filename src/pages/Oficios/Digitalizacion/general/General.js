@@ -179,7 +179,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                         ref={(el) => { references.current = el; }}
                     />
                 }
-                btnLeft="Cancelar"
+                btnLeft="Cerrar"
                 btnRight="Guardar"
                 widthGeneric="90%"
                 autoClose={false}

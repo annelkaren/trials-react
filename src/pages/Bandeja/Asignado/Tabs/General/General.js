@@ -1,140 +1,182 @@
-import { Box, Button, Divider, Grid, TextField, Typography } from "@mui/material";
+import React, { useEffect, useState, useContext } from 'react';
+import { Box, Button, Divider, Grid, Typography, TextField } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TablaActores from "./TablaActores";
-import { useState } from "react";
+import KeycloakConf from '../../../../../api/keycloakConf';
+import { fetchInfoExpediente } from '../../../../../shared/services/CarpetaService';
+import { useExpediente } from '../../../../../components/Breadcrumb/ExpedienteContext';
 
-const General = () => {
+
+const demandTypeConfig = {
+    laboral: {
+        tipo: "Laboral",
+        fields: [
+            { key: "tipoJuicio", label: "Tipo de juicio", editable: false },
+            { key: "juezAsignado", label: "Juez Asignado", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
+            { key: "tipoProcedimiento", label: "Tipo de procedimiento", editable: false },
+            { key: "rubros", label: "Rubros", editable: false },
+            { key: "etapaProcesal", label: "Etapa procesal", editable: false },
+        ],
+    },
+    penal: {
+        tipo: "Penal",
+        fields: [
+            { key: "tipoCausa", label: "Tipo de causa", editable: false },
+            { key: "juezAsignado", label: "Juez Asignado", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
+            { key: "asunto", label: "Asunto", editable: false },
+            { key: "etapaProcesal", label: "Etapa procesal", editable: false },
+        ],
+    },
+    exhorto: {
+        tipo: "Exhorto",
+        fields: [
+            { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
+        ],
+    },
+    other: {
+        tipo: "Mercantil, Civil, Familiar",
+        fields: [
+            { key: "tipoJuicio", label: "Tipo de Acciones", editable: false },
+            { key: "juezAsignado", label: "Juez Asignado", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
+            { key: "etapaProcesal", label: "Etapa procesal", editable: false },
+        ],
+    }
+};
+
+const General = ({item}) => {
+    const { getToken } = useContext(KeycloakConf);
+    const { setExpedienteSeleccionado } = useExpediente();
     const [general, setGeneral] = useState({
-        tipoProcedimiento: "PROCEDIMIENTOS ESPECIALES",
-        tipoJuicio: "Oralidad Familiar (Alimentos)",
-        tipoCausa: "Orden de aprensión",
-        juezAsignado: "Juan Ramon Santos Ayala",
-        fechaPresentacion: "26/12/2024 a las 9:10:00 horas.",
-        tipoProcedimientos2: "Jornadas inhumanas, arrendamiento de habitaciones, determinación de anriguedad, pago de prima de antiguerdad, indeminización por caso de muerte.",
-        asunto: "texto generico",
-        etapaProcesal: "FASE DE AUDIENCIA DE JUICIO",
-        tipoDemanda: "Laboral",
-        participantes: [
-            { tipo: "Actores", data: [{ id: 1, nombre: "Saul Santos Mendoza" }, { id: 2, nombre: "Miguel Lopez Sanchez" }] },
-            { tipo: "Demandados", data: [] },
-            { tipo: "Tercero Involucrado", data: [] }
-        ]
-    })
+        expediente: "",
+        tipoJuicio: "",
+        tipoCausa: "",
+        juezAsignado: "",
+        fechaPresentacion: "",
+        asunto: "",
+        tipoProcedimiento: "",
+        rubros: "",
+        etapaProcesal: "",
+        participantes: [],
+        razonDevolucion: ""
+    });
+    const [tipoDemanda, setTipoDemanda] = useState("");
+
+    const getTipoDemanda = (tipoJuicio, numExpediente) => {
+        if (!tipoJuicio) return "";
+        const tipoJuicioLower = tipoJuicio.toLowerCase();
+
+        const materias = ["laboral", "mercantil", "civil", "familiar", "penal", "exhorto"];
+        const tipoJuicios = ["oral", "tradicional", "mixto"];
+
+        const materia = materias.find(m => tipoJuicioLower.includes(m));
+        const procedimiento = tipoJuicios.find(p => tipoJuicioLower.includes(p));
+        
+        let demandType = materia;
+        let expedienteSeleccionado = "Expediente ";
+
+        if(materia){
+            if (materia === "mercantil" ||
+                materia === "civil" ||
+                materia === "familiar" ){
+                    demandType = "other";
+            }
+
+            if(procedimiento === "oral"){
+                expedienteSeleccionado = "Carpeta Digital ";
+            }
+
+            if(materia === "penal"){
+                expedienteSeleccionado = "Causa ";
+            }
+
+            if(materia === "exhorto"){
+                expedienteSeleccionado = "Exhorto ";
+            }
+        }
+        
+        //asigna expediente para breadcrums
+        expedienteSeleccionado = expedienteSeleccionado + numExpediente;
+        setExpedienteSeleccionado(expedienteSeleccionado);
+        localStorage.setItem('expedienteSeleccionado', JSON.stringify(expedienteSeleccionado));
+
+        return demandType;
+    };
     
+    const loadInfoExpediente = async () => {
+        const token = getToken();
+        try {
+            const response = await fetchInfoExpediente(token, item.id);
+            setGeneral(response);
+            const tipoDemanda = getTipoDemanda(response.tipoJuicio, response.expediente);
+            setTipoDemanda(tipoDemanda);
+        } catch (error) {
+            console.error('Error cargando información de expediente:', error);
+        }
+    };
+    
+    useEffect(() => {
+        loadInfoExpediente();
+    }, []);
+
     const handleDetalle = () => {
 
     }
+    const handleDeleteParticipante = (id) => {
+        setGeneral((prev) => ({
+            ...prev,
+            participantes: prev.participantes.map((participante) => ({
+                ...participante,
+                data: participante.data.filter((actor) => actor.id !== id),
+            })),
+        }));
+    };
+    
+    
+    const demandaConfig = demandTypeConfig[tipoDemanda] || {};
 
+    const capitalize = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 
     return <>
-        <Button variant="contained" className="button-save" onClick={handleDetalle}>
-            Detalle
-        </Button>
-        <form>
-            <Grid container spacing={2} sx={{ mt: 2 }}>
-
-                {general.tipoDemanda === "Laboral" && (
-                    <Grid item xs={4}>
-                        <TextField
-                            label="Tipo de procedimientos:"
-                            name="general.tipoProcedimiento"
-                            value={general.tipoProcedimiento}
-                            fullWidth
-                        />
-
-                    </Grid>
-                )
-
-                }
-                {general.tipoDemanda === "Oralidad" && (
-                    <Grid item xs={4}>
-                        <TextField
-                            label="Tipo de juicio:"
-                            name="general.tipoJuicio"
-                            fullWidth
-                            value={general.tipoJuicio}
-                        />
-
-                    </Grid>)
-                }
-
-
-                {general.tipoDemanda === "Penal" && (
-                    <Grid item xs={4}>
-                        <TextField
-                            label="Tipo de causa:"
-                            name="general.tipoCausa"
-                            fullWidth
-                            value={general.tipoCausa}
-                        />
-
-                    </Grid>
-                )}
-
-
-                <Grid item xs={4}>
-                    <TextField
-                        label="Juez Asignado:"
-                        name="general.juezAsignado"
-                        fullWidth
-                        value={general.juezAsignado}
-                    />
-
-                </Grid>
-                <Grid item xs={4}>
-                    <TextField
-                        label="Fecha de presentación:"
-                        name="general.fechaPresentacion"
-                        fullWidth
-                        value={general.fechaPresentacion}
-                    />
-
-                </Grid>
-
-                {general.tipoDemanda === "Laboral" && (
-                    <Grid item xs={4}>
-
-                        <TextField
-                            multiline
-                            rows={4}
-                            variant="outlined"
-                            label="Tipo de procedimientos 2:"
-                            name="general.tipoProcedimientos2"
-                            value={general.tipoProcedimientos2}
-                            fullWidth
-                        />
-
-                    </Grid>
-                )}
-
-                {general.tipoDemanda === "Penal" && (
-                    <Grid item xs={4}>
-                        <TextField
-                            label="Asunto:"
-                            name="general.asunto"
-                            fullWidth
-                            value={general.asunto}
-                        />
-
-                    </Grid>
-                )}
-
-                <Grid item xs={4}>
-                    <TextField
-                        label="Etapa procesal:"
-                        name="general.etapaProcesal"
-                        fullWidth
-                        value={general.etapaProcesal}
-                    />
-
-                </Grid>
-
+        <Grid container spacing={2}>
+            <Grid item xs={12} sm={12} md={4}>
+                <Button variant="contained" className="button-save" onClick={handleDetalle}>
+                    Detalle
+                </Button>
             </Grid>
+            <Grid item xs={12} sm={12} md={8}>
+            <Typography style={{ color: "Red" }}> {general.razonDevolucion || ""} </Typography>
+            </Grid>
+        </Grid>
 
-
+        <form>
+            <Grid container spacing={2} sx={{ mt: 2, mb: 5 }}>
+                {demandaConfig.fields?.map(field => (
+                    <Grid item xs={12} sm={12} md={4} sx={{ mb: 2 }} key={field.key}>
+                        {field.editable ? (
+                            <TextField
+                                label={field.label}
+                                name={`general.${field.key}`}
+                                value={general[field.key] || ""}
+                                onChange={(e) => setGeneral(prev => ({ ...prev, [field.key]: e.target.value }))}
+                                fullWidth
+                            />
+                        ) : (
+                            <>
+                                <Typography sx={{ fontWeight: 'bold', mb: 1 }}>
+                                    {field.label}:
+                                </Typography>
+                                <Typography>{general[field.key] || ""}</Typography>
+                            </>
+                        )}
+                    </Grid>
+                ))}
+            </Grid>
         </form>
 
         <Box sx={{ marginTop: 2 }}>
@@ -143,9 +185,9 @@ const General = () => {
 
         <Typography variant="h5">Participantes</Typography>
 
-        {general.participantes.map((participante) => (
+        {general.participantes.map((participante, index) => (
 
-            <Accordion>
+            <Accordion key={`accordion-header-${participante.tipo}-${index}`}>
                 <AccordionSummary
                     expandIcon={<ExpandMoreIcon />}
                     aria-controls="panel1-content"
@@ -153,11 +195,32 @@ const General = () => {
                 >
                     <Typography variant="body1">{participante.tipo}</Typography>
                 </AccordionSummary>
-                <AccordionDetails>
-                   {participante.tipo === "Actores" && (
-                        <TablaActores data={ participante.data } />
-                   )}
-                </AccordionDetails>
+                    <AccordionDetails>
+                        {/* Campos mostrados para expediente */}
+                        {participante.tipo === "Actor"  && (
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Actor"}  onDelete={handleDeleteParticipante} />
+                        )}
+                        {participante.tipo === "Demandado" && (
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Demandado"} onDelete={handleDeleteParticipante} />
+                        )}
+                        {participante.tipo === "Ministerio Público" && (
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} />
+                        )}
+                        {participante.tipo === "Tercero Involucrado" && (
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} />
+                        )}
+                        
+                        {/* Campos mostrados para penal */}
+                        {participante.tipo === "Víctimas" && (
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Víctimas"} onDelete={handleDeleteParticipante} />
+                        )}
+                        {participante.tipo === "Imputados" && (
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Imputados"} onDelete={handleDeleteParticipante} />
+                        )}
+                        {participante.tipo === "Parte Ofendida" && (
+                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} />
+                        )}
+                    </AccordionDetails>
             </Accordion>
 
         ))}

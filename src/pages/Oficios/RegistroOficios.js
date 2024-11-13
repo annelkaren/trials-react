@@ -375,9 +375,9 @@ const RegistroOficios = () => {
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
                 onConfirm={handlerCancel}
-                title="¿Salir sin generar Oficio?"
-                message="Se perderán los datos del Oficio"
-                confirmationButton="Si, salir"
+                title="¿Salir sin generar oficio?"
+                message="Se perderán los datos del oficio"
+                confirmationButton="Sí, salir"
                 closeButton="No, cancelar"
             />
         </>

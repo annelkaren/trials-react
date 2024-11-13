@@ -11,10 +11,12 @@ import {
   Stack,
   Tooltip,
   styled,
+  IconButton,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 import text from '../../../assets/Glosario';
+import CheckIcon from '@mui/icons-material/Check';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
@@ -28,6 +30,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 const JuzgadosTable = ({
   juzgados,
   onDelete,
+  onUpdateStatus,
   onEdit,
   pageable,
   page,
@@ -38,7 +41,7 @@ const JuzgadosTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
-      <PaginationGeneric
+        <PaginationGeneric
           pageable={pageable}
           page={page}
           setPage={setPage}
@@ -67,7 +70,7 @@ const JuzgadosTable = ({
                     <TableCell>{juzgado.nombre}</TableCell>
                     <TableCell>{juzgado.materia}</TableCell>
                     <TableCell>
-                      {juzgado.estado === "ACTIVE" ? <span>ACTIVO</span> : <span>INACTIVO</span>}
+                      {juzgado.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
@@ -77,6 +80,14 @@ const JuzgadosTable = ({
                             onDelete(juzgado.id, juzgado.nombre); // Llama a la función de eliminar
                           }}>
                           </DeleteIcon>
+                        </Tooltip>
+
+                        <Tooltip title={juzgado.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
+                          <CheckIcon className='icon-color' onClick={(event) => {
+                            event.stopPropagation();
+                            onUpdateStatus(juzgado); // Llama a la función de eliminar
+                          }}>
+                          </CheckIcon>
                         </Tooltip>
                       </Stack>
                     </TableCell>

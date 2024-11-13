@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import {
   TextField,
   Divider,
@@ -14,11 +14,8 @@ import {
   InputLabel,
 } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import KeycloakConf from "../../../api/keycloakConf";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function FormPromocion({
@@ -31,9 +28,17 @@ export default function FormPromocion({
 }) {
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const location = useLocation();
+  const anexoRefs = useRef([]);
+  const [anexosErrors, setAnexosErrors] = useState([]);
+
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
     setIsButtonClicked(true);
+
+    setTimeout(() => {
+      const lastAnexoRef = anexoRefs.current[anexos.length];
+      if (lastAnexoRef) lastAnexoRef.focus();
+    }, 0);
   };
 
   const handleAnexoChange = (index, value) => {
@@ -41,6 +46,10 @@ export default function FormPromocion({
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
+
+    const newAnexosErrors = [...anexosErrors];
+    newAnexosErrors[index] = newValue.length < 3 ? `El anexo debe tener al menos 3 caracteres.` : "";
+    setAnexosErrors(newAnexosErrors);
   };
 
   const handleRemoveAnexo = (index) => {
@@ -61,18 +70,18 @@ export default function FormPromocion({
       <form>
         <Grid container spacing={1} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography variant="h6">Actor: </Typography>
+            <Typography>Actor: </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography variant="h6" style={{ color: "gray" }}>
+            <Typography style={{ color: "gray" }}>
               {carpeta.actor}
             </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography variant="h6">Demandado: </Typography>
+            <Typography>Demandado: </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography variant="h6" style={{ color: "gray" }}>
+            <Typography style={{ color: "gray" }}>
               {carpeta.demandado || ""}
             </Typography>
           </Grid>
@@ -85,7 +94,7 @@ export default function FormPromocion({
         <Grid container spacing={2} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={4}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <Typography variant="h6" sx={{ minWidth: "150px" }}>
+              <Typography sx={{ minWidth: "150px" }}>
                 Tipo promoción
               </Typography>
               <FormControl
@@ -125,7 +134,7 @@ export default function FormPromocion({
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <Typography variant="h6" sx={{ minWidth: "150px" }}>
+              <Typography sx={{ minWidth: "150px" }}>
                 Anexos
               </Typography>
               <Box sx={{ flexGrow: 2 }}>
@@ -141,9 +150,14 @@ export default function FormPromocion({
                         label={`Anexo ${index + 1}`}
                         fullWidth
                         value={anexo}
-                        onChange={(e) =>
-                          handleAnexoChange(index, e.target.value)
-                        }
+                        onChange={(e) => handleAnexoChange(index, e.target.value)}
+                        inputRef={(el) => (anexoRefs.current[index] = el)}
+                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
+                        FormHelperTextProps={{
+                          style: {
+                            color: anexosErrors[index] ? "#d32f2f" : "inherit",
+                          },
+                        }}
                       />
                     </Grid>
                     <Grid item>

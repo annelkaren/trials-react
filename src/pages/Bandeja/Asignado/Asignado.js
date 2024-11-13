@@ -1,7 +1,7 @@
 import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
 import { useState } from "react";
-import { useLocation, useNavigate } from 'react-router-dom'; 
+import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General/General";
 import Historico from "./Tabs/Historico";
 import Documentos from "./Tabs/Documentos";
@@ -11,9 +11,11 @@ import Audiencias from "./Tabs/Audiencias";
 const Asignado = () => {
     const location = useLocation();
     const { item } = location.state || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+
+    
     const [tabvalue, setTabValue] = useState(0);
     const navigate = useNavigate();
-
+    
     const accion1 = () => {
         alert("Accion 1 lista");
     }
@@ -44,15 +46,16 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-        { tabvalue === 0 && ( <General /> ) }
+            {tabvalue === 0 && (<General item={item} />)}
 
-        { tabvalue === 1 && ( <Documentos /> )}
+            {tabvalue === 1 && (<Documentos  />)}
 
-        { tabvalue === 2 && ( <Acuerdos /> )}
+            {tabvalue === 2 && (<Acuerdos item={item} />)}
 
-        { tabvalue === 3 && ( <Audiencias /> )}
+            {tabvalue === 3 && (<Audiencias />)}
 
-        { tabvalue === 4 && ( <Historico />  )}
+            {tabvalue === 4 && (<Historico />)}
+
     </>
 }
 

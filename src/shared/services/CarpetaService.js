@@ -31,3 +31,17 @@ export const fetchPersonasByCarpetaId = async (token, carpetaId) => {
         throw error;
     }
 };
+
+export const fetchInfoExpediente = async (token, carpetaId) => {
+    try {
+        const response = await axios.get(`${urlCarpeta}/recepcion/${carpetaId}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener la información del expediente:', error);
+        throw error;
+    }
+};
