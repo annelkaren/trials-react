@@ -18,7 +18,7 @@ const Header = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   
   const token = getToken();
-  const userPayload = token ? JSON.parse(atob(token.split('.')[1])) : null; 
+  const userPayload = token ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), c => c.charCodeAt(0)))) : null;
   const firstName = userPayload ? userPayload.given_name : 'Nombre no disponible'; 
   const lastName = userPayload ? userPayload.family_name : 'Apellido no disponible';
   const userEmail = userPayload ? userPayload.email : 'Correo no disponible'; 
@@ -35,7 +35,7 @@ const Header = () => {
     <StyledAppBar position="fixed">
       <Toolbar sx={{ color: '#fff', background: '#636569'}}>
         <Box sx={{ flexGrow: 1 }} />
-        <Typography variant="h6">{firstName} {lastName}</Typography> 
+        <Typography variant="h7">{firstName} {lastName}</Typography> 
         <IconButton edge="end" color="inherit" onClick={handleClick}>
           <AccountCircle />
         </IconButton>

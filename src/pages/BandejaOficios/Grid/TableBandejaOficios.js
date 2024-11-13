@@ -102,7 +102,7 @@ const TableBandejaOficios = ({
           <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar"
+            placeholder="Buscar..."
             ariaLabel="Campo de busqueda para bandeja de oficios"
             tooltipTitle="Escriba para buscar"
             onKeyDown={(e) => e.key === "Enter" && loadBandeja()}
@@ -244,7 +244,7 @@ const TableBandejaOficios = ({
                               </Tooltip>
                             ) : null}
                             {item.estatus !== "CANCELADO" && (
-                              <Tooltip title="Cancelar Oficio">
+                              <Tooltip title="Cancelar oficio">
                                 <BlockIcon
                                   className="icon-color"
                                   onClick={() => handleCancelOficio(item)}

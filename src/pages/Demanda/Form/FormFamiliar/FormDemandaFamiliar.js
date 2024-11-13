@@ -1,5 +1,5 @@
 import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useRef } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
 import keycloakConf from "../../../../api/keycloakConf";
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -29,6 +29,8 @@ export default function FormDemandaFamiliar() {
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
+  const anexoRefs = useRef([]);
+  const [anexosErrors, setAnexosErrors] = useState([]);
 
   useEffect(() => {
     loadJuzgados();
@@ -174,8 +176,7 @@ export default function FormDemandaFamiliar() {
       link.click();
       navigate('/api/workflow/demanda');
     } catch (error) {
-      console.error('Error al agregar el documento:', error);
-      showSnackbar('¡Algo salió mal!', 'error');
+      showSnackbar(error.response.data[0].message, 'error');
     }
 
     setModalOpen(false);
@@ -197,6 +198,20 @@ export default function FormDemandaFamiliar() {
     e.preventDefault();
     const validacion = await validacionCampos();
     if (validacion) {
+      const newAnexosErrors = nuevoDocumento.anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
+      setAnexosErrors(newAnexosErrors);
+
+      const errors = newAnexosErrors.filter((error) => error !== "");
+      if (errors.length === 1) {
+        const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
+        showSnackbar(errorMessage, "error");
+        return;
+      } else if (errors.length > 0) {
+        const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
+        showSnackbar(errorMessage, "error");
+        return;
+      }
+
       setModalOpen(true);
     }
 
@@ -360,14 +375,15 @@ export default function FormDemandaFamiliar() {
   }
 
   const handleAddAnexo = () => {
-
-    let anexoTemp = nuevoDocumento.anexos;
-    anexoTemp.push('');
-
     setNuevoDocumento(prevState => ({
       ...prevState,
-      anexos: anexoTemp
+      anexos: [...prevState.anexos, '']
     }));
+
+    setTimeout(() => {
+      const lastAnexoRef = anexoRefs.current[nuevoDocumento.anexos.length];
+      if (lastAnexoRef) lastAnexoRef.focus();
+    }, 0);
   }
 
   const handleAnexoChange = (index, value) => {
@@ -380,6 +396,10 @@ export default function FormDemandaFamiliar() {
       ...prevState,
       anexos: newAnexo
     }));
+
+    const newAnexosErrors = [...anexosErrors];
+    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+    setAnexosErrors(newAnexosErrors);
 
   }
 
@@ -666,9 +686,14 @@ export default function FormDemandaFamiliar() {
                                 label={`Anexo ${index + 1}`}
                                 fullWidth
                                 value={anexo}
-                                onChange={(e) =>
-                                  handleAnexoChange(index, e.target.value)
-                                }
+                                onChange={(e) => handleAnexoChange(index, e.target.value)}
+                                inputRef={(el) => (anexoRefs.current[index] = el)}
+                                helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
+                                FormHelperTextProps={{
+                                  style: {
+                                    color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
+                                  },
+                                }}
                               />
                             </Grid>
                             <Grid item>

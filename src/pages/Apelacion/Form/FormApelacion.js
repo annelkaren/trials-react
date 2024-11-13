@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
   TextField,
   Divider,
@@ -33,10 +33,18 @@ export default function FormApelacion({
   setAnexos
 }) {
 
+  const anexoRefs = useRef([]);
+  const [anexosErrors, setAnexosErrors] = useState([]);
+
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
     setIsButtonClicked(true);
+
+    setTimeout(() => {
+      const lastAnexoRef = anexoRefs.current[anexos.length];
+      if (lastAnexoRef) lastAnexoRef.focus();
+    }, 0);
   };
 
   const handleAnexoChange = (index, value) => {
@@ -44,6 +52,10 @@ export default function FormApelacion({
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
+
+    const newAnexosErrors = [...anexosErrors];
+    newAnexosErrors[index] = newValue.length < 3 ? `El anexo debe tener al menos 3 caracteres.` : "";
+    setAnexosErrors(newAnexosErrors);
   };
 
   const handleRemoveAnexo = (index) => {
@@ -100,16 +112,16 @@ export default function FormApelacion({
       <form>
         <Grid container spacing={1} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography variant="h6">Actor: </Typography>
+            <Typography>Actor: </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography variant="h6" style={{ color: 'gray' }}>{carpeta.actor}</Typography>
+            <Typography style={{ color: 'gray' }}>{carpeta.actor}</Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography variant="h6">Demandado: </Typography>
+            <Typography >Demandado: </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography variant="h6" style={{ color: 'gray' }}>{carpeta.demandado || ''}</Typography>
+            <Typography style={{ color: 'gray' }}>{carpeta.demandado || ''}</Typography>
           </Grid>
         </Grid>
 
@@ -120,7 +132,7 @@ export default function FormApelacion({
         <Grid container spacing={2} sx={{ mt: 4 }}>
           <Grid item xs={6}>
             <Card>
-              <Typography variant="h6" sx={{ padding: 2 }}>Actores</Typography>
+              <Typography sx={{ padding: 2 }}>Actores</Typography>
               <List dense component="div" role="list">
                 {actores.map((actor) => (
                   <ListItemButton key={actor.tiposPartesId}>
@@ -142,7 +154,7 @@ export default function FormApelacion({
           
           <Grid item xs={6}>
             <Card>
-              <Typography variant="h6" sx={{ padding: 2 }}>Demandados</Typography>
+              <Typography sx={{ padding: 2 }}>Demandados</Typography>
               <List dense component="div" role="list">
                 {demandados.map((demandado) => (
                   <ListItemButton key={demandado.tiposPartesId}>
@@ -166,7 +178,7 @@ export default function FormApelacion({
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12} sm={6}>
             <TextField
-              label="Otro Nombre Actor"
+              label="Otro nombre actor"
               fullWidth
               value={otroNombreActor}
               onChange={handleOtroNombreActorChange}
@@ -175,7 +187,7 @@ export default function FormApelacion({
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
-              label="Otro Nombre Demandado"
+              label="Otro nombre demandado"
               fullWidth
               value={otroNombreDemandado}
               onChange={handleOtroNombreDemandadoChange}
@@ -187,7 +199,7 @@ export default function FormApelacion({
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Typography variant="h6" sx={{ minWidth: '150px' }}>Anexos</Typography>
+              <Typography sx={{ minWidth: '150px' }}>Anexos</Typography>
               <Box sx={{ flexGrow: 2 }}>
                 {anexos.map((anexo, index) => (
                   <Grid container key={index} sx={{ mb: 1 }} alignItems="center">
@@ -197,6 +209,13 @@ export default function FormApelacion({
                         fullWidth
                         value={anexo}
                         onChange={(e) => handleAnexoChange(index, e.target.value)}
+                        inputRef={(el) => (anexoRefs.current[index] = el)}
+                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
+                        FormHelperTextProps={{
+                          style: {
+                            color: anexosErrors[index] ? "#d32f2f" : "inherit",
+                          },
+                        }}
                       />
                     </Grid>
                     <Grid item>

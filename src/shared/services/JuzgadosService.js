@@ -78,6 +78,24 @@ export const deleteJuzgado = async (token, id) => {
 };
 
 
+export const updateStatus = async (token, id, status) => {
+    try {
+        const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}/status/${status}`,
+         {},
+         {
+           headers: {
+             Authorization: `Bearer ${token}`,
+           }
+         }
+        );
+   
+        return response.data;
+     } catch (error) {
+       console.log('Error al actualizar el estado del documento: ', error);
+       
+     }
+};
+
 export const fetchJuzgadoById = async (token, id) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
@@ -106,7 +124,6 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
         params.append("sort", encodeURI('materia.nombre'));
         params.append("sort", encodeURI('nombre'));
         params.append("key", key);
-        params.append("page", page);
         params.append("size", size);
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/autocomplete`, {
@@ -115,7 +132,7 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
             },
             params: params,
         });
-
+        console.log(response.data);
         return response.data;
     } catch (error) {
         console.error('Error al buscar juzgados:', error);

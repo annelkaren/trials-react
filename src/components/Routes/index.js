@@ -17,6 +17,7 @@ import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
+import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
@@ -409,6 +410,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <DigitalizacionOficios />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/expediente/agregarAcuerdo',
+        element: (
+          <ProtectedRoute>
+            <Acuerdo />
           </ProtectedRoute>
         )
       },

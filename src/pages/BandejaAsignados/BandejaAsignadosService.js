@@ -63,3 +63,19 @@ export const fetchNotificaciones = async (token, page = 0, size = 10, sort = '',
     throw error;
   }
 };
+
+
+export const deleteParticipante = async (token, id) => {
+  try {
+      const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/${id}`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+          },
+      });
+  
+      return response.data;
+  } catch (error) {
+      throw error;
+  }
+};

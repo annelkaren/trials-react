@@ -25,3 +25,7 @@
 .button-close:hover {
     background-color: #5a5d5f !important;
 }
+
+* {
+    font-family: 'Montserrat', sans-serif !important;
+}

@@ -37,6 +37,7 @@ export default function Apelacion() {
     demandado: ''
   });
   const [personas, setPersonas] = useState([]);
+  const [anexosErrors, setAnexosErrors] = useState([]);
 
   useEffect(() => {
     const obtenerDatos = async () => {
@@ -151,13 +152,22 @@ export default function Apelacion() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const invalidAnexos = anexos.filter(anexo => anexo.length < 3);
-    if (invalidAnexos.length > 0) {
-      showSnackbar("Todos los anexos deben tener al menos 3 caracteres.", "error");
-      return;
-    }
     if (selectedActorCheckboxes.length === 0 && selectedDemandadoCheckboxes.length === 0) {
       showSnackbar("Debe seleccionar al menos un actor o demandado.", "error");
+      return;
+    }
+    
+    const newAnexosErrors = anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
+    setAnexosErrors(newAnexosErrors);
+
+    const errors = newAnexosErrors.filter((error) => error !== "");
+    if (errors.length === 1) {
+      const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
+      showSnackbar(errorMessage, "error");
+      return;
+    } else if (errors.length > 0) {
+      const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
+      showSnackbar(errorMessage, "error");
       return;
     }
 

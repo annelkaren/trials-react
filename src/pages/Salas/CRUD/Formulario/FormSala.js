@@ -306,7 +306,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
                   color="primary"
                 />
               }
-              label="Activar Sala"
+              label="Activar sala"
             />
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>

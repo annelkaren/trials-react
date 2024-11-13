@@ -12,7 +12,6 @@ import {
   Tooltip,
   IconButton,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 import text from '../../../assets/Glosario';
 import CheckIcon from '@mui/icons-material/Check'; 
@@ -71,7 +70,7 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
                     <TableCell>
                     <Tooltip title={oficialia.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
-                      <IconButton
+                      <IconButton className='icon-color'
                         onClick={(event) => {
                           event.stopPropagation();
                           
@@ -87,7 +86,7 @@ const OficialiasTable = ({
               {oficialias.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} align="center">
-                    No hay oficialias disponibles.
+                    No hay oficialías disponibles.
                   </TableCell>
                 </TableRow>
               )}
