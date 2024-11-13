@@ -196,9 +196,9 @@ import {
           onClose={handleCloseDialog}
           onConfirm={handleConfirmSalida}
           message={dialogMessage}
-          title={"Confirmar Salida"}
+          title={"Confirmar salida"}
           btnLeft={"No, cancelar"}
-          btnRight={"Sí, dar Salida"}
+          btnRight={"Sí, dar salida"}
         />
   
         <ToastAlertInfo
