@@ -10,8 +10,8 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
     const formDemanda = '/api/workflow/demanda/add';
     const formFamiliar = '/api/workflow/demanda/familiar';
 
-    const materiaFamiliar = (materia === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
-    const navigateForm = materiaFamiliar ? formDemanda : (materia === 'FAMILIAR' ? formFamiliar : formDemanda);
+    const materiaFamiliar = (materia.toUpperCase() === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
+    const navigateForm = materiaFamiliar ? formDemanda : (materia.toUpperCase() === 'FAMILIAR' ? formFamiliar : formDemanda);
 
     onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio });
     navigate(navigateForm, {

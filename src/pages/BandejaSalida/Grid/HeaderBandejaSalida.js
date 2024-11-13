@@ -114,7 +114,7 @@ const HeaderBandejaSalida = ({
               labelId="select-responsable-entrega-label"
               value={formData?.respEntrega?.id || ""}
               onChange={handleResponsableChange}
-              label="Responsable_Entrega"
+              label="Responsable de la entrega"
               required
             >
               {encargadosCarrito.map((encargadoCarrito) => (

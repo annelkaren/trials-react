@@ -502,7 +502,7 @@ return (
                         color="primary"
                         />
                     }
-                    label="Activar Sede"
+                    label="Activar sede"
                     />
                     {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                 </FormControl>

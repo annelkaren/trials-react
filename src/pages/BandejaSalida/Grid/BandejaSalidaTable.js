@@ -100,12 +100,12 @@ const BandejaSalidaTable = ({
     setSelected([]);
 
     if (newItemsToAdd.length > 0) {
-      setToastTitle("Registros Agregados");
+      setToastTitle("Registros agregados");
       setToastMessage(
         "Se agregaron " + newItemsToAdd.length + " registros al carrito."
       );
     } else {
-      setToastTitle("Seleccione Registros");
+      setToastTitle("Seleccione registros");
       setToastMessage("Ningun registro seleccionado.");
     }
     setToastOpen(true);
