@@ -12,6 +12,7 @@ import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 import { generarFolio } from "./RegistroOficiosService";
+import { useNavigate } from "react-router-dom";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
@@ -24,7 +25,7 @@ const RegistroOficios = () => {
     const { getToken } = useContext(keycloakConf);
     const [carpeta, setCarpeta] = useState({});
     const references = useRef(); //refierencias hacia las importaciones
-
+    const navigate = useNavigate();
     const [formdata, setFormData] = useState({
         tipoOficio: "jurisdiccional",
         numeroExpediente: "",
@@ -118,6 +119,7 @@ const RegistroOficios = () => {
 
     const handlerCancel = () => {
         // Implementar la lógica para cancelar
+        navigate('/api/bandeja/oficios');
     };
 
     const handleValidate = async (imprimirMensaje = true) => {
@@ -186,7 +188,23 @@ const RegistroOficios = () => {
 
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={() => setModalOpen(true)} />
+            <Acciones accion1={validacionCampos} accion2={() => {
+                let informacionVacia = true;
+                for(const key of Object.keys(formdata) ){
+                    if(key != 'tipoOficio' && formdata[key] != ""){
+                       informacionVacia = false;                      
+                    }
+                }
+
+                if(informacionVacia){
+                    navigate('/api/bandeja/oficios');
+                }else{
+                    setModalOpen(true);
+                }
+
+                
+
+            } } />
             <Box sx={{ marginTop: 2, marginBottom: 4 }}>
                 <Divider />
             </Box>
