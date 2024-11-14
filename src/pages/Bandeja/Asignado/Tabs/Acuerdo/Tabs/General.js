@@ -207,12 +207,14 @@ const General = ({
         </Grid>
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
-          
-        <Grid item sm={8}>
+
+            <Grid item sm={8}>
                 <TextField
                     label="Resumen"
                     fullWidth
                     name="general.resumen"
+                    onChange={(e) => handleInputChange(e)}
+                    value={formData.general.resumen}
                     variant="outlined"
                     error={!!errors["general.resumen"]}
                     helperText={errors["general.resumen"]} />
@@ -231,7 +233,7 @@ const General = ({
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
 
-        <Grid item sm={8}>
+            <Grid item sm={8}>
                 <Typography variant="body1">Promociones relacionadas</Typography>
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
@@ -271,8 +273,10 @@ const General = ({
                 </TableContainer>
             </Grid>
 
-          
+
         </Grid>
+
+        
 
     </>)
 }
