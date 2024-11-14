@@ -63,9 +63,10 @@ const AcuerdoNotificacion = () => {
                             onChange={handleNotificarA}
                             label="Tamaño de papel"
                         >
-                            <MenuItem value="demandado">Partes demandadas</MenuItem>
+                            <MenuItem value="actor">Parte actora</MenuItem>
+                            <MenuItem value="demandado">Parte demandada</MenuItem>
                             <MenuItem value="ambos">Ambos</MenuItem>
-                            <MenuItem value="OTROS">Otros</MenuItem>
+                            <MenuItem value="otros">Otros</MenuItem>
                         </Select>
                     </FormControl>
                 </Grid>
