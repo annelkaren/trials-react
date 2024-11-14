@@ -545,7 +545,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               {formData.materiaNombres.length > 0 && (
                 <>
 
-                  <Typography variant="h6" sx={{ minWidth: '150px' }}>Materias seleccionadas</Typography>
+                  <Typography sx={{ minWidth: '150px' }}>Materias seleccionadas</Typography>
 
                   <Box >
                     {formData.materiaNombres.map((materia, index) => (
@@ -604,7 +604,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
               {juzgadosSeleccionados.length > 0 && (
                 <>
-                  <Typography variant="h6" sx={{ minWidth: '150px' }}>Juzgados seleccionados</Typography>
+                  <Typography sx={{ minWidth: '150px' }}>Juzgados seleccionados</Typography>
                   <Box >
                     {juzgadosSeleccionados.map((juzgado, index) => (
                       <Chip

@@ -408,7 +408,6 @@ const FormPersona = ({ token, onEdit }) => {
       estado: { required: true },
       correoElectronico: { required: true },
       celular: { required: true, pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
-      centroTrabajo: { required: true },
       escolaridadId: { required: true },
       estadoCivilId: { required: true },
       telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
@@ -422,7 +421,7 @@ const FormPersona = ({ token, onEdit }) => {
     const tabFieldsMap = {
     
       0: ['nombre', 'apellidoPaterno', 'curp', 'fechaNacimiento', 'sexo','ocupacion',
-           'estado', 'centroTrabajo','escolaridadId',
+           'estado', 'escolaridadId',
            'estadoCivilId','telefono'
       ],
       1: ['domicilio.calle', 'domicilio.exterior', 'domicilio.estadoRepublica', 'domicilio.municipio', 'correoElectronico', 'celular',]
@@ -692,7 +691,7 @@ const FormPersona = ({ token, onEdit }) => {
               {errorMessages.ocupacion && <FormHelperText error>{errorMessages.ocupacion}</FormHelperText>}
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.centroTrabajo}>
+              <FormControl fullWidth variant="outlined">
                 <Autocomplete
                   options={centrosTrabajo}
                   getOptionLabel={(option) => option.nombre}
@@ -709,15 +708,11 @@ const FormPersona = ({ token, onEdit }) => {
                       {...params}
                       label="Centro de trabajo"
                       variant="outlined"
-                      error={!!errorMessages.centroTrabajo}
                     />
                   )}
                   value={centrosTrabajo.find((centro) => 
                     JSON.stringify({ id: centro.id, tipo: centro.tipo }) === persona.centroTrabajo) || null}
                 />
-                {errorMessages.centroTrabajo && (
-                  <FormHelperText error>{errorMessages.centroTrabajo}</FormHelperText>
-                )}
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
