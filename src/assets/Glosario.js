@@ -37,7 +37,9 @@ const Glosario = {
   FechaResolucion: "Fecha de resolución",
   FechaPublicacion: "Fecha de publicación",
   Resumen: "Resumen",
-  AccionesRapidas: "Acciones rapidas"
+  AccionesRapidas: "Acciones rapidas",
+  TipoAcuerdo: "Tipo",
+  Metodo: "Metodo"
 };
 
 export default Glosario;

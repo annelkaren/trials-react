@@ -1,10 +1,10 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "../../../../../components/Acciones/Acciones";
-import { Box, Checkbox, Divider, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow } from "@mui/material";
+import { Box, Checkbox, Divider, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState, useContext } from "react";
 import { fetchTipoPartesAcuerdo } from "./AcuerdoService";
 import keycloakConf from "../../../../../api/keycloakConf";
-
+import texto from '../../../../../assets/Glosario';
 
 const AcuerdoNotificacion = () => {
     const location = useLocation();
@@ -13,7 +13,7 @@ const AcuerdoNotificacion = () => {
     const [notificarA, setNotificarA] = useState("");
     const [especificar, setEspecificar] = useState("");
     const [partes, setPartes] = useState([]);
-    const [notiicados, setNotiicados] = useState([]);
+    const [notiicados, setNotificados] = useState([]);
     const { getToken } = useContext(keycloakConf);
 
     const accion1 = () => {
@@ -26,7 +26,7 @@ const AcuerdoNotificacion = () => {
     const handleNotificarA = async (e) => {
        setNotificarA(e.target.value);
         const response = await fetchTipoPartesAcuerdo(getToken(), item.carpetaId, e.target.value);
-        
+        setPartes(response);
     }
 
     const handleEspecificar = (e) => {
@@ -84,7 +84,14 @@ const AcuerdoNotificacion = () => {
 
                     <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                         <Table stickyHeader sx={{ minWidth: 750 }}>
-
+                        <TableHead>
+                            <TableRow>
+                                <TableCell className='table-header'></TableCell>
+                                <TableCell className='table-header'>{texto.Nombre}</TableCell>
+                                <TableCell className='table-header'>{texto.TipoAcuerdo}</TableCell>
+                                <TableCell className='table-header'>{texto.Metodo}</TableCell>
+                            </TableRow>
+                        </TableHead>
                             <TableBody>
                                 {partes.map((parte) => (
                                     <StyledTableRow
@@ -105,7 +112,7 @@ const AcuerdoNotificacion = () => {
                                         /></TableCell>
                                         <TableCell>{parte.nombre}</TableCell>
                                         <TableCell>{parte.tipo}</TableCell>
-
+                                        <TableCell>{parte.metodo}</TableCell>
                                     </StyledTableRow>
                                 ))}
                                 {partes.length === 0 && (
