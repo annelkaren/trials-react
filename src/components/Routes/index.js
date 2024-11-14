@@ -48,6 +48,7 @@ import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
+import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
 
 const router = createBrowserRouter([
   {
@@ -418,6 +419,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Acuerdo />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/audiencias',
+        element: (
+          <ProtectedRoute>
+            <BandejaAudienciasGenerales />
           </ProtectedRoute>
         )
       },

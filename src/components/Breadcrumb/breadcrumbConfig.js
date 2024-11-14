@@ -1,7 +1,7 @@
 const breadcrumbConfig = {
     '/': 'Inicio',
     '/home': 'Inicio',
-    '/api/core/juzgados': 'Órgano jurisdiccional',
+    '/api/core/juzgados': 'Juzgados',
     '/api/core/oficialias': 'Oficialías',
     '/api/core/personas': 'Personal',
     '/api/core/instituciones': 'Instituciones',
@@ -32,6 +32,7 @@ const breadcrumbConfig = {
     '/api/workflow/apelacion': 'Apelación',
     '/api/bandeja/recepcion': 'Recepción',
     '/api/bandeja/asignados': 'Asignado',
+    '/api/bandeja/audiencias': 'Audiencias'
 };
   
 export default breadcrumbConfig;
