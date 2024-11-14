@@ -1,7 +1,7 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
-import {  Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import { useContext, useEffect, useState } from "react";
@@ -16,19 +16,19 @@ const Acuerdos = ({ item }) => {
     const { getToken } = useContext(keycloakConf);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
-   
+
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
     useEffect(() => {
-        loadAcuerdos(); 
-    }, []); 
-    
+        loadAcuerdos();
+    }, []);
+
     const loadAcuerdos = async () => {
         const token = getToken();
         try {
             const acuerdosData = await fetchGetAcuerdos(token, 0, 10, item.carpetaId);
-            
+
             setAcuerdos(acuerdosData.content);
             setPageable(acuerdosData.page);
         } catch (error) {
@@ -51,10 +51,16 @@ const Acuerdos = ({ item }) => {
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
 
-        
+
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item }
-        }); 
+        });
+    }
+
+    const handleShowRegistro = (acuerdo) => {
+        if(acuerdo.estatus === "PUBLICADO"){
+             navigate('/api/workflow/acuerdo/acuerdoNotificacion');
+        }
     }
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -70,9 +76,9 @@ const Acuerdos = ({ item }) => {
 
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
-               
+
                 <ButtonAdd onClick={handleAddAcuerdos} />
-              
+
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />
             </Box>
@@ -84,11 +90,11 @@ const Acuerdos = ({ item }) => {
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell className='table-header'>{ texto.NumAcuerdo }</TableCell>
-                                <TableCell className='table-header'>{ texto.FechaPublicacion }</TableCell>
-                                <TableCell className='table-header'>{ texto.Resumen }</TableCell>
-                                <TableCell className='table-header'>{ texto.Estatus }</TableCell>
-                                <TableCell className='table-header'>{ texto.AccionesRapidas }</TableCell>
+                                <TableCell className='table-header'>{texto.NumAcuerdo}</TableCell>
+                                <TableCell className='table-header'>{texto.FechaPublicacion}</TableCell>
+                                <TableCell className='table-header'>{texto.Resumen}</TableCell>
+                                <TableCell className='table-header'>{texto.Estatus}</TableCell>
+                                <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
 
 
                             </TableRow>
@@ -97,7 +103,7 @@ const Acuerdos = ({ item }) => {
                             {(acuerdos ?? [])
                                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                                 .map((acuerdo) => (
-                                    <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }}>
+                                    <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }} onClick={() => handleShowRegistro(acuerdo)} >
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
                                         <TableCell>{acuerdo.fechaPublicacion}</TableCell>
                                         <TableCell>{acuerdo.resumen}</TableCell>
@@ -105,17 +111,15 @@ const Acuerdos = ({ item }) => {
 
                                         <TableCell>
 
-                                            {(acuerdo.estatus != 'Creado') && (
-                                                <IconButton onClick={handleOpen}>
-                                                    <TaskIcon />
-                                                </IconButton>
-                                            )}
 
-                                            {(acuerdo.estatus != 'Creado') && (
-                                                <IconButton onClick={handleOpen}>
-                                                    <NotificationsNoneIcon />
-                                                </IconButton>
-                                            )}
+                                            <IconButton onClick={handleOpen}>
+                                                <TaskIcon />
+                                            </IconButton>
+
+                                            <IconButton onClick={handleOpen}>
+                                                <NotificationsNoneIcon />
+                                            </IconButton>
+
 
                                             <IconButton>
                                                 <LibraryBooksIcon />

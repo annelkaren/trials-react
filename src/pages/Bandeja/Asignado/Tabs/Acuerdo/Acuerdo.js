@@ -43,7 +43,7 @@ const Acuerdo = () => {
             promocionesRelacionadas: []
         },
         acuerdo: {
-            acuerdoId:"251",
+            acuerdoId:"201",
             tamanioPapel: "",
             textoEditor: "",
             acuerdoPublicado: ""
@@ -103,21 +103,24 @@ const Acuerdo = () => {
     const handlerSave = async (publicarAcuerdo=false) => {
         try {
             const dataSend = {
+                acuerdoId: formdata.acuerdo.acuerdoId,
                 carpetaId: item.carpetaId,
                 documentoId: item.id,
                 tipoAcuerdo: formdata.general.tipoAcuerdo,
-                fechaResolucion: formdata.general.fechaResolucion,
+                fechaPublicacion: formdata.general.fechaResolucion,
                 etapaProcesal: formdata.general.etapaProcesal,
                 rubros: formdata.general.rubros,
                 promocionesRelacionadas: formdata.general.promocionesRelacionadas,
                 tamanioPapel: formdata.acuerdo.tamanioPapel,
                 textoEditor: formdata.acuerdo.textoEditor,
+                resumen: formdata.general.resumen
             }
 
-            
             if(publicarAcuerdo){
                 let response = await fetchPublicarAcuerdo(getToken(), dataSend);
-                navigate('/api/workflow/acuerdo/acuerdoNotificacion', response)
+                navigate('/api/workflow/acuerdo/acuerdoNotificacion',{
+                     state:{ item:response }
+                })
                 
                 showAlertValidate('Acuerdo publicado con éxito ', 'success', '¡Excelente!');
             }else{
@@ -125,9 +128,18 @@ const Acuerdo = () => {
                
                     showAlertValidate('Acuerdo actualizado con éxito ', 'success', '¡Excelente!');
                 }else{
-                    alert("FLUJO DE CREACIÓN: ")
+                   
                     let response = await crearAcuerdo(getToken(), dataSend);
+                    setFormData((prevState) => ({
+                        ...prevState,
+                        acuerdo: {
+                            ...prevState.acuerdo,
+                            acuerdoId: response.id
+                        }
+                    }));
+                       
     
+
                     loadPromociones();
                     showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
                 }
