@@ -682,7 +682,6 @@ export default function FormDemanda({
                     <TextField
                       multiline
                       placeholder="Motivo edición"
-                      rows={4}
                       fullWidth
                       variant="outlined"
                       value={razonEdicion}
@@ -697,10 +696,15 @@ export default function FormDemanda({
                         }
                       }}
                       error={!!errors.razonEdicion}
-                      helperText={errors.razonEdicion}
+                      helperText={
+                        <Box display="flex" justifyContent="space-between">
+                          <span>{errors.razonEdicion}</span>
+                          <span>{`${razonEdicion.length}/150 caracteres`}</span>
+                        </Box>
+                      }
+                      inputProps={{ maxLength: 150 }}
                       required={isEditRoute}
                     />
-
                   </Grid>
                 </Grid>
               </Grid>
