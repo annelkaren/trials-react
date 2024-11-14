@@ -1,15 +1,21 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "../../../../../components/Acciones/Acciones";
 import { Box, Checkbox, Divider, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow } from "@mui/material";
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { fetchTipoPartesAcuerdo } from "./AcuerdoService";
+import keycloakConf from "../../../../../api/keycloakConf";
+
 
 const AcuerdoNotificacion = () => {
     const location = useLocation();
     const { item } = location.state || {};
+    
     const [notificarA, setNotificarA] = useState("");
     const [especificar, setEspecificar] = useState("");
     const [partes, setPartes] = useState([]);
     const [notiicados, setNotiicados] = useState([]);
+    const { getToken } = useContext(keycloakConf);
+
     const accion1 = () => {
 
     }
@@ -17,13 +23,14 @@ const AcuerdoNotificacion = () => {
 
     }
 
-    const handleNotificarA = () => {
-
+    const handleNotificarA = async (e) => {
+       setNotificarA(e.target.value);
+        const response = await fetchTipoPartesAcuerdo(getToken(), item.carpetaId, e.target.value);
+        
     }
 
     const handleEspecificar = (e) => {
         setEspecificar(e.target.checked)
-
     }
 
     const handleCheckParte = () => {
@@ -56,8 +63,8 @@ const AcuerdoNotificacion = () => {
                             onChange={handleNotificarA}
                             label="Tamaño de papel"
                         >
-                            <MenuItem value="PARTESDEMANDADAS">Partes demandadas</MenuItem>
-                            <MenuItem value="AMBOS">Ambos</MenuItem>
+                            <MenuItem value="demandado">Partes demandadas</MenuItem>
+                            <MenuItem value="ambos">Ambos</MenuItem>
                             <MenuItem value="OTROS">Otros</MenuItem>
                         </Select>
                     </FormControl>

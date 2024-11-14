@@ -59,7 +59,9 @@ const Acuerdos = ({ item }) => {
 
     const handleShowRegistro = (acuerdo) => {
         if(acuerdo.estatus === "PUBLICADO"){
-             navigate('/api/workflow/acuerdo/acuerdoNotificacion');
+             navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
+                state: { item }
+             });
         }
     }
 
