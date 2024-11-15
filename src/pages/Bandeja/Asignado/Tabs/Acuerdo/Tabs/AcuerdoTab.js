@@ -137,7 +137,7 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validaci
             open={modalOpenPublicarOficio}
             onClose={() => setModalOpenPublicarOficio(false)}
             onConfirm={handlePublicarAcuerdo}
-            title="¿Publicar Acuerdo?"
+            title="Publica acuerdo"
             message={"Se publicara el acuerdo."}
             confirmationButton="Sí, publicar"
             closeButton="No, salir"

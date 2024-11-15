@@ -39,7 +39,7 @@ const Glosario = {
   Resumen: "Resumen",
   AccionesRapidas: "Acciones rapidas",
   TipoAcuerdo: "Tipo",
-  Metodo: "Metodo"
+  Metodo: "Método"
 };
 
 export default Glosario;
