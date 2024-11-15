@@ -150,9 +150,7 @@ const BandejaTable = ({
                                 {bandejas.map((item) => (
                                     <StyledTableRow
                                         key={item.id}
-                                        hover
-                                        onClick={() => handleEditDemanda(item.id)} // Acción al hacer click en la fila
-                                        style={{ cursor: 'pointer' }}>
+                                        hover>
                                         <TableCell>{item.folio}</TableCell>
                                         <TableCell>{item.expediente}</TableCell>
                                         <TableCell>{item.materia}</TableCell>
@@ -164,8 +162,9 @@ const BandejaTable = ({
                                             <Tooltip title="Digitalización">{!item.hasFile && <PictureAsPdfIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDigitalizacion(item)}} />}</Tooltip>
                                             <Tooltip title="Vista previa">{item.hasFile && <FindInPageIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDownloadDocumento(item)}} />}</Tooltip>
                                             <Tooltip title="Impresión de sello"><ApprovalIcon className='icon-color' onClick={(event) => {event.stopPropagation();handleDownloadSello(item)}} /></Tooltip>
-                                            <Tooltip title="Impresión de carátula">{(item.tipoEntrada === 'DEMANDA') && item.tipoEntrada !== 'PROMOCION' && <PrintIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDownloadCaratula(item)}} />}</Tooltip>
+                                            <Tooltip title="Impresión de carátula"><PrintIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDownloadCaratula(item)}} /></Tooltip>
                                             <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon className='icon-color' onClick={(event) => {event.stopPropagation();handleSalida(item)}} />}</Tooltip>
+                                            <Tooltip title="Corrección" ><EditNoteIcon className='icon-color' onClick={() => handleEditDemanda(item.id)} /></Tooltip>
                                         </Stack>
                                         </TableCell>
 
