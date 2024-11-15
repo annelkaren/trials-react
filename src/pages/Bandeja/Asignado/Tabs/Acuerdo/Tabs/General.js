@@ -1,16 +1,16 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { useState } from "react";
 
-const General = ({ 
+const General = ({
     formData,
     setFormData,
     handleInputChange,
-    errors, 
+    errors,
     etapasProcesales,
     tiposAcuerdos,
     promociones,
-    rubros  }) => {
-   
+    rubros }) => {
+
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubroAux, setRubroAux] = useState();
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -22,7 +22,7 @@ const General = ({
         },
     }));
 
-    
+
     const handleAddRubro = (value) => {
 
         let rubroSelected = value;
@@ -36,7 +36,7 @@ const General = ({
                     ...prevState,
                     general: {
                         ...prevState.general,
-                        rubros: [...prevState.general.rubros, rubroSelected.nombre ]
+                        rubros: [...prevState.general.rubros, rubroSelected.nombre]
                     }
                 }))
             }
@@ -58,7 +58,7 @@ const General = ({
     }
 
     const handleCheckPromocion = (promocion, isChecked) => {
-        
+
         setFormData(prevFormData => {
             //verificamos si el elemento seleccionado existe en el arreglo de promociones relacionadas:
             const existePromocion = prevFormData.general.promocionesRelacionadas.some(
@@ -110,7 +110,7 @@ const General = ({
                         {tiposAcuerdos.map((tipoAcuerdo) => (
                             <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.nombreAcuerdo}>
                                 {tipoAcuerdo.nombreAcuerdo}
-                            </MenuItem>  
+                            </MenuItem>
                         ))}
                     </Select>
                     <FormHelperText >{errors["general.tipoAcuerdo"] || ''}</FormHelperText>
@@ -186,7 +186,7 @@ const General = ({
                     <Paper
                         elevation={1}
                         sx={{ padding: 2, flex: 1, overflowY: "auto" }}
-                        
+
                     >
                         {formData.general.rubros.map((rubro) => (
                             <Chip
@@ -207,6 +207,32 @@ const General = ({
         </Grid>
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
+
+            <Grid item sm={8}>
+                <TextField
+                    label="Resumen"
+                    fullWidth
+                    name="general.resumen"
+                    onChange={(e) => handleInputChange(e)}
+                    value={formData.general.resumen}
+                    variant="outlined"
+                    error={!!errors["general.resumen"]}
+                    helperText={errors["general.resumen"]} />
+            </Grid>
+            <Grid item sm={4}>
+                <Typography variant="body1">Recomendaciones:</Typography>
+                <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: "auto" }}>
+                    {formData.general.promocionesRelacionadas.map((promocion) => (
+                        <Typography variant="body1" key={promocion.recomendacion}>{promocion.recomendacion}</Typography>
+                    ))}
+                </Paper>
+            </Grid>
+
+
+        </Grid>
+
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+
             <Grid item sm={8}>
                 <Typography variant="body1">Promociones relacionadas</Typography>
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
@@ -247,15 +273,10 @@ const General = ({
                 </TableContainer>
             </Grid>
 
-            <Grid item sm={4}>
-                <Typography variant="body1">Recomendaciones:</Typography>
-                <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: "auto" }}>
-                    {formData.general.promocionesRelacionadas.map((promocion) => (
-                        <Typography variant="body1" key={promocion.recomendacion}>{promocion.recomendacion}</Typography>
-                    ))}
-                </Paper>
-            </Grid>
+
         </Grid>
+
+        
 
     </>)
 }

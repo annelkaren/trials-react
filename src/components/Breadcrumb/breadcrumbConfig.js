@@ -1,7 +1,7 @@
 const breadcrumbConfig = {
     '/': 'Inicio',
     '/home': 'Inicio',
-    '/api/core/juzgados': 'Juzgados',
+    '/api/core/juzgados': 'Órgano jurisdiccional',
     '/api/core/oficialias': 'Oficialías',
     '/api/core/personas': 'Personal',
     '/api/core/instituciones': 'Instituciones',

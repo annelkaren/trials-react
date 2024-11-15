@@ -34,8 +34,12 @@ const Glosario = {
   Juez: "Juez",
   Horario: "Horario",
   NumAcuerdo: "Número de acuerdo",
-  FechaResolucion: "Fecha de publicación/resolución ?",
+  FechaResolucion: "Fecha de resolución",
+  FechaPublicacion: "Fecha de publicación",
   Resumen: "Resumen",
+  AccionesRapidas: "Acciones rapidas",
+  TipoAcuerdo: "Tipo",
+  Metodo: "Método",
   AccionesRapidas: "Acciones rapidas",
   numCarpeta: "Número de carpeta",
   lugar: "Lugar"

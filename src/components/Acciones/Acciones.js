@@ -1,7 +1,7 @@
 import { Box, Button, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 
-const Acciones = ({ accion1, textoBoton1 = "Guardar", accion2, textoAccion2 = "Cancelar" }) => {
+const Acciones = ({ accion1, textoBoton1 = "Guardar", accion2, textoAccion2 = "Cerrar" }) => {
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
     
     useEffect(() => {

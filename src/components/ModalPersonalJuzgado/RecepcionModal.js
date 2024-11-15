@@ -141,18 +141,18 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
 
                 <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2}}>
                     <Button
-                        variant="contained"
-                        className="button-save"
-                        onClick={handleReceive}
-                    >
-                        Recibir
-                    </Button>
-                    <Button
                         variant="outlined"
                         onClick={onClose}
                         className="button-close"
                     >
                         Cerrar
+                    </Button>
+                    <Button
+                        variant="contained"
+                        className="button-save"
+                        onClick={handleReceive}
+                    >
+                        Recibir
                     </Button>
                 </Box>
             </Box>

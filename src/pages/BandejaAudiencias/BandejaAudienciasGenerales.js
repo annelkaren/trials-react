@@ -50,10 +50,6 @@ const BandejaAudienciasGenerales = () => {
         loadBandejaAudiencia();
     };
 
-    const handleCancel = () => {
-        // navigate('/api/bandeja/entrada');
-    };
-
     const [date, time] = currentDateTime.split(', ');
 
     return (
@@ -64,7 +60,7 @@ const BandejaAudienciasGenerales = () => {
                         type="button"
                         variant="contained"
                         className="button-close"
-                        onClick={handleCancel}
+                        onClick={() => {}}
                         style={{ marginLeft: '10px' }}
                     >
                         Cerrar
