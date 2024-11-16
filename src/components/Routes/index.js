@@ -52,6 +52,9 @@ import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
 import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
 import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
+
+import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante'; 
+
 const router = createBrowserRouter([
   {
     path: '/',
@@ -398,8 +401,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
-      
-
+      {
+        path: '/api/agregar-participante',  
+        element: (
+          <ProtectedRoute>
+            <AgregarParticipante /> 
+          </ProtectedRoute>
+        ),
+      },
       {
         path: '/api/workflow/oficio/',
         element: (

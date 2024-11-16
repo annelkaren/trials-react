@@ -77,6 +77,13 @@ const Breadcrumbs = () => {
     });
   }
 
+  if (location.pathname === '/api/agregar-participante') {
+    filteredBreadcrumbs.push({
+      path: `/expediente/${expedienteSeleccionado}/api/agregar-participante`, 
+      label: `${expedienteSeleccionado} / Agregar participante`,  
+    });
+  }
+
   if(location.pathname === '/api/bandeja/expediente/agregarAcuerdo'){
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,

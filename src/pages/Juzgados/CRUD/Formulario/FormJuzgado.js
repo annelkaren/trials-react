@@ -48,7 +48,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const [tipoJuicioSelected, setTipoJuicioSelected] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
   const [esExhorto, setEsExhorto] = useState(false);
-
+  
   useEffect(() => {
     loadMaterias();
     loadSedesAndDomicilios();
