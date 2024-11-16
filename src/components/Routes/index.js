@@ -51,6 +51,8 @@ import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
 
+import Amparo from '../../pages/Amparo/Amparo';
+
 const router = createBrowserRouter([
   {
     path: '/',
@@ -431,7 +433,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
-
+      {
+        path: '/api/workflow/amparo',
+        element: (
+          <ProtectedRoute>
+            <Amparo />
+          </ProtectedRoute>
+        ),
+      },
     ],
   },
 ]);

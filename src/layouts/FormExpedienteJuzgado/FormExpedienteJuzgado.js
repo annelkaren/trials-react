@@ -7,7 +7,7 @@ import keycloakConf from '../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
 import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages}) => {
+const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
@@ -44,7 +44,9 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
   };
 
   const handleCancel = () => {
-    navigate('/api/bandeja/entrada');
+
+    const ruta = irAruta?irAruta:'/api/bandeja/entrada';
+    navigate(ruta);
   };
 
   const handleChange = (e) => {

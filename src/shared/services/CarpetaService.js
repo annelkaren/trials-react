@@ -45,3 +45,39 @@ export const fetchInfoExpediente = async (token, carpetaId) => {
         throw error;
     }
 };
+
+export const fetchCatalogos = async (token, catalogo) => {
+    const url = `${urlCarpeta}/enums/${catalogo}`;
+
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el catálogo', error);
+        throw error;
+    }
+
+};
+
+export const fetchNumeroPieza = async (token, data) => {
+    const url = `${urlCarpeta}/piezas/numPieza?clavePieza=${data.clavePieza}&carpetaId=${data.carpetaId}`;
+
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el numero de pieza:', error);
+        throw error;
+    }
+
+};

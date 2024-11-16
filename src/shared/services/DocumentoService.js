@@ -150,3 +150,18 @@ export const turnadoPersonalJuzgado = async (token, records) => {
     throw error;
   }
 };
+
+export const addAmparo = async (token, data) => {
+  try {
+      const response = await axios.post(`${urlCarpeta}/amparo`, data, {
+              headers: {
+                  Authorization: `Bearer ${token}`,
+                  'Content-Type': 'application/json'
+              },
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al guardar el amparo : ', error);
+      throw error;
+  }
+};
