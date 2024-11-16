@@ -97,7 +97,6 @@ const CarpetaTable = ({
                                 <StyledTableRow
                                     key={index}
                                     hover
-                                    style={{ cursor: 'pointer' }}
                                 >
                                     <TableCell>{item.folio}</TableCell>
                                     <TableCell>{item.expediente}</TableCell>

@@ -495,7 +495,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         </Grid>
 
         <Grid item xs={12} sm={12} >
-          <Grid item xs={8}>
+          <Grid item xs={12}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
               <InputLabel id="sede-label">Domicilio</InputLabel>
               <Select
@@ -517,10 +517,11 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
             <Grid item xs={6}>
               <Box mb={1}>
              
-                <FormLabel component="legend">Agregar materias:</FormLabel>
+                <FormLabel component="legend">Agregar materia:</FormLabel>
               </Box>
  
               <Select
+                sx={{ color: 'rgba(0, 0, 0, 0.6)' }}
                 value={materiaToAdd.id || ''}
                 onChange={(e) => {
                   const selectedValue = e.target.value;
