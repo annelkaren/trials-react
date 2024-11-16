@@ -43,7 +43,7 @@ const Acuerdo = () => {
             promocionesRelacionadas: []
         },
         acuerdo: {
-            acuerdoId:"301",
+            acuerdoId:"",
             tamanioPapel: "",
             textoEditor: "",
             acuerdoPublicado: ""
