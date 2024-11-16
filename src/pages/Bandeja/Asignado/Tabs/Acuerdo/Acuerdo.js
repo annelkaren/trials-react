@@ -210,6 +210,12 @@ const Acuerdo = () => {
         setTabValue(tabnewValue);
     }
 
+    const handleCancelButton = () => {
+        navigate('/api/bandeja/expediente',{
+            state: { item }
+        })
+    }
+
     return (
         <>
             <Acciones accion1={ () => { validacionCampos(false) }} accion2={() => { navigate("/api/bandeja/expediente") }} textoAccion2="CERRAR" />
