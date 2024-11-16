@@ -84,6 +84,13 @@ const Breadcrumbs = () => {
     });
   }
 
+  if(location.pathname === '/api/workflow/acuerdo/acuerdoNotificacion'){
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado + " /  notificaciones",
+    });
+  }
+
   return (
     <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1 }}>
       <MUIBreadcrumbs aria-label="breadcrumb" separator="/">
