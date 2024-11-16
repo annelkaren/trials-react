@@ -135,3 +135,27 @@ export const updateAnexos = async (token, id, anexos, motivoEdita) => {
     throw error;
   }
 };
+
+
+const urlRegistro = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/registro`;
+
+export const createDemandaAntigua = async (token, documentoSaveRecord, file) => {
+  const formData = new FormData();
+  
+  formData.append('documentoSaveRecord', JSON.stringify(documentoSaveRecord));
+  
+  formData.append('file', file);
+
+  try {
+    const response = await axios.post(urlRegistro, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al crear la demanda antigua:', error);
+    throw error;
+  }
+};

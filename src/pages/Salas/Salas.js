@@ -33,12 +33,12 @@ const Salas = () => {
 
     try {
       const salasData = await fetchSalas(token, page, rowsPerPage, '', searchQuery);
-      console.log(salasData);
+    
 
       setSalas(salasData.content);
       setPageable(salasData.page)
     } catch (error) {
-      console.log(error);
+    
 
       console.error('Error cargando salas:', error);
     } finally {

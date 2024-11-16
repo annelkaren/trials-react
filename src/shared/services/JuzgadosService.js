@@ -132,7 +132,7 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
             },
             params: params,
         });
-        console.log(response.data);
+    
         return response.data;
     } catch (error) {
         console.error('Error al buscar juzgados:', error);

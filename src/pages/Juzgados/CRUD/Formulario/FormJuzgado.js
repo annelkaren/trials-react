@@ -376,7 +376,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
                   color="primary"
                 />
               }
-              label="Activar juzgado"
+              label="Activar órgano jurisdiccional"
             />
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>

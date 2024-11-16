@@ -23,6 +23,22 @@ import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import DeleteIcon from "@mui/icons-material/Delete";
+import GenerarDemanda from "./GenerarDemanda";
+import RegistrosAntiguosForm from "../../RegistrosAntiguos/RegistrosAntiguosForm";
+
+// formularios
+import Actor from "./RegistrosDemanda/Actor";
+import Demandado from "./RegistrosDemanda/Demandado";
+import Anexo from "./RegistrosDemanda/Anexo";
+// utils
+import { crearActor, crearDemandado } from "./RegistrosDemanda/DemandaUtils/documentoUtils";
+// states
+import { 
+  initialActorFisica,
+  initialActorMoral,
+  initialDemandadoFisica,
+  initialDemandadoMoral,
+} from "./RegistrosDemanda/DemandaUtils/initialStates";
 
 export default function FormDemanda({
   isEditable,
@@ -61,27 +77,12 @@ export default function FormDemanda({
 
     return () => clearInterval(interval);
   }, []);
-  const [actorFisica, setActorFisica] = useState({
-    nombreActor: "",
-    apellidoPaternoActor: "",
-    apellidoMaternoActor: "",
-    pseudonimoActor: "",
-  });
 
-  const [actorMoral, setActorMoral] = useState({
-    nombreActorMoral: "",
-  });
+  const [actorFisica, setActorFisica] = useState(initialActorFisica);
+  const [actorMoral, setActorMoral] = useState(initialActorMoral);
+  const [demandadoFisica, setDemandadoFisica] = useState(initialDemandadoFisica);
+  const [demandadoMoral, setDemandadoMoral] = useState(initialDemandadoMoral);
 
-  const [demandadoFisica, setDemandadoFisica] = useState({
-    nombreDemandado: "",
-    apellidoPaternoDemandado: "",
-    apellidoMaternoDemandado: "",
-    pseudonimoDemandado: "",
-  });
-
-  const [demandadoMoral, setDemandadoMoral] = useState({
-    nombreDemandadoMoral: "",
-  });
 
   const [errors, setErrors] = useState({});
   const handleActorToggleChange = (event, newValue) => {
@@ -155,7 +156,10 @@ export default function FormDemanda({
     setAnexos(newAnexos);
 
     const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+    newAnexosErrors[index] =
+      value.length >= 3
+        ? ""
+        : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
   };
 
@@ -247,16 +251,22 @@ export default function FormDemanda({
     e.preventDefault();
     if (!validateForm()) return;
 
-    const newAnexosErrors = anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
+    const newAnexosErrors = anexos.map((anexo, index) =>
+      anexo.length < 3 ? index + 1 : ""
+    );
     setAnexosErrors(newAnexosErrors);
 
     const errors = newAnexosErrors.filter((error) => error !== "");
     if (errors.length === 1) {
-      const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
+      const errorMessage = `El anexo ${errors.join(
+        ", "
+      )} debe tener al menos 3 caracteres.`;
       showSnackbar(errorMessage, "error");
       return;
     } else if (errors.length > 0) {
-      const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
+      const errorMessage = `Los anexos ${errors.join(
+        ", "
+      )} deben tener al menos 3 caracteres.`;
       showSnackbar(errorMessage, "error");
       return;
     }
@@ -283,9 +293,9 @@ export default function FormDemanda({
     e.preventDefault();
 
     if (isEditRoute) {
-      handleSubmitEdicion(); // Si estamos en la ruta para editar
+      handleSubmitEdicion(); 
     } else {
-      handleSubmit(e); // Si no estamos en la ruta y estamos para crear una nueva
+      handleSubmit(e); 
     }
   };
 
@@ -294,36 +304,8 @@ export default function FormDemanda({
 
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
-      actor:
-        actorTab === 0
-          ? {
-            nombre: actorFisica.nombreActor,
-            apellidoPaterno: actorFisica.apellidoPaternoActor,
-            apellidoMaterno: actorFisica.apellidoMaternoActor,
-            pseudonimo: actorFisica.pseudonimoActor,
-            tipoPersona: "fisica",
-            tipoParte: 1,
-          }
-          : {
-            nombre: actorMoral.nombreActorMoral,
-            tipoPersona: "moral",
-            tipoParte: 1,
-          },
-      demandado:
-        demandadoTab === 0
-          ? {
-            nombre: demandadoFisica.nombreDemandado,
-            apellidoPaterno: demandadoFisica.apellidoPaternoDemandado,
-            apellidoMaterno: demandadoFisica.apellidoMaternoDemandado,
-            pseudonimo: demandadoFisica.pseudonimoDemandado,
-            tipoPersona: "fisica",
-            tipoParte: 2,
-          }
-          : {
-            nombre: demandadoMoral.nombreDemandadoMoral,
-            tipoPersona: "moral",
-            tipoParte: 2,
-          },
+      actor: crearActor(actorTab, actorFisica, actorMoral),
+      demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
       anexos: anexos,
       tipoJuicioId: tipoJuicioId,
     };
@@ -364,53 +346,14 @@ export default function FormDemanda({
   };
   return (
     <>
-      <Grid item xs={12}>
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            mb: 1,
-            pb: 2,
-          }}
-        >
-          <Box>
-            <Button
-              type="submit"
-              variant="contained"
-              className="button-save"
-              onClick={handleButtonClick}
-            >
-              Guardar
-            </Button>
-            <Button
-              variant="contained"
-              className="button-close"
-              onClick={handleClose}
-              sx={{ ml: 2 }}
-            >
-              Cerrar
-            </Button>
-          </Box>
+      <GenerarDemanda
+        handleButtonClick={handleButtonClick}
+        handleClose={handleClose}
+        fechaHoraActual={fechaHoraActual}
+      />
 
-          <Grid
-            item
-            xs={12}
-            sm={6}
-            md={6}
-            container
-            justifyContent="flex-end"
-            mt={1}
-          >
-            <Typography variant="body1">
-              Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-            </Typography>
-          </Grid>
-        </Box>
-        <Divider />
-      </Grid>
 
       <ConfirmationModal
-
         open={modalOpen && !isEditAnexos}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
@@ -420,7 +363,6 @@ export default function FormDemanda({
         closeButton="No, cancelar"
       />
       <ConfirmationModal
-
         open={modalOpen && isEditAnexos}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirmEditAnexos}
@@ -453,99 +395,16 @@ export default function FormDemanda({
             </Grid>
 
             {/* FORM ACTOR */}
-            <Grid container spacing={2} mt={1}>
-              <Grid sm={1}></Grid>
-
-              <Grid ml={7} item xs={10}>
-                {actorTab === 0 && (
-                  <Grid container spacing={2}>
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Nombre(s)"
-                        name="nombreActor"
-                        fullWidth
-                        value={actorFisica.nombreActor}
-                        onChange={(e) =>
-                          handleInputChange(e, setActorFisica, "nombreActor")
-                        }
-                        error={!!errors.nombreActor}
-                        helperText={errors.nombreActor}
-                        disabled={isEditable}
-                      />
-                    </Grid>
-
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Apellido paterno"
-                        name="apellidoPaternoActor"
-                        fullWidth
-                        value={actorFisica.apellidoPaternoActor}
-                        onChange={(e) =>
-                          handleInputChange(
-                            e,
-                            setActorFisica,
-                            "apellidoPaternoActor"
-                          )
-                        }
-                        error={!!errors.apellidoPaternoActor}
-                        helperText={errors.apellidoPaternoActor}
-                        disabled={isEditable}
-                      />
-                    </Grid>
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Apellido materno"
-                        name="apellidoMaternoActor"
-                        fullWidth
-                        value={actorFisica.apellidoMaternoActor}
-                        onChange={(e) =>
-                          handleInputChange(
-                            e,
-                            setActorFisica,
-                            "apellidoMaternoActor"
-                          )
-                        }
-                        disabled={isEditable}
-                      />
-                    </Grid>
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Pseudónimo"
-                        name="pseudonimoActor"
-                        fullWidth
-                        value={actorFisica.pseudonimoActor}
-                        onChange={(e) =>
-                          handleInputChange(
-                            e,
-                            setActorFisica,
-                            "pseudonimoActor"
-                          )
-                        }
-                        disabled={isEditable}
-                      />
-                    </Grid>
-                  </Grid>
-                )}
-
-                {actorTab === 1 && (
-                  <Grid item xs={12}>
-                    <TextField
-                      label="Nombre"
-                      name="nombreActorMoral"
-                      fullWidth
-                      value={actorMoral.nombreActorMoral}
-                      onChange={(e) =>
-                        handleInputChange(e, setActorMoral, "nombreActorMoral")
-                      }
-                      error={!!errors.nombreActorMoral}
-                      helperText={errors.nombreActorMoral}
-                      disabled={isEditable}
-                    />
-                  </Grid>
-                )}
-              </Grid>
-            </Grid>
-
+            <Actor
+              actorTab={actorTab}
+              actorFisica={actorFisica}
+              actorMoral={actorMoral}
+              handleInputChange={handleInputChange}
+              setActorFisica={setActorFisica}
+              setActorMoral={setActorMoral}
+              errors={errors}
+              isEditable={isEditable}
+            />
             {/* FORM DEMANDADO */}
             <Divider sx={{ my: 5 }} />
 
@@ -568,112 +427,23 @@ export default function FormDemanda({
               </Grid>
             </Grid>
 
-            <Grid container spacing={2} mt={1}>
-              <Grid sm={1}></Grid>
-
-              <Grid ml={7} item xs={10}>
-                {demandadoTab === 0 && (
-                  <Grid container spacing={2}>
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Nombre(s)"
-                        name="nombreDemandado"
-                        fullWidth
-                        value={demandadoFisica.nombreDemandado}
-                        onChange={(e) =>
-                          handleInputChange(
-                            e,
-                            setDemandadoFisica,
-                            "nombreDemandado"
-                          )
-                        }
-                        error={!!errors.nombreDemandado}
-                        helperText={errors.nombreDemandado}
-                        disabled={isEditable}
-                      />
-                    </Grid>
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Apellido paterno"
-                        name="apellidoPaternoDemandado"
-                        fullWidth
-                        value={demandadoFisica.apellidoPaternoDemandado}
-                        onChange={(e) =>
-                          handleInputChange(
-                            e,
-                            setDemandadoFisica,
-                            "apellidoPaternoDemandado"
-                          )
-                        }
-                        error={!!errors.apellidoPaternoDemandado}
-                        helperText={errors.apellidoPaternoDemandado}
-                        disabled={isEditable}
-                      />
-                    </Grid>
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Apellido materno"
-                        name="apellidoMaternoDemandado"
-                        fullWidth
-                        value={demandadoFisica.apellidoMaternoDemandado}
-                        onChange={(e) =>
-                          handleInputChange(
-                            e,
-                            setDemandadoFisica,
-                            "apellidoMaternoDemandado"
-                          )
-                        }
-                        disabled={isEditable}
-                      />
-                    </Grid>
-                    <Grid item xs={4}>
-                      <TextField
-                        label="Pseudónimo"
-                        name="pseudonimoDemandado"
-                        fullWidth
-                        value={demandadoFisica.pseudonimoDemandado}
-                        onChange={(e) =>
-                          handleInputChange(
-                            e,
-                            setDemandadoFisica,
-                            "pseudonimoDemandado"
-                          )
-                        }
-                        disabled={isEditable}
-                      />
-                    </Grid>
-                  </Grid>
-                )}
-                {/* Persona Moral de*/}
-                {demandadoTab === 1 && (
-                  <Grid item xs={12}>
-                    <TextField
-                      label="Nombre"
-                      name="nombreDemandadoMoral"
-                      fullWidth
-                      value={demandadoMoral.nombreDemandadoMoral}
-                      onChange={(e) =>
-                        handleInputChange(
-                          e,
-                          setDemandadoMoral,
-                          "nombreDemandadoMoral"
-                        )
-                      }
-                      error={!!errors.nombreDemandadoMoral}
-                      helperText={errors.nombreDemandadoMoral}
-                      disabled={isEditable}
-                    />
-                  </Grid>
-                )}
-              </Grid>
-            </Grid>
+            <Demandado
+              demandadoTab={demandadoTab}
+              demandadoFisica={demandadoFisica}
+              demandadoMoral={demandadoMoral}
+              handleInputChange={handleInputChange}
+              setDemandadoFisica={setDemandadoFisica}
+              setDemandadoMoral={setDemandadoMoral}
+              errors={errors}
+              isEditable={isEditable}
+            />
+ 
             {/* MOTIVO EDICIÓN */}
 
             {isEditRoute && isDemandaDataComplete && (
               <Grid item xs={12}>
                 <Divider sx={{ my: 5 }} />
                 <Grid container spacing={2}>
-
                   <Grid item xs={12} sm={1}>
                     <Typography>Motivo edición: </Typography>
                   </Grid>
@@ -708,66 +478,28 @@ export default function FormDemanda({
                   </Grid>
                 </Grid>
               </Grid>
-
             )}
 
-
             <Divider sx={{ my: 5 }} />
+            {/*  */}
 
+          {/* ANEXOS */}
             <Grid container spacing={12}>
               <Grid item xs={12} sm={1} mt={2}>
                 <Typography>Anexos: </Typography>
               </Grid>
 
-              <Grid item xs={10} mb={2} ml={7}>
-                {anexos.map((anexo, index) => (
-                  <Grid
-                    container
-                    alignItems="center"
-                    key={index}
-                    sx={{ mt: 2 }}
-                  >
-                    <Grid item xs>
-                      <TextField
-                        label={`Anexo ${index + 1}`}
-                        fullWidth
-                        value={anexo}
-                        onChange={(e) => handleAnexoChange(index, e.target.value)}
-                        inputRef={(el) => (anexoRefs.current[index] = el)}
-                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
-                        FormHelperTextProps={{
-                          style: {
-                            color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
-                          },
-                        }}
-                      />
-                    </Grid>
-                    <Grid item >
-                      <IconButton
-                        onClick={() => handleRemoveAnexo(index)}
-                        color="error"
 
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    </Grid>
-                  </Grid>
-                ))}
-
-                <Grid item xs={12}>
-                  <Box display="flex" justifyContent="flex-start" mt={2}>
-                    <Button
-                      startIcon={<AddCircleOutlineIcon />}
-                      variant="contained"
-                      onClick={handleAddAnexo}
-                    >
-                      Agregar Anexo
-                    </Button>
-                  </Box>
-                </Grid>
-              </Grid>
+              <Anexo
+                anexos={anexos}
+                handleAnexoChange={handleAnexoChange}
+                handleRemoveAnexo={handleRemoveAnexo}
+                handleAddAnexo={handleAddAnexo}
+                anexosErrors={anexosErrors}
+                anexoRefs={anexoRefs}
+              />
+         
             </Grid>
-
           </Grid>
         </form>
       </>

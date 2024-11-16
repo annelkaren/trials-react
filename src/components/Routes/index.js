@@ -53,6 +53,8 @@ import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
 
 import Amparo from '../../pages/Amparo/Amparo';
 
+import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
+import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 const router = createBrowserRouter([
   {
     path: '/',
@@ -441,6 +443,23 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: '/api/bandeja/audiencias',
+        element: (
+          <ProtectedRoute>
+            <BandejaAudienciasGenerales />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/registro',
+        element: (
+          <ProtectedRoute>
+            <RegistrosAntiguos />
+          </ProtectedRoute>
+        )
+      },
+
     ],
   },
 ]);
