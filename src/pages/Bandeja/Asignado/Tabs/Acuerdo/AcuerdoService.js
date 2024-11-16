@@ -99,6 +99,22 @@ export const crearAcuerdo = async (token, acuerdoData) => {
 };
 
 
+export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al publicar el acuerdo:', error);
+      throw error;
+  }
+};
+
+
 export const fetchGetAcuerdos = async (token, page = 0, size = 10, carpetaId, key) => {
   
   try {
@@ -119,3 +135,23 @@ export const fetchGetAcuerdos = async (token, page = 0, size = 10, carpetaId, ke
     throw error;
   }
 };
+
+export const fetchTipoPartesAcuerdo = async(token, carpetaId, tipoParte) =>{
+ 
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerTipoPartesAcuerdo/${carpetaId}/${tipoParte}`,{
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    
+    return response.data;
+
+  } catch (error) {
+    console.log('Error al obtener el tipo parte: ', error);
+    
+    
+  }
+
+}

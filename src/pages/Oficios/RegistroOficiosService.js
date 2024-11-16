@@ -39,7 +39,7 @@ export const obtenerOficioCargado = async (token, documentoId, tamanio) => {
     let formato = tamanio === 'o' ? true : false;
     try {
 
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/oficio/${formato}/${documentoId}`, {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/oficio/${documentoId}`, {
             responseType: 'arraybuffer',
             headers: {
                 Authorization: `Bearer ${token}`,

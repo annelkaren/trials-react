@@ -18,6 +18,8 @@ import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
 import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
+import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
+
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
@@ -48,6 +50,7 @@ import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
+import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
 
 const router = createBrowserRouter([
   {
@@ -418,6 +421,22 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Acuerdo />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/acuerdo/acuerdoNotificacion',
+        element: (
+          <ProtectedRoute>
+            <AcuerdoNotificacion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/audiencias',
+        element: (
+          <ProtectedRoute>
+            <BandejaAudienciasGenerales />
           </ProtectedRoute>
         )
       },

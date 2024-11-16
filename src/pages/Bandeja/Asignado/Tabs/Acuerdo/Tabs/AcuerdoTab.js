@@ -1,11 +1,13 @@
 import { Box, Button, Card, CardContent, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { useState } from "react";
+import {  useState } from "react";
 import { Editor } from "@tinymce/tinymce-react";
+import ConfirmationModal from "../../../../../../components/Modal/ConfirmationModal";
 
-const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
+const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validacionCampos }) => {
     const [template, setTemplate] = useState("");
     const [templates, setTemplates] = useState([{ id: 1, nombreCompleto: 'dsd' }]);
+    const [ modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
 
     const handleObtenerOficioCargado = () => {
 
@@ -15,9 +17,8 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
 
     }
 
-    const handlePublicarAcuerdo = () => {
+    const handlePublicarAcuerdo = () => { validacionCampos(true); }
 
-    }
 
     return <>
         <Grid container spacing={2} sx={{ mt: 2 }}>
@@ -80,7 +81,7 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item sm={12}>
-                <Button sx={{ mb: 2 }} variant="contained" className="button-save" onClick={handlePublicarAcuerdo}>
+                <Button sx={{ mb: 2 }} variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true) }>
                     <Typography variant="button">Publicar</Typography>
                 </Button>
 
@@ -131,6 +132,16 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors }) => {
             </Grid>
 
         </Grid>
+
+        <ConfirmationModal
+            open={modalOpenPublicarOficio}
+            onClose={() => setModalOpenPublicarOficio(false)}
+            onConfirm={handlePublicarAcuerdo}
+            title="Publica acuerdo"
+            message={"Se publicara el acuerdo."}
+            confirmationButton="Sí, publicar"
+            closeButton="No, salir"
+        />
     </>
 }
 

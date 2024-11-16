@@ -8,7 +8,7 @@ import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
 import { useNavigate, useLocation } from "react-router-dom";
-import { crearAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
+import { crearAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
 import { useExpediente } from "../../../../../components/Breadcrumb/ExpedienteContext";
 
 const Acuerdo = () => {
@@ -38,10 +38,12 @@ const Acuerdo = () => {
             tipoAcuerdo: "",
             fechaResolucion: "",
             etapaProcesal: "",
+            resumen: "",
             rubros: [],
             promocionesRelacionadas: []
         },
         acuerdo: {
+            acuerdoId:"301",
             tamanioPapel: "",
             textoEditor: "",
             acuerdoPublicado: ""
@@ -98,39 +100,66 @@ const Acuerdo = () => {
         }
     }
 
-    const handlerSave = async () => {
+    const handlerSave = async (publicarAcuerdo=false) => {
         try {
             const dataSend = {
+                acuerdoId: formdata.acuerdo.acuerdoId,
                 carpetaId: item.carpetaId,
                 documentoId: item.id,
                 tipoAcuerdo: formdata.general.tipoAcuerdo,
-                fechaResolucion: formdata.general.fechaResolucion,
+                fechaPublicacion: formdata.general.fechaResolucion,
                 etapaProcesal: formdata.general.etapaProcesal,
                 rubros: formdata.general.rubros,
                 promocionesRelacionadas: formdata.general.promocionesRelacionadas,
                 tamanioPapel: formdata.acuerdo.tamanioPapel,
                 textoEditor: formdata.acuerdo.textoEditor,
+                resumen: formdata.general.resumen
             }
 
-            console.log(dataSend);
+            if(publicarAcuerdo){
+                let response = await fetchPublicarAcuerdo(getToken(), dataSend);
+                navigate('/api/workflow/acuerdo/acuerdoNotificacion',{
+                     state:{ item:response }
+                })
+                
+                showAlertValidate('Acuerdo publicado con éxito ', 'success', '¡Excelente!');
+            }else{
+                if(formdata.acuerdo.acuerdoId){
+               
+                    showAlertValidate('Acuerdo actualizado con éxito ', 'success', '¡Excelente!');
+                }else{
+                   
+                    let response = await crearAcuerdo(getToken(), dataSend);
+                    setFormData((prevState) => ({
+                        ...prevState,
+                        acuerdo: {
+                            ...prevState.acuerdo,
+                            acuerdoId: response.id
+                        }
+                    }));
+                       
+    
 
-            let response = await crearAcuerdo(getToken(), dataSend);
-
-            loadPromociones();
-            showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
+                    loadPromociones();
+                    showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
+                }
+            }
+           
 
         } catch (error) {
 
         }
     };
 
-    const validacionCampos = () => {
+    const validacionCampos = (publicarAcuerdo) => {
 
+        
         let rules = {
             "general.tipoAcuerdo": { required: true },
             "general.fechaResolucion": { required: true },
             "general.etapaProcesal": { required: true },
             "general.rubros": { required: true },
+            "general.resumen": { required: true },
             "acuerdo.tamanioPapel": { required: true },
             "acuerdo.textoEditor": { required: true }
         }
@@ -143,15 +172,17 @@ const Acuerdo = () => {
         }
 
         setErrors(validationErrorsGeneral);
-
+        
         if (Object.keys(validationErrorsGeneral).length === 0) {
-            handlerSave();
+            handlerSave(publicarAcuerdo);
         }
+      
     }
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
 
+        
         // Verificar si el campo es uno que necesita la función de limpieza
         const caracterValue = (formatos[name] || ((val) => val))(value);
 
@@ -181,7 +212,7 @@ const Acuerdo = () => {
 
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={() => { navigate("/api/bandeja/expediente") }} textoAccion2="CERRAR" />
+            <Acciones accion1={ () => { validacionCampos(false) }} accion2={() => { navigate("/api/bandeja/expediente") }} textoAccion2="CERRAR" />
             <Box sx={{ marginTop: 2, marginBottom: 1 }}>
                 <Divider />
             </Box>
@@ -214,6 +245,7 @@ const Acuerdo = () => {
                             handleInputChange={handleInputChange}
                             setFormData={setFormData}
                             errors={errors}
+                            validacionCampos={validacionCampos}
                         />
                     )}
 
