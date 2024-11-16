@@ -218,7 +218,7 @@ const Acuerdo = () => {
 
     return (
         <>
-            <Acciones accion1={ () => { validacionCampos(false) }} accion2={() => { navigate("/api/bandeja/expediente") }} textoAccion2="CERRAR" />
+            <Acciones accion1={ () => { validacionCampos(false) }} accion2={ handleCancelButton } textoAccion2="CERRAR" />
             <Box sx={{ marginTop: 2, marginBottom: 1 }}>
                 <Divider />
             </Box>

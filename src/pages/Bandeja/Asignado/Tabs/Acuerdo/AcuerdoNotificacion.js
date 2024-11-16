@@ -14,13 +14,16 @@ const AcuerdoNotificacion = () => {
     const [especificar, setEspecificar] = useState("");
     const [partes, setPartes] = useState([]);
     const [notiicados, setNotificados] = useState([]);
+    const navigate = useNavigate();
     const { getToken } = useContext(keycloakConf);
 
     const accion1 = () => {
 
     }
     const accion2 = () => {
-
+        navigate('/api/bandeja/expediente',{
+            state: { item }
+        })
     }
 
     const handleNotificarA = async (e) => {
