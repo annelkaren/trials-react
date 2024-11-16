@@ -24,8 +24,6 @@ export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre =
 };
 
 export const create = async (token, nuevaSala) => {
-  console.log(nuevaSala);
-
   try {
 
     const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, nuevaSala, {

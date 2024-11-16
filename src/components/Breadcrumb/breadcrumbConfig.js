@@ -32,7 +32,8 @@ const breadcrumbConfig = {
     '/api/workflow/apelacion': 'Apelación',
     '/api/bandeja/recepcion': 'Recepción',
     '/api/bandeja/asignados': 'Asignado',
-    '/api/bandeja/audiencias': 'Audiencias'
+    '/api/bandeja/audiencias': 'Audiencias',
+    '/api/workflow/registro': 'Expedientes antiguos',
 };
   
 export default breadcrumbConfig;

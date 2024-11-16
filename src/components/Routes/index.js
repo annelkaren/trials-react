@@ -51,7 +51,7 @@ import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
 import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
-
+import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 const router = createBrowserRouter([
   {
     path: '/',
@@ -437,6 +437,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <BandejaAudienciasGenerales />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/registro',
+        element: (
+          <ProtectedRoute>
+            <RegistrosAntiguos />
           </ProtectedRoute>
         )
       },
