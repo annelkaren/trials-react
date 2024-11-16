@@ -10,6 +10,7 @@ spec:
       serviceAccountName: build-robot
       containers:
         - name: trials-ui
+          imagePullPolicy: Always
           image: pjpuebla.azurecr.io/trialsreact:0.0.1
           ports:
             - name: http
