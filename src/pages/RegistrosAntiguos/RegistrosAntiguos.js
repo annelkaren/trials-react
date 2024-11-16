@@ -115,7 +115,6 @@ export default function RegistrosAntiguos({
   const handleAddAnexo = () => {
 
     if (!isError) {
-      // console.log("se envia");
       setAnexos([...anexos, ""]);
 
       setTimeout(() => {
