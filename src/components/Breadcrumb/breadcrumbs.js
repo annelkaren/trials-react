@@ -87,7 +87,14 @@ const Breadcrumbs = () => {
   if(location.pathname === '/api/bandeja/expediente/agregarAcuerdo'){
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
-      label: expedienteSeleccionado + " / crear acuerdo",
+      label: expedienteSeleccionado + " / Agregar acuerdo",
+    });
+  }
+
+  if(location.pathname === '/api/workflow/acuerdo/acuerdoNotificacion'){
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado + " /  Notificaciones",
     });
   }
 
