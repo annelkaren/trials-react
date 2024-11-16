@@ -11,7 +11,7 @@ const breadcrumbConfig = {
     '/api/core/oficialias/editar_oficialia': 'Editar oficialía',
     '/api/core/instituciones/crear_institucion': 'Agregar institución',
     '/api/core/instituciones/editar_institucion': 'Editar institución',
-    '/api/core/juzgados/crear_juzgado': 'Agregar juzgado',
+    '/api/core/juzgados/crear_juzgado': 'Agregar órgano jurisdiccional',
     '/api/core/juzgados/editar_juzgado': 'Editar juzgado',
     '/api/core/sedes': 'Sedes',
     '/api/core/sedes/add': 'Agregar sede',
