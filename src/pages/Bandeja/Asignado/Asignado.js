@@ -10,10 +10,12 @@ import Audiencias from "./Tabs/Audiencias";
 
 const Asignado = () => {
     const location = useLocation();
-    const { item } = location.state || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    
+    const  item  = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const  tabnav  = location.state.tabnav || 0;
 
     
-    const [tabvalue, setTabValue] = useState(0);
+    const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
     
     const accion1 = () => {

@@ -22,7 +22,7 @@ const AcuerdoNotificacion = () => {
     }
     const accion2 = () => {
         navigate('/api/bandeja/expediente',{
-            state: { item }
+            state: { item:item, tabnav:2 }
         })
     }
 
