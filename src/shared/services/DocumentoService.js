@@ -153,7 +153,7 @@ export const turnadoPersonalJuzgado = async (token, records) => {
 
 export const addAmparo = async (token, data) => {
   try {
-      const response = await axios.post(`${urlCarpeta}/amparo`, data, {
+      const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/amparo`, data, {
               headers: {
                   Authorization: `Bearer ${token}`,
                   'Content-Type': 'application/json'

@@ -77,7 +77,7 @@ export default function FormAmparo({
        impugnacion: value
       }));
 
-      if (value === 1){
+      if (value === '0'){
         setFormAmparoData((prevData) => ({
           ...prevData,
          sentidoImpugnacion: ''
@@ -231,8 +231,8 @@ export default function FormAmparo({
                   error={!!errorMessages.impugnacion}
                   onChange={handleChange}
                 >
-                  <FormControlLabel value="0" control={<Radio />} label="Si" />
-                  <FormControlLabel value="1" control={<Radio />} label="No" />
+                  <FormControlLabel value="1" control={<Radio />} label="Si" />
+                  <FormControlLabel value="0" control={<Radio />} label="No" />
                 </RadioGroup>
                 {errorMessages.impugnacion && (
                   <FormHelperText>{errorMessages.impugnacion}</FormHelperText>
@@ -247,7 +247,7 @@ export default function FormAmparo({
           <Grid item xs={12} sm={6} md={3}>
             <TextField
                 label="Quejoso: "
-                name="Quejoso"
+                name="quejoso"
                 fullWidth
                 InputLabelProps={{ shrink: true }}
                 error={errorMessages.quejoso}
@@ -297,6 +297,7 @@ export default function FormAmparo({
                         </MenuItem>
                     ))}
               </Select>
+              <FormHelperText >{errorMessages.sentidoAmparo || ''}</FormHelperText>
             </FormControl>
             
           </Grid>
@@ -310,8 +311,8 @@ export default function FormAmparo({
                     onChange={handleChange}
                     label="Sentido de la Impugnación"
                     error={!!errorMessages.sentidoImpugnacion}
-                    disabled={formAmparoData.impugnacion==1}
-                    required
+                    disabled={formAmparoData.impugnacion==='0'}
+                    required={formAmparoData.impugnacion==='1'}
                 >
                     {sentidoImpugnacion.map((e) => (
                         <MenuItem key={e.clave} value={e.clave}>
@@ -319,6 +320,7 @@ export default function FormAmparo({
                         </MenuItem>
                     ))}
                 </Select>
+                <FormHelperText >{errorMessages.sentidoImpugnacion || ''}</FormHelperText>
               </FormControl>
           </Grid>
 

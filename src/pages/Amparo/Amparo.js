@@ -11,6 +11,7 @@ import { fetchSalas } from '../../shared/services/JuzgadosService';
 import { fetchTribunales } from '../../pages/Instituciones/institucionService';
 import { fetchCatalogos } from "../../shared/services/CarpetaService";
 import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
+import { fetchPersonaById } from "../Personas/PersonasService";
 import { addAmparo } from '../../shared/services/DocumentoService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 
@@ -115,11 +116,13 @@ export default function Promocion() {
         fechaPresentacion: { required: true },
         impugnacion: { required: true },
         sentidoAmparo: { required: true },
-        sentidoImpugnacion: {required: formAmparoData.impugnacion===0},
-        tribunalId: {required: formAmparoData.tipoAmparo==='AD'},
-        salaId: {required: formAmparoData.tipoAmparo==='AM'},
+        sentidoImpugnacion: {required: formAmparoData.impugnacion==='1'},
+        tribunalId: {required: formAmparoData.tipoAmparo==='AD' },
+        salaId: {required: formAmparoData.tipoAmparo==='AM' },
         quejoso: { required: true },
       };
+
+      console.log(formAmparoData);
 
       const errors = validateFields(formAmparoData, rules, showAlertValidate);
       if (Object.keys(errors).length > 0) {
@@ -176,6 +179,11 @@ export default function Promocion() {
         actor: response.actor,
         demandado: response.demandado
       });
+
+      setFormAmparoData(prevFormData => ({
+        ...prevFormData,
+        carpetaId: response.idCarpeta 
+      }));
 
       setBandValidate(true);
 

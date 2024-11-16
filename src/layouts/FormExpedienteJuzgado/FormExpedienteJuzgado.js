@@ -6,13 +6,14 @@ import {
 import keycloakConf from '../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
 import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
+import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 
 const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
   const { getToken } = useContext(keycloakConf);
-
+  const mostrarActual = irAruta ? true:false;
 
   useEffect(() => {
     loadJuzgados();
@@ -29,8 +30,15 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
   const loadJuzgados = async () => {
     try {
       const token = getToken();
-      const juzgados = await fetchJuzgadosAutocomplete(token, 0, 20);
+      const juzgados = mostrarActual ? await fetchJuzgadoActual(token) : await fetchJuzgadosAutocomplete(token, 0, 20);
       setJuzgados(juzgados || []);
+
+      if (mostrarActual){
+        setFormData(prevFormData => ({
+          ...prevFormData,
+          juzgado: juzgados.pop() 
+        }));
+      }
     } catch (error) {
       console.log("Error al obtener los Juzgados");
     }
@@ -135,6 +143,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
             groupBy={(option) => option.materia}
             value={formData?.juzgado || null}
             onChange={handleJuzgadoChange}
+            disabled={mostrarActual}
             renderInput={(params) => (
               <TextField
                 {...params}
