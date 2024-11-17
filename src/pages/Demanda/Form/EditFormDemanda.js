@@ -58,7 +58,7 @@ export default function EditFormDemanda() {
   console.log(demandaData.tipoJuicio.includes("Familiar oralidad"));
 
   return demandaData.tipoJuicio.includes("Familiar Oralidad") ? (
-    <FormDemandaFamiliar data={demandaData} />
+    <FormDemandaFamiliar data={demandaData} handleEditDemanda={ handleEditDemanda } />
   ) : (
     <FormDemanda
       isEditable={!isEditable}
