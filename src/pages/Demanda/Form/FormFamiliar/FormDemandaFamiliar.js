@@ -14,6 +14,7 @@ import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { addDocumento } from "../../DemandaService";
 import { getAllTipoJuicioDemandasHijos } from "../../../TipoJuicio/TipoJuicioService";
 import { getSello } from "../../DemandaService";
+import Acciones from "../../../../components/Acciones/Acciones";
 
 export default function FormDemandaFamiliar({ data }) {
   const location = useLocation();
@@ -28,19 +29,11 @@ export default function FormDemandaFamiliar({ data }) {
   const [errors, setErrors] = useState({});
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
   useEffect(() => {
     loadJuzgados();
-
-    const interval = setInterval(() => {
-      const now = new Date();
-      setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
-    }, 1000);
-
-    return () => clearInterval(interval);
   }, []);
 
   const loadJuzgados = async () => {
@@ -53,6 +46,8 @@ export default function FormDemandaFamiliar({ data }) {
       console.error("Error al obtener los Juzgados", error);
     }
   };
+
+
   const fieldsMap = {
     'actor.nombre': onlyNames,
     'actor.apellidoPaterno': onlyNames,
@@ -74,22 +69,22 @@ export default function FormDemandaFamiliar({ data }) {
   const [nuevoDocumento, setNuevoDocumento] = useState({
     actor: {
       nombre: data.actor.nombre || "",
-      apellidoPaterno: "",
-      apellidoMaterno: "",
-      curp: "",
-      ine: "",
-      celular: "",
-      domicilio: "",
-      correoElectronico: "",
+      apellidoPaterno: data.actor.apellidoPaterno || "",
+      apellidoMaterno: data.actor.apellidoMaterno || "",
+      curp: data.actor.curp || "",
+      ine: data.actor.ine || "",
+      celular: data.actor.celular || "",
+      domicilio: data.actor.domicilio || "",
+      correoElectronico: data.actor.correoElectronico || "",
       tipoParte: 1
     },
     demandado: {
-      nombre: "",
-      apellidoPaterno: "",
-      apellidoMaterno: "",
-      curp: "",
-      ine: "",
-      domicilio: "",
+      nombre: data.demandado.nombre || "",
+      apellidoPaterno: data.demandado.apellidoPaterno || "",
+      apellidoMaterno: data.demandado.apellidoMaterno || "",
+      curp: data.demandado.curp || "",
+      ine: data.demandado.ine || "",
+      domicilio: data.demandado.domicilio || "",
       tipoParte: 2,
     },
     general: {
@@ -417,39 +412,12 @@ export default function FormDemandaFamiliar({ data }) {
 
   return (
     <>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 2,
-        }}
-      >
-        {/* Sección de botones */}
-        <Box sx={{ display: "flex", justifyContent: "flex-start" }}>
-          <Button
-            type="submit"
-            variant="contained"
-            className="button-save"
-            onClick={handleConfirmSave}
-          >
-            Guardar
-          </Button>
-          <Button
-            variant="contained"
-            className="button-close"
-            onClick={handleClose}
-            sx={{ ml: 2 }}
-          >
-            Cerrar
-          </Button>
-        </Box>
 
-        {/* Sección de fecha y hora en una sola línea */}
-        <Typography variant="body1">
-          Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-        </Typography>
-      </Box>
+      <Acciones accion1={handleConfirmSave}
+            accion2={handleClose} />
+        <Box sx={{ marginTop: 2 }}>
+            <Divider />
+        </Box>
 
       <ConfirmationModal
         // open={modalOpen}
@@ -483,12 +451,14 @@ export default function FormDemandaFamiliar({ data }) {
                 prefix="actor"
                 errors={errors}
                 formatPhoneCelNumbers={formatPhoneCelNumbers}
+                disabled={ data ? true : false }
               />
 
               <Grid item xs={12}>
                 <FormControlLabel
                   control={
                     <Checkbox
+                      disabled={ data ? true : false }
                       checked={nuevoDocumento.general.tieneAbogado === 1}
                       onChange={(e) =>
                         setNuevoDocumento((prevState) => ({
@@ -512,7 +482,7 @@ export default function FormDemandaFamiliar({ data }) {
                     <TextField
                       label="Nombre"
                       name="general.nombreAbogado"
-                      disabled={!nuevoDocumento.general.tieneAbogado}
+                      disabled={!nuevoDocumento.general.tieneAbogado || data }
                       fullWidth
                       value={nuevoDocumento.general.nombreAbogado}
                       onChange={handleInputChange}
@@ -525,7 +495,7 @@ export default function FormDemandaFamiliar({ data }) {
                     <TextField
                       label="Cédula"
                       name="general.cedulaAbogado"
-                      disabled={!nuevoDocumento.general.tieneAbogado}
+                      disabled={!nuevoDocumento.general.tieneAbogado || data  }
                       fullWidth
                       value={nuevoDocumento.general.cedulaAbogado}
                       onChange={handleInputChange}
@@ -540,7 +510,7 @@ export default function FormDemandaFamiliar({ data }) {
                       name="general.correoAbogado"
                       fullWidth
                       value={nuevoDocumento.general.correoAbogado}
-                      disabled={!nuevoDocumento.general.tieneAbogado}
+                      disabled={!nuevoDocumento.general.tieneAbogado || data }
                       onChange={handleInputChange}
                       error={!!errors["general.correoAbogado"]}
                       helperText={errors["general.correoAbogado"] || ''}
@@ -556,13 +526,13 @@ export default function FormDemandaFamiliar({ data }) {
               data={nuevoDocumento.demandado}
               handleInputChange={handleInputChange}
               prefix="demandado"
+              disabled={ data ? true : false }
               errors={errors}
               formatPhoneCelNumbers={formatPhoneCelNumbers}
             />
           )}
 
           {tabvalue === 2 && (
-            <>
               <Grid container spacing={2} mt={2}>
                 {/* Sección de Juicios */}
                 <Grid item xs={12} md={6}>
@@ -721,7 +691,6 @@ export default function FormDemandaFamiliar({ data }) {
 
                 </Grid>
               </Grid>
-            </>
           )}
         </Grid>
       </form>
