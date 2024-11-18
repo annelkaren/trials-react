@@ -24,8 +24,6 @@ export default function EditFormDemanda() {
       if (documentoId && token) {
         try {
           const data = await getDemandaById(token, documentoId);
-          console.log(data);
-          
           setDemandaData(data);
         } catch (error) {
           console.error("Error al obtener la demanda:", error);
@@ -54,8 +52,6 @@ export default function EditFormDemanda() {
     return <div>Cargando...</div>; 
   }
 
-  console.log(demandaData);
-  console.log(demandaData.tipoJuicio.includes("Familiar oralidad"));
 
   return demandaData.tipoJuicio.includes("Familiar Oralidad") ? (
     <FormDemandaFamiliar data={demandaData} handleEditDemanda={ handleEditDemanda } />

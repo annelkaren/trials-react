@@ -180,12 +180,12 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   }
 
   const handleClose = () => {
-    if(data){
+    if (data) {
       navigate('/api/bandeja/entrada');
-    }else{
+    } else {
       navigate('/api/workflow/demanda');
     }
-  
+
   }
 
 
@@ -407,7 +407,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   const handleRemoveAnexo = (index) => {
 
     const newAnexos = nuevoDocumento.anexos.filter((_, i) => i !== index);
-  
+
     setNuevoDocumento(prevState => ({
       ...prevState,
       anexos: newAnexos
@@ -415,11 +415,11 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   }
 
   const actualizarAnexos = () => {
-    if(motivoEdicion){
+    if (motivoEdicion) {
       handleEditDemanda(nuevoDocumento.anexos, motivoEdicion);
       navigate('/api/bandeja/entrada');
       showSnackbar('Anexos actualizados.', 'success');
-    }else{
+    } else {
       showSnackbar('Por favor ingrese el motivo de edición.', 'error');
     }
   }
@@ -660,17 +660,27 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
               { /*  MOTIVO ACTUALIZACIÓN ANEXOS  */}
               {data && (
-                <Grid item xs={12}>
-                  <TextField
-                    label="Motivo de edición"
-                    name="motivoEdicion"
-                    onChange={(e) => {
-                      setMotivoEdicion(e.target.value);
-                    }}
-                    fullWidth
-                    value={motivoEdicion}
-                  />
-                </Grid>
+                <>
+                  <Grid item xs={12}>
+                    <TextField
+                      label="Motivo de edición"
+                      name="motivoEdicion"
+                      onChange={(e) => {
+                        setMotivoEdicion(e.target.value);
+                      }}
+                      fullWidth
+                      value={motivoEdicion}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12}>
+                    <Divider
+                      orientation="horizontal"
+                      flexItem
+                      sx={{ mb:2,  width: "100%" }}
+                    />
+                  </Grid>
+                </>
               )}
 
 
