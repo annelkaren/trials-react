@@ -104,3 +104,18 @@ export const fetchById = async (token, id) => {
     throw error;
   }
 };
+
+export const fetchTribunales = async (token) => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/tribunales`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los Tribunales Federales', error);
+    throw error;
+  }
+};

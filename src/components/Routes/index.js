@@ -50,6 +50,9 @@ import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
+
+import Amparo from '../../pages/Amparo/Amparo';
+
 import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
 import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 
@@ -440,6 +443,14 @@ const router = createBrowserRouter([
             <AcuerdoNotificacion />
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/workflow/amparo',
+        element: (
+          <ProtectedRoute>
+            <Amparo />
+          </ProtectedRoute>
+        ),
       },
       {
         path: '/api/bandeja/audiencias',

@@ -162,3 +162,47 @@ export const fetchJuzgadoByOficialiaId = async (token, id) => {
         throw new Error('No se pudo obtener el juzgado relacionado a la oficialia. Por favor, verifica la conexión e intenta de nuevo.');
     }
 };
+
+export const fetchSalas = async (token) => {
+    try {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/salas`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        if (!response.data) {
+            throw new Error('No hay salas disponibles');
+        }
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener las salas:', error);
+        if (error.response) {
+            console.error('Respuesta del servidor:', error.response.data);
+            console.error('Código de estado:', error.response.status);
+        }
+        throw new Error('No se pudo obtener las salas. Por favor, verifica la conexión e intenta de nuevo.');
+    }
+};
+
+export const fetchJuzgadoActual = async (token) => {
+    try {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/actual`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+        if (!response.data) {
+            throw new Error('No se puede obtener el juzgado actual');
+        }
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el juzgado actual:', error);
+        if (error.response) {
+            console.error('Respuesta del servidor:', error.response.data);
+            console.error('Código de estado:', error.response.status);
+        }
+        throw new Error('No se pudo obtener el juzgado actual. Por favor, verifica la conexión e intenta de nuevo.');
+    }
+};
