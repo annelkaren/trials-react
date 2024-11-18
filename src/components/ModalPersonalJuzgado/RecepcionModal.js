@@ -31,7 +31,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
 
             fetchConceptos();
         } else {
-            setSelectedConcepto("");
+            setSelectedConcepto(1);
         }
     }, [open, token]);
 

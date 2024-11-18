@@ -1,12 +1,24 @@
 import React, { useState } from 'react';
 
-import { Drawer, List, ListItemText, ListItemIcon, Toolbar, Divider, ListItemButton, Collapse, Box } from '@mui/material';
+import { Drawer, List, ListItemText, ListItemIcon, ListItemButton, Collapse, Box } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
 import useMenuItems from '../../hooks/Menu/useMenuItems';
 import Progress from '../Progress/Progress';
 import InicioMenuItem from './InicioMenuItem';
 import logoPJ from '../../assets/images/logo.png';
+
+// ICONOS
+import AutoStoriesIcon from '@mui/icons-material/AutoStories';
+import MarkAsUnreadIcon from '@mui/icons-material/MarkAsUnread';
+import DescriptionIcon from '@mui/icons-material/Description';
+import CachedIcon from '@mui/icons-material/Cached';
+
+const iconMapping = {
+  Cat\u00E1logo: <AutoStoriesIcon style={{color: '#636569'}}/>,
+  Bandeja: <MarkAsUnreadIcon style={{color: '#636569'}}/>,
+  Registro: <DescriptionIcon style={{color: '#636569'}}/>
+};
 
 const drawerWidth = 240;
 
@@ -68,7 +80,7 @@ const Menu = () => {
                       '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
                     }}
                   >
-                    <ListItemIcon>{section.icon}</ListItemIcon>
+                    <ListItemIcon>{iconMapping[section.name] || <CachedIcon style={{color: '#636569'}}/>}</ListItemIcon>
                     <ListItemText primary={section.displayName || section.name} />
                     {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
                   </ListItemButton>
