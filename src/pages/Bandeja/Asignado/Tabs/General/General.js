@@ -8,6 +8,10 @@ import TablaActores from "./TablaActores";
 import KeycloakConf from '../../../../../api/keycloakConf';
 import { fetchInfoExpediente } from '../../../../../shared/services/CarpetaService';
 import { useExpediente } from '../../../../../components/Breadcrumb/ExpedienteContext';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
+import IconButton from '@mui/material/IconButton';
+import { useNavigate } from 'react-router-dom'; // Importar useNavigate
+
 
 
 const demandTypeConfig = {
@@ -52,6 +56,7 @@ const demandTypeConfig = {
 const General = ({item}) => {
     const { getToken } = useContext(KeycloakConf);
     const { setExpedienteSeleccionado } = useExpediente();
+    const navigate = useNavigate(); // Usamos el hook useNavigate para redirigir
     const [general, setGeneral] = useState({
         expediente: "",
         tipoJuicio: "",
@@ -124,6 +129,10 @@ const General = ({item}) => {
         loadInfoExpediente();
     }, []);
 
+    const handleNewParticipante = () => {
+        navigate("/api/agregar-participante", { state: { item } });
+    };
+    
     const handleDetalle = () => {
 
     }
@@ -183,6 +192,11 @@ const General = ({item}) => {
             <Divider />
         </Box>
 
+        <Box display="flex" alignItems="center" justifyContent="space-between">
+            <IconButton onClick={handleNewParticipante}>
+            <PersonAddIcon />
+            </IconButton>
+        </Box>
         <Typography variant="h5">Participantes</Typography>
 
         {general.participantes.map((participante, index) => (
@@ -193,6 +207,7 @@ const General = ({item}) => {
                     aria-controls="panel1-content"
                     id="panel1-header"
                 >
+
                     <Typography variant="body1">{participante.tipo}</Typography>
                 </AccordionSummary>
                     <AccordionDetails>
@@ -222,11 +237,9 @@ const General = ({item}) => {
                         )}
                     </AccordionDetails>
             </Accordion>
-
         ))}
-
     </>
-
 }
+
 
 export default General;

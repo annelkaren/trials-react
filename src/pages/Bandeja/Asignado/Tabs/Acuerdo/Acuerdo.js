@@ -43,7 +43,7 @@ const Acuerdo = () => {
             promocionesRelacionadas: []
         },
         acuerdo: {
-            acuerdoId:"301",
+            acuerdoId:"",
             tamanioPapel: "",
             textoEditor: "",
             acuerdoPublicado: ""
@@ -164,16 +164,22 @@ const Acuerdo = () => {
             "acuerdo.textoEditor": { required: true }
         }
 
-        let validationErrorsGeneral = validateFields(formdata, rules, showAlertValidate);
+        let validationErrors = validateFields(formdata, rules, showAlertValidate);
 
         //valdiaciones de arreglos:
         if (formdata.general.rubros.length === 0) {
-            validationErrorsGeneral['general.rubros'] = "Es necesario elegir al menos un rubro";
+            validationErrors['general.rubros'] = "Es necesario elegir al menos un rubro";
         }
 
-        setErrors(validationErrorsGeneral);
+        const erroresGeneral =  Object.keys(validationErrors).some(key => key.includes('general'));
+        const erroresAcuerdoTab =  Object.keys(validationErrors).some(key => key.includes('acuerdo'));
         
-        if (Object.keys(validationErrorsGeneral).length === 0) {
+        if(erroresGeneral){ setTabValue(0) }
+        if (erroresAcuerdoTab) { setTabValue(1) } 
+
+        setErrors(validationErrors);
+        
+        if (Object.keys(validationErrors).length === 0) {
             handlerSave(publicarAcuerdo);
         }
       
@@ -210,9 +216,15 @@ const Acuerdo = () => {
         setTabValue(tabnewValue);
     }
 
+    const handleCancelButton = () => {
+        navigate('/api/bandeja/expediente',{
+            state: { item }
+        })
+    }
+
     return (
         <>
-            <Acciones accion1={ () => { validacionCampos(false) }} accion2={() => { navigate("/api/bandeja/expediente") }} textoAccion2="CERRAR" />
+            <Acciones accion1={ () => { validacionCampos(false) }} accion2={ handleCancelButton } textoAccion2="CERRAR" />
             <Box sx={{ marginTop: 2, marginBottom: 1 }}>
                 <Divider />
             </Box>
