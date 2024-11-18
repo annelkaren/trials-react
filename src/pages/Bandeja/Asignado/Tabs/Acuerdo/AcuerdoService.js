@@ -82,7 +82,26 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocu
   
   }
 
+  export const fetchGetAcuerdo = async(token, documentoId) =>{
+ 
+    try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdo/${documentoId}`,{
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
   
+      
+      return response.data;
+  
+    } catch (error) {
+      console.log('Error al obtener el documento: ', error);
+      
+      
+    }
+  
+  }
+
 export const crearAcuerdo = async (token, acuerdoData) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearAcuerdo', acuerdoData, {
@@ -97,6 +116,25 @@ export const crearAcuerdo = async (token, acuerdoData) => {
       throw error;
   }
 };
+
+
+
+export const fetchActualizarAcuerdo = async (token, data) => {
+  try {
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          },
+
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar el registro:', error);
+      throw error;
+  }
+};
+
 
 
 export const fetchPublicarAcuerdo = async (token, acuerdoData) => {

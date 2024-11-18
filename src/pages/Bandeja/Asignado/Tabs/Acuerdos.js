@@ -7,7 +7,7 @@ import TaskIcon from '@mui/icons-material/Task';
 import { useContext, useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
-import { fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
+import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
 import keycloakConf from "../../../../api/keycloakConf";
 import texto from '../../../../assets/Glosario';
 const Acuerdos = ({ item }) => {
@@ -57,7 +57,19 @@ const Acuerdos = ({ item }) => {
         });
     }
 
-    const handleShowRegistro = (acuerdo) => {
+    const handleShowRegistro = async (acuerdo) => {
+        console.log(acuerdo);
+        
+        if(acuerdo.estatus === "CREADO"){
+            let  acuerdoData = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);            
+
+            acuerdoData.id = item.id; //ID DEL DOCUMENTO DE LA CARPETA.
+            navigate('/api/bandeja/expediente/agregarAcuerdo', {
+                state:  {item:acuerdoData} 
+             });
+            
+        }
+        
         if(acuerdo.estatus === "PUBLICADO"){
              navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
                 state: { item }
