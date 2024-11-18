@@ -22,8 +22,7 @@ export const KeycloakProvider = ({ children }) => {
         setKeycloak(keycloakInstance);
         setAuthenticated(auth);
         if (auth) {
-          localStorage.setItem('keycloak_token', keycloakInstance.token);
-          console.log('Autenticado con éxito'); 
+          console.log('Autenticado con éxito');
         } else {
           console.log('No autenticado');
         }
@@ -44,7 +43,7 @@ export const KeycloakProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     if (keycloak) {
-      localStorage.removeItem('keycloak_token');
+      sessionStorage.removeItem("menu");
       keycloak.logout({ redirectUri: window.location.origin });
     }
   }, [keycloak]);
@@ -58,7 +57,6 @@ export const KeycloakProvider = ({ children }) => {
       if (keycloak) {
         try {
           await keycloak.updateToken(30);
-          localStorage.setItem('keycloak_token', keycloak.token);
         } catch (error) {
           console.error('Error actualizando token:', error);
           logout(); 

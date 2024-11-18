@@ -1,23 +1,11 @@
-import { useContext, useEffect, useState } from 'react';
+import {useContext, useEffect, useState} from 'react';
 import axios from 'axios';
 import KeycloakConf from '../../api/keycloakConf';
-
-// ICONOS
-import CachedIcon from '@mui/icons-material/Cached';
-import AutoStoriesIcon from '@mui/icons-material/AutoStories';
-import MarkAsUnreadIcon from '@mui/icons-material/MarkAsUnread';
-import DescriptionIcon from '@mui/icons-material/Description';
-const iconMapping = {
-    Catálogo: <AutoStoriesIcon style={{ color: '#636569' }} />,
-    Bandeja: < MarkAsUnreadIcon  style={{ color: '#636569' }} />,
-    Registro: < DescriptionIcon  style={{ color: '#636569' }} />
-
-};
 
 export default function useMenuItems() {
     const [items, setItems] = useState([]);
     const [cargando, setCargando] = useState(false);
-    const { getToken } = useContext(KeycloakConf);
+    const {getToken} = useContext(KeycloakConf);
 
     useEffect(() => {
         const fetchMenuItems = async () => {
@@ -32,12 +20,10 @@ export default function useMenuItems() {
                 const menuItems = response.data.map(section => ({
                     ...section,
                     displayName: section.name,
-                    path: section.path,
-                    icon: iconMapping[section.name] || <CachedIcon style={{ color: 'white' }} />,
+                    icon: "none"
                 }));
-
-                
-
+                sessionStorage.setItem("menu", JSON.stringify(menuItems));
+                console.log("loading menu from api backend", menuItems);
                 setItems(menuItems);
             } catch (error) {
                 console.error('Error al obtener datos de ítems:', error);
@@ -46,8 +32,14 @@ export default function useMenuItems() {
             }
         };
 
-        fetchMenuItems();
+        if (sessionStorage.getItem("menu") == null) {
+            fetchMenuItems();
+        } else {
+            const menuItems = JSON.parse(sessionStorage.getItem("menu"));
+            console.log("loading menu from session", menuItems)
+            setItems(menuItems);
+        }
     }, [getToken]);
 
-    return { items, cargando };
+    return {items, cargando};
 }
