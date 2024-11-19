@@ -36,7 +36,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   useEffect(() => {
     loadJuzgados();
   }, []);
-
+  
   const loadJuzgados = async () => {
     try {
       const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(getToken(), juicioId || data.tipoJuicioId);
@@ -69,36 +69,37 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
   const [nuevoDocumento, setNuevoDocumento] = useState({
     actor: {
-      nombre: data.actor.nombre || "",
-      apellidoPaterno: data.actor.apellidoPaterno || "",
-      apellidoMaterno: data.actor.apellidoMaterno || "",
-      curp: data.actor.curp || "",
-      ine: data.actor.ine || "",
-      celular: data.actor.celular || "",
-      domicilio: data.actor.domicilio || "",
-      correoElectronico: data.actor.correoElectronico || "",
+      nombre: data?.actor.nombre || "",
+      apellidoPaterno: data?.actor.apellidoPaterno || "",
+      apellidoMaterno: data?.actor.apellidoMaterno || "",
+      curp: data?.actor.curp || "",
+      ine: data?.actor.ine || "",
+      celular: data?.actor.celular || "",
+      domicilio: data?.actor.domicilio || "",
+      correoElectronico: data?.actor.correoElectronico || "",
       tipoParte: 1
     },
     demandado: {
-      nombre: data.demandado.nombre || "",
-      apellidoPaterno: data.demandado.apellidoPaterno || "",
-      apellidoMaterno: data.demandado.apellidoMaterno || "",
-      curp: data.demandado.curp || "",
-      ine: data.demandado.ine || "",
-      domicilio: data.demandado.domicilio || "",
+      nombre: data?.demandado.nombre || "",
+      apellidoPaterno: data?.demandado.apellidoPaterno || "",
+      apellidoMaterno: data?.demandado.apellidoMaterno || "",
+      curp: data?.demandado.curp || "",
+      ine: data?.demandado.ine || "",
+      domicilio: data?.demandado.domicilio || "",
       tipoParte: 2,
     },
     general: {
-      domicilio: data.general.domicilio || "",
-      tieneAbogado: 1,
-      nombreAbogado: "",
-      cedulaAbogado: "",
-      correoAbogado: "",
-      tiposJuicios: data.general.tiposJuicios || [],
+      domicilio: data?.general.domicilio || "",
+      tieneAbogado: data?.general.tieneAbogado !== undefined ? data.general.tieneAbogado : 1,
+      nombreAbogado: data?.general.nombreAbogado || "",
+      cedulaAbogado: data?.general.cedulaAbogado || "",
+      correoAbogado: data?.general.correoAbogado || "",
+      tiposJuicios: data?.general.tiposJuicios || [],
     },
-    anexos: data.anexos || [],
+    anexos: data?.anexos || [],
     tipoJuicioId: juicioId
   });
+  
 
 
   const validationRules = {
