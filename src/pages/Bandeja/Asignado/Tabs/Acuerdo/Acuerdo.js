@@ -43,7 +43,7 @@ const Acuerdo = () => {
         acuerdo: {
             acuerdoId:  item.acuerdoId || "",
             tamanioPapel: item.tamanioPapel || "",
-            textoEditor: item.tamanioPapel || "",
+            textoEditor: item.textoEditor || "",
             acuerdoPublicado: ""
         }
     });
