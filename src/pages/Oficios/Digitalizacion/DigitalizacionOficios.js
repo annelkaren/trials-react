@@ -304,7 +304,7 @@ const DigitalizacionOficios = () => {
             open={modalOpenPublicarOficio}
             onClose={() => setModalOpenPublicarOficio(false)}
             onConfirm={handlePublicarOficio}
-            title="¿Publicar Oficio?"
+            title="¿Publicar oficio?"
             message={"Se publicara el oficio."}
             confirmationButton="Sí, publicar"
             closeButton="No, salir"
