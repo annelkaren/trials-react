@@ -76,6 +76,13 @@ const Breadcrumbs = () => {
       label: expedienteSeleccionado,
     });
   }
+  
+  if (location.pathname === '/api/bandeja/expediente/detalle') {
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/detalle/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado,
+    });
+  }
 
   if (location.pathname === '/api/agregar-participante') {
     filteredBreadcrumbs.push({

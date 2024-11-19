@@ -23,7 +23,7 @@ const Asignado = () => {
     }
 
     const accion2 = () => {
-        alert("Accion 2 lista");
+        //  alert("Accion 2 lista");
         navigate('/api/bandeja/asignados');
     }
 

@@ -32,9 +32,9 @@ export const fetchPersonasByCarpetaId = async (token, carpetaId) => {
     }
 };
 
-export const fetchInfoExpediente = async (token, carpetaId) => {
+export const fetchInfoExpediente = async (token, docId) => {
     try {
-        const response = await axios.get(`${urlCarpeta}/recepcion/${carpetaId}`, {
+        const response = await axios.get(`${urlCarpeta}/recepcion/${docId}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -80,4 +80,33 @@ export const fetchNumeroPieza = async (token, data) => {
         throw error;
     }
 
+};
+
+export const fetchExpedienteDetalle = async (token, docId) => {
+    try {
+        const response = await axios.get(`${urlCarpeta}/expediente/detalle/${docId}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener la informacion del expediente:', error);
+        throw error;
+    }
+};
+
+export const updateDetalleExpediente = async (token, data, docId) => {
+    try {
+        const response = await axios.post(`${urlCarpeta}/expediente/detalle/${docId}`, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error actualizar detalle expediente:', error);
+        throw error;
+    }
 };

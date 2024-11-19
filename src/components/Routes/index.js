@@ -15,6 +15,7 @@ import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
 import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 import Asignado from '../../pages/Bandeja/Asignado/Asignado';
+import DetalleExpediente from '../../pages/Bandeja/Asignado/Tabs/General/DetalleExpediente';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
 import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
@@ -56,7 +57,7 @@ import Amparo from '../../pages/Amparo/Amparo';
 import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
 import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 
-import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante'; 
+import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
 
 const router = createBrowserRouter([
   {
@@ -389,14 +390,6 @@ const router = createBrowserRouter([
         )
       },
       {
-        path: '/api/bandeja/expediente/',
-        element: (
-          <ProtectedRoute>
-            <Asignado />
-          </ProtectedRoute>
-        )
-      },
-      {
         path: '/api/bandeja/asignados/',
         element: (
           <ProtectedRoute>
@@ -405,10 +398,26 @@ const router = createBrowserRouter([
         )
       },
       {
-        path: '/api/agregar-participante',  
+        path: '/api/bandeja/expediente/',
         element: (
           <ProtectedRoute>
-            <AgregarParticipante /> 
+            <Asignado />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/expediente/detalle',
+        element: (
+          <ProtectedRoute>
+            <DetalleExpediente />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/agregar-participante',
+        element: (
+          <ProtectedRoute>
+            <AgregarParticipante />
           </ProtectedRoute>
         ),
       },
