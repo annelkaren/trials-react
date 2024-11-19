@@ -36,7 +36,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   useEffect(() => {
     loadJuzgados();
   }, []);
-
+  
   const loadJuzgados = async () => {
     try {
       const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(getToken(), juicioId || data.tipoJuicioId);
@@ -90,15 +90,16 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     },
     general: {
       domicilio: data?.general.domicilio || "",
-      tieneAbogado: 1,
-      nombreAbogado: "",
-      cedulaAbogado: "",
-      correoAbogado: "",
+      tieneAbogado: data?.general.tieneAbogado !== undefined ? data.general.tieneAbogado : 1,
+      nombreAbogado: data?.general.nombreAbogado || "",
+      cedulaAbogado: data?.general.cedulaAbogado || "",
+      correoAbogado: data?.general.correoAbogado || "",
       tiposJuicios: data?.general.tiposJuicios || [],
     },
     anexos: data?.anexos || [],
     tipoJuicioId: juicioId
   });
+  
 
 
   const validationRules = {
