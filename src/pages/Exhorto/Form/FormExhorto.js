@@ -24,6 +24,7 @@ import { sendExhorto } from "../ExhortoService.js";
 import KeycloakConf from "../../../api/keycloakConf";
 import { getSello } from "../../Demanda/DemandaService.js";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import Acciones from "../../../components/Acciones/Acciones.js";
 
 function FormularioExhortos() {
   const { getToken } = useContext(KeycloakConf);
@@ -222,48 +223,7 @@ function FormularioExhortos() {
   return (
     <form onSubmit={handleSubmit}>
       <Grid container>
-        <Grid item xs={12}>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              mb: 1,
-              pb: 2,
-              borderBottom: "1px solid #e0e0e0",
-            }}
-          >
-            <Box>
-              <Button
-                type="button"
-                variant="contained"
-                className="button-save"
-                onClick={handleButtonClick}
-              >
-                Guardar
-              </Button>
-              <Button
-                variant="contained"
-                className="button-close"
-                onClick={handleClose}
-                style={{ marginLeft: "10px" }}
-              >
-                Cerrar
-              </Button>
-            </Box>
-            <Grid
-              item
-              xs={12}
-              sm={6}
-              md={6}
-              container
-              justifyContent="flex-end"
-            >
-              <Typography variant="body1">
-                Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-              </Typography>
-            </Grid>
-          </Box>
-        </Grid>
+        <Acciones accion1={handleButtonClick} accion2={handleClose}/>
 
         <Grid>
           <Box sx={{ p: 3, mx: "auto" }}>
