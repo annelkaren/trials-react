@@ -12,8 +12,6 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
 import { useNavigate } from 'react-router-dom'; // Importar useNavigate
 
-
-
 const demandTypeConfig = {
     laboral: {
         tipo: "Laboral",
@@ -23,7 +21,7 @@ const demandTypeConfig = {
             { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
             { key: "tipoProcedimiento", label: "Tipo de procedimiento", editable: false },
             { key: "rubros", label: "Rubros", editable: false },
-            { key: "etapaProcesal", label: "Etapa procesal", editable: false },
+            { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
         ],
     },
     penal: {
@@ -33,7 +31,7 @@ const demandTypeConfig = {
             { key: "juezAsignado", label: "Juez Asignado", editable: false },
             { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
             { key: "asunto", label: "Asunto", editable: false },
-            { key: "etapaProcesal", label: "Etapa procesal", editable: false },
+            { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
         ],
     },
     exhorto: {
@@ -48,15 +46,15 @@ const demandTypeConfig = {
             { key: "tipoJuicio", label: "Tipo de Acciones", editable: false },
             { key: "juezAsignado", label: "Juez Asignado", editable: false },
             { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
-            { key: "etapaProcesal", label: "Etapa procesal", editable: false },
+            { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
         ],
     }
 };
 
 const General = ({item}) => {
     const { getToken } = useContext(KeycloakConf);
+    const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
-    const navigate = useNavigate(); // Usamos el hook useNavigate para redirigir
     const [general, setGeneral] = useState({
         expediente: "",
         tipoJuicio: "",
@@ -72,35 +70,31 @@ const General = ({item}) => {
     });
     const [tipoDemanda, setTipoDemanda] = useState("");
 
-    const getTipoDemanda = (tipoJuicio, numExpediente) => {
-        if (!tipoJuicio) return "";
-        const tipoJuicioLower = tipoJuicio.toLowerCase();
+    const getTipoDemanda = ( materia, tipoSistema, numExpediente) => {
+        if (!materia) return "";
+        if (!tipoSistema) tipoSistema="";
+        const materiaLower = materia.toLowerCase();
+        const tipoSistemaLower = tipoSistema.toLowerCase();
 
-        const materias = ["laboral", "mercantil", "civil", "familiar", "penal", "exhorto"];
-        const tipoJuicios = ["oral", "tradicional", "mixto"];
-
-        const materia = materias.find(m => tipoJuicioLower.includes(m));
-        const procedimiento = tipoJuicios.find(p => tipoJuicioLower.includes(p));
-        
-        let demandType = materia;
+        let demandType = materiaLower;
         let expedienteSeleccionado = "Expediente ";
 
-        if(materia){
-            if (materia === "mercantil" ||
-                materia === "civil" ||
-                materia === "familiar" ){
+        if(materiaLower){
+            if (materiaLower === "mercantil" ||
+                materiaLower === "civil" ||
+                materiaLower === "familiar" ){
                     demandType = "other";
             }
 
-            if(procedimiento === "oral"){
+            if(tipoSistemaLower === "oral"){
                 expedienteSeleccionado = "Carpeta Digital ";
             }
 
-            if(materia === "penal"){
+            if(materiaLower === "penal"){
                 expedienteSeleccionado = "Causa ";
             }
 
-            if(materia === "exhorto"){
+            if(materiaLower === "exhorto"){
                 expedienteSeleccionado = "Exhorto ";
             }
         }
@@ -118,7 +112,7 @@ const General = ({item}) => {
         try {
             const response = await fetchInfoExpediente(token, item.id);
             setGeneral(response);
-            const tipoDemanda = getTipoDemanda(response.tipoJuicio, response.expediente);
+            const tipoDemanda = getTipoDemanda(response.materia, response.tipoSistema, response.expediente);
             setTipoDemanda(tipoDemanda);
         } catch (error) {
             console.error('Error cargando información de expediente:', error);
@@ -132,9 +126,9 @@ const General = ({item}) => {
     const handleNewParticipante = () => {
         navigate("/api/agregar-participante", { state: { item } });
     };
-    
-    const handleDetalle = () => {
 
+    const handleDetalle = () => {
+        navigate('/api/bandeja/expediente/detalle', { state: { item, general } });
     }
     const handleDeleteParticipante = (id) => {
         setGeneral((prev) => ({
@@ -145,11 +139,13 @@ const General = ({item}) => {
             })),
         }));
     };
-    
-    
+
+
     const demandaConfig = demandTypeConfig[tipoDemanda] || {};
 
-    const capitalize = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+    const getNestedValue = (obj, path) => {
+        return path.split('.').reduce((acc, key) => acc && acc[key], obj);
+    };
 
     return <>
         <Grid container spacing={2}>
@@ -171,7 +167,7 @@ const General = ({item}) => {
                             <TextField
                                 label={field.label}
                                 name={`general.${field.key}`}
-                                value={general[field.key] || ""}
+                                value={getNestedValue(general, field.key) || ""}
                                 onChange={(e) => setGeneral(prev => ({ ...prev, [field.key]: e.target.value }))}
                                 fullWidth
                             />
@@ -180,7 +176,18 @@ const General = ({item}) => {
                                 <Typography sx={{ fontWeight: 'bold', mb: 1 }}>
                                     {field.label}:
                                 </Typography>
-                                <Typography>{general[field.key] || ""}</Typography>
+                                {field.key === "rubros" ? (
+                                    // Lógica específica para rubros
+                                    <Typography>
+                                        {Array.isArray(getNestedValue(general, field.key))
+                                            ? getNestedValue(general, field.key)
+                                                .map(rubro => rubro.name)
+                                                .join(", ")
+                                            : getNestedValue(general, field.key)?.name || ""}
+                                    </Typography>
+                                ) : (
+                                    <Typography>{getNestedValue(general, field.key) || ""}</Typography>
+                                )}
                             </>
                         )}
                     </Grid>

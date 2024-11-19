@@ -103,7 +103,6 @@ const TablaActores = ({ data, tipo, onDelete }) => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {console.log('data', data)}
                 {data.map((persona) => (
                   <StyledTableRow key={persona.id} hover style={{ cursor: "pointer" }}>
                     <TableCell>{persona.nombre}</TableCell>
