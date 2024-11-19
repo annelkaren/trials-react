@@ -7,7 +7,8 @@ import BandejaAudienciaTable from "./BandejaAudienciaTable";
 import RefreshButton from "../../components/Button/RefreshButton";
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import InfoIcon from '@mui/icons-material/Info';
-
+import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
+import { removeAudiencia } from "../../shared/AudienciasService";
 const BandejaAudienciasGenerales = () => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
@@ -19,6 +20,13 @@ const BandejaAudienciasGenerales = () => {
     const [currentDateTime, setCurrentDateTime] = useState('');
     const [rowsPerPage, setRowsPerPage] = useState(25);
 
+    const [itemToDelete, setItemToDelete] = useState(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [dialogMessage, setDialogMessage] = useState('');
+    const [toastMessage, setToastMessage] = useState('');
+    const [toastType, setToastType] = useState('success');
+    const [toastOpen, setToastOpen] = useState(false);
+
     useEffect(() => {
         loadBandejaAudiencia();
 
@@ -26,7 +34,7 @@ const BandejaAudienciasGenerales = () => {
             const now = new Date();
             setCurrentDateTime(now.toLocaleString());
         }, 1000);
-      
+
         return () => clearInterval(interval);
     }, [getToken, page, rowsPerPage]);
 
@@ -49,6 +57,34 @@ const BandejaAudienciasGenerales = () => {
         setPage(0);
         loadBandejaAudiencia();
     };
+    const handleDelete = (id) => {
+        setDialogMessage(`¿Cancelar audiencia de forma permanente?`);
+        setItemToDelete(id);
+        setDialogOpen(true);
+    };
+
+
+
+    const handleConfirmDelete = async () => {
+        const token = getToken();
+        try {
+            await removeAudiencia(token, itemToDelete);
+
+            setToastMessage('Registro eliminado con éxito');
+            setToastType('success');
+            await loadBandejaAudiencia();
+        } catch (error) {
+            console.error('Error eliminando registro:', error);
+            setToastMessage('El registro no fue eliminado');
+            setToastType('error');
+        }
+        setToastOpen(true);
+        setDialogOpen(false);
+    };
+
+    const handleCloseDialog = () => {
+        setDialogOpen(false);
+    };
 
     const [date, time] = currentDateTime.split(', ');
 
@@ -60,7 +96,7 @@ const BandejaAudienciasGenerales = () => {
                         type="button"
                         variant="contained"
                         className="button-close"
-                        onClick={() => {}}
+                        onClick={() => { }}
                         style={{ marginLeft: '10px' }}
                     >
                         Cerrar
@@ -77,11 +113,11 @@ const BandejaAudienciasGenerales = () => {
             <Box sx={{ marginTop: 2, marginBottom: 2 }}>
                 <Divider />
             </Box>
-        
+
 
             <Box mb={2} display="flex" alignItems="center">
                 <Box display="flex" alignItems="center" sx={{ mr: 1 }}>
-                    <ButtonAdd/>
+                    <ButtonAdd />
                 </Box>
                 <Box display="flex" alignItems="center">
                     <RefreshButton onClick={handleRefresh} />
@@ -93,6 +129,7 @@ const BandejaAudienciasGenerales = () => {
                     <BandejaAudienciaTable
                         bandejas={bandejas}
                         token={getToken()}
+                        onDelete={handleDelete}
                         loadBandejaAudiencia={loadBandejaAudiencia}
                         pageable={pageable}
                         page={page}
@@ -104,6 +141,13 @@ const BandejaAudienciasGenerales = () => {
 
                 )}
             </Box>
+
+            <ConfirmationDialog
+                open={dialogOpen}
+                onClose={handleCloseDialog}
+                onConfirm={handleConfirmDelete}
+                message={dialogMessage}
+            />
         </>
     )
 };

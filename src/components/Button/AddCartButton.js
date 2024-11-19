@@ -15,7 +15,7 @@ const StyledButton = styled(IconButton)(({ theme }) => ({
 
 const AddCartButton = ({ onClick, ariaLabel }) => {
     return (
-        <Tooltip title="AddCart">
+        <Tooltip title="Agregar al carrito">
             <StyledButton aria-label={ariaLabel} onClick={onClick}>
                 <AddShoppingCartIcon />
             </StyledButton>

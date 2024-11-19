@@ -35,9 +35,7 @@ const Asignado = () => {
     return <>
         <Acciones accion1={accion1}
             accion2={accion2} />
-        <Box sx={{ marginTop: 2 }}>
-            <Divider />
-        </Box>
+            
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="General" />

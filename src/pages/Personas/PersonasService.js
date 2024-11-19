@@ -37,7 +37,6 @@ export const addPersona = async (token, nuevaPersona) => {
 };
 
 export const updatePersona = async (token, persona) => {
-  console.log('Datos enviando para actualizar: ', persona);
   try {
     const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, persona, {
       headers: {

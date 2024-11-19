@@ -23,7 +23,7 @@ export default function useMenuItems() {
                     icon: "none"
                 }));
                 sessionStorage.setItem("menu", JSON.stringify(menuItems));
-                console.log("loading menu from api backend", menuItems);
+              
                 setItems(menuItems);
             } catch (error) {
                 console.error('Error al obtener datos de ítems:', error);
@@ -36,7 +36,7 @@ export default function useMenuItems() {
             fetchMenuItems();
         } else {
             const menuItems = JSON.parse(sessionStorage.getItem("menu"));
-            console.log("loading menu from session", menuItems)
+        
             setItems(menuItems);
         }
     }, [getToken]);

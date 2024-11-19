@@ -6,7 +6,7 @@ import DatosEstadistica from './DatosEstadisticos';
 import KeycloakConf from '../../../../api/keycloakConf';
 import ConfirmationDialogGeneric from '../../../../components/Alert/ConfirmationDialog';
 import { useNavigate } from 'react-router-dom'; // Importa useNavigate
-
+import Acciones from '../../../../components/Acciones/Acciones';
 
 const AgregarParticipante = () => {
     const [activeTab, setActiveTab] = useState(0);
@@ -171,37 +171,17 @@ const AgregarParticipante = () => {
 
     return (
         <Grid container spacing={2} alignItems="center" sx={{ width: '100%' }}>
-            <Grid item xs={12} sm={6} md={6}>
-                <Button type="button" variant="contained" onClick={handleSubmit} className="button-save">
-                    Guardar
-                </Button>
-                <Button
-                    type="button"
-                    variant="contained"
-                    className="button-close"
-                    onClick={handleCancelClick}
-                    style={{ marginLeft: '10px' }}
-                >
-                    Cerrar
-                </Button>
-                <ConfirmationDialogGeneric
-                    open={openDialog}  
-                    onClose={handleCloseDialog}
-                    onConfirm={handleConfirm}
-                    title={"Se perderán todos los dtos ingresados"}
-                    message={"¿Desea cancelar?"}
-                    btnLeft={"No, continuar"}
-                    btnRight={"Sí. cancelar"}
-                />
-            </Grid>
-            <Grid item xs={12} sm={6} md={6} container justifyContent="flex-end">
-                <Typography variant="body1">
-                    Fecha: {currentDateTime.date} | Hora: {currentDateTime.time}
-                </Typography>
-            </Grid>
-            <Grid item xs={12} sx={{ width: '100%' }}>
-                <Divider sx={{ width: '100%' }} />
-            </Grid>          
+            <Acciones accion1={handleSubmit} accion2={handleCancelClick}/>         
+
+            <ConfirmationDialogGeneric
+                open={openDialog}  
+                onClose={handleCloseDialog}
+                onConfirm={handleConfirm}
+                title={"Se perderán todos los dtos ingresados"}
+                message={"¿Desea cancelar?"}
+                btnLeft={"No, continuar"}
+                btnRight={"Sí. cancelar"}
+            />
            
             <Box sx={{ mt: 2, width: '100%' }}>
                 <Tabs value={activeTab} onChange={handleChange}>

@@ -23,6 +23,7 @@ import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpda
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
+import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
@@ -250,24 +251,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={4}>
-          <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
-            Guardar
-          </Button>
-          <Button
-            variant="contained"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: '10px' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
-      </Grid>
-      <Box sx={{ marginTop: 2 }}>
-        <Divider />
-      </Box>
+      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>
           <TextField

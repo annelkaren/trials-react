@@ -240,9 +240,7 @@ const Acuerdo = () => {
     return (
         <>
             <Acciones accion1={ () => { validacionCampos(false) }} accion2={ handleCancelButton } textoAccion2="CERRAR" />
-            <Box sx={{ marginTop: 2, marginBottom: 1 }}>
-                <Divider />
-            </Box>
+            
             <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
                 <Grid container spacing={2} sx={{ mt: 2 }}>
                     <Grid item xs={8}>

@@ -35,6 +35,7 @@ import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpda
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateCurp } from '../../../../components/CURP/validationCurp'
 import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
+import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -46,7 +47,7 @@ function intersection(a, b) {
 
 const FormPersona = ({ token, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [escolaridades, setEscolaridades] = useState([]);
@@ -65,7 +66,7 @@ const FormPersona = ({ token, onEdit }) => {
   const rightChecked = intersection(checked, right);
   const customList = (items, header) => (
 
-    <Paper sx={{ width: 300, height: 270, overflow: 'auto', mt:2 }}>
+    <Paper sx={{ width: 300, height: 400, overflow: 'auto', mt: 2 }}>
       <p style={{ textAlign: 'center' }}>{header}</p>
       <Divider />
       <List dense component="div" role="list">
@@ -156,7 +157,7 @@ const FormPersona = ({ token, onEdit }) => {
   const loadJuzgados = async () => {
     try {
       const juzgadosData = await fetchJuzgados(token);
-      setJuzgados(juzgadosData.content); 
+      setJuzgados(juzgadosData.content);
     } catch (error) {
       console.error('Error al obtener registros:', error);
     }
@@ -190,10 +191,10 @@ const FormPersona = ({ token, onEdit }) => {
   };
 
   const loadCentrosTrabajo = async () => {
-    try{
+    try {
       const centrosTrabajoData = await fetchAllCentroTrabajo(token);
       setCentrosTrabajo(centrosTrabajoData);
-    } catch (error){
+    } catch (error) {
       console.error('Error al obtener Centros de Trabajo', error);
     }
   };
@@ -204,32 +205,34 @@ const FormPersona = ({ token, onEdit }) => {
         const personaData = await fetchPersonaById(token, onEdit.id);
         personaData.domicilio = { ...personaData.domicilio, audit: {} }
 
-        let centroTrabajo='';
+        let centroTrabajo = '';
 
-        if(personaData.juzgadoId){
+        if (personaData.juzgadoId) {
           centroTrabajo = {
             id: personaData.juzgadoId,
             tipo: 'JUZGADO'
           }
         }
 
-        if(personaData.oficialiaId){
+        if (personaData.oficialiaId) {
           centroTrabajo = {
             id: personaData.oficialiaId,
-            tipo : 'OFICIALIA_COMUN'
+            tipo: 'OFICIALIA_COMUN'
           }
         }
 
-        if (centroTrabajo!='')
+        if (centroTrabajo != '')
           centroTrabajo = JSON.stringify(centroTrabajo);
 
         personaData.centroTrabajo = centroTrabajo;
 
-        const roles = await fetchRolesByUserId(token, personaData.usuario);
+        const roles = await fetchRolesByUserId(token, personaData.usuario, personaData.centroTrabajo.tipo);
         setLeft(roles);
 
         setRight(personaData.permisos);
         setPersona(personaData);
+
+        loadRolesByCentroTrabajo(personaData.usuario, JSON.parse(personaData.centroTrabajo).tipo);
         try {
           const estadosData = await fetchEstados(token);
           setEstados(estadosData);
@@ -252,17 +255,17 @@ const FormPersona = ({ token, onEdit }) => {
 
   const formatPhoneCelNumbers = (value) => {
     const numericValue = value.replace(/\D/g, '');
-    
+
     if (numericValue.length === 0) {
-        return '';
+      return '';
     } else if (numericValue.length <= 3) {
-        return `(${numericValue}`;
+      return `(${numericValue}`;
     } else if (numericValue.length <= 6) {
-        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
+      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
     } else {
-        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
+      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
     }
-};
+  };
 
   const fieldsMap = {
     'ocupacion': onlyText,
@@ -300,7 +303,7 @@ const FormPersona = ({ token, onEdit }) => {
 
       setPersona((prevData) => ({
         ...prevData,
-      telefono: numericValue
+        telefono: numericValue
       }));
       e.target.value = formattedValue;
     } else if (name.startsWith('domicilio.')) {
@@ -309,7 +312,7 @@ const FormPersona = ({ token, onEdit }) => {
         ...prevData,
         domicilio: {
           ...prevData.domicilio,
-          [fieldName]: caracterValue 
+          [fieldName]: caracterValue
         }
       }));
     } else {
@@ -319,22 +322,24 @@ const FormPersona = ({ token, onEdit }) => {
       }));
     }
 
-    if (name === 'centroTrabajo'){
+    if (name === 'centroTrabajo') {
       let juzgadoId = null;
       let oficialiaId = null;
-      
+
       if (value) {
         try {
           const data = JSON.parse(value);
-  
+
           if (data.tipo === 'JUZGADO') {
             juzgadoId = data.id;
           }
-  
+
           if (data.tipo === 'OFICIALIA_COMUN') {
             oficialiaId = data.id;
           }
-  
+          loadRolesByCentroTrabajo(persona.usuario, data.tipo);
+          setRight([]);
+
         } catch (error) {
           console.error("Error al parsear centroTrabajo:", error);
         }
@@ -353,6 +358,16 @@ const FormPersona = ({ token, onEdit }) => {
     });
   };
 
+  const loadRolesByCentroTrabajo = async (usuario, tipoCentroTrabajo) => {
+    try {
+      const roles = await fetchRolesByUserId(token, usuario, tipoCentroTrabajo);
+      setLeft(roles);
+
+    } catch (error) {
+      console.error('Error al obtener Centros de Trabajo', error);
+    }
+  };
+
   const handleToggle = (value) => () => {
     const currentIndex = checked.indexOf(value);
     const newChecked = [...checked];
@@ -366,11 +381,6 @@ const FormPersona = ({ token, onEdit }) => {
     setChecked(newChecked);
   };
 
-  const handleAllRight = () => {
-    setRight(right.concat(left));
-    setLeft([]);
-  };
-
   const handleCheckedRight = () => {
     setRight(right.concat(leftChecked));
     setLeft(not(left, leftChecked));
@@ -381,12 +391,6 @@ const FormPersona = ({ token, onEdit }) => {
     setLeft(left.concat(rightChecked));
     setRight(not(right, rightChecked));
     setChecked(not(checked, rightChecked));
-  };
-
-
-  const handleAllLeft = () => {
-    setLeft(left.concat(right));
-    setRight([]);
   };
 
   const handleTabChange = (event, newValue) => {
@@ -419,10 +423,10 @@ const FormPersona = ({ token, onEdit }) => {
     const errors = validateFields(persona, rules, showAlertValidate);
 
     const tabFieldsMap = {
-    
-      0: ['nombre', 'apellidoPaterno', 'curp', 'fechaNacimiento', 'sexo','ocupacion',
-           'estado', 'escolaridadId',
-           'estadoCivilId','telefono'
+
+      0: ['nombre', 'apellidoPaterno', 'curp', 'fechaNacimiento', 'sexo', 'ocupacion',
+        'estado', 'escolaridadId',
+        'estadoCivilId', 'telefono'
       ],
       1: ['domicilio.calle', 'domicilio.exterior', 'domicilio.estadoRepublica', 'domicilio.municipio', 'correoElectronico', 'celular',]
     };
@@ -432,10 +436,10 @@ const FormPersona = ({ token, onEdit }) => {
 
       // Cambiar a la tab
       const firstErrorField = Object.keys(errors)[0];
-      const tabIndex = Object.keys(tabFieldsMap).find(index => 
+      const tabIndex = Object.keys(tabFieldsMap).find(index =>
         tabFieldsMap[index].includes(firstErrorField)
       );
-  
+
       if (tabIndex !== undefined) {
         setInfoTab(parseInt(tabIndex, 10));
       }
@@ -482,7 +486,7 @@ const FormPersona = ({ token, onEdit }) => {
       persona: {
         ...persona,
         juzgado: { id: persona.juzgadoId },
-        oficialia: {id: persona.oficialiaId},
+        oficialia: { id: persona.oficialiaId },
         escolaridad: { id: persona.escolaridadId },
         estadoCivil: { id: persona.estadoCivilId },
         audit: {}
@@ -492,13 +496,37 @@ const FormPersona = ({ token, onEdit }) => {
 
     try {
       if (persona.id) {
-        await updatePersona(token, formData);
-        showUpdateSnackbar('Registro actualizado con éxito', 'success');
+        try {
+          const response = await updatePersona(token, formData);
+          showUpdateSnackbar('Registro actualizado con éxito', 'success');
+          navigate('/api/core/personas');
+        } catch (error) {
+          if (error.response) {
+            if(error.response.data[0])
+            showSnackbar(error.response.data[0].message, "error");
+            if(error.response.data.detail)
+              showSnackbar(error.response.data.detail, "error");
+          } else {
+            showSnackbar("¡Algo salió mal!", "error");
+          }
+        }
       } else {
-        await addPersona(token, formData);
-        showSnackbar('Registro guardado con éxito', 'success');
+        try {
+          const response = await addPersona(token, formData);
+          showSnackbar('Registro guardado con éxito', 'success');
+          navigate('/api/core/personas');
+        } catch (error) {
+          if (error.response) {
+            if(error.response.data[0])
+            showSnackbar(error.response.data[0].message, "error");
+            if(error.response.data.detail)
+              showSnackbar(error.response.data.detail, "error");
+          } else {
+            showSnackbar("¡Algo salió mal!", "error");
+          }
+        }
+
       }
-      navigate('/api/core/personas');
     } catch (error) {
       console.error('Error al guardar persona:', error);
       showSnackbar('¡Algo salió mal!', 'error');
@@ -522,24 +550,8 @@ const FormPersona = ({ token, onEdit }) => {
 
   return (
     <form>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={4}>
-          <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
-            Guardar
-          </Button>
-          <Button
-            variant="contained"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: '10px' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
-      </Grid>
-      <Box sx={{ marginTop: 2 }}>
-        <Divider />
-      </Box>
+      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+      
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12}>
           <Tabs value={infoTab} onChange={handleTabChange} >
@@ -710,7 +722,7 @@ const FormPersona = ({ token, onEdit }) => {
                       variant="outlined"
                     />
                   )}
-                  value={centrosTrabajo.find((centro) => 
+                  value={centrosTrabajo.find((centro) =>
                     JSON.stringify({ id: centro.id, tipo: centro.tipo }) === persona.centroTrabajo) || null}
                 />
               </FormControl>
@@ -912,16 +924,6 @@ const FormPersona = ({ token, onEdit }) => {
                     sx={{ my: 0.5 }}
                     variant="outlined"
                     size="small"
-                    onClick={handleAllRight}
-                    disabled={left.length === 0}
-                    aria-label="move all right"
-                  >
-                    ≫
-                  </Button>
-                  <Button
-                    sx={{ my: 0.5 }}
-                    variant="outlined"
-                    size="small"
                     onClick={handleCheckedRight}
                     disabled={leftChecked.length === 0}
                     aria-label="move selected right"
@@ -938,16 +940,7 @@ const FormPersona = ({ token, onEdit }) => {
                   >
                     &lt;
                   </Button>
-                  <Button
-                    sx={{ my: 0.5 }}
-                    variant="outlined"
-                    size="small"
-                    onClick={handleAllLeft}
-                    disabled={right.length === 0}
-                    aria-label="move all left"
-                  >
-                    ≪
-                  </Button>
+
                 </Grid>
               </Grid>
               <Grid item>{customList(right, "Permisos del usuario")}</Grid>
