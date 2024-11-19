@@ -32,7 +32,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
   const [motivoEdicion, setMotivoEdicion] = useState("");
-console.log(data);
 
   useEffect(() => {
     loadJuzgados();
