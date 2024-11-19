@@ -90,8 +90,21 @@ const Acuerdo = () => {
 
     const loadPromociones = async () => {
         const token = getToken();
+        let actualizacion = item.acuerdoId ? 'SI' : 'NO';
+
         try {
-            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId);
+            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion);
+            console.log(promociones);
+            
+            let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
+            setFormData(prevState => ({
+                ...prevState,
+                general: {
+                    ...prevState.general,
+                    promocionesRelacionadas: promocionesSeleccionadas 
+                }
+            }));
+            
             setPromociones(promociones);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -153,7 +166,8 @@ const Acuerdo = () => {
     };
 
     const validacionCampos = (publicarAcuerdo) => {
-
+        console.log(formdata);
+        
         
         let rules = {
             "general.tipoAcuerdo": { required: true },
