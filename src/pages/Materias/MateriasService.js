@@ -39,7 +39,6 @@ export const addMateria = async (token, nuevaMateria) => {
 
 // Función para actualizar una materia en la API
 export const updateMateria = async (token, materia) => {
-    // console.log('Datos enviando para actualizar: ', materia);
     try {
         const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, materia, {
             headers: {
