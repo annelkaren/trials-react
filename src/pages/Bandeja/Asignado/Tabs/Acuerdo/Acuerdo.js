@@ -9,7 +9,6 @@ import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
 import { useNavigate, useLocation } from "react-router-dom";
 import { crearAcuerdo, fetchActualizarAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
-import { useExpediente } from "../../../../../components/Breadcrumb/ExpedienteContext";
 
 const Acuerdo = () => {
 
@@ -152,8 +151,6 @@ const Acuerdo = () => {
                         }
                     }));
                        
-    
-
                     loadPromociones();
                     showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
                 }
@@ -166,9 +163,7 @@ const Acuerdo = () => {
     };
 
     const validacionCampos = (publicarAcuerdo) => {
-        console.log(formdata);
-        
-        
+           
         let rules = {
             "general.tipoAcuerdo": { required: true },
             "general.fechaResolucion": { required: true },
@@ -232,7 +227,7 @@ const Acuerdo = () => {
     }
 
     const handleCancelButton = () => {
-        navigate('/api/bandeja/expediente',{
+        navigate('/api/bandeja/expediente', {
             state: { item }
         })
     }

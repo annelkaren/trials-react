@@ -50,15 +50,12 @@ const Acuerdos = ({ item }) => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
-
-
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item }
         });
     }
 
     const handleShowRegistro = async (acuerdo) => {
-        console.log(acuerdo);
         
         if(acuerdo.estatus === "CREADO"){
             let  acuerdoData = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);            
