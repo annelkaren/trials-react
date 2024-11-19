@@ -5,6 +5,7 @@ import { createDocument } from "./DigitalizacionService";
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import AccionesOnlyButtons from "../../../../components/Acciones/AccionesOnlyButtons";
 
 const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de recibir las props correctamente
   const [formData, setFormData] = useState({
@@ -76,28 +77,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
 
   return (
     <>
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={4}>
-            <Button type="submit" variant="contained" className="button-save">
-              Guardar
-            </Button>
-            <Button
-              type="button"
-              variant="contained"
-              className="button-close"
-              onClick={onClose} 
-              style={{ marginLeft: "10px" }}
-            >
-              Cerrar
-            </Button>
-          </Grid>
-        </Grid>
-      </form>
-
-      <Box sx={{ marginTop: 2 }}>
-        <Divider />
-      </Box>
+      <AccionesOnlyButtons accion1={handleSubmit} accion2={onClose}/>
 
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>

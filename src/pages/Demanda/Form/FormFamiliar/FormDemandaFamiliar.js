@@ -427,11 +427,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   return (
     <>
 
-      <Acciones accion1={data ? actualizarAnexos : handleConfirmSave}
-        accion2={handleClose} />
-      <Box sx={{ marginTop: 2 }}>
-        <Divider />
-      </Box>
+      <Acciones accion1={data ? actualizarAnexos : handleConfirmSave} accion2={handleClose} />
 
       <ConfirmationModal
         // open={modalOpen}

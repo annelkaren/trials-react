@@ -7,6 +7,7 @@ import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAle
 import { UpdateEstatusAnexos } from "../BandejaService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchItemById } from "./BandejaService";
+import Acciones from "../../../components/Acciones/Acciones";
 
 const Recepcion = () => {
     const [modalOpen, setModalOpen] = useState(false);
@@ -96,33 +97,7 @@ const Recepcion = () => {
     };
 
     return <>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            {/* Sección de botones */}
-            <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <Button type="button" variant="contained" className="button-save" onClick={() => setModalOpen(true)}>
-                    Recibir
-                </Button>
-                <Button
-                    type="button"
-                    variant="contained"
-                    className="button-close"
-                    onClick={onCancel}
-                    style={{ marginLeft: "10px" }}
-                >
-                    Cerrar
-                </Button>
-            </Box>
-
-            {/* Sección de fecha y hora en una sola línea */}
-            <Typography variant="body1">
-                Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-            </Typography>
-        </Box>
-
-
-        <Box sx={{ marginTop: 2 }}>
-            <Divider />
-        </Box>
+        <Acciones accion1={() => setModalOpen(true)} accion2={onCancel} textoBoton1="RECIBIR"/>
 
         <ConfirmationModal
             open={modalOpen}

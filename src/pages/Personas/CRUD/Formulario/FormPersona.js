@@ -35,6 +35,7 @@ import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpda
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateCurp } from '../../../../components/CURP/validationCurp'
 import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
+import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -522,24 +523,8 @@ const FormPersona = ({ token, onEdit }) => {
 
   return (
     <form>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={4}>
-          <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
-            Guardar
-          </Button>
-          <Button
-            variant="contained"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: '10px' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
-      </Grid>
-      <Box sx={{ marginTop: 2 }}>
-        <Divider />
-      </Box>
+      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+      
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12}>
           <Tabs value={infoTab} onChange={handleTabChange} >
