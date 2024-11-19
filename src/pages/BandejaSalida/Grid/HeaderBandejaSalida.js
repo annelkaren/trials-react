@@ -83,6 +83,7 @@ const HeaderBandejaSalida = ({
             onClick={handleSubmitSalida}
             variant="contained"
             color="success"
+            style={{ textTransform : "none" }}
           >
             Salida
           </Button>
@@ -90,14 +91,14 @@ const HeaderBandejaSalida = ({
             variant="contained"
             color="error"
             onClick={handleCancel}
-            style={{ marginLeft: "10px" }}
+            style={{ marginLeft: "10px", textTransform : "none" }}
           >
             Cerrar 
           </Button>
           <Button
             variant="contained"
             onClick={handleVerCarrito}
-            style={{ marginLeft: "10px" }}
+            style={{ marginLeft: "10px", textTransform : "none" }}
           >
             <AddShoppingCartIcon sx={{ mr: 1 }} /> Ver Carrito
           </Button>

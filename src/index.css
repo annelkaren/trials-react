@@ -11,6 +11,7 @@
 .button-save {
     background-color: #8c92bc !important;
     color: white !important;
+    text-transform: none !important;
 }
 
 .button-save:hover {
@@ -20,6 +21,7 @@
 .button-close {
     background-color: #636569 !important;
     color: white !important;
+    text-transform: none !important;
 }
 
 .button-close:hover {
