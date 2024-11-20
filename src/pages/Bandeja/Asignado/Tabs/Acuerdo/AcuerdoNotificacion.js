@@ -14,13 +14,16 @@ const AcuerdoNotificacion = () => {
     const [especificar, setEspecificar] = useState("");
     const [partes, setPartes] = useState([]);
     const [notiicados, setNotificados] = useState([]);
+    const navigate = useNavigate();
     const { getToken } = useContext(keycloakConf);
 
     const accion1 = () => {
 
     }
     const accion2 = () => {
-
+        navigate('/api/bandeja/expediente',{
+            state: { item:item, tabnav:2 }
+        })
     }
 
     const handleNotificarA = async (e) => {
@@ -48,9 +51,7 @@ const AcuerdoNotificacion = () => {
 
     return <>
         <Acciones accion1={accion1} accion2={accion2} textoAccion2="CERRAR" />
-        <Box sx={{ marginTop: 2, marginBottom: 1 }}>
-            <Divider />
-        </Box>
+        
         <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
             <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item xs={4}>

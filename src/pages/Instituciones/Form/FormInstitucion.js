@@ -8,6 +8,7 @@ import { fetchEstados, fetchMunicipiosByEstadoId } from "../../../shared/service
 import { fetchDistritos } from "../../../shared/services/DistritosService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { create, fetchById, update } from "../institucionService";
+import AccionesOnlyButtons from "../../../components/Acciones/AccionesOnlyButtons";
 
 const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => {
     const navigate = useNavigate();
@@ -292,23 +293,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
         <form>
             {onCancel == null  && (
                 <>
-                    <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6} md={4}>
-                            <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
-                                Guardar
-                            </Button>
-                            <Button
-                                variant="contained"
-                                className="button-close"
-                                onClick={handleCancel}
-                                style={{ marginLeft: '10px' }}
-                            >
-                                Cerrar
-                            </Button>
-                        </Grid></Grid>
-                    <Box sx={{ marginTop: 2 }}>
-                        <Divider />
-                    </Box>
+                    <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
                 </>
             )}
 

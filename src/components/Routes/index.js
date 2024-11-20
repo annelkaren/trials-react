@@ -15,6 +15,7 @@ import Institucion from '../../pages/Instituciones/Institucion'
 import Bloque from '../../pages/Bloques/Bloque';
 import BandejaAsignados from '../../pages/BandejaAsignados/BandejaAsignados';
 import Asignado from '../../pages/Bandeja/Asignado/Asignado';
+import DetalleExpediente from '../../pages/Bandeja/Asignado/Tabs/General/DetalleExpediente';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
 import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
@@ -50,7 +51,13 @@ import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
+
+import Amparo from '../../pages/Amparo/Amparo';
+
 import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
+import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
+
+import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
 
 const router = createBrowserRouter([
   {
@@ -383,6 +390,14 @@ const router = createBrowserRouter([
         )
       },
       {
+        path: '/api/bandeja/asignados/',
+        element: (
+          <ProtectedRoute>
+            <BandejaAsignados />
+          </ProtectedRoute>
+        )
+      },
+      {
         path: '/api/bandeja/expediente/',
         element: (
           <ProtectedRoute>
@@ -391,15 +406,21 @@ const router = createBrowserRouter([
         )
       },
       {
-        path: '/api/bandeja/asignados/',
+        path: '/api/bandeja/expediente/detalle',
         element: (
           <ProtectedRoute>
-            <BandejaAsignados />
+            <DetalleExpediente />
           </ProtectedRoute>
         )
       },
-      
-
+      {
+        path: '/api/agregar-participante',
+        element: (
+          <ProtectedRoute>
+            <AgregarParticipante />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: '/api/workflow/oficio/',
         element: (
@@ -433,10 +454,26 @@ const router = createBrowserRouter([
         )
       },
       {
+        path: '/api/workflow/amparo',
+        element: (
+          <ProtectedRoute>
+            <Amparo />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: '/api/bandeja/audiencias',
         element: (
           <ProtectedRoute>
             <BandejaAudienciasGenerales />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/registro',
+        element: (
+          <ProtectedRoute>
+            <RegistrosAntiguos />
           </ProtectedRoute>
         )
       },

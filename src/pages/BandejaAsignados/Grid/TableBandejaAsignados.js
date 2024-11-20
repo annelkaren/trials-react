@@ -120,7 +120,7 @@ const TableBandejaAsignados = ({
   };
 
   const verExpediente = (item) =>{
-    navigate('/api/bandeja/expediente', { state: { item } });
+    navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
   }
 
   return (

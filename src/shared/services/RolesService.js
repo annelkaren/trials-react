@@ -15,9 +15,9 @@ export const fetchRoles = async (token) => {
   }
 };
 
-export const fetchRolesByUserId = async (token, userId) => {
+export const fetchRolesByUserId = async (token, userId, tipoCentroTrabajo) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL +  `/api/core/roles/${userId}`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL +  `/api/core/roles/${userId}/${tipoCentroTrabajo}`, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
