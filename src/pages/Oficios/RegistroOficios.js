@@ -51,7 +51,7 @@ const RegistroOficios = () => {
 
 
     const loadJuzgados = async () => {
-        const response = await fetchJuzgadosAutocomplete(getToken(), 0, 10, '', '', 1);
+        const response = await fetchJuzgadosAutocomplete(getToken(), 0, 10, '', '');
         setjuzgados(response);
         if(response.length == 1){
             handleJuzgadoChange('', response[0]);

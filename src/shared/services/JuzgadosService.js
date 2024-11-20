@@ -118,15 +118,14 @@ export const fetchJuzgadoById = async (token, id) => {
     }
 };
 
-export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort = '', key = '', aplicaFiltroOficios= 0) => {
+export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort = '', key = '') => {
     try {
         const params = new URLSearchParams();
         params.append("sort", encodeURI('materia.nombre'));
         params.append("sort", encodeURI('nombre'));
         params.append("key", key);
         params.append("size", size);
-        params.append("aplicaFiltroOficio", aplicaFiltroOficios)
-
+        
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/autocomplete`, {
             headers: {
                 Authorization: `Bearer ${token}`,
