@@ -19,6 +19,7 @@ import SendButton from "../../../components/Button/SendButton";
 import text from "../../../assets/Glosario";
 import ButtonsAccionRapida from "./ButtonsAccionRapida";
 import ModalTurnado from "../../../components/ModalTurnarPersonalJuzgado/ModalTurnar";
+import ModalPieza from "../../../components/ModalPieza/ModalPieza";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -49,14 +50,31 @@ const TableBandejaAsignados = ({
   const [openModal, setOpenModal] = useState(false);
   const [modalData, setModalData] = useState([]);
 
+  const [openModalPieza, setOpenModalPieza] = useState(false);
+  const [modalDataPieza, setModalDataPieza] = useState([]);
+
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
-  const handleOpenModal = (items) => {
+  const handleOpenModal = (items, modal="") => {
+
+    if (modal && modal === "pieza"){
+      setModalDataPieza(items);
+      setOpenModalPieza(true);
+
+      return;
+    }
+
     setModalData(items);
     setOpenModal(true);
   };
 
-  const handleCloseModal = () => {
+  const handleCloseModal = (event, modal = "") => {
+
+    if (modal && modal === "pieza"){
+      setOpenModalPieza(false);
+      setModalDataPieza({});
+    }
+
     setOpenModal(false);
     setCartItems([]);
   };
@@ -138,6 +156,12 @@ const TableBandejaAsignados = ({
             data={modalData}
             handleRefresh={handleRefresh}
           />
+          <ModalPieza 
+            open={openModalPieza}
+            onClose={handleCloseModal}
+            data={modalDataPieza}
+            handleRefresh={handleRefresh}
+          />
         </Box>
       </Box>
 
@@ -203,7 +227,7 @@ const TableBandejaAsignados = ({
                           hover
                           style={{ cursor: "pointer" }}
                           selected={isItemSelected}
-                          onClick={()=>{
+                          onClick={(e)=>{
                             verExpediente(item);
                           }}
                         >
@@ -213,7 +237,14 @@ const TableBandejaAsignados = ({
                               disabled={
                                 item.estatus === "TURNADO"
                               }
-                              onChange={() => handleSelectRow(item.id)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                              }
+                            }
+                              onChange={(e) => {
+                                  handleSelectRow(item.id)
+                                }
+                              }
                             />
                           </TableCell>
                           <TableCell align="center">
@@ -236,6 +267,8 @@ const TableBandejaAsignados = ({
                             <ButtonsAccionRapida
                               item={item}
                               handleSingleTurnar={handleSingleTurnar}
+                              handleOpenModal={handleOpenModal}
+                              handleCloseModal={handleCloseModal}
                             />
                           </TableCell>
                         </StyledTableRow>

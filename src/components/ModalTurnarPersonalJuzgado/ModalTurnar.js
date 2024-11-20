@@ -205,7 +205,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
           <Button variant="contained" className="button-save" onClick={handleTurnado}>
             Turnar
           </Button>
-          <Button variant="outlined" className="button-close" onClick={onClose}>
+          <Button id="btnClosePieza" variant="outlined" className="button-close" onClick={onClose}>
             Cerrar
           </Button>
         </Box>
