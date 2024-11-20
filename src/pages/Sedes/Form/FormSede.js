@@ -21,6 +21,7 @@ import {fetchDistritos} from '../../../shared/services/DistritosService';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import AccionesOnlyButtons from '../../../components/Acciones/AccionesOnlyButtons';
 
 const FormSede = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
@@ -276,23 +277,8 @@ const handleCancel = () => {
 
 return (
     <form>
-        <Grid container spacing={2}>
-            <Grid item xs={12} sm={6} md={4}>
-                <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
-                    Guardar
-                </Button>
-                <Button
-                    variant="contained"
-                    className="button-close"
-                    onClick={handleCancel}
-                    style={{marginLeft: '10px'}}
-                >
-                    Cerrar
-                </Button>
-            </Grid></Grid>
-        <Box sx={{marginTop: 2}}>
-            <Divider/>
-        </Box>
+        <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+
         <Grid container spacing={2} sx={{marginTop: 1}}>
             <Grid item xs={12} sm={6} md={4}>
                 <TextField

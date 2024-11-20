@@ -28,6 +28,7 @@ import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpda
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchJuzgadoByOficialiaId } from '../../../../shared/services/JuzgadosService';
 import { fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
+import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
@@ -422,24 +423,8 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6} md={4}>
-          <Button type="button" onClick={handleSubmit} variant="contained" className="button-save">
-            Guardar
-          </Button>
-          <Button
-            variant="outlined"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
-      </Grid>
-      <Box sx={{ marginTop: 2 }}>
-        <Divider />
-      </Box>
+      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+      
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={4}  >
           <TextField

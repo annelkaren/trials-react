@@ -10,10 +10,12 @@ import Audiencias from "./Tabs/Audiencias";
 
 const Asignado = () => {
     const location = useLocation();
-    const { item } = location.state || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    
+    const  item  = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const  tabnav  = location.state.tabnav || 0;
 
     
-    const [tabvalue, setTabValue] = useState(0);
+    const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
     
     const accion1 = () => {
@@ -21,7 +23,7 @@ const Asignado = () => {
     }
 
     const accion2 = () => {
-        alert("Accion 2 lista");
+        //  alert("Accion 2 lista");
         navigate('/api/bandeja/asignados');
     }
 
@@ -33,9 +35,7 @@ const Asignado = () => {
     return <>
         <Acciones accion1={accion1}
             accion2={accion2} />
-        <Box sx={{ marginTop: 2 }}>
-            <Divider />
-        </Box>
+            
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="General" />

@@ -253,9 +253,7 @@ const DigitalizacionOficios = () => {
 
     return <>
         <Acciones accion1={actualizarInformacion} accion2={ handleBackBandejaOficios } />
-        <Box sx={{ marginTop: 2 }}>
-            <Divider />
-        </Box>
+        
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
@@ -304,7 +302,7 @@ const DigitalizacionOficios = () => {
             open={modalOpenPublicarOficio}
             onClose={() => setModalOpenPublicarOficio(false)}
             onConfirm={handlePublicarOficio}
-            title="¿Publicar Oficio?"
+            title="¿Publicar oficio?"
             message={"Se publicara el oficio."}
             confirmationButton="Sí, publicar"
             closeButton="No, salir"

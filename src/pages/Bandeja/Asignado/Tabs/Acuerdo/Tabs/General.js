@@ -101,7 +101,7 @@ const General = ({
                     <Select
                         labelId="select-acuerdo-label"
                         name="general.tipoAcuerdo"
-                        value={formData?.general.tipoAcuerdo || ''}
+                        value={formData?.general.tipoAcuerdo && tiposAcuerdos.length > 0 ? formData.general.tipoAcuerdo : ''}
                         onChange={handleInputChange}
                         label="Tipo de acuerdo"
                         error={!!errors["general.tipoAcuerdo"]}
@@ -137,7 +137,7 @@ const General = ({
                     <Select
                         labelId="select-etapa-procesa-label"
                         name="general.etapaProcesal"
-                        value={formData?.general.etapaProcesal || ''}
+                        value={ formData?.general.etapaProcesal && etapasProcesales.length > 0 ? formData.general.etapaProcesal : ''}
                         onChange={handleInputChange}
                         error={!!errors["general.etapaProcesal"]}
                         label="Etapas procesales:"
@@ -219,11 +219,12 @@ const General = ({
                     error={!!errors["general.resumen"]}
                     helperText={errors["general.resumen"]} />
             </Grid>
+            
             <Grid item sm={4}>
                 <Typography variant="body1">Recomendaciones:</Typography>
                 <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: "auto" }}>
                     {formData.general.promocionesRelacionadas.map((promocion) => (
-                        <Typography variant="body1" key={promocion.recomendacion}>{promocion.recomendacion}</Typography>
+                        <Typography variant="body1" key={promocion.id}>{promocion.recomendacion}</Typography>
                     ))}
                 </Paper>
             </Grid>

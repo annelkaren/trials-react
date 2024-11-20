@@ -8,8 +8,7 @@ import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoTab from "./Tabs/AcuerdoTab";
 import { useNavigate, useLocation } from "react-router-dom";
-import { crearAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
-import { useExpediente } from "../../../../../components/Breadcrumb/ExpedienteContext";
+import { crearAcuerdo, fetchActualizarAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
 
 const Acuerdo = () => {
 
@@ -17,8 +16,6 @@ const Acuerdo = () => {
     const location = useLocation();
     const { item } = location.state || {};
 
-    
-    const { setExpedienteSeleccionado } = useExpediente();
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -35,17 +32,17 @@ const Acuerdo = () => {
     }
     const [formdata, setFormData] = useState({
         general: {
-            tipoAcuerdo: "",
-            fechaResolucion: "",
-            etapaProcesal: "",
-            resumen: "",
-            rubros: [],
+            tipoAcuerdo: item.tipoAcuerdo || "",
+            fechaResolucion: item.fechaResolucion || "",
+            etapaProcesal: item.etapaProcesal || "",
+            resumen: item.resumen || "",
+            rubros: item.rubros || [],
             promocionesRelacionadas: []
         },
         acuerdo: {
-            acuerdoId:"301",
-            tamanioPapel: "",
-            textoEditor: "",
+            acuerdoId:  item.acuerdoId || "",
+            tamanioPapel: item.tamanioPapel || "",
+            textoEditor: item.textoEditor || "",
             acuerdoPublicado: ""
         }
     });
@@ -69,6 +66,7 @@ const Acuerdo = () => {
     }
 
     const loadRubros = async (query = "") => {
+
         const token = getToken();
         try {
             let rubros = await fetchRubrosAutoComplete(token, 0, 200, item.id, query);
@@ -91,8 +89,20 @@ const Acuerdo = () => {
 
     const loadPromociones = async () => {
         const token = getToken();
+        let actualizacion = item.acuerdoId ? 'SI' : 'NO';
+
         try {
-            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId);
+            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion);
+            
+            let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
+            setFormData(prevState => ({
+                ...prevState,
+                general: {
+                    ...prevState.general,
+                    promocionesRelacionadas: promocionesSeleccionadas 
+                }
+            }));
+            
             setPromociones(promociones);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -107,7 +117,7 @@ const Acuerdo = () => {
                 carpetaId: item.carpetaId,
                 documentoId: item.id,
                 tipoAcuerdo: formdata.general.tipoAcuerdo,
-                fechaPublicacion: formdata.general.fechaResolucion,
+                fechaResolucion: formdata.general.fechaResolucion,
                 etapaProcesal: formdata.general.etapaProcesal,
                 rubros: formdata.general.rubros,
                 promocionesRelacionadas: formdata.general.promocionesRelacionadas,
@@ -125,7 +135,9 @@ const Acuerdo = () => {
                 showAlertValidate('Acuerdo publicado con éxito ', 'success', '¡Excelente!');
             }else{
                 if(formdata.acuerdo.acuerdoId){
-               
+                    let response = await fetchActualizarAcuerdo(getToken(), dataSend);
+                    console.log(response);
+                    
                     showAlertValidate('Acuerdo actualizado con éxito ', 'success', '¡Excelente!');
                 }else{
                    
@@ -138,8 +150,6 @@ const Acuerdo = () => {
                         }
                     }));
                        
-    
-
                     loadPromociones();
                     showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
                 }
@@ -152,8 +162,7 @@ const Acuerdo = () => {
     };
 
     const validacionCampos = (publicarAcuerdo) => {
-
-        
+           
         let rules = {
             "general.tipoAcuerdo": { required: true },
             "general.fechaResolucion": { required: true },
@@ -164,16 +173,22 @@ const Acuerdo = () => {
             "acuerdo.textoEditor": { required: true }
         }
 
-        let validationErrorsGeneral = validateFields(formdata, rules, showAlertValidate);
+        let validationErrors = validateFields(formdata, rules, showAlertValidate);
 
         //valdiaciones de arreglos:
         if (formdata.general.rubros.length === 0) {
-            validationErrorsGeneral['general.rubros'] = "Es necesario elegir al menos un rubro";
+            validationErrors['general.rubros'] = "Es necesario elegir al menos un rubro";
         }
 
-        setErrors(validationErrorsGeneral);
+        const erroresGeneral =  Object.keys(validationErrors).some(key => key.includes('general'));
+        const erroresAcuerdoTab =  Object.keys(validationErrors).some(key => key.includes('acuerdo'));
         
-        if (Object.keys(validationErrorsGeneral).length === 0) {
+        if(erroresGeneral){ setTabValue(0) }
+        if (erroresAcuerdoTab) { setTabValue(1) } 
+
+        setErrors(validationErrors);
+        
+        if (Object.keys(validationErrors).length === 0) {
             handlerSave(publicarAcuerdo);
         }
       
@@ -210,12 +225,16 @@ const Acuerdo = () => {
         setTabValue(tabnewValue);
     }
 
+    const handleCancelButton = () => {
+        navigate('/api/bandeja/expediente', {
+            state: { item:item, tabnav:2 }
+        })
+    }
+
     return (
         <>
-            <Acciones accion1={ () => { validacionCampos(false) }} accion2={() => { navigate("/api/bandeja/expediente") }} textoAccion2="CERRAR" />
-            <Box sx={{ marginTop: 2, marginBottom: 1 }}>
-                <Divider />
-            </Box>
+            <Acciones accion1={ () => { validacionCampos(false) }} accion2={ handleCancelButton } textoAccion2="CERRAR" />
+            
             <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
                 <Grid container spacing={2} sx={{ mt: 2 }}>
                     <Grid item xs={8}>

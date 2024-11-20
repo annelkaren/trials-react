@@ -76,11 +76,34 @@ const Breadcrumbs = () => {
       label: expedienteSeleccionado,
     });
   }
+  
+  if (location.pathname === '/api/bandeja/expediente/detalle') {
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/detalle/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado,
+    });
+  }
+
+  if (location.pathname === '/api/agregar-participante') {
+    filteredBreadcrumbs.push({
+      path: `/expediente/${expedienteSeleccionado}/api/agregar-participante`, 
+      label: `${expedienteSeleccionado} / Agregar participante`,  
+    });
+  }
 
   if(location.pathname === '/api/bandeja/expediente/agregarAcuerdo'){
+    let titulo = location?.state?.item?.acuerdoId ? 'Editar acuerdo' : 'Agregar acuerdo'
+    
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
-      label: expedienteSeleccionado + " / crear acuerdo",
+      label: expedienteSeleccionado + " / " + titulo,
+    });
+  }
+
+  if(location.pathname === '/api/workflow/acuerdo/acuerdoNotificacion'){
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado + " /  Notificaciones",
     });
   }
 

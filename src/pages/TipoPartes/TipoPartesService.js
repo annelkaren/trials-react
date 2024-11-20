@@ -1,5 +1,8 @@
 // Importa el archivo JSON
 import TipoPartesData from './TipoPartesData.json';
+import axios from 'axios';
+
+
 
 // Función para obtener todas las materias desde el JSON
 export const fetchTipoPartes = (page = 0, size = 10, sort = 'snombre,desc') => {
@@ -81,3 +84,24 @@ function generateUUID() {
     return v.toString(16);
   });
 }
+
+
+async function fetchListTipoPartes(token, carpetaId) {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipopartes/${carpetaId}/listar`, 
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener tipos parte:', error);
+  }
+}
+
+
+export default fetchListTipoPartes;

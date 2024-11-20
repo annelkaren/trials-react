@@ -17,6 +17,7 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 const BandejaAudienciaTable = ({
     bandejas,
     pageable,
+    onDelete,
     page,
     setPage,
     rowsPerPage,
@@ -68,9 +69,13 @@ const BandejaAudienciaTable = ({
                                             />
                                         </Tooltip>
                                         <Tooltip title="Cancelar">
+
                                             <DoDisturbAltIcon 
                                                 className='icon-color' 
-                                                onClick={() => {}} 
+                                                onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    onDelete(item.id);
+                                                }} 
                                             />
                                         </Tooltip>
                                     </Box>

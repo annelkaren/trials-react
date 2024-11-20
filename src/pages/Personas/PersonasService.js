@@ -37,7 +37,6 @@ export const addPersona = async (token, nuevaPersona) => {
 };
 
 export const updatePersona = async (token, persona) => {
-  console.log('Datos enviando para actualizar: ', persona);
   try {
     const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, persona, {
       headers: {
@@ -128,6 +127,21 @@ export const fetchAllCentroTrabajo = async (token) => {
     }
   } catch (error) {
     console.error('Error al listar los Centros de Trabajo', error);
+    throw error;
+  }
+};
+
+
+export const fetchPersonasDocumento = async (token, carpetaId, tipoParte) => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/personasdocumentos/${carpetaId}/${tipoParte}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar a las personas', error);
     throw error;
   }
 };
