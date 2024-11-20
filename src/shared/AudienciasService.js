@@ -38,3 +38,20 @@ export const removeAudiencia = async (token, id) => {
       throw error;
   }
 };
+
+export const diferirAudiencia = async (token, id) => {
+  try {
+    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/diferir/${id}`, 
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+    });
+      
+    return response.data;
+  } catch (error) {
+    console.error('Error al diferir la audiencia:', error);
+    throw error;
+  }
+};
