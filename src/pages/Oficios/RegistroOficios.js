@@ -13,6 +13,7 @@ import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/Confir
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 import { generarFolio } from "./RegistroOficiosService";
 import { useNavigate } from "react-router-dom";
+import { fetchJuzgadosAutocomplete } from "../../shared/services/JuzgadosService";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
@@ -25,6 +26,7 @@ const RegistroOficios = () => {
     const { getToken } = useContext(keycloakConf);
     const [carpeta, setCarpeta] = useState({});
     const references = useRef(); //refierencias hacia las importaciones
+    const [juzgados, setjuzgados] = useState([]);
     const navigate = useNavigate();
     const [formdata, setFormData] = useState({
         tipoOficio: "jurisdiccional",
@@ -32,6 +34,7 @@ const RegistroOficios = () => {
         anioExpediente: "",
         institucionId: "",
         asunto: "",
+        juzgado: "",
         fechaEmision: ""
     });
 
@@ -43,7 +46,19 @@ const RegistroOficios = () => {
 
     useEffect(() => {
         loadInstituciones();
+        loadJuzgados();
     }, []);
+
+
+    const loadJuzgados = async () => {
+        const response = await fetchJuzgadosAutocomplete(getToken(), 0, 10, '', '', 1);
+        setjuzgados(response);
+        if(response.length == 1){
+            handleJuzgadoChange('', response[0]);
+        }
+        
+    }
+
 
     const limpiarFormulario = () => {
         setFormData({
@@ -186,25 +201,32 @@ const RegistroOficios = () => {
         }
     }
 
+    const handleJuzgadoChange = (event, newValue) => {
+        setFormData(prevFormData => ({
+          ...prevFormData,
+          juzgado: newValue
+        }));
+      };
+
     return (
         <>
             <Acciones accion1={validacionCampos} accion2={() => {
                 let informacionVacia = true;
-                for(const key of Object.keys(formdata) ){
-                    if(key != 'tipoOficio' && formdata[key] != ""){
-                       informacionVacia = false;                      
+                for (const key of Object.keys(formdata)) {
+                    if (key != 'tipoOficio' && formdata[key] != "") {
+                        informacionVacia = false;
                     }
                 }
 
-                if(informacionVacia){
+                if (informacionVacia) {
                     navigate('/api/bandeja/oficios');
-                }else{
+                } else {
                     setModalOpen(true);
                 }
 
-                
 
-            } } />
+
+            }} />
             <Grid container spacing={2}>
 
                 <Grid item xs={12} sm={12} mb={2}>
@@ -257,6 +279,26 @@ const RegistroOficios = () => {
                             />
                         </Grid>
 
+                        <Grid item xs={12} sm={6} md={4}>
+                            <Autocomplete
+                                options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+                                getOptionLabel={(option) => option.nombre}
+                                groupBy={(option) => option.materia}
+                                value={formdata?.juzgado || null}
+                                onChange={handleJuzgadoChange}
+                                disabled={ juzgados.length == 1 }
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Juzgado"
+                                        variant="outlined"
+                                        error={!!errors.juzgado}
+                                        helperText={errors.juzgado}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
 
                         <Grid item xs={12} mb={4}>
                             <Button
@@ -276,7 +318,7 @@ const RegistroOficios = () => {
                         <Grid item xs={12} sm={8}>
                             <Autocomplete
                                 options={
-                                    [ ...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
+                                    [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                                         (option, index, self) =>
                                             index === self.findIndex((o) => o.id === option.id) // Eliminar duplicados
                                     )
