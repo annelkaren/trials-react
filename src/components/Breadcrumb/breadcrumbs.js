@@ -92,9 +92,11 @@ const Breadcrumbs = () => {
   }
 
   if(location.pathname === '/api/bandeja/expediente/agregarAcuerdo'){
+    let titulo = location?.state?.item?.acuerdoId ? 'Editar acuerdo' : 'Agregar acuerdo'
+    
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
-      label: expedienteSeleccionado + " / Agregar acuerdo",
+      label: expedienteSeleccionado + " / " + titulo,
     });
   }
 

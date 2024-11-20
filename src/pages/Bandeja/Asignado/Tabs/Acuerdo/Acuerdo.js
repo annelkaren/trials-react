@@ -93,7 +93,6 @@ const Acuerdo = () => {
 
         try {
             let promociones = await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion);
-            console.log(promociones);
             
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
             setFormData(prevState => ({
@@ -228,7 +227,7 @@ const Acuerdo = () => {
 
     const handleCancelButton = () => {
         navigate('/api/bandeja/expediente', {
-            state: { item }
+            state: { item:item, tabnav:2 }
         })
     }
 
