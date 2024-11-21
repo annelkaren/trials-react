@@ -170,7 +170,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                             color="primary"
                             />
                         }
-                        label="Activar Bloque"
+                        label="Activar bloque"
                         />
                         {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                     </FormControl>

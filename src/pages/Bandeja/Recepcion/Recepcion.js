@@ -97,13 +97,13 @@ const Recepcion = () => {
     };
 
     return <>
-        <Acciones accion1={() => setModalOpen(true)} accion2={onCancel} textoBoton1="RECIBIR"/>
+        <Acciones accion1={() => setModalOpen(true)} accion2={onCancel} textoBoton1="Recibir"/>
 
         <ConfirmationModal
             open={modalOpen}
             onClose={() => setModalOpen(false)}
             onConfirm={handleSubmit}
-            title="¿Desea continuar ?"
+            title="¿Desea continuar?"
             message="Se actualizará el estatus de los anexos en el sistema."
             confirmationButton="Sí, continuar"
             closeButton="No, cancelar"
@@ -118,6 +118,9 @@ const Recepcion = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
                 <Typography variant="body1">{`Tipo: ${formData.tipoEntrada}`}</Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} md={4}>
+                <Typography variant="body1">{`Origen: ${formData.origen}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
                 <Typography variant="body1">{`Digitalización: ${formData.digitalizacion}`}</Typography>
@@ -135,7 +138,7 @@ const Recepcion = () => {
                 <Card variant="outlined">
                     {formData.anexos.map((anexo) => (
 
-                        <Grid item xs={3} key={anexo.id}>
+                        <Grid item xs={12} key={anexo.id}>
                             <FormControlLabel
                                 control={
                                     <Checkbox

@@ -234,7 +234,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               isOptionEqualToValue={(option, value) => option.id === value.id}
               value={ formData?.juzgado }
               onChange={ handleJuzgadoChange }
-              disabled={juzgados.length == 1}
               renderInput={(params) => (
                 <TextField
                   {...params}

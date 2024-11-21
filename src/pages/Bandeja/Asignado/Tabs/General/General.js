@@ -17,8 +17,8 @@ const demandTypeConfig = {
         tipo: "Laboral",
         fields: [
             { key: "tipoJuicio", label: "Tipo de juicio", editable: false },
-            { key: "juezAsignado", label: "Juez Asignado", editable: false },
-            { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
+            { key: "juezAsignado", label: "Juez asignado", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de presentación", editable: false },
             { key: "tipoProcedimiento", label: "Tipo de procedimiento", editable: false },
             { key: "rubros", label: "Rubros", editable: false },
             { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
@@ -28,8 +28,8 @@ const demandTypeConfig = {
         tipo: "Penal",
         fields: [
             { key: "tipoCausa", label: "Tipo de causa", editable: false },
-            { key: "juezAsignado", label: "Juez Asignado", editable: false },
-            { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
+            { key: "juezAsignado", label: "Juez asignado", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de presentación", editable: false },
             { key: "asunto", label: "Asunto", editable: false },
             { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
         ],
@@ -43,9 +43,9 @@ const demandTypeConfig = {
     other: {
         tipo: "Mercantil, Civil, Familiar",
         fields: [
-            { key: "tipoJuicio", label: "Tipo de Acciones", editable: false },
-            { key: "juezAsignado", label: "Juez Asignado", editable: false },
-            { key: "fechaPresentacion", label: "Fecha de Presentación", editable: false },
+            { key: "tipoJuicio", label: "Tipo de acciones", editable: false },
+            { key: "juezAsignado", label: "Juez asignado", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de presentación", editable: false },
             { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
         ],
     }
