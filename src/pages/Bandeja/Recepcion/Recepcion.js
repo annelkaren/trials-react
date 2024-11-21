@@ -4,8 +4,8 @@ import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { UpdateEstatusAnexos } from "../BandejaService";
-import { useLocation, useNavigate } from "react-router-dom";
+import { UpdateEstatusAnexos, getDocumento } from "../BandejaService";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import { fetchItemById } from "./BandejaService";
 import Acciones from "../../../components/Acciones/Acciones";
 
@@ -96,6 +96,20 @@ const Recepcion = () => {
         }));
     };
 
+    const handleDownloadDocumento = async () => {
+        try {
+            const documento = await getDocumento(getToken(), item.id);
+            let blob = new Blob([documento], { type: 'application/pdf' });
+            let link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.target = '_blank';
+            link.click();
+        } catch (error) {
+            console.error('Error al generar el documento:', error);
+            showSnackbar('¡Algo salió mal!', 'error');
+        }
+    };
+
     return <>
         <Acciones accion1={() => setModalOpen(true)} accion2={onCancel} textoBoton1="Recibir"/>
 
@@ -123,7 +137,18 @@ const Recepcion = () => {
                 <Typography variant="body1">{`Origen: ${formData.origen}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Digitalización: ${formData.digitalizacion}`}</Typography>
+                <Typography variant="body1" component="span">{`Digitalización: `}</Typography>
+                {item.tipoEntrada !== 'APELACION' && (
+                    <Link
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleDownloadDocumento();
+                        }}
+                        sx={{ textDecoration: 'none', color: 'blue', cursor: 'pointer' }}
+                    >
+                        {formData.digitalizacion}
+                    </Link>
+                )}
             </Grid>
         </Grid>
 
