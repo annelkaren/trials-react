@@ -34,7 +34,9 @@ const ButtonsAccionRapida = ({
     };
 
     const handleAdjuntarPieza = (item) =>{
-        const data = {id: item.id, expediente: item.expediente};
+        const data = {carpetaId: item.carpetaId,
+            expediente: item.expediente,
+            documentos: [{id: item.id, expediente: item.expediente},]};
         handleOpenModal(data, "pieza");
     };
 

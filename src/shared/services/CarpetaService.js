@@ -127,4 +127,40 @@ export const fetchPiezas = async (token, data) => {
         throw error;
     }
   
-  };
+};
+
+export const createPiezas = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?carpetaId=${data.carpetaId}`;
+  
+    try{
+        const response = await axios.post(url, data.pieza, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+  
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el numero de pieza:', error);
+        throw error;
+    }
+  
+};
+
+export const adjuntarPieza = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?piezaId=${data.piezaId}`;
+  
+    try{
+        const response = await axios.put(url, data.pieza, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+  
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el numero de pieza:', error);
+        throw error;
+    }
+  
+};
