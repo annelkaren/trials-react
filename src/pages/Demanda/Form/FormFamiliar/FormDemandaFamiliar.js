@@ -32,6 +32,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
   const [motivoEdicion, setMotivoEdicion] = useState("");
+  const [ultimoDomicilioFamiliar, setUltimoDomicilioFamiliar] = useState("");
 
   useEffect(() => {
     loadJuzgados();
@@ -144,7 +145,12 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     if (Object.keys(validationErrors).length > 0) {
       let inputName = Object.keys(validationErrors)[0];
       let [tab, campo] = inputName.split(".");
-
+      
+      if(campo == "cedulaAbogado" || campo == "correoAbogado"){
+        tab = "actor";
+      }
+      
+      
       handleTabChange(this, tabs[tab]); // Cambiar a la tab correspondiente
 
       setErrors(validationErrors);
@@ -610,7 +616,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                 <Typography variant="h6">
                   Último domicilio familiar
                 </Typography>
-                <RadioGroup onChange={handleChangeDomicilioGeneral}>
+                <RadioGroup onChange={handleChangeDomicilioGeneral} value={domicilioGeneralSeleccionado}>
                   <FormControlLabel
                     key={1}
                     value="1"
