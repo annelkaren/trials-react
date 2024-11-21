@@ -107,6 +107,17 @@ const Breadcrumbs = () => {
     });
   }
 
+  if (location.pathname === '/api/core/personal/edit') {
+    filteredBreadcrumbs.splice(1, 0, { path: 'menuItem', label: 'Catálogo' });
+    filteredBreadcrumbs.splice(2, 0, { path: '/api/core/personas', label: 'Personal' });
+
+    const titulo = location?.state?.item?.id ? 'Editar personal' : 'Agregar personal';
+    filteredBreadcrumbs.push({
+      path: '/api/core/personal/edit',
+      label: `${titulo}`,
+    });
+  }
+
   return (
     <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1 }}>
       <MUIBreadcrumbs aria-label="breadcrumb" separator="/">
@@ -114,6 +125,10 @@ const Breadcrumbs = () => {
           const isMenuItem = items.some(
             (item) => item.path === breadcrumb.path
           );
+
+          if (breadcrumb.path === 'menuItem') {
+            return (<Typography key={breadcrumb.path}>{breadcrumb.label}</Typography>);
+          }
 
           return index === filteredBreadcrumbs.length - 1 ? (
             <Typography key={breadcrumb.path}>{breadcrumb.label}</Typography>

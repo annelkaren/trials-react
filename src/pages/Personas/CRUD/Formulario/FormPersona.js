@@ -286,7 +286,9 @@ const FormPersona = ({ token, onEdit }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    const caracterValue = (fieldsMap[name] || ((val) => val))(value);
+    const formattedValue = name === 'curp' ? value.toUpperCase() : value;
+
+    const caracterValue = (fieldsMap[name] || ((val) => val))(formattedValue);
 
     if (name === 'celular') {
       const formattedValue = formatPhoneCelNumbers(value);
@@ -606,6 +608,7 @@ const FormPersona = ({ token, onEdit }) => {
                 value={persona.curp}
                 onChange={handleChange}
                 error={!!errorMessages.curp}
+                inputProps={{ style: { textTransform: 'uppercase' } }}
               />
               {errorMessages.curp && <FormHelperText error>{errorMessages.curp}</FormHelperText>}
             </Grid>

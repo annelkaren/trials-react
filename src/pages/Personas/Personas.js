@@ -91,7 +91,7 @@ const Personas = () => {
   };
 
   const updateCurp = (event) => {
-    setCurp(event.target.value);
+    setCurp(event.target.value.toUpperCase());
   };
 
   const handleEditPersona = (item) => {
@@ -141,6 +141,7 @@ const Personas = () => {
                 onChange={updateCurp}
                 fullWidth
                 value={curp}
+                inputProps={{ style: { textTransform: 'uppercase' } }}
               />
             </Grid>
             <Grid item xs={12}>
