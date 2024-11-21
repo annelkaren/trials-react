@@ -82,14 +82,14 @@ const HeaderBandejaSalida = ({
             type="button"
             onClick={handleSubmitSalida}
             variant="contained"
-            color="success"
+            className="button-save"
             style={{ textTransform : "none" }}
           >
             Salida
           </Button>
           <Button
             variant="contained"
-            color="error"
+            className="button-close"
             onClick={handleCancel}
             style={{ marginLeft: "10px", textTransform : "none" }}
           >
