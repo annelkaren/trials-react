@@ -25,8 +25,8 @@ import KeycloakConf from "../../../api/keycloakConf";
 import { getSello } from "../../Demanda/DemandaService.js";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../components/Acciones/Acciones.js";
-import CamposExhorto from "./RegistroExhorto.js/CamposExhorto.js";
-import AnexosExhorto from "./RegistroExhorto.js/AnexosExhorto.js";
+import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
+import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
 
 
 function FormularioExhortos() {
@@ -233,26 +233,74 @@ function FormularioExhortos() {
         <Grid>
           <Box sx={{ p: 3, mx: "auto" }}>
             <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <CamposExhorto
+                  formData={formData}
+                  handleTipoExhortoChange={handleTipoExhortoChange}
+                  handleChange={handleChange}
+                  tiposExhortos={tiposExhortos}
+                  errors={errors}
+                  touched={touched}
+                />
 
-              <CamposExhorto
-                formData={formData}
-                handleTipoExhortoChange={handleTipoExhortoChange}
-                handleChange={handleChange}
-                tiposExhortos={tiposExhortos}
-                errors={errors}
-                touched={touched}
-              />
+
+
+              </Grid>
+
 
               <Grid item xs={12}>
-                <AnexosExhorto
-                  formData={formData}
-                  handleAnexoChange={handleAnexoChange}
-                  handleRemoveAnexo={handleRemoveAnexo}
-                  handleAddAnexo={handleAddAnexo}
-                  anexosErrors={anexosErrors}
-                  anexoRefs={anexoRefs}
-                />
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                  <Typography sx={{ minWidth: "150px" }}>
+                    Anexos
+                  </Typography>
+                  <Box sx={{ flexGrow: 2 }}>
+                    {formData.anexos.map((anexo, index) => (
+                      <Grid container key={index} sx={{ mb: 1 }}>
+                        <Grid item xs={11}>
+                          <TextField
+                            label={`Anexo ${index + 1}`}
+                            fullWidth
+                            value={anexo}
+                            onChange={(e) => handleAnexoChange(index, e.target.value)}
+                            inputRef={(el) => (anexoRefs.current[index] = el)}
+                            helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
+                            FormHelperTextProps={{
+                              style: {
+                                color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
+                              },
+                            }}
+                          />
+                        </Grid>
+                        <Grid item>
+                          <IconButton
+                            onClick={() => handleRemoveAnexo(index)}
+                            color="error"
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </Grid>
+                      </Grid>
+                    ))}
+
+                    {/* Button anexos */}
+                    <Grid item xs={12}>
+                      <Button
+
+                        startIcon={<AddCircleOutlineIcon />}
+                        variant="contained"
+                        onClick={handleAddAnexo}
+                      >
+                        Agregar Anexo
+                      </Button>
+                    </Grid>
+                  </Box>
+                </Box>
+
+
+
               </Grid>
+
+
             </Grid>
           </Box>
         </Grid>

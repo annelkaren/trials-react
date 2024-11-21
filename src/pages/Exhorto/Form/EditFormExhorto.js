@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext, useRef } from "react";
 import {
     Box,
     Grid,
-   
+    Typography
 } from "@mui/material";
 
 import { useLocation, useNavigate } from "react-router-dom";
@@ -10,14 +10,14 @@ import {
     useToastAlertValidation,
 } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
 import SweetAlertSave from "../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
-import {  getExhortoById } from "../ExhortoService.js";
+import { getExhortoById } from "../ExhortoService.js";
 import KeycloakConf from "../../../api/keycloakConf";
 import { getSello } from "../../Demanda/DemandaService.js";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../components/Acciones/Acciones.js";
-import CamposExhorto from "./RegistroExhorto.js/CamposExhorto.js";
-import AnexosExhorto from "./RegistroExhorto.js/AnexosExhorto.js";
-import MotivoEdicion from "./RegistroExhorto.js/MotivoEdicion.js";
+import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
+import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
+import MotivoEdicion from "./RegistroExhorto/MotivoEdicion.js";
 import { updateAnexos } from "../../Demanda/DemandaService.js";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired.js";
 function EditFormExhorto() {
@@ -91,19 +91,19 @@ function EditFormExhorto() {
     };
 
 
-const validateForm = () => {
-    const rules = {
-        razonEdicion: { required: true },
+    const validateForm = () => {
+        const rules = {
+            razonEdicion: { required: true },
+        };
+
+        const edicionErrors = validateFields({ razonEdicion }, rules, showAlertValidate);
+
+        setErrors({
+            ...edicionErrors,
+        });
+
+        return Object.keys(edicionErrors).length === 0;
     };
-
-    const edicionErrors = validateFields({ razonEdicion }, rules, showAlertValidate);
-    
-    setErrors({
-        ...edicionErrors,
-    });
-
-    return Object.keys(edicionErrors).length === 0;
-};
 
 
     const handleButtonClick = async (e) => {
@@ -132,7 +132,7 @@ const validateForm = () => {
     const handleConfirm = async () => {
         try {
             const token = getToken();
-            
+
             await updateAnexos(token, documentoId, formData.anexos, razonEdicion);
             showSnackbar("Anexos actualizados con éxito", "success");
             navigate("/api/bandeja/entrada");
@@ -233,7 +233,7 @@ const validateForm = () => {
                 <Grid>
                     <Box sx={{ p: 3, mx: "auto" }}>
                         <Grid container spacing={2}>
-                            
+
                             <CamposExhorto
                                 formData={formData}
                                 handleTipoExhortoChange={handleTipoExhortoChange}
@@ -243,7 +243,7 @@ const validateForm = () => {
                                 touched={touched}
                                 isDisabled={isEditMode}
                             />
-                     
+
                             <MotivoEdicion
                                 razonEdicion={razonEdicion}
                                 setRazonEdicion={setRazonEdicion}
@@ -252,7 +252,10 @@ const validateForm = () => {
                                 isEditRoute={isEditRoute}
                             />
 
-                            <Grid item xs={12}>
+                            <Grid container spacing={12}>
+                                <Grid item xs={12} sm={1} mt={2}>
+                                    <Typography>Anexos: </Typography>
+                                </Grid>
                                 <AnexosExhorto
                                     formData={formData}
                                     handleAnexoChange={handleAnexoChange}

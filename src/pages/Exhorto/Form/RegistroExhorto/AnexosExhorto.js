@@ -12,9 +12,9 @@ const AnexosExhorto = ({
   anexoRefs,
 }) => {
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-      <Typography sx={{ minWidth: "150px" }}>Anexos</Typography>
-      <Box sx={{ flexGrow: 2 }}>
+    <Grid item xs={10} mb={2} ml={7}>
+      
+     
         {formData.anexos.map((anexo, index) => (
           <Grid container key={index} sx={{ mb: 1 }}>
             <Grid item xs={11}>
@@ -52,8 +52,8 @@ const AnexosExhorto = ({
             Agregar Anexo
           </Button>
         </Grid>
-      </Box>
-    </Box>
+  
+    </Grid>
   );
 };
 
