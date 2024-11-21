@@ -5,7 +5,6 @@ import KeycloakConf from '../../../api/keycloakConf';
 
 const EditSala = () => {
   const location = useLocation();
-  console.log(location);
   
   const { sala } = location.state || {};
   const { getToken } = useContext(KeycloakConf);
