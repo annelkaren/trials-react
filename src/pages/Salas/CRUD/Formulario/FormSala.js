@@ -46,7 +46,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     loadBloques();
     loadJuzgados();
 
-
     if (onEdit) {
       getById();
     } else {
@@ -71,13 +70,11 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         juzgado: sala.juzgado ? sala.juzgado : null,
         version: sala.version
       });
-      console.log("hey");
       setJuzEdit({
         isEdit: 1,
         idJuez: sala.juez.id,
         nombre: sala.juez.nombreCompleto,
       });
-      console.log(onEdit);
       loadJueces(sala.juzgado.id);
     } catch (error) {
       console.error('Error al obtener la sala:', error);
@@ -179,15 +176,21 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   };
 
   const handleJuzgadoChange = (event, item) => {
-
     formData.juez = null;
-
-    loadJueces(item.id);
+    if(item !== null){
+      loadJueces(item.id)
+    }else{
+      loadJueces(0);
+      setJuzEdit({
+        isEdit: 0
+      })
+    }
     setFormData(prevFormData => ({
       ...prevFormData,
       juzgado: item
     }));
   };
+
   const loadJueces = async (item) => {
     try {
       const jueces = await fetchAllJueces(token, item);
@@ -195,7 +198,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     } catch (error) {
       console.error('Error al obtener listado de jueces:', error);
     }
-  }
+  };
 
 
   const handleJuecesChange = (event) => {
