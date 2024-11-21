@@ -181,6 +181,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       loadJueces(item.id)
     }else{
       loadJueces(0);
+      //Quitar Juez MenuItem
       setJuzEdit({
         isEdit: 0
       })
