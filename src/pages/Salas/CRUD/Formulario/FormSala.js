@@ -55,7 +55,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const getById = async () => {
     try {
       const sala = await fetchSalasById(token, onEdit.id);
-      console.log("Juzgado seteado: ", sala.juzgado);
       
       setFormData({
         id: sala.id,
@@ -95,7 +94,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const loadJuzgados = async () => {
     try {
       const juzgados = await fetchJuzgadosAutocomplete(token, 0, 10, '', '');
-      console.log("juzgados: ", juzgados);
       
       setJuzgados(juzgados || []);
     } catch (error) {
@@ -130,8 +128,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       audit: {}
 
     };
-
-    console.log(formDataToSubmit);
     
     try {
       if (formData.id) {
@@ -155,7 +151,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    console.log(value);
     
     setFormData(prevData => ({
       ...prevData,
