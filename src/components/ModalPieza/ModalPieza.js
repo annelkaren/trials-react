@@ -1,18 +1,21 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Modal, Box, Typography, TextField, Select, MenuItem, Checkbox, FormControlLabel, Button, FormControl, FormHelperText } from "@mui/material";
-import { getAllConceptos } from '../../shared/services/ConceptosService';
+import { fetchPiezas } from '../../shared/services/CarpetaService';
+import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
+import { fetchCatalogos } from '../../shared/services/CarpetaService';
 import keycloakConf from '../../api/keycloakConf';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
 const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
-  const [selectedConcept, setSelectedConcept] = useState("");
+  const [selectedTipoPieza, setSelectedTipoPieza] = useState("");
   const [selectedPersonal, setSelectedPersonal] = useState("");
   const [specifyTime, setSpecifyTime] = useState(false);
   const [urgent, setUrgent] = useState("NORMAL");
   const [time, setTime] = useState('');
-  const [conceptos, setConceptos] = useState([]);
+  const [catalogoTipoPiezas, setCatalogTipoPiezas] = useState([]);
+  const [listaPiezas, setListaPiezas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { getToken } = useContext(keycloakConf);
@@ -23,33 +26,34 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
   useEffect(() => {
     if (open) {
-      const fetchConceptos = async () => {
+      const fetchCatalogoTipoPiezas = async () => {
         setLoading(true);
         try {
-          const data = await getAllConceptos(token);
-          setConceptos(data.content);
+          const response = await fetchCatalogos(token, "catalogoTipoPiezas")
+          setCatalogTipoPiezas(response);
         } catch (err) {
-          setError('Error al cargar conceptos');
+          setError('Error al cargar el catalogo de Tipos de Pieza');
         } finally {
           setLoading(false);
         }
       };
 
-      const fetchPersonalTurnadoOptions = async () => {
+      const fetchListaPiezas = async () => {
+        setLoading(true);
         try {
-          const data = await fetchPersonalTurnado(token, { page: 0, size: 20 });
-          setPersonalTurnadoOptions(data.content);
+          const response = await fetchPiezas(token, {documentoId: data.id})
+          setListaPiezas(response);
         } catch (err) {
-          setError('Error al cargar personal turnado');
+          setError('Error al cargar el listado de Piezas de carpeta');
+        } finally {
+          setLoading(false);
         }
       };
 
-      console.log(data);
-
-      //fetchConceptos();
-      //fetchPersonalTurnadoOptions();
+      fetchCatalogoTipoPiezas();
+      fetchListaPiezas();
     } else {
-      setSelectedConcept("");
+      setSelectedTipoPieza("");
       setSelectedPersonal("");
       setTime('');
       setSpecifyTime(false);
@@ -57,17 +61,15 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     }
   }, [open, token]); 
 
-  const handleChangeConcept = (event) => {
-    const selectedConceptId = event.target.value;
-    setSelectedConcept(selectedConceptId);
-    const selectedConceptData = conceptos.find(concepto => concepto.id === selectedConceptId);
-    if (selectedConceptData) {
-      setTime(selectedConceptData.dias);
-    }
+  const handleChangeTipoPieza = (event) => {
+    const selectedTipoPiezaId = event.target.value;
+    setSelectedTipoPieza(selectedTipoPiezaId);
+    const selectedTipoPiezaData = catalogoTipoPiezas.find(tipoPieza => tipoPieza.clave === selectedTipoPiezaId);
+
   };
 
   const handleSpecifyTimeChange = (checked) => {
-    setSpecifyTime(checked);
+/*     setSpecifyTime(checked);
     if (!checked) {
       const selectedConceptData = conceptos.find(concepto => concepto.id === selectedConcept);
       if (selectedConceptData) {
@@ -75,7 +77,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       }
     } else {
       setTime('');
-    }
+    } */
   };
 
   const handleTimeChange = (e) => {
@@ -93,7 +95,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     const payload = data.map((item) => ({
       idDocumentoAsignado: item.id,
       idPersonalJuzgado: selectedPersonal,
-      idConcepto: selectedConcept,
+      idTipoPieza: selectedTipoPieza,
       horas: specifyTime || time ? time : null,
       prioridad: urgent,
     }));
@@ -135,16 +137,17 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
               onChange={(event) => setSelectedPersonal(event.target.value)}
               displayEmpty
               sx={{ width: '100%' }}
+              disabled={listaPiezas.length===0}
               renderValue={(selected) => {
-                return selected ? personalTurnadoOptions.find(persona => persona.id === selected)?.nombre : <span style={{ color: "gray" }}>Selecciona uno</span>;
+                return selected ? listaPiezas.find(pieza => pieza.id === selected)?.expediente : <span style={{ color: "gray" }}>Selecciona uno</span>;
               }}
             >
               {loading ? (
                 <MenuItem disabled>Cargando...</MenuItem>
               ) : (
-                personalTurnadoOptions.map(persona => (
-                  <MenuItem key={persona.id} value={persona.id}>
-                    {persona.nombre}
+                listaPiezas.map(pieza => (
+                  <MenuItem key={pieza.id} value={pieza.id}>
+                    {pieza.expediente}
                   </MenuItem>
                 ))
               )}
@@ -154,22 +157,22 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         </Box>
 
         <Box display="flex" alignItems="center" gap={2} mt={2}>
-          <Typography sx={{ minWidth: 100 }}>Concepto:</Typography>
+          <Typography sx={{ minWidth: 100 }}>Tipo de Pieza:</Typography>
           <FormControl fullWidth size="small" error={!!error}>
             <Select
-              value={selectedConcept}
-              onChange={handleChangeConcept}
+              value={selectedTipoPieza}
+              onChange={handleChangeTipoPieza}
               displayEmpty
               renderValue={(selected) => {
-                return selected ? conceptos.find(concepto => concepto.id === selected)?.nombre : <span style={{ color: "gray" }}>Selecciona uno</span>;
+                return selected ? catalogoTipoPiezas.find(tipoPieza => tipoPieza.clave === selected)?.etiqueta : <span style={{ color: "gray" }}>Selecciona uno</span>;
               }}
             >
               {loading ? (
                 <MenuItem disabled>Cargando...</MenuItem>
               ) : (
-                conceptos.map(concepto => (
-                  <MenuItem key={concepto.id} value={concepto.id}>
-                    {concepto.nombre}
+                catalogoTipoPiezas.map(tipoPieza => (
+                  <MenuItem key={tipoPieza.clave} value={tipoPieza.clave}>
+                    {tipoPieza.etiqueta}
                   </MenuItem>
                 ))
               )}
@@ -206,10 +209,10 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
         <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
           <Button variant="contained" className="button-save" onClick={handleTurnado}>
-            Turnar
+            Aceptar
           </Button>
           <Button variant="outlined" className="button-close" onClick={(e)=>onClose(e, "pieza")}>
-            Cerrar
+            Cancelar
           </Button>
         </Box>
       </Box>

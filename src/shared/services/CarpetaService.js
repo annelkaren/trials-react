@@ -110,3 +110,21 @@ export const updateDetalleExpediente = async (token, data, docId) => {
         throw error;
     }
 };
+
+export const fetchPiezas = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas?documentoId=${data.documentoId}`;
+  
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+  
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el numero de pieza:', error);
+        throw error;
+    }
+  
+  };
