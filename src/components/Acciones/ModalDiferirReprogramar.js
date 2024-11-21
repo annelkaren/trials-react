@@ -67,11 +67,11 @@ const ModalDiferirReprogramar = ({ open, onClose, id, handleRefresh, token }) =>
                     <FormControlLabel value="diferirProgramar" control={<Radio />} label="Diferir y programar" />
                 </RadioGroup>
                 <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
-                    <Button variant="contained" className="button-save" onClick={handleDiferir}>
-                        Guardar
-                    </Button>
                     <Button variant="outlined" className="button-close" onClick={onClose}>
                         Cerrar
+                    </Button>
+                    <Button variant="contained" className="button-save" onClick={handleDiferir}>
+                        Guardar
                     </Button>
                 </Box>
             </Box>
