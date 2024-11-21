@@ -141,7 +141,8 @@ const RegistroOficios = () => {
         const token = getToken();
         let rulesExpediente = {
             numeroExpediente: { required: true },
-            anioExpediente: { required: true }
+            anioExpediente: { required: true },
+            juzgado: { required: true }
         }
 
         const errores = validateFields(formdata, rulesExpediente, showAlertValidate);
@@ -151,7 +152,7 @@ const RegistroOficios = () => {
             const data = {
                 "numExpediente": formdata.numeroExpediente,
                 "year": formdata.anioExpediente,
-                "idJuzgado": null
+                "idJuzgado": formdata.juzgado.id
             }
 
             try {
