@@ -23,6 +23,11 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const [ isEdit, setJuzEdit] = useState({
+    isEdit: 0,
+    idJuez: null,
+    nombre: ''
+  });
   const [formData, setFormData] = useState({
     nombre: '',
     estado: '',
@@ -41,6 +46,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     loadBloques();
     loadJuzgados();
 
+
     if (onEdit) {
       getById();
     } else {
@@ -55,17 +61,24 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const getById = async () => {
     try {
       const sala = await fetchSalasById(token, onEdit.id);
-      
+
       setFormData({
         id: sala.id,
         nombre: sala.nombre,
         estado: sala.estado,
         juez: sala.juez ? { id: sala.juez.id } : null,
         bloque: sala.bloque ? { id: sala.bloque.id } : null,
-        juzgado: sala.juzgado ?  sala.juzgado : null,
+        juzgado: sala.juzgado ? sala.juzgado : null,
         version: sala.version
       });
-
+      console.log("hey");
+      setJuzEdit({
+        isEdit: 1,
+        idJuez: sala.juez.id,
+        nombre: sala.juez.nombreCompleto,
+      });
+      console.log(onEdit);
+      loadJueces(sala.juzgado.id);
     } catch (error) {
       console.error('Error al obtener la sala:', error);
     }
@@ -94,7 +107,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const loadJuzgados = async () => {
     try {
       const juzgados = await fetchJuzgadosAutocomplete(token, 0, 10, '', '');
-      
+
       setJuzgados(juzgados || []);
     } catch (error) {
       console.log("Error al obtener los Juzgados");
@@ -118,7 +131,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       setErrorMessages(errors);
       return;
     }
-    
+
     let formSend = formData;
 
     formSend.juzgado = { id: formData.juzgado.id };
@@ -128,7 +141,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       audit: {}
 
     };
-    
+
     try {
       if (formData.id) {
         await update(token, formDataToSubmit);
@@ -151,7 +164,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
+
     setFormData(prevData => ({
       ...prevData,
       [name]: value
@@ -166,22 +179,24 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   };
 
   const handleJuzgadoChange = (event, item) => {
-    
+
     formData.juez = null;
-    const loadJueces = async () => {
-      try {
-        const jueces = await fetchAllJueces(token, item.id);
-        setJueces(jueces);
-      } catch (error) {
-        console.error('Error al obtener listado de jueces:', error);
-      }
-    }
-    loadJueces();
+
+    loadJueces(item.id);
     setFormData(prevFormData => ({
       ...prevFormData,
       juzgado: item
     }));
   };
+  const loadJueces = async (item) => {
+    try {
+      const jueces = await fetchAllJueces(token, item);
+      setJueces(jueces);
+    } catch (error) {
+      console.error('Error al obtener listado de jueces:', error);
+    }
+  }
+
 
   const handleJuecesChange = (event) => {
     setFormData(prevFormData => ({
@@ -207,33 +222,35 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
 
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
-            <TextField
-              name="nombre"
-              inputProps={{}}
-              label="Nombre"
-              variant="outlined"
-              fullWidth
-              value={formData.nombre}
-              onChange={handleChange}
-              error={!!errorMessages.nombre}
-              helperText={errorMessages.nombre}
-              disabled={true}
-            />
-          </FormControl>
-        </Grid>
+        {formData.nombre !== '' && (
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined">
+              <TextField
+                name="nombre"
+                label="Nombre"
+                variant="outlined"
+                fullWidth
+                value={formData.nombre}
+                onChange={handleChange}
+                error={!!errorMessages.nombre}
+                helperText={errorMessages.nombre}
+                disabled={true}
+              />
+            </FormControl>
+          </Grid>
+        )}
+
 
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
-           
+
             <Autocomplete
               options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-              getOptionLabel={(option) => ( option.nombre)}
+              getOptionLabel={(option) => (option.nombre)}
               groupBy={(option) => option.materia}
               isOptionEqualToValue={(option, value) => option.id === value.id}
-              value={ formData?.juzgado }
-              onChange={ handleJuzgadoChange }
+              value={formData?.juzgado}
+              onChange={handleJuzgadoChange}
               renderInput={(params) => (
                 <TextField
                   {...params}
@@ -263,11 +280,20 @@ const FormSala = ({ token, onAdd, onEdit }) => {
                   {juez.nombreCompleto}
                 </MenuItem>
               ))}
+                 {isEdit.isEdit === 1 && (
+                <MenuItem key={isEdit.idJuez} value={isEdit.idJuez}>
+                  {isEdit.nombre}
+                </MenuItem>         
+              )}
+
             </Select>
             {errorMessages.juez && <FormHelperText>{errorMessages.juez}</FormHelperText>}
           </FormControl>
         </Grid>
-
+        {formData.nombre === '' && (
+          <Grid item xs={12} sm={6} md={4}>
+          </Grid>
+        )}
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth component="fieldset" margin="normal" error={!!errorMessages.bloque}>
             <FormLabel component="legend">Horario</FormLabel>
