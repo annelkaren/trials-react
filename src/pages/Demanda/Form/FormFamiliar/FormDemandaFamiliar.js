@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useContext, useEffect, useState, useRef } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
 import keycloakConf from "../../../../api/keycloakConf";
@@ -37,7 +37,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   useEffect(() => {
     loadJuzgados();
   }, []);
-  
+
   const loadJuzgados = async () => {
     try {
       const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(getToken(), juicioId || data.tipoJuicioId);
@@ -100,7 +100,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     anexos: data?.anexos || [],
     tipoJuicioId: juicioId
   });
-  
+
 
 
   const validationRules = {
@@ -139,18 +139,23 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     };
 
     // Validar todos los campos con las reglas combinadas
-    const validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
-
+    let validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
+    if(nuevoDocumento.general.tiposJuicios.length === 0){
+      validationErrors.tipoJucios = "Es necesario seleccionar al menos un tipo de juicio";
+    }
+    
     // Cambio de tab y seteo de errores.
     if (Object.keys(validationErrors).length > 0) {
       let inputName = Object.keys(validationErrors)[0];
       let [tab, campo] = inputName.split(".");
-      
-      if(campo == "cedulaAbogado" || campo == "correoAbogado"){
+
+      if (campo == "cedulaAbogado" || campo == "correoAbogado") {
         tab = "actor";
-      }
+      } 
       
-      
+      if(validationErrors.tipoJucios){ tab = "general" }
+     
+
       handleTabChange(this, tabs[tab]); // Cambiar a la tab correspondiente
 
       setErrors(validationErrors);
@@ -574,29 +579,38 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                   </Paper>
                 </Box>
 
-                <Typography variant="h6">Agregar Juicio</Typography>
-                <Select
-                  labelId="select-juzgado-label"
-                  value={juzgado}
-                  disabled={data}
-                  onChange={handleJuzgadoChange}
-                  label="Juzgado"
+                <Typography variant="h6">Juicios a tramitar</Typography>
+                <FormControl
                   fullWidth
+                  error={!!errors.tipoJucios} // Cambia el color del borde y texto si hay un error
                   required
-                  displayEmpty
-                  renderValue={
-                    juzgado !== ""
-                      ? undefined
-                      : () => "Seleccionar tipo de juicio"
-                  }
+                  variant="outlined" // Asegura que tenga el estilo "outlined"
                 >
-                  {/* Opciones de juzgados */}
-                  {juzgados.map((juzgado) => (
-                    <MenuItem key={juzgado.id} value={juzgado.id}>
-                      {juzgado.nombre}
-                    </MenuItem>
-                  ))}
-                </Select>
+                  <Select
+                    labelId="select-juzgado-label"
+                    value={juzgado}
+                    disabled={data}
+                    onChange={handleJuzgadoChange}
+                    label="Juzgado"
+                    fullWidth
+                    required
+                    displayEmpty
+                    renderValue={
+                      juzgado !== ""
+                        ? undefined
+                        : () => "Seleccionar tipo de juicio"
+                    }
+                  >
+                    {/* Opciones de juzgados */}
+                    {juzgados.map((juzgado) => (
+                      <MenuItem key={juzgado.id} value={juzgado.id}>
+                        {juzgado.nombre}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText>{errors?.tipoJucios || "Selecciona un juzgado"}</FormHelperText>
+                </FormControl>
+
               </Grid>
 
               {/* Divider Vertical */}
@@ -680,7 +694,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                     <Divider
                       orientation="horizontal"
                       flexItem
-                      sx={{ mb:2,  width: "100%" }}
+                      sx={{ mb: 2, width: "100%" }}
                     />
                   </Grid>
                 </>
