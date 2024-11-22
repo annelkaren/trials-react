@@ -58,6 +58,7 @@ import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAud
 import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 
 import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
+import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
 
 const router = createBrowserRouter([
   {
@@ -476,6 +477,15 @@ const router = createBrowserRouter([
             <RegistrosAntiguos />
           </ProtectedRoute>
         )
+      },
+
+      {
+        path: '/api/workflow/exhorto/edit',
+        element: (
+          <ProtectedRoute>
+            <EditFormExhorto />
+          </ProtectedRoute>
+        ),
       },
 
     ],
