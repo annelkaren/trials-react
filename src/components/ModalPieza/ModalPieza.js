@@ -15,7 +15,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [catalogoTipoPiezas, setCatalogTipoPiezas] = useState([]);
   const [listaPiezas, setListaPiezas] = useState([{id:"NP", numeroPieza:"Pieza Nueva", tipoPieza:"Pieza Nueva"}]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState({});
   const { getToken } = useContext(keycloakConf);
   const { showSnackbar, showConfirmDialog } = useToastAlert();
 
@@ -55,7 +55,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       console.log(data);
 
     } else {
-      setListaPiezas([{id:"NP", numeroPieza:"Pieza Nueva", tipoPieza:"Pieza Nueva"}]);
+      setListaPiezas([{id:"NP", numeroPieza:"PIEZA NUEVA", tipoPieza:"Pieza Nueva"}]);
       setCatalogTipoPiezas([]);
       setSelectedTipoPieza("");
       setSelectedPieza("");
@@ -151,10 +151,12 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
           <Typography sx={{ minWidth: 145 }}>Adjuntar a: </Typography>
           <FormControl fullWidth size="small">
             <Select
+              name="pieza"
               value={selectedPieza}
               onChange={handleChangePieza}
               displayEmpty
               sx={{ width: '100%' }}
+              error={!!error.pieza}
               renderValue={(selected) => {
                 console.log(listaPiezas.find(pieza => pieza.id === selected)?.numeroPieza);
                 return selected ? listaPiezas.find(pieza => pieza.id === selected)?.numeroPieza : <span style={{ color: "gray" }}>Selecciona uno</span>;
@@ -171,7 +173,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
                 ))
               )}
             </Select>
-            {error && <FormHelperText>{error}</FormHelperText>}
+            {error.pieza && <FormHelperText>{error.pieza}</FormHelperText>}
           </FormControl>
         </Box>
         { selectedPieza==="NP" && 
@@ -179,9 +181,11 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
             <Typography sx={{ minWidth: 145 }}>Tipo de Pieza:</Typography>
             <FormControl fullWidth size="small" error={!!error}>
               <Select
+                name="tipoPieza"
                 value={selectedTipoPieza}
                 onChange={handleChangeTipoPieza}
                 displayEmpty
+                error={!!error.tipoPieza}
                 renderValue={(selected) => {
                   return selected ? catalogoTipoPiezas.find(tipoPieza => tipoPieza.clave === selected)?.etiqueta : <span style={{ color: "gray" }}>Selecciona uno</span>;
                 }}
@@ -196,7 +200,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
                   ))
                 )}
               </Select>
-              {error && <FormHelperText>{error}</FormHelperText>}
+              {error.tipoPieza && <FormHelperText>{error.tipoPieza}</FormHelperText>}
             </FormControl>
           </Box>        
         }
