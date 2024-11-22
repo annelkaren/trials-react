@@ -121,7 +121,8 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     general: { // Tab "General"
       'general.domicilio': { required: true },
       'general.cedulaAbogado': { required: nuevoDocumento.general.tieneAbogado },
-      'general.correoAbogado': { required: nuevoDocumento.general.tieneAbogado, validate: isValidEmail }
+      'general.correoAbogado': { required: nuevoDocumento.general.tieneAbogado, validate: isValidEmail },
+      'general.domicilioAcreedor': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Alimentos)') }
     }
   };
 
