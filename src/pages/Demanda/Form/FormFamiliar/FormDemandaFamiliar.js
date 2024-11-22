@@ -32,7 +32,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
   const [motivoEdicion, setMotivoEdicion] = useState("");
-  const [ultimoDomicilioFamiliar, setUltimoDomicilioFamiliar] = useState("");
 
   useEffect(() => {
     loadJuzgados();
@@ -115,7 +114,8 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     demandado: { // Tab "Demandado"
       'demandado.nombre': { required: true },
       'demandado.apellidoPaterno': { required: true },
-      'demandado.curp': { validate: validateCurp }
+      'demandado.curp': { validate: validateCurp },
+      'demandado.domicilio': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Divorcio Incausado Unilateral)') }
     },
     general: { // Tab "General"
       'general.domicilio': { required: true },
@@ -289,41 +289,18 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     let value = e.target.value;
 
     setGeneralDomicilioSeleccionado(value);
-
-    if (value === '1') {
-
-      setNuevoDocumento(prevState => ({
-        ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: prevState.actor.domicilio
-        }
-      }));
-    } else if (value === '2') {
-
-      setNuevoDocumento(prevState => ({
-        ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: prevState.demandado.domicilio
-        }
-      }));
-    } else if (value === '3') {
-
-      setNuevoDocumento(prevState => ({
-        ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: ""
-        }
-      }));
-    }
+    setNuevoDocumento(prevState => ({
+      ...prevState,
+      general: {
+        ...prevState.general,
+        domicilio: value === '1' ? prevState.actor.domicilio : value === '2'? prevState.demandado.domicilio : value === '3' ? "" : ""
+      }
+    }));
 
   }
 
   const handleJuzgadoChange = (e) => {
     let tiposJuiciosSelected = e.target.value;
-
 
 
     if (tiposJuiciosSelected) {
@@ -355,10 +332,10 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
       let existeJuzgado = nuevoDocumento.general.tiposJuicios.find(element => element.id === tiposJuiciosSelected);
 
-
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
-
+        console.log(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
+        
         juiciosTemp.push(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
         setNuevoDocumento(prevState => ({
@@ -372,7 +349,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     }
 
   }
-
 
   const handleDeleteTiposJuiciosGenerales = (juzgado) => {
     let tiposJuiciosSelected = juzgado;
@@ -580,6 +556,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                 </Box>
 
                 <Typography variant="h6">Juicios a tramitar</Typography>
+               
                 <FormControl
                   fullWidth
                   error={!!errors.tipoJucios} // Cambia el color del borde y texto si hay un error
@@ -610,7 +587,18 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                   </Select>
                   <FormHelperText>{errors?.tipoJucios || "Selecciona un juzgado"}</FormHelperText>
                 </FormControl>
-
+                { nuevoDocumento.general.tiposJuicios.some(item => item.nombre == "Familiar Oralidad (Alimentos)") && (
+                    <TextField
+                    label="Domicilio acreedor"
+                    name="general.domicilioAcreedor"
+                    onChange={handleInputChange}
+                    fullWidth
+                    value={nuevoDocumento.general.doimicilioAcredor}
+                    
+                    error={!!errors["general.domicilioAcreedor"]}
+                    helperText={errors["general.domicilioAcreedor"] || ''}
+                  />
+                ) }
               </Grid>
 
               {/* Divider Vertical */}
