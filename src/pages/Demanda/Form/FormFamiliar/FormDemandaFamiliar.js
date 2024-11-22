@@ -446,7 +446,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
-      <Divider />
 
       <form>
 
