@@ -4,6 +4,7 @@ import PaginationGeneric from "../../components/Pagination/PaginationGeneric";
 import text from '../../assets/Glosario';
 import DoDisturbAltIcon from '@mui/icons-material/DoDisturbAlt';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import ModalDiferirReprogramar from '../../components/Acciones/ModalDiferirReprogramar';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -22,8 +23,22 @@ const BandejaAudienciaTable = ({
     setPage,
     rowsPerPage,
     setRowsPerPage,
-    handleRefresh
+    handleRefresh,
+    token
 }) => {
+
+    const [modalOpen, setModalOpen] = useState(false);
+    const [selectedId, setSelectedId] = useState(null);
+
+    const handleOpenModal = (id) => {
+        setSelectedId(id);
+        setModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setModalOpen(false);
+        setSelectedId(null);
+    };
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -58,14 +73,16 @@ const BandejaAudienciaTable = ({
                                     <TableCell>{item.juez}</TableCell>
                                     <TableCell>{item.numCarpeta}</TableCell>
                                     <TableCell>{item.lugar}</TableCell>
-                                    <TableCell>{new Date(item.fechaHora).toLocaleString()}</TableCell>
+                                    <TableCell>
+                                        {item.fechaHora ? new Date(item.fechaHora).toLocaleString() : null}
+                                    </TableCell>
                                     <TableCell>{item.estatus}</TableCell>
                                     <TableCell>
                                     <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
                                         <Tooltip title="Diferir o Reprogramar">
                                             <CalendarTodayIcon 
                                                 className='icon-color' 
-                                                onClick={() => {}} 
+                                                onClick={() => handleOpenModal(item.id)} 
                                             />
                                         </Tooltip>
                                         <Tooltip title="Cancelar">
@@ -100,6 +117,14 @@ const BandejaAudienciaTable = ({
                     setRowsPerPage={setRowsPerPage}
                 />
             </Paper>
+
+            <ModalDiferirReprogramar
+                open={modalOpen}
+                onClose={handleCloseModal}
+                id={selectedId}
+                handleRefresh={handleRefresh}
+                token={token}
+            />
         </Box>
     )
 };

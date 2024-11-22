@@ -138,6 +138,9 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                         onChange={handleChange}
                         error={!!errorMessages.horaInicial}
                         inputProps={{ step: 1 }}
+                        InputLabelProps={{
+                            shrink: true, 
+                        }}
                     />
                     {errorMessages.horaInicial && <FormHelperText error>{errorMessages.horaInicial}</FormHelperText>}
                 </Grid>
@@ -152,6 +155,9 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                         onChange={handleChange}
                         error={!!errorMessages.horaFinal}
                         inputProps={{ step: 1 }}
+                        InputLabelProps={{
+                            shrink: true, 
+                        }}
                     />
                     {errorMessages.horaFinal && <FormHelperText error>{errorMessages.horaFinal}</FormHelperText>}
                 </Grid>

@@ -5,7 +5,6 @@ const breadcrumbConfig = {
     '/api/core/oficialias': 'Oficialías',
     '/api/core/personas': 'Personal',
     '/api/core/instituciones': 'Instituciones',
-    '/api/core/personal/edit': 'Editar personal',
     '/api/core/materias': 'Materias',
     '/api/core/oficialias/crear_oficialia': 'Agregar oficialía',
     '/api/core/oficialias/editar_oficialia': 'Editar oficialía',
