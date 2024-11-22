@@ -25,7 +25,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   const { getToken } = useContext(keycloakConf);
   const [juzgados, setJuzgados] = useState([]);
   const [juzgado, setjuzgado] = useState("");
-  const { juicioId, nombreJuicio, materia } = location.state || {};
+  const { juicioId } = location.state || {};
   const [errors, setErrors] = useState({});
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -95,6 +95,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
       cedulaAbogado: data?.general.cedulaAbogado || "",
       correoAbogado: data?.general.correoAbogado || "",
       tiposJuicios: data?.general.tiposJuicios || [],
+      domicilioAcreedor: data?.general?.domicilioAcreedor || ""
     },
     anexos: data?.anexos || [],
     tipoJuicioId: juicioId
@@ -140,10 +141,10 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
     // Validar todos los campos con las reglas combinadas
     let validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
-    if(nuevoDocumento.general.tiposJuicios.length === 0){
+    if (nuevoDocumento.general.tiposJuicios.length === 0) {
       validationErrors.tipoJucios = "Es necesario seleccionar al menos un tipo de juicio";
     }
-    
+
     // Cambio de tab y seteo de errores.
     if (Object.keys(validationErrors).length > 0) {
       let inputName = Object.keys(validationErrors)[0];
@@ -151,10 +152,10 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
       if (campo == "cedulaAbogado" || campo == "correoAbogado") {
         tab = "actor";
-      } 
-      
-      if(validationErrors.tipoJucios){ tab = "general" }
-     
+      }
+
+      if (validationErrors.tipoJucios) { tab = "general" }
+
 
       handleTabChange(this, tabs[tab]); // Cambiar a la tab correspondiente
 
@@ -293,7 +294,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
       ...prevState,
       general: {
         ...prevState.general,
-        domicilio: value === '1' ? prevState.actor.domicilio : value === '2'? prevState.demandado.domicilio : value === '3' ? "" : ""
+        domicilio: value === '1' ? prevState.actor.domicilio : value === '2' ? prevState.demandado.domicilio : value === '3' ? "" : ""
       }
     }));
 
@@ -335,7 +336,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
         console.log(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
-        
+
         juiciosTemp.push(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
         setNuevoDocumento(prevState => ({
@@ -556,7 +557,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                 </Box>
 
                 <Typography variant="h6">Juicios a tramitar</Typography>
-               
+
                 <FormControl
                   fullWidth
                   error={!!errors.tipoJucios} // Cambia el color del borde y texto si hay un error
@@ -585,20 +586,9 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                       </MenuItem>
                     ))}
                   </Select>
-                  <FormHelperText>{errors?.tipoJucios || "Selecciona un juzgado"}</FormHelperText>
+                  <FormHelperText>{errors?.tipoJucios || "Selecciona un tipo juicio"}</FormHelperText>
                 </FormControl>
-                { nuevoDocumento.general.tiposJuicios.some(item => item.nombre == "Familiar Oralidad (Alimentos)") && (
-                    <TextField
-                    label="Domicilio acreedor"
-                    name="general.domicilioAcreedor"
-                    onChange={handleInputChange}
-                    fullWidth
-                    value={nuevoDocumento.general.doimicilioAcredor}
-                    
-                    error={!!errors["general.domicilioAcreedor"]}
-                    helperText={errors["general.domicilioAcreedor"] || ''}
-                  />
-                ) }
+
               </Grid>
 
               {/* Divider Vertical */}
@@ -652,6 +642,20 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                   error={!!errors["general.domicilio"]}
                   helperText={errors["general.domicilio"] || ''}
                 />
+
+                {nuevoDocumento.general.tiposJuicios.some(item => item.nombre == "Familiar Oralidad (Alimentos)") && (
+                  <TextField
+                    sx={ {mt:2} }
+                    label="Domicilio acreedor"
+                    name="general.domicilioAcreedor"
+                    onChange={handleInputChange}
+                    fullWidth
+                    value={nuevoDocumento.general.domicilioAcreedor}
+                    disabled={data}
+                    error={!!errors["general.domicilioAcreedor"]}
+                    helperText={errors["general.domicilioAcreedor"] || ''}
+                  />
+                )}
               </Grid>
 
               {/* Divider Horizontal */}
