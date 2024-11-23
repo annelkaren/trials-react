@@ -60,7 +60,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
         <Modal open={isOpen} onClose={handleClose}>
             <Box sx={style}>
                 <Typography variant="h6" component="h2" sx={{ fontWeight: 'bold', mb: 2 }}>
-                    Digitalizar Acuse
+                    Digitalizar acuse
                 </Typography>
 
                 <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
@@ -205,13 +205,13 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
                 />
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <Button variant="contained" className="button-save" onClick={() => {
+                    <Button variant="outlined" className="button-close" onClick={handleClose}>
+                        Cancelar
+                    </Button>
+                    <Button variant="contained" className="button-save"  style={{ marginLeft: '10px' }} onClick={() => {
                         handleSaveAcuseFile(formDataTemp);
                     }}>
                         Guardar
-                    </Button>
-                    <Button variant="outlined" className="button-close" onClick={handleClose}  style={{ marginLeft: '10px' }}>
-                        Cancelar
                     </Button>
                 </Box>
             </Box>

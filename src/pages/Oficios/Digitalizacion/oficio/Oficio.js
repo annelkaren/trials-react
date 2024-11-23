@@ -151,7 +151,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
             <Grid item xs={12}>
                 <Editor
-                    apiKey='yyx29rtycwcn6ah3hylli7g8kdg3fxwov5qmain2f9mn8rtz'
+                    apiKey='zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589'
                     onInit={(_evt, editor) => editorRef.current = editor}
                     value={formData.oficio.textoEditor}
                     disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }

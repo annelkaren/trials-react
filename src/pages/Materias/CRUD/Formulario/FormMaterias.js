@@ -125,7 +125,7 @@ const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
             <Grid item xs={12} sm={6} md={6}>
               <TextField
                 name="nombre"
-                label="Nombre de la Materia *"
+                label="Nombre de la materia"
                 variant="outlined"
                 fullWidth
                 value={materia.nombre}

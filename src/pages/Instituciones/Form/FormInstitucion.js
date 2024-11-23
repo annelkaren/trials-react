@@ -305,7 +305,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                     <TextField
                         name="nombre"
                         inputProps={{ minLength: 3, maxLength: 100 }}
-                        label="Nombre de la Institución"
+                        label="Nombre de la institución"
                         variant="outlined"
                         fullWidth
                         value={formData.nombre}
