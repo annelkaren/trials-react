@@ -165,3 +165,19 @@ export const addAmparo = async (token, data) => {
       throw error;
   }
 };
+
+export const getCaratulaPieza = async (token, documentoId) => {
+  try {
+    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
+      responseType: 'arraybuffer',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.data;
+
+  } catch (error) {
+    console.error('Error al generar la caratula:', error);
+    throw error;
+  }
+};

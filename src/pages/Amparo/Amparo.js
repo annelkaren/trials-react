@@ -12,7 +12,7 @@ import { fetchTribunales } from '../../pages/Instituciones/institucionService';
 import { fetchCatalogos } from "../../shared/services/CarpetaService";
 import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
 import { fetchPersonaById } from "../Personas/PersonasService";
-import { addAmparo } from '../../shared/services/DocumentoService';
+import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 
 export default function Promocion() {
@@ -226,6 +226,15 @@ export default function Promocion() {
       let documento = await addAmparo(token, formAmparoData);
 
       showSnackbar("Amparo generado con éxito", "success");
+
+      const caratula = await getCaratulaPieza(token, documento.id);
+
+      var blob = new Blob([caratula], { type: "application/pdf" });
+      let link = document.createElement("a");
+      
+      link.href = window.URL.createObjectURL(blob);
+      link.target = "caratulaPieza.pdf";
+      link.click();
       
       clearFields();
     } catch (error) {

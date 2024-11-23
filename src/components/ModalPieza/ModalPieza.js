@@ -5,6 +5,7 @@ import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
 import { createPiezas } from '../../shared/services/CarpetaService';
 import { adjuntarPieza } from '../../shared/services/CarpetaService';
 import { fetchCatalogos } from '../../shared/services/CarpetaService';
+import { getCaratulaPieza } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
@@ -108,6 +109,16 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     if (payload.piezaId==="NP"){
       try {
         await createPiezas(token, payload);
+
+        const caratula = await getCaratulaPieza(token, data.documentos[0].id);
+
+        var blob = new Blob([caratula], { type: "application/pdf" });
+        let link = document.createElement("a");
+        
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "caratulaPieza.pdf";
+        link.click();
+
         showSnackbar('Pieza creada con éxito', 'success');
         handleRefresh();
         onClose(e, "pieza");
