@@ -56,7 +56,6 @@ const Bandeja = () => {
 
     return (
         <>
-
             {!isDigitalizacion && ( // Condición para mostrar los elementos
                 <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                     <Box display="flex" alignItems="center">

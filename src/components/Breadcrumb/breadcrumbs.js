@@ -118,12 +118,21 @@ const Breadcrumbs = () => {
     });
   }
 
+  const validateFields = (item, breadcrumb) => {
+    let validate = item.path === breadcrumb.path;
+    //Revisa si es la ruta dada para no agregarle link
+    if(breadcrumb.path === '/api/bandeja/entrada/correccion'){
+      return true;
+    }
+    return validate;
+  };
+
   return (
     <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1 }}>
       <MUIBreadcrumbs aria-label="breadcrumb" separator="/">
         {filteredBreadcrumbs.map((breadcrumb, index) => {
           const isMenuItem = items.some(
-            (item) => item.path === breadcrumb.path
+            (item) => validateFields(item, breadcrumb)
           );
 
           if (breadcrumb.path === 'menuItem') {

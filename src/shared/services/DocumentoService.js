@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
+const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
 
 // Función para añadir promocion
 export const addPromocion = async (token, data) => {
@@ -162,6 +163,40 @@ export const addAmparo = async (token, data) => {
       return response.data;
   } catch (error) {
       console.error('Error al guardar el amparo : ', error);
+      throw error;
+  }
+};
+
+export const updateAnexos = async (token, id, anexos, motivoEdita) => {
+  try {
+    const data = {
+      anexos,
+      motivoEdita
+    };
+    const response = await axios.patch(`${urlDemanda}/${id}/anexos`, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al actualizar anexos:', error);
+    throw error;
+  }
+};
+
+export const fetchInfoPromocion = async (token, id) => {
+  try {
+      const response = await axios.get(`${urlCarpeta}/${id}`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+          }
+      });
+      
+      return response.data;
+  } catch (error) {
+      console.error('Error al obtener la informacion de la promocion:', error, " con id:", id);
       throw error;
   }
 };

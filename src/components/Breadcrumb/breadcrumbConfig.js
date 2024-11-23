@@ -35,7 +35,9 @@ const breadcrumbConfig = {
     '/api/workflow/registro': 'Expedientes antiguos',
     '/api/workflow/documentoContenido': 'Bandeja / Oficios / Editar oficio',
     '/expediente/:expedienteSeleccionado/api/agregar-participante': 'Expediente / Agregar participante',
-    '/api/workflow/oficio': 'Oficios'
+    '/api/workflow/oficio': 'Oficios',
+    '/api/bandeja/entrada/correccion': 'Corrección anexos',
+    '/api/bandeja/entrada/correccion/promocion': 'Promoción'
 };
   
 export default breadcrumbConfig;
