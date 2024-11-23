@@ -33,7 +33,8 @@ const breadcrumbConfig = {
     '/api/bandeja/asignados': 'Asignado',
     '/api/bandeja/audiencias': 'Audiencias',
     '/api/workflow/registro': 'Expedientes antiguos',
-    '/expediente/:expedienteSeleccionado/api/agregar-participante': 'Expediente / Agregar participante'
+    '/expediente/:expedienteSeleccionado/api/agregar-participante': 'Expediente / Agregar participante',
+    '/api/workflow/oficio': 'Oficios'
 };
   
 export default breadcrumbConfig;

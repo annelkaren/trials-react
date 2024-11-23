@@ -29,7 +29,7 @@ const RegistroOficios = () => {
     const [juzgados, setjuzgados] = useState([]);
     const navigate = useNavigate();
     const [formdata, setFormData] = useState({
-        tipoOficio: "jurisdiccional",
+        tipoOficio: "",
         numeroExpediente: "",
         anioExpediente: "",
         institucionId: "",
@@ -52,23 +52,33 @@ const RegistroOficios = () => {
 
     const loadJuzgados = async () => {
         const response = await fetchJuzgadosAutocomplete(getToken(), 0, 10, '', '');
+        let tipoJuicio = "";
+
         setjuzgados(response);
+        
         if(response.length == 1){
             handleJuzgadoChange('', response[0]);
+            tipoJuicio = "jurisdiccional";
+        }else{
+            tipoJuicio = "administrativo";
         }
+
+        setFormData((prevState) => ({
+            ...prevState,
+            tipoOficio: tipoJuicio
+        }));
         
     }
 
-
     const limpiarFormulario = () => {
-        setFormData({
-            tipoOficio: "jurisdiccional",
+        setFormData((prevState) => ({
+            ...prevState,
             numeroExpediente: "",
             anioExpediente: "",
             institucionId: "",
             asunto: "",
             fechaEmision: ""
-        });
+        }));
 
         setCarpeta({});
 
@@ -87,6 +97,7 @@ const RegistroOficios = () => {
     };
 
     const handleToggleChange = useCallback((event, newAlignment) => {
+        
         setFormData({
             ...formdata,
             tipoOficio: newAlignment,
@@ -98,11 +109,9 @@ const RegistroOficios = () => {
     const handleInputChange = (e) => {
         const { name, value } = e.target;
 
-
         if (name === "institucionId" && value === "otra") {
             setModalOpenInstitucion(true);
         }
-
 
         // Verificar si el campo es uno que necesita la función de limpieza
         const caracterValue = (formatos[name] || ((val) => val))(value);
@@ -141,7 +150,8 @@ const RegistroOficios = () => {
         const token = getToken();
         let rulesExpediente = {
             numeroExpediente: { required: true },
-            anioExpediente: { required: true }
+            anioExpediente: { required: true },
+            juzgado: { required: true }
         }
 
         const errores = validateFields(formdata, rulesExpediente, showAlertValidate);
@@ -151,7 +161,7 @@ const RegistroOficios = () => {
             const data = {
                 "numExpediente": formdata.numeroExpediente,
                 "year": formdata.anioExpediente,
-                "idJuzgado": null
+                "idJuzgado": formdata.juzgado.id
             }
 
             try {
@@ -224,8 +234,6 @@ const RegistroOficios = () => {
                     setModalOpen(true);
                 }
 
-
-
             }} />
             <Grid container spacing={2}>
 
@@ -238,8 +246,11 @@ const RegistroOficios = () => {
                             exclusive
                             onChange={handleToggleChange}
                             aria-label="Tipo de oficio"
-                        >
-                            <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
+                        >   
+                            {  juzgados.length < 2 && (
+                                <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
+                            ) }
+                            
                             <ToggleButton value="administrativo">Administrativo</ToggleButton>
                         </ToggleButtonGroup>
                         {errors.tipoOficio && <FormHelperText>{errors.tipoOficio}</FormHelperText>}
