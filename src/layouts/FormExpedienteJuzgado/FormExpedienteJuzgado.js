@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useContext } from 'react';
-import {
-  FormControl, Select, MenuItem, InputLabel, Grid, Button, Divider,
-  Box, TextField, Typography, FormHelperText, Autocomplete
-} from '@mui/material';
+import { FormControl, Grid, Button, TextField, Autocomplete } from '@mui/material';
 import keycloakConf from '../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
 import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta}) => {
+const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled = false}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
@@ -87,6 +84,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
               onInput={(e) => {
                 e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');  // Solo permite números
               }}
+              disabled={isDisabled}
             />
           </FormControl>
         </Grid>
@@ -106,6 +104,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
                 e.target.value = e.target.value.replace(/[^0-9]/g, '');  // Solo permite números
               }}
               inputProps={{ maxLength: 4 }}
+              disabled={isDisabled}
             />
           </FormControl>
         </Grid>
@@ -113,7 +112,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         <Grid item xs={12} sm={6} md={4}>
           <Autocomplete
             options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-            getOptionLabel={(option) => option.nombre}
+            getOptionLabel={(option) => option.nombre || ''}
             groupBy={(option) => option.materia}
             value={formData?.juzgado || null}
             onChange={handleJuzgadoChange}
@@ -130,18 +129,19 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
           />
         </Grid>
       </Grid>
-
-      <Grid container spacing={2} sx={{ marginTop: 2,  marginBottom: 6}}>
-        <Grid item xs={12}>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleValidate}
-          >
-            Validar
-          </Button>
+      {!isDisabled && (
+        <Grid container spacing={2} sx={{ marginTop: 2,  marginBottom: 6}}>
+          <Grid item xs={12}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleValidate}
+              >
+                Validar
+              </Button>
+          </Grid>
         </Grid>
-      </Grid>
+      )}
     </form>
   );
 };

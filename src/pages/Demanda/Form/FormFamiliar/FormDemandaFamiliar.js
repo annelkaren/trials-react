@@ -536,7 +536,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
               {/* Sección de Juicios */}
               <Grid item xs={12} md={6}>
                 <Box paddingBottom={2}>
-                  <Typography variant="h6">Juicios</Typography>
+                  <Typography>Juicios</Typography>
                   <Paper
                     elevation={1}
                     sx={{ padding: 2, flex: 1, overflowY: "auto" }}
@@ -556,7 +556,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                   </Paper>
                 </Box>
 
-                <Typography variant="h6">Juicios a tramitar</Typography>
+                <Typography>Juicios a tramitar</Typography>
 
                 <FormControl
                   fullWidth
@@ -576,7 +576,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                     renderValue={
                       juzgado !== ""
                         ? undefined
-                        : () => "Seleccionar tipo de juicio"
+                        : () => "Seleccionar juicio"
                     }
                   >
                     {/* Opciones de juzgados */}
@@ -586,7 +586,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                       </MenuItem>
                     ))}
                   </Select>
-                  <FormHelperText>{errors?.tipoJucios || "Selecciona un tipo juicio"}</FormHelperText>
+                  <FormHelperText>{errors?.tipoJucios || "Selecciona un juicio"}</FormHelperText>
                 </FormControl>
 
               </Grid>
@@ -605,7 +605,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
               {/* Último domicilio familiar */}
               <Grid item xs={12} md={5}>
-                <Typography variant="h6">
+                <Typography>
                   Último domicilio familiar
                 </Typography>
                 <RadioGroup onChange={handleChangeDomicilioGeneral} value={domicilioGeneralSeleccionado}>
