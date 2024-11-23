@@ -293,8 +293,8 @@ const DigitalizacionOficios = () => {
             onClose={() => setModalOpen(false)}
             onConfirm={handleCancelOficio}
             title="¿Cancelar oficio?"
-            message={"Se cancelará el oficio " + formData.general.numeroOficio + " de manera permanente."}
-            confirmationButton="Sí, cancelar"
+            message={"Se cancelará el oficio con folio: " + formData.general.numeroOficio + " de manera permanente."}
+            confirmationButton="Sí, cancelar oficio"
             closeButton="No, salir"
         />
 
@@ -303,7 +303,7 @@ const DigitalizacionOficios = () => {
             onClose={() => setModalOpenPublicarOficio(false)}
             onConfirm={handlePublicarOficio}
             title="¿Publicar oficio?"
-            message={"Se publicara el oficio."}
+            message={"Se publicará el oficio."}
             confirmationButton="Sí, publicar"
             closeButton="No, salir"
         />

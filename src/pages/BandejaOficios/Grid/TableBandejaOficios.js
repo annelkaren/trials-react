@@ -230,7 +230,10 @@ const TableBandejaOficios = ({
                               <Tooltip title="Acuse cargado">
                                 <PrintIcon
                                   className="icon-color"
-                                  onClick={() => handleShowOficio(item)}
+                                  onClick={(event) => {
+                                    handleShowOficio(item);
+                                    event.stopPropagation();
+                                  }}
                                 />
                               </Tooltip>
                             ) : null}
@@ -239,7 +242,10 @@ const TableBandejaOficios = ({
                               <Tooltip title="Oficio cargado">
                                 <ApprovalIcon
                                   className="icon-color"
-                                  onClick={() => handleShowAcuse(item)}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleShowAcuse(item);
+                                  }}
                                 />
                               </Tooltip>
                             ) : null}
@@ -247,7 +253,10 @@ const TableBandejaOficios = ({
                               <Tooltip title="Cancelar oficio">
                                 <BlockIcon
                                   className="icon-color"
-                                  onClick={() => handleCancelOficio(item)}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleCancelOficio(item);
+                                  }}
                                 />
                               </Tooltip>
                             )}
