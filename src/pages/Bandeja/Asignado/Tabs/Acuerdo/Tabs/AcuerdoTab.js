@@ -86,7 +86,7 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validaci
                 </Button>
 
                 <Editor
-                    apiKey='yyx29rtycwcn6ah3hylli7g8kdg3fxwov5qmain2f9mn8rtz'
+                    apiKey='zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589'
                     value={formData.acuerdo.textoEditor}
                     onEditorChange={(newValue) =>
                         setFormData((prevState) => ({
@@ -137,8 +137,8 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validaci
             open={modalOpenPublicarOficio}
             onClose={() => setModalOpenPublicarOficio(false)}
             onConfirm={handlePublicarAcuerdo}
-            title="Publica acuerdo"
-            message={"Se publicara el acuerdo."}
+            title="Publicar acuerdo"
+            message={"Se publicará el acuerdo."}
             confirmationButton="Sí, publicar"
             closeButton="No, salir"
         />

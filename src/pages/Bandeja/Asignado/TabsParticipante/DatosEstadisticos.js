@@ -14,17 +14,11 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
   const [hablaLenguaExtranjera, setHablaLenguaExtranjera] = useState(false);
   const [hablaLenguaIndigena, sethablaLenguaIndigena] = useState(false);
   const [grupoVulnerable, setGrupoVulnerable] = useState(false);
-  const [tratarDatosPrivados, setTratarDatosPrivados] = useState(false);
-  const [sabeLeerYEscribir, setSabeLeerYEscribir] = useState(false);
-  const [tieneDependientes, setTieneDependientes] = useState(false);
   const [tieneBienes, setTieneBienes] = useState(false);
   const [tieneSeñas, setTieneSeñas] = useState(false);
   const [tieneGrupoEtnico, setTieneGrupoEtnico] = useState(false);
-  const [recibePercepciones, setRecibePercepciones] = useState(false);
   const [tieneReligion, setTieneReligion] = useState(false);
   const [religion, setReligion] = useState('');
-  const [hablaEspanol, setHablaEspanol] = useState(false);
-
   const [escolaridades, setEscolaridades] = useState([]);
   const [discapacidades, setDiscapacidades] = useState([]);
   const [condicionesMigratorias, setCondicionMigratoria] = useState([]);
@@ -36,7 +30,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
   const [ingresosMensuales, setIngresosMensuales] = useState([]);
   const [frecuenciaIngresos, setFrecuenciaIngresos] = useState([]);
   const [paises, setPaises] = useState([]);
-  const [paisSeleccionado, setPaisSeleccionado] = useState('484');
+  const [paisSeleccionado, setPaisSeleccionado] = useState('Estados Unidos Mexicanos');
   const [documentosIdentificacion, setDocumentosIdentificacion] = useState([]);
     
   const camposVisibles = validCombinations[`${tipoSeleccionado}_${tipoPersona}`] || [];  
@@ -51,7 +45,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
     
     if (name === "paisNacimiento") {
         setPaisSeleccionado(value);
-        if (value !== "484") {
+        if (value !== "Estados Unidos Mexicanos") {
           setEstados([]); 
           setMunicipios([]); 
           onInputChange("entidadNacimiento", ""); 
@@ -85,10 +79,6 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
     if (!e.target.checked) {
       onInputChange("lenguaIndigena", "");
     }
-  };
-
-  const handleSabeLeerYEscribirChange = (e) => {
-    setSabeLeerYEscribir(e.target.checked);
   };
 
   const handleReligionCheckboxChange = (e) => {
@@ -153,9 +143,13 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
   };
 
   const handleEstadoChange = async (event) => {
-    const selectedEstadoId = event.target.value;
-    handleInputChange(event);
-    await loadMunicipios(selectedEstadoId);
+    const selectedEstadoName = event.target.value; 
+    handleInputChange(event); 
+    const selectedEstado = estados.find(estado => estado.name === selectedEstadoName); 
+    if (selectedEstado) {
+      const selectedEstadoId = selectedEstado.id; 
+      await loadMunicipios(selectedEstadoId); 
+    }
   };
 
   const loadMunicipios = async (estadoId) => {
@@ -242,12 +236,12 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
                         <InputLabel>País de nacimiento</InputLabel>
                         <Select
                             name="paisNacimiento"
-                            value={paisSeleccionado}
+                            value={paisSeleccionado || participante.paisNacimiento }
                             onChange={handleInputChange}
                             label="Selecciona un país"
                         >
                             {paises.map((pais) => (
-                                <MenuItem key={pais.codeNumeric} value={pais.codeNumeric}>{pais.nombre}</MenuItem>
+                                <MenuItem key={pais.codeNumeric} value={pais.nombre}>{pais.nombre}</MenuItem>
                             ))}
                         </Select>
                     </FormControl>
@@ -257,7 +251,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
                 <Grid item xs={4}>
                 {isFieldVisible('entidadNacimiento') && (
                   <>
-                    {paisSeleccionado === '484' ? ( // Si el país es México
+                    {paisSeleccionado === 'Estados Unidos Mexicanos' ? ( // Si el país es México
                         <FormControl fullWidth sx={{ marginBottom: 2 }}>
                             <InputLabel>Entidad de nacimiento</InputLabel>
                             <Select
@@ -267,15 +261,15 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
                                 label="Entidad de nacimiento"
                             >
                                 {estados.map((estado) => (
-                                    <MenuItem key={estado.id} value={estado.id}>{estado.name}</MenuItem>
+                                    <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
                                 ))}
                             </Select>
                         </FormControl>
                     ) : (
                         <TextField
                             fullWidth
-                            name="estadoLibre"
-                            value={participante.estadoLibre || ''}
+                            name="entidadNacimiento"
+                            value={participante.entidadNacimiento || ''}
                             onChange={handleInputChange}
                             label="Especifique el estado"
                             sx={{ marginBottom: 2 }}
@@ -286,9 +280,9 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
                 </Grid>
 
                 <Grid item xs={4}>
-                {isFieldVisible('entidadNacimiento') && (
+                {isFieldVisible('municipioNacimiento') && (
                   <>
-                    {paisSeleccionado === '484' ? ( // Si el país es México
+                    {paisSeleccionado === 'Estados Unidos Mexicanos' ? ( // Si el país es México
                         <FormControl fullWidth sx={{ marginBottom: 2 }}>
                             <InputLabel>Municipio</InputLabel>
                             <Select
@@ -299,7 +293,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
                             >
                                 {municipios.length > 0 ? (
                                     municipios.map((municipio) => (
-                                        <MenuItem key={municipio.id} value={municipio.id}>{municipio.name}</MenuItem>
+                                        <MenuItem key={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
                                     ))
                                 ) : (
                                     <MenuItem value="">No hay municipios disponibles</MenuItem>
@@ -309,8 +303,8 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
                     ) : (
                         <TextField
                             fullWidth
-                            name="municipioLibre"
-                            value={participante.municipioLibre || ''}
+                            name="municipioNacimiento"
+                            value={participante.municipioNacimiento || ''}
                             onChange={handleInputChange}
                             label="Especifique el municipio"
                             sx={{ marginBottom: 2 }}
@@ -347,7 +341,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
               name="profesion"
               value={participante.profesion || ''}
               onChange={handleInputChange}
-              label="Profesión u Oficio"
+              label="Profesión u oficio"
             >
               {profesionesOficios.map((profesion) => (
                 <MenuItem key={profesion.clave} value={profesion.clave}>{profesion.etiqueta}</MenuItem>
@@ -491,7 +485,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
               label="Selecciona una opción"
             >
               {escolaridades.map((escolaridad) => (
-                <MenuItem key={escolaridad.id} value={escolaridad}>{escolaridad.nombre}</MenuItem>
+                <MenuItem key={escolaridad.id} value={escolaridad.id}>{escolaridad.nombre}</MenuItem>
               ))}
             </Select>
           </FormControl>
@@ -514,15 +508,16 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
           </>
         )}
 
-        {isFieldVisible('sabeLeerYEscribir') && (
+        {isFieldVisible('sabeLeer') && (
           <>
           <Typography sx={{ marginBottom: 1 }}>¿Sabe leer y escribir?</Typography>
           <FormControlLabel
             control={
               <Checkbox
-                name="sabeLeerYEscribir"
-                checked={participante.sabeLeerYEscribir}
-                onChange={handleSabeLeerYEscribirChange}
+                name="sabeLeer"
+                checked={participante.sabeLeer}
+                onChange={(e) =>
+                  onInputChange("sabeLeer", e.target.checked)}
                 color="primary"
               />
             }
@@ -570,7 +565,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
                   name="frecuenciaIngreso"
                   value={participante.frecuenciaIngreso || ''}
                   onChange={handleInputChange}
-                  label="Frecuencia del Ingreso"
+                  label="Frecuencia del ingreso"
                 >
                   {frecuenciaIngresos.map((frecuencia) => (
                     <MenuItem key={frecuencia.clave} value={frecuencia.clave}>{frecuencia.etiqueta}</MenuItem>
@@ -616,8 +611,9 @@ const DatosEstadisticos = ({ participante, onInputChange, token, tipoSeleccionad
             control={
               <Checkbox
                 name="datosPrivados"
-                checked={tratarDatosPrivados}
-                onChange={handleCheckboxChange(setTratarDatosPrivados)}
+                checked={participante.datosPrivados}
+                onChange={(e) =>
+                  onInputChange("datosPrivados", e.target.checked)}
                 color="primary"
               />
             }

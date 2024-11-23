@@ -84,7 +84,7 @@ const RecepcionTable = ({
                                 <TableCell className='table-header'>{text.Folio}</TableCell>
                                 <TableCell className='table-header'>{text.NoExpediente}</TableCell>
                                 <TableCell className='table-header'>{text.TipoEntrada}</TableCell>
-                                <TableCell className='table-header'>{text.Origin}</TableCell>
+                                <TableCell className='table-header'>{text.Origen}</TableCell>
                                 <TableCell className='table-header'>{text.Concepto}</TableCell>
                                 <TableCell className='table-header'>{text.FechaHoraEnvio}</TableCell>
                                 <TableCell className='table-header'>{text.Acciones}</TableCell>
@@ -94,8 +94,7 @@ const RecepcionTable = ({
                             {bandejas.map((item) => (
                                 <StyledTableRow
                                     key={item.id}
-                                    hover
-                                    style={{ cursor: 'pointer' }}>
+                                    hover>
                                     <TableCell>{item.folio}</TableCell>
                                     <TableCell>{item.expediente}</TableCell>
                                     <TableCell>{item.tipoEntrada}</TableCell>

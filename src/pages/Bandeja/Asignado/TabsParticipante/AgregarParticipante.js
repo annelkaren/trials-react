@@ -5,13 +5,19 @@ import DatosContacto from './DatosContacto';
 import DatosEstadistica from './DatosEstadisticos';
 import KeycloakConf from '../../../../api/keycloakConf';
 import ConfirmationDialogGeneric from '../../../../components/Alert/ConfirmationDialog';
-import { useNavigate } from 'react-router-dom'; // Importa useNavigate
+import { useNavigate } from 'react-router-dom'; 
 import Acciones from '../../../../components/Acciones/Acciones';
+import ConfirmationModal from '../../../../components/Modal/ConfirmationModal';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { addNewParticipant } from './Service/ParticipanteService';
 
 const AgregarParticipante = () => {
     const [activeTab, setActiveTab] = useState(0);
     const navigate = useNavigate();  
-    
+
+    const { showSnackbar } = useToastAlertValidation(); 
+
+
     const initialParticipante = {
         datosGenerales: {
             tipo: [],
@@ -19,7 +25,6 @@ const AgregarParticipante = () => {
             pseudonimo: '',
             nacionalidad: '',
             rfc: '',
-            rol: '',
             apellidoPaterno: '',
             sexo: '',
             edad: '',
@@ -33,10 +38,11 @@ const AgregarParticipante = () => {
             tipoDefensor: '',
             adscripcion: '',
             enRepresentacion: '',
-            genero: ''
+            idCarpeta: ''
         },
+
         datosContacto: {
-            pais: '',
+            pais: "484",
             estado: '',
             municipio: '',
             codigoPostal: '',
@@ -44,14 +50,13 @@ const AgregarParticipante = () => {
             calle: '',
             numeroExterior: '',
             numeroInterior: '',
-            domicilio: '',
             tipoDomicilio: '',
-            correo: '',
+            correoElectronico: '',
             telefono: '',
         },
         datosEstadistica: {
             escolaridad: '',
-            paisNacimiento: '',
+            paisNacimiento: "Estados Unidos Mexicanos",
             condicionMigratoria: '',
             lenguaExtranjeraDetalle: '',
             profesion: '',
@@ -61,22 +66,23 @@ const AgregarParticipante = () => {
             recibePercepciones: '',
             dicapacidad: '',
             municipioNacimiento: '',
-            sabeLeer: '',
+            sabeLeer: false,
             ingresosMensuales: '',
             frecuenciaIngreso: '',
             lugarTrabajo: '',
             hablaEspanol: false,
             senias: '',
             grupoEtnico: '',
-            datosPrivados: '',
+            datosPrivados: false,
             detallesDependientes: '',
             tieneDependientes: '',
-            estado: ''
+            documento: ''
         }
     };
 
     const [participante, setParticipante] = useState(initialParticipante);    
     
+    const [modalOpen, setModalOpen] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
     const { getToken } = useContext(KeycloakConf);
     const token = getToken(); 
@@ -106,6 +112,10 @@ const AgregarParticipante = () => {
 
     const handleCancelClick = () => {
         setOpenDialog(true); 
+    };
+
+    const handleClose = () => {
+        navigate('/api/bandeja/asignados'); 
     };
 
     const onInputChange = (section, name, value) => {
@@ -148,15 +158,20 @@ const AgregarParticipante = () => {
     };
 
     const handleSubmit = () => {
-      if(participante != null){
-        alert("Datos guardados correctamente.");
-      }
+        setModalOpen(true);
     };
 
     
-    const handleConfirm = () => {
-        navigate('/api/bandeja/asignados');
-        setOpenDialog(false);
+    const handleConfirm = async () => {
+        setModalOpen(false); 
+        try {
+            const response = await addNewParticipant(token, participante);
+            showSnackbar("Participante generado con éxito", "success");
+            navigate('/api/bandeja/asignados');  
+        } catch (error) {
+            console.error("Error al guardar el participante:", error);
+            showSnackbar("Hubo un error al generar el participante", "error");
+        }
     };
 
     useEffect(() => {
@@ -176,8 +191,8 @@ const AgregarParticipante = () => {
             <ConfirmationDialogGeneric
                 open={openDialog}  
                 onClose={handleCloseDialog}
-                onConfirm={handleConfirm}
-                title={"Se perderán todos los dtos ingresados"}
+                onConfirm={handleClose}
+                title={"Se perderán todos los datos ingresados"}
                 message={"¿Desea cancelar?"}
                 btnLeft={"No, continuar"}
                 btnRight={"Sí. cancelar"}
@@ -225,6 +240,16 @@ const AgregarParticipante = () => {
                     />
                 )}
             </Box>
+
+            <ConfirmationModal
+                open={modalOpen} 
+                onClose={() => setModalOpen(false)} 
+                onConfirm={handleConfirm} 
+                title="¿Guardar participante?"
+                message="Se generará un nuevo registro"
+                confirmationButton="Sí, generar"
+                closeButton="No, cancelar"
+            />
         </Grid>
     );
 };

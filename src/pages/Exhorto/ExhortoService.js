@@ -18,3 +18,20 @@ export const sendExhorto = async (token, formData) => {
     throw error; 
   }
 };
+
+
+export const getExhortoById = async (token, id) => {
+  try {
+  
+    const response = await axios.get(urlExhorto+`/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener el exhorto y editarla por ID:', error);
+    throw error;
+  }
+};

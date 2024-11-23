@@ -125,7 +125,7 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
         params.append("sort", encodeURI('nombre'));
         params.append("key", key);
         params.append("size", size);
-
+        
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/autocomplete`, {
             headers: {
                 Authorization: `Bearer ${token}`,

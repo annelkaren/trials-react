@@ -4,7 +4,8 @@ import {
   Select, MenuItem, InputLabel, Grid, Button, Divider,
   Box, TextField,
   FormHelperText,
-  Checkbox
+  Checkbox,
+  Autocomplete
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques, findAllJueces, findAllJuzgados } from '../../../Salas/SalasService';
@@ -14,7 +15,7 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchAllJueces } from '../../../Personas/PersonasService';
-import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
+import { fetchJuzgados, fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
@@ -22,6 +23,11 @@ const FormSala = ({ token, onAdd, onEdit }) => {
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const [ isEdit, setJuzEdit] = useState({
+    isEdit: 0,
+    idJuez: null,
+    nombre: ''
+  });
   const [formData, setFormData] = useState({
     nombre: '',
     estado: '',
@@ -61,10 +67,15 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         estado: sala.estado,
         juez: sala.juez ? { id: sala.juez.id } : null,
         bloque: sala.bloque ? { id: sala.bloque.id } : null,
-        juzgado: sala.juzgado ? { id: sala.juzgado.id } : null,
+        juzgado: sala.juzgado ? sala.juzgado : null,
         version: sala.version
       });
-
+      setJuzEdit({
+        isEdit: 1,
+        idJuez: sala.juez.id,
+        nombre: sala.juez.nombreCompleto,
+      });
+      loadJueces(sala.juzgado.id);
     } catch (error) {
       console.error('Error al obtener la sala:', error);
     }
@@ -92,8 +103,9 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await fetchJuzgados(token, 0, 20);
-      setJuzgados(juzgados.content || []);
+      const juzgados = await fetchJuzgadosAutocomplete(token, 0, 10, '', '');
+
+      setJuzgados(juzgados || []);
     } catch (error) {
       console.log("Error al obtener los Juzgados");
     }
@@ -116,6 +128,10 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       setErrorMessages(errors);
       return;
     }
+
+    let formSend = formData;
+
+    formSend.juzgado = { id: formData.juzgado.id };
 
     let formDataToSubmit = {
       ...formData,
@@ -145,6 +161,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData(prevData => ({
       ...prevData,
       [name]: value
@@ -158,22 +175,32 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     }));
   };
 
-  const handleJuzgadoChange = (event) => {
+  const handleJuzgadoChange = (event, item) => {
     formData.juez = null;
-    const loadJueces = async () => {
-      try {
-        const jueces = await fetchAllJueces(token, event.target.value);
-        setJueces(jueces);
-      } catch (error) {
-        console.error('Error al obtener listado de jueces:', error);
-      }
+    if(item !== null){
+      loadJueces(item.id)
+    }else{
+      loadJueces(0);
+      //Quitar Juez MenuItem
+      setJuzEdit({
+        isEdit: 0
+      })
     }
-    loadJueces();
     setFormData(prevFormData => ({
       ...prevFormData,
-      juzgado: { id: event.target.value }
+      juzgado: item
     }));
   };
+
+  const loadJueces = async (item) => {
+    try {
+      const jueces = await fetchAllJueces(token, item);
+      setJueces(jueces);
+    } catch (error) {
+      console.error('Error al obtener listado de jueces:', error);
+    }
+  };
+
 
   const handleJuecesChange = (event) => {
     setFormData(prevFormData => ({
@@ -195,43 +222,49 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   return (
     <form>
-      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel} />
 
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
 
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
-            <TextField
-              name="nombre"
-              inputProps={{}}
-              label="Nombre"
-              variant="outlined"
-              fullWidth
-              value={formData.nombre}
-              onChange={handleChange}
-              error={!!errorMessages.nombre}
-              helperText={errorMessages.nombre}
-              disabled={true}
-            />
-          </FormControl>
-        </Grid>
+        {formData.nombre !== '' && (
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined">
+              <TextField
+                name="nombre"
+                label="Nombre"
+                variant="outlined"
+                fullWidth
+                value={formData.nombre}
+                onChange={handleChange}
+                error={!!errorMessages.nombre}
+                helperText={errorMessages.nombre}
+                disabled={true}
+              />
+            </FormControl>
+          </Grid>
+        )}
+
 
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
-            <InputLabel id="select-juzgado-label">Juzgado</InputLabel>
-            <Select
-              labelId="select-juzgado-label"
-              value={formData.juzgado?.id || ''}
+
+            <Autocomplete
+              options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+              getOptionLabel={(option) => (option.nombre)}
+              groupBy={(option) => option.materia}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              value={formData?.juzgado}
               onChange={handleJuzgadoChange}
-              label="Juzgado"
-              required
-            >
-              {juzgados.map((juzgado) => (
-                <MenuItem key={juzgado.id} value={juzgado.id}>
-                  {juzgado.nombre}
-                </MenuItem>
-              ))}
-            </Select>
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Juzgado"
+                  variant="outlined"
+                  error={!!errorMessages.juzgado}
+                  helperText={errorMessages.juzgado}
+                />
+              )}
+            />
             {errorMessages.juzgado && <FormHelperText>{errorMessages.juzgado}</FormHelperText>}
           </FormControl>
         </Grid>
@@ -251,11 +284,20 @@ const FormSala = ({ token, onAdd, onEdit }) => {
                   {juez.nombreCompleto}
                 </MenuItem>
               ))}
+                 {isEdit.isEdit === 1 && (
+                <MenuItem key={isEdit.idJuez} value={isEdit.idJuez}>
+                  {isEdit.nombre}
+                </MenuItem>         
+              )}
+
             </Select>
             {errorMessages.juez && <FormHelperText>{errorMessages.juez}</FormHelperText>}
           </FormControl>
         </Grid>
-
+        {formData.nombre === '' && (
+          <Grid item xs={12} sm={6} md={4}>
+          </Grid>
+        )}
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth component="fieldset" margin="normal" error={!!errorMessages.bloque}>
             <FormLabel component="legend">Horario</FormLabel>

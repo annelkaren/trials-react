@@ -43,9 +43,12 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         setEstados([]);
         setMunicipios([]);
       }
-    } else if (name === 'estado') {
+    }  else if (name === 'estado') {
       if (paisSeleccionado === "484" && value) {
-        loadMunicipios(value);
+        const estadoSeleccionado = estados.find(estado => estado.name === value);
+        if (estadoSeleccionado) {
+          loadMunicipios(estadoSeleccionado.id);
+        }
       } else {
         setMunicipios([]); 
       }
@@ -137,7 +140,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
           label="Estado"
         >
           {estados.map((estado) => (
-            <MenuItem key={estado.id} value={estado.id}>
+            <MenuItem key={estado.id} value={estado.name}>
               {estado.name}
             </MenuItem>
           ))}
@@ -149,7 +152,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         name="estado"
         value={participante.estado || ''}
         onChange={handleInputChange}
-        label="Estado" // No incluye InputLabelProps
+        label="Estado" 
       />
     )}
   </FormControl>
@@ -168,7 +171,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
           label="Ciudad"
         >
           {municipios.map((municipio) => (
-            <MenuItem key={municipio.id} value={municipio.id}>
+            <MenuItem key={municipio.id} value={municipio.name}>
               {municipio.name}
             </MenuItem>
           ))}
@@ -180,7 +183,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         name="municipio"
         value={participante.municipio || ''}
         onChange={handleInputChange}
-        label="Ciudad" // No incluye InputLabelProps
+        label="Ciudad" 
       />
     )}
   </FormControl>
@@ -193,7 +196,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             name="codigoPostal"
             value={participante.codigoPostal}
             onChange={handleInputChange}
-            label="Código Postal"
+            label="Código postal"
             sx={{ marginBottom: 2 }}
           />
         </Grid>
@@ -229,7 +232,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             name="numeroExterior"
             value={participante.numeroExterior}
             onChange={handleInputChange}
-            label="Número Exterior"
+            label="Número exterior"
             sx={{ marginBottom: 2 }}
           />
         </Grid>
@@ -241,7 +244,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             name="numeroInterior"
             value={participante.numeroInterior}
             onChange={handleInputChange}
-            label="Número Interior"
+            label="Número interior"
             sx={{ marginBottom: 2 }}
           />
         </Grid>
@@ -249,12 +252,12 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         {/* Columna 1: Tipo de Domicilio */}
         <Grid item xs={12} md={4}>
           <FormControl fullWidth sx={{ marginBottom: 2 }}>
-            <InputLabel>Tipo de Domicilio</InputLabel>
+            <InputLabel>Tipo de domicilio</InputLabel>
             <Select
               name="tipoDomicilio"
               value={participante.tipoDomicilio || ''}
               onChange={handleInputChange}
-              label="Tipo de Domicilio"
+              label="Tipo de domicilio"
             >
               {tiposDomicilios.map((tipo) => (
                 <MenuItem key={tipo.clave} value={tipo.clave}>{tipo.etiqueta}</MenuItem>
@@ -263,24 +266,12 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
           </FormControl>
         </Grid>
 
-        {/* Columna 1: Domicilio */}
-        <Grid item xs={12} md={4}>
-          <TextField
-            fullWidth
-            name="domicilio"
-            value={participante.domicilio}
-            onChange={handleInputChange}
-            label="Domicilio"
-            sx={{ marginBottom: 2 }}
-          />
-        </Grid>
-
         {/* Columna 1: Correo electrónico */}
         <Grid item xs={12} md={4}>
           <TextField
             fullWidth
-            name="correo"
-            value={participante.correo}
+            name="correoElectronico"
+            value={participante.correoElectronico}
             onChange={handleInputChange}
             label="Correo electrónico"
             required
