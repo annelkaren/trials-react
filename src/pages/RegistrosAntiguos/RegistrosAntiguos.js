@@ -95,7 +95,7 @@ export default function RegistrosAntiguos({
   const [demandadoFisica, setDemandadoFisica] = useState(initialDemandadoFisica);
   const [demandadoMoral, setDemandadoMoral] = useState(initialDemandadoMoral);
 
-
+  const [formData, setFormData] = useState(null);
   const [errors, setErrors] = useState({});
   const handleActorToggleChange = (event, newValue) => {
     if (newValue !== null) {
@@ -103,6 +103,9 @@ export default function RegistrosAntiguos({
     }
   };
 
+  const handleFormSubmit = (data) => {
+    setFormData(data);
+};
 
   const handleActorTabChange = (event, newValue) => {
     setActorTab(newValue);
@@ -269,6 +272,9 @@ export default function RegistrosAntiguos({
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
       anexos: anexos,
+      numero: formData.numeroExpediente,
+      anio: formData.anioExpediente,
+    
     };
 
     if (!file) {
@@ -279,6 +285,15 @@ export default function RegistrosAntiguos({
       let documento = await createDemandaAntigua(token, nuevoDocumento, file);
 
       showSnackbar("Demanda generada con éxito", "success");
+      setActorFisica(initialActorFisica);
+      setActorMoral(initialActorMoral);
+      setDemandadoFisica(initialDemandadoFisica);
+      setDemandadoMoral(initialDemandadoMoral);
+      setAnexos([]);
+      setFormData(null); 
+      setFile(null);
+      setActorTab(0);
+      setDemandadoTab(0);
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -315,7 +330,7 @@ export default function RegistrosAntiguos({
       />
 
 
-      <RegistrosAntiguosForm onError={handleError} />
+      <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
 
 
 
