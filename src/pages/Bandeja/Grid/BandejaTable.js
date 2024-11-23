@@ -50,13 +50,18 @@ const BandejaTable = ({
         setIsDigitalizacion(true);
     };
 
-    const handleEditDemanda = (documentoId) => {
+    const handleEditDemanda = (documentoId, tipoEntrada) => {
+
         const editarDemandaDocumento = '/api/workflow/demanda/edit';
+        const editarExhorto = '/api/workflow/exhorto/edit'; 
 
-        navigate(editarDemandaDocumento, {
-            state: { documentoId }
-        });
-
+        const editarRegistros = {
+            EXHORTO: () => navigate(editarExhorto, { state: { documentoId } }),
+            DEMANDA: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
+        };
+   
+        editarRegistros[tipoEntrada]();
+      
     }
 
     //Metodo para descargar el documento 
@@ -164,7 +169,9 @@ const BandejaTable = ({
                                             <Tooltip title="Impresión de sello"><ApprovalIcon className='icon-color' onClick={(event) => {event.stopPropagation();handleDownloadSello(item)}} /></Tooltip>
                                             <Tooltip title="Impresión de carátula"><PrintIcon className='icon-color' onClick={(event) => {event.stopPropagation(); handleDownloadCaratula(item)}} /></Tooltip>
                                             <Tooltip title="Salida">{item.selloEstatus === 'VALIDO' && item.hasFile && <SalidaIcon className='icon-color' onClick={(event) => {event.stopPropagation();handleSalida(item)}} />}</Tooltip>
-                                            <Tooltip title="Corrección" ><EditNoteIcon className='icon-color' onClick={() => handleEditDemanda(item.id)} /></Tooltip>
+
+                                            <Tooltip title="Corrección" ><EditNoteIcon className='icon-color' onClick={() => handleEditDemanda(item.id , item.tipoEntrada)} /></Tooltip>
+                                            
                                         </Stack>
                                         </TableCell>
 

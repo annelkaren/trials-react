@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useContext, useEffect, useState, useRef } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
 import keycloakConf from "../../../../api/keycloakConf";
@@ -25,7 +25,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   const { getToken } = useContext(keycloakConf);
   const [juzgados, setJuzgados] = useState([]);
   const [juzgado, setjuzgado] = useState("");
-  const { juicioId, nombreJuicio, materia } = location.state || {};
+  const { juicioId } = location.state || {};
   const [errors, setErrors] = useState({});
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -36,7 +36,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
   useEffect(() => {
     loadJuzgados();
   }, []);
-  
+
   const loadJuzgados = async () => {
     try {
       const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(getToken(), juicioId || data.tipoJuicioId);
@@ -95,11 +95,12 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
       cedulaAbogado: data?.general.cedulaAbogado || "",
       correoAbogado: data?.general.correoAbogado || "",
       tiposJuicios: data?.general.tiposJuicios || [],
+      domicilioAcreedor: data?.general?.domicilioAcreedor || ""
     },
     anexos: data?.anexos || [],
     tipoJuicioId: juicioId
   });
-  
+
 
 
   const validationRules = {
@@ -114,12 +115,14 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     demandado: { // Tab "Demandado"
       'demandado.nombre': { required: true },
       'demandado.apellidoPaterno': { required: true },
-      'demandado.curp': { validate: validateCurp }
+      'demandado.curp': { validate: validateCurp },
+      'demandado.domicilio': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Divorcio Incausado Unilateral)') }
     },
     general: { // Tab "General"
       'general.domicilio': { required: true },
       'general.cedulaAbogado': { required: nuevoDocumento.general.tieneAbogado },
-      'general.correoAbogado': { required: nuevoDocumento.general.tieneAbogado, validate: isValidEmail }
+      'general.correoAbogado': { required: nuevoDocumento.general.tieneAbogado, validate: isValidEmail },
+      'general.domicilioAcreedor': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Alimentos)') }
     }
   };
 
@@ -138,12 +141,22 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     };
 
     // Validar todos los campos con las reglas combinadas
-    const validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
+    let validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
+    if (nuevoDocumento.general.tiposJuicios.length === 0) {
+      validationErrors.tipoJucios = "Es necesario seleccionar al menos un tipo de juicio";
+    }
 
     // Cambio de tab y seteo de errores.
     if (Object.keys(validationErrors).length > 0) {
       let inputName = Object.keys(validationErrors)[0];
       let [tab, campo] = inputName.split(".");
+
+      if (campo == "cedulaAbogado" || campo == "correoAbogado") {
+        tab = "actor";
+      }
+
+      if (validationErrors.tipoJucios) { tab = "general" }
+
 
       handleTabChange(this, tabs[tab]); // Cambiar a la tab correspondiente
 
@@ -278,41 +291,18 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     let value = e.target.value;
 
     setGeneralDomicilioSeleccionado(value);
-
-    if (value === '1') {
-
-      setNuevoDocumento(prevState => ({
-        ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: prevState.actor.domicilio
-        }
-      }));
-    } else if (value === '2') {
-
-      setNuevoDocumento(prevState => ({
-        ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: prevState.demandado.domicilio
-        }
-      }));
-    } else if (value === '3') {
-
-      setNuevoDocumento(prevState => ({
-        ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: ""
-        }
-      }));
-    }
+    setNuevoDocumento(prevState => ({
+      ...prevState,
+      general: {
+        ...prevState.general,
+        domicilio: value === '1' ? prevState.actor.domicilio : value === '2' ? prevState.demandado.domicilio : value === '3' ? "" : ""
+      }
+    }));
 
   }
 
   const handleJuzgadoChange = (e) => {
     let tiposJuiciosSelected = e.target.value;
-
 
 
     if (tiposJuiciosSelected) {
@@ -344,9 +334,9 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
       let existeJuzgado = nuevoDocumento.general.tiposJuicios.find(element => element.id === tiposJuiciosSelected);
 
-
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
+        console.log(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
         juiciosTemp.push(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
@@ -361,7 +351,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     }
 
   }
-
 
   const handleDeleteTiposJuiciosGenerales = (juzgado) => {
     let tiposJuiciosSelected = juzgado;
@@ -440,7 +429,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
-      <Divider />
 
       <form>
 
@@ -568,29 +556,39 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                   </Paper>
                 </Box>
 
-                <Typography variant="h6">Agregar Juicio</Typography>
-                <Select
-                  labelId="select-juzgado-label"
-                  value={juzgado}
-                  disabled={data}
-                  onChange={handleJuzgadoChange}
-                  label="Juzgado"
+                <Typography variant="h6">Juicios a tramitar</Typography>
+
+                <FormControl
                   fullWidth
+                  error={!!errors.tipoJucios} // Cambia el color del borde y texto si hay un error
                   required
-                  displayEmpty
-                  renderValue={
-                    juzgado !== ""
-                      ? undefined
-                      : () => "Seleccionar tipo de juicio"
-                  }
+                  variant="outlined" // Asegura que tenga el estilo "outlined"
                 >
-                  {/* Opciones de juzgados */}
-                  {juzgados.map((juzgado) => (
-                    <MenuItem key={juzgado.id} value={juzgado.id}>
-                      {juzgado.nombre}
-                    </MenuItem>
-                  ))}
-                </Select>
+                  <Select
+                    labelId="select-juzgado-label"
+                    value={juzgado}
+                    disabled={data}
+                    onChange={handleJuzgadoChange}
+                    label="Juzgado"
+                    fullWidth
+                    required
+                    displayEmpty
+                    renderValue={
+                      juzgado !== ""
+                        ? undefined
+                        : () => "Seleccionar tipo de juicio"
+                    }
+                  >
+                    {/* Opciones de juzgados */}
+                    {juzgados.map((juzgado) => (
+                      <MenuItem key={juzgado.id} value={juzgado.id}>
+                        {juzgado.nombre}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText>{errors?.tipoJucios || "Selecciona un tipo juicio"}</FormHelperText>
+                </FormControl>
+
               </Grid>
 
               {/* Divider Vertical */}
@@ -610,7 +608,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                 <Typography variant="h6">
                   Último domicilio familiar
                 </Typography>
-                <RadioGroup onChange={handleChangeDomicilioGeneral}>
+                <RadioGroup onChange={handleChangeDomicilioGeneral} value={domicilioGeneralSeleccionado}>
                   <FormControlLabel
                     key={1}
                     value="1"
@@ -644,6 +642,20 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                   error={!!errors["general.domicilio"]}
                   helperText={errors["general.domicilio"] || ''}
                 />
+
+                {nuevoDocumento.general.tiposJuicios.some(item => item.nombre == "Familiar Oralidad (Alimentos)") && (
+                  <TextField
+                    sx={ {mt:2} }
+                    label="Domicilio acreedor"
+                    name="general.domicilioAcreedor"
+                    onChange={handleInputChange}
+                    fullWidth
+                    value={nuevoDocumento.general.domicilioAcreedor}
+                    disabled={data}
+                    error={!!errors["general.domicilioAcreedor"]}
+                    helperText={errors["general.domicilioAcreedor"] || ''}
+                  />
+                )}
               </Grid>
 
               {/* Divider Horizontal */}
@@ -674,7 +686,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                     <Divider
                       orientation="horizontal"
                       flexItem
-                      sx={{ mb:2,  width: "100%" }}
+                      sx={{ mb: 2, width: "100%" }}
                     />
                   </Grid>
                 </>
