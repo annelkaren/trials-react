@@ -21,7 +21,7 @@ const validCombinations = {
     "lenguaIndigena",
     "lenguaExtranjeraDetalle",
     "grupoVulnerable",
-    "sabeLeerYEscribir",
+    "sabeLeer",
     "profesion",
     "recibePercepciones",
     "lugarTrabajo",

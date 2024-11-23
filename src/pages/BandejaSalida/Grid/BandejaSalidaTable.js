@@ -208,7 +208,7 @@ const BandejaSalidaTable = ({
                             {new Date(item.fechaRegistro).toLocaleString()}
                           </TableCell>
                           <TableCell align="center">
-                            <Tooltip title="AddCarrito">
+                            <Tooltip title="Agregar al carrito">
                               <AddShoppingCartIcon
                                 className="icon-color"
                                 onClick={() =>

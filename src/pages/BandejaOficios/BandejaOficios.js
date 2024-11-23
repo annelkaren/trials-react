@@ -77,11 +77,11 @@ const Bandeja = () => {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
-        title="¿Cancelar Oficio?"
+        title="¿Cancelar oficio?"
         message={<>
-          Se cancelará el oficio <strong>{idDoc.folio}</strong> de manera permanente.
+          Se cancelará el oficio con folio: <strong>{idDoc.folio}</strong> de manera permanente.
         </>}
-        confirmationButton="Sí, cancelar"
+        confirmationButton="Sí, cancelar oficio"
         closeButton="No, salir"
       />
     </>

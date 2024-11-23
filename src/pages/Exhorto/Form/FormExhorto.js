@@ -25,10 +25,15 @@ import KeycloakConf from "../../../api/keycloakConf";
 import { getSello } from "../../Demanda/DemandaService.js";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../components/Acciones/Acciones.js";
+import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
+import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
+
 
 function FormularioExhortos() {
   const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useToastAlertValidation();
+
+
   const [formData, setFormData] = useState({
     tipoExhorto: "",
     procedencia: "",
@@ -223,94 +228,25 @@ function FormularioExhortos() {
   return (
     <form onSubmit={handleSubmit}>
       <Grid container>
-        <Acciones accion1={handleButtonClick} accion2={handleClose}/>
+        <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
         <Grid>
           <Box sx={{ p: 3, mx: "auto" }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography sx={{ minWidth: "150px" }}>
-                    Tipo{" "}
-                  </Typography>
-                  <FormControl fullWidth>
-                    <InputLabel>Tipo</InputLabel>
-                    <Select
-                      value={formData.tipoExhorto}
-                      label="Tipo"
-                      onChange={handleTipoExhortoChange}
-                    >
-                      {tiposExhortos.map((tipo) => (
-                        <MenuItem
-                          key={tipo}
-                          value={tipo}
-                          disabled={tipo !== "Exhorto"}
-                        >
-                          {tipo}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    <Typography
-                      color="red"
-                      variant="caption"
-                      sx={{
-                        display:
-                          errors.tipoExhorto && touched.tipoExhorto
-                            ? "block"
-                            : "none",
-                      }}
-                    >
-                      *Campo requerido
-                    </Typography>
-                  </FormControl>
-                </Box>
+                <CamposExhorto
+                  formData={formData}
+                  handleTipoExhortoChange={handleTipoExhortoChange}
+                  handleChange={handleChange}
+                  tiposExhortos={tiposExhortos}
+                  errors={errors}
+                  touched={touched}
+                />
+
+
+
               </Grid>
 
-              <Grid item xs={12}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography sx={{ minWidth: "150px" }}>
-                    Procedencia
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    label="Procedencia"
-                    name="procedencia"
-                    value={formData.procedencia}
-                    onChange={handleChange}
-                    placeholder="Procedencia"
-                    error={errors.procedencia && touched.procedencia}
-                    helperText={
-                      errors.procedencia && touched.procedencia
-                        ? "*Campo requerido"
-                        : ""
-                    }
-                    InputProps={{
-                      style: {
-                        color:
-                          errors.procedencia && touched.procedencia
-                            ? "red"
-                            : "black",
-                      },
-                    }}
-                  />
-                </Box>
-              </Grid>
-
-              <Grid item xs={12}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography sx={{ minWidth: "150px" }}>
-                    Observaciones
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    label="Observaciones"
-                    name="observaciones"
-                    value={formData.observaciones}
-                    onChange={handleChange}
-                    placeholder="Observaciones"
-                  />
-                </Box>
-              </Grid>
 
               <Grid item xs={12}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -349,7 +285,7 @@ function FormularioExhortos() {
                     {/* Button anexos */}
                     <Grid item xs={12}>
                       <Button
-                
+
                         startIcon={<AddCircleOutlineIcon />}
                         variant="contained"
                         onClick={handleAddAnexo}
@@ -363,6 +299,8 @@ function FormularioExhortos() {
 
 
               </Grid>
+
+
             </Grid>
           </Box>
         </Grid>

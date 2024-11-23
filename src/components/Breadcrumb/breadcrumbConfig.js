@@ -5,7 +5,6 @@ const breadcrumbConfig = {
     '/api/core/oficialias': 'Oficialías',
     '/api/core/personas': 'Personal',
     '/api/core/instituciones': 'Instituciones',
-    '/api/core/personal/edit': 'Editar personal',
     '/api/core/materias': 'Materias',
     '/api/core/oficialias/crear_oficialia': 'Agregar oficialía',
     '/api/core/oficialias/editar_oficialia': 'Editar oficialía',
@@ -34,7 +33,9 @@ const breadcrumbConfig = {
     '/api/bandeja/asignados': 'Asignado',
     '/api/bandeja/audiencias': 'Audiencias',
     '/api/workflow/registro': 'Expedientes antiguos',
-    '/expediente/:expedienteSeleccionado/api/agregar-participante': 'Expediente / Agregar participante'
+    '/api/workflow/documentoContenido': 'Bandeja / Oficios / Editar oficio',
+    '/expediente/:expedienteSeleccionado/api/agregar-participante': 'Expediente / Agregar participante',
+    '/api/workflow/oficio': 'Oficios'
 };
   
 export default breadcrumbConfig;

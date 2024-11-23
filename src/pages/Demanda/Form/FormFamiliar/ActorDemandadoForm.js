@@ -52,6 +52,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           name={`${prefix}.curp`}
           onChange={handleInputChange}
           fullWidth
+          inputProps={{
+            maxLength: 19
+        }}
           value={data.curp}
           disabled={ disabled }
           error={!!errors[`${prefix}.curp`]}

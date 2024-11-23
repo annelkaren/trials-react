@@ -1,6 +1,5 @@
   import { Box, FormControl, InputLabel, Select, MenuItem, TextField, Grid } from '@mui/material';
   import { useEffect, useState } from 'react';
-  import { fetchEstadoCivil } from '../../../../shared/services/EstadoCivilService';
   import { fetchCatalogo } from '../../../../shared/services/CatalogoListService';
   import fetchNacionalidades from '../../../../shared/services/NacionalidadesService';
   import validCombinations from './validCombinations';
@@ -19,7 +18,6 @@
     
     const location = useLocation();
     const { item: locationItem } = location.state || {};
-
     const sexos = ["Masculino", "Femenino"];
 
     const [tiposDefensores, setTiposDefensores] = useState([]);
@@ -69,6 +67,12 @@
       }
     };
 
+  useEffect(() => {
+    if (item?.id) {
+      onInputChange('idCarpeta', item.id);
+    }
+  }, [item, onInputChange]);
+
   const validateCURP = (curp) => {
     if (!curpRegex.test(curp)) {
       setErrors((prevErrors) => ({
@@ -97,14 +101,14 @@
     }
   };
   
-    const loadEstadosCivil = async () => {
-      try {
-        const estadoCivilData = await fetchEstadoCivil(token);
-        setEstadoCivil(estadoCivilData);
-      } catch (error) {
-        console.error('Error al obtener registros:', error);
-      }
-    };
+  const loadEstadosCivil = async () => {
+    try {
+      const estadoCivilData = await fetchCatalogo(token, 'estadoCivil');
+      setEstadoCivil(estadoCivilData);
+    } catch (error) {
+      console.error('Error al obtener registros:', error);
+    }
+  };
 
     const getTipoParte = (tipo) => {
       if (tipo.includes("Actor")) {
@@ -256,7 +260,7 @@
                 name="tipoPersona"
                 value={participante.tipoPersona}
                 onChange={handleInputChange}
-                label="Selecciona Tipo Persona"
+                label="Selecciona tipo de persona"
               >
                 <MenuItem value="Fisica">Fisica</MenuItem>
                 <MenuItem value="Moral">Moral</MenuItem>
@@ -342,7 +346,7 @@
               name="razonSocial"
               value={participante.razonSocial}
               onChange={handleInputChange}
-              label="Razón Social"
+              label="Razón social"
               sx={{ marginBottom: 2 }}
             />
           )}
@@ -386,8 +390,8 @@
                 label="Estado civil"
               >
                 {estadosCiviles.map((estado) => (
-                <MenuItem key={estado.id} value={estado.id}>
-                  {estado.nombre}
+                <MenuItem key={estado.clave} value={estado.clave}>
+                  {estado.etiqueta}
                 </MenuItem>
                 ))}
               </Select>
