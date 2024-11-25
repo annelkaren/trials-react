@@ -87,9 +87,6 @@ const Audiencias = ({ item }) => {
                     &nbsp;
                     <RefreshButton onClick={handleRefresh} />
                 </Box>
-                <Tooltip title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una decisión sobre el caso.">
-                    <InfoIcon color="action" />
-                </Tooltip>
             </Box>
 
             <Box>
