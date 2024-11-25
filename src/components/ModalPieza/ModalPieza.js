@@ -52,9 +52,6 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       loadCatalogoTipoPiezas();
       loadListaPiezas();
-
-      console.log(data);
-
     } else {
       setListaPiezas([{id:"NP", numeroPieza:"PIEZA NUEVA", tipoPieza:"Pieza Nueva"}]);
       setCatalogTipoPiezas([]);
@@ -90,7 +87,6 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const handleChangePieza = (event) => {
     const selectedPiezaId = event.target.value;
 
-    console.log(event.target.value);
     setSelectedPieza(selectedPiezaId);
   };
 
@@ -169,7 +165,6 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
               sx={{ width: '100%' }}
               error={!!error.pieza}
               renderValue={(selected) => {
-                console.log(listaPiezas.find(pieza => pieza.id === selected)?.numeroPieza);
                 return selected ? listaPiezas.find(pieza => pieza.id === selected)?.numeroPieza : <span style={{ color: "gray" }}>Selecciona uno</span>;
               }}
             >
