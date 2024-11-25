@@ -126,7 +126,10 @@ const RegistroOficios = () => {
             [name]: caracterValue,
         }));
 
-
+       setErrors((prevErrors) => {
+        const { [name]: _, ...rest } = prevErrors; 
+        return rest;
+    });
     };
 
     const handlerSave = async () => {
@@ -216,6 +219,7 @@ const RegistroOficios = () => {
 
         setErrors(validationErrors);
         if (Object.keys(validationErrors).length === 0) {
+            setErrors({});
             if (formdata.tipoOficio === "jurisdiccional") {
                 handleValidate(false);
                 handlerSave();
