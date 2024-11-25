@@ -12,7 +12,9 @@ import ObservacionesIcon from '@mui/icons-material/Feedback';
 
 const ButtonsAccionRapida = ({
     item,
-    handleSingleTurnar
+    handleSingleTurnar,
+    handleOpenModal,
+    handleCloseModal
 }) => {
 
     const devolverExpediente = (id) => {
@@ -29,11 +31,14 @@ const ButtonsAccionRapida = ({
 
     const verNotificaciones = (id) => {
         console.log(id);
-    }
+    };
 
-    const crearPieza = (id) =>{
-        console.log(id);
-    }
+    const handleAdjuntarPieza = (item) =>{
+        const data = {carpetaId: item.carpetaId,
+            expediente: item.expediente,
+            documentos: [{id: item.id, expediente: item.expediente},]};
+        handleOpenModal(data, "pieza");
+    };
 
     return (
         <>
@@ -93,9 +98,10 @@ const ButtonsAccionRapida = ({
                 <Tooltip title="Turnar">
                 <SendIcon
                 className="icon-color"
-                onClick={() =>
+                onClick={(e) => {
+                    e.stopPropagation();
                     handleSingleTurnar(item.id)
-                }
+                }}
                 />
                 </Tooltip>
             }
@@ -103,9 +109,10 @@ const ButtonsAccionRapida = ({
                 <Tooltip title="Crear Pieza">
                 <DriveFolderUploadIcon
                 className="icon-color"
-                onClick={() =>
-                    crearPieza(item.id)
-                }
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    handleAdjuntarPieza(item);
+                }}
                 />
                 </Tooltip>
             }
