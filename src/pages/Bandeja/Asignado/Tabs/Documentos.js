@@ -6,8 +6,9 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import { useNavigate } from "react-router-dom";
 
-const Documentos = () => {
+const Documentos = ({ item }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     //variables de documentos
@@ -15,6 +16,7 @@ const Documentos = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [documentosData, setDocumentos] = useState([]);
+    const navigate = useNavigate();
     const [tipoDocumentoData, setTipoDocumentos] = useState([
         { id: 1, nombre: "General" },
         { id: 2, nombre: "Promoción" },
@@ -24,7 +26,8 @@ const Documentos = () => {
         { id: 6, nombre: "pieza" },
         { id: 7, nombre: "Presentación de Demanda" }
     ]);
-
+    console.log(item);
+    
     useEffect(() => {
         loadDocumentos(); 
     }, []);
@@ -72,7 +75,9 @@ const Documentos = () => {
     }
 
     const handleOficio = () => {
-
+        navigate('/api/workflow/oficio', {
+            state: { item }
+        });
     }
 
     const handleExhorto = () => {
