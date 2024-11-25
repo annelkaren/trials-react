@@ -26,7 +26,7 @@ const Documentos = ({ item }) => {
         { id: 6, nombre: "pieza" },
         { id: 7, nombre: "Presentación de Demanda" }
     ]);
-    console.log(item);
+
     
     useEffect(() => {
         loadDocumentos(); 

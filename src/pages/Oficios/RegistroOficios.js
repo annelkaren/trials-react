@@ -50,7 +50,7 @@ const RegistroOficios = () => {
     useEffect(() => {
         loadInstituciones();
         loadJuzgados();
-       
+
     }, []);
 
 
@@ -62,7 +62,7 @@ const RegistroOficios = () => {
 
         if (response.length == 1 || item) {
             handleJuzgadoChange('', response[0]);
-            
+
             tipoJuicio = "jurisdiccional";
         } else {
             tipoJuicio = "administrativo";
@@ -73,7 +73,7 @@ const RegistroOficios = () => {
             tipoOficio: tipoJuicio
         }));
 
-        if(item) { setCarpeta({ idCarpeta:item.carpetaId }) }
+        if (item) { setCarpeta({ idCarpeta: item.carpetaId }) }
 
     }
 
@@ -140,7 +140,12 @@ const RegistroOficios = () => {
 
             let response = await generarFolio(getToken(), dataSend);
             showAlertValidate('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
-            limpiarFormulario();
+            item ? navigate('/api/bandeja/expediente', {
+                state: {
+                    item: item,
+                    tabnav: 1
+                }
+            }) : limpiarFormulario();
         } catch (error) {
 
         }
@@ -148,7 +153,12 @@ const RegistroOficios = () => {
 
     const handlerCancel = () => {
         // Implementar la lógica para cancelar
-        navigate('/api/bandeja/oficios');
+        item ? navigate('/api/bandeja/expediente', {
+            state: {
+                item: item,
+                tabnav: 1
+            }
+        }) : navigate('/api/bandeja/oficios');
     };
 
     const handleValidate = async (imprimirMensaje = true) => {
@@ -223,23 +233,32 @@ const RegistroOficios = () => {
         }));
     };
 
+    const handleCerrar = () => {
+        //Aplicamos logica para ver si tiene información ingresada, de ser asi mandamos un modal advirtiendo.
+        let informacionVacia = true;
+        for (const key of Object.keys(formdata)) {
+            if (key != 'tipoOficio' && formdata[key] != "") {
+                informacionVacia = false;
+            }
+        }
+
+        if (informacionVacia) {
+            //evaluamos si la solicitud viene de la vista del expediente, de ser asi navegamos a esa vista si no nos dirigimos a oficios
+
+            item ? navigate('/api/bandeja/expediente', {
+                state: {
+                    item: item,
+                    tabnav: 1
+                }
+            }) : navigate('/api/bandeja/oficios');
+        } else {
+            setModalOpen(true);
+        }
+    }
+
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={() => {
-                let informacionVacia = true;
-                for (const key of Object.keys(formdata)) {
-                    if (key != 'tipoOficio' && formdata[key] != "") {
-                        informacionVacia = false;
-                    }
-                }
-
-                if (informacionVacia) {
-                    navigate('/api/bandeja/oficios');
-                } else {
-                    setModalOpen(true);
-                }
-
-            }} />
+            <Acciones accion1={validacionCampos} accion2={ handleCerrar } />
             <Grid container spacing={2}>
 
                 <Grid item xs={12} sm={12} mb={2}>
@@ -324,7 +343,7 @@ const RegistroOficios = () => {
                                 variant="contained"
                                 color="primary"
                                 onClick={handleValidate}
-                                disabled={ item }
+                                disabled={item}
                             >
                                 Validar
                             </Button>
