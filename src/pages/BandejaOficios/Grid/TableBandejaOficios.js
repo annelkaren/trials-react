@@ -132,7 +132,7 @@ const TableBandejaOficios = ({
                       <TableCell className="table-header">
                         {text.Dependencia}
                       </TableCell>
-                      <TableCell className="table-header">Asuntote</TableCell>
+                      <TableCell className="table-header">Asunto</TableCell>
                       <TableCell className="table-header">Estatus</TableCell>
                       <TableCell className="table-header">
                         {text.FechaEmision}
