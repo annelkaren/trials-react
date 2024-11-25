@@ -12,7 +12,7 @@ import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../Instituciones/Form/FormInstitucion";
 import { generarFolio } from "./RegistroOficiosService";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { fetchJuzgadosAutocomplete } from "../../shared/services/JuzgadosService";
 
 const RegistroOficios = () => {
@@ -27,11 +27,14 @@ const RegistroOficios = () => {
     const [carpeta, setCarpeta] = useState({});
     const references = useRef(); //refierencias hacia las importaciones
     const [juzgados, setjuzgados] = useState([]);
+    const location = useLocation();
     const navigate = useNavigate();
+    const { item } = location.state || {};
+
     const [formdata, setFormData] = useState({
         tipoOficio: "",
-        numeroExpediente: "",
-        anioExpediente: "",
+        numeroExpediente: item?.expediente ? item.expediente.split("/")[0] : "",
+        anioExpediente: item?.expediente ? item.expediente.split("/")[1] : "",
         institucionId: "",
         asunto: "",
         juzgado: "",
@@ -47,6 +50,7 @@ const RegistroOficios = () => {
     useEffect(() => {
         loadInstituciones();
         loadJuzgados();
+
     }, []);
 
 
@@ -55,11 +59,12 @@ const RegistroOficios = () => {
         let tipoJuicio = "";
 
         setjuzgados(response);
-        
-        if(response.length == 1){
+
+        if (response.length == 1 || item) {
             handleJuzgadoChange('', response[0]);
+
             tipoJuicio = "jurisdiccional";
-        }else{
+        } else {
             tipoJuicio = "administrativo";
         }
 
@@ -67,7 +72,9 @@ const RegistroOficios = () => {
             ...prevState,
             tipoOficio: tipoJuicio
         }));
-        
+
+        if (item) { setCarpeta({ idCarpeta: item.carpetaId }) }
+
     }
 
     const limpiarFormulario = () => {
@@ -97,12 +104,10 @@ const RegistroOficios = () => {
     };
 
     const handleToggleChange = useCallback((event, newAlignment) => {
-        
+
         setFormData({
             ...formdata,
-            tipoOficio: newAlignment,
-            numeroExpediente: "",
-            anioExpediente: "",
+            tipoOficio: newAlignment
         });
     }, [formdata]);
 
@@ -138,7 +143,12 @@ const RegistroOficios = () => {
 
             let response = await generarFolio(getToken(), dataSend);
             showAlertValidate('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
-            limpiarFormulario();
+            item ? navigate('/api/bandeja/expediente', {
+                state: {
+                    item: item,
+                    tabnav: 1
+                }
+            }) : limpiarFormulario();
         } catch (error) {
 
         }
@@ -146,7 +156,12 @@ const RegistroOficios = () => {
 
     const handlerCancel = () => {
         // Implementar la lógica para cancelar
-        navigate('/api/bandeja/oficios');
+        item ? navigate('/api/bandeja/expediente', {
+            state: {
+                item: item,
+                tabnav: 1
+            }
+        }) : navigate('/api/bandeja/oficios');
     };
 
     const handleValidate = async (imprimirMensaje = true) => {
@@ -217,28 +232,37 @@ const RegistroOficios = () => {
 
     const handleJuzgadoChange = (event, newValue) => {
         setFormData(prevFormData => ({
-          ...prevFormData,
-          juzgado: newValue
+            ...prevFormData,
+            juzgado: newValue
         }));
-      };
+    };
+
+    const handleCerrar = () => {
+        //Aplicamos logica para ver si tiene información ingresada, de ser asi mandamos un modal advirtiendo.
+        let informacionVacia = true;
+        for (const key of Object.keys(formdata)) {
+            if (key != 'tipoOficio' && formdata[key] != "") {
+                informacionVacia = false;
+            }
+        }
+
+        if (informacionVacia) {
+            //evaluamos si la solicitud viene de la vista del expediente, de ser asi navegamos a esa vista si no nos dirigimos a oficios
+
+            item ? navigate('/api/bandeja/expediente', {
+                state: {
+                    item: item,
+                    tabnav: 1
+                }
+            }) : navigate('/api/bandeja/oficios');
+        } else {
+            setModalOpen(true);
+        }
+    }
 
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={() => {
-                let informacionVacia = true;
-                for (const key of Object.keys(formdata)) {
-                    if (key != 'tipoOficio' && formdata[key] != "") {
-                        informacionVacia = false;
-                    }
-                }
-
-                if (informacionVacia) {
-                    navigate('/api/bandeja/oficios');
-                } else {
-                    setModalOpen(true);
-                }
-
-            }} />
+            <Acciones accion1={validacionCampos} accion2={ handleCerrar } />
             <Grid container spacing={2}>
 
                 <Grid item xs={12} sm={12} mb={2}>
@@ -250,12 +274,15 @@ const RegistroOficios = () => {
                             exclusive
                             onChange={handleToggleChange}
                             aria-label="Tipo de oficio"
-                        >   
-                            {  juzgados.length < 2 && (
+                        >
+                            {juzgados.length < 2 && (
                                 <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
-                            ) }
-                            
-                            <ToggleButton value="administrativo">Administrativo</ToggleButton>
+                            )}
+                            {!item && (
+                                <ToggleButton value="administrativo">Administrativo</ToggleButton>
+                            )
+                            }
+
                         </ToggleButtonGroup>
                         {errors.tipoOficio && <FormHelperText>{errors.tipoOficio}</FormHelperText>}
                     </FormControl>
@@ -270,7 +297,7 @@ const RegistroOficios = () => {
                                 name="numeroExpediente"
                                 value={formdata.numeroExpediente}
                                 onChange={handleInputChange}
-                                disabled={formdata.tipoOficio === "administrativo"}
+                                disabled={formdata.tipoOficio === "administrativo" || item}
                                 fullWidth
                                 error={!!errors.numeroExpediente}
                                 helperText={errors.numeroExpediente}
@@ -287,7 +314,7 @@ const RegistroOficios = () => {
                                 }}
                                 value={formdata.anioExpediente}
                                 onChange={handleInputChange}
-                                disabled={formdata.tipoOficio === "administrativo"}
+                                disabled={formdata.tipoOficio === "administrativo" || item}
                                 fullWidth
                                 error={!!errors.anioExpediente}
                                 helperText={errors.anioExpediente}
@@ -301,7 +328,7 @@ const RegistroOficios = () => {
                                 groupBy={(option) => option.materia}
                                 value={formdata?.juzgado || null}
                                 onChange={handleJuzgadoChange}
-                                disabled={ juzgados.length == 1 }
+                                disabled={juzgados.length == 1}
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
@@ -320,6 +347,7 @@ const RegistroOficios = () => {
                                 variant="contained"
                                 color="primary"
                                 onClick={handleValidate}
+                                disabled={item}
                             >
                                 Validar
                             </Button>
