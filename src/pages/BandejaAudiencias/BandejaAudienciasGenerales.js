@@ -26,6 +26,7 @@ const BandejaAudienciasGenerales = () => {
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState('success');
     const [toastOpen, setToastOpen] = useState(false);
+    const [isTab] = useState(false);
 
     useEffect(() => {
         loadBandejaAudiencia();
@@ -86,6 +87,10 @@ const BandejaAudienciasGenerales = () => {
         setDialogOpen(false);
     };
 
+    const handleCancel = () => {
+        navigate("/");
+      };
+
     const [date, time] = currentDateTime.split(', ');
 
     return (
@@ -96,7 +101,7 @@ const BandejaAudienciasGenerales = () => {
                         type="button"
                         variant="contained"
                         className="button-close"
-                        onClick={() => { }}
+                        onClick={handleCancel}
                         style={{ marginLeft: '10px' }}
                     >
                         Cerrar
@@ -137,6 +142,7 @@ const BandejaAudienciasGenerales = () => {
                         rowsPerPage={rowsPerPage}
                         setRowsPerPage={setRowsPerPage}
                         handleRefresh={handleRefresh}
+                        isTab={false}
                     />
 
                 )}

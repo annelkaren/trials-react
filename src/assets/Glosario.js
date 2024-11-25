@@ -42,7 +42,8 @@ const Glosario = {
   Metodo: "Método",
   AccionesRapidas: "Acciones rapidas",
   numCarpeta: "Número de carpeta",
-  lugar: "Lugar"
+  lugar: "Lugar",
+  fecha: "Fecha"
 };
 
 export default Glosario;
