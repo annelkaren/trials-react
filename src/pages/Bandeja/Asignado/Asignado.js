@@ -52,7 +52,7 @@ const Asignado = () => {
 
             {tabvalue === 2 && (<Acuerdos item={item} />)}
 
-            {tabvalue === 3 && (<Audiencias />)}
+            {tabvalue === 3 && (<Audiencias item={item}/>)}
 
             {tabvalue === 4 && (<Historico />)}
 
