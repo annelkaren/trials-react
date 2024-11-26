@@ -3,6 +3,7 @@ import axios from 'axios';
 // Función para obtener todas las personas desde la API
 export const fetchPersonas = async (token, page = 0, size = 25, sort = '') => {
   try {
+    sort = "nombre,asc";
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, {
       headers: {
         Authorization: `Bearer ${token}`,

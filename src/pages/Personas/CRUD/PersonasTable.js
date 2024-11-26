@@ -65,6 +65,7 @@ const PersonasTable = ({
                 <TableCell className='table-header'>{text.Centrotrabajo}</TableCell>
                 <TableCell className='table-header'>{text.CorreoElectronico}</TableCell>
                 <TableCell className='table-header'>{text.Telefono}</TableCell>
+                <TableCell className='table-header'>{text.Estatus}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -79,6 +80,9 @@ const PersonasTable = ({
                     <TableCell>{item.centroTrabajo}</TableCell>
                     <TableCell>{item.email}</TableCell>
                     <TableCell>{formatPhoneCelNumbers(item.celular)}</TableCell>
+                    <TableCell>
+                      {item.estatus === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
+                    </TableCell>
                   </StyledTableRow>
               ))}
               {personas.length === 0 && (

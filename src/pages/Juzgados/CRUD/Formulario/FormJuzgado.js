@@ -199,6 +199,14 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       return;
     }
 
+    console.log(juzgado.maxAsignacionesRonda);
+    if (juzgado.maxAsignacionesRonda < 0) {
+      errors.maxAsignacionesRonda = 'El máximo de asignaciones debe ser un número positivo';
+      showSnackbar('El máximo de asignaciones debe ser un número positivo', 'error');
+      setErrorMessages(errors);
+      return;
+    }
+
     const juiciosSeleccionados = tipoJuicioSelected
       .filter((tj) => {
         const seIncluyeElJuicioSeleccionadoEnLosTipos = !tipoJuicio.includes(tj.nombre);
