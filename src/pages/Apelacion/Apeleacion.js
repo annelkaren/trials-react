@@ -28,7 +28,7 @@ export default function Apelacion() {
 
   const [formData, setFormData] = useState({
     expediente: '',
-    año: '',
+    year: '',
     juzgado: null
   });
   const [carpeta, setCarpeta] = useState({
@@ -55,7 +55,7 @@ export default function Apelacion() {
   const handleValidateFEJ = async (e) => {
     const rules = {
       expediente: { required: true },
-      año: { required: true },
+      year: { required: true },
       juzgado: { required: true },
     };
     const errors = validateFields(formData, rules, showAlertValidate);
@@ -72,7 +72,7 @@ export default function Apelacion() {
     try {
       const data = {
         "numExpediente": formData.expediente,
-        "year": Number(formData.año),
+        "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
       response = await fetchCarpetaActorDemandado(token, data);
@@ -100,7 +100,7 @@ export default function Apelacion() {
   const clearFields = () => {
     setFormData({
       expediente: '',
-      año: '',
+      year: '',
       juzgado: null
     });
     setCarpeta({

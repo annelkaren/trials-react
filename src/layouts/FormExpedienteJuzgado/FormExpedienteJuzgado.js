@@ -96,10 +96,10 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
               label="Año"
               variant="outlined"
               fullWidth
-              value={formData?.año || ''}
+              value={formData?.year || ''}
               onChange={handleChange}
-              error={!!errorMessages.año}
-              helperText={errorMessages.año}
+              error={!!errorMessages.year}
+              helperText={errorMessages.year}
               onInput={(e) => {
                 e.target.value = e.target.value.replace(/[^0-9]/g, '');  // Solo permite números
               }}

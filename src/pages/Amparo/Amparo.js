@@ -31,7 +31,7 @@ export default function Promocion() {
 
   const [formData, setFormData] = useState({
     expediente: '',
-    año: '',
+    year: '',
     juzgado: null
   });
 
@@ -137,7 +137,7 @@ export default function Promocion() {
     }else{
       const rules = {
         expediente: { required: true },
-        año: { required: true },
+        year: { required: true },
         juzgado: { required: true },
       };
       const errors = validateFields(formData, rules, showAlertValidate);
@@ -154,7 +154,7 @@ export default function Promocion() {
   const handleValidateFEJ = (e) => {
     const rules = {
       expediente: { required: true },
-      año: { required: true },
+      year: { required: true },
       juzgado: { required: true },
     };
     const errors = validateFields(formData, rules, showAlertValidate);
@@ -170,7 +170,7 @@ export default function Promocion() {
     try {
       const data= {
         "numExpediente": formData.expediente,
-        "year": Number(formData.año),
+        "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
       const response = await fetchCarpetaActorDemandado(token, data);
@@ -207,7 +207,7 @@ export default function Promocion() {
   const clearFields = () => {
     setFormData({
       expediente: '',
-      año: '',
+      year: '',
       juzgado: null
     });
 
