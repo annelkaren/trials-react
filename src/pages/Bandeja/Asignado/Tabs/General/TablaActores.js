@@ -41,18 +41,25 @@ const TablaActores = ({ data, tipo, onDelete }) => {
 
   const handleOpen = () => {
     setOpen(true);
+
   };
 
   const handleClose = () => {
     setOpen(false);
   };
 
-  const handleDeleteClick = (id, tipo) => {
+  const handleDeleteClick = (id, tipo, rol) => {
     
-    const message = `El ${tipo} seleccionado será permanentemente eliminado del sistema.`;
-    setDialogMessage(message);
-    setActorToDelete(id);
-    setDialogOpen(true);
+    if(rol === 'PRINCIPAL'){
+      setToastMessage("No es posible eliminar a este participante");
+      setToastType("error");
+      setToastOpen(true);
+    }else{
+      const message = `El ${tipo} seleccionado será permanentemente eliminado del sistema.`;
+      setDialogMessage(message);
+      setActorToDelete(id);
+      setDialogOpen(true);
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -113,7 +120,7 @@ const TablaActores = ({ data, tipo, onDelete }) => {
                       </IconButton>
 
                       <IconButton
-                        onClick={() => handleDeleteClick(persona.id, tipo)}
+                        onClick={() => handleDeleteClick(persona.id, tipo, persona.rol)}
                       >
                         <DeleteIcon className="icon-color" />
                       </IconButton>
