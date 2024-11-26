@@ -51,7 +51,7 @@ const demandTypeConfig = {
     }
 };
 
-const General = ({item}) => {
+const General = ({ item }) => {
     const { getToken } = useContext(KeycloakConf);
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
@@ -70,35 +70,35 @@ const General = ({item}) => {
     });
     const [tipoDemanda, setTipoDemanda] = useState("");
 
-    const getTipoDemanda = ( materia, tipoSistema, numExpediente) => {
+    const getTipoDemanda = (materia, tipoSistema, numExpediente) => {
         if (!materia) return "";
-        if (!tipoSistema) tipoSistema="";
+        if (!tipoSistema) tipoSistema = "";
         const materiaLower = materia.toLowerCase();
         const tipoSistemaLower = tipoSistema.toLowerCase();
 
         let demandType = materiaLower;
         let expedienteSeleccionado = "Expediente ";
 
-        if(materiaLower){
+        if (materiaLower) {
             if (materiaLower === "mercantil" ||
                 materiaLower === "civil" ||
-                materiaLower === "familiar" ){
-                    demandType = "other";
+                materiaLower === "familiar") {
+                demandType = "other";
             }
 
-            if(tipoSistemaLower === "oral"){
+            if (tipoSistemaLower === "oral") {
                 expedienteSeleccionado = "Carpeta Digital ";
             }
 
-            if(materiaLower === "penal"){
+            if (materiaLower === "penal") {
                 expedienteSeleccionado = "Causa ";
             }
 
-            if(materiaLower === "exhorto"){
+            if (materiaLower === "exhorto") {
                 expedienteSeleccionado = "Exhorto ";
             }
         }
-        
+
         //asigna expediente para breadcrums
         expedienteSeleccionado = expedienteSeleccionado + numExpediente;
         setExpedienteSeleccionado(expedienteSeleccionado);
@@ -106,7 +106,7 @@ const General = ({item}) => {
 
         return demandType;
     };
-    
+
     const loadInfoExpediente = async () => {
         const token = getToken();
         try {
@@ -118,7 +118,7 @@ const General = ({item}) => {
             console.error('Error cargando información de expediente:', error);
         }
     };
-    
+
     useEffect(() => {
         loadInfoExpediente();
     }, []);
@@ -155,7 +155,7 @@ const General = ({item}) => {
                 </Button>
             </Grid>
             <Grid item xs={12} sm={12} md={8}>
-            <Typography style={{ color: "Red" }}> {general.razonDevolucion || ""} </Typography>
+                <Typography style={{ color: "Red" }}> {general.razonDevolucion || ""} </Typography>
             </Grid>
         </Grid>
 
@@ -201,7 +201,7 @@ const General = ({item}) => {
 
         <Box display="flex" alignItems="center" justifyContent="space-between">
             <IconButton onClick={handleNewParticipante}>
-            <PersonAddIcon />
+                <PersonAddIcon />
             </IconButton>
         </Box>
         <Typography variant="h5">Participantes</Typography>
@@ -217,32 +217,40 @@ const General = ({item}) => {
 
                     <Typography variant="body1">{participante.tipo}</Typography>
                 </AccordionSummary>
-                    <AccordionDetails>
-                        {/* Campos mostrados para expediente */}
-                        {participante.tipo === "Actor"  && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Actor"}  onDelete={handleDeleteParticipante} />
-                        )}
-                        {participante.tipo === "Demandado" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Demandado"} onDelete={handleDeleteParticipante} />
-                        )}
-                        {participante.tipo === "Ministerio Público" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} />
-                        )}
-                        {participante.tipo === "Tercero Involucrado" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} />
-                        )}
-                        
-                        {/* Campos mostrados para penal */}
-                        {participante.tipo === "Víctimas" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Víctimas"} onDelete={handleDeleteParticipante} />
-                        )}
-                        {participante.tipo === "Imputados" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Imputados"} onDelete={handleDeleteParticipante} />
-                        )}
-                        {participante.tipo === "Parte Ofendida" && (
-                                <TablaActores key={`${participante.tipo}-${index}`} data={ participante.data } tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} />
-                        )}
-                    </AccordionDetails>
+                <AccordionDetails>
+                    {/* Campos mostrados para expediente */}
+                    {participante.tipo === "Actor" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Demandado" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Ministerio Público" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Tercero Involucrado" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Tercero Interesado - Testigo" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Interesado - Testigo"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Actor - Promovente" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Promovente"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Actor - Abogado autorizado, pero no patrono" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Abogado autorizado, pero no patrono"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {/* Campos mostrados para penal */}
+                    {participante.tipo === "Víctimas" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Víctimas"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Imputados" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Imputados"} onDelete={handleDeleteParticipante} />
+                    )}
+                    {participante.tipo === "Parte Ofendida" && (
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} />
+                    )}
+                </AccordionDetails>
             </Accordion>
         ))}
     </>
