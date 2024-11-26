@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Box, Typography, Divider } from "@mui/material";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Box, Typography, Divider, FormHelperText } from "@mui/material";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
@@ -45,6 +45,21 @@ const FormularioAudiencia = () => {
     const handleSubmit = () => {
         console.log("Datos del formulario:", formData);
         alert("¡Audiencia agendada!");
+
+        const rules = {
+            expediente: { required: true },
+            year: { required: true },
+            juzgado: { required: true },
+        };
+
+        const errors = validateFields(formData, rules, showAlertValidate);
+        if (Object.keys(errors).length > 0) {
+            setErrorMessages(errors);
+            return;
+        }
+        setErrorMessages({});
+        showSnackbar('Falta validar expediente, año y juzgado', 'error');
+
     };
 
     const handleValidateFEJ = (e) => {
@@ -83,31 +98,16 @@ const FormularioAudiencia = () => {
         }
     };
 
-    const handleSubmitFEJ = async () => {
+    const handleInputChange = () => {
 
-        const rules = {
-            expediente: { required: true },
-            year: { required: true },
-            juzgado: { required: true },
-        };
-
-        const errors = validateFields(formData, rules, showAlertValidate);
-        if (Object.keys(errors).length > 0) {
-            setErrorMessages(errors);
-            return;
-        }
-        setErrorMessages({});
-        showSnackbar('Falta validar expediente, año y juzgado', 'error');
-
-
-    };
+    }
 
 
     return (
         <>
             <Grid item xs={12} sm={6} md={6}>
                 <FormExpedienteJuzgado
-                    handleSubmit={() => { alert("validado") }}
+                    handleSubmit={handleSubmit}
                     handleValidate={handleValidateFEJ}
                     handleCancelExt={() => { alert("saliendo") }}
                     btnText={"Asignar"}
@@ -117,7 +117,7 @@ const FormularioAudiencia = () => {
                 />
             </Grid>
 
-            { carpeta.actor && (
+            {carpeta.actor && (
                 <>
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
                         <Grid item xs={12} sm={6} md={2}>
@@ -141,6 +141,45 @@ const FormularioAudiencia = () => {
                     <Box sx={{ marginTop: 2, marginBottom: 2 }}>
                         <Divider />
                     </Box>
+
+                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
+                        <Grid item xs={12} sm={6} md={2}>
+                            <FormControl fullWidth>
+                                <InputLabel id="select-tipo-label">Tipo</InputLabel>
+                                <Select
+                                    name="tipo"
+                                    labelId="select-tipo-label"
+                                    value={formData.tipo || ""}
+                                    onChange={handleInputChange}
+                                    label="Tipo"
+                                    errorMessages={!!errorMessages["tipo"]}
+                                >
+                                    <MenuItem value="tipo1">Tipo 1</MenuItem>
+                                    
+                                </Select>
+                                <FormHelperText >{errorMessages["tipo"] || ''}</FormHelperText>
+                            </FormControl>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={2}>
+                            <FormControl fullWidth>
+                                <InputLabel id="select-sala-label">Sala</InputLabel>
+                                <Select
+                                    name="sala"
+                                    labelId="select-sala-label"
+                                    value={formData.sala || ""}
+                                    onChange={handleInputChange}
+                                    label="Sala"
+                                    errorMessages={!!errorMessages["sala"]}
+                                >
+                                    <MenuItem value="c">2</MenuItem>
+            
+                                </Select>
+                                <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
+                            </FormControl>
+                        </Grid>
+                    </Grid>
+
                 </>
 
             )}

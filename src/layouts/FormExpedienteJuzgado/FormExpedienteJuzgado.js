@@ -92,7 +92,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <TextField
-              name="año"
+              name="year"
               label="Año"
               variant="outlined"
               fullWidth
