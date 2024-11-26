@@ -84,7 +84,7 @@ const BandejaAudienciaTable = ({
                                         key={item.id}
                                         hover
                                         style={{ cursor: 'pointer' }}>
-                                        <TableCell>{item.tipoAudiencia}</TableCell>
+                                        <TableCell>{item.tipoAudiencia.charAt(0).toUpperCase() + item.tipoAudiencia.slice(1).toLowerCase()}</TableCell>
                                         <TableCell>{item.juez}</TableCell>
                                         {!isTab && (
                                             <TableCell>{item.numCarpeta}</TableCell>
@@ -100,7 +100,7 @@ const BandejaAudienciaTable = ({
                                                 {fechaHora ? fechaHora.toLocaleString() : null}
                                             </TableCell>
                                         )}
-                                        <TableCell>{item.estatus}</TableCell>
+                                        <TableCell>{item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}</TableCell>
                                         <TableCell>
                                             {item.estatus === "PROGRAMADA" && (
                                                 <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
