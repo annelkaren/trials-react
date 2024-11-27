@@ -1,16 +1,19 @@
-import React, { useContext, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Box, Typography, Divider, FormHelperText } from "@mui/material";
+import React, { useContext, useEffect, useState } from "react";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Box, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
 import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
+import Acciones from "../../../components/Acciones/Acciones";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [errorMessages, setErrorMessages] = useState({});
+    const [juzgados, setJuzgados] = useState([]);
     const { getToken } = useContext(keycloakConf);
     const [formData, setFormData] = useState({
         expediente: "",
@@ -23,6 +26,21 @@ const FormularioAudiencia = () => {
         duracion: "",
         descripcion: "",
     });
+    const duraciones = [
+        { id: 15, label: "15 minutos" },
+        { id: 30, label: "30 minutos" },
+        { id: 45, label: "45 minutos" },
+        { id: 60, label: "1 hora" },
+        { id: 75, label: "1 hora y 15 minutos" },
+        { id: 90, label: "1 hora y 30 minutos" },
+        { id: 105, label: "1 hora y 45 minutos" },
+        { id: 120, label: "2 horas" },
+        { id: 135, label: "2 horas y 15 minutos" },
+        { id: 150, label: "2 horas y 30 minutos" },
+        { id: 165, label: "2 horas y 45 minutos" },
+        { id: 180, label: "3 horas" }
+    ];
+
 
     const [carpeta, setCarpeta] = useState({
         idCarpeta: 0,
@@ -30,10 +48,29 @@ const FormularioAudiencia = () => {
         demandado: ''
     });
 
-    const handleChange = (field) => (event) => {
-        setFormData({ ...formData, [field]: event.target.value });
+    useEffect(() => {
+        loadJuzgados();
+    }, [])
+
+    const loadJuzgados = async () => {
+        try {
+            const token = getToken();
+            const juzgados = await fetchJuzgadosAutocomplete(getToken(), 0, 10, '', '');
+            setJuzgados(juzgados || []);
+
+
+        } catch (error) {
+            console.log("Error al obtener los Juzgados");
+        }
     };
 
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prevData => ({
+            ...prevData,
+            [name]: value
+        }));
+    };
     const handleDateChange = (value) => {
         setFormData({ ...formData, fecha: value });
     };
@@ -77,6 +114,51 @@ const FormularioAudiencia = () => {
         setErrorMessages({});
     };
 
+    const handleJuzgadoChange = (event, newValue) => {
+        setFormData(prevFormData => ({
+            ...prevFormData,
+            juzgado: newValue
+        }));
+    };
+
+    const handleValidate = async (imprimirMensaje = true) => {
+        const token = getToken();
+        let rulesExpediente = {
+            expediente: { required: true },
+            year: { required: true },
+            juzgado: { required: true }
+        }
+
+        const errores = validateFields(formData, rulesExpediente, showAlertValidate);
+        setErrorMessages(errores);
+
+        if (Object.keys(errores).length === 0) {
+            const data = {
+                "numExpediente": formData.expediente,
+                "year": formData.year,
+                "idJuzgado": formData.juzgado.id
+            }
+            console.log(data);
+
+            try {
+                const response = await fetchCarpetaActorDemandado(token, data)
+                setCarpeta({
+                    idCarpeta: response.idCarpeta,
+                    actor: response.actor,
+                    demandado: response.demandado
+                });
+                if (imprimirMensaje) {
+                    showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                }
+
+
+            } catch (error) {
+                setCarpeta({});
+                showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
+            }
+        }
+    }
+
     const searchCarpeta = async () => {
         let token = getToken();
         try {
@@ -105,21 +187,106 @@ const FormularioAudiencia = () => {
 
     return (
         <>
-            <Grid item xs={12} sm={6} md={6}>
-                <FormExpedienteJuzgado
-                    handleSubmit={handleSubmit}
-                    handleValidate={handleValidateFEJ}
-                    handleCancelExt={() => { alert("saliendo") }}
-                    btnText={"Asignar"}
-                    formData={formData}
-                    setFormData={setFormData}
-                    errorMessages={errorMessages}
-                />
+            <Acciones accion1={() => { alert("asignado") }} accion2={() => { alert("cerrar") }} textoBoton1="Asignar" />
+            <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
+                <Grid item xs={12} sm={2} md={2}>
+                    <FormControl fullWidth variant="outlined">
+                        <TextField
+                            name="expediente"
+                            label="Expediente"
+                            variant="outlined"
+                            fullWidth
+                            value={formData?.expediente || ''}
+                            onChange={handleChange}
+                            error={!!errorMessages.expediente}
+                            helperText={errorMessages.expediente}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');  // Solo permite números
+                            }}
+                        />
+                    </FormControl>
+                </Grid>
+
+                <Grid item xs={12} sm={2} md={2}>
+                    <FormControl fullWidth variant="outlined">
+                        <TextField
+                            name="year"
+                            label="Año"
+                            variant="outlined"
+                            fullWidth
+                            value={formData?.year || ''}
+                            onChange={handleChange}
+                            error={!!errorMessages.year}
+                            helperText={errorMessages.year}
+                            onInput={(e) => {
+                                e.target.value = e.target.value.replace(/[^0-9]/g, '');  // Solo permite números
+                            }}
+                            inputProps={{ maxLength: 4 }}
+
+                        />
+                    </FormControl>
+                </Grid>
+
+                <Grid item xs={12} sm={2} md={2}>
+                    <Autocomplete
+                        options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+                        getOptionLabel={(option) => option.nombre || ''}
+                        groupBy={(option) => option.materia}
+                        value={formData?.juzgado || null}
+                        onChange={handleJuzgadoChange}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                label="Juzgado"
+                                variant="outlined"
+                                error={!!errorMessages.juzgado}
+                                helperText={errorMessages.juzgado}
+                            />
+                        )}
+                    />
+                </Grid>
+
+                <Grid item xs={12} sm={2} md={2}>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleValidate}
+                    >
+                        Validar
+                    </Button>
+                </Grid>
+
+
+                {/* Divider Vertical */}
+                <Grid item xs={1} md={1} sx={{ position: "relative" }}>
+                    <Divider
+                        orientation="vertical"
+                        flexItem
+                        sx={{
+                            display: { xs: "none", md: "block" },
+                            position: "absolute",
+                            top: 0,
+                            bottom: 0,
+                            height: "100vh",
+                        }}
+                    />
+                </Grid>
+
+                <Grid item xs={12} sm={2} md={2}>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        onClick={handleValidate}
+                    >
+                        agendaaa
+                    </Button>
+                </Grid>
             </Grid>
+
 
             {carpeta.actor && (
                 <>
-                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
+                    <Grid container spacing={1} sx={{ marginTop: 3 }}>
                         <Grid item xs={12} sm={6} md={2}>
                             <Typography>Actor: </Typography>
                         </Grid>
@@ -131,19 +298,19 @@ const FormularioAudiencia = () => {
                         <Grid item xs={12} sm={6} md={2}>
                             <Typography>Demandado: </Typography>
                         </Grid>
-                        <Grid item xs={12} sm={6} md={10}>
+                        <Grid item xs={12} sm={6} md={8}>
                             <Typography style={{ color: "gray" }}>
                                 {carpeta.demandado || ""}
                             </Typography>
                         </Grid>
+                        <Grid item xs={12} sm={6} md={8}>
+                            <Divider sx={{ mb: 3 }} />
+                        </Grid>
                     </Grid>
 
-                    <Box sx={{ marginTop: 2, marginBottom: 2 }}>
-                        <Divider />
-                    </Box>
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={2} md={2}>
                             <FormControl fullWidth>
                                 <InputLabel id="select-tipo-label">Tipo</InputLabel>
                                 <Select
@@ -161,7 +328,7 @@ const FormularioAudiencia = () => {
                             </FormControl>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={2} md={2}>
                             <FormControl fullWidth>
                                 <InputLabel id="select-sala-label">Sala</InputLabel>
                                 <Select
@@ -178,10 +345,10 @@ const FormularioAudiencia = () => {
                                 <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
+                    </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}></Grid>
-
-                        <Grid item xs={12} sm={6} md={4}>
+                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
+                        <Grid item xs={12} sm={2} md={2}>
                             <FormControl fullWidth>
                                 <TextField
                                     name="fecha"
@@ -196,7 +363,7 @@ const FormularioAudiencia = () => {
                             </FormControl>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={2} md={2}>
                             <FormControl fullWidth>
                                 <TextField
                                     name="hora"
@@ -212,7 +379,7 @@ const FormularioAudiencia = () => {
                             </FormControl>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={4}>
+                        <Grid item xs={12} sm={2} md={2}>
                             <FormControl fullWidth>
                                 <InputLabel id="select-sala-label">Duración estimada</InputLabel>
                                 <Select
@@ -223,15 +390,22 @@ const FormularioAudiencia = () => {
                                     label="Duracion estimada"
                                     errorMessages={!!errorMessages["duracion"]}
                                 >
+                                    {duraciones.map(item => (
+                                        <MenuItem key={item.id} value={item.id}>
+                                            {item.label}
+                                        </MenuItem>
+                                    ))}
 
-                                    <MenuItem value="1">1 hora</MenuItem>
 
                                 </Select>
                                 <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
-                        <Grid item xs={12} sm={12} md={12}>
+
+                    </Grid>
+                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
+                        <Grid item xs={8} sm={8} md={8}>
 
                             <TextField
                                 name="descripcion"
@@ -251,7 +425,6 @@ const FormularioAudiencia = () => {
 
                         </Grid>
                     </Grid>
-
                 </>
 
             )}

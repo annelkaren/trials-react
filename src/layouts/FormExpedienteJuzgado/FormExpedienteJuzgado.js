@@ -6,7 +6,7 @@ import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled = false, handleCancelExt = false, btnText="Guardar"}) => {
+const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled = false}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
@@ -67,7 +67,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
   return (
     <form>
-      <Acciones accion1={handleSubmit} accion2={handleCancelExt ? handleCancelExt : handleCancel } textoBoton1={ btnText }/>
+      <Acciones accion1={handleSubmit} accion2={ handleCancel }/>
 
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>
