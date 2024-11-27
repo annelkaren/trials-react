@@ -106,7 +106,6 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                             {...params}
                             label="Seleccione una dependencia"
                             variant="outlined"
-                            required
                         />
                     )}
                 />
