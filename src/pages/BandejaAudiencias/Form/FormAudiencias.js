@@ -20,7 +20,7 @@ const FormularioAudiencia = () => {
         sala: "1",
         fecha: null,
         hora: null,
-        duracion: "30 minutos",
+        duracion: "",
         descripcion: "",
     });
 
@@ -143,7 +143,7 @@ const FormularioAudiencia = () => {
                     </Box>
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        <Grid item xs={12} sm={6} md={2}>
+                        <Grid item xs={12} sm={6} md={4}>
                             <FormControl fullWidth>
                                 <InputLabel id="select-tipo-label">Tipo</InputLabel>
                                 <Select
@@ -155,13 +155,13 @@ const FormularioAudiencia = () => {
                                     errorMessages={!!errorMessages["tipo"]}
                                 >
                                     <MenuItem value="tipo1">Tipo 1</MenuItem>
-                                    
+
                                 </Select>
                                 <FormHelperText >{errorMessages["tipo"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
-                        <Grid item xs={12} sm={6} md={2}>
+                        <Grid item xs={12} sm={6} md={4}>
                             <FormControl fullWidth>
                                 <InputLabel id="select-sala-label">Sala</InputLabel>
                                 <Select
@@ -173,10 +173,82 @@ const FormularioAudiencia = () => {
                                     errorMessages={!!errorMessages["sala"]}
                                 >
                                     <MenuItem value="c">2</MenuItem>
-            
+
                                 </Select>
                                 <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
                             </FormControl>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4}></Grid>
+
+                        <Grid item xs={12} sm={6} md={4}>
+                            <FormControl fullWidth>
+                                <TextField
+                                    name="fecha"
+                                    type="date"
+                                    label="Fecha"
+                                    variant="outlined"
+                                    fullWidth
+                                    InputLabelProps={{ shrink: true }}
+                                    value={formData.fecha || ""}
+                                    onChange={handleInputChange}
+                                />
+                            </FormControl>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4}>
+                            <FormControl fullWidth>
+                                <TextField
+                                    name="hora"
+                                    type="time"
+                                    label="Hora"
+                                    variant="outlined"
+                                    fullWidth
+                                    inputProps={{ step: 1 }}
+                                    InputLabelProps={{ shrink: true }}
+                                    value={formData.hora || ""}
+                                    onChange={handleInputChange}
+                                />
+                            </FormControl>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4}>
+                            <FormControl fullWidth>
+                                <InputLabel id="select-sala-label">Duración estimada</InputLabel>
+                                <Select
+                                    name="duracion"
+                                    labelId="select-duracion-label"
+                                    value={formData.duracion || ""}
+                                    onChange={handleInputChange}
+                                    label="Duracion estimada"
+                                    errorMessages={!!errorMessages["duracion"]}
+                                >
+
+                                    <MenuItem value="1">1 hora</MenuItem>
+
+                                </Select>
+                                <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
+                            </FormControl>
+                        </Grid>
+
+                        <Grid item xs={12} sm={12} md={12}>
+
+                            <TextField
+                                name="descripcion"
+
+                                multiline
+                                rows={3}
+                                FormHelperTextProps={{
+                                    style: { textAlign: 'right' }
+                                }}
+                                label="Descripción (Notas)"
+                                variant="outlined"
+                                fullWidth
+
+                                value={formData.descripcion || ""}
+                                onChange={handleInputChange}
+                            />
+
                         </Grid>
                     </Grid>
 
