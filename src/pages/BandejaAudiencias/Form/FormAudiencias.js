@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Box, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
-import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
@@ -8,19 +7,22 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 import Acciones from "../../../components/Acciones/Acciones";
+import { getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [errorMessages, setErrorMessages] = useState({});
     const [juzgados, setJuzgados] = useState([]);
+    const [salas, setSalas] = useState([]);
+    const [audiencias, setTipoAudiencias] = useState([]);
     const { getToken } = useContext(keycloakConf);
     const [formData, setFormData] = useState({
         expediente: "",
         year: "",
         juzgado: "",
-        tipo: "Audiencia Familiar",
-        sala: "1",
+        tipo: "",
+        sala: "",
         fecha: null,
         hora: null,
         duracion: "",
@@ -49,18 +51,18 @@ const FormularioAudiencia = () => {
     });
 
     useEffect(() => {
-        loadJuzgados();
+        loadData(() => fetchJuzgadosAutocomplete(getToken(), 0, 10, '', ''), setJuzgados, "Juzgados");
+        loadData(() => getTipoAudiencias(getToken()), setTipoAudiencias, "Audiencias" );
+        loadData(() => getSalasAll(getToken()), setSalas, "Salas");
     }, [])
 
-    const loadJuzgados = async () => {
-        try {
-            const token = getToken();
-            const juzgados = await fetchJuzgadosAutocomplete(getToken(), 0, 10, '', '');
-            setJuzgados(juzgados || []);
-
-
+    const loadData = async (fetchFunction, setFieldState, typeData) => {
+        try {  
+            const response = await fetchFunction();
+            
+            setFieldState(response || []); 
         } catch (error) {
-            console.log("Error al obtener los Juzgados");
+            console.error(`Error al obtener los ${typeData}`, error);
         }
     };
 
@@ -70,48 +72,6 @@ const FormularioAudiencia = () => {
             ...prevData,
             [name]: value
         }));
-    };
-    const handleDateChange = (value) => {
-        setFormData({ ...formData, fecha: value });
-    };
-
-    const handleTimeChange = (value) => {
-        setFormData({ ...formData, hora: value });
-    };
-
-    const handleSubmit = () => {
-        console.log("Datos del formulario:", formData);
-        alert("¡Audiencia agendada!");
-
-        const rules = {
-            expediente: { required: true },
-            year: { required: true },
-            juzgado: { required: true },
-        };
-
-        const errors = validateFields(formData, rules, showAlertValidate);
-        if (Object.keys(errors).length > 0) {
-            setErrorMessages(errors);
-            return;
-        }
-        setErrorMessages({});
-        showSnackbar('Falta validar expediente, año y juzgado', 'error');
-
-    };
-
-    const handleValidateFEJ = (e) => {
-        const rules = {
-            expediente: { required: true },
-            year: { required: true },
-            juzgado: { required: true },
-        };
-        const errors = validateFields(formData, rules, showAlertValidate);
-        if (Object.keys(errors).length > 0) {
-            setErrorMessages(errors);
-            return;
-        }
-        searchCarpeta();
-        setErrorMessages({});
     };
 
     const handleJuzgadoChange = (event, newValue) => {
@@ -123,6 +83,7 @@ const FormularioAudiencia = () => {
 
     const handleValidate = async (imprimirMensaje = true) => {
         const token = getToken();
+
         let rulesExpediente = {
             expediente: { required: true },
             year: { required: true },
@@ -130,6 +91,8 @@ const FormularioAudiencia = () => {
         }
 
         const errores = validateFields(formData, rulesExpediente, showAlertValidate);
+
+        
         setErrorMessages(errores);
 
         if (Object.keys(errores).length === 0) {
@@ -138,7 +101,7 @@ const FormularioAudiencia = () => {
                 "year": formData.year,
                 "idJuzgado": formData.juzgado.id
             }
-            console.log(data);
+
 
             try {
                 const response = await fetchCarpetaActorDemandado(token, data)
@@ -147,6 +110,7 @@ const FormularioAudiencia = () => {
                     actor: response.actor,
                     demandado: response.demandado
                 });
+
                 if (imprimirMensaje) {
                     showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
                 }
@@ -159,31 +123,7 @@ const FormularioAudiencia = () => {
         }
     }
 
-    const searchCarpeta = async () => {
-        let token = getToken();
-        try {
-            const data = {
-                "numExpediente": formData.expediente,
-                "year": Number(formData.year),
-                "idJuzgado": formData.juzgado.id
-            };
-            const response = await fetchCarpetaActorDemandado(token, data);
-            setCarpeta({
-                idCarpeta: response.idCarpeta,
-                actor: response.actor,
-                demandado: response.demandado
-            });
-
-        } catch (error) {
-            setCarpeta({});
-            showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
-        }
-    };
-
-    const handleInputChange = () => {
-
-    }
-
+    const handleInputChange = () => {}
 
     return (
         <>
@@ -201,7 +141,7 @@ const FormularioAudiencia = () => {
                             error={!!errorMessages.expediente}
                             helperText={errorMessages.expediente}
                             onInput={(e) => {
-                                e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');  // Solo permite números
+                                e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');  
                             }}
                         />
                     </FormControl>
@@ -219,7 +159,7 @@ const FormularioAudiencia = () => {
                             error={!!errorMessages.year}
                             helperText={errorMessages.year}
                             onInput={(e) => {
-                                e.target.value = e.target.value.replace(/[^0-9]/g, '');  // Solo permite números
+                                e.target.value = e.target.value.replace(/[^0-9]/g, '');
                             }}
                             inputProps={{ maxLength: 4 }}
 
@@ -276,7 +216,6 @@ const FormularioAudiencia = () => {
                     <Button
                         variant="contained"
                         color="primary"
-                        onClick={handleValidate}
                     >
                         agendaaa
                     </Button>
@@ -284,7 +223,7 @@ const FormularioAudiencia = () => {
             </Grid>
 
 
-            {carpeta.actor && (
+            {carpeta.idCarpeta != 0 && (
                 <>
                     <Grid container spacing={1} sx={{ marginTop: 3 }}>
                         <Grid item xs={12} sm={6} md={2}>
@@ -319,9 +258,14 @@ const FormularioAudiencia = () => {
                                     value={formData.tipo || ""}
                                     onChange={handleInputChange}
                                     label="Tipo"
-                                    errorMessages={!!errorMessages["tipo"]}
+                                    error={!!errorMessages.tipo}
                                 >
-                                    <MenuItem value="tipo1">Tipo 1</MenuItem>
+                                    {audiencias.map(item => (
+                                        <MenuItem key={item.id} value={item.id}>
+                                            {item.nombre}
+                                        </MenuItem>
+                                    ))}
+
 
                                 </Select>
                                 <FormHelperText >{errorMessages["tipo"] || ''}</FormHelperText>
@@ -337,9 +281,13 @@ const FormularioAudiencia = () => {
                                     value={formData.sala || ""}
                                     onChange={handleInputChange}
                                     label="Sala"
-                                    errorMessages={!!errorMessages["sala"]}
+                                    error={!!errorMessages.sala}
                                 >
-                                    <MenuItem value="c">2</MenuItem>
+                                    {salas.map(item => (
+                                        <MenuItem key={item.id} value={item.id}>
+                                            {item.nombre}
+                                        </MenuItem>
+                                    ))}
 
                                 </Select>
                                 <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
@@ -388,7 +336,7 @@ const FormularioAudiencia = () => {
                                     value={formData.duracion || ""}
                                     onChange={handleInputChange}
                                     label="Duracion estimada"
-                                    errorMessages={!!errorMessages["duracion"]}
+                                    error={!!errorMessages.duracion}
                                 >
                                     {duraciones.map(item => (
                                         <MenuItem key={item.id} value={item.id}>
@@ -428,8 +376,6 @@ const FormularioAudiencia = () => {
                 </>
 
             )}
-
-
         </>);
 };
 
