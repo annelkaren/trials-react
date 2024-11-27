@@ -15,7 +15,7 @@ export const getTipoAudiencias = async(token, documentoId) =>{
   
     } catch (error) {
       console.log('Error al obtener los tipos de audiencias del documento: ', error);
-      
+
       
     }
   
