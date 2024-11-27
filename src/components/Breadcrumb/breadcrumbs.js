@@ -126,7 +126,7 @@ const Breadcrumbs = () => {
   if (location.pathname === '/api/workflow/demanda/edit') {
     filteredBreadcrumbs.length = 0; // Esto limpia breadcrumbs previos
   
-    //El ementos en el orden correcto:
+    //elementos en el orden correcto:
     filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Bandeja' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Entrada' });
