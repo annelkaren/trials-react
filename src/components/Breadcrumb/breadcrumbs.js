@@ -124,10 +124,9 @@ const Breadcrumbs = () => {
   }
 
   if (location.pathname === '/api/workflow/demanda/edit') {
-    // Limpiar los breadcrumbs previos que podrían estar mal formateados
-    filteredBreadcrumbs.length = 0; // Esto limpia todos los elementos previos
+    filteredBreadcrumbs.length = 0; // Esto limpia breadcrumbs previos
   
-    // Ahora agregamos los elementos en el orden correcto:
+    //El ementos en el orden correcto:
     filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Bandeja' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Entrada' });
@@ -136,10 +135,7 @@ const Breadcrumbs = () => {
   }
 
   if (location.pathname === '/api/workflow/exhorto/edit') {
-    // Limpiar los breadcrumbs previos que podrían estar mal formateados
-    filteredBreadcrumbs.length = 0; // Esto limpia todos los elementos previos
-  
-    // Ahora agregamos los elementos en el orden correcto:
+    filteredBreadcrumbs.length = 0;
     filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Bandeja' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Entrada' });
