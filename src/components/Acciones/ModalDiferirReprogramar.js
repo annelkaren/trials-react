@@ -64,7 +64,7 @@ const ModalDiferirReprogramar = ({ open, onClose, id, handleRefresh, token }) =>
                     sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', mb: 3 }}
                 >
                     <FormControlLabel value="diferir" control={<Radio />} label="Diferir" />
-                    <FormControlLabel value="diferirProgramar" control={<Radio />} label="Diferir y programar" />
+                    <FormControlLabel value="diferirProgramar" control={<Radio />} label="Diferir o reagendar" />
                 </RadioGroup>
                 <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
                     <Button variant="outlined" className="button-close" onClick={onClose}>
