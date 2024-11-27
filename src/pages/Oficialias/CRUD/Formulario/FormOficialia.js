@@ -576,7 +576,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Seleccionar juzgados"
+                    label="Seleccionar juzgado"
 
                     error={!!errorMessages.juzgadoId}
                     helperText={errorMessages.juzgadoId || ''}

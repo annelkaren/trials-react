@@ -59,7 +59,7 @@ const BandejaAudienciasGenerales = () => {
         loadBandejaAudiencia();
     };
     const handleDelete = (id) => {
-        setDialogMessage(`¿Cancelar audiencia de forma permanente?`);
+        setDialogMessage(`La audiencia se eliminará de forma permanente`);
         setItemToDelete(id);
         setDialogOpen(true);
     };
