@@ -74,9 +74,9 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-            {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral}/>)}
+        {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral} />)}
 
-            {tabvalue === 1 && (<Documentos item={item} general={general} />)}
+        {tabvalue === 1 && (<Documentos item={item} general={general} />)}
 
         {tabvalue === 2 && (<Acuerdos item={item} />)}
 
