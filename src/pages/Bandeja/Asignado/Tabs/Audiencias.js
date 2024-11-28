@@ -1,160 +1,120 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import { Link } from "react-router-dom";
-import ButtonAdd from "../../../../components/Button/ButtonAdd";
+import { Box, Grid, Tooltip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { useContext, useEffect, useState } from "react";
+import keycloakConf from "../../../../api/keycloakConf";
+import { fetchAudienciasGenerales } from "../../../../shared/AudienciasService";
+import BandejaAudienciaTable from '../../../BandejaAudiencias/BandejaAudienciaTable'
 import RefreshButton from "../../../../components/Button/RefreshButton";
-import { useEffect, useState } from "react";
-import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
-const Audiencias = () => {
+import ButtonAdd from '../../../../components/Button/ButtonAdd';
+import InfoIcon from '@mui/icons-material/Info';
+import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
+import { removeAudiencia } from "../../../../shared/AudienciasService";
+
+const Audiencias = ({ item }) => {
+    const navigate = useNavigate();
+    const [bandejas, setData] = useState([]);
+    const [searchQuery, setSearchQuery] = useState('');
+    const { getToken } = useContext(keycloakConf);
+    const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
-    const [audiencias, setAudiencias] = useState([]);
-    const [open, setOpen] = useState(false);
+
+    const [itemToDelete, setItemToDelete] = useState(null);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [dialogMessage, setDialogMessage] = useState('');
+    const [toastMessage, setToastMessage] = useState('');
+    const [toastType, setToastType] = useState('success');
+    const [toastOpen, setToastOpen] = useState(false);
+    const [isTab] = useState(false);
 
     useEffect(() => {
-        loadAudiencias(); 
-    }, []); 
+        loadBandejaAudiencia();
+    }, [getToken, page, rowsPerPage]);
 
-    const loadAudiencias = async () => {
-        //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
+    const loadBandejaAudiencia = async () => {
+        setLoading(true);
+        const token = getToken();
+        setSearchQuery(item.expediente);
         try {
-           const audienciasData = {
-               content: [
-                   {  id:1, tipo: "Presentación de Pruebas", juez: "Raul Santos Lopez", lugar:"Privada del Juez", fecha:"28 de abril 2024", horario:"11:30:00", estatus:"Programada" },
-                   {  id:2, tipo: "Presentación de Pruebas", juez: "Raul Santos Lopez", lugar:"Privada del Juez", fecha:"28 de abril 2024", horario:"11:30:00", estatus:"Programada"},
-                   {  id:3, tipo: "Presentación de Pruebas", juez: "Raul Santos Lopez", lugar:"Privada del Juez", fecha:"27 de abril 2024", horario:"11:30:00", estatus:"Incomparecencia"},
-                   {  id:4, tipo: "Audiencia Inicial", juez: "Raul Santos Lopez", lugar:"Sala 1", fecha:"26 de abril 2024", horario:"11:30:00", estatus:"Desahogada"},
-                   {  id:5, tipo: "Audiencia Inicial", juez: "Raul Santos Lopez",  lugar:"Sala 1", fecha:"25 de abril 2024", horario:"11:30:00", estatus:"Desahogada"},
-                   {  id:6, tipo: "Audiencia Inicial", juez: "Raul Santos Lopez",  lugar:"Sala 1", fecha:"24 de abril 2024", horario:"11:30:00", estatus:"Desahogada"},
-               ],
-               page: {
-                   number: 0,
-                   size: 25,
-                   totalElements: 4,
-                   totalPages: 1
-               }
-           }
-           setAudiencias(audienciasData.content);
-           setPageable(audienciasData.page);
-       } catch (error) {
-
-       } finally {
-
-       }
-   }
-
-    const handleOpen = () => {
-        setOpen(true);
+            const bandejaAudienciaData = await fetchAudienciasGenerales(token, page, rowsPerPage, '', item.expediente);
+            setData(bandejaAudienciaData.content);
+            setPageable(bandejaAudienciaData.page);
+        } catch (error) {
+            console.error('Error cargando registros:', error);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    // Función para cerrar el modal
-    const handleClose = () => {
-        setOpen(false);
+    const handleRefresh = () => {
+        setSearchQuery('');
+        setPage(0);
+        loadBandejaAudiencia();
     };
-    const handleAcuerdo = () => {
 
-    }
+    const handleDelete = (id) => {
+        setDialogMessage(`La audiencia se eliminará de forma permanente`);
+        setItemToDelete(id);
+        setDialogOpen(true);
+    };
 
-    const handleNotificacion = () => {
+    const handleConfirmDelete = async () => {
+        const token = getToken();
+        try {
+            await removeAudiencia(token, itemToDelete);
+            setToastMessage('Registro eliminado con éxito');
+            setToastType('success');
+            await loadBandejaAudiencia();
+        } catch (error) {
+            console.error('Error eliminando registro:', error);
+            setToastMessage('El registro no fue eliminado');
+            setToastType('error');
+        }
+        setToastOpen(true);
+        setDialogOpen(false);
+    };
 
-    }
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        '&:nth-of-type(odd)': {
-            backgroundColor: theme.palette.action.hover,
-        },
-        '&:last-child td, &:last-child th': {
-            border: 0,
-        },
-    }));
-    return (<>
-        <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
-            <Box display="flex" alignItems="center">
-                <Link to="">
+    const handleCloseDialog = () => {
+        setDialogOpen(false);
+    };
+
+    return (
+        <>
+            <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
+                <Box display="flex" alignItems="center">
                     <ButtonAdd />
-                </Link>
-                &nbsp;
-                <RefreshButton onClick={loadAudiencias} />
+                    &nbsp;
+                    <RefreshButton onClick={handleRefresh} />
+                </Box>
             </Box>
-        </Box>
-        <Box sx={{ width: '100%' }}>
-            <Paper sx={{ width: '100%', mb: 2 }}>
-                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-                    <Table stickyHeader sx={{ minWidth: 750 }}>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell className='table-header'>Tipo</TableCell>
-                                <TableCell className='table-header'>Juez</TableCell>
-                                <TableCell className='table-header'>Lugar</TableCell>
-                                <TableCell className='table-header'>Fecha</TableCell>
-                                <TableCell className='table-header'>Horario</TableCell>
-                                <TableCell className='table-header'>Estatus</TableCell>
-                                <TableCell className='table-header'>Acciones rápidas</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {(audiencias ?? [])
-                                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                .map((acuerdo) => (
-                                    <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }}>
-                                        <TableCell>{acuerdo.tipo}</TableCell>
-                                        <TableCell>{acuerdo.juez}</TableCell>
-                                        <TableCell>{acuerdo.lugar}</TableCell>
-                                        <TableCell>{acuerdo.fecha}</TableCell>
-                                        <TableCell>{acuerdo.horario}</TableCell>
-                                        <TableCell>{acuerdo.estatus}</TableCell>
 
-                                        <TableCell>
+            <Box>
+                {loading ? <p>Cargando ... </p> : (
+                    <BandejaAudienciaTable
+                        bandejas={bandejas}
+                        token={getToken()}
+                        onDelete={handleDelete}
+                        loadBandejaAudiencia={loadBandejaAudiencia}
+                        pageable={pageable}
+                        page={page}
+                        setPage={setPage}
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                        handleRefresh={handleRefresh}
+                        isTab={true}
+                    />
+                )}
+            </Box>
 
-                                            {(acuerdo.estatus == 'Programada') && (
-                                                <IconButton onClick={handleOpen}>
-                                                    <CalendarTodayIcon />
-                                                </IconButton>
-                                            )}
-                                            {(acuerdo.estatus == 'Programada') && (
-                                                <IconButton>
-                                                    <DoNotDisturbAltIcon />
-                                                </IconButton>
-                                            )}
-
-
-
-
-                                        </TableCell>
-
-
-                                    </StyledTableRow>
-                                ))}
-                            {audiencias.length === 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={6} align="center">
-                                        No hay Documentos.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-                <PaginationGeneric
-                    pageable={pageable}
-                    page={page}
-                    setPage={setPage}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
-            </Paper>
-            <Dialog open={open} onClose={handleClose}>
-                <DialogTitle>Modal</DialogTitle>
-                <DialogContent>
-                    CONTENIDO POR CONFIRMAR
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleClose} color="primary">Cerrar</Button>
-                </DialogActions>
-            </Dialog>
-        </Box>
-    </>)
-}
+            <ConfirmationDialog
+                open={dialogOpen}
+                onClose={handleCloseDialog}
+                onConfirm={handleConfirmDelete}
+                message={dialogMessage}
+            />
+        </>
+    );
+};
 
 export default Audiencias;

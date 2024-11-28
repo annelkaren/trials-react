@@ -219,8 +219,8 @@ export default function FormApelacion({
                       />
                     </Grid>
                     <Grid item>
-                      <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
-                        <DeleteIcon />
+                      <IconButton onClick={() => handleRemoveAnexo(index)}>
+                        <DeleteIcon className='icon-color' />
                       </IconButton>
                     </Grid>
                   </Grid>

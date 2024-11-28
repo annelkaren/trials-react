@@ -203,7 +203,8 @@ const TableBandejaOficios = ({
                                   : "inherit",
                             }}
                           >
-                            {item.estatus}
+                          
+                            {item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}
                           </TableCell>
                           <TableCell
                             style={{
