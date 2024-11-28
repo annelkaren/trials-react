@@ -1,4 +1,5 @@
-import axios from 'axios';
+// import axios from 'axios';
+import axios from "../../../../api/axiosConfig";
 
 export const createDocument = async (token, documentoNuevo, documentoId) => {
     

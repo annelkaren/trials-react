@@ -1,4 +1,5 @@
-import axios from 'axios';
+// import axios from 'axios';
+import axios from "../../api/axiosConfig";
 
 const urlApelacion = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/apelacion`;
 
