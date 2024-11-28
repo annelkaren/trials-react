@@ -23,8 +23,8 @@ const FormularioAudiencia = () => {
     const { item } = location.state || {};
 
     const [formData, setFormData] = useState({
-        expediente: item?.expediente ? item.expediente.split("/"[0]) : "",
-        year: item?.expediente ? item.expediente.split("/")[1] : "",
+        expediente: "",
+        year: "",
         juzgado: "",
         tipo: "",
         sala: "",
@@ -57,18 +57,44 @@ const FormularioAudiencia = () => {
 
     useEffect(() => {
         loadData(() => fetchJuzgadosAutocomplete(getToken(), 0, 10, '', ''), setJuzgados, "Juzgados");
-        loadData(() => getTipoAudiencias(getToken()), setTipoAudiencias, "Audiencias" );
+        loadData(() => getTipoAudiencias(getToken()), setTipoAudiencias, "Audiencias");
         loadData(() => getSalasAll(getToken()), setSalas, "Salas");
     }, [])
 
-    const loadData = async (fetchFunction, setFieldState, typeData) => {
-        try {  
+    useEffect(() => {
+        if (juzgados.length == 1 && item && !formData.juzgado) { asignarData(); }
+    }, [juzgados]);
+
+    useEffect(() => {
+        if(item && formData.juzgado && formData.expediente && formData.year){ handleValidate(); }
+    }, [formData.juzgado])
+
+    const asignarData = () => {
+        if (item) {
+            let arrayExpediente = item.expediente.split("/");
+
+            setFormData(prevData => ({
+                ...prevData,
+                expediente: arrayExpediente[0],
+                year: arrayExpediente[1],
+                juzgado: juzgados[0]
+            }));
+        }
+    }
+
+    const loadData = async (fetchFunction, setFieldState, typeData, funfinally = false) => {
+        try {
             const response = await fetchFunction();
-            
-            setFieldState(response || []); 
+
+            await setFieldState(response || []);
+
         } catch (error) {
             console.error(`Error al obtener los ${typeData}`, error);
         }
+        finally {
+            if (funfinally) { funfinally() }
+        }
+
     };
 
     const handleChange = (e) => {
@@ -80,8 +106,6 @@ const FormularioAudiencia = () => {
     };
 
     const handleJuzgadoChange = (event, newValue) => {
-        console.log(newValue);
-        
         setFormData(prevFormData => ({
             ...prevFormData,
             juzgado: newValue
@@ -99,7 +123,6 @@ const FormularioAudiencia = () => {
 
         const errores = validateFields(formData, rulesExpediente, showAlertValidate);
 
-        
         setErrorMessages(errores);
 
         if (Object.keys(errores).length === 0) {
@@ -108,7 +131,6 @@ const FormularioAudiencia = () => {
                 "year": formData.year,
                 "idJuzgado": formData.juzgado.id
             }
-
 
             try {
                 const response = await fetchCarpetaActorDemandado(token, data)
@@ -122,15 +144,12 @@ const FormularioAudiencia = () => {
                     showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
                 }
 
-
             } catch (error) {
                 setCarpeta({});
                 showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
             }
         }
     }
-
-    const handleInputChange = () => {}
 
     const handleCancel = () => {
         item ? navigate('/api/bandeja/expediente', {
@@ -143,7 +162,7 @@ const FormularioAudiencia = () => {
 
     return (
         <>
-            <Acciones accion1={() => { alert("asignado") }} accion2={ handleCancel } textoBoton1="Asignar" />
+            <Acciones accion1={() => { alert("asignado") }} accion2={handleCancel} textoBoton1="Asignar" />
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                 <Grid item xs={12} sm={2} md={2}>
                     <FormControl fullWidth variant="outlined">
@@ -153,11 +172,12 @@ const FormularioAudiencia = () => {
                             variant="outlined"
                             fullWidth
                             value={formData?.expediente || ''}
+                            disabled={item != null}
                             onChange={handleChange}
                             error={!!errorMessages.expediente}
                             helperText={errorMessages.expediente}
                             onInput={(e) => {
-                                e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');  
+                                e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');
                             }}
                         />
                     </FormControl>
@@ -169,6 +189,7 @@ const FormularioAudiencia = () => {
                             name="year"
                             label="Año"
                             variant="outlined"
+                            disabled={item != null}
                             fullWidth
                             value={formData?.year || ''}
                             onChange={handleChange}
@@ -188,6 +209,7 @@ const FormularioAudiencia = () => {
                         options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
                         getOptionLabel={(option) => option.nombre || ''}
                         groupBy={(option) => option.materia}
+                        disabled={item != null}
                         value={formData?.juzgado || null}
                         onChange={handleJuzgadoChange}
                         isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -207,6 +229,7 @@ const FormularioAudiencia = () => {
                     <Button
                         variant="contained"
                         color="primary"
+                        disabled={item}
                         onClick={handleValidate}
                     >
                         Validar
