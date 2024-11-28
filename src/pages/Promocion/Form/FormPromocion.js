@@ -163,9 +163,8 @@ export default function FormPromocion({
                     <Grid item>
                       <IconButton
                         onClick={() => handleRemoveAnexo(index)}
-                        color="error"
                       >
-                        <DeleteIcon />
+                        <DeleteIcon className='icon-color' />
                       </IconButton>
                     </Grid>
                   </Grid>

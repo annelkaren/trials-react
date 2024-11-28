@@ -72,7 +72,7 @@ const CarpetaTable = ({
     return (
         <Box sx={{ width: '100%' }}>
             <Paper sx={{ width: '100%', mb: 2 }}>
-            <PaginationGeneric
+                <PaginationGeneric
                     pageable={pageable}
                     page={page}
                     setPage={setPage}
@@ -100,17 +100,22 @@ const CarpetaTable = ({
                                 >
                                     <TableCell>{item.folio}</TableCell>
                                     <TableCell>{item.expediente}</TableCell>
-                                    <TableCell>{item.estatus}</TableCell>
+                                    <TableCell>
+                                        {item.estatus === "EDICION" ? 'Edición' :
+                                            item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}
+                                    </TableCell>
                                     <TableCell>{item.materia}</TableCell>
-                                    <TableCell>{item.tipoEntrada}</TableCell>
+                                    <TableCell>
+                                    {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
+                                    </TableCell>
                                     <TableCell>{new Date(item.fechaRegistro).toLocaleString()}</TableCell>
                                     <TableCell align="left">
                                         <Tooltip title="Impresión de sello">
                                             <ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} />
                                         </Tooltip>
-                                            <Tooltip title="Impresión de carátula">
-                                                <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />
-                                            </Tooltip>
+                                        <Tooltip title="Impresión de carátula">
+                                            <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />
+                                        </Tooltip>
                                     </TableCell>
                                 </StyledTableRow>
                             ))}

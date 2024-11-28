@@ -10,7 +10,9 @@ import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaServic
 import { getDocumento } from "../../BandejaService";
 import keycloakConf from "../../../../api/keycloakConf";
 
-const Documentos = ({item}) => {
+import { useNavigate } from "react-router-dom";
+
+const Documentos = ({ item }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
@@ -19,6 +21,7 @@ const Documentos = ({item}) => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [documentosData, setDocumentos] = useState([]);
+    const navigate = useNavigate();
     const [tipoDocumentoData, setTipoDocumentos] = useState([
         { id: "%", nombre: "General" },
         { id: "PROMOCION", nombre: "Promoción" },
@@ -31,6 +34,7 @@ const Documentos = ({item}) => {
     const [searchQuery, setSearchQuery] = useState([]);
     const [loading, setLoading] = useState(true);
 
+    
     useEffect(() => {
         loadDocumentos(); 
     }, []);
@@ -65,7 +69,9 @@ const Documentos = ({item}) => {
     }
 
     const handleOficio = () => {
-
+        navigate('/api/workflow/oficio', {
+            state: { item }
+        });
     }
 
     const handleExhorto = () => {

@@ -33,8 +33,7 @@ const Asignado = () => {
     };
 
     return <>
-        <Acciones accion1={accion1}
-            accion2={accion2} />
+        <Acciones accion1={accion1} accion2={accion2} isTabAudiencia={tabvalue === 3}/>
             
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
@@ -52,7 +51,7 @@ const Asignado = () => {
 
             {tabvalue === 2 && (<Acuerdos item={item} />)}
 
-            {tabvalue === 3 && (<Audiencias />)}
+            {tabvalue === 3 && (<Audiencias item={item}/>)}
 
             {tabvalue === 4 && (<Historico />)}
 

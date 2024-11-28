@@ -12,7 +12,7 @@ const Breadcrumbs = () => {
   const { items } = useMenuItems();
   const { juicioSeleccionado } = useJuicio();
   const { expedienteSeleccionado } = useExpediente();
-
+  
   const breadcrumbs = pathnames.map((_, index, arr) => {
     const path = `/${arr.slice(0, index + 1).join("/")}`;
     return {
@@ -20,6 +20,7 @@ const Breadcrumbs = () => {
       label: breadcrumbConfig[path] || path,
     };
   });
+  
 
   if (location.pathname !== "/home") {
     breadcrumbs.unshift({
@@ -34,9 +35,12 @@ const Breadcrumbs = () => {
 
   let currentModule = null;
   items.forEach((item) => {
+    
     const foundItem = item.items.find(
       (subItem) => subItem.path === location.pathname
     );
+
+    
 
     if (foundItem) {
       currentModule = item;
@@ -48,6 +52,7 @@ const Breadcrumbs = () => {
       const basePath = item.items.find((subItem) =>
         location.pathname.includes(subItem.path)
       );
+      
       if (basePath) {
         currentModule = item;
         filteredBreadcrumbs.splice(1, 0, {
@@ -116,6 +121,39 @@ const Breadcrumbs = () => {
       path: '/api/core/personal/edit',
       label: `${titulo}`,
     });
+  }
+
+  if (location.pathname === '/api/workflow/demanda/edit') {
+    filteredBreadcrumbs.length = 0; // Esto limpia breadcrumbs previos
+  
+    //elementos en el orden correcto:
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Entrada' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/demanda/edit', label: 'Demanda' });
+    filteredBreadcrumbs.push({ path: '/api/core/personal/edit', label: 'Corrección anexos' });
+  }
+
+  if (location.pathname === '/api/workflow/exhorto/edit') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Entrada' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/exhorto/edit', label: 'Exhorto' });
+    filteredBreadcrumbs.push({ path: '/api/core/personal/edit', label: 'Corrección anexos' });
+  }
+  
+
+  if(location.pathname == "/api/workflow/oficio"){
+    
+    const expediente = location?.state?.item?.expediente
+    if(expediente){
+      filteredBreadcrumbs.splice(1, 2);
+      filteredBreadcrumbs.push({
+        path: `/api/workflow/oficio`,
+        label: expedienteSeleccionado ,
+      });
+    }
   }
 
   const validateFields = (item, breadcrumb) => {

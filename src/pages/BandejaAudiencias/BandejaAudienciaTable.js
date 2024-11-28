@@ -24,7 +24,8 @@ const BandejaAudienciaTable = ({
     rowsPerPage,
     setRowsPerPage,
     handleRefresh,
-    token
+    token,
+    isTab
 }) => {
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -56,49 +57,93 @@ const BandejaAudienciaTable = ({
                             <TableRow>
                                 <TableCell className='table-header'>{text.Tipo}</TableCell>
                                 <TableCell className='table-header'>{text.Juez}</TableCell>
-                                <TableCell className='table-header'>{text.numCarpeta}</TableCell>
+                                {!isTab && (
+                                    <TableCell className='table-header'>{text.numCarpeta}</TableCell>
+                                )}
                                 <TableCell className='table-header'>{text.lugar}</TableCell>
-                                <TableCell className='table-header'>{text.FechaHora}</TableCell>
+                                {isTab ? (
+                                    <>
+                                        <TableCell className='table-header'>{text.fecha}</TableCell>
+                                        <TableCell className='table-header'>{text.Horario}</TableCell>
+                                    </>
+                                ) : (
+                                    <TableCell className='table-header'>{text.FechaHora}</TableCell>
+                                )}
                                 <TableCell className='table-header'>{text.Estatus}</TableCell>
                                 <TableCell className='table-header'>{text.Acciones}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {bandejas.map((item) => (
-                                <StyledTableRow
-                                    key={item.id}
-                                    hover
-                                    style={{ cursor: 'pointer' }}>
-                                    <TableCell>{item.tipoAudiencia}</TableCell>
-                                    <TableCell>{item.juez}</TableCell>
-                                    <TableCell>{item.numCarpeta}</TableCell>
-                                    <TableCell>{item.lugar}</TableCell>
-                                    <TableCell>
-                                        {item.fechaHora ? new Date(item.fechaHora).toLocaleString() : null}
-                                    </TableCell>
-                                    <TableCell>{item.estatus}</TableCell>
-                                    <TableCell>
-                                    <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
-                                        <Tooltip title="Diferir o Reprogramar">
-                                            <CalendarTodayIcon 
-                                                className='icon-color' 
-                                                onClick={() => handleOpenModal(item.id)} 
-                                            />
-                                        </Tooltip>
-                                        <Tooltip title="Cancelar">
+                            {bandejas.map((item) => {
+                                const fechaHora = item.fechaHora ? new Date(item.fechaHora) : null;
+                                const fecha = fechaHora ? fechaHora.toLocaleDateString() : null;
+                                const hora = fechaHora ? fechaHora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : null;
 
-                                            <DoDisturbAltIcon 
-                                                className='icon-color' 
-                                                onClick={(event) => {
-                                                    event.stopPropagation();
-                                                    onDelete(item.id);
-                                                }} 
-                                            />
-                                        </Tooltip>
-                                    </Box>
-                                    </TableCell>
-                                </StyledTableRow>
-                            ))}
+                                return (
+                                    <StyledTableRow
+                                        key={item.id}
+                                        hover
+                                        style={{ cursor: 'pointer' }}>
+                                        <TableCell>{item.tipoAudiencia.charAt(0).toUpperCase() + item.tipoAudiencia.slice(1).toLowerCase()}</TableCell>
+                                        <TableCell>{item.juez}</TableCell>
+                                        {!isTab && (
+                                            <TableCell>{item.numCarpeta}</TableCell>
+                                        )}
+                                        <TableCell>{item.lugar}</TableCell>
+                                        {isTab ? (
+                                            <>
+                                                <TableCell>{fecha}</TableCell>
+                                                <TableCell>{hora}</TableCell>
+                                            </>
+                                        ) : (
+                                            <TableCell>
+                                                {fechaHora ? fechaHora.toLocaleString() : null}
+                                            </TableCell>
+                                        )}
+                                        <TableCell>{item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}</TableCell>
+                                        <TableCell>
+                                            {item.estatus === "PROGRAMADA" && (
+                                                <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
+                                                    <Tooltip title="Diferir">
+                                                        <CalendarTodayIcon 
+                                                            className='icon-color' 
+                                                            onClick={() => handleOpenModal(item.id)} 
+                                                        />
+                                                    </Tooltip>
+                                                    <Tooltip title="Cancelar">
+                                                        <DoDisturbAltIcon 
+                                                            className='icon-color' 
+                                                            onClick={(event) => {
+                                                                event.stopPropagation();
+                                                                onDelete(item.id);
+                                                            }} 
+                                                        />
+                                                    </Tooltip>
+                                                </Box>
+                                            )}
+                                            {item.estatus === "DIFERIDA" && (
+                                                <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
+                                                    <Tooltip title="Reprogramar">
+                                                        <CalendarTodayIcon 
+                                                            className='icon-color' 
+                                                            onClick={() => {}} // TODO redirigir a la pantalla correspondiente
+                                                        />
+                                                    </Tooltip>
+                                                    <Tooltip title="Cancelar">
+                                                        <DoDisturbAltIcon 
+                                                            className='icon-color' 
+                                                            onClick={(event) => {
+                                                                event.stopPropagation();
+                                                                onDelete(item.id);
+                                                            }} 
+                                                        />
+                                                    </Tooltip>
+                                                </Box>
+                                            )}
+                                        </TableCell>
+                                    </StyledTableRow>
+                                );
+                            })}
                             {bandejas.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
