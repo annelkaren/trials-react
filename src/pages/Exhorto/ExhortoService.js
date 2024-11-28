@@ -1,4 +1,3 @@
-// import axios from "axios";
 import axios from "../../api/axiosConfig";
 const urlExhorto = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/exhorto";
 

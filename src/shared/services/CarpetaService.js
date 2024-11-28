@@ -1,4 +1,3 @@
-// import axios from 'axios';
 import axios from "../../api/axiosConfig";
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
 

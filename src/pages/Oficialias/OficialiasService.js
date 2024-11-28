@@ -1,4 +1,3 @@
-// import axios from 'axios';
 import axios from "../../api/axiosConfig";
 // Función para obtener todas las oficialias
 export const fetchOficialias = async (token, page = 0, size = 25, sort = '') => {

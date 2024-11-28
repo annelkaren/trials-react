@@ -1,4 +1,3 @@
-// import axios from 'axios';
 import axios from "../../api/axiosConfig";
 
 export const findAll = async (token, page = 0, size = 25, sort = '') => {

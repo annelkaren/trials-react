@@ -19,10 +19,6 @@ instance.interceptors.request.use((config) => {
 
 instance.interceptors.response.use(
   (response) => {
-
-
-
-
     if ((response.config.method === 'put' || response.config.method === 'post') && spinnerCallback) {
       const endTime = new Date();
       const elapsedTime = endTime - response.config.metadata.startTime;
