@@ -39,4 +39,19 @@ export const getTipoAudiencias = async(token) =>{
     }
   
   }
+
+  export const createAudiencia = async(token, data) => {
+    try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/audiencias/crearAudiencias", data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al crear la audiencia:', error);
+      throw error;
+  }
+  }
   

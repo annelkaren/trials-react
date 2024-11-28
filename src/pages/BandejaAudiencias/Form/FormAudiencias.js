@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete, styled } from "@mui/material";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
@@ -7,7 +7,7 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 import Acciones from "../../../components/Acciones/Acciones";
-import { getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
+import { createAudiencia, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const FormularioAudiencia = () => {
@@ -33,6 +33,7 @@ const FormularioAudiencia = () => {
         duracion: "",
         descripcion: "",
     });
+    
     const duraciones = [
         { id: 15, label: "15 minutos" },
         { id: 30, label: "30 minutos" },
@@ -158,9 +159,53 @@ const FormularioAudiencia = () => {
         }) : navigate('/api/bandeja/audiencias');
     }
 
+    const handleCreateAudiencia = async () =>{
+        let rules = {
+            expediente: { required: true },
+            year: { required: true },
+            juzgado: { required: true },
+            tipo: { required: true },
+            sala: { required: true },
+            fecha: { required: true },
+            hora: { required: true },
+            duracion: { required: true },
+            descripcion: { required: true }
+        }
+
+        const errores = validateFields(formData, rules, showAlertValidate);
+               
+        setErrorMessages(errores);
+        if(Object.keys(errores).length === 0){
+            const dataSend = {
+                carpetaId: carpeta.idCarpeta,
+                tipoAudiencia: formData.tipo,
+                salaId: formData.sala,
+                fecha: formData.fecha,
+                hora: formData.hora,
+                duracion: formData.duracion,
+                descripcion: formData.descripcion
+            }
+
+            try {
+                const response = await createAudiencia(getToken(), dataSend);
+
+                if(response.audienciaId){
+                    showAlertValidate("Audiencia creada exitosamente.", "success", "Audiencia creada");
+                    handleCancel();
+                }
+
+            } catch (error) {
+                showAlertValidate('Ocurrio un error.', 'error', 'Error en la creación de la audiencia.');
+                console.log("Ocurrio un error", error);
+                
+            }
+           
+        }
+    }
+
     return (
         <>
-            <Acciones accion1={() => { alert("asignado") }} accion2={handleCancel} textoBoton1="Asignar" />
+            <Acciones accion1={ handleCreateAudiencia } accion2={handleCancel} textoBoton1="Asignar" />
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                 <Grid item xs={12} sm={2} md={2}>
                     <FormControl fullWidth variant="outlined">
@@ -306,7 +351,7 @@ const FormularioAudiencia = () => {
 
 
                                 </Select>
-                                <FormHelperText >{errorMessages["tipo"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["tipo"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
@@ -328,7 +373,7 @@ const FormularioAudiencia = () => {
                                     ))}
 
                                 </Select>
-                                <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["sala"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
                     </Grid>
@@ -344,8 +389,10 @@ const FormularioAudiencia = () => {
                                     fullWidth
                                     InputLabelProps={{ shrink: true }}
                                     value={formData.fecha || ""}
+                                    error={!!errorMessages.fecha}
                                     onChange={handleChange}
                                 />
+                                 <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["fecha"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
@@ -359,9 +406,11 @@ const FormularioAudiencia = () => {
                                     fullWidth
                                     inputProps={{ step: 1 }}
                                     InputLabelProps={{ shrink: true }}
+                                    error={!!errorMessages.hora}
                                     value={formData.hora || ""}
                                     onChange={handleChange}
                                 />
+                                 <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["hora"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
@@ -384,7 +433,7 @@ const FormularioAudiencia = () => {
 
 
                                 </Select>
-                                <FormHelperText >{errorMessages["sala"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' } } >{errorMessages["sala"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
@@ -404,7 +453,8 @@ const FormularioAudiencia = () => {
                                 label="Descripción (Notas)"
                                 variant="outlined"
                                 fullWidth
-
+                                error={!!errorMessages.descripcion}
+                                helperText={errorMessages.descripcion || ""}
                                 value={formData.descripcion || ""}
                                 onChange={handleChange}
                             />
