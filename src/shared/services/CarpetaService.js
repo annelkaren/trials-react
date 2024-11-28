@@ -164,3 +164,22 @@ export const adjuntarPieza = async (token, data) => {
     }
   
 };
+
+export const fetchDocumentosPiezas = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
+  
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+  
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener los documentos de la carpeta:', error);
+        throw error;
+    }
+  
+};
+

@@ -1,15 +1,19 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaService";
+import { getDocumento } from "../../BandejaService";
+import keycloakConf from "../../../../api/keycloakConf";
 
-const Documentos = () => {
+const Documentos = ({item}) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
+    const { getToken } = useContext(keycloakConf);
     //variables de documentos
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -31,9 +35,10 @@ const Documentos = () => {
 
     const loadDocumentos = async () => {
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
+        const token = getToken();
 
         try {
-            const documentosData = {
+            /* const documentosData = {
                 content: [
                     { id: 1, origen: 'Oficialia Común', tipo: 'Promoción', identificador: '123456', fechaRecepcion: new Date().toISOString(), observaciones: 'Requerimiento' },
                     { id: 2, origen: 'Secretario', tipo: 'Amparo', identificador: '22456', fechaRecepcion: new Date().toISOString(), observaciones: 'Urgente' },
@@ -48,11 +53,13 @@ const Documentos = () => {
                     totalElements: 4,
                     totalPages: 1
                 }
-            }
+            } */
+
+            const documentosData = await fetchDocumentosPiezas(token, item);    
             setDocumentos(documentosData.content);
             setPageable(documentosData.page)
         } catch (error) {
-
+            console.error(error);
         } finally {
 
         }
@@ -87,6 +94,23 @@ const Documentos = () => {
     const handleClose = () => {
         setOpen(false);
     };
+
+    const handlePDF = async () => {
+        const token = getToken();
+
+        try {
+            console.log(item);
+            const documento = await getDocumento(token, item.id);
+            let blob = new Blob([documento], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = item.ruta;
+            link.click();
+          } catch (error) {
+            console.error("Error al generar el documento:", error);
+            //showSnackbar("¡Algo salió mal!", "error");
+          }
+    }
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
@@ -175,12 +199,12 @@ const Documentos = () => {
                                         <TableCell>{documento.origen}</TableCell>
                                         <TableCell>{documento.tipo}</TableCell>
                                         <TableCell>{documento.identificador}</TableCell>
-                                        <TableCell>{documento.fechaRecepcion}</TableCell>
+                                        <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
                                         <TableCell>{documento.observaciones}</TableCell>
                                         <TableCell>
 
-                                            {(documento.tipo != 'Pieza') && (
-                                                <PictureAsPdfIcon />
+                                            {(documento.ruta) && (
+                                                <PictureAsPdfIcon onClick={handlePDF} />
                                             )}
 
                                             {(documento.tipo == 'Pieza') && (
