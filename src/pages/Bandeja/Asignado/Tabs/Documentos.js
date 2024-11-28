@@ -1,4 +1,4 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox } from "@mui/material";
 import { useEffect, useState, useContext } from "react";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
@@ -20,48 +20,34 @@ const Documentos = ({item}) => {
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [documentosData, setDocumentos] = useState([]);
     const [tipoDocumentoData, setTipoDocumentos] = useState([
-        { id: 1, nombre: "General" },
-        { id: 2, nombre: "Promoción" },
-        { id: 3, nombre: "Amparo" },
-        { id: 4, nombre: "Pieza" },
-        { id: 5, nombre: "Oficio" },
-        { id: 6, nombre: "pieza" },
-        { id: 7, nombre: "Presentación de Demanda" }
+        { id: "%", nombre: "General" },
+        { id: "PROMOCION", nombre: "Promoción" },
+        { id: "AMPARO", nombre: "Amparo" },
+        { id: "PIEZA", nombre: "Pieza" },
+        { id: "OFICIO", nombre: "Oficio" },
+        { id: "DEMANDA", nombre: "Presentación de Demanda" }
     ]);
+    const [selected, setSelected] = useState([]);
+    const [searchQuery, setSearchQuery] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         loadDocumentos(); 
     }, []);
 
     const loadDocumentos = async () => {
+        setLoading(true);
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
         const token = getToken();
 
         try {
-            /* const documentosData = {
-                content: [
-                    { id: 1, origen: 'Oficialia Común', tipo: 'Promoción', identificador: '123456', fechaRecepcion: new Date().toISOString(), observaciones: 'Requerimiento' },
-                    { id: 2, origen: 'Secretario', tipo: 'Amparo', identificador: '22456', fechaRecepcion: new Date().toISOString(), observaciones: 'Urgente' },
-                    { id: 3, origen: 'Secretario', tipo: 'Pieza', identificador: '000122/2024/AM01', fechaRecepcion: new Date().toISOString(), observaciones: '' },
-                    { id: 4, origen: 'Oficial Mayor', tipo: 'Oficio', identificador: '22156', fechaRecepcion: new Date().toISOString(), observaciones: 'Entrega directa' },
-                    { id: 5, origen: 'Oficial Mayor', tipo: 'Pieza', identificador: '000122/2024/AC01', fechaRecepcion: new Date().toISOString(), observaciones: '' },
-                    { id: 6, origen: 'Oficialia Común', tipo: 'Presentación de Demanda', identificador: '1123545', fechaRecepcion: new Date().toISOString(), observaciones: '' },
-                ],
-                page: {
-                    number: 0,
-                    size: 25,
-                    totalElements: 4,
-                    totalPages: 1
-                }
-            } */
-
             const documentosData = await fetchDocumentosPiezas(token, item);    
             setDocumentos(documentosData.content);
             setPageable(documentosData.page)
         } catch (error) {
             console.error(error);
         } finally {
-
+            setLoading(false);
         }
     }
 
@@ -110,7 +96,35 @@ const Documentos = ({item}) => {
             console.error("Error al generar el documento:", error);
             //showSnackbar("¡Algo salió mal!", "error");
           }
-    }
+    };
+
+    const handleSelectRow = (id) => {
+        const selectedIndex = selected.indexOf(id);
+        let newSelected = [];
+    
+        if (selectedIndex === -1) {
+          newSelected = newSelected.concat(selected, id);
+        } else if (selectedIndex === 0) {
+          newSelected = newSelected.concat(selected.slice(1));
+        } else if (selectedIndex === selected.length) {
+          newSelected = newSelected.concat(selected.slice(0, -1));
+        } else if (selectedIndex > 0) {
+          newSelected = newSelected.concat(
+            selected.slice(0, selectedIndex),
+            selected.slice(selectedIndex + 1)
+          );
+        }
+    
+        setSelected(newSelected);
+    };
+
+    const handleRefresh = () => {
+        setSearchQuery('');
+        setPage(0);
+        loadDocumentos();
+      };
+
+    const isSelected = (id) => selected.indexOf(id) !== -1;
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
@@ -171,7 +185,7 @@ const Documentos = ({item}) => {
 
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
-                <RefreshButton onClick={loadDocumentos} />
+                <RefreshButton onClick={handleRefresh} />
             </Box>
         </Box>
 
@@ -181,21 +195,41 @@ const Documentos = ({item}) => {
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
+                                <TableCell className='table-header'></TableCell>
                                 <TableCell className='table-header'>Origen</TableCell>
                                 <TableCell className='table-header'>Tipo</TableCell>
                                 <TableCell className='table-header'>Identificador</TableCell>
                                 <TableCell className='table-header'>Fecha de recepción</TableCell>
                                 <TableCell className='table-header'>Observaciones</TableCell>
                                 <TableCell className='table-header'>Acciones rapidas</TableCell>
-
-
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {(documentosData ?? [])
                                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                .map((documento) => (
-                                    <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}>
+                                .map((documento) => 
+                                {
+                                    const isItemSelected = isSelected(documento.id);
+                                    return(                          
+                                        <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
+                                            selected={isItemSelected}
+                                        >
+                                        <TableCell padding="checkbox">
+                                            <Checkbox
+                                            checked={isItemSelected}
+                                            disabled={
+                                                documento.tipoCarpeta === "PIEZA"
+                                            }
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                            }
+                                            }
+                                            onChange={(e) => {
+                                                handleSelectRow(documento.id)
+                                                }
+                                            }
+                                        />
+                                        </TableCell>
                                         <TableCell>{documento.origen}</TableCell>
                                         <TableCell>{documento.tipo}</TableCell>
                                         <TableCell>{documento.identificador}</TableCell>
@@ -207,23 +241,23 @@ const Documentos = ({item}) => {
                                                 <PictureAsPdfIcon onClick={handlePDF} />
                                             )}
 
-                                            {(documento.tipo == 'Pieza') && (
+                                            {(documento.tipoCarpeta == 'PIEZA') && (
                                                 <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }} />
                                             )}
 
-                                            {(documento.tipo != 'Pieza') && (
+                                            {(documento.tipoCarpeta != 'PIEZA') && (
                                                 <DriveFolderUploadIcon onClick={handleOpen} />
                                             )}
 
-                                            {(documento.tipo != 'Promoción' && documento.tipo != 'Amparo' && documento.tipo != 'Presentación de Demanda') && (
+                                            {(documento.tipo == 'OFICIO') && (
                                                 <DoNotDisturbAltIcon />
                                             )}
 
                                         </TableCell>
 
 
-                                    </StyledTableRow>
-                                ))}
+                                    </StyledTableRow>);
+                                })}
                             {documentosData.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
