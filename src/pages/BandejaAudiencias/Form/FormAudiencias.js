@@ -8,6 +8,7 @@ import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAle
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 import Acciones from "../../../components/Acciones/Acciones";
 import { getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useToastAlert();
@@ -17,9 +18,13 @@ const FormularioAudiencia = () => {
     const [salas, setSalas] = useState([]);
     const [audiencias, setTipoAudiencias] = useState([]);
     const { getToken } = useContext(keycloakConf);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const { item } = location.state || {};
+
     const [formData, setFormData] = useState({
-        expediente: "",
-        year: "",
+        expediente: item?.expediente ? item.expediente.split("/"[0]) : "",
+        year: item?.expediente ? item.expediente.split("/")[1] : "",
         juzgado: "",
         tipo: "",
         sala: "",
@@ -75,6 +80,8 @@ const FormularioAudiencia = () => {
     };
 
     const handleJuzgadoChange = (event, newValue) => {
+        console.log(newValue);
+        
         setFormData(prevFormData => ({
             ...prevFormData,
             juzgado: newValue
@@ -125,9 +132,18 @@ const FormularioAudiencia = () => {
 
     const handleInputChange = () => {}
 
+    const handleCancel = () => {
+        item ? navigate('/api/bandeja/expediente', {
+            state: {
+                item: item,
+                tabnav: 3
+            }
+        }) : navigate('/api/bandeja/audiencias');
+    }
+
     return (
         <>
-            <Acciones accion1={() => { alert("asignado") }} accion2={() => { alert("cerrar") }} textoBoton1="Asignar" />
+            <Acciones accion1={() => { alert("asignado") }} accion2={ handleCancel } textoBoton1="Asignar" />
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                 <Grid item xs={12} sm={2} md={2}>
                     <FormControl fullWidth variant="outlined">
@@ -174,6 +190,7 @@ const FormularioAudiencia = () => {
                         groupBy={(option) => option.materia}
                         value={formData?.juzgado || null}
                         onChange={handleJuzgadoChange}
+                        isOptionEqualToValue={(option, value) => option.id === value.id}
                         renderInput={(params) => (
                             <TextField
                                 {...params}
@@ -256,7 +273,7 @@ const FormularioAudiencia = () => {
                                     name="tipo"
                                     labelId="select-tipo-label"
                                     value={formData.tipo || ""}
-                                    onChange={handleInputChange}
+                                    onChange={handleChange}
                                     label="Tipo"
                                     error={!!errorMessages.tipo}
                                 >
@@ -279,7 +296,7 @@ const FormularioAudiencia = () => {
                                     name="sala"
                                     labelId="select-sala-label"
                                     value={formData.sala || ""}
-                                    onChange={handleInputChange}
+                                    onChange={handleChange}
                                     label="Sala"
                                     error={!!errorMessages.sala}
                                 >
@@ -306,7 +323,7 @@ const FormularioAudiencia = () => {
                                     fullWidth
                                     InputLabelProps={{ shrink: true }}
                                     value={formData.fecha || ""}
-                                    onChange={handleInputChange}
+                                    onChange={handleChange}
                                 />
                             </FormControl>
                         </Grid>
@@ -322,7 +339,7 @@ const FormularioAudiencia = () => {
                                     inputProps={{ step: 1 }}
                                     InputLabelProps={{ shrink: true }}
                                     value={formData.hora || ""}
-                                    onChange={handleInputChange}
+                                    onChange={handleChange}
                                 />
                             </FormControl>
                         </Grid>
@@ -334,7 +351,7 @@ const FormularioAudiencia = () => {
                                     name="duracion"
                                     labelId="select-duracion-label"
                                     value={formData.duracion || ""}
-                                    onChange={handleInputChange}
+                                    onChange={handleChange}
                                     label="Duracion estimada"
                                     error={!!errorMessages.duracion}
                                 >
@@ -368,7 +385,7 @@ const FormularioAudiencia = () => {
                                 fullWidth
 
                                 value={formData.descripcion || ""}
-                                onChange={handleInputChange}
+                                onChange={handleChange}
                             />
 
                         </Grid>

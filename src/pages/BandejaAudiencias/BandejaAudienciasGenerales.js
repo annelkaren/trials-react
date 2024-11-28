@@ -9,6 +9,7 @@ import ButtonAdd from '../../components/Button/ButtonAdd';
 import InfoIcon from '@mui/icons-material/Info';
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
 import { removeAudiencia } from "../../shared/AudienciasService";
+import Acciones from "../../components/Acciones/Acciones";
 const BandejaAudienciasGenerales = () => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
@@ -95,6 +96,7 @@ const BandejaAudienciasGenerales = () => {
 
     return (
         <>
+            <Acciones isVisibleBtn1={false} />
             <Grid container spacing={2} alignItems="center">
                 <Grid item xs={12} sm={6} md={6}>
                     <Button
