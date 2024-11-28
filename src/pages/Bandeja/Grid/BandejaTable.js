@@ -70,9 +70,9 @@ const BandejaTable = ({
     const editarPromocion = '/api/bandeja/entrada/correccion/promocion';
 
     const editarRegistros = {
-        DEMANDA: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
-        EXHORTO: () => navigate(editarExhorto, { state: { documentoId } }),
-        PROMOCION: () => navigate(editarPromocion, { state: { documentoId } }),
+        Demanda: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
+        Exhorto: () => navigate(editarExhorto, { state: { documentoId } }),
+        Promocion: () => navigate(editarPromocion, { state: { documentoId } }),
     };
 
     // Ejecuta la función correspondiente
@@ -173,7 +173,7 @@ const BandejaTable = ({
                     <TableCell>{item.folio}</TableCell>
                     <TableCell>{item.expediente}</TableCell>
                     <TableCell>{item.materia}</TableCell>
-                    <TableCell>{item.tipoEntrada}</TableCell>
+                    <TableCell>{item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}</TableCell>
                     <TableCell>
                       {" "}
                       {new Date(item.fechaRegistro).toLocaleString()}{" "}

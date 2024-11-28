@@ -36,7 +36,7 @@ const AnexosExhorto = ({
             </Grid>
             <Grid item>
               <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
-                <DeleteIcon />
+                <DeleteIcon className='icon-color' />
               </IconButton>
             </Grid>
           </Grid>
