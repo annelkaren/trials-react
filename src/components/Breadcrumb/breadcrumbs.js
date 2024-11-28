@@ -112,6 +112,13 @@ const Breadcrumbs = () => {
     });
   }
 
+  if (location.pathname === '/api/workflow/exhorto/salida') {
+    filteredBreadcrumbs.push({
+      path: `/api/workflow/exhorto/salida/${expedienteSeleccionado}/${' / Agregar exhorto salida'}`,
+      label: expedienteSeleccionado,
+    });
+  }
+
   if (location.pathname === '/api/core/personal/edit') {
     filteredBreadcrumbs.splice(1, 0, { path: 'menuItem', label: 'Catálogo' });
     filteredBreadcrumbs.splice(2, 0, { path: '/api/core/personas', label: 'Personal' });

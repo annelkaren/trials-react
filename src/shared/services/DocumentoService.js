@@ -1,7 +1,8 @@
-import axios from 'axios';
+import axios from "../../api/axiosConfig";
 
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
 const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
+const urlExhortoSalida = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/exhorto/salida`;
 
 // Función para añadir promocion
 export const addPromocion = async (token, data) => {
@@ -213,5 +214,27 @@ export const fetchInfoPromocion = async (token, id) => {
   } catch (error) {
       console.error('Error al obtener la informacion de la promocion:', error, " con id:", id);
       throw error;
+  }
+};
+
+export const createExhortoSalida = async (token, documentoExhortoSalida, file) => {
+  const formData = new FormData();
+  formData.append('documentoExhortoSalida', JSON.stringify(documentoExhortoSalida));
+
+  if (file) {
+    formData.append('file', file);
+  }
+
+  try {
+    const response = await axios.post(urlExhortoSalida, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al crear el exhorto de salida:', error);
+    throw error;
   }
 };

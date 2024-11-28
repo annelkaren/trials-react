@@ -51,23 +51,11 @@ const demandTypeConfig = {
     }
 };
 
-const General = ({ item }) => {
+const General = ({item, general, setGeneral}) => {
     const { getToken } = useContext(KeycloakConf);
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
-    const [general, setGeneral] = useState({
-        expediente: "",
-        tipoJuicio: "",
-        tipoCausa: "",
-        juezAsignado: "",
-        fechaPresentacion: "",
-        asunto: "",
-        tipoProcedimiento: "",
-        rubros: "",
-        etapaProcesal: "",
-        participantes: [],
-        razonDevolucion: ""
-    });
+
     const [tipoDemanda, setTipoDemanda] = useState("");
 
     const getTipoDemanda = (materia, tipoSistema, numExpediente) => {
@@ -82,23 +70,23 @@ const General = ({ item }) => {
         if (materiaLower) {
             if (materiaLower === "mercantil" ||
                 materiaLower === "civil" ||
-                materiaLower === "familiar") {
-                demandType = "other";
+                materiaLower === "familiar" ){
+                    demandType = "other";
             }
 
-            if (tipoSistemaLower === "oral") {
+            if(tipoSistemaLower === "oral"){
                 expedienteSeleccionado = "Carpeta Digital ";
             }
 
-            if (materiaLower === "penal") {
+            if(materiaLower === "penal"){
                 expedienteSeleccionado = "Causa ";
             }
 
-            if (materiaLower === "exhorto") {
+            if(materiaLower === "exhorto"){
                 expedienteSeleccionado = "Exhorto ";
             }
         }
-
+        
         //asigna expediente para breadcrums
         expedienteSeleccionado = expedienteSeleccionado + numExpediente;
         setExpedienteSeleccionado(expedienteSeleccionado);
@@ -106,7 +94,7 @@ const General = ({ item }) => {
 
         return demandType;
     };
-
+    
     const loadInfoExpediente = async () => {
         const token = getToken();
         try {
@@ -118,7 +106,7 @@ const General = ({ item }) => {
             console.error('Error cargando información de expediente:', error);
         }
     };
-
+    
     useEffect(() => {
         loadInfoExpediente();
     }, []);
@@ -155,7 +143,7 @@ const General = ({ item }) => {
                 </Button>
             </Grid>
             <Grid item xs={12} sm={12} md={8}>
-                <Typography style={{ color: "Red" }}> {general.razonDevolucion || ""} </Typography>
+            <Typography style={{ color: "Red" }}> {general.razonDevolucion || ""} </Typography>
             </Grid>
         </Grid>
 
