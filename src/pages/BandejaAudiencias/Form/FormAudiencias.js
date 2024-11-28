@@ -64,7 +64,7 @@ const FormularioAudiencia = () => {
 
     useEffect(() => {
         if (juzgados.length == 1 && item && !formData.juzgado) { asignarData(); }
-        if(item && formData.juzgado && formData.expediente && formData.year){ handleValidate(); }
+        if(item && formData.juzgado && formData.expediente && formData.year){ handleValidate(false); }
     }, [juzgados, formData.juzgado]);
 
 
