@@ -34,6 +34,7 @@ import CreateSede from '../../pages/Sedes/Form/CreateSede';
 import EditSede from '../../pages/Sedes/Form/EditSede';
 import Demanda from '../../pages/Demanda/Demanda';
 import Promocion from '../../pages/Promocion/Promocion';
+import EditPromocion from '../../pages/Promocion/Form/EditPromocion';
 import FormDemanda from '../../pages/Demanda/Form/FormDemanda';
 import FormDemandaFamiliar from '../../pages/Demanda/Form/FormFamiliar/FormDemandaFamiliar';
 import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
@@ -250,6 +251,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Promocion />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/bandeja/entrada/correccion/promocion',
+        element: (
+          <ProtectedRoute>
+            <EditPromocion />
           </ProtectedRoute>
         ),
       },

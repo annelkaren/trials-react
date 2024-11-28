@@ -183,14 +183,7 @@ function EditFormExhorto() {
     const isEditRoute = location.pathname === "/api/workflow/exhorto";
 
     const handleClose = async () => {
-        const result = await SweetAlertSave.confirmClose();
-        if (result.isConfirmed) {
-            if (isEditRoute) {
-                navigate("/api/bandeja/entrada");
-            } else {
-                navigate("/api/bandeja/entrada");
-            }
-        }
+        navigate("/api/bandeja/entrada");
     };
 
     const handleTipoExhortoChange = (event) => {

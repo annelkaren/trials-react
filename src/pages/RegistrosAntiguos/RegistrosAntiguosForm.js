@@ -7,7 +7,7 @@ import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService
 import keycloakConf from "../../api/keycloakConf";
 import { useContext } from "react";
 
-const RegistrosAntiguosForm = ({ onError }) => {
+const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
     const [formData, setFormData] = useState({
         numeroExpediente: "",
         anioExpediente: "",
@@ -49,7 +49,10 @@ const RegistrosAntiguosForm = ({ onError }) => {
                 // habilitar
                 showAlertValidate("Expediente inexistente.", "error", "Error en la validación");
                 if (onError) {
-                    onError(false);  // Envía el valor `true` al componente padre
+                    onError(false); 
+                }
+                if (onSubmit) {
+                    onSubmit(formData); 
                 }
             }
         }
