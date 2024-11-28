@@ -60,6 +60,7 @@ import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 
 import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
 import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
+import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhortoSalida';
 
 const router = createBrowserRouter([
   {
@@ -496,7 +497,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-
+      {
+        path: '/api/workflow/exhorto/salida',
+        element: (
+          <ProtectedRoute>
+            <FormularioExhortoSalida/>
+          </ProtectedRoute>
+        ),
+      },
     ],
   },
 ]);

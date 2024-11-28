@@ -10,14 +10,25 @@ import Audiencias from "./Tabs/Audiencias";
 
 const Asignado = () => {
     const location = useLocation();
-    
     const  item  = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const  tabnav  = location.state.tabnav || 0;
-
-    
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
-    
+
+    const [general, setGeneral] = useState({
+        expediente: "",
+        tipoJuicio: "",
+        tipoCausa: "",
+        juezAsignado: "",
+        fechaPresentacion: "",
+        asunto: "",
+        tipoProcedimiento: "",
+        rubros: "",
+        etapaProcesal: "",
+        participantes: [],
+        razonDevolucion: ""
+    });
+
     const accion1 = () => {
         alert("Accion 1 lista");
     }
@@ -45,9 +56,9 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-            {tabvalue === 0 && (<General item={item} />)}
+            {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral}/>)}
 
-            {tabvalue === 1 && (<Documentos item={ item } />)}
+            {tabvalue === 1 && (<Documentos item={item} general={general} />)}
 
             {tabvalue === 2 && (<Acuerdos item={item} />)}
 
