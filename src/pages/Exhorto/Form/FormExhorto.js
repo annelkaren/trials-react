@@ -208,14 +208,7 @@ function FormularioExhortos() {
   const isEditRoute = location.pathname === "/api/workflow/exhorto";
 
   const handleClose = async () => {
-    const result = await SweetAlertSave.confirmClose();
-    if (result.isConfirmed) {
-      if (isEditRoute) {
-        navigate("/api/bandeja/entrada");
-      } else {
-        navigate("/api/workflow/demanda");
-      }
-    }
+    navigate("/api/bandeja/entrada");
   };
 
   const handleTipoExhortoChange = (event) => {
@@ -274,9 +267,8 @@ function FormularioExhortos() {
                         <Grid item>
                           <IconButton
                             onClick={() => handleRemoveAnexo(index)}
-                            color="error"
                           >
-                            <DeleteIcon />
+                            <DeleteIcon className='icon-color'/>
                           </IconButton>
                         </Grid>
                       </Grid>

@@ -723,9 +723,8 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                         <Grid item>
                           <IconButton
                             onClick={() => handleRemoveAnexo(index)}
-                            color="error"
                           >
-                            <DeleteIcon />
+                            <DeleteIcon className='icon-color' />
                           </IconButton>
                         </Grid>
                       </Grid>
