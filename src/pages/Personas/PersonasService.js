@@ -1,5 +1,4 @@
-import axios from 'axios';
-
+import axios from "../../api/axiosConfig";
 // Función para obtener todas las personas desde la API
 export const fetchPersonas = async (token, page = 0, size = 25, sort = '') => {
   try {
