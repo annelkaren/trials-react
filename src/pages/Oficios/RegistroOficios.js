@@ -395,7 +395,6 @@ const RegistroOficios = () => {
                                         variant="outlined"
                                         error={!!errors.institucionId}
                                         helperText={errors.institucionId}
-                                        required
                                     />
                                 )}
                             />

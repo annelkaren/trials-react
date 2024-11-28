@@ -79,7 +79,7 @@ const Bandeja = () => {
         onConfirm={handleConfirm}
         title="¿Cancelar oficio?"
         message={<>
-          Se cancelará el oficio con folio: <strong>{idDoc.folio}</strong> de manera permanente.
+          Se cancelará el oficio con folio <strong>{idDoc.folio}</strong> de manera permanente.
         </>}
         confirmationButton="Sí, cancelar oficio"
         closeButton="No, salir"
