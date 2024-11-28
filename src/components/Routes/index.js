@@ -62,6 +62,8 @@ import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/A
 import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
 import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhortoSalida';
 
+import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
+
 const router = createBrowserRouter([
   {
     path: '/',
@@ -505,6 +507,16 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+
+      {
+        path: '/api/bandeja/crearAudiencias',
+        element: (
+          <ProtectedRoute>
+            <FormularioAudiencia />
+          </ProtectedRoute>
+        ),
+      }
+
     ],
   },
 ]);

@@ -9,6 +9,7 @@ import ButtonAdd from '../../components/Button/ButtonAdd';
 import InfoIcon from '@mui/icons-material/Info';
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
 import { removeAudiencia } from "../../shared/AudienciasService";
+import Acciones from "../../components/Acciones/Acciones";
 const BandejaAudienciasGenerales = () => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
@@ -89,40 +90,30 @@ const BandejaAudienciasGenerales = () => {
 
     const handleCancel = () => {
         navigate("/");
-      };
+    };
 
     const [date, time] = currentDateTime.split(', ');
+    const toopTips = () => {
+
+        return <>
+            <Tooltip title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una decisión sobre el caso.">
+                <InfoIcon color="action" />
+            </Tooltip>
+        </>
+
+    }
+
+    const handleCrearAudiencia = () => {
+        navigate("/api/bandeja/crearAudiencias");
+    }
 
     return (
         <>
-            <Grid container spacing={2} alignItems="center">
-                <Grid item xs={12} sm={6} md={6}>
-                    <Button
-                        type="button"
-                        variant="contained"
-                        className="button-close"
-                        onClick={handleCancel}
-                        style={{ marginLeft: '10px' }}
-                    >
-                        Cerrar
-                    </Button>
-                </Grid>
-                <Grid item xs={12} sm={6} md={6} container justifyContent="flex-end" alignItems="center">
-                    <Typography variant="body1" sx={{ mr: 2 }}>Fecha: {date} | Hora: {time}</Typography>
-                    <Tooltip title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una desición sobre el caso.">
-                        <InfoIcon color="action" />
-                    </Tooltip>
-                </Grid>
-            </Grid>
-
-            <Box sx={{ marginTop: 2, marginBottom: 2 }}>
-                <Divider />
-            </Box>
-
+            <Acciones isVisibleBtn1={false} toolTip={ toopTips } />
 
             <Box mb={2} display="flex" alignItems="center">
                 <Box display="flex" alignItems="center" sx={{ mr: 1 }}>
-                    <ButtonAdd />
+                    <ButtonAdd onClick={ handleCrearAudiencia } />
                 </Box>
                 <Box display="flex" alignItems="center">
                     <RefreshButton onClick={handleRefresh} />

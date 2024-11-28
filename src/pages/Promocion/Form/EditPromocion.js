@@ -32,7 +32,7 @@ export default function EditPromocion() {
 
   const [formData, setFormData] = useState({
     expediente: "",
-    año: "",
+    year: "",
     juzgado: null,
     razonEdicion: ""
   });
@@ -47,7 +47,7 @@ export default function EditPromocion() {
         const response = await fetchInfoPromocion(token, documentoId);
         const updatedResponse = {
           ...response,
-          año: response.year
+          year: response.year
         };
         setFormData(prevFormData => ({
           ...prevFormData, 

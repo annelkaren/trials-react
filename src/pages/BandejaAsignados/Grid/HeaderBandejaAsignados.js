@@ -39,7 +39,7 @@ const HeaderBandejaAsignados = ({
 
   const [formData, setFormData] = useState({
     expediente: "",
-    año: "",
+    year: "",
     respEntrega: null,
   });
 
