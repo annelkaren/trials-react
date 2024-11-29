@@ -18,8 +18,9 @@ import {
     TableContainer,
     TableHead,
     TableRow,
+    Checkbox
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
@@ -32,9 +33,7 @@ import { getDocumento } from "../../BandejaService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 
-import { useNavigate } from "react-router-dom";
-
-const Documentos = ({ item }) => {
+const Documentos = ({ item, general }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
