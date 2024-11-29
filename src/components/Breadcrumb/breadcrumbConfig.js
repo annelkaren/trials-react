@@ -38,7 +38,8 @@ const breadcrumbConfig = {
     '/api/workflow/oficio': 'Oficios',
     '/api/bandeja/entrada/correccion': 'Promoción',
     '/api/bandeja/entrada/correccion/promocion': 'Corrección anexos',
-    '/api/workflow/exhorto/edit': 'Corrección anexos'
+    '/api/workflow/exhorto/edit': 'Corrección anexos',
+    '/api/workflow/amparo': 'Agregar amparo'
 };
   
 export default breadcrumbConfig;

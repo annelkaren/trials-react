@@ -251,8 +251,8 @@ export default function Promocion() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
-        title="¿Generar Amparo?"
-        message="Se generará un nuevo Amparo en el sistema, con la información proporcionada."
+        title="¿Generar amparo?"
+        message="Se generará un nuevo amparo en el sistema, con la información proporcionada."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
