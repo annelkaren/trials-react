@@ -6,7 +6,7 @@ import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled = false}) => {
+const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
@@ -15,7 +15,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
   useEffect(() => {
     loadJuzgados();
-    
+
     const interval = setInterval(() => {
       const now = new Date();
       setCurrentDateTime(now.toLocaleString());

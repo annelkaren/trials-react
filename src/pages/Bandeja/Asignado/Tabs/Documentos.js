@@ -9,6 +9,7 @@ import PaginationGeneric from "../../../../components/Pagination/PaginationGener
 import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaService";
 import { getDocumento } from "../../BandejaService";
 import keycloakConf from "../../../../api/keycloakConf";
+import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 
 import { useNavigate } from "react-router-dom";
 
@@ -33,6 +34,9 @@ const Documentos = ({ item }) => {
     const [selected, setSelected] = useState([]);
     const [searchQuery, setSearchQuery] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    const [openModalPieza, setOpenModalPieza] = useState(false);
+    const [modalDataPieza, setModalDataPieza] = useState([]);
 
     useEffect(() => {
         loadDocumentos(); 
@@ -60,13 +64,19 @@ const Documentos = ({ item }) => {
     }
 
     const handlePieza = () => {
-        console.log(selected.length);
+
+        const data = {carpetaId: item.carpetaId,
+            expediente: item.expediente,
+            documentos: selected.map((i)=>({id:i, expediente:""}))
+        };
+
+        handleOpenModal(data, "pieza");
     }
 
     const handleAmparo = () => {
-        console.log(item);
         navigate('/api/workflow/amparo', {
-            state: { item }
+            state: { item,  url: '/api/bandeja/expediente' },
+            
         });
     }
 
@@ -89,11 +99,27 @@ const Documentos = ({ item }) => {
         setOpen(false);
     };
 
+    const handleOpenModal = (items, modal="") => {
+        setModalDataPieza(items);
+        setOpenModalPieza(true);
+
+    };
+    
+    const handleCloseModal = (event, modal = "") => {
+
+    if (modal && modal === "pieza"){
+        setOpenModalPieza(false);
+        setModalDataPieza({});
+    }
+
+    setOpenModalPieza(false);
+
+    };
+
     const handlePDF = async () => {
         const token = getToken();
 
         try {
-            console.log(item);
             const documento = await getDocumento(token, item.id);
             let blob = new Blob([documento], { type: "application/pdf" });
             let link = document.createElement("a");
@@ -301,6 +327,13 @@ const Documentos = ({ item }) => {
                     <Button onClick={handleClose} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
+
+            <ModalPieza 
+                open={openModalPieza}
+                onClose={handleCloseModal}
+                data={modalDataPieza}
+                handleRefresh={handleRefresh}
+            />
         </Box>
     </>)
 }

@@ -16,7 +16,7 @@ import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoServ
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { useLocation, useNavigate } from "react-router-dom";
 
-export default function Promocion() {
+export default function Amparo() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
   const { showSnackbar } = useToastAlert();
@@ -28,9 +28,11 @@ export default function Promocion() {
   const [salas, setSalas] = useState([]);
   const [sentidoAmparo, setSentidoAmparo] = useState([]);
   const [sentidoImpugnacion, setSentidoImpugnacion] = useState([]);
-  const irAruta = '/api/bandeja/asignados';
   const location = useLocation();
   const { item } = location.state || {};
+  const formDisabled = item && item.expediente ? true:false;
+
+  const irAruta = '/api/bandeja/asignados';
 
   const [formData, setFormData] = useState({
     expediente: item?.expediente ? item.expediente.split("/")[0] : '',
@@ -39,7 +41,7 @@ export default function Promocion() {
   });
 
   const [carpeta, setCarpeta] = useState({
-    idCarpeta: 0,
+    idCarpeta: item?.carpetaId ? item.carpetaId:0,
     actor: '',
     demandado: ''
   });
@@ -64,13 +66,23 @@ export default function Promocion() {
       } catch (error) {
         console.error("Error al obtener el token:", error);
       }
+      console.log(formDisabled)
     };
 
     obtenerDatos();
     loadTribunales();
     loadSalas();
     loadCatalogos();
+
+    console.log(location.state);
+    console.log(item? item.length:"" );
   }, [getToken]);
+
+  useEffect(()=>{
+    if(item && formData.expediente && formData.año && formData.juzgado && formData.juzgado.id && !carpeta.actor){
+      searchCarpeta();
+    }
+  });
 
   const loadTribunales = async () => {
     const token = getToken();
@@ -266,7 +278,7 @@ export default function Promocion() {
           setFormData={setFormData}
           errorMessages={errorMessages}
           irAruta={irAruta}
-          disabled={item!==null}
+          isDisabled={bandValidate}
         />
       </Grid>
       {bandValidate && (
