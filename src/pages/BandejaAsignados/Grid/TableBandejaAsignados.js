@@ -251,7 +251,7 @@ const TableBandejaAsignados = ({
                             {item.expediente}
                           </TableCell>
                           <TableCell align="center">
-                            {item.tipoEntrada}
+                            {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
                           </TableCell>
                           <TableCell align="center">{item.concepto}</TableCell>
                           <TableCell align="center">

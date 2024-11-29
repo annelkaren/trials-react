@@ -30,7 +30,6 @@ export default function EditFormDemanda() {
         }
       }
     };
-
     if (!demandaData && documentoId) {
       fetchDemanda();
     }

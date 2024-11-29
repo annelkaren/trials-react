@@ -118,7 +118,7 @@ const Recepcion = () => {
             onClose={() => setModalOpen(false)}
             onConfirm={handleSubmit}
             title="¿Desea continuar?"
-            message="Se actualizará el estatus de los anexos en el sistema."
+            message="Se actualizará el registro en el sistema"
             confirmationButton="Sí, continuar"
             closeButton="No, cancelar"
         />

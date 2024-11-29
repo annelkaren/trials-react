@@ -164,7 +164,7 @@ export default function FormAmparo({
                 variant="outlined"
                 error={!!errorMessages.tipoAmparo}
               >
-                <FormLabel id="radio-tipo-amparo-label">Tipo de Amparo</FormLabel>
+                <FormLabel id="radio-tipo-amparo-label">Tipo de amparo</FormLabel>
                 <RadioGroup
                   labelId="radio-tipo-amparo-label"
                   name="tipoAmparo"
@@ -231,7 +231,7 @@ export default function FormAmparo({
                   error={!!errorMessages.impugnacion}
                   onChange={handleChange}
                 >
-                  <FormControlLabel value="1" control={<Radio />} label="Si" />
+                  <FormControlLabel value="1" control={<Radio />} label="Sí" />
                   <FormControlLabel value="0" control={<Radio />} label="No" />
                 </RadioGroup>
                 {errorMessages.impugnacion && (
@@ -281,13 +281,13 @@ export default function FormAmparo({
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth variant="outlined">
-              <InputLabel id="select-sentido-amapro-label">Sentido de Amparo</InputLabel>
+              <InputLabel id="select-sentido-amapro-label">Sentido de amparo</InputLabel>
               <Select
                     labelId="select-sentido-amparo-label"
                     name="sentidoAmparo"
                     value={formAmparoData?.sentidoAmparo|| ''}
                     onChange={handleChange}
-                    label="Sentido de Amparo"
+                    label="Sentido de amparo"
                     error={!!errorMessages.sentidoAmparo}
                     required
                 >
@@ -303,13 +303,13 @@ export default function FormAmparo({
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth variant="outlined">
-              <InputLabel id="select-sentido-impugnacion-label">Sentido de la Impugnación</InputLabel>
+              <InputLabel id="select-sentido-impugnacion-label">Sentido de la impugnación</InputLabel>
               <Select
                     labelId="select-sentido-impugnacion-label"
                     name="sentidoImpugnacion"
                     value={formAmparoData?.sentidoImpugnacion|| ''}
                     onChange={handleChange}
-                    label="Sentido de la Impugnación"
+                    label="Sentido de la impugnación"
                     error={!!errorMessages.sentidoImpugnacion}
                     disabled={formAmparoData.impugnacion==='0'}
                     required={formAmparoData.impugnacion==='1'}
