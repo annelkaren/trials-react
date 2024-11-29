@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from "../../api/axiosConfig";
 
 export const fetchTipoAudienciasGenerales = async (token, page = 0, size = 20, sort = '', key = '') => {
   try {
