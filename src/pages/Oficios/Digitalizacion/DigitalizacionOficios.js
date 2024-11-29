@@ -102,38 +102,43 @@ const DigitalizacionOficios = () => {
     };
 
     const actualizarInformacion = async () => {
-        //Validamos que tamanio oficio y el editor no sean nulos.
         const rules = {
             'oficio.textoEditor': { required: true },
             'oficio.tamanioPapel': { required: true }
-        }
+        };
 
         const errors = validateFields(formData, rules, showAlertValidate);
 
-        if (errors) {
+        if (Object.keys(errors).length > 0) {
             setErrors(errors);
             setTabValue(1);
-        } else {
-            const data = {
-                idOficio: idDocument, //actualizar con el id del documento
-                dependencia: formData.general.dependencia,
-                asunto: formData.general.asunto,
-                tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
-                nombreAcuse: "",
-                comentario: formData.oficio.comentario,
-                textoEditor: formData.oficio.textoEditor
-            }
-
-            try {
-                const token = getToken();
-                let response = await actualizarOficio(token, data);
-                showAlertValidate('Información actualizada exitosamente.', 'success', '¡Excelente!');
-            } catch (error) {
-
-            }
+            return false;
         }
 
-    }
+        setErrors({});
+
+        const data = {
+            idOficio: idDocument,
+            dependencia: formData.general.dependencia,
+            asunto: formData.general.asunto,
+            tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
+            nombreAcuse: "",
+            comentario: formData.oficio.comentario,
+            textoEditor: formData.oficio.textoEditor
+        };
+
+        try {
+            const token = getToken();
+            await actualizarOficio(token, data);
+            showAlertValidate('Información actualizada exitosamente.', 'success', '¡Excelente!');
+            return true;
+        } catch (error) {
+            console.error("Error al actualizar la información:", error);
+            return false;
+        }
+    };
+
+
 
     const handleTabChange = (event, tabnewValue) => {
         setTabValue(tabnewValue);
@@ -170,12 +175,16 @@ const DigitalizacionOficios = () => {
     };
 
     const handlePublicarOficio = async () => {
-        await actualizarInformacion();
 
-        let documentoId = idDocument;
+        const isUpdated = await actualizarInformacion();
+        if (!isUpdated) {
+            console.warn("Validación fallida o error al actualizar la información.");
+            return;
+        }
+
         try {
             const token = getToken();
-            const oficio = await publicarOficio(token, documentoId, "S");
+            const oficio = await publicarOficio(token, idDocument, "S");
 
             if (oficio === 1) {
                 setFormData((prevState) => ({
@@ -185,18 +194,17 @@ const DigitalizacionOficios = () => {
                         oficioPublicado: "S",
                     },
                 }));
-
-
                 showAlertValidate('Oficio publicado exitosamente.', 'success', '¡Excelente!');
             } else {
                 showSnackbar('Ha ocurrido un error', 'error');
             }
-
-
         } catch (error) {
-            console.log("Error al actualizar el oficio");
+            console.error("Error en el flujo de publicación del oficio:", error);
+            showSnackbar("Error inesperado al publicar el oficio.", "error");
         }
-    }
+    };
+
+
 
     const handleSaveAcuseFile = async (formTemp) => {
         const rules = {
