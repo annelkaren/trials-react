@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from "../api/axiosConfig"
 
 export const fetchAudienciasGenerales = async (token, page = 0, size = 20, sort = '', key = '') => {
   try {
@@ -52,6 +52,82 @@ export const diferirAudiencia = async (token, id) => {
     return response.data;
   } catch (error) {
     console.error('Error al diferir la audiencia:', error);
+    throw error;
+  }
+};
+
+export const fetchAudienciasMotivos = async (token) => {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/motivos`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los motivos de audiencias:', error);
+    throw error;
+  }
+};
+
+export const fetchEstatusAudiencias = async (token) => {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/estatus`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los estatus de audiencias:', error);
+    throw error;
+  }
+};
+
+export const setHoraAudiencia = async (token, idAudiencia, hora, inicio) => {
+  try {
+    const response = await axios.post(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/horaInicio`,
+      {
+        idAudiencia,
+        hora,
+        isInicio: inicio,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al actualizar la hora de la audiencia:', error);
+    throw error;
+  }
+};
+
+export const audienciaTabGeneral = async (token, audienciaTabGeneralRecord) => {
+  try {
+    const response = await axios.patch(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral`,
+      audienciaTabGeneralRecord,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al actualizar la audiencia en la pestaña general:', error);
     throw error;
   }
 };
