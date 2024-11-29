@@ -63,6 +63,7 @@ import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
 import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhortoSalida';
 
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
+import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
 
 const router = createBrowserRouter([
   {
@@ -515,7 +516,15 @@ const router = createBrowserRouter([
             <FormularioAudiencia />
           </ProtectedRoute>
         ),
-      }
+      },
+      {
+        path: '/api/bandeja/audiencias/vista',
+        element: (
+          <ProtectedRoute>
+            <VistaAudienciaGeneral />
+          </ProtectedRoute>
+        )
+      },
 
     ],
   },
