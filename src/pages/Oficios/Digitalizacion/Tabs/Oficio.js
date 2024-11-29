@@ -9,9 +9,10 @@ import keycloakConf from "../../../../api/keycloakConf";
 const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse, setModalOpenPublicarOficio, idDocumento, errors }) => {
     const editorRef = useRef(null);
     const { getToken } = useContext(keycloakConf);
+    const documentoId = idDocumento;
 
     const handleObtenerOficioCargado = async () => {
-        let documentoId = idDocumento;
+      
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
@@ -28,7 +29,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
     }
 
     const handleObtenerAcuseCargado = async () => {
-        let documentoId = idDocumento;
+        
         try {
             const token = getToken();
             let documento = await obtenerAcuseCargado(token, documentoId);

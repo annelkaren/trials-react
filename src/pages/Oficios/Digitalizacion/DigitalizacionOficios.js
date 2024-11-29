@@ -33,7 +33,7 @@ const DigitalizacionOficios = () => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const { documentoId: idDocument } = location.state || {};
+    const documentoId = location.state.documentoId || {};
 
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
@@ -65,7 +65,6 @@ const DigitalizacionOficios = () => {
     }, []);
 
     const loadOficio = async () => {
-        let documentoId = idDocument;
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
@@ -230,7 +229,7 @@ const DigitalizacionOficios = () => {
 
         // hacemos la petición al end point:
         const data = {
-            documentoId: idDocument,
+            documentoId: documentoId,
             file: formTemp.acuseFile,
             estado: formTemp.estatusAcuse,
             fechaEntrega: formTemp.fechaEntregaOficio,
@@ -262,7 +261,7 @@ const DigitalizacionOficios = () => {
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = idDocument;
+
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
@@ -306,7 +305,7 @@ const DigitalizacionOficios = () => {
                 setModalOpenUploadAcuse={setModalOpenUploadAcuse}
                 setModalOpenPublicarOficio={setModalOpenPublicarOficio}
                 handleObtenerAcuseCargado={handleObtenerAcuseCargado}
-                idDocumento={idDocument}
+                idDocumento={documentoId}
                 errors={errors}
             />
         )}
