@@ -42,7 +42,7 @@ const ButtonsAccionRapida = ({
 
     return (
         <>
-            {item.estatus === "TURNADO" &&
+            {item.estatus === "Turnado" &&
             <Tooltip title="Devolver">
                 <DevolverIcon
                     className="icon-color"
@@ -52,7 +52,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "TURNADO" &&
+            {item.estatus !== "Turnado" &&
                 <Tooltip title={item.observaciones}>
                 <ObservacionesIcon
                     className="icon-color"
@@ -62,7 +62,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCION" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
 
                 <Tooltip title="Publicar">
                 <PublishIcon
@@ -74,7 +74,7 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
 
-            {item.estatus !== "TURNADO" && item.tipoEntrada === "PROMOCION" && 
+            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" && 
                 <Tooltip title="Adjuntar"> 
                 <AttachFileIcon
                 className="icon-color"
@@ -84,7 +84,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCION" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Notificaciones"> 
                 <NotificationsIcon
                 className="icon-color"
@@ -94,7 +94,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCION" &&  
+            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&  
                 <Tooltip title="Turnar">
                 <SendIcon
                 className="icon-color"
@@ -105,7 +105,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "TURNADO" && item.tipoEntrada === "PROMOCION" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
                 <Tooltip title="Crear Pieza">
                 <DriveFolderUploadIcon
                 className="icon-color"
