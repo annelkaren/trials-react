@@ -79,11 +79,20 @@ const Audiencias = ({ item }) => {
         setDialogOpen(false);
     };
 
+    const handleCrearAudiencia = () => {
+        navigate("/api/bandeja/crearAudiencias", {
+            state: {
+                item: item,
+                tabnav: 3
+            }
+        });
+    }
+
     return (
         <>
             <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
                 <Box display="flex" alignItems="center">
-                    <ButtonAdd />
+                    <ButtonAdd onClick={handleCrearAudiencia} />
                     &nbsp;
                     <RefreshButton onClick={handleRefresh} />
                 </Box>

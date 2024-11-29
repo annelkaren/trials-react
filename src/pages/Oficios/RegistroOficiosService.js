@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios from "../../api/axiosConfig";
 
 // Función para generar un folio de un oficio y a su vez crearlo
 export const generarFolio = async (token, data) => {

@@ -1,4 +1,5 @@
-import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
+import { Grid, Tab, Tabs, Tooltip } from "@mui/material";
+import InfoIcon from '@mui/icons-material/Info';
 import Acciones from "../../../components/Acciones/Acciones";
 import { useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -10,20 +11,33 @@ import Audiencias from "./Tabs/Audiencias";
 
 const Asignado = () => {
     const location = useLocation();
-    
-    const  item  = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
-    const  tabnav  = location.state.tabnav || 0;
 
-    
+    const item = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const tabnav = location.state.tabnav || 0;
+
+
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
-    
+
+    const [general, setGeneral] = useState({
+        expediente: "",
+        tipoJuicio: "",
+        tipoCausa: "",
+        juezAsignado: "",
+        fechaPresentacion: "",
+        asunto: "",
+        tipoProcedimiento: "",
+        rubros: "",
+        etapaProcesal: "",
+        participantes: [],
+        razonDevolucion: ""
+    });
+
     const accion1 = () => {
         alert("Accion 1 lista");
     }
 
     const accion2 = () => {
-        //  alert("Accion 2 lista");
         navigate('/api/bandeja/asignados');
     }
 
@@ -32,9 +46,24 @@ const Asignado = () => {
         setTabValue(newValue);
     };
 
+    const toopTips = () => {
+
+        if (tabvalue === 3) {
+
+            return <>
+                <Tooltip title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una decisión sobre el caso.">
+                    <InfoIcon color="action" />
+                </Tooltip>
+            </>
+        }
+        else
+            return null
+
+    }
+
     return <>
-        <Acciones accion1={accion1} accion2={accion2} isTabAudiencia={tabvalue === 3}/>
-            
+        <Acciones accion1={accion1} accion2={accion2} toolTip={toopTips} />
+
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="General" />
@@ -45,15 +74,15 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-            {tabvalue === 0 && (<General item={item} />)}
+        {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral} />)}
 
-            {tabvalue === 1 && (<Documentos item={ item } />)}
+        {tabvalue === 1 && (<Documentos item={item} general={general} />)}
 
-            {tabvalue === 2 && (<Acuerdos item={item} />)}
+        {tabvalue === 2 && (<Acuerdos item={item} />)}
 
-            {tabvalue === 3 && (<Audiencias item={item}/>)}
+        {tabvalue === 3 && (<Audiencias item={item} />)}
 
-            {tabvalue === 4 && (<Historico />)}
+        {tabvalue === 4 && (<Historico />)}
 
     </>
 }
