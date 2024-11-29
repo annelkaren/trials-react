@@ -60,6 +60,10 @@ import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 
 import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
 import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
+import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhortoSalida';
+
+import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
+import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
 
 const router = createBrowserRouter([
   {
@@ -495,6 +499,31 @@ const router = createBrowserRouter([
             <EditFormExhorto />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: '/api/workflow/exhorto/salida',
+        element: (
+          <ProtectedRoute>
+            <FormularioExhortoSalida/>
+          </ProtectedRoute>
+        ),
+      },
+
+      {
+        path: '/api/bandeja/crearAudiencias',
+        element: (
+          <ProtectedRoute>
+            <FormularioAudiencia />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/bandeja/audiencias/vista',
+        element: (
+          <ProtectedRoute>
+            <VistaAudienciaGeneral />
+          </ProtectedRoute>
+        )
       },
 
     ],

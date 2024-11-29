@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from "react-router-dom";
 import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../components/Pagination/PaginationGeneric";
 import text from '../../assets/Glosario';
@@ -30,6 +31,7 @@ const BandejaAudienciaTable = ({
 
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
+    const navigate = useNavigate();
 
     const handleOpenModal = (id) => {
         setSelectedId(id);
@@ -39,6 +41,10 @@ const BandejaAudienciaTable = ({
     const handleCloseModal = () => {
         setModalOpen(false);
         setSelectedId(null);
+    };
+
+    const handleRowClick = (item) => {
+        navigate(`/api/bandeja/audiencias/vista`, { state: { item } });
     };
 
     return (
@@ -83,7 +89,8 @@ const BandejaAudienciaTable = ({
                                     <StyledTableRow
                                         key={item.id}
                                         hover
-                                        style={{ cursor: 'pointer' }}>
+                                        style={{ cursor: 'pointer' }}
+                                        onClick={() => handleRowClick(item)}>
                                         <TableCell>{item.tipoAudiencia.charAt(0).toUpperCase() + item.tipoAudiencia.slice(1).toLowerCase()}</TableCell>
                                         <TableCell>{item.juez}</TableCell>
                                         {!isTab && (

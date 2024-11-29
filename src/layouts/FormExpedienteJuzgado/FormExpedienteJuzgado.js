@@ -67,7 +67,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
   return (
     <form>
-      <Acciones accion1={handleSubmit} accion2={handleCancel}/>
+      <Acciones accion1={handleSubmit} accion2={ handleCancel }/>
 
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>
@@ -92,14 +92,14 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <TextField
-              name="año"
+              name="year"
               label="Año"
               variant="outlined"
               fullWidth
-              value={formData?.año || ''}
+              value={formData?.year || ''}
               onChange={handleChange}
-              error={!!errorMessages.año}
-              helperText={errorMessages.año}
+              error={!!errorMessages.year}
+              helperText={errorMessages.year}
               onInput={(e) => {
                 e.target.value = e.target.value.replace(/[^0-9]/g, '');  // Solo permite números
               }}

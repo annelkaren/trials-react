@@ -336,7 +336,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
-        console.log(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
         juiciosTemp.push(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
@@ -696,7 +695,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
               {/* Sección de Anexos */}
               <Grid item xs={12}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography variant="h6">Anexos</Typography>
+                  <Typography >Anexos</Typography>
                   <Box sx={{ flexGrow: 2 }}>
                     {nuevoDocumento.anexos.map((anexo, index) => (
                       <Grid

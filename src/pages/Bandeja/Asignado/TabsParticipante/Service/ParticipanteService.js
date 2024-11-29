@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios from "../../../../../api/axiosConfig";
 
 const urlParticipante = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle/create";
 

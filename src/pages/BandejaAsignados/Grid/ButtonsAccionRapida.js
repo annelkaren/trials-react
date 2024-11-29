@@ -42,7 +42,7 @@ const ButtonsAccionRapida = ({
 
     return (
         <>
-            {item.estatus === "TURNADO" &&
+            {item.estatus === "Turnado" &&
             <Tooltip title="Devolver">
                 <DevolverIcon
                     className="icon-color"
@@ -53,7 +53,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "TURNADO" &&
+            {item.estatus !== "Turnado" &&
                 <Tooltip title={item.observaciones}>
                 <ObservacionesIcon
                     className="icon-color"
@@ -87,6 +87,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
+            
             {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÓN" &&
                 <Tooltip title="Notificaciones"> 
                 <NotificationsIcon
@@ -98,6 +99,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
+            
             {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÓN" &&  
                 <Tooltip title="Turnar">
                 <SendIcon
@@ -109,6 +111,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
+            
             {item.estatus !== "TURNADO" && item.tipoEntrada === "PROMOCIÓN" &&
                 <Tooltip title="Crear Pieza">
                 <DriveFolderUploadIcon

@@ -152,7 +152,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         flexDirection: 'column',
         borderRadius: 2,
       }}>
-        <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Adjuntar Pieza</Typography>
+        <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Adjuntar pieza</Typography>
         <Typography sx={{ minWidth: 70 }}>Relacionada al expediente {data.expediente}</Typography>
 
         <Box display="flex" alignItems="center" gap={2} mt={2}>
@@ -224,11 +224,11 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         <Typography mt={3}>Total de elementos seleccionados a adjuntar: {data.documentos?data.documentos.length:""} </Typography>
 
         <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
-          <Button variant="contained" className="button-save" onClick={(e)=>handleAceptar(e)}>
-            Aceptar
-          </Button>
           <Button variant="outlined" className="button-close" onClick={(e)=>onClose(e, "pieza")}>
             Cancelar
+          </Button>
+          <Button variant="contained" className="button-save" onClick={(e)=>handleAceptar(e)}>
+            Aceptar
           </Button>
         </Box>
       </Box>

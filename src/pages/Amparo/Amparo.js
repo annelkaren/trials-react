@@ -36,7 +36,7 @@ export default function Amparo() {
 
   const [formData, setFormData] = useState({
     expediente: item?.expediente ? item.expediente.split("/")[0] : '',
-    año: item?.expediente ? item.expediente.split("/")[1] : '',
+    year: item?.expediente ? item.expediente.split("/")[1] : '',
     juzgado: null
   });
 
@@ -79,7 +79,7 @@ export default function Amparo() {
   }, [getToken]);
 
   useEffect(()=>{
-    if(item && formData.expediente && formData.año && formData.juzgado && formData.juzgado.id && !carpeta.actor){
+    if(item && formData.expediente && formData.year && formData.juzgado && formData.juzgado.id && !carpeta.actor){
       searchCarpeta();
     }
   });
@@ -150,7 +150,7 @@ export default function Amparo() {
     }else{
       const rules = {
         expediente: { required: true },
-        año: { required: true },
+        year: { required: true },
         juzgado: { required: true },
       };
       const errors = validateFields(formData, rules, showAlertValidate);
@@ -167,7 +167,7 @@ export default function Amparo() {
   const handleValidateFEJ = (e) => {
     const rules = {
       expediente: { required: true },
-      año: { required: true },
+      year: { required: true },
       juzgado: { required: true },
     };
     const errors = validateFields(formData, rules, showAlertValidate);
@@ -183,7 +183,7 @@ export default function Amparo() {
     try {
       const data= {
         "numExpediente": formData.expediente,
-        "year": Number(formData.año),
+        "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
       const response = await fetchCarpetaActorDemandado(token, data);
@@ -220,7 +220,7 @@ export default function Amparo() {
   const clearFields = () => {
     setFormData({
       expediente: '',
-      año: '',
+      year: '',
       juzgado: null
     });
 
@@ -264,8 +264,8 @@ export default function Amparo() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
-        title="¿Generar Amparo?"
-        message="Se generará un nuevo Amparo en el sistema, con la información proporcionada."
+        title="¿Generar amparo?"
+        message="Se generará un nuevo amparo en el sistema, con la información proporcionada."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />

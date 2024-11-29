@@ -1,10 +1,31 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox } from "@mui/material";
-import { useEffect, useState, useContext } from "react";
+import {
+    Box,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    FormControl,
+    Grid,
+    InputLabel,
+    MenuItem,
+    Paper,
+    Select,
+    styled,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+} from "@mui/material";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from 'react-router-dom';
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
-import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
-import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
+import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaService";
 import { getDocumento } from "../../BandejaService";
@@ -39,7 +60,7 @@ const Documentos = ({ item }) => {
     const [modalDataPieza, setModalDataPieza] = useState([]);
 
     useEffect(() => {
-        loadDocumentos(); 
+        loadDocumentos();
     }, []);
 
     const loadDocumentos = async () => {
@@ -48,7 +69,7 @@ const Documentos = ({ item }) => {
         const token = getToken();
 
         try {
-            const documentosData = await fetchDocumentosPiezas(token, item);    
+            const documentosData = await fetchDocumentosPiezas(token, item);
             setDocumentos(documentosData.content);
             setPageable(documentosData.page)
         } catch (error) {
@@ -56,18 +77,16 @@ const Documentos = ({ item }) => {
         } finally {
             setLoading(false);
         }
-    }
+    };
 
-
-    const handleTipoDocumentoChange = () => {
-
-    }
+    const handleTipoDocumentoChange = () => { };
 
     const handlePieza = (documentoId) => {
 
-        const data = {carpetaId: item.carpetaId,
+        const data = {
+            carpetaId: item.carpetaId,
             expediente: item.expediente,
-            documentos: documentoId? [{id: documentoId, expediente:""}] : selected.map((i)=>({id:i, expediente:""}))
+            documentos: documentoId ? [{ id: documentoId, expediente: "" }] : selected.map((i) => ({ id: i, expediente: "" }))
         };
 
         handleOpenModal(data, "pieza");
@@ -75,8 +94,8 @@ const Documentos = ({ item }) => {
 
     const handleAmparo = () => {
         navigate('/api/workflow/amparo', {
-            state: { item,  url: '/api/bandeja/expediente' },
-            
+            state: { item, url: '/api/bandeja/expediente' },
+
         });
     }
 
@@ -87,8 +106,8 @@ const Documentos = ({ item }) => {
     }
 
     const handleExhorto = () => {
-
-    }
+        navigate("/api/workflow/exhorto/salida", { state: { item, general } });
+    };
 
     const handleOpen = () => {
         setOpen(true);
@@ -99,20 +118,20 @@ const Documentos = ({ item }) => {
         setOpen(false);
     };
 
-    const handleOpenModal = (items, modal="") => {
+    const handleOpenModal = (items, modal = "") => {
         setModalDataPieza(items);
         setOpenModalPieza(true);
 
     };
-    
+
     const handleCloseModal = (event, modal = "") => {
 
-    if (modal && modal === "pieza"){
-        setOpenModalPieza(false);
-        setModalDataPieza({});
-    }
+        if (modal && modal === "pieza") {
+            setOpenModalPieza(false);
+            setModalDataPieza({});
+        }
 
-    setOpenModalPieza(false);
+        setOpenModalPieza(false);
 
     };
 
@@ -126,29 +145,29 @@ const Documentos = ({ item }) => {
             link.href = window.URL.createObjectURL(blob);
             link.target = item.ruta;
             link.click();
-          } catch (error) {
+        } catch (error) {
             console.error("Error al generar el documento:", error);
             //showSnackbar("¡Algo salió mal!", "error");
-          }
+        }
     };
 
     const handleSelectRow = (id) => {
         const selectedIndex = selected.indexOf(id);
         let newSelected = [];
-    
+
         if (selectedIndex === -1) {
-          newSelected = newSelected.concat(selected, id);
+            newSelected = newSelected.concat(selected, id);
         } else if (selectedIndex === 0) {
-          newSelected = newSelected.concat(selected.slice(1));
+            newSelected = newSelected.concat(selected.slice(1));
         } else if (selectedIndex === selected.length) {
-          newSelected = newSelected.concat(selected.slice(0, -1));
+            newSelected = newSelected.concat(selected.slice(0, -1));
         } else if (selectedIndex > 0) {
-          newSelected = newSelected.concat(
-            selected.slice(0, selectedIndex),
-            selected.slice(selectedIndex + 1)
-          );
+            newSelected = newSelected.concat(
+                selected.slice(0, selectedIndex),
+                selected.slice(selectedIndex + 1)
+            );
         }
-    
+
         setSelected(newSelected);
     };
 
@@ -156,7 +175,7 @@ const Documentos = ({ item }) => {
         setSearchQuery('');
         setPage(0);
         loadDocumentos();
-      };
+    };
 
     const isSelected = (id) => selected.indexOf(id) !== -1;
 
@@ -169,8 +188,8 @@ const Documentos = ({ item }) => {
         },
     }));
 
-    const StyledButtonSave = styled(Button)(({theme}) => ({
-        '&:disabled':{
+    const StyledButtonSave = styled(Button)(({ theme }) => ({
+        '&:disabled': {
             cursor: 'not-allowed',
             'pointer-events': 'all'
         }
@@ -200,7 +219,7 @@ const Documentos = ({ item }) => {
             <Grid item xs={2}></Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length===0}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0}>
                     Pieza
                 </StyledButtonSave>
             </Grid>
@@ -248,60 +267,59 @@ const Documentos = ({ item }) => {
                         <TableBody>
                             {(documentosData ?? [])
                                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                .map((documento) => 
-                                {
+                                .map((documento) => {
                                     const isItemSelected = isSelected(documento.id);
-                                    return(                          
+                                    return (
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
                                             selected={isItemSelected}
                                         >
-                                        <TableCell padding="checkbox">
-                                            <Checkbox
-                                            checked={isItemSelected}
-                                            disabled={
-                                                documento.tipoCarpeta === "PIEZA"
-                                            }
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }
-                                            }
-                                            onChange={(e) => {
-                                                handleSelectRow(documento.id)
-                                                }
-                                            }
-                                        />
-                                        </TableCell>
-                                        <TableCell>{documento.origen}</TableCell>
-                                        <TableCell>{documento.tipo}</TableCell>
-                                        <TableCell>{documento.identificador}</TableCell>
-                                        <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
-                                        <TableCell>{documento.observaciones}</TableCell>
-                                        <TableCell>
+                                            <TableCell padding="checkbox">
+                                                <Checkbox
+                                                    checked={isItemSelected}
+                                                    disabled={
+                                                        documento.tipoCarpeta === "PIEZA"
+                                                    }
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                    }
+                                                    }
+                                                    onChange={(e) => {
+                                                        handleSelectRow(documento.id)
+                                                    }
+                                                    }
+                                                />
+                                            </TableCell>
+                                            <TableCell>{documento.origen}</TableCell>
+                                            <TableCell>{documento.tipo}</TableCell>
+                                            <TableCell>{documento.identificador}</TableCell>
+                                            <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
+                                            <TableCell>{documento.observaciones}</TableCell>
+                                            <TableCell>
 
-                                            {(documento.ruta) && (
-                                                <PictureAsPdfIcon onClick={handlePDF} />
-                                            )}
+                                                {(documento.ruta) && (
+                                                    <PictureAsPdfIcon onClick={handlePDF} />
+                                                )}
 
-                                            {(documento.tipoCarpeta === 'PIEZA') && (
-                                                <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }}
-                                                 />
-                                            )}
+                                                {(documento.tipoCarpeta === 'PIEZA') && (
+                                                    <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }}
+                                                    />
+                                                )}
 
-                                            {(documento.tipoCarpeta !== 'PIEZA') && (
-                                                <DriveFolderUploadIcon 
-                                                onClick={()=>{
-                                                    handlePieza(documento.id);
-                                                }}/>
-                                            )}
+                                                {(documento.tipoCarpeta !== 'PIEZA') && (
+                                                    <DriveFolderUploadIcon
+                                                        onClick={() => {
+                                                            handlePieza(documento.id);
+                                                        }} />
+                                                )}
 
-                                            {(documento.tipo === 'OFICIO') && (
-                                                <DoNotDisturbAltIcon />
-                                            )}
+                                                {(documento.tipo === 'OFICIO') && (
+                                                    <DoNotDisturbAltIcon />
+                                                )}
 
-                                        </TableCell>
+                                            </TableCell>
 
 
-                                    </StyledTableRow>);
+                                        </StyledTableRow>);
                                 })}
                             {documentosData.length === 0 && (
                                 <TableRow>
@@ -332,7 +350,7 @@ const Documentos = ({ item }) => {
                 </DialogActions>
             </Dialog>
 
-            <ModalPieza 
+            <ModalPieza
                 open={openModalPieza}
                 onClose={handleCloseModal}
                 data={modalDataPieza}

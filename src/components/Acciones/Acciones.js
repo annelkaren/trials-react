@@ -1,60 +1,101 @@
-import { Box, Button, Typography, Grid, Tooltip } from "@mui/material";
+import { Box, Button, Typography, Grid } from "@mui/material";
 import { useEffect, useState } from "react";
-import InfoIcon from '@mui/icons-material/Info';
 
-const Acciones = ({ accion1, textoBoton1 = "Guardar", accion2, textoAccion2 = "Cerrar", isTabAudiencia = false}) => {
+/**
+ * Componente `Acciones` que muestra dos botones (con funcionalidad opcional) y la fecha y hora actual.
+ * También incluye soporte para un tooltip personalizado.
+ *
+ * Props:
+ * - `accion1`: Función que se ejecuta al hacer clic en el primer botón.
+ * - `textoBoton1`: Texto que se muestra en el primer botón (por defecto, "Guardar").
+ * - `isVisibleBtn1`: Booleano que determina si el primer botón es visible.
+ * - `accion2`: Función que se ejecuta al hacer clic en el segundo botón.
+ * - `textoAccion2`: Texto que se muestra en el segundo botón (por defecto, "Cerrar").
+ * - `isVisibleBtn2`: Booleano que determina si el segundo botón es visible.
+ * - `toolTip`: Función que devuelve un componente de tooltip adicional (opcional).
+ */
+const Acciones = ({
+    accion1,
+    textoBoton1 = "Guardar",
+    isVisibleBtn1 = true,
+    accion2,
+    textoAccion2 = "Cerrar",
+    isVisibleBtn2 = true,
+    toolTip = false,
+}) => {
+    // Estado para almacenar la fecha y hora actual
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
-    
+
+    // useEffect para actualizar la fecha y hora actual cada segundo
     useEffect(() => {
         const interval = setInterval(() => {
-            const now = new Date();
-            setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
-        }, 1000);
+            const now = new Date(); // Obtiene la fecha y hora actual
+            setFechaHoraActual({
+                fecha: now.toLocaleDateString(), // Formato de fecha local
+                hora: now.toLocaleTimeString(), // Formato de hora local
+            });
+        }, 1000); // Actualiza cada 1000 ms (1 segundo)
 
+        // Limpia el intervalo al desmontar el componente
         return () => clearInterval(interval);
     }, []);
 
     return (
         <Grid item xs={12}>
+            {/* Contenedor principal de la sección */}
             <Box
                 sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 1,
-                    pb: 1.5,
-                    borderBottom: "1px solid #e0e0e0",
+                    display: "flex", // Usa un layout flexible
+                    justifyContent: "space-between", // Distribuye elementos uniformemente
+                    alignItems: "center", // Alinea elementos verticalmente
+                    mb: 1, // Margen inferior
+                    pb: 1.5, // Padding inferior
+                    borderBottom: "1px solid #e0e0e0", // Línea separadora
                 }}
             >
                 {/* Sección de botones */}
                 <Box>
-                    <Button
-                        type="button"
-                        variant="contained"
-                        className="button-save"
-                        onClick={accion1}
-                    >
-                        {textoBoton1}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="contained"
-                        className="button-close"
-                        onClick={accion2}
-                        style={{ marginLeft: "10px" }}
-                    >
-                        {textoAccion2}
-                    </Button>
+                    {isVisibleBtn1 && (
+                        <Button
+                            type="button"
+                            variant="contained"
+                            className="button-save"
+                            onClick={accion1} // Llama a la función asociada al botón 1
+                        >
+                            {textoBoton1}
+                        </Button>
+                    )}
+
+                    {isVisibleBtn2 && (
+                        <Button
+                            type="button"
+                            variant="contained"
+                            className="button-close"
+                            onClick={accion2} // Llama a la función asociada al botón 2
+                            style={{ marginLeft: "10px" }} // Margen izquierdo entre botones
+                        >
+                            {textoAccion2}
+                        </Button>
+                    )}
                 </Box>
 
-                {/* Sección de fecha y hora en una sola línea */}
-                <Grid item xs={12} sm={6} md={6} container justifyContent="flex-end" alignItems="center">
-                    <Typography variant="body1" sx={{ mr: 2 }}>Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}</Typography>
-                    {isTabAudiencia && (
-                        <Tooltip title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una decisión sobre el caso.">
-                            <InfoIcon color="action" />
-                        </Tooltip>
-                    )}
+                {/* Sección de fecha y hora */}
+                <Grid
+                    item
+                    xs={12}
+                    sm={6}
+                    md={6}
+                    container
+                    justifyContent="flex-end" // Alinea a la derecha
+                    alignItems="center" // Centra verticalmente
+                >
+                    {/* Muestra la fecha y hora actual */}
+                    <Typography variant="body1" sx={{ mr: 2 }}>
+                        Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
+                    </Typography>
+
+                    {/* Renderiza el tooltip si está definido */}
+                    {toolTip && toolTip()}
                 </Grid>
             </Box>
         </Grid>
