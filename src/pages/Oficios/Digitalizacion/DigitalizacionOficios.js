@@ -13,8 +13,8 @@ import { useToastAlertValidation } from "../../../components/Alert/ToastAlertVal
 
 import DigitalizarAcuseModal from "../../../components/Modal/ModalDigitalizacionAcuse";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import General from "./general/General";
-import Oficio from "./oficio/Oficio";
+import General from "./Tabs/General";
+import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const DigitalizacionOficios = () => {
@@ -32,9 +32,9 @@ const DigitalizacionOficios = () => {
     const fileInputRefAcuse = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
-    
-    const { documentoId:idDocument } = location.state || {};
-    
+
+    const { documentoId: idDocument } = location.state || {};
+
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
     const [formData, setFormData] = useState({
@@ -102,23 +102,37 @@ const DigitalizacionOficios = () => {
     };
 
     const actualizarInformacion = async () => {
-        const data = {
-            idOficio: idDocument, //actualizar con el id del documento
-            dependencia: formData.general.dependencia,
-            asunto: formData.general.asunto,
-            tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
-            nombreAcuse: "",
-            comentario: formData.oficio.comentario,
-            textoEditor: formData.oficio.textoEditor
+        //Validamos que tamanio oficio y el editor no sean nulos.
+        const rules = {
+            'oficio.textoEditor': { required: true },
+            'oficio.tamanioPapel': { required: true }
         }
 
-        try {
-            const token = getToken();
-            let response = await actualizarOficio(token, data);
-            showAlertValidate('Información actualizada exitosamente.', 'success', '¡Excelente!');
-        } catch (error) {
+        const errors = validateFields(formData, rules, showAlertValidate);
 
+        if (errors) {
+            setErrors(errors);
+            setTabValue(1);
+        } else {
+            const data = {
+                idOficio: idDocument, //actualizar con el id del documento
+                dependencia: formData.general.dependencia,
+                asunto: formData.general.asunto,
+                tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
+                nombreAcuse: "",
+                comentario: formData.oficio.comentario,
+                textoEditor: formData.oficio.textoEditor
+            }
+
+            try {
+                const token = getToken();
+                let response = await actualizarOficio(token, data);
+                showAlertValidate('Información actualizada exitosamente.', 'success', '¡Excelente!');
+            } catch (error) {
+
+            }
         }
+
     }
 
     const handleTabChange = (event, tabnewValue) => {
@@ -156,6 +170,8 @@ const DigitalizacionOficios = () => {
     };
 
     const handlePublicarOficio = async () => {
+        await actualizarInformacion();
+
         let documentoId = idDocument;
         try {
             const token = getToken();
@@ -221,12 +237,12 @@ const DigitalizacionOficios = () => {
             } else {
                 showAlertValidate("Error al guardar la información", "error", "Error al guardar");
             }
-          } catch (error) {
+        } catch (error) {
             showAlertValidate("Error al guardar la información", "error", "Error al guardar");
             console.log(error);
-          }
-          
-          setModalOpenUploadAcuse(false);
+        }
+
+        setModalOpenUploadAcuse(false);
     };
 
 
@@ -238,7 +254,7 @@ const DigitalizacionOficios = () => {
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = idDocument;  
+            let documentoId = idDocument;
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
@@ -252,8 +268,8 @@ const DigitalizacionOficios = () => {
     }
 
     return <>
-        <Acciones accion1={actualizarInformacion} accion2={ handleBackBandejaOficios } />
-        
+        <Acciones accion1={actualizarInformacion} accion2={handleBackBandejaOficios} />
+
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
@@ -283,6 +299,7 @@ const DigitalizacionOficios = () => {
                 setModalOpenPublicarOficio={setModalOpenPublicarOficio}
                 handleObtenerAcuseCargado={handleObtenerAcuseCargado}
                 idDocumento={idDocument}
+                errors={errors}
             />
         )}
 

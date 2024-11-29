@@ -48,6 +48,7 @@ const TableBandejaOficios = ({
 
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
+    
     try {
       // TODO llenar handleShowOficio
       /*
