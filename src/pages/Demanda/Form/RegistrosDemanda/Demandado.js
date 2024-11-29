@@ -10,6 +10,7 @@ const Demandado = ({
   setDemandadoMoral,
   errors,
   isEditable,
+  materia
 }) => {
   return (
     <Grid container spacing={2} mt={1}>
@@ -59,19 +60,20 @@ const Demandado = ({
                 disabled={isEditable}
               />
             </Grid>
-
-            <Grid item xs={4}>
-              <TextField
-                label="Pseudónimo"
-                name="pseudonimoDemandado"
-                fullWidth
-                value={demandadoFisica.pseudonimoDemandado}
-                onChange={(e) =>
-                  handleInputChange(e, setDemandadoFisica, 'pseudonimoDemandado')
-                }
-                disabled={isEditable}
-              />
-            </Grid>
+            {materia === "Penal" && (
+              <Grid item xs={4}>
+                <TextField
+                  label="Pseudónimo"
+                  name="pseudonimoDemandado"
+                  fullWidth
+                  value={demandadoFisica.pseudonimoDemandado}
+                  onChange={(e) =>
+                    handleInputChange(e, setDemandadoFisica, 'pseudonimoDemandado')
+                  }
+                  disabled={isEditable}
+                />
+              </Grid>
+            )}
           </Grid>
         )}
 
