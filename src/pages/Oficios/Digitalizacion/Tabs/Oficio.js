@@ -11,8 +11,11 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
     const { getToken } = useContext(keycloakConf);
     const documentoId = idDocumento;
 
+    console.log(documentoId);
+    
+
     const handleObtenerOficioCargado = async () => {
-      
+        console.log(documentoId);
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);

@@ -34,6 +34,8 @@ const DigitalizacionOficios = () => {
     const navigate = useNavigate();
 
     const documentoId = location.state.documentoId || {};
+    console.log(documentoId);
+    
 
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
@@ -117,7 +119,7 @@ const DigitalizacionOficios = () => {
         setErrors({});
 
         const data = {
-            idOficio: idDocument,
+            idOficio: documentoId,
             dependencia: formData.general.dependencia,
             asunto: formData.general.asunto,
             tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
@@ -183,7 +185,7 @@ const DigitalizacionOficios = () => {
 
         try {
             const token = getToken();
-            const oficio = await publicarOficio(token, idDocument, "S");
+            const oficio = await publicarOficio(token, documentoId, "S");
 
             if (oficio === 1) {
                 setFormData((prevState) => ({
