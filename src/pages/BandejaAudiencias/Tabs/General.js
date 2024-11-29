@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
 import keycloakConf from "../../../api/keycloakConf";
-import { fetchTipoAudienciasGenerales } from "../../../shared/services/TipoAudienciasService";
+import { fetchTipoAudienciasAutocomplete } from "../../../shared/services/TipoAudienciasService";
 import { fetchSalasbyJuzgado } from "../../Salas/SalasService";
 import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, audienciaTabGeneral } from "../../../shared/AudienciasService";
 import ModalDiferirReprogramar from "../../../components/Acciones/ModalDiferirReprogramar";
@@ -99,8 +99,8 @@ const General = forwardRef(({ item }, ref) => {
     const loadTiposAudiencia = async () => {
       const token = getToken();
       try {
-        const data = await fetchTipoAudienciasGenerales(token);
-        setTiposAudiencia(data.content);
+        const data = await fetchTipoAudienciasAutocomplete(token);
+        setTiposAudiencia(data);
       } catch (error) {
       }
     };
@@ -112,7 +112,7 @@ const General = forwardRef(({ item }, ref) => {
       const token = getToken();
       try {
         const data = await fetchSalasbyJuzgado(token, item.id);
-        setSalas(data.content);
+        setSalas(data);
       } catch (error) {
       }
     };
@@ -171,14 +171,18 @@ const General = forwardRef(({ item }, ref) => {
   }, [selectedEstatus]);
 
   useEffect(() => {
-    if (item && item.tipoAudiencia) {
-      setSelectedTipoAudiencia(tiposAudiencia.find(tipo => tipo.nombre === item.tipoAudiencia) || null);
+    if (item && Array.isArray(tiposAudiencia)) {
+      setSelectedTipoAudiencia(
+        tiposAudiencia.find(tipo => tipo.nombre === item.tipoAudiencia) || null
+      );
     }
   }, [item, tiposAudiencia]);
-
+  
   useEffect(() => {
-    if (item && item.lugar) {
-      setSelectedSala(salas.find(sala => sala.nombre === item.lugar) || null);
+    if (item && Array.isArray(salas)) {
+      setSelectedSala(
+        salas.find(sala => sala.nombre === item.lugar) || null
+      );
     }
   }, [item, salas]);
 
