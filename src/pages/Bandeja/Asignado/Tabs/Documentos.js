@@ -63,11 +63,11 @@ const Documentos = ({ item }) => {
 
     }
 
-    const handlePieza = () => {
+    const handlePieza = (documentoId) => {
 
         const data = {carpetaId: item.carpetaId,
             expediente: item.expediente,
-            documentos: selected.map((i)=>({id:i, expediente:""}))
+            documentos: documentoId? [{id: documentoId, expediente:""}] : selected.map((i)=>({id:i, expediente:""}))
         };
 
         handleOpenModal(data, "pieza");
@@ -283,11 +283,15 @@ const Documentos = ({ item }) => {
                                             )}
 
                                             {(documento.tipoCarpeta === 'PIEZA') && (
-                                                <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }} />
+                                                <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }}
+                                                 />
                                             )}
 
                                             {(documento.tipoCarpeta !== 'PIEZA') && (
-                                                <DriveFolderUploadIcon onClick={handleOpen} />
+                                                <DriveFolderUploadIcon 
+                                                onClick={()=>{
+                                                    handlePieza(documento.id);
+                                                }}/>
                                             )}
 
                                             {(documento.tipo === 'OFICIO') && (
