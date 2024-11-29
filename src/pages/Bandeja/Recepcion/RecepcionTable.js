@@ -116,7 +116,7 @@ const RecepcionTable = ({
                                                 onClick={() => item.isInterno ? handleRecepcion(item) : handleRecepcionAnexos(item)} 
                                             />
                                         </Tooltip>
-                                         {/* FORM ACTOR 
+                                         {/*
                                         <Tooltip title="Observaciones">
                                             <ChatIcon className='icon-color' />
                                         </Tooltip>
