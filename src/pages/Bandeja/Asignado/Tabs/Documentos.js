@@ -42,10 +42,11 @@ const Documentos = ({ item, general }) => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [documentosData, setDocumentos] = useState([]);
+    const [key, setKey] =useState('');
     const navigate = useNavigate();
     const [tipoDocumentoData, setTipoDocumentos] = useState([
-        { id: "%", nombre: "General" },
-        { id: "PROMOCION", nombre: "Promoción" },
+        { id: "ALL", nombre: "General" },
+        { id: "PROMO", nombre: "Promoción" },
         { id: "AMPARO", nombre: "Amparo" },
         { id: "PIEZA", nombre: "Pieza" },
         { id: "OFICIO", nombre: "Oficio" },
@@ -62,7 +63,7 @@ const Documentos = ({ item, general }) => {
         loadDocumentos();
     }, []);
 
-    const loadDocumentos = async () => {
+    const loadDocumentos = async (key='') => {
         setLoading(true);
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
         const token = getToken();
@@ -78,7 +79,17 @@ const Documentos = ({ item, general }) => {
         }
     };
 
-    const handleTipoDocumentoChange = () => { };
+    const handleTipoDocumentoChange = (e) => { 
+        const tipoDoc = e.target.value;
+
+        if (tipoDoc==="ALL"){
+            loadDocumentos();
+            return;
+        }
+        //loadDocumentos(tipoDoc);
+        setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
+
+    };
 
     const handlePieza = (documentoId) => {
 
@@ -202,7 +213,7 @@ const Documentos = ({ item, general }) => {
                     <Select
                         labelId="select-juzgado-label"
                         value={tipoDocumentoSelected?.id || ''}
-                        onChange={handleTipoDocumentoChange}
+                        onChange={(e)=>{handleTipoDocumentoChange(e)}}
                         label="Tipo de documento"
                         required
                     >
