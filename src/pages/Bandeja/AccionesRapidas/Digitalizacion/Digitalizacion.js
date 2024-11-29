@@ -1,11 +1,12 @@
 import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
-import { useState, useRef  } from "react";
+import { useState, useRef } from "react";
 import SweetAlertDelete from "../../../../components/Alert/SweetAlertDelete/SweetAlertDelete";
 import { createDocument } from "./DigitalizacionService";
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import AccionesOnlyButtons from "../../../../components/Acciones/AccionesOnlyButtons";
+import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 
 const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de recibir las props correctamente
   const [formData, setFormData] = useState({
@@ -18,6 +19,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
 
   const { showSnackbar } = useToastAlert();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+  const [dialogOpen, setDialogOpen] = useState(false);
   const fileInputRef = useRef(null);
 
   const handleSubmit = async (event) => {
@@ -28,7 +30,8 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
       return;
     }
 
-    const dataSend = new FormData();
+    let dataSend = new FormData();
+    
     dataSend.append("file", formData.file);
 
     try {
@@ -41,19 +44,15 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
     }
   };
 
-  const handleRemoveFile = (event) => {
-    SweetAlertDelete.confirmDeletion().then((response) => {
-      if (response) {
-        setFormData((prevState) => ({
-          ...prevState,
-          file: "",
-        }));
-        if (fileInputRef.current) {
-          fileInputRef.current.value = null; 
-        }
-        SweetAlertDelete.showSuccess();
-      }
-    });
+  const handleConfirmDelete = (event) => {
+
+    setFormData((prevState) => ({
+      ...prevState,
+      file: "",
+    }));
+    if (fileInputRef.current) {
+      fileInputRef.current.value = null;
+    }
   };
 
   const handleFileChange = (event) => {
@@ -75,9 +74,22 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
     }));
   };
 
+  const handleDownloadPdf = (event) => {
+    var blob = new Blob([formData.file], { type: "application/pdf" });
+    let link = document.createElement("a");
+
+    link.href = window.URL.createObjectURL(blob);
+    link.target = "digitalizacion.pdf";
+    link.click();
+  }
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+  };
+
   return (
     <>
-      <AccionesOnlyButtons accion1={handleSubmit} accion2={onClose}/>
+      <AccionesOnlyButtons accion1={handleSubmit} accion2={onClose} />
 
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>
@@ -108,8 +120,9 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
 
         {formData.file.name && (
           <Grid container spacing={3} sx={{ marginTop: 1 }}>
-            <Grid item xs={12} sm={6} md={2}>
-              <Card sx={{ maxWidth: 245, margin: "0 auto", position: "relative" }}>
+            <Grid item >
+              <Card sx={{ maxWidth: 250, margin: "0 auto", position: "relative" }}>
+
                 <Typography
                   variant="body4"
                   sx={{
@@ -121,7 +134,9 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
                     color: "red",
                     zIndex: 1,
                   }}
-                  onClick={handleRemoveFile}
+                  onClick={() => {
+                    setDialogOpen(true);
+                  }}
                 >
                   X
                 </Typography>
@@ -131,13 +146,33 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
                 </Box>
 
                 <CardContent>
-                  <Typography variant="h6">{formData.file.name}</Typography>
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      color: 'blue',
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                      maxWidth: '200px',
+                    }}
+                    onClick={handleDownloadPdf}
+                  >
+                    Digitalizacion.pdf
+                  </Typography>
+
                 </CardContent>
               </Card>
             </Grid>
           </Grid>
+
         )}
       </Box>
+
+      <ConfirmationDialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        onConfirm={handleConfirmDelete}
+        message={`El registro seleccionado será permanentemente eliminado del sistema.`}
+      />
     </>
   );
 };
