@@ -14,6 +14,7 @@ import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
 import { fetchPersonaById } from "../Personas/PersonasService";
 import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function Promocion() {
   const { getToken } = useContext(keycloakConf);
@@ -28,10 +29,12 @@ export default function Promocion() {
   const [sentidoAmparo, setSentidoAmparo] = useState([]);
   const [sentidoImpugnacion, setSentidoImpugnacion] = useState([]);
   const irAruta = '/api/bandeja/asignados';
+  const location = useLocation();
+  const { item } = location.state || {};
 
   const [formData, setFormData] = useState({
-    expediente: '',
-    año: '',
+    expediente: item?.expediente ? item.expediente.split("/")[0] : '',
+    año: item?.expediente ? item.expediente.split("/")[1] : '',
     juzgado: null
   });
 
@@ -121,8 +124,6 @@ export default function Promocion() {
         salaId: {required: formAmparoData.tipoAmparo==='AM' },
         quejoso: { required: true },
       };
-
-      console.log(formAmparoData);
 
       const errors = validateFields(formAmparoData, rules, showAlertValidate);
       if (Object.keys(errors).length > 0) {
@@ -227,7 +228,7 @@ export default function Promocion() {
 
       showSnackbar("Amparo generado con éxito", "success");
 
-      const caratula = await getCaratulaPieza(token, documento.id);
+      const caratula = await getCaratulaPieza(token, documento.documentoId);
 
       var blob = new Blob([caratula], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -265,6 +266,7 @@ export default function Promocion() {
           setFormData={setFormData}
           errorMessages={errorMessages}
           irAruta={irAruta}
+          disabled={item!==null}
         />
       </Grid>
       {bandValidate && (
@@ -281,5 +283,6 @@ export default function Promocion() {
         />
       )}
     </>
+  
   );
 }

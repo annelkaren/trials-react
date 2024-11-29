@@ -34,7 +34,6 @@ const Documentos = ({ item }) => {
     const [searchQuery, setSearchQuery] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    
     useEffect(() => {
         loadDocumentos(); 
     }, []);
@@ -61,11 +60,14 @@ const Documentos = ({ item }) => {
     }
 
     const handlePieza = () => {
-
+        console.log(selected.length);
     }
 
     const handleAmparo = () => {
-
+        console.log(item);
+        navigate('/api/workflow/amparo', {
+            state: { item }
+        });
     }
 
     const handleOficio = () => {
@@ -141,6 +143,13 @@ const Documentos = ({ item }) => {
         },
     }));
 
+    const StyledButtonSave = styled(Button)(({theme}) => ({
+        '&:disabled':{
+            cursor: 'not-allowed',
+            'pointer-events': 'all'
+        }
+    }))
+
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={2}>
@@ -165,9 +174,9 @@ const Documentos = ({ item }) => {
             <Grid item xs={2}></Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handlePieza}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length===0}>
                     Pieza
-                </Button>
+                </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
@@ -247,15 +256,15 @@ const Documentos = ({ item }) => {
                                                 <PictureAsPdfIcon onClick={handlePDF} />
                                             )}
 
-                                            {(documento.tipoCarpeta == 'PIEZA') && (
+                                            {(documento.tipoCarpeta === 'PIEZA') && (
                                                 <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }} />
                                             )}
 
-                                            {(documento.tipoCarpeta != 'PIEZA') && (
+                                            {(documento.tipoCarpeta !== 'PIEZA') && (
                                                 <DriveFolderUploadIcon onClick={handleOpen} />
                                             )}
 
-                                            {(documento.tipo == 'OFICIO') && (
+                                            {(documento.tipo === 'OFICIO') && (
                                                 <DoNotDisturbAltIcon />
                                             )}
 
