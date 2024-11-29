@@ -252,7 +252,6 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 await update(token, formDataToSubmit);
                 showUpdateSnackbar('Registro actualizado con éxito', 'success');
             } else {
-                console.log(formData);
                 await create(token, formDataToSubmit);
                 showSnackbar('Registro guardado con éxito', 'success');
             }
@@ -339,7 +338,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                         <Select
                             labelId="estado-label"
                             name="domicilio.estadoRepublica"
-                            value={formData.domicilio.estadoRepublica || 'Puebla'} // Se asegura de que tenga un valor predeterminado
+                            value={formData.domicilio.estadoRepublica || 'Puebla'}
                             label="Estado"
                             error={!!errorMessages['domicilio.estadoRepublica']}
                             disabled
