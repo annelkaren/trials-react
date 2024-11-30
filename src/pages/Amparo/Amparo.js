@@ -14,8 +14,9 @@ import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
 import { fetchPersonaById } from "../Personas/PersonasService";
 import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
+import { useLocation, useNavigate } from "react-router-dom";
 
-export default function Promocion() {
+export default function Amparo() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
   const { showSnackbar } = useToastAlert();
@@ -27,16 +28,20 @@ export default function Promocion() {
   const [salas, setSalas] = useState([]);
   const [sentidoAmparo, setSentidoAmparo] = useState([]);
   const [sentidoImpugnacion, setSentidoImpugnacion] = useState([]);
+  const location = useLocation();
+  const { item } = location.state || {};
+  const formDisabled = item && item.expediente ? true:false;
+
   const irAruta = '/api/bandeja/asignados';
 
   const [formData, setFormData] = useState({
-    expediente: '',
-    year: '',
+    expediente: item?.expediente ? item.expediente.split("/")[0] : '',
+    year: item?.expediente ? item.expediente.split("/")[1] : '',
     juzgado: null
   });
 
   const [carpeta, setCarpeta] = useState({
-    idCarpeta: 0,
+    idCarpeta: item?.carpetaId ? item.carpetaId:0,
     actor: '',
     demandado: ''
   });
@@ -68,6 +73,12 @@ export default function Promocion() {
     loadSalas();
     loadCatalogos();
   }, [getToken]);
+
+  useEffect(()=>{
+    if(item && formData.expediente && formData.year && formData.juzgado && formData.juzgado.id && !carpeta.actor){
+      searchCarpeta();
+    }
+  });
 
   const loadTribunales = async () => {
     const token = getToken();
@@ -121,8 +132,6 @@ export default function Promocion() {
         salaId: {required: formAmparoData.tipoAmparo==='AM' },
         quejoso: { required: true },
       };
-
-      console.log(formAmparoData);
 
       const errors = validateFields(formAmparoData, rules, showAlertValidate);
       if (Object.keys(errors).length > 0) {
@@ -227,7 +236,7 @@ export default function Promocion() {
 
       showSnackbar("Amparo generado con éxito", "success");
 
-      const caratula = await getCaratulaPieza(token, documento.id);
+      const caratula = await getCaratulaPieza(token, documento.documentoId);
 
       var blob = new Blob([caratula], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -265,6 +274,7 @@ export default function Promocion() {
           setFormData={setFormData}
           errorMessages={errorMessages}
           irAruta={irAruta}
+          isDisabled={bandValidate}
         />
       </Grid>
       {bandValidate && (
@@ -281,5 +291,6 @@ export default function Promocion() {
         />
       )}
     </>
+  
   );
 }
