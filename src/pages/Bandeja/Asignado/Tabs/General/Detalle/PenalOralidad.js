@@ -33,9 +33,14 @@ const DetallePenalOralidad = ({
   const [rubrosResetFlag, setRubrosResetFlag] = useState(false);
   
   useEffect(() => {
+    if(formData.tipoJuicioId){
+      loadEtapasProcesales();
+    }
+  }, [token, formData.tipoJuicioId]);
+  
+  useEffect(() => {
     if(formData.tipoJuicioHijoId){
       loadProcedimiento();
-      loadEtapasProcesales();
     }
   }, [token, formData.tipoJuicioHijoId]);
   
@@ -144,7 +149,7 @@ const DetallePenalOralidad = ({
   
   const loadEtapasProcesales = async () => {
     try {
-      const response = await fetchEtapasProcesales(token, formData.tipoJuicioHijoId);
+      const response = await fetchEtapasProcesales(token, formData.tipoJuicioId);
       setEtapaProcesal(response);
       setEtapaFlag(true);
     } catch (error) {
