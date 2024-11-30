@@ -143,7 +143,8 @@ export default function Apelacion() {
       showSnackbar("Apelación generada con éxito", "success");
     } catch (error) {
       console.error("Error al enviar la apelación:", error);
-      showSnackbar("¡Algo salió mal!", "error");
+      const errorMessage = error.response?.data[0]?.message;
+      showSnackbar(`${errorMessage}`, "error");
     }
 
     clearFields();
