@@ -66,16 +66,12 @@ export default function Amparo() {
       } catch (error) {
         console.error("Error al obtener el token:", error);
       }
-      console.log(formDisabled)
     };
 
     obtenerDatos();
     loadTribunales();
     loadSalas();
     loadCatalogos();
-
-    console.log(location.state);
-    console.log(item? item.length:"" );
   }, [getToken]);
 
   useEffect(()=>{

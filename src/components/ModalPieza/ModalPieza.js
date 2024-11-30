@@ -39,7 +39,6 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       const loadListaPiezas = async () => {
         setLoading(true);
         try {
-          console.log(data);
           const documento = data.documentos[0];
           const response = await fetchPiezas(token, {documentoId: documento.id});
           const list = listaPiezas.concat(response);
