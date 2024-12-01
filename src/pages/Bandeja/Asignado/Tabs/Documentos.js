@@ -271,7 +271,7 @@ const Documentos = ({ item, general }) => {
                                 <TableCell className='table-header'>Identificador</TableCell>
                                 <TableCell className='table-header'>Fecha de recepción</TableCell>
                                 <TableCell className='table-header'>Observaciones</TableCell>
-                                <TableCell className='table-header'>Acciones rapidas</TableCell>
+                                <TableCell className='table-header'>Acciones</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
