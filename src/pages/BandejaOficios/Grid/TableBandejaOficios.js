@@ -19,6 +19,9 @@ import PrintIcon from "@mui/icons-material/Print";
 import text from "../../../assets/Glosario";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useNavigate } from "react-router-dom";
+import keycloakConf from "../../../api/keycloakConf";
+import { useContext } from "react";
+import { obtenerAcuseCargado, obtenerOficioCargado } from "../../Oficios/RegistroOficiosService";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -45,20 +48,22 @@ const TableBandejaOficios = ({
 }) => {
   const { showSnackbar } = useToastAlert();
   const navigate = useNavigate();
+  const { getToken } = useContext(keycloakConf);
 
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
-    
+    console.log(item);
+
     try {
-      // TODO llenar handleShowOficio
-      /*
-       ** const sello = await getCaratula(token, item.id);
-       ** let blob = new Blob([sello], { type: "application/pdf" });
-       ** let link = document.createElement("a");
-       ** link.href = window.URL.createObjectURL(blob);
-       ** link.target = item.ruta;
-       ** link.click();
-       */
+      const token = getToken();
+      let documento = await obtenerOficioCargado(token, item.docId, item.tamanioPapel);
+
+      let blob = new Blob([documento], { type: "application/pdf" });
+      let link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.target = "oficio.pdf";
+      link.click();
+
     } catch (error) {
       console.error("Error al generar el documento:", error);
       showSnackbar("¡Algo salió mal!", "error");
@@ -68,7 +73,14 @@ const TableBandejaOficios = ({
   //Metodo para mostrar Acuse
   const handleShowAcuse = async (item) => {
     try {
-      // TODO llenar handleShowAcuse
+      const token = getToken();
+      let documento = await obtenerAcuseCargado(token, item.docId);
+
+      let blob = new Blob([documento], { type: 'application/pdf' });
+      let link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob)
+      link.target = "acuse.pdf"
+      link.click()
     } catch (error) {
       console.error("Error al generar el documento:", error);
       showSnackbar("¡Algo salió mal!", "error");
@@ -82,8 +94,8 @@ const TableBandejaOficios = ({
   };
 
   // Mostrar campos del oficio editables:
-  const handleEditOficio = (item) =>{
-    navigate('/api/workflow/documentoContenido',{
+  const handleEditOficio = (item) => {
+    navigate('/api/workflow/documentoContenido', {
       state: { documentoId: item }
     })
   }
@@ -116,7 +128,7 @@ const TableBandejaOficios = ({
         ) : (
           <Box sx={{ width: "100%" }}>
             <Paper sx={{ width: "100%", mb: 2 }}>
-            <PaginationGeneric
+              <PaginationGeneric
                 pageable={pageable}
                 page={page}
                 setPage={setPage}
@@ -150,7 +162,7 @@ const TableBandejaOficios = ({
                     {bandejas.map((item) => {
                       return (
                         <StyledTableRow
-                          onClick={ () => { handleEditOficio(item.docId) } }
+                          onClick={() => { handleEditOficio(item.docId) }}
                           key={item.docId}
                           hover
                           style={{
@@ -204,7 +216,7 @@ const TableBandejaOficios = ({
                                   : "inherit",
                             }}
                           >
-                          
+
                             {item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}
                           </TableCell>
                           <TableCell
@@ -233,20 +245,21 @@ const TableBandejaOficios = ({
                                 <PrintIcon
                                   className="icon-color"
                                   onClick={(event) => {
-                                    handleShowOficio(item);
                                     event.stopPropagation();
+                                    handleShowAcuse(item);
                                   }}
                                 />
                               </Tooltip>
                             ) : null}
                             {item.estatus !== "CANCELADO" &&
-                            item.bandDigitalizado ? (
+                              item.bandDigitalizado ? (
                               <Tooltip title="Oficio cargado">
                                 <ApprovalIcon
                                   className="icon-color"
                                   onClick={(event) => {
                                     event.stopPropagation();
-                                    handleShowAcuse(item);
+                                    handleShowOficio(item);
+                                    
                                   }}
                                 />
                               </Tooltip>
