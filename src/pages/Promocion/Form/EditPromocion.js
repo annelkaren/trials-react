@@ -61,6 +61,14 @@ export default function EditPromocion() {
   };
 
   const handleSubmitFEJ = async () => {
+    if (!formData.razonEdicion.trim()) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        razonEdicion: "Este campo es obligatorio.",
+      }));
+      return;
+    }
+  
     setModalOpen(true);
   };
 
@@ -212,6 +220,7 @@ export default function EditPromocion() {
                 variant="outlined"
                 value={formData?.razonEdicion}
                 onChange={handleChange}
+                error={!!errors.razonEdicion} 
                 helperText={
                   <Box display="flex" justifyContent="space-between">
                     <span>{errors.razonEdicion}</span>
@@ -219,6 +228,7 @@ export default function EditPromocion() {
                   </Box>
                 }
                 inputProps={{ maxLength: 150 }}
+                required={true} 
               />
             </Box>
           </Box>

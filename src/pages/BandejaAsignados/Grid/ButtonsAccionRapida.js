@@ -46,9 +46,10 @@ const ButtonsAccionRapida = ({
             <Tooltip title="Devolver">
                 <DevolverIcon
                     className="icon-color"
-                    onClick={() =>
-                        devolverExpediente(item.id)
-                    }
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        devolverExpediente(item.id);
+                    }}
                 />
                 </Tooltip>
             }
@@ -62,39 +63,44 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
+            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÖN" &&
 
                 <Tooltip title="Publicar">
                 <PublishIcon
                     className="icon-color"
-                    onClick={() =>
-                        publicarAcuerdo(item.id)
-                    }
+                    onClick={(e) =>{
+                        e.stopPropagation();
+                        publicarAcuerdo(item.id);
+                    }}
                 />
                 </Tooltip>
             }
 
-            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" && 
+            {item.estatus !== "TURNADO" && item.tipoEntrada === "PROMOCIÓN" && 
                 <Tooltip title="Adjuntar"> 
                 <AttachFileIcon
                 className="icon-color"
-                onClick={() =>
-                    adjuntarPromocion(item.id)
-                }
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    adjuntarPromocion(item.id);
+                }}
                 />
                 </Tooltip>
             }
-            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
+            
+            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÓN" &&
                 <Tooltip title="Notificaciones"> 
                 <NotificationsIcon
                 className="icon-color"
-                onClick={() =>
-                    verNotificaciones(item.id)
-                }
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    verNotificaciones(item.id);
+                }}
                 />
                 </Tooltip>
             }
-            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&  
+            
+            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÓN" &&  
                 <Tooltip title="Turnar">
                 <SendIcon
                 className="icon-color"
@@ -105,7 +111,8 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
+            
+            {item.estatus !== "TURNADO" && item.tipoEntrada === "PROMOCIÓN" &&
                 <Tooltip title="Crear Pieza">
                 <DriveFolderUploadIcon
                 className="icon-color"

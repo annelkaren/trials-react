@@ -23,14 +23,14 @@ const token = getToken();
 const [etapaFlag, setEtapaFlag] = useState(false);
 
 useEffect(() => {
-  if(formData.tipoJuicioHijoId){
+  if(formData.tipoJuicioId){
     loadEtapasProcesales();
   }
-}, [token, formData.tipoJuicioHijoId]);
+}, [token, formData.tipoJuicioId]);
 
 const loadEtapasProcesales = async () => {
   try {
-    const response = await fetchEtapasProcesales(token, formData.tipoJuicioHijoId);
+    const response = await fetchEtapasProcesales(token, formData.tipoJuicioId);
     setEtapaProcesal(response);
     setEtapaFlag(true);
   } catch (error) {

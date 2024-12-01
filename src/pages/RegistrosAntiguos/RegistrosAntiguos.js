@@ -312,9 +312,7 @@ export default function RegistrosAntiguos({
   };
 
   const handleClose = () => {
-
-    navigate("/api/workflow/demanda");
-
+    navigate("/home");
   };
 
   const handleRemoveAnexo = (index) => {
