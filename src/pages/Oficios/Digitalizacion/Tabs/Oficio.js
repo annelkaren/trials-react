@@ -1,17 +1,19 @@
-import { Box, Button, Card, CardContent, FormControl, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Editor } from '@tinymce/tinymce-react';
 import { useContext, useRef } from "react";
-import {  obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
+import { obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 
-const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse,  setModalOpenPublicarOficio, idDocumento  }) => {
+const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse, setModalOpenPublicarOficio, idDocumento, errors }) => {
     const editorRef = useRef(null);
     const { getToken } = useContext(keycloakConf);
+    const documentoId = idDocumento;
+
 
     const handleObtenerOficioCargado = async () => {
-        let documentoId = idDocumento;
+
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
@@ -28,7 +30,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
     }
 
     const handleObtenerAcuseCargado = async () => {
-        let documentoId = idDocumento;
+
         try {
             const token = getToken();
             let documento = await obtenerAcuseCargado(token, documentoId);
@@ -50,7 +52,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
     }
 
-    return(
+    return (
         <Grid container spacing={2} sx={{ mt: 2 }}>
 
             <Grid item xs={3}>
@@ -59,15 +61,19 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     <Select
                         name="oficio.tamanioPapel"
                         labelId="select-tamanio-papel-label"
-                        disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
+                        disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
                         value={formData.oficio.tamanioPapel || ""}
                         onChange={handleInputChange}
+                        error={!!errors["oficio.tamanioPapel"]}
                         label="Tamaño de papel"
                     >
                         <MenuItem value="c">Carta</MenuItem>
                         <MenuItem value="o">Oficio</MenuItem>
                     </Select>
                 </FormControl>
+                <FormHelperText sx={{ color: 'red' }}>
+                    {errors["oficio.tamanioPapel"] || ''}
+                </FormHelperText>
             </Grid>
 
 
@@ -82,7 +88,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
 
                 <Button
                     component="label"
-                    disabled={ formData.oficio.rutaAcuse !== "" & formData.oficio.rutaAcuse !== null }
+                    disabled={formData.oficio.rutaAcuse !== "" & formData.oficio.rutaAcuse !== null}
                     role={undefined}
                     variant="contained"
                     onClick={preLoadAcuse}
@@ -111,13 +117,27 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
             <Grid item xs={3}>
                 {formData.oficio.oficioPublicado === "S" && (
                     <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
-                    
+
                         <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
                             <PictureAsPdfIcon sx={{ fontSize: 75, color: "black" }} />
                         </Box>
 
                         <CardContent>
-                            <a href="#" onClick={handleObtenerOficioCargado}>oficio.pdf</a>
+                          
+                            <Typography
+                                variant="body1"
+                                sx={{
+                                    color: "blue",
+                                    textDecoration: "underline",
+                                    cursor: "pointer",
+                                    "&:hover": {
+                                        textDecoration: "none", // Estilo al pasar el mouse
+                                    },
+                                }}
+                                onClick={handleObtenerOficioCargado}
+                            >
+                                oficio.pdf
+                            </Typography>
                         </CardContent>
                     </Card>
                 )}
@@ -133,7 +153,22 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         </Box>
 
                         <CardContent>
-                            <a href="#" onClick={handleObtenerAcuseCargado}>Acuse.pdf</a>
+                           
+                            <Typography
+                                variant="body1"
+                                sx={{
+                                    color: "blue",
+                                    textDecoration: "underline",
+                                    cursor: "pointer",
+                                    "&:hover": {
+                                        textDecoration: "none", 
+                                    },
+                                }}
+                                onClick={handleObtenerAcuseCargado}
+                            >
+                                acuerdo.pdf
+                            </Typography>
+                        
                         </CardContent>
                     </Card>
                 )}
@@ -154,7 +189,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     apiKey='zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589'
                     onInit={(_evt, editor) => editorRef.current = editor}
                     value={formData.oficio.textoEditor}
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
                     onEditorChange={(newValue) =>
                         setFormData((prevState) => ({
                             ...prevState,
@@ -189,9 +224,12 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
                     }}
                 />
+                <FormHelperText sx={{ color: 'red' }}>
+                    {errors["oficio.textoEditor"] || ''}
+                </FormHelperText>
                 <Button
-                disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" } 
-                 type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)} sx={{ mt: 2 }}>
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
+                    type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)} sx={{ mt: 2 }}>
                     <Typography variant="button">Publicar</Typography>
                 </Button>
             </Grid>
