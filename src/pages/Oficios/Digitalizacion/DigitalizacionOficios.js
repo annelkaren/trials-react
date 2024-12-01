@@ -34,7 +34,6 @@ const DigitalizacionOficios = () => {
     const navigate = useNavigate();
 
     const documentoId = location.state.documentoId || {};
-    console.log(documentoId);
     
 
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }

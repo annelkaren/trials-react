@@ -11,11 +11,9 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
     const { getToken } = useContext(keycloakConf);
     const documentoId = idDocumento;
 
-    console.log(documentoId);
-    
 
     const handleObtenerOficioCargado = async () => {
-        console.log(documentoId);
+
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
@@ -32,7 +30,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
     }
 
     const handleObtenerAcuseCargado = async () => {
-        
+
         try {
             const token = getToken();
             let documento = await obtenerAcuseCargado(token, documentoId);
@@ -125,7 +123,21 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         </Box>
 
                         <CardContent>
-                            <a href="#" onClick={handleObtenerOficioCargado}>oficio.pdf</a>
+                          
+                            <Typography
+                                variant="body1"
+                                sx={{
+                                    color: "blue",
+                                    textDecoration: "underline",
+                                    cursor: "pointer",
+                                    "&:hover": {
+                                        textDecoration: "none", // Estilo al pasar el mouse
+                                    },
+                                }}
+                                onClick={handleObtenerOficioCargado}
+                            >
+                                oficio.pdf
+                            </Typography>
                         </CardContent>
                     </Card>
                 )}
@@ -141,7 +153,22 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         </Box>
 
                         <CardContent>
-                            <a href="#" onClick={handleObtenerAcuseCargado}>Acuse.pdf</a>
+                           
+                            <Typography
+                                variant="body1"
+                                sx={{
+                                    color: "blue",
+                                    textDecoration: "underline",
+                                    cursor: "pointer",
+                                    "&:hover": {
+                                        textDecoration: "none", 
+                                    },
+                                }}
+                                onClick={handleObtenerAcuseCargado}
+                            >
+                                acuerdo.pdf
+                            </Typography>
+                        
                         </CardContent>
                     </Card>
                 )}
