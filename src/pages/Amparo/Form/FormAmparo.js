@@ -16,7 +16,6 @@ import {
   InputLabel
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
-import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
 
 export default function FormAmparo({
   carpeta,

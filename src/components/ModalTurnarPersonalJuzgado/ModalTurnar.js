@@ -38,6 +38,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
       const fetchPersonalTurnadoOptions = async () => {
         try {
           const data = await fetchPersonalTurnado(token, { page: 0, size: 20 });
+
           setPersonalTurnadoOptions(data.content);
         } catch (err) {
           setError('Error al cargar personal turnado');
@@ -202,11 +203,11 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
         <Typography mt={3}>Total de elementos seleccionados a turnar: {data.length}</Typography>
 
         <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
-          <Button variant="contained" className="button-save" onClick={handleTurnado}>
-            Turnar
-          </Button>
           <Button id="btnClosePieza" variant="outlined" className="button-close" onClick={onClose}>
             Cerrar
+          </Button>
+          <Button variant="contained" className="button-save" onClick={handleTurnado}>
+            Turnar
           </Button>
         </Box>
       </Box>

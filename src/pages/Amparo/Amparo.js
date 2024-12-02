@@ -227,7 +227,7 @@ export default function Promocion() {
 
       showSnackbar("Amparo generado con éxito", "success");
 
-      const caratula = await getCaratulaPieza(token, documento.id);
+      const caratula = await getCaratulaPieza(token, documento.documentoId);
 
       var blob = new Blob([caratula], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -252,7 +252,7 @@ export default function Promocion() {
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title="¿Generar amparo?"
-        message="Se generará un nuevo amparo en el sistema, con la información proporcionada."
+        message="Se generará un nuevo amparo en el sistema con la información proporcionada."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />

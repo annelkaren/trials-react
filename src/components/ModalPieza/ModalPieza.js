@@ -126,7 +126,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     } else {
       try {
         await adjuntarPieza(token, payload);
-        showSnackbar('Documento adjuntado con éxito a la Pieza', 'success');
+        showSnackbar('Documento adjuntado con éxito a la pieza', 'success');
         handleRefresh();
         onClose(e, "pieza");
       } catch (err) {
