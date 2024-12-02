@@ -196,6 +196,11 @@ const Documentos = ({ item, general }) => {
         '&:last-child td, &:last-child th': {
             border: 0,
         },
+        '&.disabled td': {
+            cursor: 'not-allowed',
+            'pointer-events': 'all',
+            color: '#BABABA'
+        }
     }));
 
     const StyledButtonSave = styled(Button)(({ theme }) => ({
@@ -281,7 +286,7 @@ const Documentos = ({ item, general }) => {
                                     const isItemSelected = isSelected(documento.id);
                                     return (
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
-                                            selected={isItemSelected}
+                                            selected={isItemSelected} className={(documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO")?'disabled':''}
                                         >
                                             <TableCell padding="checkbox">
                                                 <Checkbox
@@ -303,14 +308,14 @@ const Documentos = ({ item, general }) => {
                                             <TableCell>{documento.tipo}</TableCell>
                                             <TableCell>{documento.identificador}</TableCell>
                                             <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
-                                            <TableCell>{documento.observaciones}</TableCell>
+                                            <TableCell>{documento.observaciones  || documento.estatus}</TableCell>
                                             <TableCell>
 
                                                 {(documento.ruta) && (
                                                     <PictureAsPdfIcon onClick={handlePDF} />
                                                 )}
 
-                                                {(documento.tipoCarpeta === 'PIEZA') && (
+                                                {(documento.tipoCarpeta === 'PIEZA' && (documento.estatus !== "CANCELADO" && documento.estatus !== "INTEGRADO")) && (
                                                     <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }}
                                                     />
                                                 )}

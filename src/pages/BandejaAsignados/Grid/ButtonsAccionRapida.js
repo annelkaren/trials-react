@@ -8,13 +8,20 @@ import PublishIcon from '@mui/icons-material/Publish';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
+import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import ObservacionesIcon from '@mui/icons-material/Feedback';
+import { acoplarPieza } from "../../../shared/services/CarpetaService";
 
 const ButtonsAccionRapida = ({
     item,
     handleSingleTurnar,
     handleOpenModal,
-    handleCloseModal
+    handleCloseModal,
+    handleConfirmPieza,
+    setMessageDialogPieza,
+    setTitleDialogConfirm,
+    setButtonCancelLabel,
+    setButtonOkLabel
 }) => {
 
     const devolverExpediente = (id) => {
@@ -40,6 +47,30 @@ const ButtonsAccionRapida = ({
         handleOpenModal(data, "pieza");
     };
 
+    const handleAcoplarPieza = (item, accion) =>{
+        const data = {
+            piezaId: item.id,
+            estatus: accion==="CANCELAR"?"CANCELADO":accion==="INTEGRAR"?"INTEGRADO":""
+        }
+
+        if (accion==="CANCELAR"){
+            setMessageDialogPieza(`Se cancelará la Pieza ${item.expediente} de manera permanente`);
+            setTitleDialogConfirm("¿Cancelar Pieza?");
+            setButtonOkLabel("Si, cancelar");
+            setButtonCancelLabel("No, salir");
+        }
+        
+        if (accion==="INTEGRAR"){
+            setTitleDialogConfirm("¿Integrar Pieza?");
+            setMessageDialogPieza(`Se integrará la Pieza ${item.expediente} al expediente principal`);
+            setButtonOkLabel("Si, integrar");
+            setButtonCancelLabel("No, cancelar");
+        }
+
+        handleOpenModal(data, "confirm");
+
+    };
+
     return (
         <>
             {item.estatus === "Turnado" &&
@@ -63,7 +94,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
-            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÖN" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
 
                 <Tooltip title="Publicar">
                 <PublishIcon
@@ -76,7 +107,7 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
 
-            {item.estatus !== "TURNADO" && item.tipoEntrada === "PROMOCIÓN" && 
+            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" && 
                 <Tooltip title="Adjuntar"> 
                 <AttachFileIcon
                 className="icon-color"
@@ -88,7 +119,7 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
             
-            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÓN" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Notificaciones"> 
                 <NotificationsIcon
                 className="icon-color"
@@ -100,7 +131,7 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
             
-            {item.estatus !== "TURNADO" && item.tipoEntrada !== "PROMOCIÓN" &&  
+            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&  
                 <Tooltip title="Turnar">
                 <SendIcon
                 className="icon-color"
@@ -112,13 +143,37 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
             
-            {item.estatus !== "TURNADO" && item.tipoEntrada === "PROMOCIÓN" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
                 <Tooltip title="Crear Pieza">
                 <DriveFolderUploadIcon
                 className="icon-color"
                 onClick={(e) =>{
                     e.stopPropagation();
                     handleAdjuntarPieza(item);
+                }}
+                />
+                </Tooltip>
+            }
+
+            {item.tipoEntrada==="Pieza" &&
+                <Tooltip title="Integrar Pieza">
+                <DriveFolderUploadIcon
+                className="icon-color"
+                style={{ transform: 'rotate(180deg)' }}
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    handleAcoplarPieza(item, "INTEGRAR");
+                }}
+                />
+                </Tooltip>
+            }
+            {item.tipoEntrada==="Pieza" &&
+                <Tooltip title="Cancelar Pieza">
+                <DoNotDisturbAltIcon
+                className="icon-color"
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    handleAcoplarPieza(item, "CANCELAR");
                 }}
                 />
                 </Tooltip>
