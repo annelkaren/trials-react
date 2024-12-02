@@ -200,7 +200,7 @@ import {
           btnLeft={"No, cancelar"}
           btnRight={"Sí, dar salida"}
         />
-  
+          
         <ToastAlertInfo
           open={toastOpen}
           onClose={handleCloseToast}
