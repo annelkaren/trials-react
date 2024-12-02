@@ -84,7 +84,9 @@ const Acuerdos = ({ item }) => {
     }));
 
     const handleCrearSentencia = () =>{
-
+        navigate('/api/bandeja/expediente/agregarAcuerdo', {
+            state: { item:item, crearSentencia:true }
+        });
     }
 
     return <>

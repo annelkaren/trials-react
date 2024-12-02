@@ -4,17 +4,17 @@ import Acciones from "../../../../../components/Acciones/Acciones";
 import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { validateFields } from "../../../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
-import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
+import { Box,  Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
-import AcuerdoTab from "./Tabs/AcuerdoTab";
+import AcuerdoSentenciaTab from "./Tabs/AcuerdoSentenciaTab";
 import { useNavigate, useLocation } from "react-router-dom";
 import { crearAcuerdo, fetchActualizarAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
 
-const Acuerdo = () => {
+const CrearAcuerdo = () => {
 
     const { getToken } = useContext(keycloakConf);
     const location = useLocation();
-    const { item } = location.state || {};
+    const { item, crearSentencia } = location.state || {};
 
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
@@ -37,7 +37,11 @@ const Acuerdo = () => {
             etapaProcesal: item.etapaProcesal || "",
             resumen: item.resumen || "",
             rubros: item.rubros || [],
-            promocionesRelacionadas: []
+            promocionesRelacionadas: [],
+            tipoSentencia: item.tipoSentencia || "",
+            tipoResolucion: item.tipoResolucion || "",
+            extractoSentencia: item.extractoSentencia || ""
+
         },
         acuerdo: {
             acuerdoId:  item.acuerdoId || "",
@@ -49,8 +53,11 @@ const Acuerdo = () => {
 
     useEffect(() => {
         loadEtapasProcesales();
-        loadRubros();
-        loadTipoAcuerdos();
+        if(!crearSentencia){
+            loadRubros();
+            loadTipoAcuerdos();
+        }
+        
         loadPromociones();
        
     }, [])
@@ -240,7 +247,7 @@ const Acuerdo = () => {
                     <Grid item xs={8}>
                         <Tabs value={tabvalue} onChange={handleTabChange}>
                             <Tab label="General" />
-                            <Tab label="Acuerdo" />
+                            <Tab label={ crearSentencia ? "Sentencia" : "Acuerdo" } />
                         </Tabs>
                     </Grid>
                     <Grid item xs={4}></Grid>
@@ -255,16 +262,18 @@ const Acuerdo = () => {
                             tiposAcuerdos={tiposAcuerdos}
                             promociones={promociones}
                             rubros={rubros}
+                            crearSentencia={crearSentencia}
                         />
                     )}
 
                     {tabvalue === 1 && (
-                        <AcuerdoTab
+                        <AcuerdoSentenciaTab
                             formData={formdata}
                             handleInputChange={handleInputChange}
                             setFormData={setFormData}
                             errors={errors}
                             validacionCampos={validacionCampos}
+                            crearSentencia={crearSentencia}
                         />
                     )}
 
@@ -277,4 +286,4 @@ const Acuerdo = () => {
     )
 }
 
-export default Acuerdo;
+export default CrearAcuerdo;
