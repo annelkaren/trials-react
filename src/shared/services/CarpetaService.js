@@ -186,16 +186,11 @@ export const acoplarPieza = async (token, data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
     
     try{
-        console.log({
-            Authorization: `Bearer ${token}`
-        });
         const response = await axios.post(url, {}, {
             headers:{
                 Authorization: `Bearer ${token}`
             }
         });
-
-        console.log(response.headers);
   
         return response.data;
     } catch (error) {

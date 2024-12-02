@@ -86,7 +86,7 @@ const Documentos = ({ item, general }) => {
             loadDocumentos();
             return;
         }
-        //loadDocumentos(tipoDoc);
+
         setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
 
     };

@@ -49,7 +49,7 @@ const ButtonsAccionRapida = ({
 
     const handleAcoplarPieza = (item, accion) =>{
         const data = {
-            piezaId: item.id,
+            piezaId: item.carpetaId,
             estatus: accion==="CANCELAR"?"CANCELADO":accion==="INTEGRAR"?"INTEGRADO":""
         }
 
