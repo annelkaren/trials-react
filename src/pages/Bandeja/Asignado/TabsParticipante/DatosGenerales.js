@@ -7,13 +7,12 @@
   import fetchListTipoPartes from '../../../TipoPartes/TipoPartesService';
   import { fetchPersonasDocumento } from '../../../Personas/PersonasService';
 
-  // props de AgregarParticipante
   const DatosGenerales = ({
     participante, 
     onInputChange, 
     handleFechaNacimientoChange, 
     token,
-    handleTipoChange
+    onNombreTipoChange
   }) => {
     
     const location = useLocation();
@@ -26,12 +25,13 @@
     const [enRepresentacion, setEnRepresentacion] = useState([]); 
     const [tipos, setTipos] = useState([]); 
     const [errors, setErrors] = useState("");
-
+    
     const curpRegex =
   /^[A-Z]{1}[AEIOU]{1}[A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM]{1}[A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]{1}[0-9]{1}$/;
 
   const rfcRegex =
   /^([A-ZÑ&]{3,4})[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])([A-Z0-9]{3})?$/;
+
 
     const [item, setItem] = useState(() => {
       const storedItem = localStorage.getItem('currentItem');
@@ -44,11 +44,21 @@
       }
     }, [locationItem]);
 
-    const tipoPersona = participante.tipoPersona ;
-    const tipo = participante.tipo ;
+    const tipoPersona = participante.tipoPersona;
+    const tipo = participante.tipo;
 
-    const camposVisibles = validCombinations[`${tipo}_${tipoPersona}`] || [];  
-    
+    const getNombreTipoById = (id) => {
+      const tipoEncontrado = tipos.find(tipo => tipo.id === id);
+      return tipoEncontrado ? tipoEncontrado.nombre : 'Tipo no encontrado';
+  };
+
+  const nombreTipo = getNombreTipoById(tipo);
+  useEffect(() => {
+    onNombreTipoChange(nombreTipo);
+}, [nombreTipo, onNombreTipoChange]);
+
+    const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];  
+
     const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);
 
     const handleInputChange = (e) => {
@@ -110,14 +120,22 @@
     }
   };
 
-    const getTipoParte = (tipo) => {
-      if (tipo.includes("Actor")) {
-          return "Actor";
-      }
-      if (tipo.includes("Demandado")) {
-          return "Demandado";
-      }
-      return tipo; 
+
+  const getTipoParte = (tipo) => {
+    const nombreObtenido = getNombreTipoById(tipo)
+    let newTipo;   
+
+    const tipoStr = nombreObtenido.toLowerCase(); 
+
+    if (tipoStr.includes("actor")) {
+      newTipo = "Actor";  
+    }
+    
+    if (tipoStr.includes("demandado")) {
+      newTipo = "Demandado";  
+    }
+
+    return newTipo;
   };
 
     const loadEnRepresentacion = async () => {
@@ -125,7 +143,7 @@
         setEnRepresentacion([]); 
         return;
       }
-  
+
       try {
        const data = await fetchPersonasDocumento(token, item.id, getTipoParte(participante.tipo));
         setEnRepresentacion(data);
@@ -159,10 +177,11 @@
       loadEnRepresentacion();
       loadTipos();
     },[item]);
-
+  
     useEffect(() => {
       loadEnRepresentacion();
-    }, [participante.tipo, participante.tipoPersona]); 
+    }, [participante.tipo, participante.tipoPersona]);
+
 
     return (
       <Box p={4}>
@@ -173,11 +192,11 @@
               <Select
                 name="tipo"
                 value={participante.tipo || ''}
-                onChange={(e) => handleTipoChange(e.target.value)}
+                onChange={(e) => onInputChange('tipo', e.target.value)}
                 label="Tipo"
               >
                 {tipos.map((tipo) => (
-                  <MenuItem key={tipo.id} value={tipo.nombre}>
+                  <MenuItem key={tipo.id} value={tipo.id}>
                     {tipo.nombre}
                   </MenuItem>
                 ))}
@@ -191,7 +210,6 @@
               value={participante.nombre}
               onChange={handleInputChange}
               label="Nombre"
-              required
               sx={{ marginBottom: 2 }}
             />
             )}
@@ -212,7 +230,7 @@
               <InputLabel>Nacionalidad</InputLabel>
               <Select
                 name="nacionalidad"
-                value={participante.nacionalidad}
+                value={participante.nacionalidad.id || participante.nacionalidad}
                 onChange={handleInputChange}
                 label="Nacionalidad"
               >
@@ -233,7 +251,6 @@
              onChange={handleInputChange}
              onBlur={(e) => validateRFC(e.target.value)}
              label="RFC"
-             required
              error={!!errors.rfc}
              helperText={errors.rfc || ""}
              sx={{ marginBottom: 2 }}
@@ -262,7 +279,7 @@
                 onChange={handleInputChange}
                 label="Selecciona tipo de persona"
               >
-                <MenuItem value="Fisica">Fisica</MenuItem>
+                <MenuItem value="Fisica">Física</MenuItem>
                 <MenuItem value="Moral">Moral</MenuItem>
               </Select>
             </FormControl>
@@ -312,7 +329,6 @@
              onChange={handleInputChange}
              onBlur={(e) => validateCURP(e.target.value)}
              label="CURP"
-             required
              error={!!errors.curp}
              helperText={errors.curp || ""}
              sx={{ marginBottom: 2 }}
@@ -323,7 +339,7 @@
               <InputLabel>Tipo de defensor</InputLabel>
               <Select
                 name="tipoDefensor"
-                value={participante.tipoDefensor || ''}
+                value={participante.tipoDefensor ?? ''}
                 onChange={handleInputChange}
                 label="Tipo de defensor"
               >
@@ -357,7 +373,6 @@
             name="fechaNacimiento"
             value={participante.fechaNacimiento}
             onChange={handleFechaNacimientoChange}
-            required
             label="Fecha de nacimiento"
             sx={{ marginBottom: 2 }}
             inputProps={{
@@ -385,7 +400,7 @@
               <InputLabel>Estado civil</InputLabel>
               <Select
                 name="estadoCivil"
-                value={participante.estadoCivil}
+                value={participante.estadoCivil ?? ''}
                 onChange={handleInputChange}
                 label="Estado civil"
               >
@@ -407,7 +422,7 @@
               label="En representación de"
             >
                {(enRepresentacion ?? []).map((representacion) => (
-                <MenuItem key={representacion.id} value={representacion.nombreCompleto}>
+                <MenuItem key={representacion.id} value={representacion.id}>
                   {representacion.nombreCompleto}
                 </MenuItem>
               ))}

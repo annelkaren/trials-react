@@ -6,13 +6,13 @@ import { fetchEstados } from '../../../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
 import validCombinations from './validCombinations';
 
-const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona}) => {
+const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona, isEdit}) => {
   const [tiposDomicilios, setTipoDomicilio] = useState([]);
   const [paisesResidencia, setPaisesResidencia] = useState([]);
   const [estados, setEstados] = useState([]);
   const [municipios, setMunicipios] = useState([]);
-  const [paisSeleccionado, setPaisSeleccionado] = useState("484");
-
+  const [paisSeleccionado, setPaisSeleccionado] = useState('');
+  const [paisMx, setPaisMx] = useState('');
   const [hideAllFields, setHideAllFields] = useState(false);
 
   useEffect(() => {
@@ -29,14 +29,14 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
   
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+
     onInputChange(name, value); 
   
     if (name === 'pais') {
       setPaisSeleccionado(value); 
      
-      if (value === "484") {
-        loadEstados(); 
-        loadMunicipios(""); 
+      if (value === paisMx?.id) {
+        loadEstados();  
       } else {
         onInputChange('estado', '');
         onInputChange('municipio', '');
@@ -44,7 +44,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         setMunicipios([]);
       }
     }  else if (name === 'estado') {
-      if (paisSeleccionado === "484" && value) {
+      if (paisSeleccionado === paisMx?.id && value) {
         const estadoSeleccionado = estados.find(estado => estado.name === value);
         if (estadoSeleccionado) {
           loadMunicipios(estadoSeleccionado.id);
@@ -68,6 +68,18 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
     try {
       const paisesResidenciaData = await fetchPaises(token);
       setPaisesResidencia(paisesResidenciaData);
+      const paisMx = paisesResidenciaData.find((pais)=> pais.codeAlpha2 === 'MX');
+      
+      if(paisMx && !isEdit) {
+        setPaisSeleccionado(paisMx.id);
+        setPaisMx(paisMx);
+        onInputChange('pais', paisMx.id); 
+      }
+
+      if(isEdit){
+        setPaisSeleccionado(participante?.pais?.id);
+      }
+
     } catch (error) {
       console.error('Error al obtener paises:', error);
     }
@@ -78,9 +90,25 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
       const estadosData = await fetchEstados(token);
       setEstados(estadosData);
     } catch (error) {
-      console.error('Error al obtener los estados:', error);
+      console.error("Error al cargar estados:", error);
     }
   };
+  
+  useEffect(() => {
+    if (paisSeleccionado === paisMx?.id) {
+      loadEstados();
+    }
+  }, [paisSeleccionado, paisMx]);
+  
+  useEffect(() => {
+    if (estados.length > 0 && participante?.estado) {
+      const nombreEstado = participante.estado;
+      const currentEstado = estados.find((estado) => estado?.name === nombreEstado);
+      if (currentEstado) {
+        loadMunicipios(currentEstado.id);
+      }
+    }
+  }, [estados, participante?.estado]);
 
   const loadMunicipios = async (estadoId) => {
     try {
@@ -95,7 +123,6 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
     loadTiposDomicilio();
     loadPaises();
     loadEstados();
-    loadMunicipios();
   }
   
   useEffect(() => {
@@ -114,13 +141,13 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             <InputLabel>País de residencia</InputLabel>
             <Select
               name="pais"
-              value={participante.pais || paisSeleccionado}
+              value={paisSeleccionado || ''}
               onChange={handleInputChange}
               label="País de residencia"
               
             >
                {paisesResidencia.map((pais) => (
-                <MenuItem key={pais.codeNumeric} value={pais.codeNumeric}>{pais.nombre}</MenuItem>
+                <MenuItem key={pais.id} value={pais.id}>{pais.nombre}</MenuItem>
               ))}
             </Select>
           </FormControl>
@@ -130,7 +157,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         {/* Columna 2: Estado */}
         <Grid item xs={12} md={4}>
         <FormControl fullWidth sx={{ marginBottom: 2 }}>
-    {paisSeleccionado === "484" ? (
+      {paisSeleccionado === paisMx?.id ? (
       <React.Fragment>
         <InputLabel>Estado</InputLabel>
         <Select
@@ -161,7 +188,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
 {/* Columna 3: Municipio/Ciudad */}
 <Grid item xs={12} md={4}>
   <FormControl fullWidth sx={{ marginBottom: 2 }}>
-    {paisSeleccionado === "484" ? (
+    {paisSeleccionado === paisMx?.id ? (
       <React.Fragment>
         <InputLabel>Ciudad</InputLabel>
         <Select
@@ -174,7 +201,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             <MenuItem key={municipio.id} value={municipio.name}>
               {municipio.name}
             </MenuItem>
-          ))}
+          ))} 
         </Select>
       </React.Fragment>
     ) : (
@@ -255,12 +282,14 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             <InputLabel>Tipo de domicilio</InputLabel>
             <Select
               name="tipoDomicilio"
-              value={participante.tipoDomicilio || ''}
+              value={participante.tipoDomicilio ?? ''}
               onChange={handleInputChange}
               label="Tipo de domicilio"
             >
               {tiposDomicilios.map((tipo) => (
-                <MenuItem key={tipo.clave} value={tipo.clave}>{tipo.etiqueta}</MenuItem>
+                <MenuItem key={tipo.clave} value={tipo.clave}>
+                  {tipo.etiqueta}
+                </MenuItem>
               ))}
             </Select>
           </FormControl>
@@ -274,7 +303,6 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.correoElectronico}
             onChange={handleInputChange}
             label="Correo electrónico"
-            required
             sx={{ marginBottom: 2 }}
           />
         </Grid>
