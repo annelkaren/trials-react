@@ -171,32 +171,37 @@ const CrearAcuerdo = () => {
     const validacionCampos = (publicarAcuerdo) => {
            
         let rules = {
-            "general.tipoAcuerdo": { required: true },
+            "general.tipoAcuerdo": { required: !crearSentencia },
             "general.fechaResolucion": { required: true },
             "general.etapaProcesal": { required: true },
-            "general.rubros": { required: true },
-            "general.resumen": { required: true },
+            "general.rubros": { required: !crearSentencia },
+            "general.resumen": { required: !crearSentencia },
+            "general.tipoSentencia": { required: crearSentencia },
+            "general.tipoResolucion": { required: crearSentencia },
+            "general.extractoSentencia": { required: crearSentencia },
             "acuerdo.tamanioPapel": { required: true },
             "acuerdo.textoEditor": { required: true }
+          
         }
 
         let validationErrors = validateFields(formdata, rules, showAlertValidate);
 
         //valdiaciones de arreglos:
-        if (formdata.general.rubros.length === 0) {
+        if (formdata.general.rubros.length === 0  && !crearSentencia) {
             validationErrors['general.rubros'] = "Es necesario elegir al menos un rubro";
         }
-
+        
         const erroresGeneral =  Object.keys(validationErrors).some(key => key.includes('general'));
         const erroresAcuerdoTab =  Object.keys(validationErrors).some(key => key.includes('acuerdo'));
         
         if(erroresGeneral){ setTabValue(0) }
-        if (erroresAcuerdoTab) { setTabValue(1) } 
+        else if (erroresAcuerdoTab) { setTabValue(1) } 
 
         setErrors(validationErrors);
         
         if (Object.keys(validationErrors).length === 0) {
-            handlerSave(publicarAcuerdo);
+            alert("Mandamos a guardar")
+            //handlerSave(publicarAcuerdo);
         }
       
     }
