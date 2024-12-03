@@ -163,3 +163,40 @@ export const adjuntarPieza = async (token, data) => {
     }
   
 };
+
+export const fetchDocumentosPiezas = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
+  
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+  
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener los documentos de la carpeta:', error);
+        throw error;
+    }
+  
+};
+
+export const acoplarPieza = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
+    
+    try{
+        const response = await axios.post(url, {}, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+  
+        return response.data;
+    } catch (error) {
+        console.error('Error al actualizar la pieza:', error);
+        throw error;
+    }
+  
+};
+

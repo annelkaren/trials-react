@@ -10,6 +10,9 @@ import Acciones from '../../../../components/Acciones/Acciones';
 import ConfirmationModal from '../../../../components/Modal/ConfirmationModal';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { addNewParticipant } from './Service/ParticipanteService';
+import { useLocation } from 'react-router-dom';
+import { getParticipanteById, updateParticipante} from './Service/ParticipanteService';
+
 
 const AgregarParticipante = () => {
     const [activeTab, setActiveTab] = useState(0);
@@ -17,10 +20,9 @@ const AgregarParticipante = () => {
 
     const { showSnackbar } = useToastAlertValidation(); 
 
-
     const initialParticipante = {
         datosGenerales: {
-            tipo: [],
+            tipo: [''],
             nombre: '',
             pseudonimo: '',
             nacionalidad: '',
@@ -32,17 +34,17 @@ const AgregarParticipante = () => {
             tipoPersona: '',
             apellidoMaterno: '',
             fechaNacimiento: '',
-            estadoCivil: '',
+            estadoCivil: null,
             razonSocial: '',
             cedula: '',
-            tipoDefensor: '',
+            tipoDefensor: null,
             adscripcion: '',
             enRepresentacion: '',
             idCarpeta: ''
         },
 
         datosContacto: {
-            pais: "484",
+            pais: null,
             estado: '',
             municipio: '',
             codigoPostal: '',
@@ -50,25 +52,25 @@ const AgregarParticipante = () => {
             calle: '',
             numeroExterior: '',
             numeroInterior: '',
-            tipoDomicilio: '',
+            tipoDomicilio: null,
             correoElectronico: '',
             telefono: '',
         },
         datosEstadistica: {
             escolaridad: '',
-            paisNacimiento: "Estados Unidos Mexicanos",
-            condicionMigratoria: '',
-            lenguaExtranjeraDetalle: '',
-            profesion: '',
+            paisNacimiento: null,
+            condicionMigratoria: null,
+            lenguaExtranjera: '',
+            profesion: null,
             entidadNacimiento: '',
             lenguaIndigena: '',
-            grupoVulnerable: '',
+            grupoVulnerable: null,
             recibePercepciones: '',
             dicapacidad: '',
             municipioNacimiento: '',
             sabeLeer: false,
-            ingresosMensuales: '',
-            frecuenciaIngreso: '',
+            ingresosMensuales: null,
+            frecuenciaIngreso: null,
             lugarTrabajo: '',
             hablaEspanol: false,
             senias: '',
@@ -76,7 +78,16 @@ const AgregarParticipante = () => {
             datosPrivados: false,
             detallesDependientes: '',
             tieneDependientes: '',
-            documento: ''
+            documentoIdentificacion: '',
+            hablaLenguaIndigena: false,
+            perteneceGrupoVulnerable: false,
+            tieneBienes: false,
+            tieneSeniasParticulares: false,
+            perteneceGrupoEtnico: false,
+            tieneReligion: false, 
+            tieneDependientes: false,
+            hablaLenguaExtranjera: false,
+            religion: ''
         }
     };
 
@@ -86,7 +97,13 @@ const AgregarParticipante = () => {
     const [openDialog, setOpenDialog] = useState(false);
     const { getToken } = useContext(KeycloakConf);
     const token = getToken(); 
-  
+
+    const location = useLocation();
+    const { participanteId, isEdit } = location.state || {}; 
+
+    const [nombreTipo, setNombreTipo] = useState('');
+
+
     const [currentDateTime, setCurrentDateTime] = useState({
         date: new Date().toLocaleDateString(),
         time: new Date().toLocaleTimeString(),
@@ -105,7 +122,7 @@ const AgregarParticipante = () => {
             ...initialParticipante,
             datosGenerales: {
                 ...initialParticipante.datosGenerales,
-                tipo: [newTipo], 
+                tipo: newTipo, 
             }
         });
     };
@@ -127,7 +144,7 @@ const AgregarParticipante = () => {
                 ...prevData,
                 [section]: {
                     ...prevData[section],
-                    [name]: value || ""
+                    [name]: value === null || value === '' ? null : value,  
                 }
             };
         });
@@ -157,20 +174,51 @@ const AgregarParticipante = () => {
         return age;
     };
 
+    const transformToOnlyIds = (data) => {
+        const transformSection = (section) => {
+            return Object.keys(section).reduce((acc, key) => {
+                const value = section[key];
+                if (value && typeof value === 'object' && value.id) {
+                    acc[key] = value.id; 
+                } else if (Array.isArray(value)) {
+                   
+                    acc[key] = value.map(item => item && typeof item === 'object' && item.id ? item.id : item);
+                } else {
+                    acc[key] = value;
+                }
+                return acc;
+            }, {});
+        };
+    
+        return {
+            datosGenerales: transformSection(data.datosGenerales),
+            datosContacto: transformSection(data.datosContacto),
+            datosEstadistica: transformSection(data.datosEstadistica)
+        };
+    };
+
     const handleSubmit = () => {
         setModalOpen(true);
-    };
+           
+    const participanteTransformado = transformToOnlyIds(participante);
+    setParticipante(participanteTransformado);
+};
 
     
     const handleConfirm = async () => {
-        setModalOpen(false); 
+        setModalOpen(true); 
         try {
-            const response = await addNewParticipant(token, participante);
-            showSnackbar("Participante generado con éxito", "success");
-            navigate('/api/bandeja/asignados');  
+            if (isEdit && participanteId) {
+                await updateParticipante(token, participanteId, participante);
+                showSnackbar("Participante actualizado con éxito", "success");
+            } else {
+                await addNewParticipant(token, participante);
+                showSnackbar("Participante generado con éxito", "success");
+            }
+            navigate('/api/bandeja/asignados');
         } catch (error) {
             console.error("Error al guardar el participante:", error);
-            showSnackbar("Hubo un error al generar el participante", "error");
+            showSnackbar("Hubo un error al generar o actualizar el participante", "error");
         }
     };
 
@@ -184,6 +232,23 @@ const AgregarParticipante = () => {
         return () => clearInterval(interval);
     }, []);    
 
+    //EDITAR
+    useEffect(() => {
+        if (isEdit && participanteId) {
+            const fetchParticipant = async () => {
+                try {
+                    const response = await getParticipanteById(token, participanteId);
+                    setParticipante(response);
+                } catch (error) {
+                    console.error("Error al cargar los datos del participante:", error);
+                }
+            };
+    
+            fetchParticipant();
+        }
+    }, [isEdit, participanteId, token]);
+    
+    
     return (
         <Grid container spacing={2} alignItems="center" sx={{ width: '100%' }}>
             <Acciones accion1={handleSubmit} accion2={handleCancelClick}/>         
@@ -214,42 +279,54 @@ const AgregarParticipante = () => {
                                     ...prevData,
                                     datosGenerales: {
                                         ...prevData.datosGenerales,
-                                        tipo: value
+                                        tipo: value,
                                     }
                                 }));
                             }
                         }}
                         handleFechaNacimientoChange={handleFechaNacimientoChange}
+                        onNombreTipoChange={setNombreTipo}
                         handleTipoChange={handleTipoChange} 
+                                        
+
+                        
                     />
                 )}
                 {activeTab === 1 && (
                     <DatosContacto token={token}
                         participante={participante.datosContacto}
                         onInputChange={(name, value) => onInputChange("datosContacto", name, value)}
-                        tipoSeleccionado={participante.datosGenerales.tipo}
+                        tipoSeleccionado={participante.datosGenerales.tipoNombre}
                         tipoPersona={participante.datosGenerales.tipoPersona}
+                        isEdit={isEdit}
                     />
                 )}
                 {activeTab === 2 && (
                     <DatosEstadistica token={token}
                         participante={participante.datosEstadistica}
                         onInputChange={(name, value) => onInputChange("datosEstadistica", name, value)}
-                        tipoSeleccionado={participante.datosGenerales.tipo}
+                        nombreTipo={nombreTipo} 
                         tipoPersona={participante.datosGenerales.tipoPersona}
+                        isEdit={isEdit}
                     />
                 )}
             </Box>
 
-            <ConfirmationModal
-                open={modalOpen} 
-                onClose={() => setModalOpen(false)} 
-                onConfirm={handleConfirm} 
-                title="¿Guardar participante?"
-                message="Se generará un nuevo registro"
-                confirmationButton="Sí, generar"
-                closeButton="No, cancelar"
-            />
+            {modalOpen && (
+                <ConfirmationModal
+                    open={modalOpen}
+                    onClose={() => setModalOpen(false)}
+                    onConfirm={handleConfirm}
+                    title={isEdit ? "¿Actualizar participante?" : "¿Guardar participante?"}
+                    message={
+                        isEdit
+                            ? "Se actualizarán los datos del participante existente."
+                            : "Se generará un nuevo registro."
+                    }
+                    confirmationButton="Sí, generar"
+                    closeButton="No, cancelar"
+                />
+            )}
         </Grid>
     );
 };

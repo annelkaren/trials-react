@@ -15,6 +15,7 @@ import {
   DialogActions,
   Button,
   IconButton,
+  dividerClasses,
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../assets/Glosario";
@@ -23,14 +24,13 @@ import { deleteParticipante } from "../../../../BandejaAsignados/BandejaAsignado
 import keycloakConf from "../../../../../api/keycloakConf";
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
-
-
+import { useNavigate } from 'react-router-dom'; 
 
 
 const TablaActores = ({ data, tipo, onDelete }) => {
   const [open, setOpen] = useState(false);
   const { getToken } = useContext(keycloakConf);
-
+  const navigate = useNavigate();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
@@ -38,6 +38,7 @@ const TablaActores = ({ data, tipo, onDelete }) => {
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
   const [actorToDelete, setActorToDelete] = useState(null);
+  let isEdit = false;
 
   const handleOpen = () => {
     setOpen(true);
@@ -86,6 +87,10 @@ const TablaActores = ({ data, tipo, onDelete }) => {
     setToastOpen(false);
   };
 
+  const handleRowEditClick = (personaId, isEdit) => {
+    isEdit = true;
+    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit} });
+  };
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
     "&:nth-of-type(odd)": {
@@ -111,7 +116,12 @@ const TablaActores = ({ data, tipo, onDelete }) => {
               </TableHead>
               <TableBody>
                 {data.map((persona) => (
-                  <StyledTableRow key={persona.id} hover style={{ cursor: "pointer" }}>
+                  
+                  
+                  <StyledTableRow key={persona.id} hover style={{ cursor: "pointer" }}
+                  onClick={() => handleRowEditClick(persona.id, isEdit)}
+                  >
+
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
                     <TableCell>

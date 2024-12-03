@@ -13,8 +13,8 @@ import { useToastAlertValidation } from "../../../components/Alert/ToastAlertVal
 
 import DigitalizarAcuseModal from "../../../components/Modal/ModalDigitalizacionAcuse";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import General from "./general/General";
-import Oficio from "./oficio/Oficio";
+import General from "./Tabs/General";
+import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const DigitalizacionOficios = () => {
@@ -32,9 +32,10 @@ const DigitalizacionOficios = () => {
     const fileInputRefAcuse = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
+
+    const documentoId = location.state.documentoId || {};
     
-    const { documentoId:idDocument } = location.state || {};
-    
+
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
     const [formData, setFormData] = useState({
@@ -65,7 +66,6 @@ const DigitalizacionOficios = () => {
     }, []);
 
     const loadOficio = async () => {
-        let documentoId = idDocument;
         try {
             const token = getToken();
             const oficio = await obtenerDatosOficio(token, documentoId);
@@ -102,24 +102,43 @@ const DigitalizacionOficios = () => {
     };
 
     const actualizarInformacion = async () => {
+        const rules = {
+            'oficio.textoEditor': { required: true },
+            'oficio.tamanioPapel': { required: true }
+        };
+
+        const errors = validateFields(formData, rules, showAlertValidate);
+
+        if (Object.keys(errors).length > 0) {
+            setErrors(errors);
+            setTabValue(1);
+            return false;
+        }
+
+        setErrors({});
+
         const data = {
-            idOficio: idDocument, //actualizar con el id del documento
+            idOficio: documentoId,
             dependencia: formData.general.dependencia,
             asunto: formData.general.asunto,
             tamanioPapel: formData.oficio.tamanioPapel === '' ? ' ' : formData.oficio.tamanioPapel,
             nombreAcuse: "",
             comentario: formData.oficio.comentario,
             textoEditor: formData.oficio.textoEditor
-        }
+        };
 
         try {
             const token = getToken();
-            let response = await actualizarOficio(token, data);
+            await actualizarOficio(token, data);
             showAlertValidate('Información actualizada exitosamente.', 'success', '¡Excelente!');
+            return true;
         } catch (error) {
-
+            console.error("Error al actualizar la información:", error);
+            return false;
         }
-    }
+    };
+
+
 
     const handleTabChange = (event, tabnewValue) => {
         setTabValue(tabnewValue);
@@ -156,7 +175,13 @@ const DigitalizacionOficios = () => {
     };
 
     const handlePublicarOficio = async () => {
-        let documentoId = idDocument;
+
+        const isUpdated = await actualizarInformacion();
+        if (!isUpdated) {
+            console.warn("Validación fallida o error al actualizar la información.");
+            return;
+        }
+
         try {
             const token = getToken();
             const oficio = await publicarOficio(token, documentoId, "S");
@@ -169,18 +194,17 @@ const DigitalizacionOficios = () => {
                         oficioPublicado: "S",
                     },
                 }));
-
-
                 showAlertValidate('Oficio publicado exitosamente.', 'success', '¡Excelente!');
             } else {
                 showSnackbar('Ha ocurrido un error', 'error');
             }
-
-
         } catch (error) {
-            console.log("Error al actualizar el oficio");
+            console.error("Error en el flujo de publicación del oficio:", error);
+            showSnackbar("Error inesperado al publicar el oficio.", "error");
         }
-    }
+    };
+
+
 
     const handleSaveAcuseFile = async (formTemp) => {
         const rules = {
@@ -206,7 +230,7 @@ const DigitalizacionOficios = () => {
 
         // hacemos la petición al end point:
         const data = {
-            documentoId: idDocument,
+            documentoId: documentoId,
             file: formTemp.acuseFile,
             estado: formTemp.estatusAcuse,
             fechaEntrega: formTemp.fechaEntregaOficio,
@@ -221,12 +245,12 @@ const DigitalizacionOficios = () => {
             } else {
                 showAlertValidate("Error al guardar la información", "error", "Error al guardar");
             }
-          } catch (error) {
+        } catch (error) {
             showAlertValidate("Error al guardar la información", "error", "Error al guardar");
             console.log(error);
-          }
-          
-          setModalOpenUploadAcuse(false);
+        }
+
+        setModalOpenUploadAcuse(false);
     };
 
 
@@ -238,7 +262,7 @@ const DigitalizacionOficios = () => {
     const handleCancelOficio = async () => {
         try {
             const token = getToken();
-            let documentoId = idDocument;  
+
             let response = await cancelarOficio(token, documentoId);
             showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
@@ -252,8 +276,8 @@ const DigitalizacionOficios = () => {
     }
 
     return <>
-        <Acciones accion1={actualizarInformacion} accion2={ handleBackBandejaOficios } />
-        
+        <Acciones accion1={actualizarInformacion} accion2={handleBackBandejaOficios} />
+
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
@@ -282,7 +306,8 @@ const DigitalizacionOficios = () => {
                 setModalOpenUploadAcuse={setModalOpenUploadAcuse}
                 setModalOpenPublicarOficio={setModalOpenPublicarOficio}
                 handleObtenerAcuseCargado={handleObtenerAcuseCargado}
-                idDocumento={idDocument}
+                idDocumento={documentoId}
+                errors={errors}
             />
         )}
 

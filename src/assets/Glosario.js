@@ -43,7 +43,8 @@ const Glosario = {
   AccionesRapidas: "Acciones rapidas",
   numCarpeta: "Número de carpeta",
   lugar: "Lugar",
-  fecha: "Fecha"
+  fecha: "Fecha",
+  organoJurisdiccional: "Órgano jurisdiccional",
 };
 
 export default Glosario;

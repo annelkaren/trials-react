@@ -45,6 +45,21 @@ const Asignado = () => {
     const handleTabChange = (event, newValue) => {
         setTabValue(newValue);
     };
+    
+    const verifyShowAudiencias = () => {
+        if (!general.etapaProcesal) return false;
+        if (!general.materia) return false;
+        if (!general.tipoSistema) return false;
+        const materiaLower = general.materia.toLowerCase();
+        const tipoSistemaLower = general.tipoSistema.toLowerCase();
+        
+        if (materiaLower === "laboral" && tipoSistemaLower === "tradicional") return false;
+        if (materiaLower === "exhorto") return false;
+        if (materiaLower === "pieza") return false;
+
+        return true;
+    };
+       
 
     const toopTips = () => {
 
@@ -68,8 +83,8 @@ const Asignado = () => {
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="General" />
                 <Tab label="Documentos" />
-                <Tab label="Acuerdos" />
-                <Tab label="Audiencias" />
+                {general.etapaProcesal && (<Tab label="Acuerdos" />)}
+                {verifyShowAudiencias() && (<Tab label="Audiencias" />)}
                 <Tab label="Histórico" />
             </Tabs>
         </Grid>

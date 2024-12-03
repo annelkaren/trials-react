@@ -1,25 +1,26 @@
 import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  styled,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
+    Box,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    FormControl,
+    Grid,
+    InputLabel,
+    MenuItem,
+    Paper,
+    Select,
+    styled,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Checkbox
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
@@ -27,105 +28,86 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaService";
+import { getDocumento } from "../../BandejaService";
+import keycloakConf from "../../../../api/keycloakConf";
+import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 
-const Documentos = ({item, general}) => {
-  const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
-  const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
+const Documentos = ({ item, general }) => {
+    const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
+    const [open, setOpen] = useState(false);
+    const { getToken } = useContext(keycloakConf);
+    //variables de documentos
+    const [pageable, setPageable] = useState([]);
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [documentosData, setDocumentos] = useState([]);
+    const [key, setKey] =useState('');
+    const navigate = useNavigate();
+    const [tipoDocumentoData, setTipoDocumentos] = useState([
+        { id: "ALL", nombre: "General" },
+        { id: "PROMO", nombre: "Promoción" },
+        { id: "AMPARO", nombre: "Amparo" },
+        { id: "PIEZA", nombre: "Pieza" },
+        { id: "OFICIO", nombre: "Oficio" },
+        { id: "DEMANDA", nombre: "Presentación de Demanda" }
+    ]);
+    const [selected, setSelected] = useState([]);
+    const [searchQuery, setSearchQuery] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-  //variables de documentos
-  const [pageable, setPageable] = useState([]);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
-  const [documentosData, setDocumentos] = useState([]);
-  const [tipoDocumentoData, setTipoDocumentos] = useState([
-    { id: 1, nombre: "General" },
-    { id: 2, nombre: "Promoción" },
-    { id: 3, nombre: "Amparo" },
-    { id: 4, nombre: "Pieza" },
-    { id: 5, nombre: "Oficio" },
-    { id: 6, nombre: "pieza" },
-    { id: 7, nombre: "Presentación de Demanda" },
-  ]);
+    const [openModalPieza, setOpenModalPieza] = useState(false);
+    const [modalDataPieza, setModalDataPieza] = useState([]);
 
     useEffect(() => {
-        loadDocumentos(); 
+        loadDocumentos();
     }, []);
 
-  const loadDocumentos = async () => {
-    //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
+    const loadDocumentos = async (key='') => {
+        setLoading(true);
+        //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
+        const token = getToken();
 
-    try {
-      const documentosData = {
-        content: [
-          {
-            id: 1,
-            origen: "Oficialia Común",
-            tipo: "Promoción",
-            identificador: "123456",
-            fechaRecepcion: new Date().toISOString(),
-            observaciones: "Requerimiento",
-          },
-          {
-            id: 2,
-            origen: "Secretario",
-            tipo: "Amparo",
-            identificador: "22456",
-            fechaRecepcion: new Date().toISOString(),
-            observaciones: "Urgente",
-          },
-          {
-            id: 3,
-            origen: "Secretario",
-            tipo: "Pieza",
-            identificador: "000122/2024/AM01",
-            fechaRecepcion: new Date().toISOString(),
-            observaciones: "",
-          },
-          {
-            id: 4,
-            origen: "Oficial Mayor",
-            tipo: "Oficio",
-            identificador: "22156",
-            fechaRecepcion: new Date().toISOString(),
-            observaciones: "Entrega directa",
-          },
-          {
-            id: 5,
-            origen: "Oficial Mayor",
-            tipo: "Pieza",
-            identificador: "000122/2024/AC01",
-            fechaRecepcion: new Date().toISOString(),
-            observaciones: "",
-          },
-          {
-            id: 6,
-            origen: "Oficialia Común",
-            tipo: "Presentación de Demanda",
-            identificador: "1123545",
-            fechaRecepcion: new Date().toISOString(),
-            observaciones: "",
-          },
-        ],
-        page: {
-          number: 0,
-          size: 25,
-          totalElements: 4,
-          totalPages: 1,
-        },
-      };
-      setDocumentos(documentosData.content);
-      setPageable(documentosData.page);
-    } catch (error) {
-    } finally {
+        try {
+            const documentosData = await fetchDocumentosPiezas(token, item);
+            setDocumentos(documentosData.content);
+            setPageable(documentosData.page)
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleTipoDocumentoChange = (e) => { 
+        const tipoDoc = e.target.value;
+
+        if (tipoDoc==="ALL"){
+            loadDocumentos();
+            return;
+        }
+
+        setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
+
+    };
+
+    const handlePieza = (documentoId) => {
+
+        const data = {
+            carpetaId: item.carpetaId,
+            expediente: item.expediente,
+            documentos: documentoId ? [{ id: documentoId, expediente: "" }] : selected.map((i) => ({ id: i, expediente: "" }))
+        };
+
+        handleOpenModal(data, "pieza");
     }
-  };
 
-  const handleTipoDocumentoChange = () => {};
+    const handleAmparo = () => {
+        navigate('/api/workflow/amparo', {
+            state: { item, url: '/api/bandeja/expediente' },
 
-  const handlePieza = () => {};
-
-  const handleAmparo = () => {};
+        });
+    }
 
     const handleOficio = () => {
         navigate('/api/workflow/oficio', {
@@ -133,27 +115,100 @@ const Documentos = ({item, general}) => {
         });
     }
 
-  const handleExhorto = () => {
-    navigate("/api/workflow/exhorto/salida", { state: { item, general } });
-  };
+    const handleExhorto = () => {
+        navigate("/api/workflow/exhorto/salida", { state: { item, general } });
+    };
 
-  const handleOpen = () => {
-    setOpen(true);
-  };
+    const handleOpen = () => {
+        setOpen(true);
+    };
 
-  // Función para cerrar el modal
-  const handleClose = () => {
-    setOpen(false);
-  };
+    // Función para cerrar el modal
+    const handleClose = () => {
+        setOpen(false);
+    };
 
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    "&:nth-of-type(odd)": {
-      backgroundColor: theme.palette.action.hover,
-    },
-    "&:last-child td, &:last-child th": {
-      border: 0,
-    },
-  }));
+    const handleOpenModal = (items, modal = "") => {
+        setModalDataPieza(items);
+        setOpenModalPieza(true);
+
+    };
+
+    const handleCloseModal = (event, modal = "") => {
+
+        if (modal && modal === "pieza") {
+            setOpenModalPieza(false);
+            setModalDataPieza({});
+        }
+
+        setOpenModalPieza(false);
+
+    };
+
+    const handlePDF = async () => {
+        const token = getToken();
+
+        try {
+            const documento = await getDocumento(token, item.id);
+            let blob = new Blob([documento], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = item.ruta;
+            link.click();
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+            //showSnackbar("¡Algo salió mal!", "error");
+        }
+    };
+
+    const handleSelectRow = (id) => {
+        const selectedIndex = selected.indexOf(id);
+        let newSelected = [];
+
+        if (selectedIndex === -1) {
+            newSelected = newSelected.concat(selected, id);
+        } else if (selectedIndex === 0) {
+            newSelected = newSelected.concat(selected.slice(1));
+        } else if (selectedIndex === selected.length) {
+            newSelected = newSelected.concat(selected.slice(0, -1));
+        } else if (selectedIndex > 0) {
+            newSelected = newSelected.concat(
+                selected.slice(0, selectedIndex),
+                selected.slice(selectedIndex + 1)
+            );
+        }
+
+        setSelected(newSelected);
+    };
+
+    const handleRefresh = () => {
+        setSearchQuery('');
+        setPage(0);
+        loadDocumentos();
+    };
+
+    const isSelected = (id) => selected.indexOf(id) !== -1;
+
+    const StyledTableRow = styled(TableRow)(({ theme }) => ({
+        '&:nth-of-type(odd)': {
+            backgroundColor: theme.palette.action.hover,
+        },
+        '&:last-child td, &:last-child th': {
+            border: 0,
+        },
+        '&.disabled td': {
+            cursor: 'not-allowed',
+            'pointer-events': 'all',
+            color: '#BABABA'
+        }
+    }));
+
+    const StyledButtonSave = styled(Button)(({ theme }) => ({
+        '&:disabled': {
+            cursor: 'not-allowed',
+            'pointer-events': 'all'
+        }
+    }))
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
@@ -163,7 +218,7 @@ const Documentos = ({item, general}) => {
                     <Select
                         labelId="select-juzgado-label"
                         value={tipoDocumentoSelected?.id || ''}
-                        onChange={handleTipoDocumentoChange}
+                        onChange={(e)=>{handleTipoDocumentoChange(e)}}
                         label="Tipo de documento"
                         required
                     >
@@ -179,9 +234,9 @@ const Documentos = ({item, general}) => {
             <Grid item xs={2}></Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handlePieza}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0}>
                     Pieza
-                </Button>
+                </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
@@ -205,7 +260,7 @@ const Documentos = ({item, general}) => {
 
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
-                <RefreshButton onClick={loadDocumentos} />
+                <RefreshButton onClick={handleRefresh} />
             </Box>
         </Box>
 
@@ -215,49 +270,72 @@ const Documentos = ({item, general}) => {
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
+                                <TableCell className='table-header'></TableCell>
                                 <TableCell className='table-header'>Origen</TableCell>
                                 <TableCell className='table-header'>Tipo</TableCell>
                                 <TableCell className='table-header'>Identificador</TableCell>
                                 <TableCell className='table-header'>Fecha de recepción</TableCell>
                                 <TableCell className='table-header'>Observaciones</TableCell>
-                                <TableCell className='table-header'>Acciones rapidas</TableCell>
-
-
+                                <TableCell className='table-header'>Acciones</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {(documentosData ?? [])
                                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                .map((documento) => (
-                                    <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}>
-                                        <TableCell>{documento.origen}</TableCell>
-                                        <TableCell>{documento.tipo}</TableCell>
-                                        <TableCell>{documento.identificador}</TableCell>
-                                        <TableCell>{documento.fechaRecepcion}</TableCell>
-                                        <TableCell>{documento.observaciones}</TableCell>
-                                        <TableCell>
+                                .map((documento) => {
+                                    const isItemSelected = isSelected(documento.id);
+                                    return (
+                                        <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
+                                            selected={isItemSelected} className={(documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO")?'disabled':''}
+                                        >
+                                            <TableCell padding="checkbox">
+                                                <Checkbox
+                                                    checked={isItemSelected}
+                                                    disabled={
+                                                        documento.tipoCarpeta === "PIEZA"
+                                                    }
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                    }
+                                                    }
+                                                    onChange={(e) => {
+                                                        handleSelectRow(documento.id)
+                                                    }
+                                                    }
+                                                />
+                                            </TableCell>
+                                            <TableCell>{documento.origen}</TableCell>
+                                            <TableCell>{documento.tipo}</TableCell>
+                                            <TableCell>{documento.identificador}</TableCell>
+                                            <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
+                                            <TableCell>{documento.observaciones  || documento.estatus}</TableCell>
+                                            <TableCell>
 
-                                            {(documento.tipo != 'Pieza') && (
-                                                <PictureAsPdfIcon />
-                                            )}
+                                                {(documento.ruta) && (
+                                                    <PictureAsPdfIcon onClick={handlePDF} />
+                                                )}
 
-                                            {(documento.tipo == 'Pieza') && (
-                                                <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }} />
-                                            )}
+                                                {(documento.tipoCarpeta === 'PIEZA' && (documento.estatus !== "CANCELADO" && documento.estatus !== "INTEGRADO")) && (
+                                                    <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }}
+                                                    />
+                                                )}
 
-                                            {(documento.tipo != 'Pieza') && (
-                                                <DriveFolderUploadIcon onClick={handleOpen} />
-                                            )}
+                                                {(documento.tipoCarpeta !== 'PIEZA') && (
+                                                    <DriveFolderUploadIcon
+                                                        onClick={() => {
+                                                            handlePieza(documento.id);
+                                                        }} />
+                                                )}
 
-                                            {(documento.tipo != 'Promoción' && documento.tipo != 'Amparo' && documento.tipo != 'Presentación de Demanda') && (
-                                                <DoNotDisturbAltIcon />
-                                            )}
+                                                {(documento.tipo === 'OFICIO') && (
+                                                    <DoNotDisturbAltIcon />
+                                                )}
 
-                                        </TableCell>
+                                            </TableCell>
 
 
-                                    </StyledTableRow>
-                                ))}
+                                        </StyledTableRow>);
+                                })}
                             {documentosData.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
@@ -286,6 +364,13 @@ const Documentos = ({item, general}) => {
                     <Button onClick={handleClose} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
+
+            <ModalPieza
+                open={openModalPieza}
+                onClose={handleCloseModal}
+                data={modalDataPieza}
+                handleRefresh={handleRefresh}
+            />
         </Box>
     </>)
 }

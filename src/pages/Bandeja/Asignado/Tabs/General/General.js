@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box, Button, Divider, Grid, Typography, TextField } from "@mui/material";
+import { Box, Button, Divider, Grid, Typography, TextField, Tooltip } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -10,7 +10,7 @@ import { fetchInfoExpediente } from '../../../../../shared/services/CarpetaServi
 import { useExpediente } from '../../../../../components/Breadcrumb/ExpedienteContext';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
-import { useNavigate } from 'react-router-dom'; // Importar useNavigate
+import { useNavigate } from 'react-router-dom'; 
 
 const demandTypeConfig = {
     laboral: {
@@ -188,11 +188,13 @@ const General = ({item, general, setGeneral}) => {
         </Box>
 
         <Box display="flex" alignItems="center" justifyContent="space-between">
+        <Tooltip title="Agregar participante">
             <IconButton onClick={handleNewParticipante}>
                 <PersonAddIcon />
             </IconButton>
+        </Tooltip>
         </Box>
-        <Typography variant="h5">Participantes</Typography>
+        <Typography variant="h7">Participantes</Typography>
 
         {general.participantes.map((participante, index) => (
 

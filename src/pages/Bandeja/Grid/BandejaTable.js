@@ -160,6 +160,9 @@ const BandejaTable = ({
                     {text.TipoEntrada}
                   </TableCell>
                   <TableCell className="table-header">
+                    {text.organoJurisdiccional}
+                  </TableCell>
+                  <TableCell className="table-header">
                     {text.FechaHora}
                   </TableCell>
                   <TableCell className="table-header">
@@ -174,6 +177,7 @@ const BandejaTable = ({
                     <TableCell>{item.expediente}</TableCell>
                     <TableCell>{item.materia}</TableCell>
                     <TableCell>{item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}</TableCell>
+                    <TableCell>{item.organoJurisdiccional}</TableCell>
                     <TableCell>
                       {" "}
                       {new Date(item.fechaRegistro).toLocaleString()}{" "}

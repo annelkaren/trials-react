@@ -8,13 +8,20 @@ import PublishIcon from '@mui/icons-material/Publish';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
+import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import ObservacionesIcon from '@mui/icons-material/Feedback';
+import { acoplarPieza } from "../../../shared/services/CarpetaService";
 
 const ButtonsAccionRapida = ({
     item,
     handleSingleTurnar,
     handleOpenModal,
-    handleCloseModal
+    handleCloseModal,
+    handleConfirmPieza,
+    setMessageDialogPieza,
+    setTitleDialogConfirm,
+    setButtonCancelLabel,
+    setButtonOkLabel
 }) => {
 
     const devolverExpediente = (id) => {
@@ -40,15 +47,40 @@ const ButtonsAccionRapida = ({
         handleOpenModal(data, "pieza");
     };
 
+    const handleAcoplarPieza = (item, accion) =>{
+        const data = {
+            piezaId: item.carpetaId,
+            estatus: accion==="CANCELAR"?"CANCELADO":accion==="INTEGRAR"?"INTEGRADO":""
+        }
+
+        if (accion==="CANCELAR"){
+            setMessageDialogPieza(`Se cancelará la Pieza ${item.expediente} de manera permanente`);
+            setTitleDialogConfirm("¿Cancelar Pieza?");
+            setButtonOkLabel("Si, cancelar");
+            setButtonCancelLabel("No, salir");
+        }
+        
+        if (accion==="INTEGRAR"){
+            setTitleDialogConfirm("¿Integrar Pieza?");
+            setMessageDialogPieza(`Se integrará la Pieza ${item.expediente} al expediente principal`);
+            setButtonOkLabel("Si, integrar");
+            setButtonCancelLabel("No, cancelar");
+        }
+
+        handleOpenModal(data, "confirm");
+
+    };
+
     return (
         <>
             {item.estatus === "Turnado" &&
             <Tooltip title="Devolver">
                 <DevolverIcon
                     className="icon-color"
-                    onClick={() =>
-                        devolverExpediente(item.id)
-                    }
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        devolverExpediente(item.id);
+                    }}
                 />
                 </Tooltip>
             }
@@ -67,9 +99,10 @@ const ButtonsAccionRapida = ({
                 <Tooltip title="Publicar">
                 <PublishIcon
                     className="icon-color"
-                    onClick={() =>
-                        publicarAcuerdo(item.id)
-                    }
+                    onClick={(e) =>{
+                        e.stopPropagation();
+                        publicarAcuerdo(item.id);
+                    }}
                 />
                 </Tooltip>
             }
@@ -78,22 +111,26 @@ const ButtonsAccionRapida = ({
                 <Tooltip title="Adjuntar"> 
                 <AttachFileIcon
                 className="icon-color"
-                onClick={() =>
-                    adjuntarPromocion(item.id)
-                }
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    adjuntarPromocion(item.id);
+                }}
                 />
                 </Tooltip>
             }
+            
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Notificaciones"> 
                 <NotificationsIcon
                 className="icon-color"
-                onClick={() =>
-                    verNotificaciones(item.id)
-                }
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    verNotificaciones(item.id);
+                }}
                 />
                 </Tooltip>
             }
+            
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&  
                 <Tooltip title="Turnar">
                 <SendIcon
@@ -105,6 +142,7 @@ const ButtonsAccionRapida = ({
                 />
                 </Tooltip>
             }
+            
             {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
                 <Tooltip title="Crear Pieza">
                 <DriveFolderUploadIcon
@@ -112,6 +150,30 @@ const ButtonsAccionRapida = ({
                 onClick={(e) =>{
                     e.stopPropagation();
                     handleAdjuntarPieza(item);
+                }}
+                />
+                </Tooltip>
+            }
+
+            {item.tipoEntrada==="Pieza" &&
+                <Tooltip title="Integrar Pieza">
+                <DriveFolderUploadIcon
+                className="icon-color"
+                style={{ transform: 'rotate(180deg)' }}
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    handleAcoplarPieza(item, "INTEGRAR");
+                }}
+                />
+                </Tooltip>
+            }
+            {item.tipoEntrada==="Pieza" &&
+                <Tooltip title="Cancelar Pieza">
+                <DoNotDisturbAltIcon
+                className="icon-color"
+                onClick={(e) =>{
+                    e.stopPropagation();
+                    handleAcoplarPieza(item, "CANCELAR");
                 }}
                 />
                 </Tooltip>
