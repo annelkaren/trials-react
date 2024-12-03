@@ -87,16 +87,6 @@ const CrearAcuerdo = () => {
 
     };
 
-    const loadTipoAcuerdos = async () => {
-        const token = getToken();
-        try {
-            let rubros = await fetchTipoAcuerdos(token, item.id);
-            setTiposAcuerdos(rubros);
-        } catch (error) {
-            console.log("Ha ocurrido un error: ", error);
-
-        }
-    }
 
     const loadPromociones = async () => {
         const token = getToken();
