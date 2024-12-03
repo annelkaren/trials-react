@@ -140,7 +140,7 @@ const CrearAcuerdo = () => {
                 fechaResolucion: formdata.general.fechaResolucion,
                 etapaProcesal: formdata.general.etapaProcesal,
                 rubros: isAcuerdo ? formdata.general.rubros : undefined,
-                promocionesRelacionadas: isAcuerdo ? formdata.general.promocionesRelacionadas : undefined,
+                promocionesRelacionadas:  formdata.general.promocionesRelacionadas,
                 tipoResolucion: !isAcuerdo ? formdata.general.tipoResolucion : undefined,
                 extractoSentencia: !isAcuerdo ? formdata.general.extractoSentencia : undefined,
                 tamanioPapel: formdata.acuerdo.tamanioPapel,
