@@ -9,7 +9,7 @@ export const fetchPersonas = async (token, page = 0, size = 25, sort = '', searc
       params: {
         page,           
         size,           
-        sort,           
+        sort, 
         searchQuery     
       },
     });
