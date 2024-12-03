@@ -4,11 +4,11 @@ import Acciones from "../../../../../components/Acciones/Acciones";
 import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { validateFields } from "../../../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
-import { Box,  Grid, Tab, Tabs } from "@mui/material";
+import { Box, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoSentenciaTab from "./Tabs/AcuerdoSentenciaTab";
 import { useNavigate, useLocation } from "react-router-dom";
-import { crearAcuerdo, fetchActualizarAcuerdo, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
+import { crearAcuerdo, fetchActualizarAcuerdo, fetchActualizarSentencia, fetchCrearSentencia, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchPublicarSentencia, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
 
 const CrearAcuerdo = () => {
 
@@ -44,7 +44,8 @@ const CrearAcuerdo = () => {
 
         },
         acuerdo: {
-            acuerdoId:  item.acuerdoId || "",
+            sentenciaId: item.sentenciaId || "",
+            acuerdoId: item.acuerdoId || "",
             tamanioPapel: item.tamanioPapel || "",
             textoEditor: item.textoEditor || "",
             acuerdoPublicado: ""
@@ -52,36 +53,39 @@ const CrearAcuerdo = () => {
     });
 
     useEffect(() => {
-        loadEtapasProcesales();
-        if(!crearSentencia){
-            loadRubros();
-            loadTipoAcuerdos();
+        loadData(() => fetchEtapasProcesaes(getToken(), tipoJuicio), setEtapasProcesales, "Etapas procesales")
+        if (!crearSentencia) {
+            loadData(() => fetchRubrosAutoComplete(getToken(), 0, 200, item.id, ""), setRubros, "Rubros");
+            loadData(() => fetchTipoAcuerdos(getToken(), item.id), setTiposAcuerdos)
         }
-        
+
         loadPromociones();
-       
+
     }, [])
 
-    const loadEtapasProcesales = async () => {
-        const token = getToken();
+    const loadData = async (fetchFunction, setFieldState, typeData, setFieldPagination = false, funfinally = false) => {
         try {
-            let etapasProcesales = await fetchEtapasProcesaes(token, tipoJuicio);
-            setEtapasProcesales(etapasProcesales);
-        } catch (error) {
-            console.log(error);
-        }
-    }
+            const response = await fetchFunction();
+            if ('content' in response) {
+                await setFieldState(response.content || []);
+                //se agrega paginación si aplicara:
+                if (setFieldPagination) {
+                    setFieldPagination(response.page);
+                }
+            }
+            else {
+                await setFieldState(response || []);
+            }
 
-    const loadRubros = async (query = "") => {
 
-        const token = getToken();
-        try {
-            let rubros = await fetchRubrosAutoComplete(token, 0, 200, item.id, query);
-            setRubros(rubros.content);
         } catch (error) {
-            console.log("Ha ocurrido un error: ", error);
+            console.error(`Error al obtener los ${typeData}`, error);
         }
-    }
+        finally {
+            if (funfinally) { funfinally() }
+        }
+
+    };
 
     const loadTipoAcuerdos = async () => {
         const token = getToken();
@@ -100,16 +104,16 @@ const CrearAcuerdo = () => {
 
         try {
             let promociones = await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion);
-            
+
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
             setFormData(prevState => ({
                 ...prevState,
                 general: {
                     ...prevState.general,
-                    promocionesRelacionadas: promocionesSeleccionadas 
+                    promocionesRelacionadas: promocionesSeleccionadas
                 }
             }));
-            
+
             setPromociones(promociones);
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
@@ -117,59 +121,63 @@ const CrearAcuerdo = () => {
         }
     }
 
-    const handlerSave = async (publicarAcuerdo=false) => {
+    const handlerSave = async ({ tipo = 'acuerdo', publicar = false }) => {
+        const isAcuerdo = tipo === 'acuerdo';
+
         try {
+
             const dataSend = {
-                acuerdoId: formdata.acuerdo.acuerdoId,
+                ...(isAcuerdo
+                    ? { acuerdoId: formdata.acuerdo.acuerdoId }
+                    : { sentenciaId: formdata.acuerdo.sentenciaId }),
                 carpetaId: item.carpetaId,
                 documentoId: item.id,
-                tipoAcuerdo: formdata.general.tipoAcuerdo,
+                tipoAcuerdo: isAcuerdo ? formdata.general.tipoAcuerdo : undefined,
+                tipoSentencia: !isAcuerdo ? formdata.general.tipoSentencia : undefined,
                 fechaResolucion: formdata.general.fechaResolucion,
                 etapaProcesal: formdata.general.etapaProcesal,
-                rubros: formdata.general.rubros,
-                promocionesRelacionadas: formdata.general.promocionesRelacionadas,
+                rubros: isAcuerdo ? formdata.general.rubros : undefined,
+                promocionesRelacionadas: isAcuerdo ? formdata.general.promocionesRelacionadas : undefined,
+                tipoResolucion: !isAcuerdo ? formdata.general.tipoResolucion : undefined,
+                extractoSentencia: !isAcuerdo ? formdata.general.extractoSentencia : undefined,
                 tamanioPapel: formdata.acuerdo.tamanioPapel,
                 textoEditor: formdata.acuerdo.textoEditor,
-                resumen: formdata.general.resumen
-            }
+                resumen: isAcuerdo ? formdata.general.resumen : undefined,
+            };
 
-            if(publicarAcuerdo){
-                let response = await fetchPublicarAcuerdo(getToken(), dataSend);
-                navigate('/api/workflow/acuerdo/acuerdoNotificacion',{
-                     state:{ item:response }
-                })
-                
-                showAlertValidate('Acuerdo publicado con éxito ', 'success', '¡Excelente!');
-            }else{
-                if(formdata.acuerdo.acuerdoId){
-                    let response = await fetchActualizarAcuerdo(getToken(), dataSend);
-                    console.log(response);
-                    
-                    showAlertValidate('Acuerdo actualizado con éxito ', 'success', '¡Excelente!');
-                }else{
-                   
-                    let response = await crearAcuerdo(getToken(), dataSend);
-                    setFormData((prevState) => ({
-                        ...prevState,
-                        acuerdo: {
-                            ...prevState.acuerdo,
-                            acuerdoId: response.id
-                        }
-                    }));
-                       
-                    loadPromociones();
-                    showAlertValidate('Acuerdo generado con éxito ', 'success', '¡Excelente!');
-                }
-            }
-           
+            const handleSuccess = (message) => {
+                showAlertValidate(message, 'success', '¡Excelente!');
+            };
 
+            let response;
+            if (publicar) {
+                response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(getToken(), dataSend);
+                navigate('/api/workflow/acuerdo/acuerdoNotificacion', { state: { item: response } });
+                handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} publicada con éxito`);
+            } else if (isAcuerdo ? formdata.acuerdo.acuerdoId : formdata.acuerdo.sentenciaId) {
+                response = await (isAcuerdo ? fetchActualizarAcuerdo : fetchActualizarSentencia)(getToken(), dataSend);
+                handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} actualizada con éxito`);
+            } else {
+                response = await (isAcuerdo ? crearAcuerdo : fetchCrearSentencia)(getToken(), dataSend);
+                setFormData((prevState) => ({
+                    ...prevState,
+                    acuerdo: {
+                        ...prevState.acuerdo,
+                        ...(isAcuerdo ? { acuerdoId: response.id } : { sentenciaId: response.id }),
+                    },
+                }));
+                loadPromociones();
+                handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} generada con éxito`);
+            }
         } catch (error) {
-
+            console.error(`Error al guardar el ${isAcuerdo ? 'acuerdo' : 'sentencia'}`, error);
         }
     };
 
-    const validacionCampos = (publicarAcuerdo) => {
-           
+
+
+    const validacionCampos = (publicar) => {
+
         let rules = {
             "general.tipoAcuerdo": { required: !crearSentencia },
             "general.fechaResolucion": { required: true },
@@ -181,35 +189,35 @@ const CrearAcuerdo = () => {
             "general.extractoSentencia": { required: crearSentencia },
             "acuerdo.tamanioPapel": { required: true },
             "acuerdo.textoEditor": { required: true }
-          
+
         }
 
         let validationErrors = validateFields(formdata, rules, showAlertValidate);
 
         //valdiaciones de arreglos:
-        if (formdata.general.rubros.length === 0  && !crearSentencia) {
+        if (formdata.general.rubros.length === 0 && !crearSentencia) {
             validationErrors['general.rubros'] = "Es necesario elegir al menos un rubro";
         }
-        
-        const erroresGeneral =  Object.keys(validationErrors).some(key => key.includes('general'));
-        const erroresAcuerdoTab =  Object.keys(validationErrors).some(key => key.includes('acuerdo'));
-        
-        if(erroresGeneral){ setTabValue(0) }
-        else if (erroresAcuerdoTab) { setTabValue(1) } 
+
+        const erroresGeneral = Object.keys(validationErrors).some(key => key.includes('general'));
+        const erroresAcuerdoTab = Object.keys(validationErrors).some(key => key.includes('acuerdo'));
+
+        if (erroresGeneral) { setTabValue(0) }
+        else if (erroresAcuerdoTab) { setTabValue(1) }
 
         setErrors(validationErrors);
-        
+
         if (Object.keys(validationErrors).length === 0) {
-            alert("Mandamos a guardar")
-            //handlerSave(publicarAcuerdo);
+            const tipo = crearSentencia ? "sentencia" : "acuerdo";
+            handlerSave({ tipo, publicar });
         }
-      
+
     }
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
 
-        
+
         // Verificar si el campo es uno que necesita la función de limpieza
         const caracterValue = (formatos[name] || ((val) => val))(value);
 
@@ -239,20 +247,20 @@ const CrearAcuerdo = () => {
 
     const handleCancelButton = () => {
         navigate('/api/bandeja/expediente', {
-            state: { item:item, tabnav:2 }
+            state: { item: item, tabnav: 2 }
         })
     }
 
     return (
         <>
-            <Acciones accion1={ () => { validacionCampos(false) }} accion2={ handleCancelButton } textoAccion2="CERRAR" />
-            
+            <Acciones accion1={() => { validacionCampos(false) }} accion2={handleCancelButton} textoAccion2="CERRAR" />
+
             <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
                 <Grid container spacing={2} sx={{ mt: 2 }}>
                     <Grid item xs={8}>
                         <Tabs value={tabvalue} onChange={handleTabChange}>
                             <Tab label="General" />
-                            <Tab label={ crearSentencia ? "Sentencia" : "Acuerdo" } />
+                            <Tab label={crearSentencia ? "Sentencia" : "Acuerdo"} />
                         </Tabs>
                     </Grid>
                     <Grid item xs={4}></Grid>
