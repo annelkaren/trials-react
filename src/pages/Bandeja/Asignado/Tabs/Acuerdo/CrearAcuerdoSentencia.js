@@ -53,39 +53,52 @@ const CrearAcuerdo = () => {
     });
 
     useEffect(() => {
-        loadData(() => fetchEtapasProcesaes(getToken(), tipoJuicio), setEtapasProcesales, "Etapas procesales")
+        // Cargar etapas procesales
+        loadData({
+            fetchFunction: () => fetchEtapasProcesaes(getToken(), tipoJuicio),
+            setFieldState: setEtapasProcesales,
+            typeData: "Etapas procesales"
+        });
+    
         if (!crearSentencia) {
-            loadData(() => fetchRubrosAutoComplete(getToken(), 0, 200, item.id, ""), setRubros, "Rubros");
-            loadData(() => fetchTipoAcuerdos(getToken(), item.id), setTiposAcuerdos)
+            // Cargar rubros
+            loadData({
+                fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 200, item.id, ""),
+                setFieldState: setRubros,
+                typeData: "Rubros"
+            });
+    
+            // Cargar tipos de acuerdos
+            loadData({
+                fetchFunction: () => fetchTipoAcuerdos(getToken(), item.id),
+                setFieldState: setTiposAcuerdos,
+                typeData: "Tipos de acuerdos"
+            });
         }
-
+    
         loadPromociones();
+    }, []);
 
-    }, [])
-
-    const loadData = async (fetchFunction, setFieldState, typeData, setFieldPagination = false, funfinally = false) => {
+    const loadData = async ({ fetchFunction, setFieldState, typeData, setFieldPagination, onFinally }) => {
         try {
             const response = await fetchFunction();
-            if ('content' in response) {
-                await setFieldState(response.content || []);
-                //se agrega paginación si aplicara:
-                if (setFieldPagination) {
-                    setFieldPagination(response.page);
-                }
+    
+            // Manejo del contenido principal
+            const data = response?.content || response || [];
+            await setFieldState(data);
+    
+            // Manejo de la paginación si la hay
+            if (setFieldPagination && response?.page) {
+                setFieldPagination(response.page);
             }
-            else {
-                await setFieldState(response || []);
-            }
-
-
+    
         } catch (error) {
-            console.error(`Error al obtener los ${typeData}`, error);
+            console.error(`Error al obtener los ${typeData}:`, error);
+        } finally {
+            onFinally?.();
         }
-        finally {
-            if (funfinally) { funfinally() }
-        }
-
     };
+    
 
 
     const loadPromociones = async () => {
