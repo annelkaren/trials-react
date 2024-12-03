@@ -64,6 +64,7 @@ import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhor
 
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
+import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
 
 const router = createBrowserRouter([
   {
@@ -522,6 +523,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <VistaAudienciaGeneral />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/librogobierno',
+        element: (
+          <ProtectedRoute>
+            <LibroGobierno />
           </ProtectedRoute>
         )
       },

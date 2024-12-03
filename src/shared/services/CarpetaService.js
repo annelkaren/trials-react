@@ -200,3 +200,24 @@ export const acoplarPieza = async (token, data) => {
   
 };
 
+export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') => {
+    try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/librogobierno`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        params: {
+          page,
+          size,
+          key,
+          sort: 'id,asc',
+        },
+      });
+  
+      return response.data;
+    } catch (error) {
+      console.error('Error al obtener el libro de gobierno:', error);
+      throw error;
+    }
+};
+
