@@ -118,9 +118,9 @@ export const crearAcuerdo = async (token, acuerdoData) => {
 };
 
 //cambiarURL
-export const fetchCrearSentencia = async (token, acuerdoData) => {
+export const fetchCrearSentencia = async (token, sentenciaData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearAcuerdo', acuerdoData, {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearSentencia', sentenciaData, {
           headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json'
@@ -128,7 +128,7 @@ export const fetchCrearSentencia = async (token, acuerdoData) => {
       });
       return response.data;
   } catch (error) {
-      console.error('Error al crear el acuerdo:', error);
+      console.error('Error al crear la sentencia:', error);
       throw error;
   }
 };
