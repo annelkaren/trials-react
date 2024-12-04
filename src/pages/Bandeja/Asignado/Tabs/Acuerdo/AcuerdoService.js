@@ -117,6 +117,22 @@ export const crearAcuerdo = async (token, acuerdoData) => {
   }
 };
 
+//cambiarURL
+export const fetchCrearSentencia = async (token, sentenciaData) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearSentencia', sentenciaData, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al crear la sentencia:', error);
+      throw error;
+  }
+};
+
 
 
 export const fetchActualizarAcuerdo = async (token, data) => {
@@ -135,9 +151,42 @@ export const fetchActualizarAcuerdo = async (token, data) => {
   }
 };
 
+// cambiar URL
+export const fetchActualizarSentencia = async (token, data) => {
+  try {
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          },
+
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar el registro:', error);
+      throw error;
+  }
+};
+
 
 
 export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al publicar el acuerdo:', error);
+      throw error;
+  }
+};
+
+//TODO: CAMBIAR URL
+export const fetchPublicarSentencia = async (token, acuerdoData) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData, {
           headers: {
