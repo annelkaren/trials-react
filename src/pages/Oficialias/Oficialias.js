@@ -9,6 +9,7 @@ import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlert
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import RefreshButton from '../../components/Button/RefreshButton';
+import SearchInput from "../../components/Search/SearchInput"
 
 const Oficialias = () => {
 
@@ -22,17 +23,18 @@ const Oficialias = () => {
   const [itemToDelete, setItemToDelete] = useState(null);
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
-  const loadOficialias = async () => {
+  const loadOficialias = async (searchQuery="") => {
     setLoading(true);
     const token = getToken();
     try {
       const [oficialiasData] = await Promise.all([
-        fetchOficialias(token, page, rowsPerPage),
+        fetchOficialias(token, page, rowsPerPage,"",searchQuery),
       ]);
 
       // Agrupar materias por oficialía
@@ -161,12 +163,24 @@ const Oficialias = () => {
 
   return (
     <div>
-      <Box mb={2} display="flex" >
+      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center" >
+      <Box ml={2}>
         <Link to="/api/core/oficialias/crear_oficialia">
           <ButtonAdd ariaLabel="añadir nueva oficialia" />
         </Link>
         &nbsp;
         <RefreshButton onClick={handleRefresh} />
+        </Box>
+        <Box flexBasis="300px" ml={2}>
+                <SearchInput
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar..."
+                    ariaLabel="Campo de busqueda para instituciones"
+                    tooltipTitle="Escriba para buscar"
+                    onKeyDown={(e) => e.key === 'Enter' && loadOficialias(searchQuery)}
+                />
+        </Box>
       </Box>
       <Box>
         {loading ? <p>Cargando...</p> : (
