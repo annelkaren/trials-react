@@ -10,16 +10,20 @@ import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
 import keycloakConf from "../../../../api/keycloakConf";
 import texto from '../../../../assets/Glosario';
+import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
+
 const Acuerdos = ({ item }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const { getToken } = useContext(keycloakConf);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
+    const [promociones, setPromociones] = useState([]);
 
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
+    const [openPromociones, setOpenPromociones] = useState(false);
     useEffect(() => {
         loadAcuerdos();
     }, []);
@@ -39,12 +43,22 @@ const Acuerdos = ({ item }) => {
     }
 
     // Función para abrir el modal
-    const handleOpen = () => {
+    const handleOpen = (modal) => {
+        if (modal && modal==="promociones"){
+            setOpenPromociones(true);
+            return;
+        }
         setOpen(true);
     };
 
+
+
     // Función para cerrar el modal
-    const handleClose = () => {
+    const handleClose = (modal) => {
+        if (modal && modal==="promociones"){
+            setOpenPromociones(false);
+            return;
+        }
         setOpen(false);
     };
 
@@ -83,6 +97,18 @@ const Acuerdos = ({ item }) => {
         },
     }));
 
+    const getPromocionesAcuerdos = async (acuerdoId) => {
+        const token = getToken();
+
+        try {
+            const response = await fetchPromocionesAcuerdos(acuerdoId);
+            setPromociones(response);
+        }catch(error){
+            console.log(error);
+        }
+        
+    }
+
     return <>
 
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
@@ -119,27 +145,19 @@ const Acuerdos = ({ item }) => {
                                         <TableCell>{acuerdo.fechaPublicacion}</TableCell>
                                         <TableCell>{acuerdo.resumen}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
-
                                         <TableCell>
-
-
-                                            <IconButton onClick={handleOpen}>
+                                            <IconButton onClick={(e)=>handleOpen()}>
                                                 <TaskIcon />
                                             </IconButton>
-
-                                            <IconButton onClick={handleOpen}>
+                                            <IconButton onClick={(e)=>handleOpen()}>
                                                 <NotificationsNoneIcon />
                                             </IconButton>
-
-
-                                            <IconButton>
+                                            <IconButton onClick={(e)=>{
+                                                e.stopPropagation();
+                                                handleOpen("promociones")}}>
                                                 <LibraryBooksIcon />
                                             </IconButton>
-
-
-
                                         </TableCell>
-
 
                                     </StyledTableRow>
                                 ))}
@@ -170,6 +188,36 @@ const Acuerdos = ({ item }) => {
                     <Button onClick={handleClose} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
+            <Dialog open={openPromociones} onClose={handleClose}>
+                <DialogTitle>Promociones ligadas al acuerdo</DialogTitle>
+                <DialogContent>
+                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
+                    <Table stickyHeader sx={{ minWidth: 750 }}>
+                        <TableBody>
+                            {promociones.map((promocion) => (
+                                <StyledTableRow
+                                    key={promocion.id}
+                                    hover
+                                    style={{ cursor: 'pointer' }}>
+                                    <TableCell>{promocion.nombre}</TableCell>
+                                </StyledTableRow>
+                            ))}
+                            {promociones.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={6} align="center">
+                                        No hay registros disponibles.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleClose} color="primary">Cerrar</Button>
+                </DialogActions>
+            </Dialog>
+            
         </Box>
     </>
 }

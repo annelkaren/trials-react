@@ -193,3 +193,23 @@ export const fetchTipoPartesAcuerdo = async(token, carpetaId, tipoParte) =>{
   }
 
 }
+
+export const fetchPromocionesAcuerdo = async(token, acuerdoId) =>{
+ 
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdo/${acuerdoId}/promociones`,{
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    
+    return response.data;
+
+  } catch (error) {
+    console.log('Error al descargar el documento: ', error);
+    
+    
+  }
+
+}
