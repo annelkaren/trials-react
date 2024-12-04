@@ -178,7 +178,7 @@ const LibroGobierno = () => {
               onChange={(e) => setNumExpediente(e.target.value)}
               size="small"
               sx={{ mr: 2, width: '400px' }}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearchExpediente()}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
           </Box>
         )}
@@ -191,7 +191,7 @@ const LibroGobierno = () => {
               onChange={(e) => setActorDemandado(e.target.value)}
               size="small"
               sx={{ mr: 2, width: '400px' }}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearchActorDemandado()}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
           </Box>
         )}
@@ -204,7 +204,7 @@ const LibroGobierno = () => {
               onChange={(e) => setCujus(e.target.value)}
               size="small"
               sx={{ mr: 2, width: '400px' }}
-              onKeyDown={(e) => e.key === 'Enter' && handleSearchCujus()}
+              onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
           </Box>
         )}
