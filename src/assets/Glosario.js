@@ -45,6 +45,9 @@ const Glosario = {
   lugar: "Lugar",
   fecha: "Fecha",
   organoJurisdiccional: "Órgano jurisdiccional",
+  descripcion: "Descripción",
+  actor: "Actor",
+  demandado: "Demandado"
 };
 
 export default Glosario;
