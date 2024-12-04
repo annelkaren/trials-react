@@ -36,7 +36,6 @@ const Notificacion = () => {
             const data = await findAll(token, page, rowsPerPage, '', tipo);
             setNotificacionData(data.content || []);
             setPageable(data.page || {});
-            console.log('Datos cargados:', data);
         } catch (error) {
             console.error('Error al cargar datos de notificaciones:', error);
         } finally {
