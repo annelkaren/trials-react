@@ -4,22 +4,28 @@ import ButtonAdd from "../../../../components/Button/ButtonAdd";
 import { Link, useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import { useContext, useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
 import keycloakConf from "../../../../api/keycloakConf";
 import texto from '../../../../assets/Glosario';
+import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
+import { getDocumento } from "../../BandejaService";
+
 const Acuerdos = ({ item }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const { getToken } = useContext(keycloakConf);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
+    const [promociones, setPromociones] = useState([]);
 
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
+    const [openPromociones, setOpenPromociones] = useState(false);
     useEffect(() => {
         loadAcuerdos();
     }, []);
@@ -39,12 +45,23 @@ const Acuerdos = ({ item }) => {
     }
 
     // Función para abrir el modal
-    const handleOpen = () => {
+    const handleOpen = (modal, data ) => {
+        if (modal && modal==="promociones"){
+            getPromocionesAcuerdos(data.numeroAcuerdo);
+            setOpenPromociones(true);
+            return;
+        }
         setOpen(true);
     };
 
+
+
     // Función para cerrar el modal
-    const handleClose = () => {
+    const handleClose = (modal) => {
+        if (modal && modal==="promociones"){
+            setOpenPromociones(false);
+            return;
+        }
         setOpen(false);
     };
 
@@ -72,7 +89,23 @@ const Acuerdos = ({ item }) => {
                 state: { item }
             });
         }
-    }
+    };
+
+    const handlePDF = async (data) => {
+        const token = getToken();
+
+        console.log(data);
+        try {
+            const documento = await getDocumento(token, data.id);
+            let blob = new Blob([documento], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = item.ruta;
+            link.click();
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+        }
+    };
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
@@ -83,6 +116,17 @@ const Acuerdos = ({ item }) => {
         },
     }));
 
+    const getPromocionesAcuerdos = async (acuerdoId) => {
+        const token = getToken();
+
+        try {
+            const response = await fetchPromocionesAcuerdo(token, acuerdoId);
+            setPromociones(response);
+        }catch(error){
+            console.log(error);
+        }
+    }
+        
     const handleCrearSentencia = () =>{
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item:item, crearSentencia:true }
@@ -137,27 +181,19 @@ const Acuerdos = ({ item }) => {
                                         <TableCell>{acuerdo.fechaPublicacion}</TableCell>
                                         <TableCell>{acuerdo.resumen}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
-
                                         <TableCell>
-
-
-                                            <IconButton onClick={handleOpen}>
+                                            <IconButton onClick={(e)=>handleOpen()}>
                                                 <TaskIcon />
                                             </IconButton>
-
-                                            <IconButton onClick={handleOpen}>
+                                            <IconButton onClick={(e)=>handleOpen()}>
                                                 <NotificationsNoneIcon />
                                             </IconButton>
-
-
-                                            <IconButton>
+                                            <IconButton onClick={(e)=>{
+                                                e.stopPropagation();
+                                                handleOpen("promociones", acuerdo)}}>
                                                 <LibraryBooksIcon />
                                             </IconButton>
-
-
-
                                         </TableCell>
-
 
                                     </StyledTableRow>
                                 ))}
@@ -188,6 +224,39 @@ const Acuerdos = ({ item }) => {
                     <Button onClick={handleClose} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
+            <Dialog open={openPromociones} onClose={()=>handleClose("promociones")}>
+                <DialogTitle>Promociones ligadas al acuerdo</DialogTitle>
+                <DialogContent>
+                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
+                    <Table stickyHeader sx={{ minWidth: 400 }}>
+                        <TableBody>
+                            {promociones.map((promocion) => (
+                                <StyledTableRow
+                                    key={promocion.id}
+                                    hover>
+                                    <TableCell>{promocion.nombre}</TableCell>
+                                    <TableCell>
+                                        <IconButton onClick={(e)=>handlePDF(promocion)}>
+                                            <PictureAsPdfIcon />
+                                        </IconButton></TableCell>
+                                </StyledTableRow>
+                            ))}
+                            {promociones.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={6} align="center">
+                                        No hay registros disponibles.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={()=>handleClose("promociones")} color="primary">Cerrar</Button>
+                </DialogActions>
+            </Dialog>
+            
         </Box>
     </>
 }
