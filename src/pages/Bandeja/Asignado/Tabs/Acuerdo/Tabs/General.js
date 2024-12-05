@@ -135,10 +135,10 @@ const General = ({
                             required
                         >
 
-                            <MenuItem key={1} value="definitiva">
+                            <MenuItem key={1} value="0">
                                 Definitiva
                             </MenuItem>
-                            <MenuItem key={2} value="interlocutora">
+                            <MenuItem key={2} value="1">
                                 Interlocutora
                             </MenuItem>
 
@@ -255,16 +255,16 @@ const General = ({
                             required
                         >
 
-                            <MenuItem key={1} value="condenatoria">
+                            <MenuItem key={1} value="0">
                                 Condenatoria
                             </MenuItem>
-                            <MenuItem key={2} value="obsolutoria">
+                            <MenuItem key={2} value="1">
                                 Obsolutoria
                             </MenuItem>
-                            <MenuItem key={3} value="declarativa">
+                            <MenuItem key={3} value="2">
                                 Declarativa
                             </MenuItem>
-                            <MenuItem key={4} value="improcedente">
+                            <MenuItem key={4} value="3">
                                 Improcedente
                             </MenuItem>
                         </Select>
