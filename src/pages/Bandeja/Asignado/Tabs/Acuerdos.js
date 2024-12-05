@@ -4,6 +4,7 @@ import ButtonAdd from "../../../../components/Button/ButtonAdd";
 import { Link, useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import { useContext, useEffect, useState } from "react";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
@@ -11,6 +12,7 @@ import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
 import keycloakConf from "../../../../api/keycloakConf";
 import texto from '../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
+import { getDocumento } from "../../BandejaService";
 
 const Acuerdos = ({ item }) => {
     const [pageable, setPageable] = useState([]);
@@ -43,8 +45,9 @@ const Acuerdos = ({ item }) => {
     }
 
     // Función para abrir el modal
-    const handleOpen = (modal) => {
+    const handleOpen = (modal, data ) => {
         if (modal && modal==="promociones"){
+            getPromocionesAcuerdos(data.numeroAcuerdo);
             setOpenPromociones(true);
             return;
         }
@@ -86,7 +89,23 @@ const Acuerdos = ({ item }) => {
                 state: { item }
              });
         }
-    }
+    };
+
+    const handlePDF = async (data) => {
+        const token = getToken();
+
+        console.log(data);
+        try {
+            const documento = await getDocumento(token, data.id);
+            let blob = new Blob([documento], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = item.ruta;
+            link.click();
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+        }
+    };
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
@@ -101,7 +120,7 @@ const Acuerdos = ({ item }) => {
         const token = getToken();
 
         try {
-            const response = await fetchPromocionesAcuerdos(acuerdoId);
+            const response = await fetchPromocionesAcuerdo(token, acuerdoId);
             setPromociones(response);
         }catch(error){
             console.log(error);
@@ -154,7 +173,7 @@ const Acuerdos = ({ item }) => {
                                             </IconButton>
                                             <IconButton onClick={(e)=>{
                                                 e.stopPropagation();
-                                                handleOpen("promociones")}}>
+                                                handleOpen("promociones", acuerdo)}}>
                                                 <LibraryBooksIcon />
                                             </IconButton>
                                         </TableCell>
@@ -188,18 +207,21 @@ const Acuerdos = ({ item }) => {
                     <Button onClick={handleClose} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
-            <Dialog open={openPromociones} onClose={handleClose}>
+            <Dialog open={openPromociones} onClose={()=>handleClose("promociones")}>
                 <DialogTitle>Promociones ligadas al acuerdo</DialogTitle>
                 <DialogContent>
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-                    <Table stickyHeader sx={{ minWidth: 750 }}>
+                    <Table stickyHeader sx={{ minWidth: 400 }}>
                         <TableBody>
                             {promociones.map((promocion) => (
                                 <StyledTableRow
                                     key={promocion.id}
-                                    hover
-                                    style={{ cursor: 'pointer' }}>
+                                    hover>
                                     <TableCell>{promocion.nombre}</TableCell>
+                                    <TableCell>
+                                        <IconButton onClick={(e)=>handlePDF(promocion)}>
+                                            <PictureAsPdfIcon />
+                                        </IconButton></TableCell>
                                 </StyledTableRow>
                             ))}
                             {promociones.length === 0 && (
@@ -214,7 +236,7 @@ const Acuerdos = ({ item }) => {
                 </TableContainer>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleClose} color="primary">Cerrar</Button>
+                    <Button onClick={()=>handleClose("promociones")} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
             
