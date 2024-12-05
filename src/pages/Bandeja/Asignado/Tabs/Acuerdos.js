@@ -178,8 +178,8 @@ const Acuerdos = ({ item }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }} onClick={() => handleShowRegistro(acuerdo)} >
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
-                                        <TableCell>{acuerdo.fechaPublicacion}</TableCell>
-                                        <TableCell>{acuerdo.resumen}</TableCell>
+                                        <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
+                                        <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
                                         <TableCell>
                                             <IconButton onClick={(e)=>handleOpen()}>
