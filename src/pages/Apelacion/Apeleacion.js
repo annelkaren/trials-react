@@ -183,7 +183,7 @@ export default function Apelacion() {
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title="¿Generar apelación?"
-        message="Se generará una nueva apelación en el sistema, con la información proporcionada."
+        message="Se generará una nueva apelación en el sistema con la información proporcionada."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />

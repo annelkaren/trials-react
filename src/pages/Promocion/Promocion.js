@@ -188,7 +188,7 @@ export default function Promocion() {
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title="¿Generar promoción?"
-        message="Se generará una nueva promoción en el sistema, con la información proporcionada."
+        message="Se generará una nueva promoción en el sistema con la información proporcionada."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />

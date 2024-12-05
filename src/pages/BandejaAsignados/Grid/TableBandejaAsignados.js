@@ -41,7 +41,6 @@ const TableBandejaAsignados = ({
   rowsPerPage,
   setRowsPerPage,
   loadBandejaAsignados,
-  setToastOpen,
   loading,
   cartItems,
   setCartItems,
@@ -160,6 +159,8 @@ const TableBandejaAsignados = ({
     setSelected([]);
     if (newItemsToAdd.length > 0) {
       handleOpenModal(newItemsToAdd);
+    } else { 
+      showSnackbar('Seleccione al menos un registro', 'error');
     }
   };
 
@@ -180,7 +181,9 @@ const TableBandejaAsignados = ({
   }
 
   const verExpediente = (item) =>{
-    navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
+    if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
+      navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
+    }
   }
 
   return (

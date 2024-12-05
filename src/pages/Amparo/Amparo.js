@@ -261,7 +261,7 @@ export default function Amparo() {
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title="¿Generar amparo?"
-        message="Se generará un nuevo amparo en el sistema, con la información proporcionada."
+        message="Se generará un nuevo amparo en el sistema con la información proporcionada."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
