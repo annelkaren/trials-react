@@ -30,6 +30,7 @@ import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaService";
 import { getDocumento } from "../../BandejaService";
+import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 
@@ -145,19 +146,29 @@ const Documentos = ({ item, general }) => {
 
     };
 
-    const handlePDF = async () => {
+    const handlePDF = async (data) => {
         const token = getToken();
+        let documento;
 
         try {
-            const documento = await getDocumento(token, item.id);
+
+            if (data.tipo === "OFICIO"){
+                documento = await obtenerOficioCargado(token, data.id, null);
+            }else if (data.tipo === "ACUERDO"){
+                handleOpen();
+                return;
+            }else{
+                documento = await getDocumento(token, data.id);
+            }
+
             let blob = new Blob([documento], { type: "application/pdf" });
             let link = document.createElement("a");
             link.href = window.URL.createObjectURL(blob);
-            link.target = item.ruta;
+            link.target = data.ruta;
             link.click();
         } catch (error) {
             console.error("Error al generar el documento:", error);
-            //showSnackbar("¡Algo salió mal!", "error");
+            showSnackbar("¡Algo salió mal!", "error");
         }
     };
 
@@ -311,13 +322,8 @@ const Documentos = ({ item, general }) => {
                                             <TableCell>{documento.observaciones  || documento.estatus}</TableCell>
                                             <TableCell>
 
-                                                {(documento.ruta) && (
-                                                    <PictureAsPdfIcon onClick={handlePDF} />
-                                                )}
-
-                                                {(documento.tipoCarpeta === 'PIEZA' && (documento.estatus !== "CANCELADO" && documento.estatus !== "INTEGRADO")) && (
-                                                    <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }}
-                                                    />
+                                                {(documento.ruta || (documento.tipo === 'OFICIO' || documento.tipo === 'ACUERDO')) && (
+                                                    <PictureAsPdfIcon onClick={()=>handlePDF(documento)} />
                                                 )}
 
                                                 {(documento.tipoCarpeta !== 'PIEZA') && (
