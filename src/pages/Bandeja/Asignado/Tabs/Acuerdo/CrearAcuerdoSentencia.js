@@ -44,8 +44,8 @@ const CrearAcuerdo = () => {
 
         },
         acuerdo: {
-            sentenciaId: item.sentenciaId || "",
-            acuerdoId: item.acuerdoId || "",
+            sentenciaId: item.sentenciaId || null,
+            acuerdoId: item.acuerdoId || null,
             tamanioPapel: item.tamanioPapel || "",
             textoEditor: item.textoEditor || "",
             acuerdoPublicado: ""
