@@ -65,6 +65,7 @@ import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhor
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
 import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
+import Notificacion from '../../pages/Notificacion/Notificacion';
 
 const router = createBrowserRouter([
   {
@@ -531,6 +532,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <LibroGobierno />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/notificaciones',
+        element: (
+          <ProtectedRoute>
+            <Notificacion />
           </ProtectedRoute>
         )
       },
