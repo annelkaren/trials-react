@@ -9,7 +9,8 @@ const General = ({
     etapasProcesales,
     tiposAcuerdos,
     promociones,
-    rubros }) => {
+    rubros,
+    crearSentencia }) => {
 
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubroAux, setRubroAux] = useState();
@@ -95,27 +96,58 @@ const General = ({
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item sm={4}>
-                <FormControl fullWidth variant="outlined">
-                    <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
-                    <Select
-                        labelId="select-acuerdo-label"
-                        name="general.tipoAcuerdo"
-                        value={formData?.general.tipoAcuerdo && tiposAcuerdos.length > 0 ? formData.general.tipoAcuerdo : ''}
-                        onChange={handleInputChange}
-                        label="Tipo de acuerdo"
-                        error={!!errors["general.tipoAcuerdo"]}
-                        required
-                    >
-                        {tiposAcuerdos.map((tipoAcuerdo) => (
-                            <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.nombreAcuerdo}>
-                                {tipoAcuerdo.nombreAcuerdo}
+            {!crearSentencia && (
+                <Grid item sm={4}>
+                    <FormControl fullWidth variant="outlined">
+                        <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
+                        <Select
+                            labelId="select-acuerdo-label"
+                            name="general.tipoAcuerdo"
+                            value={formData?.general.tipoAcuerdo && tiposAcuerdos.length > 0 ? formData.general.tipoAcuerdo : ''}
+                            onChange={handleInputChange}
+                            label="Tipo de acuerdo"
+                            error={!!errors["general.tipoAcuerdo"]}
+                            required
+                        >
+                            {tiposAcuerdos.map((tipoAcuerdo) => (
+                                <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.nombreAcuerdo}>
+                                    {tipoAcuerdo.nombreAcuerdo}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                        <FormHelperText >{errors["general.tipoAcuerdo"] || ''}</FormHelperText>
+                    </FormControl>
+                </Grid>
+            )}
+
+
+            {crearSentencia && (
+                <Grid item sm={4}>
+                    <FormControl fullWidth variant="outlined">
+                        <InputLabel id="select-tipoAcuerdo-label">Tipos de sentencia:</InputLabel>
+                        <Select
+                            labelId="select-acuerdo-label"
+                            name="general.tipoSentencia"
+                            value={formData?.general.tipoSentencia}
+                            onChange={handleInputChange}
+                            label="Tipo de sentencia"
+                            error={!!errors["general.tipoSentencia"]}
+                            required
+                        >
+
+                            <MenuItem key={1} value="definitiva">
+                                Definitiva
                             </MenuItem>
-                        ))}
-                    </Select>
-                    <FormHelperText >{errors["general.tipoAcuerdo"] || ''}</FormHelperText>
-                </FormControl>
-            </Grid>
+                            <MenuItem key={2} value="interlocutora">
+                                Interlocutora
+                            </MenuItem>
+
+                        </Select>
+                        <FormHelperText >{errors["general.tipoSentencia"] || ''}</FormHelperText>
+                    </FormControl>
+                </Grid>
+            )}
+
 
             <Grid item sm={4}>
                 <TextField
@@ -137,7 +169,7 @@ const General = ({
                     <Select
                         labelId="select-etapa-procesa-label"
                         name="general.etapaProcesal"
-                        value={ formData?.general.etapaProcesal && etapasProcesales.length > 0 ? formData.general.etapaProcesal : ''}
+                        value={formData?.general.etapaProcesal && etapasProcesales.length > 0 ? formData.general.etapaProcesal : ''}
                         onChange={handleInputChange}
                         error={!!errors["general.etapaProcesal"]}
                         label="Etapas procesales:"
@@ -154,83 +186,140 @@ const General = ({
             </Grid>
         </Grid>
 
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item sm={4}>
-                <Autocomplete
-                    options={inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
-                    getOptionLabel={(option) => option.nombre}
-                    value={rubroAux}
-                    onChange={(event, item) => {
-                        handleAddRubro(item);
-                    }}
-                    onInputChange={(event, newInputValue) => {
-                        setInputValueAutoComplete(newInputValue);
-                    }}
-                    renderInput={(params) => (
-                        <TextField
-                            {...params}
-                            label="Rubros"
-                            name="general.rubros"
-                            variant="outlined"
-                            error={!!errors["general.rubros"]}
-                            helperText={errors["general.rubros"]}
-                        />
-                    )}
-                />
-            </Grid>
-
-            <Grid item sm={8}>
-
-                <Box paddingBottom={2}>
-                    <Typography variant="body1">Rubros</Typography>
-                    <Paper
-                        elevation={1}
-                        sx={{ padding: 2, flex: 1, overflowY: "auto" }}
-
-                    >
-                        {formData.general.rubros.map((rubro) => (
-                            <Chip
-                                sx={{ mx: 1, mb: 1 }}
-                                key={rubro}
-                                id={rubro}
-                                label={rubro}
-                                onDelete={() =>
-                                    handleEliminarRubro(rubro)
-                                }
+        {!crearSentencia && (
+            <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid item sm={4}>
+                    <Autocomplete
+                        options={inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
+                        getOptionLabel={(option) => option.nombre}
+                        value={rubroAux}
+                        onChange={(event, item) => {
+                            handleAddRubro(item);
+                        }}
+                        onInputChange={(event, newInputValue) => {
+                            setInputValueAutoComplete(newInputValue);
+                        }}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                label="Rubros"
+                                name="general.rubros"
+                                variant="outlined"
+                                error={!!errors["general.rubros"]}
+                                helperText={errors["general.rubros"]}
                             />
+                        )}
+                    />
+                </Grid>
+
+                <Grid item sm={8}>
+
+                    <Box paddingBottom={2}>
+                        <Typography variant="body1">Rubros</Typography>
+                        <Paper
+                            elevation={1}
+                            sx={{ padding: 2, flex: 1, overflowY: "auto" }}
+
+                        >
+                            {formData.general.rubros.map((rubro) => (
+                                <Chip
+                                    sx={{ mx: 1, mb: 1 }}
+                                    key={rubro}
+                                    id={rubro}
+                                    label={rubro}
+                                    onDelete={() =>
+                                        handleEliminarRubro(rubro)
+                                    }
+                                />
+                            ))}
+                        </Paper>
+                    </Box>
+
+                </Grid>
+
+            </Grid>
+        )}
+
+        {crearSentencia && (
+            <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid item sm={4}>
+                    <FormControl fullWidth variant="outlined">
+                        <InputLabel id="select-tipo-resolucion-label">Tipo de Resolución:</InputLabel>
+                        <Select
+                            labelId="select-tipo-resolucion-label"
+                            name="general.tipoResolucion"
+                            value={formData?.general.tipoResolucion}
+                            onChange={handleInputChange}
+                            error={!!errors["general.tipoResolucion"]}
+                            label="Tipo Resolución:"
+                            required
+                        >
+
+                            <MenuItem key={1} value="condenatoria">
+                                Condenatoria
+                            </MenuItem>
+                            <MenuItem key={2} value="obsolutoria">
+                                Obsolutoria
+                            </MenuItem>
+                            <MenuItem key={3} value="declarativa">
+                                Declarativa
+                            </MenuItem>
+                            <MenuItem key={4} value="improcedente">
+                                Improcedente
+                            </MenuItem>
+                        </Select>
+                        <FormHelperText >{errors["general.etapaProcesal"] || ''}</FormHelperText>
+                    </FormControl>
+                </Grid>
+
+                <Grid item sm={8}>
+                    <TextField
+                        label="Extracto de Sentencia"
+                        name="general.extractoSentencia"
+                        value={formData?.general.extractoSentencia || ''}
+                        onChange={handleInputChange}
+                        multiline
+                        rows={2}
+                        variant="outlined"
+                        fullWidth
+                        error={!!errors["general.extractoSentencia"]}
+                        helperText={errors["gemeral.extractoSentencia"]}
+                        inputProps={{
+                            maxLength: 600
+                        }}
+                    />
+                </Grid>
+            </Grid>
+        )}
+
+        {!crearSentencia && (
+            <Grid container spacing={2} sx={{ mt: 2 }}>
+
+                <Grid item sm={8}>
+                    <TextField
+                        label="Resumen"
+                        fullWidth
+                        name="general.resumen"
+                        onChange={(e) => handleInputChange(e)}
+                        value={formData.general.resumen}
+                        variant="outlined"
+                        error={!!errors["general.resumen"]}
+                        helperText={errors["general.resumen"]} />
+                </Grid>
+
+                <Grid item sm={4}>
+                    <Typography variant="body1">Recomendaciones:</Typography>
+                    <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: "auto" }}>
+                        {formData.general.promocionesRelacionadas.map((promocion) => (
+                            <Typography variant="body1" key={promocion.id}>{promocion.recomendacion}</Typography>
                         ))}
                     </Paper>
-                </Box>
+                </Grid>
+
 
             </Grid>
+        )}
 
-        </Grid>
-
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-
-            <Grid item sm={8}>
-                <TextField
-                    label="Resumen"
-                    fullWidth
-                    name="general.resumen"
-                    onChange={(e) => handleInputChange(e)}
-                    value={formData.general.resumen}
-                    variant="outlined"
-                    error={!!errors["general.resumen"]}
-                    helperText={errors["general.resumen"]} />
-            </Grid>
-            
-            <Grid item sm={4}>
-                <Typography variant="body1">Recomendaciones:</Typography>
-                <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: "auto" }}>
-                    {formData.general.promocionesRelacionadas.map((promocion) => (
-                        <Typography variant="body1" key={promocion.id}>{promocion.recomendacion}</Typography>
-                    ))}
-                </Paper>
-            </Grid>
-
-
-        </Grid>
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
 
@@ -277,7 +366,7 @@ const General = ({
 
         </Grid>
 
-        
+
 
     </>)
 }

@@ -1,13 +1,20 @@
 import { Box, Button, Card, CardContent, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import {  useState } from "react";
+import { useState } from "react";
 import { Editor } from "@tinymce/tinymce-react";
 import ConfirmationModal from "../../../../../../components/Modal/ConfirmationModal";
 
-const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validacionCampos }) => {
+const AcuerdoSentenciaTab = ({
+    formData,
+    handleInputChange,
+    setFormData,
+    errors,
+    validacionCampos,
+    crearSentencia
+}) => {
     const [template, setTemplate] = useState("");
     const [templates, setTemplates] = useState([{ id: 1, nombreCompleto: 'dsd' }]);
-    const [ modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
+    const [modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
 
     const handleObtenerOficioCargado = () => {
 
@@ -41,7 +48,7 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validaci
             </Grid>
 
             <Grid item sm={4}>
-                <InputLabel id="select-acuerdo-label">Acuerdo</InputLabel>
+                <InputLabel id="select-acuerdo-label">{ crearSentencia ? "Sentencia" : "Acuerdo" }</InputLabel>
                 { /*  CONTAINER ACUERDO */}
 
                 {formData.acuerdo.acuerdoPublicado === "S" && (
@@ -81,7 +88,7 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validaci
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item sm={12}>
-                <Button sx={{ mb: 2 }} variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true) }>
+                <Button sx={{ mb: 2 }} variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)}>
                     <Typography variant="button">Publicar</Typography>
                 </Button>
 
@@ -101,8 +108,8 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validaci
                         height: 400,
                         menubar: 'edit insert view format table',
                         menu: {
-                            edit:  { title: 'Edit', items: 'cut copy paste pastetext | selectall | searchreplace' },
-                            view:  { title: 'View', items: 'visualaid visualchars visualblocks | spellchecker  | showcomments' },
+                            edit: { title: 'Edit', items: 'cut copy paste pastetext | selectall | searchreplace' },
+                            view: { title: 'View', items: 'visualaid visualchars visualblocks | spellchecker  | showcomments' },
                             insert: { title: 'Insert', items: 'image link  addcomment pageembed codesample inserttable | math | charmap emoticons hr' },
                             format: { title: 'Format', items: 'underline strikethrough superscript subscript codeformat | styles blocks fontfamily fontsize align lineheight | forecolor backcolor | language | removeformat' },
                             tools: { title: 'Tools', items: 'spellchecker spellcheckerlanguage | a11ycheck code wordcount' },
@@ -145,4 +152,4 @@ const AcuerdoTab = ({ formData, handleInputChange, setFormData, errors, validaci
     </>
 }
 
-export default AcuerdoTab;
+export default AcuerdoSentenciaTab;
