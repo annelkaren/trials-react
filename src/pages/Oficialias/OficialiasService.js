@@ -1,24 +1,26 @@
 import axios from "../../api/axiosConfig";
-// Función para obtener todas las oficialias
-export const fetchOficialias = async (token, page = 0, size = 25, sort = '') => {
+
+export const fetchOficialias = async (token, page = 0, size = 25, sort = '', searchQuery = '') => { 
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
             params: {
-                page,
-                size,
-                sort,
+                page,       
+                size,       
+                sort,       
+                searchQuery 
             },
         });
 
-        return response.data; // Devuelve el contenido de los juzgados
+        return response.data;
     } catch (error) {
         console.error('Error al listar oficialias:', error);
         throw error;
     }
 };
+
 
 export const fetchOficialiasById = async (token, id) => {
     try {

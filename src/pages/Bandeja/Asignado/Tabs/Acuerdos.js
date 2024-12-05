@@ -73,21 +73,21 @@ const Acuerdos = ({ item }) => {
     }
 
     const handleShowRegistro = async (acuerdo) => {
-        
-        if(acuerdo.estatus === "CREADO"){
-            let  acuerdoData = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);            
+
+        if (acuerdo.estatus === "CREADO") {
+            let acuerdoData = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);
 
             acuerdoData.id = item.id; //ID DEL DOCUMENTO DE LA CARPETA.
             navigate('/api/bandeja/expediente/agregarAcuerdo', {
-                state:  {item:acuerdoData} 
-             });
-            
+                state: { item: acuerdoData }
+            });
+
         }
-        
-        if(acuerdo.estatus === "PUBLICADO"){
-             navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
+
+        if (acuerdo.estatus === "PUBLICADO") {
+            navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
                 state: { item }
-             });
+            });
         }
     };
 
@@ -125,7 +125,12 @@ const Acuerdos = ({ item }) => {
         }catch(error){
             console.log(error);
         }
+    }
         
+    const handleCrearSentencia = () =>{
+        navigate('/api/bandeja/expediente/agregarAcuerdo', {
+            state: { item:item, crearSentencia:true }
+        });
     }
 
     return <>
@@ -137,6 +142,18 @@ const Acuerdos = ({ item }) => {
 
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />
+            </Box>
+
+            <Box display="flex" alignItems="end">
+
+                <Button
+                    type="button"
+                    variant="contained"
+                    className="button-save"
+                    onClick={handleCrearSentencia} 
+                >
+                    Crear Sentencia
+                </Button>
             </Box>
         </Box>
 

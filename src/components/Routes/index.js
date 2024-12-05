@@ -18,7 +18,7 @@ import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import DetalleExpediente from '../../pages/Bandeja/Asignado/Tabs/General/DetalleExpediente';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
-import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
+import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
 
 //Formularios
@@ -64,6 +64,7 @@ import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhor
 
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
+import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
 
 const router = createBrowserRouter([
   {
@@ -455,7 +456,7 @@ const router = createBrowserRouter([
         path: '/api/bandeja/expediente/agregarAcuerdo',
         element: (
           <ProtectedRoute>
-            <Acuerdo />
+            <CrearAcuerdo />
           </ProtectedRoute>
         )
       },
@@ -522,6 +523,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <VistaAudienciaGeneral />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/librogobierno',
+        element: (
+          <ProtectedRoute>
+            <LibroGobierno />
           </ProtectedRoute>
         )
       },
