@@ -37,9 +37,9 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
 
       const fetchPersonalTurnadoOptions = async () => {
         try {
-          const data = await fetchPersonalTurnado(token, { page: 0, size: 20 });
+          const data = await fetchPersonalTurnado(token);
 
-          setPersonalTurnadoOptions(data.content);
+          setPersonalTurnadoOptions(data);
         } catch (err) {
           setError('Error al cargar personal turnado');
         }

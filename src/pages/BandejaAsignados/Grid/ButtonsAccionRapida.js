@@ -74,7 +74,7 @@ const ButtonsAccionRapida = ({
     return (
         <>
             {item.estatus === "Turnado" &&
-            <Tooltip title="Devolver">
+            <Tooltip title="Cancelar turnado">
                 <DevolverIcon
                     className="icon-color"
                     onClick={(e) => {

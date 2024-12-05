@@ -181,7 +181,7 @@ const TableBandejaAsignados = ({
   }
 
   const verExpediente = (item) =>{
-    if(item.tipoEntrada !== 'Promocion'){
+    if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
       navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
     }
   }
