@@ -14,7 +14,7 @@ const CrearAcuerdo = () => {
 
     const { getToken } = useContext(keycloakConf);
     const location = useLocation();
-    const { item, crearSentencia } = location.state || {};
+    const { item, isSentencia, data } = location.state || {};
 
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
@@ -32,22 +32,22 @@ const CrearAcuerdo = () => {
     }
     const [formdata, setFormData] = useState({
         general: {
-            tipoAcuerdo: item.tipoAcuerdo || "",
-            fechaResolucion: item.fechaResolucion || "",
-            etapaProcesal: item.etapaProcesal || "",
-            resumen: item.resumen || "",
-            rubros: item.rubros || [],
-            promocionesRelacionadas: [],
-            tipoSentencia: item.tipoSentencia || "",
-            tipoResolucion: item.tipoResolucion || "",
-            extractoSentencia: item.extractoSentencia || ""
+            tipoAcuerdo: data.tipoAcuerdo || "",
+            fechaResolucion: data.fechaResolucion || "",
+            etapaProcesal: data.etapaProcesal || "",
+            resumen: data.resumen || "",
+            rubros: data.rubros || [],
+            promocionesRelacionadas:  [],
+            tipoSentencia: data.tipoSentencia || "",
+            tipoResolucion: data.tipoResolucion || "",
+            extractoSentencia: data.extractoSentencia || ""
 
         },
         acuerdo: {
-            sentenciaId: item.sentenciaId || null,
-            acuerdoId: item.acuerdoId || null,
-            tamanioPapel: item.tamanioPapel || "",
-            textoEditor: item.textoEditor || "",
+            sentenciaId: data.sentenciaId || null,
+            acuerdoId: data.acuerdoId || null,
+            tamanioPapel: data.tamanioPapel || "",
+            textoEditor: data.textoEditor || "",
             acuerdoPublicado: ""
         }
     });
@@ -60,7 +60,7 @@ const CrearAcuerdo = () => {
             typeData: "Etapas procesales"
         });
     
-        if (!crearSentencia) {
+        if (!isSentencia) {
             // Cargar rubros
             loadData({
                 fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 200, item.id, ""),
@@ -75,7 +75,7 @@ const CrearAcuerdo = () => {
                 typeData: "Tipos de acuerdos"
             });
         }
-    
+        
         loadPromociones();
     }, []);
 
@@ -103,10 +103,11 @@ const CrearAcuerdo = () => {
 
     const loadPromociones = async () => {
         const token = getToken();
-        let actualizacion = item.acuerdoId ? 'SI' : 'NO';
+        let actualizacion = data.acuerdoId ? 'SI' : 'NO';
 
         try {
-            let promociones = await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion);
+
+            let promociones = data.promocionesRelacionadas ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion);
 
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
             setFormData(prevState => ({
@@ -182,14 +183,14 @@ const CrearAcuerdo = () => {
     const validacionCampos = (publicar) => {
 
         let rules = {
-            "general.tipoAcuerdo": { required: !crearSentencia },
+            "general.tipoAcuerdo": { required: !isSentencia },
             "general.fechaResolucion": { required: true },
             "general.etapaProcesal": { required: true },
-            "general.rubros": { required: !crearSentencia },
-            "general.resumen": { required: !crearSentencia },
-            "general.tipoSentencia": { required: crearSentencia },
-            "general.tipoResolucion": { required: crearSentencia },
-            "general.extractoSentencia": { required: crearSentencia },
+            "general.rubros": { required: !isSentencia },
+            "general.resumen": { required: !isSentencia },
+            "general.tipoSentencia": { required: isSentencia },
+            "general.tipoResolucion": { required: isSentencia },
+            "general.extractoSentencia": { required: isSentencia },
             "acuerdo.tamanioPapel": { required: true },
             "acuerdo.textoEditor": { required: true }
 
@@ -198,7 +199,7 @@ const CrearAcuerdo = () => {
         let validationErrors = validateFields(formdata, rules, showAlertValidate);
 
         //valdiaciones de arreglos:
-        if (formdata.general.rubros.length === 0 && !crearSentencia) {
+        if (formdata.general.rubros.length === 0 && !isSentencia) {
             validationErrors['general.rubros'] = "Es necesario elegir al menos un rubro";
         }
 
@@ -211,7 +212,7 @@ const CrearAcuerdo = () => {
         setErrors(validationErrors);
 
         if (Object.keys(validationErrors).length === 0) {
-            const tipo = crearSentencia ? "sentencia" : "acuerdo";
+            const tipo = isSentencia ? "sentencia" : "acuerdo";
             handlerSave({ tipo, publicar });
         }
 
@@ -263,7 +264,7 @@ const CrearAcuerdo = () => {
                     <Grid item xs={8}>
                         <Tabs value={tabvalue} onChange={handleTabChange}>
                             <Tab label="General" />
-                            <Tab label={crearSentencia ? "Sentencia" : "Acuerdo"} />
+                            <Tab label={isSentencia ? "Sentencia" : "Acuerdo"} />
                         </Tabs>
                     </Grid>
                     <Grid item xs={4}></Grid>
@@ -278,7 +279,7 @@ const CrearAcuerdo = () => {
                             tiposAcuerdos={tiposAcuerdos}
                             promociones={promociones}
                             rubros={rubros}
-                            crearSentencia={crearSentencia}
+                            isSentencia={isSentencia}
                         />
                     )}
 
@@ -289,7 +290,7 @@ const CrearAcuerdo = () => {
                             setFormData={setFormData}
                             errors={errors}
                             validacionCampos={validacionCampos}
-                            crearSentencia={crearSentencia}
+                            isSentencia={isSentencia}
                         />
                     )}
 

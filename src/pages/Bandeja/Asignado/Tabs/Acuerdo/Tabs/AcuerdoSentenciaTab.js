@@ -10,7 +10,7 @@ const AcuerdoSentenciaTab = ({
     setFormData,
     errors,
     validacionCampos,
-    crearSentencia
+    isSentencia
 }) => {
     const [template, setTemplate] = useState("");
     const [templates, setTemplates] = useState([{ id: 1, nombreCompleto: 'dsd' }]);
@@ -48,7 +48,7 @@ const AcuerdoSentenciaTab = ({
             </Grid>
 
             <Grid item sm={4}>
-                <InputLabel id="select-acuerdo-label">{ crearSentencia ? "Sentencia" : "Acuerdo" }</InputLabel>
+                <InputLabel id="select-acuerdo-label">{ isSentencia ? "Sentencia" : "Acuerdo" }</InputLabel>
                 { /*  CONTAINER ACUERDO */}
 
                 {formData.acuerdo.acuerdoPublicado === "S" && (

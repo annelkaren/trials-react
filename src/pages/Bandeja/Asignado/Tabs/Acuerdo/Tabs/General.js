@@ -10,7 +10,7 @@ const General = ({
     tiposAcuerdos,
     promociones,
     rubros,
-    crearSentencia }) => {
+    isSentencia }) => {
 
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubroAux, setRubroAux] = useState();
@@ -22,7 +22,8 @@ const General = ({
             border: 0,
         },
     }));
-
+    console.log("general, es sentrencia ?", isSentencia);
+    
 
     const handleAddRubro = (value) => {
 
@@ -96,7 +97,7 @@ const General = ({
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
-            {!crearSentencia && (
+            {!isSentencia && (
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
                         <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
@@ -121,7 +122,7 @@ const General = ({
             )}
 
 
-            {crearSentencia && (
+            {isSentencia && (
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
                         <InputLabel id="select-tipoAcuerdo-label">Tipos de sentencia:</InputLabel>
@@ -135,10 +136,10 @@ const General = ({
                             required
                         >
 
-                            <MenuItem key={1} value="0">
+                            <MenuItem key={1} value="SENTENCIA_DEFINITIVA">
                                 Definitiva
                             </MenuItem>
-                            <MenuItem key={2} value="1">
+                            <MenuItem key={2} value="SENTENCIA_INTERLOCUTORIA">
                                 Interlocutora
                             </MenuItem>
 
@@ -186,7 +187,7 @@ const General = ({
             </Grid>
         </Grid>
 
-        {!crearSentencia && (
+        {!isSentencia && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item sm={4}>
                     <Autocomplete
@@ -240,7 +241,7 @@ const General = ({
             </Grid>
         )}
 
-        {crearSentencia && (
+        {isSentencia && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
@@ -255,16 +256,16 @@ const General = ({
                             required
                         >
 
-                            <MenuItem key={1} value="0">
+                            <MenuItem key={1} value="CONDENATORIA">
                                 Condenatoria
                             </MenuItem>
-                            <MenuItem key={2} value="1">
+                            <MenuItem key={2} value="OBSOLUTORIA">
                                 Obsolutoria
                             </MenuItem>
-                            <MenuItem key={3} value="2">
+                            <MenuItem key={3} value="DECLARATIVA">
                                 Declarativa
                             </MenuItem>
-                            <MenuItem key={4} value="3">
+                            <MenuItem key={4} value="IMPROCEDENTE">
                                 Improcedente
                             </MenuItem>
                         </Select>
@@ -292,7 +293,7 @@ const General = ({
             </Grid>
         )}
 
-        {!crearSentencia && (
+        {!isSentencia && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
 
                 <Grid item sm={8}>
