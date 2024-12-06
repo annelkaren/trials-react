@@ -64,7 +64,7 @@ const IndicadoresComponent = ({ isRecepcion }) => {
     }
 
     return (
-        <Grid container spacing={2} alignItems="center">efsef
+        <Grid container spacing={2} alignItems="center">
             <Grid item xs={12}>
                 <Stack direction="row" spacing={2} justifyContent="center">
                     <Item>
