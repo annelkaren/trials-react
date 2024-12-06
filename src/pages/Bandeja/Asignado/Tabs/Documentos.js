@@ -22,13 +22,14 @@ import {
 } from "@mui/material";
 import { useEffect, useState, useContext } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaService";
+import { fetchDocumentosAndPiezas } from "../../../../shared/services/CarpetaService";
 import { getDocumento } from "../../BandejaService";
 import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
@@ -38,6 +39,7 @@ const Documentos = ({ item, general }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
+    const { showSnackbar } = useToastAlert();
     //variables de documentos
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -64,13 +66,13 @@ const Documentos = ({ item, general }) => {
         loadDocumentos();
     }, []);
 
-    const loadDocumentos = async (key='') => {
+    const loadDocumentos = async (key=null) => {
         setLoading(true);
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
         const token = getToken();
 
         try {
-            const documentosData = await fetchDocumentosPiezas(token, item);
+            const documentosData = await fetchDocumentosAndPiezas(token, item, key);
             setDocumentos(documentosData.content);
             setPageable(documentosData.page)
         } catch (error) {
@@ -88,7 +90,9 @@ const Documentos = ({ item, general }) => {
             return;
         }
 
-        setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
+        loadDocumentos(tipoDoc);
+
+        //setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
 
     };
 
