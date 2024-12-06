@@ -27,7 +27,7 @@ import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/T
 import { useNavigate } from 'react-router-dom'; 
 import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 
-const TablaActores = ({ data, tipo, onDelete }) => {
+const TablaActores = ({ data, tipo, onDelete, isPieza = false }) => {
   const [open, setOpen] = useState(false);
   const { getToken } = useContext(keycloakConf);
   const navigate = useNavigate();
