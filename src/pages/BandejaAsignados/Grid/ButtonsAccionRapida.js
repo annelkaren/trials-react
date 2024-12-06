@@ -59,6 +59,7 @@ const ButtonsAccionRapida = ({
         const data = {
             carpetaId: item.carpetaId,
             expediente: item.expediente,
+            tipo: item.tipoEntrada,
             documentos: [{ id: item.id, expediente: item.expediente },]
         };
         handleOpenModal(data, "pieza");

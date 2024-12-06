@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Typography, TextField, Select, MenuItem, Checkbox, FormControlLabel, Button, FormControl, FormHelperText } from "@mui/material";
+import { Modal, Box, Typography, TextField, Select, MenuItem, Checkbox, FormControlLabel, Button, FormControl, FormHelperText, RadioGroup, Radio, FormLabel } from "@mui/material";
 import { fetchPiezas } from '../../shared/services/CarpetaService';
 import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
 import { createPiezas } from '../../shared/services/CarpetaService';
@@ -19,6 +19,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [error, setError] = useState({});
   const { getToken } = useContext(keycloakConf);
   const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const [ tipoDocAdjuntar, setTipoDocAdjuntar ] =useState(null);
 
   const token = getToken();
 
@@ -52,6 +53,13 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       loadCatalogoTipoPiezas();
       loadListaPiezas();
+
+      if (data.tipoEntrada && data.tipoEntrada === 'Promocion'){
+        setTipoDocAdjuntar("0");
+      }else{
+        setTipoDocAdjuntar("1");
+      }
+
     } else {
       setListaPiezas([{id:"NP", numeroPieza:"PIEZA NUEVA", tipoPieza:"Pieza Nueva"}]);
       setCatalogTipoPiezas([]);
@@ -89,6 +97,12 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
     setSelectedPieza(selectedPiezaId);
   };
+
+  const handleChange = (event) =>{
+    const tipoDoc = event.target.value;
+
+    setTipoDocAdjuntar(tipoDoc);
+  }
 
 
   const handleAceptar = async (e) => {
@@ -151,11 +165,35 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         flexDirection: 'column',
         borderRadius: 2,
       }}>
-        <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Adjuntar pieza</Typography>
-        <Typography sx={{ minWidth: 70 }}>Relacionada al expediente {data.expediente}</Typography>
+        <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Adjuntar</Typography>
+        <Typography sx={{ minWidth: 70 }}>Relacionada al expediente {data.expediente}</Typography> 
 
         <Box display="flex" alignItems="center" gap={2} mt={2}>
-          <Typography sx={{ minWidth: 145 }}>Adjuntar a: </Typography>
+
+          {tipoDocAdjuntar==="0" &&
+          <FormControl
+            fullWidth
+            variant="outlined"
+            error={!!error.tipoDocAdjuntar}
+          >
+            <FormLabel id="radio-impugnacion-label">Adjuntar a:</FormLabel>
+            <RadioGroup
+              labelId="radio-tipo-doc-adjuntar-label"
+              name="tipo-doc-adjuntar"
+              value={tipoDocAdjuntar}
+              label=""
+              error={!!error.tipoDocAdjuntar}
+              onChange={handleChange}
+            >
+              <FormControlLabel value="1" control={<Radio />} label="Expediente" />
+              <FormControlLabel value="0" control={<Radio />} label="Pieza" />
+            </RadioGroup>
+            {error.tipoDocAdjuntar && (
+              <FormHelperText>{error.tipoDocAdjuntar}</FormHelperText>
+            )}
+          </FormControl>
+          }
+
           <FormControl fullWidth size="small">
             <Select
               name="pieza"
