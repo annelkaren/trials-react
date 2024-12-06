@@ -163,6 +163,7 @@ const Personas = () => {
             </Grid>
             <Grid item xs={12}>
               <Button
+                className='button-validation'
                 type="button"
                 variant="contained"
                 color="success"

@@ -44,6 +44,7 @@ const Anexo = ({
       <Grid item xs={12}>
         <Box display="flex" justifyContent="flex-start" mt={2}>
           <Button
+            className='button-validation'
             startIcon={<AddCircleOutlineIcon />}
             variant="contained"
             onClick={handleAddAnexo}

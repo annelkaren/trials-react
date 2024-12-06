@@ -220,10 +220,10 @@ function FormularioExhortos() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Grid container>
+      <Grid container> 
         <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
-        <Grid>
+        <Grid className="box-sombra">
           <Box sx={{ p: 3, mx: "auto" }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
@@ -277,7 +277,8 @@ function FormularioExhortos() {
                     {/* Button anexos */}
                     <Grid item xs={12}>
                       <Button
-
+  
+                       className='button-validation'
                         startIcon={<AddCircleOutlineIcon />}
                         variant="contained"
                         onClick={handleAddAnexo}

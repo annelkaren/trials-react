@@ -75,7 +75,9 @@ const JuzgadosTable = ({
                     <TableCell align="center">
                       <Stack direction="row" spacing={1}>
                         <Tooltip title="Eliminar">
-                          <DeleteIcon className='icon-color' onClick={(event) => {
+                            <DeleteIcon 
+                            style={{ marginRight: '15px' }} 
+                            className='icon-color' onClick={(event) => {
                             event.stopPropagation();
                             onDelete(juzgado.id, juzgado.nombre); // Llama a la función de eliminar
                           }}>

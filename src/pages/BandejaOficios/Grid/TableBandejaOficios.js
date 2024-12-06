@@ -243,6 +243,7 @@ const TableBandejaOficios = ({
                             {item.estatus !== "CANCELADO" && item.bandAcuse ? (
                               <Tooltip title="Acuse cargado">
                                 <PrintIcon
+                                  style={{ marginRight: '10px' }} 
                                   className="icon-color"
                                   onClick={(event) => {
                                     event.stopPropagation();
@@ -255,6 +256,7 @@ const TableBandejaOficios = ({
                               item.bandDigitalizado ? (
                               <Tooltip title="Oficio cargado">
                                 <ApprovalIcon
+                                  style={{ marginRight: '10px' }} 
                                   className="icon-color"
                                   onClick={(event) => {
                                     event.stopPropagation();
@@ -267,6 +269,7 @@ const TableBandejaOficios = ({
                             {item.estatus !== "CANCELADO" && (
                               <Tooltip title="Cancelar oficio">
                                 <BlockIcon
+                                  style={{ marginRight: '10px' }} 
                                   className="icon-color"
                                   onClick={(event) => {
                                     event.stopPropagation();

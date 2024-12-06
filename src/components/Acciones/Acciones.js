@@ -90,7 +90,7 @@ const Acciones = ({
                     alignItems="center" // Centra verticalmente
                 >
                     {/* Muestra la fecha y hora actual */}
-                    <Typography variant="body1" sx={{ mr: 2 }}>
+                    <Typography variant="body1" sx={{ mr: 2 }}    style={{ border: '2px solid #636569', padding: '10px', borderRadius: '4px' }} >
                         Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
                     </Typography>
 

@@ -96,6 +96,7 @@ const HeaderBandejaSalida = ({
             Cerrar 
           </Button>
           <Button
+            className='button-validation'
             variant="contained"
             onClick={handleVerCarrito}
             style={{ marginLeft: "10px", textTransform : "none" }}

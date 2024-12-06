@@ -110,7 +110,7 @@ export default function FormApelacion({
   return (
     <div>
       <form>
-        <Grid container spacing={1} sx={{ marginTop: 2 }}>
+        <Grid container spacing={1} sx={{ marginTop: 2 }} className="box-sombra">
           <Grid item xs={12} sm={6} md={2}>
             <Typography>Actor: </Typography>
           </Grid>

@@ -87,7 +87,7 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
                     />
                 </Grid>
                 <Grid item xs={12}>
-                    <Button variant="contained" color="primary" onClick={handleValidate}>
+                    <Button className='button-validation' variant="contained" color="primary" onClick={handleValidate}>
                         Validar
                     </Button>
                 </Grid>

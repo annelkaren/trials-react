@@ -261,7 +261,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     <form onSubmit={handleSubmit}>
       <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
 
-      <Grid container spacing={2} sx={{ marginTop: 1 }}>
+      <Grid container spacing={2} sx={{ marginTop: 1 }} className='box-sombra'>
         <Grid item xs={12} sm={6} md={4}>
           <TextField
             name="nombre"
@@ -383,6 +383,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
               materiaId = {materiaId}
               tipoJuicioSelected = {tipoJuicioSelected}
               setTipoJuicioSelected = {setTipoJuicioSelected}
+              sx={{
+                boxShadow: '220px 220px 212px 220px hsl(0deg 0% 0% / 18%)', // Sombra aplicada al contenedor
+              }}
           />
         </Grid>
       </Grid>
