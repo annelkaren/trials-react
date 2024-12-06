@@ -27,7 +27,7 @@ import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/T
 import { useNavigate } from 'react-router-dom'; 
 
 
-const TablaActores = ({ data, tipo, onDelete }) => {
+const TablaActores = ({ data, tipo, onDelete, isPieza = false }) => {
   const [open, setOpen] = useState(false);
   const { getToken } = useContext(keycloakConf);
   const navigate = useNavigate();
@@ -111,31 +111,34 @@ const TablaActores = ({ data, tipo, onDelete }) => {
                 <TableRow>
                   <TableCell className="table-header">{text.Nombre}</TableCell>
                   <TableCell className="table-header">{text.Tipo}</TableCell>
-                  <TableCell className="table-header">{text.Acciones}</TableCell>
+                  {!isPieza && (
+                    <TableCell className="table-header">{text.Acciones}</TableCell>
+                  )}
                 </TableRow>
               </TableHead>
               <TableBody>
                 {data.map((persona) => (
                   
                   
-                  <StyledTableRow key={persona.id} hover style={{ cursor: "pointer" }}
-                  onClick={() => handleRowEditClick(persona.id, isEdit)}
+                  <StyledTableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
+                    onClick={() => !isPieza && handleRowEditClick(persona.id, isEdit)}
                   >
 
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
-                    <TableCell>
-                      <IconButton onClick={handleOpen}>
-                        <NotificationsNoneIcon />
-                      </IconButton>
+                    {!isPieza && (
+                      <TableCell>
+                        <IconButton onClick={handleOpen}>
+                          <NotificationsNoneIcon />
+                        </IconButton>
 
-                      <IconButton
-                        onClick={() => handleDeleteClick(persona.id, tipo, persona.rol)}
-                      >
-                        <DeleteIcon className="icon-color" />
-                      </IconButton>
-
-                    </TableCell>
+                        <IconButton
+                          onClick={() => handleDeleteClick(persona.id, tipo, persona.rol)}
+                        >
+                          <DeleteIcon className="icon-color" />
+                        </IconButton>
+                      </TableCell>
+                    )}
                   </StyledTableRow>
                 ))}
                 {data.length === 0 && (

@@ -234,7 +234,7 @@ const Documentos = ({ item, general }) => {
             <Grid item xs={2}></Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza"}>
                     Pieza
                 </StyledButtonSave>
             </Grid>
