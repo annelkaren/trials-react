@@ -62,16 +62,21 @@ const Acuerdos = ({ item }) => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
+        console.log("Estoy por ingresar a acuerso");
+        
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
-            state: { item }
+            state: { item: item, isSentencia: false }
         });
     }
 
     const handleShowRegistro = async (elemento) => {
+        console.log("El elemento es: ", elemento);
+        
         let estatusElemento = elemento.estatus;
         let tipoElemento = elemento.tipoDocumento;
         let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
         let navegacion = estatusElemento === "CREADO" ? '/api/bandeja/expediente/agregarAcuerdo' : '/api/workflow/acuerdo/acuerdoNotificacion';
+        
         let isSentencia = tipoElemento === "SENTENCIA" ? true : false;
       
         data.id = item.id;
@@ -129,8 +134,10 @@ const Acuerdos = ({ item }) => {
     }
 
     const handleCrearSentencia = () => {
+        console.log("Estoy por ingresar a sentencia");
+        
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
-            state: { item: item, crearSentencia: true }
+            state: { item: item, isSentencia: true }
         });
     }
 

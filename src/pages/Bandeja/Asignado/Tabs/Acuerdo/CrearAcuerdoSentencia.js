@@ -32,22 +32,22 @@ const CrearAcuerdo = () => {
     }
     const [formdata, setFormData] = useState({
         general: {
-            tipoAcuerdo: data.tipoAcuerdo || "",
-            fechaResolucion: data.fechaResolucion || "",
-            etapaProcesal: data.etapaProcesal || "",
-            resumen: data.resumen || "",
-            rubros: data.rubros || [],
+            tipoAcuerdo: data?.tipoAcuerdo || "",
+            fechaResolucion: data?.fechaResolucion || "",
+            etapaProcesal: data?.etapaProcesal || "",
+            resumen: data?.resumen || "",
+            rubros: data?.rubros || [],
             promocionesRelacionadas:  [],
-            tipoSentencia: data.tipoSentencia || "",
-            tipoResolucion: data.tipoResolucion || "",
-            extractoSentencia: data.extractoSentencia || ""
+            tipoSentencia: data?.tipoSentencia || "",
+            tipoResolucion: data?.tipoResolucion || "",
+            extractoSentencia: data?.extractoSentencia || ""
 
         },
         acuerdo: {
-            sentenciaId: data.sentenciaId || null,
-            acuerdoId: data.acuerdoId || null,
-            tamanioPapel: data.tamanioPapel || "",
-            textoEditor: data.textoEditor || "",
+            sentenciaId: data?.sentenciaId || null,
+            acuerdoId: data?.acuerdoId || null,
+            tamanioPapel: data?.tamanioPapel || "",
+            textoEditor: data?.textoEditor || "",
             acuerdoPublicado: ""
         }
     });
@@ -101,15 +101,17 @@ const CrearAcuerdo = () => {
     
 
 
-    const loadPromociones = async () => {
+    const loadPromociones = async () => {        
         const token = getToken();
-        let actualizacion = data.acuerdoId ? 'SI' : 'NO';
+        let documentoId = formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId ?  formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId : null;
+        let tipoDocumento = isSentencia ? "SENTENCIA" : "ACUERDO";
 
         try {
-
-            let promociones = data.promocionesRelacionadas ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion, isSentencia);
+            
+            let promociones = formdata.general.promocionesRelacionadas.length > 0 ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(token, item.carpetaId, documentoId, tipoDocumento);
 
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
+
             setFormData(prevState => ({
                 ...prevState,
                 general: {
