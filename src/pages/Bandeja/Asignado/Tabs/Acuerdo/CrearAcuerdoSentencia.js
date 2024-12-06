@@ -107,7 +107,7 @@ const CrearAcuerdo = () => {
 
         try {
 
-            let promociones = data.promocionesRelacionadas ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion);
+            let promociones = data.promocionesRelacionadas ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(token, item.carpetaId, actualizacion, isSentencia);
 
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
             setFormData(prevState => ({
