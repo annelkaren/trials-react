@@ -28,6 +28,31 @@
     background-color: #5a5d5f !important;
 }
 
+.button-validation {
+    background-color: #C4F45D !important;
+    color: #636569 !important;
+    font-weight: 700 !important;
+}
+
 * {
     font-family: 'Montserrat', sans-serif !important;
 }
+
+/* index.css */
+tbody tr:hover {
+  background-color: rgba(99, 101, 105, 0.416) !important;
+  cursor: pointer !important;
+}
+
+.box-sombra {
+    border-radius: 5px; 
+    box-shadow: 0px 0px 12px 0px hsl(0deg 0% 0% / 18%);
+    padding: 15px;
+    margin-bottom: 10px;
+    background-color: white; 
+  }
+  
+
+
+
+

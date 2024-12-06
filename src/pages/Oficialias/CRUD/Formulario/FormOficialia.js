@@ -425,7 +425,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     <form onSubmit={handleSubmit}>
       <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
       
-      <Grid container spacing={2} sx={{ marginTop: 1 }}>
+      <Grid container spacing={2} sx={{ marginTop: 1}} className='box-sombra'>
         <Grid item xs={4}  >
           <TextField
             name="nombre"

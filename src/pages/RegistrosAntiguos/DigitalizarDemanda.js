@@ -51,7 +51,7 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
                 </Grid>
 
                 <Grid ml={2}>
-                    <Button variant="contained" component="label">
+                    <Button className='button-validation' variant="contained" component="label">
                         Cargar Archivo
                         <input
                             type="file"

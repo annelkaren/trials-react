@@ -39,6 +39,8 @@ const TablaActores = ({ data, tipo, onDelete }) => {
   const [toastType, setToastType] = useState('success');
   const [actorToDelete, setActorToDelete] = useState(null);
   const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
+  const [isPieza, setIsPieza] = useState(false); // o true, dependiendo de tu lógica
+
 
   let isEdit = false;
 
