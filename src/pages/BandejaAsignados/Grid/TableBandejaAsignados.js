@@ -319,6 +319,7 @@ const TableBandejaAsignados = ({
                               setTitleDialogConfirm={setTitleDialogConfirm}
                               setButtonCancelLabel={setButtonCancelLabel}
                               setButtonOkLabel={setButtonOkLabel}
+                              handleRefresh={handleRefresh}
                             />
                           </TableCell>
                         </StyledTableRow>
