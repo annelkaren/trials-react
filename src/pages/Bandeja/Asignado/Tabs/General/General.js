@@ -46,7 +46,7 @@ const demandTypeConfig = {
             { key: "tipoJuicio", label: "Tipo de acciones", editable: false },
             { key: "juezAsignado", label: "Juez asignado", editable: false },
             { key: "fechaPresentacion", label: "Fecha de presentación", editable: false },
-            { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
+            { key: "etapaProcesal", label: "Etapa procesal", editable: false },
         ],
     }
 };
@@ -128,8 +128,16 @@ const General = ({item, general, setGeneral}) => {
         }));
     };
 
+    const demandaConfig = demandTypeConfig[tipoDemanda] || { fields: [] };
+    const fields = [...demandaConfig.fields];
 
-    const demandaConfig = demandTypeConfig[tipoDemanda] || {};
+    if (item.tipoEntrada === "Pieza") {
+        fields.splice(fields.findIndex(field => field.key === "etapaProcesal"), 0, {
+            key: "tipoPieza",
+            label: "Tipo de pieza",
+            editable: false
+        });
+    }
 
     const getNestedValue = (obj, path) => {
         return path.split('.').reduce((acc, key) => acc && acc[key], obj);
@@ -138,18 +146,24 @@ const General = ({item, general, setGeneral}) => {
     return <>
         <Grid container spacing={2}>
             <Grid item xs={12} sm={12} md={4}>
-                <Button variant="contained" className="button-save" onClick={handleDetalle}>
-                    Detalle
-                </Button>
+                {item.tipoEntrada !== "Pieza" && (
+                    <Button variant="contained" className="button-save" onClick={handleDetalle}>
+                        Detalle
+                    </Button>
+                )}
             </Grid>
             <Grid item xs={12} sm={12} md={8}>
-            <Typography style={{ color: "Red" }}> {general.razonDevolucion || ""} </Typography>
+                {item.tipoEntrada === "Pieza" && (
+                    <Typography style={{ color: "Red", textAlign: "right" }}>
+                        Razones de la devolución: {general.razonDevolucion || "General"}
+                    </Typography>
+                )}
             </Grid>
         </Grid>
 
         <form>
             <Grid container spacing={2} sx={{ mt: 2, mb: 5 }}>
-                {demandaConfig.fields?.map(field => (
+                {fields.map(field => (
                     <Grid item xs={12} sm={12} md={4} sx={{ mb: 2 }} key={field.key}>
                         {field.editable ? (
                             <TextField
@@ -162,7 +176,9 @@ const General = ({item, general, setGeneral}) => {
                         ) : (
                             <>
                                 <Typography sx={{ fontWeight: 'bold', mb: 1 }}>
-                                    {field.label}:
+                                    {item.tipoEntrada === "Pieza" && field.key === "tipoJuicio"
+                                    ? "Tipo de causa"
+                                    : field.label}:
                                 </Typography>
                                 {field.key === "rubros" ? (
                                     // Lógica específica para rubros
@@ -174,7 +190,11 @@ const General = ({item, general, setGeneral}) => {
                                             : getNestedValue(general, field.key)?.name || ""}
                                     </Typography>
                                 ) : (
-                                    <Typography>{getNestedValue(general, field.key) || ""}</Typography>
+                                    <Typography>
+                                        {item.tipoEntrada === "Pieza" && field.key === "tipoJuicio"
+                                        ? general.asunto
+                                        : getNestedValue(general, field.key) || ""}
+                                    </Typography>
                                 )}
                             </>
                         )}
@@ -189,7 +209,7 @@ const General = ({item, general, setGeneral}) => {
 
         <Box display="flex" alignItems="center" justifyContent="space-between">
         <Tooltip title="Agregar participante">
-            <IconButton onClick={handleNewParticipante}>
+            <IconButton onClick={handleNewParticipante} disabled={item.tipoEntrada === "Pieza"}>
                 <PersonAddIcon />
             </IconButton>
         </Tooltip>
@@ -210,35 +230,35 @@ const General = ({item, general, setGeneral}) => {
                 <AccordionDetails>
                     {/* Campos mostrados para expediente */}
                     {participante.tipo === "Actor" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Demandado" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Ministerio Público" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Tercero Involucrado" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Tercero Interesado - Testigo" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Interesado - Testigo"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Interesado - Testigo"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Actor - Promovente" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Promovente"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Promovente"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Actor - Abogado autorizado, pero no patrono" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Abogado autorizado, pero no patrono"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Abogado autorizado, pero no patrono"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {/* Campos mostrados para penal */}
                     {participante.tipo === "Víctimas" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Víctimas"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Víctimas"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Imputados" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Imputados"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Imputados"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                     {participante.tipo === "Parte Ofendida" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"}/>
                     )}
                 </AccordionDetails>
             </Accordion>

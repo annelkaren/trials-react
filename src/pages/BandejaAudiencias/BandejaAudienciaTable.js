@@ -26,7 +26,8 @@ const BandejaAudienciaTable = ({
     setRowsPerPage,
     handleRefresh,
     token,
-    isTab
+    isTab,
+    isPieza = false
 }) => {
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -44,7 +45,9 @@ const BandejaAudienciaTable = ({
     };
 
     const handleRowClick = (item) => {
-        navigate(`/api/bandeja/audiencias/vista`, { state: { item } });
+        if (!isPieza) {
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item } });
+        }
     };
 
     return (
@@ -76,7 +79,7 @@ const BandejaAudienciaTable = ({
                                     <TableCell className='table-header'>{text.FechaHora}</TableCell>
                                 )}
                                 <TableCell className='table-header'>{text.Estatus}</TableCell>
-                                <TableCell className='table-header'>{text.Acciones}</TableCell>
+                                {!isPieza && <TableCell className='table-header'>{text.Acciones}</TableCell>}
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -108,6 +111,7 @@ const BandejaAudienciaTable = ({
                                             </TableCell>
                                         )}
                                         <TableCell>{item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}</TableCell>
+                                        {!isPieza && (
                                         <TableCell>
                                             {item.estatus === "PROGRAMADA" && (
                                                 <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
@@ -148,6 +152,7 @@ const BandejaAudienciaTable = ({
                                                 </Box>
                                             )}
                                         </TableCell>
+                                        )}
                                     </StyledTableRow>
                                 );
                             })}

@@ -113,19 +113,22 @@ const TablaActores = ({ data, tipo, onDelete }) => {
                 <TableRow>
                   <TableCell className="table-header">{text.Nombre}</TableCell>
                   <TableCell className="table-header">{text.Tipo}</TableCell>
-                  <TableCell className="table-header">{text.Acciones}</TableCell>
+                  {!isPieza && (
+                    <TableCell className="table-header">{text.Acciones}</TableCell>
+                  )}
                 </TableRow>
               </TableHead>
               <TableBody>
                 {data.map((persona) => (
                   
                   
-                  <StyledTableRow key={persona.id} hover style={{ cursor: "pointer" }}
-                  onClick={() => handleRowEditClick(persona.id, isEdit)}
+                  <StyledTableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
+                    onClick={() => !isPieza && handleRowEditClick(persona.id, isEdit)}
                   >
 
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
+                    {!isPieza && (
                     <TableCell>
                       <IconButton
                         onClick={(e) => {
@@ -141,6 +144,7 @@ const TablaActores = ({ data, tipo, onDelete }) => {
                       </IconButton>
 
                     </TableCell>
+                    )}
                   </StyledTableRow>
                 ))}
                 {data.length === 0 && (

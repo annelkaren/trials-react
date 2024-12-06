@@ -92,7 +92,9 @@ const Audiencias = ({ item }) => {
         <>
             <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
                 <Box display="flex" alignItems="center">
-                    <ButtonAdd onClick={handleCrearAudiencia} />
+                    {item.tipoEntrada !== "Pieza" && (
+                        <ButtonAdd onClick={handleCrearAudiencia} />
+                    )}
                     &nbsp;
                     <RefreshButton onClick={handleRefresh} />
                 </Box>
@@ -112,6 +114,7 @@ const Audiencias = ({ item }) => {
                         setRowsPerPage={setRowsPerPage}
                         handleRefresh={handleRefresh}
                         isTab={true}
+                        isPieza={item.tipoEntrada === "Pieza"}
                     />
                 )}
             </Box>
