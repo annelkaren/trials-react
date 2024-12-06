@@ -25,7 +25,7 @@ import keycloakConf from "../../../../../api/keycloakConf";
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import { useNavigate } from 'react-router-dom'; 
-
+import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 
 const TablaActores = ({ data, tipo, onDelete }) => {
   const [open, setOpen] = useState(false);
@@ -38,11 +38,13 @@ const TablaActores = ({ data, tipo, onDelete }) => {
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
   const [actorToDelete, setActorToDelete] = useState(null);
+  const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
+
   let isEdit = false;
 
-  const handleOpen = () => {
+  const handleOpen = (personId) => { 
+    setSelectedPersonId(personId); 
     setOpen(true);
-
   };
 
   const handleClose = () => {
@@ -125,13 +127,16 @@ const TablaActores = ({ data, tipo, onDelete }) => {
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
                     <TableCell>
-                      <IconButton onClick={handleOpen}>
+                      <IconButton
+                        onClick={(e) => {
+                          handleOpen(persona.id);
+                          e.stopPropagation();
+                        }}
+                      > 
                         <NotificationsNoneIcon />
                       </IconButton>
 
-                      <IconButton
-                        onClick={() => handleDeleteClick(persona.id, tipo, persona.rol)}
-                      >
+                      <IconButton onClick={handleOpen}>
                         <DeleteIcon className="icon-color" />
                       </IconButton>
 
@@ -150,15 +155,11 @@ const TablaActores = ({ data, tipo, onDelete }) => {
           </TableContainer>
         </Paper>
 
-        <Dialog open={open} onClose={handleClose}>
-          <DialogTitle>Modal</DialogTitle>
-          <DialogContent>CONTENIDO POR CONFIRMAR</DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose} color="primary">
-              Cerrar
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <NotificationModal
+        open={open}
+        handleClose={handleClose}
+        personId={selectedPersonId}
+      />
       </Box>
 
       <ConfirmationDialog
