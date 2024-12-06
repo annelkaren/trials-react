@@ -78,5 +78,5 @@ export const UpdateEstatusAnexos = async(token, documentoId, data) => {
  } catch (error) {
    console.log('Error al actualizar el estado del documento: ', error);
    throw error;
-  }
+  } 
 }
