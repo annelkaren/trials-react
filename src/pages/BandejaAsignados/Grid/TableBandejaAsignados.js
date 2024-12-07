@@ -166,7 +166,7 @@ const TableBandejaAsignados = ({
 
   const handleConfirmPieza = async () => {
     try{
-      const response = await acoplarPieza(token, confirmDataPieza);
+      await acoplarPieza(token, confirmDataPieza);
 
       if (confirmDataPieza.estatus==="CANCELADO")
         showSnackbar('Pieza cancelada', 'success');
