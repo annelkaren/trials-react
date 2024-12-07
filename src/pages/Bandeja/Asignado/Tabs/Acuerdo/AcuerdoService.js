@@ -154,7 +154,7 @@ export const fetchActualizarAcuerdo = async (token, data) => {
 // cambiar URL
 export const fetchActualizarSentencia = async (token, data) => {
   try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data, {
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarSentencia`, data, {
           headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json'
