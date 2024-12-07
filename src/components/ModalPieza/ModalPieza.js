@@ -12,8 +12,8 @@ import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [selectedTipoPieza, setSelectedTipoPieza] = useState(null);
   const [selectedPieza, setSelectedPieza] = useState(null);
-  const [numPieza, setNumeroPieza] = useState("----");
-  const [catalogoTipoPiezas, setCatalogTipoPiezas] = useState([]);
+  const [numPieza, setNumPieza] = useState("----");
+  const [catalogoTipoPiezas, setCatalogoTipoPiezas] = useState([]);
   const [listaPiezas, setListaPiezas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState({});
@@ -32,7 +32,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         setListaPiezas([]);
         try {
           const response = await fetchCatalogos(token, "catalogoTipoPiezas")
-          setCatalogTipoPiezas(response);
+          setCatalogoTipoPiezas(response);
         } catch (err) {
           setError('Error al cargar el catálogo de Tipos de Pieza');
         } finally {
@@ -67,10 +67,10 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
     } else {
       setListaPiezas([{id:"NP", numeroPieza:"PIEZA NUEVA", tipoPieza:"Pieza Nueva"}]);
-      setCatalogTipoPiezas([]);
+      setCatalogoTipoPiezas([]);
       setSelectedTipoPieza("");
       setSelectedPieza("");
-      setNumeroPieza("");
+      setNumPieza("");
     }
   }, [open, token]); 
 
@@ -82,7 +82,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     }
     try{
       const response = await fetchNumeroPieza(token, request);
-      setNumeroPieza(response.numPieza);
+      setNumPieza(response.numPieza);
     } catch (err) {
       setError('Error al obtener el número de Pieza' + err);
     } finally {
@@ -101,7 +101,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     const selectedPiezaId = event.target.value;
 
     setSelectedTipoPieza(null);
-    setNumeroPieza("");
+    setNumPieza("");
     setSelectedPieza(selectedPiezaId);
     
   };
