@@ -74,13 +74,12 @@ const Acuerdos = ({ item }) => {
         let isSentencia = elemento.tipoDocumento === "SENTENCIA";
 
         let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
-        data.id = item.id;
-
+        
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
         });
 
-      
+
 
     };
 
@@ -188,14 +187,14 @@ const Acuerdos = ({ item }) => {
                                         <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
                                         <TableCell>
-                                            <IconButton onClick={(e) => handleOpen()}>
+                                            <IconButton>
                                                 <TaskIcon />
                                             </IconButton>
-                                            <IconButton>
-                                                <NotificationsNoneIcon onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleShowNotificacioines(acuerdo)
-                                                }} />
+                                            <IconButton onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleShowNotificacioines(acuerdo)
+                                            }}>
+                                                <NotificationsNoneIcon />
                                             </IconButton>
                                             <IconButton onClick={(e) => {
                                                 e.stopPropagation();
