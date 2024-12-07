@@ -139,7 +139,10 @@ const Personas = () => {
         <Box flexBasis="300px" ml={2}>
                 <SearchInput
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      loadPersonas(e.target.value); // Ejecuta la búsqueda cada vez que cambia el valor
+                    }}
                     placeholder="Buscar..."
                     ariaLabel="Campo de busqueda para instituciones"
                     tooltipTitle="Escriba para buscar"

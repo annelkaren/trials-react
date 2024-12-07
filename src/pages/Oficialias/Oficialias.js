@@ -174,7 +174,10 @@ const Oficialias = () => {
         <Box flexBasis="300px" ml={2}>
                 <SearchInput
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      loadOficialias(e.target.value); 
+                    }}
                     placeholder="Buscar..."
                     ariaLabel="Campo de busqueda para instituciones"
                     tooltipTitle="Escriba para buscar"
