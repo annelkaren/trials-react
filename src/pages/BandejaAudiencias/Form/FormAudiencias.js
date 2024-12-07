@@ -300,7 +300,7 @@ const FormularioAudiencia = () => {
                         variant="contained"
                         color="primary"
                     >
-                        agendaaa
+                        agenda
                     </Button>
                 </Grid>
             </Grid>

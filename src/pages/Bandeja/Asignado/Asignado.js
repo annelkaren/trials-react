@@ -1,7 +1,7 @@
 import { Grid, Tab, Tabs, Tooltip } from "@mui/material";
 import InfoIcon from '@mui/icons-material/Info';
 import Acciones from "../../../components/Acciones/Acciones";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General/General";
 import Historico from "./Tabs/Historico";
@@ -32,6 +32,15 @@ const Asignado = () => {
         participantes: [],
         razonDevolucion: ""
     });
+
+    useEffect(() => {
+        if (item.tipoEntrada?.toLowerCase() === "pieza" && !general.etapaProcesal) {
+            setGeneral((prev) => ({
+                ...prev,
+                etapaProcesal: "Sin Etapa"
+            }));
+        }
+    }, [item.tipoEntrada, general.etapaProcesal]);
 
     const accion1 = () => {
         alert("Accion 1 lista");

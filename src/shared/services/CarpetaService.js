@@ -164,13 +164,16 @@ export const adjuntarPieza = async (token, data) => {
   
 };
 
-export const fetchDocumentosPiezas = async (token, data) => {
+export const fetchDocumentosAndPiezas = async (token, data, key) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
   
     try{
         const response = await axios.get(url, {
             headers:{
                 Authorization: `Bearer ${token}`
+            },
+            params:{
+                key: key
             }
         });
   

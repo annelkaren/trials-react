@@ -13,8 +13,9 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
   const [urgent, setUrgent] = useState("NORMAL");
   const [time, setTime] = useState('');
   const [conceptos, setConceptos] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorPara, setErrorPara] = useState(null);
+  const [errorConcepto, setErrorConcepto] = useState(null);
   const { getToken } = useContext(keycloakConf);
   const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
   const { showSnackbar, showConfirmDialog } = useToastAlert();
@@ -29,7 +30,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
           const data = await getAllConceptos(token);
           setConceptos(data.content);
         } catch (err) {
-          setError('Error al cargar conceptos');
+          setErrorConcepto('Error al cargar conceptos');
         } finally {
           setLoading(false);
         }
@@ -38,10 +39,9 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
       const fetchPersonalTurnadoOptions = async () => {
         try {
           const data = await fetchPersonalTurnado(token);
-
-          setPersonalTurnadoOptions(data);
+          setPersonalTurnadoOptions(data.content);
         } catch (err) {
-          setError('Error al cargar personal turnado');
+          setErrorPara('Error al cargar personal turnado');
         }
       };
 
@@ -63,6 +63,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
     if (selectedConceptData) {
       setTime(selectedConceptData.dias);
     }
+    setErrorConcepto(null);
   };
 
   const handleSpecifyTimeChange = (checked) => {
@@ -89,6 +90,24 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
   };
 
   const handleTurnado = async () => {
+    const validateForm = () => {
+      let isValid = true;
+      if (selectedPersonal === "") {
+        setErrorPara('Este campo es obligatorio');
+        isValid = false;
+      } else {
+        setErrorPara(null);
+      }
+      if (selectedConcept === "") {
+        setErrorConcepto('Este campo es obligatorio');
+        isValid = false;
+      } else {
+        setErrorConcepto(null);
+      }
+      return isValid;
+    };
+    if (!validateForm()) return;
+
     const payload = data.map((item) => ({
       idDocumentoAsignado: item.id,
       idPersonalJuzgado: selectedPersonal,
@@ -104,8 +123,13 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
       onClose();
     } catch (err) {
       console.error('Error al enviar el turnado:', err);
-      setError('Error al enviar el turnado');
+      showSnackbar('Error al enviar el turnado', 'error');
     }
+  };
+
+  const clearErrors = () => {
+    setErrorPara(null);
+    setErrorConcepto(null);
   };
 
   return (
@@ -127,10 +151,13 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
 
         <Box display="flex" alignItems="center" gap={2} mt={2}>
           <Typography sx={{ minWidth: 70 }}>Para:</Typography>
-          <FormControl fullWidth size="small">
+          <FormControl fullWidth size="small" error={!!errorPara}>
             <Select
               value={selectedPersonal}
-              onChange={(event) => setSelectedPersonal(event.target.value)}
+              onChange={(event) => {
+                setSelectedPersonal(event.target.value);
+                setErrorPara("");
+              }}
               displayEmpty
               sx={{ width: '100%' }}
               renderValue={(selected) => {
@@ -147,13 +174,13 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
                 ))
               )}
             </Select>
-            {error && <FormHelperText>{error}</FormHelperText>}
+            {errorPara && <FormHelperText>{errorPara}</FormHelperText>}
           </FormControl>
         </Box>
 
         <Box display="flex" alignItems="center" gap={2} mt={2}>
           <Typography sx={{ minWidth: 70 }}>Concepto:</Typography>
-          <FormControl fullWidth size="small" error={!!error}>
+          <FormControl fullWidth size="small" error={!!errorConcepto}>
             <Select
               value={selectedConcept}
               onChange={handleChangeConcept}
@@ -172,7 +199,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
                 ))
               )}
             </Select>
-            {error && <FormHelperText>{error}</FormHelperText>}
+            {errorConcepto && <FormHelperText>{errorConcepto}</FormHelperText>}
           </FormControl>
         </Box>
 
@@ -203,7 +230,14 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
         <Typography mt={3}>Total de elementos seleccionados a turnar: {data.length}</Typography>
 
         <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
-          <Button id="btnClosePieza" variant="outlined" className="button-close" onClick={onClose}>
+          <Button id="btnClosePieza"
+            variant="outlined"
+            className="button-close"
+            onClick={() => {
+              clearErrors();
+              onClose();
+            }}
+          >
             Cerrar
           </Button>
           <Button variant="contained" className="button-save" onClick={handleTurnado}>

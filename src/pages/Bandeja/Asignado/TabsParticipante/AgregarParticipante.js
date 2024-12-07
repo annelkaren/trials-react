@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { Box, Button, Grid, Typography, Tabs, Tab, Divider } from '@mui/material';
 import DatosGenerales from './DatosGenerales';
 import DatosContacto from './DatosContacto';
@@ -12,6 +12,7 @@ import { useToastAlertValidation } from '../../../../components/Alert/ToastAlert
 import { addNewParticipant } from './Service/ParticipanteService';
 import { useLocation } from 'react-router-dom';
 import { getParticipanteById, updateParticipante} from './Service/ParticipanteService';
+import NotificationModal from '../../../../components/Modal/TipoNotificacion';
 
 
 const AgregarParticipante = () => {
@@ -20,6 +21,7 @@ const AgregarParticipante = () => {
 
     const { showSnackbar } = useToastAlertValidation(); 
 
+    
     const initialParticipante = {
         datosGenerales: {
             tipo: [''],
@@ -97,6 +99,13 @@ const AgregarParticipante = () => {
     const [openDialog, setOpenDialog] = useState(false);
     const { getToken } = useContext(KeycloakConf);
     const token = getToken(); 
+
+    const [modalNotificacionOpen, setModalNotificacionOpen] = useState(false);
+    const [newParticipantId, setNewParticipantId] = useState(null);
+    const [participantCreated, setParticipantCreated] = useState(false);
+
+
+
 
     const location = useLocation();
     const { participanteId, isEdit } = location.state || {}; 
@@ -199,28 +208,44 @@ const AgregarParticipante = () => {
 
     const handleSubmit = () => {
         setModalOpen(true);
-           
-    const participanteTransformado = transformToOnlyIds(participante);
-    setParticipante(participanteTransformado);
-};
+        // setmodalNotificacionOpen(true);
+        const participanteTransformado = transformToOnlyIds(participante);
+        setParticipante(participanteTransformado);
+    };
 
-    
-    const handleConfirm = async () => {
-        setModalOpen(true); 
+    const handleConfirm = useCallback(async () => {
         try {
             if (isEdit && participanteId) {
                 await updateParticipante(token, participanteId, participante);
                 showSnackbar("Participante actualizado con éxito", "success");
             } else {
-                await addNewParticipant(token, participante);
+                const createdParticipant = await addNewParticipant(token, participante);
+    
+                if (createdParticipant && createdParticipant.personaDocumentoId) {
+                    setNewParticipantId(createdParticipant.personaDocumentoId);
+                    setParticipantCreated(true);
+                } else {
+                    console.error("El ID del participante no se asignó correctamente.");
+                }
+    
+                setModalOpen(false);
                 showSnackbar("Participante generado con éxito", "success");
-            }
-            navigate('/api/bandeja/asignados');
+            }            
         } catch (error) {
             console.error("Error al guardar el participante:", error);
             showSnackbar("Hubo un error al generar o actualizar el participante", "error");
         }
-    };
+    }, [isEdit, token, participante, participanteId, navigate]);
+    
+
+
+    useEffect(() => {
+        if (participantCreated && newParticipantId) {
+            setModalNotificacionOpen(true);
+            setParticipantCreated(false); 
+        }
+    }, [participantCreated, newParticipantId]);
+       
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -231,6 +256,8 @@ const AgregarParticipante = () => {
         }, 1000);
         return () => clearInterval(interval);
     }, []);    
+
+ 
 
     //EDITAR
     useEffect(() => {
@@ -327,6 +354,15 @@ const AgregarParticipante = () => {
                     closeButton="No, cancelar"
                 />
             )}
+            
+            <NotificationModal
+    open={modalNotificacionOpen}
+    handleClose={() => setModalNotificacionOpen(false)}
+    personId={newParticipantId}
+/>
+
+
+
         </Grid>
     );
 };

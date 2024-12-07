@@ -126,7 +126,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
     return (
         <form>
             <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
-            <Grid container spacing={2} sx={{marginTop: 1}}>
+            <Grid container spacing={2} sx={{marginTop: 1}}  className='box-sombra'>
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
                         type="time"

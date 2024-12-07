@@ -69,7 +69,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
     <form>
       <Acciones accion1={handleSubmit} accion2={ handleCancel }/>
 
-      <Grid container spacing={2} sx={{ marginTop: 1 }}>
+      <Grid container spacing={2} sx={{ marginTop: 1 }} className='box-sombra'>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <TextField
@@ -128,11 +128,11 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
             )}
           />
         </Grid>
-      </Grid>
-      {!isDisabled && (
+        {!isDisabled && (
         <Grid container spacing={2} sx={{ marginTop: 2,  marginBottom: 6}}>
           <Grid item xs={12}>
               <Button
+                className='button-validation'
                 variant="contained"
                 color="primary"
                 onClick={handleValidate}
@@ -142,6 +142,8 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
           </Grid>
         </Grid>
       )}
+      </Grid>
+
     </form>
   );
 };

@@ -22,14 +22,16 @@ import {
 } from "@mui/material";
 import { useEffect, useState, useContext } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import { ReduceCapacityOutlined } from "@mui/icons-material";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import { fetchDocumentosPiezas } from "../../../../shared/services/CarpetaService";
+import { fetchDocumentosAndPiezas } from "../../../../shared/services/CarpetaService";
 import { getDocumento } from "../../BandejaService";
+import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 
@@ -37,6 +39,7 @@ const Documentos = ({ item, general }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
+    const { showSnackbar } = useToastAlert();
     //variables de documentos
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -63,13 +66,13 @@ const Documentos = ({ item, general }) => {
         loadDocumentos();
     }, []);
 
-    const loadDocumentos = async (key='') => {
+    const loadDocumentos = async (key=null) => {
         setLoading(true);
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
         const token = getToken();
 
         try {
-            const documentosData = await fetchDocumentosPiezas(token, item);
+            const documentosData = await fetchDocumentosAndPiezas(token, item, key);
             setDocumentos(documentosData.content);
             setPageable(documentosData.page)
         } catch (error) {
@@ -87,7 +90,9 @@ const Documentos = ({ item, general }) => {
             return;
         }
 
-        setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
+        loadDocumentos(tipoDoc);
+
+        //setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
 
     };
 
@@ -145,19 +150,29 @@ const Documentos = ({ item, general }) => {
 
     };
 
-    const handlePDF = async () => {
+    const handlePDF = async (data) => {
         const token = getToken();
+        let documento;
 
         try {
-            const documento = await getDocumento(token, item.id);
+
+            if (data.tipo === "OFICIO"){
+                documento = await obtenerOficioCargado(token, data.id, null);
+            }else if (data.tipo === "ACUERDO"){
+                handleOpen();
+                return;
+            }else{
+                documento = await getDocumento(token, data.id);
+            }
+
             let blob = new Blob([documento], { type: "application/pdf" });
             let link = document.createElement("a");
             link.href = window.URL.createObjectURL(blob);
-            link.target = item.ruta;
+            link.target = data.ruta;
             link.click();
         } catch (error) {
             console.error("Error al generar el documento:", error);
-            //showSnackbar("¡Algo salió mal!", "error");
+            showSnackbar("¡Algo salió mal!", "error");
         }
     };
 
@@ -234,7 +249,7 @@ const Documentos = ({ item, general }) => {
             <Grid item xs={2}></Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza"}>
                     Pieza
                 </StyledButtonSave>
             </Grid>
@@ -311,13 +326,8 @@ const Documentos = ({ item, general }) => {
                                             <TableCell>{documento.observaciones  || documento.estatus}</TableCell>
                                             <TableCell>
 
-                                                {(documento.ruta) && (
-                                                    <PictureAsPdfIcon onClick={handlePDF} />
-                                                )}
-
-                                                {(documento.tipoCarpeta === 'PIEZA' && (documento.estatus !== "CANCELADO" && documento.estatus !== "INTEGRADO")) && (
-                                                    <DriveFolderUploadIcon style={{ transform: 'rotate(180deg)' }}
-                                                    />
+                                                {(documento.ruta || (documento.tipo === 'OFICIO' || documento.tipo === 'ACUERDO')) && (
+                                                    <PictureAsPdfIcon onClick={()=>handlePDF(documento)} />
                                                 )}
 
                                                 {(documento.tipoCarpeta !== 'PIEZA') && (

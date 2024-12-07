@@ -188,6 +188,7 @@ const BandejaTable = ({
                         <Tooltip title="Digitalización">
                           {!item.hasFile && (
                             <PictureAsPdfIcon
+                            style={{ marginRight: '10px' }} 
                               className="icon-color"
                               onClick={(event) => {
                                 event.stopPropagation();
@@ -199,6 +200,7 @@ const BandejaTable = ({
                         <Tooltip title="Vista previa">
                           {item.hasFile && (
                             <FindInPageIcon
+                            style={{ marginRight: '10px' }} 
                               className="icon-color"
                               onClick={(event) => {
                                 event.stopPropagation();
@@ -209,6 +211,7 @@ const BandejaTable = ({
                         </Tooltip>
                         <Tooltip title="Impresión de sello">
                           <ApprovalIcon
+                            style={{ marginRight: '10px' }} 
                             className="icon-color"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -218,6 +221,7 @@ const BandejaTable = ({
                         </Tooltip>
                         <Tooltip title="Impresión de carátula">
                           <PrintIcon
+                            style={{ marginRight: '10px' }} 
                             className="icon-color"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -228,6 +232,7 @@ const BandejaTable = ({
                         <Tooltip title="Salida">
                           {item.selloEstatus === "VALIDO" && item.hasFile && (
                             <SalidaIcon
+                            style={{ marginRight: '10px' }} 
                               className="icon-color"
                               onClick={(event) => {
                                 event.stopPropagation();
@@ -238,6 +243,7 @@ const BandejaTable = ({
                         </Tooltip>
                         <Tooltip title="Corrección">
                           <EditNoteIcon
+                            style={{ marginRight: '10px' }} 
                             className="icon-color"
                             onClick={() => handleEditDemanda(item.id, item.tipoEntrada)}
                           />

@@ -280,7 +280,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
 
 
 
-            <Grid container spacing={2} sx={{ marginTop: 1 }}>
+            <Grid container spacing={2} sx={{ marginTop: 1 }} className="box-sombra">
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
                         name="nombre"

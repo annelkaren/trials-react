@@ -9,8 +9,7 @@ const Layout = () => {
   return (
     <Box sx={{ display: 'flex' }}>
       <Header />
-      <Menu />
-      <Box component="main" sx={{ flexGrow: 1, p: 3, ml: '240px', mt: '64px' }}>
+      <Box component="main" sx={{ flexGrow: 1, p: 3,  ml: { xs: 0, sm: '240px' }, mt: '64px' }}>
         <Breadcrumbs /> 
         <Outlet />
       </Box>
