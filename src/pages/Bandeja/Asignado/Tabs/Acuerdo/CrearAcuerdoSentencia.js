@@ -259,7 +259,7 @@ const CrearAcuerdo = () => {
 
     return (
         <>
-            <Acciones accion1={() => { validacionCampos(false) }} accion2={handleCancelButton} textoAccion2="CERRAR" />
+            <Acciones accion1={() => { validacionCampos(false) }} accion2={handleCancelButton} textoAccion2="CERRAR" isVisibleBtn1={ !isDisabled } />
 
             <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
                 <Grid container spacing={2} sx={{ mt: 2 }}>
