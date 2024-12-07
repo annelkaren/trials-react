@@ -63,39 +63,38 @@ const Acuerdos = ({ item }) => {
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
         console.log("Estoy por ingresar a acuerso");
-        
+
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, isSentencia: false }
         });
     }
 
     const handleShowRegistro = async (elemento) => {
-        console.log("El elemento es: ", elemento);
-        
-        let estatusElemento = elemento.estatus;
-        let tipoElemento = elemento.tipoDocumento;
-        let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
-        let navegacion = estatusElemento === "CREADO" ? '/api/bandeja/expediente/agregarAcuerdo' : '/api/workflow/acuerdo/acuerdoNotificacion';
-        
-        let isSentencia = tipoElemento === "SENTENCIA" ? true : false;
-      
-        data.id = item.id;
-        
-        if(tipoElemento === "ACUERDO"){
-            console.log("acuerdo", data);
-        }
+        let isDisabled = elemento.estatus === "PUBLICADO";
+        let isSentencia = elemento.tipoDocumento === "SENTENCIA";
 
-        if(tipoElemento === "SENTENCIA"){
-            console.log("sentencia", data);
-        }
-        
-        navigate(navegacion , {
-            state: { item: item, data:data, isSentencia: isSentencia }
+        let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
+        data.id = item.id;
+
+        navigate('/api/bandeja/expediente/agregarAcuerdo', {
+            state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
         });
 
-        console.log(elemento);
       
+
     };
+
+    const handleShowNotificacioines = async (elemento) => {
+
+        if (elemento.estatus === "PUBLICADO") {
+            let isSentencia = elemento.tipoDocumento === "SENTENCIA";
+            let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
+            data.id = item.id;
+            navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
+                state: { item: item, data: data, isSentencia: isSentencia }
+            });
+        }
+    }
 
     const handlePDF = async (data) => {
         const token = getToken();
@@ -135,7 +134,7 @@ const Acuerdos = ({ item }) => {
 
     const handleCrearSentencia = () => {
         console.log("Estoy por ingresar a sentencia");
-        
+
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, isSentencia: true }
         });
@@ -192,8 +191,11 @@ const Acuerdos = ({ item }) => {
                                             <IconButton onClick={(e) => handleOpen()}>
                                                 <TaskIcon />
                                             </IconButton>
-                                            <IconButton onClick={(e) => handleOpen()}>
-                                                <NotificationsNoneIcon />
+                                            <IconButton>
+                                                <NotificationsNoneIcon onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleShowNotificacioines(acuerdo)
+                                                }} />
                                             </IconButton>
                                             <IconButton onClick={(e) => {
                                                 e.stopPropagation();

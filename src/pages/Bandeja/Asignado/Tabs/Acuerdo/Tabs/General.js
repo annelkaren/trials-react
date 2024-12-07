@@ -10,7 +10,8 @@ const General = ({
     tiposAcuerdos,
     promociones,
     rubros,
-    isSentencia }) => {
+    isSentencia,
+    isDisabled }) => {
 
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubroAux, setRubroAux] = useState();
@@ -22,9 +23,7 @@ const General = ({
             border: 0,
         },
     }));
-    console.log("general, es sentrencia ?", isSentencia);
-    
-
+  
     const handleAddRubro = (value) => {
 
         let rubroSelected = value;
@@ -107,7 +106,9 @@ const General = ({
                             value={formData?.general.tipoAcuerdo && tiposAcuerdos.length > 0 ? formData.general.tipoAcuerdo : ''}
                             onChange={handleInputChange}
                             label="Tipo de acuerdo"
+                            disabled={ isDisabled }
                             error={!!errors["general.tipoAcuerdo"]}
+                            
                             required
                         >
                             {tiposAcuerdos.map((tipoAcuerdo) => (
@@ -133,6 +134,7 @@ const General = ({
                             onChange={handleInputChange}
                             label="Tipo de sentencia"
                             error={!!errors["general.tipoSentencia"]}
+                            disabled={ isDisabled }
                             required
                         >
 
@@ -161,6 +163,7 @@ const General = ({
                     error={!!errors["general.fechaResolucion"]}
                     helperText={errors["general.fechaResolucion"]}
                     value={formData.general.fechaResolucion}
+                    disabled={ isDisabled }
                 />
             </Grid>
 
@@ -175,6 +178,7 @@ const General = ({
                         error={!!errors["general.etapaProcesal"]}
                         label="Etapas procesales:"
                         required
+                        disabled={ isDisabled }
                     >
                         {etapasProcesales.map((etapaProcesal) => (
                             <MenuItem key={etapaProcesal.id} value={etapaProcesal.etapaProcesal}>
@@ -194,6 +198,7 @@ const General = ({
                         options={inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
                         getOptionLabel={(option) => option.nombre}
                         value={rubroAux}
+                        disabled={ isDisabled }
                         onChange={(event, item) => {
                             handleAddRubro(item);
                         }}
@@ -224,6 +229,7 @@ const General = ({
                         >
                             {formData.general.rubros.map((rubro) => (
                                 <Chip
+                                    disabled={ isDisabled }
                                     sx={{ mx: 1, mb: 1 }}
                                     key={rubro}
                                     id={rubro}
@@ -250,6 +256,7 @@ const General = ({
                             labelId="select-tipo-resolucion-label"
                             name="general.tipoResolucion"
                             value={formData?.general.tipoResolucion}
+                            disabled={ isDisabled }
                             onChange={handleInputChange}
                             error={!!errors["general.tipoResolucion"]}
                             label="Tipo Resolución:"
@@ -285,6 +292,7 @@ const General = ({
                         fullWidth
                         error={!!errors["general.extractoSentencia"]}
                         helperText={errors["gemeral.extractoSentencia"]}
+                        disabled={ isDisabled }
                         inputProps={{
                             maxLength: 600
                         }}
@@ -305,7 +313,8 @@ const General = ({
                         value={formData.general.resumen}
                         variant="outlined"
                         error={!!errors["general.resumen"]}
-                        helperText={errors["general.resumen"]} />
+                        helperText={errors["general.resumen"]} 
+                        disabled={ isDisabled } />
                 </Grid>
 
                 <Grid item sm={4}>
@@ -338,6 +347,7 @@ const General = ({
                                     <TableCell> <FormControlLabel
                                         control={
                                             <Checkbox
+                                                disabled={ isDisabled }
                                                 checked={formData.general.promocionesRelacionadas.some(
                                                     item => item.id === promocion.id
                                                 )}

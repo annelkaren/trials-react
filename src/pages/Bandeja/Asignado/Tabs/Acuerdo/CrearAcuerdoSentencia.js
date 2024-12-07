@@ -8,13 +8,13 @@ import { Box, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoSentenciaTab from "./Tabs/AcuerdoSentenciaTab";
 import { useNavigate, useLocation } from "react-router-dom";
-import { crearAcuerdo, fetchActualizarAcuerdo, fetchActualizarSentencia, fetchCrearSentencia, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchPublicarSentencia, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
+import { crearAcuerdo, fetchActualizarAcuerdo, fetchActualizarSentencia, crearSentencia, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchPublicarSentencia, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
 
 const CrearAcuerdo = () => {
 
     const { getToken } = useContext(keycloakConf);
     const location = useLocation();
-    const { item, isSentencia, data } = location.state || {};
+    const { item, isSentencia, data, isDisabled  } = location.state || {};
 
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
@@ -164,7 +164,7 @@ const CrearAcuerdo = () => {
                 response = await (isAcuerdo ? fetchActualizarAcuerdo : fetchActualizarSentencia)(getToken(), dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} actualizada con éxito`);
             } else {
-                response = await (isAcuerdo ? crearAcuerdo : fetchCrearSentencia)(getToken(), dataSend);
+                response = await (isAcuerdo ? crearAcuerdo : crearSentencia)(getToken(), dataSend);
                 setFormData((prevState) => ({
                     ...prevState,
                     acuerdo: {
@@ -282,6 +282,7 @@ const CrearAcuerdo = () => {
                             promociones={promociones}
                             rubros={rubros}
                             isSentencia={isSentencia}
+                            isDisabled={isDisabled}
                         />
                     )}
 
@@ -293,6 +294,7 @@ const CrearAcuerdo = () => {
                             errors={errors}
                             validacionCampos={validacionCampos}
                             isSentencia={isSentencia}
+                            isDisabled={isDisabled}
                         />
                     )}
 
