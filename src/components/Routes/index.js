@@ -18,7 +18,7 @@ import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import DetalleExpediente from '../../pages/Bandeja/Asignado/Tabs/General/DetalleExpediente';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
-import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
+import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
 
 //Formularios
@@ -41,29 +41,24 @@ import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
 import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
-
 import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
 import EditBloque from '../../pages/Bloques/Form/EditBloque';
 import FormularioExhortos from '../../pages/Exhorto/Form/FormExhorto';
-
 import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
-
 import Amparo from '../../pages/Amparo/Amparo';
-
 import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
 import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
-
 import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
 import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
 import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhortoSalida';
-
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
+import SentenciaPublica from '../../pages/Sentencia/Publica/SentenciaPublica';
 import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
 import Notificacion from '../../pages/Notificacion/Notificacion';
 import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/ReprogramarAudiencia';
@@ -541,6 +536,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Notificacion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/sentencia/publica',
+        element: (
+          <ProtectedRoute>
+            <SentenciaPublica />
           </ProtectedRoute>
         )
       },

@@ -187,20 +187,20 @@ export const fetchDocumentosAndPiezas = async (token, data, key) => {
 
 export const acoplarPieza = async (token, data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
-    
+
     try{
         const response = await axios.post(url, {}, {
             headers:{
                 Authorization: `Bearer ${token}`
             }
         });
-  
+
         return response.data;
     } catch (error) {
         console.error('Error al actualizar la pieza:', error);
         throw error;
     }
-  
+
 };
 
 export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') => {
@@ -216,7 +216,7 @@ export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') =
           sort: 'id,asc',
         },
       });
-  
+
       return response.data;
     } catch (error) {
       console.error('Error al obtener el libro de gobierno:', error);
@@ -224,3 +224,22 @@ export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') =
     }
 };
 
+export const fetchCarpetaSentencia = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/sentencia`;
+
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            params: data
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener los documentos de la carpeta:', error);
+        throw error;
+    }
+
+};

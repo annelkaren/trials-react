@@ -239,6 +239,23 @@ export const createExhortoSalida = async (token, documentoExhortoSalida, file) =
   }
 };
 
+export const createSentenciaPublica = async (token, idDocumento, file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/sentencia/publica/${idDocumento}`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+  } catch (error) {
+    console.error('Error al crear la sentencia pública:', error);
+    throw error;
+  }
+};
+
 export const adjuntarPromocion = async (token, promocionId) => {
   const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
   
