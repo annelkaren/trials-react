@@ -16,6 +16,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
   const [loading, setLoading] = useState(true);
   const [errorPara, setErrorPara] = useState(null);
   const [errorConcepto, setErrorConcepto] = useState(null);
+  const [errorHoras, setErrorHoras] = useState(null);
   const { getToken } = useContext(keycloakConf);
   const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
   const { showSnackbar, showConfirmDialog } = useToastAlert();
@@ -39,7 +40,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
       const fetchPersonalTurnadoOptions = async () => {
         try {
           const data = await fetchPersonalTurnado(token);
-          setPersonalTurnadoOptions(data.content);
+          setPersonalTurnadoOptions(data);
         } catch (err) {
           setErrorPara('Error al cargar personal turnado');
         }
@@ -104,6 +105,12 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
       } else {
         setErrorConcepto(null);
       }
+      if (specifyTime && time <= 0) {
+        setErrorHoras('Este campo es obligatorio');
+        isValid = false;
+      } else {
+        setErrorHoras(null);
+      }
       return isValid;
     };
     if (!validateForm()) return;
@@ -130,6 +137,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
   const clearErrors = () => {
     setErrorPara(null);
     setErrorConcepto(null);
+    setErrorHoras(null);
   };
 
   return (
@@ -211,8 +219,10 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
             onChange={handleTimeChange}
             disabled={!specifyTime}
             size="small"
+            error={!!errorHoras}
             sx={{ width: 100, mx: 1 }}
           />
+          {errorHoras && <FormHelperText>{errorHoras}</FormHelperText>}
           <Typography sx={{ ml: 1 }}>hrs.</Typography>
           <FormControlLabel
             control={<Checkbox checked={specifyTime} onChange={(e) => handleSpecifyTimeChange(e.target.checked)} />}
