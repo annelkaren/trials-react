@@ -166,7 +166,7 @@ const TableBandejaAsignados = ({
 
   const handleConfirmPieza = async () => {
     try{
-      const response = await acoplarPieza(token, confirmDataPieza);
+      await acoplarPieza(token, confirmDataPieza);
 
       if (confirmDataPieza.estatus==="CANCELADO")
         showSnackbar('Pieza cancelada', 'success');
@@ -184,6 +184,13 @@ const TableBandejaAsignados = ({
     if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
       navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
     }
+  }
+
+  const isCarpetaAsignadaPromocion = (carpetaId) =>{
+    const result = bandeja.find((element) => element.carpetaId === carpetaId && element.tipoEntrada === 'Demanda' && element.estatus === 'Asignado');
+
+    console.log(result);
+    return result !== undefined;
   }
 
   return (
@@ -320,6 +327,7 @@ const TableBandejaAsignados = ({
                               setButtonCancelLabel={setButtonCancelLabel}
                               setButtonOkLabel={setButtonOkLabel}
                               handleRefresh={handleRefresh}
+                              isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
                             />
                           </TableCell>
                         </StyledTableRow>

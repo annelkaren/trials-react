@@ -54,4 +54,19 @@ export const getTipoAudiencias = async(token) =>{
       throw error;
   }
   }
-  
+
+  export const reprogramarAudiencia = async (token, data) => {
+    try {
+      const response = await axios.patch(
+        `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales/reprogramar`, data, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error al reprogramar la audiencia:', error);
+      throw error;
+    }
+  };

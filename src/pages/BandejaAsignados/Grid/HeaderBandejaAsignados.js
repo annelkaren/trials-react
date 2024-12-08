@@ -97,11 +97,11 @@ const HeaderBandejaAsignados = ({
             <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
           </Item>
           <Item>
-            <div>Término<br /><strong>24HRS</strong></div>
+            <div>Término<br /><strong>24 HRS</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
           </Item>
           <Item>
-            <div>Término<br /><strong>3DÍAS</strong></div>
+            <div>Término<br /><strong>3 DÍAS</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
           </Item>
         </Stack>

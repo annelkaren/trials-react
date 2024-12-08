@@ -49,7 +49,7 @@ const Bandeja = () => {
     try {
       await cancelOficio(token, idDoc.id);
       loadBandeja();
-      showSnackbar("Oficio cancelado " + idDoc.folio + " con éxito", "success");
+      showSnackbar("Oficio "+ idDoc.folio +" cancelado con éxito", "success");
     } catch (error) {
       showSnackbar("Error al cancelar el oficio: " + idDoc.folio, "error");
     }
