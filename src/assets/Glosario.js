@@ -40,14 +40,17 @@ const Glosario = {
   AccionesRapidas: "Acciones rapidas",
   TipoAcuerdo: "Tipo",
   Metodo: "Método",
-  AccionesRapidas: "Acciones rapidas",
   numCarpeta: "Número de carpeta",
   lugar: "Lugar",
   fecha: "Fecha",
   organoJurisdiccional: "Órgano jurisdiccional",
   descripcion: "Descripción",
   actor: "Actor",
-  demandado: "Demandado"
+  demandado: "Demandado",
+  FechaCreacion: "Fecha de creación",
+  NoElementos: "NO. Elementos",
+  usuario: "Usuario"
+
 };
 
 export default Glosario;

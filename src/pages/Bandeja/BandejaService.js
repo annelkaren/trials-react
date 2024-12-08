@@ -80,3 +80,24 @@ export const UpdateEstatusAnexos = async(token, documentoId, data) => {
    throw error;
   } 
 }
+
+export const fetchListaEstrado = async (token, page = 0, size = 25, sort = '', searchQuery = '') => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listaestrado`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        page,           
+        size,           
+        sort, 
+        searchQuery     
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar estrados:', error);
+    throw error;
+  }
+};

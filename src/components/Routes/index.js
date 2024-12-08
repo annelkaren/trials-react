@@ -41,6 +41,7 @@ import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
 import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
+import ListaEstrado from '../../pages/Bandeja/ListaEstrados/ListaEstrado';
 
 import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
@@ -543,6 +544,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+      {
+        path: '/api/bandeja/listaestrado',
+        element: (
+          <ProtectedRoute>
+            <ListaEstrado />
+          </ProtectedRoute>
+        )
+      }
 
     ],
   },
