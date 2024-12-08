@@ -66,6 +66,7 @@ import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudienci
 import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
 import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
 import Notificacion from '../../pages/Notificacion/Notificacion';
+import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/ReprogramarAudiencia';
 
 const router = createBrowserRouter([
   {
@@ -540,6 +541,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Notificacion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/reprogramarAudiencias',
+        element: (
+          <ProtectedRoute>
+            <ReprogramarAudiencia />
           </ProtectedRoute>
         )
       },
