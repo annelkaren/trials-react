@@ -26,27 +26,22 @@ const Acuerdos = ({ item }) => {
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
-    useEffect(() => {
-        loadAcuerdos();
-    }, []);
+    useEffect(() => { loadAcuerdos(); }, []);
 
     const loadAcuerdos = async () => {
         const token = getToken();
         try {
             const acuerdosData = await fetchGetAcuerdos(token, 0, 10, item.carpetaId);
-
             setAcuerdos(acuerdosData.content);
             setPageable(acuerdosData.page);
         } catch (error) {
-
-        } finally {
-
+            console.log("ha ocurrido un error", error);
         }
     }
 
     // Función para abrir el modal
-    const handleOpen = (modal, data ) => {
-        if (modal && modal==="promociones"){
+    const handleOpen = (modal, data) => {
+        if (modal && modal === "promociones") {
             getPromocionesAcuerdos(data.numeroAcuerdo);
             setOpenPromociones(true);
             return;
@@ -58,7 +53,7 @@ const Acuerdos = ({ item }) => {
 
     // Función para cerrar el modal
     const handleClose = (modal) => {
-        if (modal && modal==="promociones"){
+        if (modal && modal === "promociones") {
             setOpenPromociones(false);
             return;
         }
@@ -67,29 +62,38 @@ const Acuerdos = ({ item }) => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
+        console.log("Estoy por ingresar a acuerso");
+
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
-            state: { item }
+            state: { item: item, isSentencia: false }
         });
     }
 
-    const handleShowRegistro = async (acuerdo) => {
+    const handleShowRegistro = async (elemento) => {
+        let isDisabled = elemento.estatus === "PUBLICADO";
+        let isSentencia = elemento.tipoDocumento === "SENTENCIA";
 
-        if (acuerdo.estatus === "CREADO") {
-            let acuerdoData = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);
+        let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
+        
+        navigate('/api/bandeja/expediente/agregarAcuerdo', {
+            state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
+        });
 
-            acuerdoData.id = item.id; //ID DEL DOCUMENTO DE LA CARPETA.
-            navigate('/api/bandeja/expediente/agregarAcuerdo', {
-                state: { item: acuerdoData }
-            });
 
-        }
 
-        if (acuerdo.estatus === "PUBLICADO") {
-            navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
-                state: { item }
-            });
-        }
     };
+
+    const handleShowNotificacioines = async (elemento) => {
+
+        if (elemento.estatus === "PUBLICADO") {
+            let isSentencia = elemento.tipoDocumento === "SENTENCIA";
+            let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
+            data.id = item.id;
+            navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
+                state: { item: item, data: data, isSentencia: isSentencia }
+            });
+        }
+    }
 
     const handlePDF = async (data) => {
         const token = getToken();
@@ -122,14 +126,16 @@ const Acuerdos = ({ item }) => {
         try {
             const response = await fetchPromocionesAcuerdo(token, acuerdoId);
             setPromociones(response);
-        }catch(error){
+        } catch (error) {
             console.log(error);
         }
     }
-        
-    const handleCrearSentencia = () =>{
+
+    const handleCrearSentencia = () => {
+        console.log("Estoy por ingresar a sentencia");
+
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
-            state: { item:item, crearSentencia:true }
+            state: { item: item, isSentencia: true }
         });
     }
 
@@ -150,7 +156,7 @@ const Acuerdos = ({ item }) => {
                     type="button"
                     variant="contained"
                     className="button-save"
-                    onClick={handleCrearSentencia} 
+                    onClick={handleCrearSentencia}
                 >
                     Crear Sentencia
                 </Button>
@@ -174,23 +180,26 @@ const Acuerdos = ({ item }) => {
                         </TableHead>
                         <TableBody>
                             {(acuerdos ?? [])
-                                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                                 .map((acuerdo) => (
-                                    <StyledTableRow key={acuerdo.id} hover style={{ cursor: 'pointer' }} onClick={() => handleShowRegistro(acuerdo)} >
+                                    <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }} onClick={() => handleShowRegistro(acuerdo)} >
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
-                                        <TableCell>{acuerdo.fechaPublicacion}</TableCell>
-                                        <TableCell>{acuerdo.resumen}</TableCell>
+                                        <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
+                                        <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
                                         <TableCell>
-                                            <IconButton onClick={(e)=>handleOpen()}>
+                                            <IconButton>
                                                 <TaskIcon />
                                             </IconButton>
-                                            <IconButton onClick={(e)=>handleOpen()}>
+                                            <IconButton onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleShowNotificacioines(acuerdo)
+                                            }}>
                                                 <NotificationsNoneIcon />
                                             </IconButton>
-                                            <IconButton onClick={(e)=>{
+                                            <IconButton onClick={(e) => {
                                                 e.stopPropagation();
-                                                handleOpen("promociones", acuerdo)}}>
+                                                handleOpen("promociones", acuerdo)
+                                            }}>
                                                 <LibraryBooksIcon />
                                             </IconButton>
                                         </TableCell>
@@ -207,13 +216,15 @@ const Acuerdos = ({ item }) => {
                         </TableBody>
                     </Table>
                 </TableContainer>
-                <PaginationGeneric
-                    pageable={pageable}
-                    page={page}
-                    setPage={setPage}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
+                {pageable && pageable.totalElements !== undefined && (
+                    <PaginationGeneric
+                        pageable={pageable}
+                        page={page}
+                        setPage={setPage}
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                    />
+                )}
             </Paper>
             <Dialog open={open} onClose={handleClose}>
                 <DialogTitle>Modal</DialogTitle>
@@ -224,39 +235,39 @@ const Acuerdos = ({ item }) => {
                     <Button onClick={handleClose} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
-            <Dialog open={openPromociones} onClose={()=>handleClose("promociones")}>
+            <Dialog open={openPromociones} onClose={() => handleClose("promociones")}>
                 <DialogTitle>Promociones ligadas al acuerdo</DialogTitle>
                 <DialogContent>
-                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-                    <Table stickyHeader sx={{ minWidth: 400 }}>
-                        <TableBody>
-                            {promociones.map((promocion) => (
-                                <StyledTableRow
-                                    key={promocion.id}
-                                    hover>
-                                    <TableCell>{promocion.nombre}</TableCell>
-                                    <TableCell>
-                                        <IconButton onClick={(e)=>handlePDF(promocion)}>
-                                            <PictureAsPdfIcon />
-                                        </IconButton></TableCell>
-                                </StyledTableRow>
-                            ))}
-                            {promociones.length === 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={6} align="center">
-                                        No hay registros disponibles.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
+                    <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
+                        <Table stickyHeader sx={{ minWidth: 400 }}>
+                            <TableBody>
+                                {promociones.map((promocion) => (
+                                    <StyledTableRow
+                                        key={promocion.id}
+                                        hover>
+                                        <TableCell>{promocion.nombre}</TableCell>
+                                        <TableCell>
+                                            <IconButton onClick={(e) => handlePDF(promocion)}>
+                                                <PictureAsPdfIcon />
+                                            </IconButton></TableCell>
+                                    </StyledTableRow>
+                                ))}
+                                {promociones.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={6} align="center">
+                                            No hay registros disponibles.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={()=>handleClose("promociones")} color="primary">Cerrar</Button>
+                    <Button onClick={() => handleClose("promociones")} color="primary">Cerrar</Button>
                 </DialogActions>
             </Dialog>
-            
+
         </Box>
     </>
 }

@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "../../../../../components/Acciones/Acciones";
-import { Box, Checkbox, Divider, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState, useContext } from "react";
 import { fetchTipoPartesAcuerdo } from "./AcuerdoService";
 import keycloakConf from "../../../../../api/keycloakConf";
@@ -8,10 +8,10 @@ import texto from '../../../../../assets/Glosario';
 
 const AcuerdoNotificacion = () => {
     const location = useLocation();
-    const { item } = location.state || {};
+    const { item, data } = location.state || {};
     
     const [notificarA, setNotificarA] = useState("");
-    const [especificar, setEspecificar] = useState("");
+    const [especificar, setEspecificar] = useState(false);
     const [partes, setPartes] = useState([]);
     const [notiicados, setNotificados] = useState([]);
     const navigate = useNavigate();
@@ -28,7 +28,7 @@ const AcuerdoNotificacion = () => {
 
     const handleNotificarA = async (e) => {
        setNotificarA(e.target.value);
-        const response = await fetchTipoPartesAcuerdo(getToken(), item.carpetaId, e.target.value);
+        const response = await fetchTipoPartesAcuerdo(getToken(), data.carpetaId, e.target.value);
         setPartes(response);
     }
 
