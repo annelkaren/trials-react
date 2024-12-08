@@ -32,10 +32,12 @@ const BandejaAudienciaTable = ({
 
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
+    const [selectedItem, setSelectedItem] = useState(null);
     const navigate = useNavigate();
 
-    const handleOpenModal = (id) => {
+    const handleOpenModal = (id, item) => {
         setSelectedId(id);
+        setSelectedItem(item);
         setModalOpen(true);
     };
 
@@ -118,7 +120,10 @@ const BandejaAudienciaTable = ({
                                                     <Tooltip title="Diferir">
                                                         <CalendarTodayIcon 
                                                             className='icon-color' 
-                                                            onClick={() => handleOpenModal(item.id)} 
+                                                            onClick={(event) => {
+                                                                event.stopPropagation();
+                                                                handleOpenModal(item.id, item); 
+                                                            }}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
@@ -137,7 +142,10 @@ const BandejaAudienciaTable = ({
                                                     <Tooltip title="Reprogramar">
                                                         <CalendarTodayIcon 
                                                             className='icon-color' 
-                                                            onClick={() => {}} // TODO redirigir a la pantalla correspondiente
+                                                            onClick={(event) => {
+                                                                event.stopPropagation();
+                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item } });
+                                                            }}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
@@ -179,6 +187,7 @@ const BandejaAudienciaTable = ({
                 open={modalOpen}
                 onClose={handleCloseModal}
                 id={selectedId}
+                item={selectedItem}
                 handleRefresh={handleRefresh}
                 token={token}
             />
