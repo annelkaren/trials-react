@@ -24,7 +24,8 @@ const ButtonsAccionRapida = ({
     setTitleDialogConfirm,
     setButtonCancelLabel,
     setButtonOkLabel,
-    handleRefresh
+    handleRefresh,
+    isCarpetaAsignadaPromocion
 }) => {
 
     const [selectedExpediente, setSelectedExpediente] = useState(null);
@@ -47,19 +48,17 @@ const ButtonsAccionRapida = ({
         console.log(id);
     };
 
-    const adjuntarPromocion = (id) => {
-        console.log(id);
-    };
-
     const verNotificaciones = (id) => {
         console.log(id);
     };
 
     const handleAdjuntarPieza = (item) => {
+        console.log(item);
         const data = {
             carpetaId: item.carpetaId,
             expediente: item.expediente,
             tipo: item.tipoEntrada,
+            carpetaAsignada: isCarpetaAsignadaPromocion(item.carpetaId),
             documentos: [{ id: item.id, expediente: item.expediente },]
         };
         handleOpenModal(data, "pieza");
@@ -125,18 +124,6 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
 
-            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
-                <Tooltip title="Adjuntar">
-                    <AttachFileIcon
-                        className="icon-color"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            adjuntarPromocion(item.id);
-                        }}
-                    />
-                </Tooltip>
-            }
-
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Notificaciones">
                     <NotificationsIcon
@@ -162,7 +149,7 @@ const ButtonsAccionRapida = ({
             }
 
             {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
-                <Tooltip title="Crear Pieza">
+                <Tooltip title="Adjuntar">
                     <DriveFolderUploadIcon
                         className="icon-color"
                         onClick={(e) => {

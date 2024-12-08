@@ -6,6 +6,7 @@ import { createPiezas } from '../../shared/services/CarpetaService';
 import { adjuntarPieza } from '../../shared/services/CarpetaService';
 import { fetchCatalogos } from '../../shared/services/CarpetaService';
 import { getCaratulaPieza } from '../../shared/services/DocumentoService';
+import { adjuntarPromocion } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
@@ -57,7 +58,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       loadCatalogoTipoPiezas();
       loadListaPiezas();
-
+      console.log(data);
       if (data.tipo && data.tipo === 'Promocion'){
         setTipoDocAdjuntar(0);
       }else{
@@ -65,8 +66,12 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         setDisableTipoDoc(true);
       }
 
+      if (!data.carpetaAsignada){
+        setTipoDocAdjuntar(1);
+      }
+
     } else {
-      setListaPiezas([{id:"NP", numeroPieza:"PIEZA NUEVA", tipoPieza:"Pieza Nueva"}]);
+      setListaPiezas([{id:"NP", numeroPieza:"Pieza nueva", tipoPieza:"Pieza nueva"}]);
       setCatalogoTipoPiezas([]);
       setSelectedTipoPieza("");
       setSelectedPieza("");
@@ -94,7 +99,11 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     const selectedTipoPiezaItem = valor;
 
     setSelectedTipoPieza(selectedTipoPiezaItem);
-    getNumeroPieza(selectedTipoPiezaItem.clave);
+
+    if (valor){
+      getNumeroPieza(selectedTipoPiezaItem.clave);
+    }
+    
   };
 
   const handleChangePieza = (event) => {
@@ -125,6 +134,22 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         documentos: data.documentos.map((i)=>i.id)
       }
     };
+
+    if (tipoDocAdjuntar === 0){
+      try{
+        const promocionId = data.documentos[0].id;
+        const result = await adjuntarPromocion(token, promocionId);
+
+        showSnackbar(`Promoción ${result.folio} integrada con exito`, 'success');
+        handleRefresh();
+        onClose(e, "pieza");
+      }catch(error){
+        setError(error);
+        showSnackbar('No se pudo adjuntar la promoción al expediente','error');
+      }
+
+      return;
+    }
 
     if (payload.piezaId==="NP"){
       try {
@@ -179,49 +204,27 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         <Typography sx={{ minWidth: 70 }}>Relacionada al expediente {data.expediente}</Typography> 
         <Divider sx={{ my: 2 }} />
         <Typography sx={{ minWidth: 100 }}>Adjuntar a:</Typography> 
-        {/* <Box display="flex" alignItems="center" gap={2} mt={2}>
-          <FormControl
-            fullWidth
-            variant="outlined"
-            error={!!error.tipoDocAdjuntar}
-          >
-            <FormLabel id="radio-impugnacion-label">Adjuntar a:</FormLabel>
-            <RadioGroup
-              row
-              labelId="radio-tipo-doc-adjuntar-label"
-              name="tipo-doc-adjuntar"
-              value={tipoDocAdjuntar}
-              label=""
-              error={!!error.tipoDocAdjuntar}
-              onChange={handleChange}
-              disabled={disableTipoDoc}
-            >
-              <FormControlLabel value="0" control={<Radio sx={6} />} label="Expediente" />
-              <FormControlLabel value="1" control={<Radio sx={6} />} label="Pieza" />
-            </RadioGroup>
-            {error.tipoDocAdjuntar && (
-              <FormHelperText>{error.tipoDocAdjuntar}</FormHelperText>
-            )}
-          </FormControl>
-        </Box> */}
         <Box display="flex" alignItems="center" gap={2} mt={2} sx={6}>
-          
-          <ToggleButtonGroup
-            value={tipoDocAdjuntar}
-            color="primary"
-            exclusive
-            onChange={handleChange}
-            fullWidth 
-            >
-            <ToggleButton value={0}>Expediente</ToggleButton>
-            <ToggleButton value={1}>Pieza</ToggleButton>
-          </ToggleButtonGroup>
+          { Object.getOwnPropertyNames(data).includes('carpetaAsignada') &&
+            <ToggleButtonGroup
+              value={tipoDocAdjuntar}
+              color="primary"
+              exclusive
+              onChange={handleChange}
+              fullWidth 
+              disabled={disableTipoDoc}
+              >
+              <ToggleButton value={0} disabled={!data.carpetaAsignada}>Expediente</ToggleButton>
+              <ToggleButton value={1}>Pieza</ToggleButton>
+            </ToggleButtonGroup>
+}
         </Box>
         {tipoDocAdjuntar === 0 && 
           <Box display="flex" alignItems="center" gap={2} mt={2}>
             <TextField
                 type="test"
                 value={data.expediente}
+                disabled
             />
           </Box>
         }
@@ -264,7 +267,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  label="Tipo de Pieza"
+                  label="Tipo de pieza"
                   variant="outlined"
                   error={!!error.tipoPieza}
                   fullWidth
@@ -274,8 +277,9 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
             <TextField
               minWidth="70"
               type="test"
-              label="Número de Pieza"
+              label="Número de pieza"
               value={numPieza}
+              disabled
             />
           </Box>        
         }

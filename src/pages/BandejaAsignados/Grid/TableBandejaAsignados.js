@@ -186,6 +186,13 @@ const TableBandejaAsignados = ({
     }
   }
 
+  const isCarpetaAsignadaPromocion = (carpetaId) =>{
+    const result = bandeja.find((element) => element.carpetaId === carpetaId && element.tipoEntrada === 'Demanda' && element.estatus === 'Asignado');
+
+    console.log(result);
+    return result !== undefined;
+  }
+
   return (
     <>
       <Box mb={2} display="flex" alignItems="center">
@@ -320,6 +327,7 @@ const TableBandejaAsignados = ({
                               setButtonCancelLabel={setButtonCancelLabel}
                               setButtonOkLabel={setButtonOkLabel}
                               handleRefresh={handleRefresh}
+                              isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
                             />
                           </TableCell>
                         </StyledTableRow>

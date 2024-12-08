@@ -238,3 +238,21 @@ export const createExhortoSalida = async (token, documentoExhortoSalida, file) =
     throw error;
   }
 };
+
+export const adjuntarPromocion = async (token, promocionId) => {
+  const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
+  
+  try{
+      const response = await axios.post(url, {}, {
+          headers:{
+              Authorization: `Bearer ${token}`
+          }
+      });
+
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar la pieza:', error);
+      throw error;
+  }
+  
+};

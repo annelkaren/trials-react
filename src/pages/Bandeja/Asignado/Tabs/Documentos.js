@@ -301,7 +301,7 @@ const Documentos = ({ item, general }) => {
                                     const isItemSelected = isSelected(documento.id);
                                     return (
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
-                                            selected={isItemSelected} className={(documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO")?'disabled':''}
+                                            selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO")?'disabled':''}
                                         >
                                             <TableCell padding="checkbox">
                                                 <Checkbox
