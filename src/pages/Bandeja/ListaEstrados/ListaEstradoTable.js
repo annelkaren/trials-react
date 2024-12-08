@@ -17,7 +17,7 @@ import text from '../../../assets/Glosario';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 
 
-const StyledTableRow = styled(TableRow)(({ theme }) => ({ 
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
     backgroundColor: theme.palette.action.hover,
   },
@@ -26,10 +26,16 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   },
 }));
 
-const ListaEstradoTabla = ({ 
-listaEstrado, 
+const formatFecha = (fecha) => {
+  const opciones = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+  return new Date(fecha).toLocaleString('es-ES', opciones);
+};
+
+
+const ListaEstradoTabla = ({
+  listaEstrado,
   onListaEstrado,
-  pageable, 
+  pageable,
   page,
   setPage,
   rowsPerPage,
@@ -40,12 +46,12 @@ listaEstrado,
   return (
     <Box sx={{ width: '100%' }}>
       <Paper sx={{ width: '100%', mb: 2 }}>
-      <PaginationGeneric
-          pageable = {pageable}
-          page = {page}
-          setPage = {setPage}
-          rowsPerPage = {rowsPerPage}
-          setRowsPerPage = {setRowsPerPage}
+        <PaginationGeneric
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
         />
         <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
           <Table stickyHeader sx={{ minWidth: 750 }}>
@@ -60,28 +66,28 @@ listaEstrado,
             <TableBody>
               {listaEstrado
                 .map((item) => (
-                  <StyledTableRow 
+                  <StyledTableRow
                     key={item.id}
                     //onClick={() => onEdit(item)}
                     hover
                     style={{ cursor: 'pointer' }}>
-                    <TableCell>{item.fechaAlta}</TableCell>
+                    <TableCell>{formatFecha(item.fechaAlta)}</TableCell>
                     <TableCell>{item.id}</TableCell>
                     <TableCell>{item.usuarioAlta}</TableCell>
                     <TableCell >
                       <Tooltip title="Eliminar">
-                        <PictureAsPdfIcon 
-                            style={{ marginLeft: '20px' }} 
-                            className='icon-color' onClick={(event) => {
+                        <PictureAsPdfIcon
+                          style={{ marginLeft: '20px' }}
+                          className='icon-color' onClick={(event) => {
                             event.stopPropagation();
                             onListaEstrado(item.id, item.nombre);
                           }}
-                          >
-                          </PictureAsPdfIcon>
-                        </Tooltip>
+                        >
+                        </PictureAsPdfIcon>
+                      </Tooltip>
                     </TableCell>
                   </StyledTableRow>
-              ))}
+                ))}
               {listaEstrado.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={18} align="center">
@@ -93,11 +99,11 @@ listaEstrado,
           </Table>
         </TableContainer>
         <PaginationGeneric
-          pageable = {pageable}
-          page = {page}
-          setPage = {setPage}
-          rowsPerPage = {rowsPerPage}
-          setRowsPerPage = {setRowsPerPage}
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
         />
       </Paper>
     </Box>

@@ -83,7 +83,7 @@ export const UpdateEstatusAnexos = async(token, documentoId, data) => {
 
 export const fetchListaEstrado = async (token, page = 0, size = 25, sort = '', searchQuery = '') => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listaestrado`, {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
