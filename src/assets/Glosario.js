@@ -48,7 +48,7 @@ const Glosario = {
   actor: "Actor",
   demandado: "Demandado",
   FechaCreacion: "Fecha de creación",
-  NoElementos: "NO. Elementos",
+  NoElementos: "No. Elementos",
   usuario: "Usuario"
 
 };
