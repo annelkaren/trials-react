@@ -14,7 +14,9 @@ import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
 import { fetchPersonaById } from "../Personas/PersonasService";
 import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { getAmparoById } from "../../shared/services/DocumentoService";
+import { updateAmparo } from "../../shared/services/DocumentoService";
 
 export default function Amparo() {
   const { getToken } = useContext(keycloakConf);
@@ -33,6 +35,7 @@ export default function Amparo() {
   const formDisabled = item && item.expediente ? true:false;
 
   const irAruta = '/api/bandeja/asignados';
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     expediente: item?.expediente ? item.expediente.split("/")[0] : '',
@@ -46,17 +49,56 @@ export default function Amparo() {
     demandado: ''
   });
 
+  const { documentoId, isEdit, expediente} = location.state || {};
+  const [expedienteNumero, year] = expediente ? expediente.split("/") : ["", ""];
+
+  useEffect(() => {
+    if (isEdit && expediente) {
+      setFormData({
+        expediente: expedienteNumero, 
+        year: year, 
+        juzgado: formData.juzgado 
+      });
+    }
+  }, [isEdit, expediente, expedienteNumero, year]);
+
   const [formAmparoData, setFormAmparoData] = useState({
     carpetaId: '',
     tipoAmparo: '',
     fechaPresentacion: '',
+    fechaTermino: '',
     impugnacion: null,
     sentidoAmparo: '',
     sentidoImpugnacion: '',
     quejoso: '',
     tribunalId: null,
-    salaId: null
+    salaId: null,
   })
+
+  useEffect(() => {
+    if (documentoId) {
+      getAmparoById(token, documentoId)
+        .then((data) => {
+          setFormAmparoData((prevData) => ({
+            ...prevData,
+            tipoAmparo: data.tipoAmparo || '',
+            fechaPresentacion: data.fechaPresentacion || '',
+            fechaTermino: data.fechaTermino || '',
+            impugnacion: data.impugnacion || '',
+            sentidoImpugnacion: data.impugnacionAmparo || '',
+            sentidoAmparo: data.sentidoAmparo || '',
+            quejoso: data.quejoso || '',
+            tribunalId: data.tribunalId || '',
+            salaId: !data.tribunalId ? data.salaId : '',
+            numeroAmparo: data.numeroAmparo || '',
+          }));
+        })
+        
+        .catch((error) => {
+          console.error("Error al obtener la información de amparo:", error); 
+        });
+    }
+  }, [documentoId, token, setFormAmparoData]);
 
 
   useEffect(() => {
@@ -67,7 +109,7 @@ export default function Amparo() {
         console.error("Error al obtener el token:", error);
       }
     };
-
+    
     obtenerDatos();
     loadTribunales();
     loadSalas();
@@ -125,6 +167,7 @@ export default function Amparo() {
       const rules = {
         tipoAmparo: { required: true },
         fechaPresentacion: { required: true },
+        fechaTermino: '',
         impugnacion: { required: true },
         sentidoAmparo: { required: true },
         sentidoImpugnacion: {required: formAmparoData.impugnacion==='1'},
@@ -230,22 +273,31 @@ export default function Amparo() {
 
   const handleConfirm = async () => {
     const token = await getToken();
-
+    
     try {
-      let documento = await addAmparo(token, formAmparoData);
-
-      showSnackbar("Amparo generado con éxito", "success");
-
-      const caratula = await getCaratulaPieza(token, documento.documentoId);
-
-      var blob = new Blob([caratula], { type: "application/pdf" });
-      let link = document.createElement("a");
       
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "caratulaPieza.pdf";
-      link.click();
-      
-      clearFields();
+      if (isEdit && documentoId) {
+        
+        const updatedAmparo = await updateAmparo(token, documentoId, formAmparoData);
+        showSnackbar("Amparo actualizado con éxito", "success");
+        navigate('/api/bandeja/asignados')
+       
+      } else {
+        let documento = await addAmparo(token, formAmparoData);
+
+        showSnackbar("Amparo generado con éxito", "success");
+
+        const caratula = await getCaratulaPieza(token, documento.documentoId);
+
+        var blob = new Blob([caratula], { type: "application/pdf" });
+        let link = document.createElement("a");
+        
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "caratulaPieza.pdf";
+        link.click();
+        
+        clearFields();
+      }
     } catch (error) {
       console.error("Error al guardar el Amparo.");
       showSnackbar("¡Algo salió mal!", "error");
@@ -260,14 +312,17 @@ export default function Amparo() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
-        title="¿Generar amparo?"
-        message="Se generará un nuevo amparo en el sistema con la información proporcionada."
-        confirmationButton="Sí, generar"
+        title={isEdit ? "¿Actualizar amparo?" : "¿Generar amparo?"}
+        message={isEdit 
+          ? "Se actualizarán los datos del amparo en el sistema." 
+          : "Se generará un nuevo amparo en el sistema con la información proporcionada."}
+        confirmationButton={"Sí, generar"}
         closeButton="No, cancelar"
       />
 
       <Grid item xs={12} sm={6} md={6}>
         <FormExpedienteJuzgado 
+          isEditAmparo={isEdit}
           handleSubmit={handleSubmitFEJ}
           handleValidate={handleValidateFEJ}
           formData={formData}

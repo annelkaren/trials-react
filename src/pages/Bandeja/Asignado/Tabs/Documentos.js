@@ -302,6 +302,13 @@ const Documentos = ({ item, general }) => {
                                     return (
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
                                             selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO")?'disabled':''}
+                                            onClick={() => {
+                                                if (documento.tipo === "AMPARO") {
+                                                    navigate('/api/workflow/amparo', {
+                                                        state: { documentoId: documento.id, isEdit: true, expediente: item.expediente}
+                                                    });
+                                                }
+                                            }}
                                         >
                                             <TableCell padding="checkbox">
                                                 <Checkbox
