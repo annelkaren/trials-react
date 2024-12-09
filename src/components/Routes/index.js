@@ -18,7 +18,7 @@ import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import DetalleExpediente from '../../pages/Bandeja/Asignado/Tabs/General/DetalleExpediente';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
-import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
+import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
 
 //Formularios
