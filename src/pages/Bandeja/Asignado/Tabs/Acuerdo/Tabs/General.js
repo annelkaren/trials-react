@@ -10,7 +10,8 @@ const General = ({
     tiposAcuerdos,
     promociones,
     rubros,
-    crearSentencia }) => {
+    isSentencia,
+    isDisabled }) => {
 
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubroAux, setRubroAux] = useState();
@@ -22,8 +23,7 @@ const General = ({
             border: 0,
         },
     }));
-
-
+  
     const handleAddRubro = (value) => {
 
         let rubroSelected = value;
@@ -96,7 +96,7 @@ const General = ({
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
-            {!crearSentencia && (
+            {!isSentencia && (
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
                         <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
@@ -106,7 +106,9 @@ const General = ({
                             value={formData?.general.tipoAcuerdo && tiposAcuerdos.length > 0 ? formData.general.tipoAcuerdo : ''}
                             onChange={handleInputChange}
                             label="Tipo de acuerdo"
+                            disabled={ isDisabled }
                             error={!!errors["general.tipoAcuerdo"]}
+                            
                             required
                         >
                             {tiposAcuerdos.map((tipoAcuerdo) => (
@@ -121,7 +123,7 @@ const General = ({
             )}
 
 
-            {crearSentencia && (
+            {isSentencia && (
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
                         <InputLabel id="select-tipoAcuerdo-label">Tipos de sentencia:</InputLabel>
@@ -132,13 +134,14 @@ const General = ({
                             onChange={handleInputChange}
                             label="Tipo de sentencia"
                             error={!!errors["general.tipoSentencia"]}
+                            disabled={ isDisabled }
                             required
                         >
 
-                            <MenuItem key={1} value="definitiva">
+                            <MenuItem key={1} value="SENTENCIA_DEFINITIVA">
                                 Definitiva
                             </MenuItem>
-                            <MenuItem key={2} value="interlocutora">
+                            <MenuItem key={2} value="SENTENCIA_INTERLOCUTORIA">
                                 Interlocutora
                             </MenuItem>
 
@@ -160,6 +163,7 @@ const General = ({
                     error={!!errors["general.fechaResolucion"]}
                     helperText={errors["general.fechaResolucion"]}
                     value={formData.general.fechaResolucion}
+                    disabled={ isDisabled }
                 />
             </Grid>
 
@@ -174,6 +178,7 @@ const General = ({
                         error={!!errors["general.etapaProcesal"]}
                         label="Etapas procesales:"
                         required
+                        disabled={ isDisabled }
                     >
                         {etapasProcesales.map((etapaProcesal) => (
                             <MenuItem key={etapaProcesal.id} value={etapaProcesal.etapaProcesal}>
@@ -186,13 +191,14 @@ const General = ({
             </Grid>
         </Grid>
 
-        {!crearSentencia && (
+        {!isSentencia && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item sm={4}>
                     <Autocomplete
                         options={inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
                         getOptionLabel={(option) => option.nombre}
                         value={rubroAux}
+                        disabled={ isDisabled }
                         onChange={(event, item) => {
                             handleAddRubro(item);
                         }}
@@ -223,6 +229,7 @@ const General = ({
                         >
                             {formData.general.rubros.map((rubro) => (
                                 <Chip
+                                    disabled={ isDisabled }
                                     sx={{ mx: 1, mb: 1 }}
                                     key={rubro}
                                     id={rubro}
@@ -240,7 +247,7 @@ const General = ({
             </Grid>
         )}
 
-        {crearSentencia && (
+        {isSentencia && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
@@ -249,22 +256,23 @@ const General = ({
                             labelId="select-tipo-resolucion-label"
                             name="general.tipoResolucion"
                             value={formData?.general.tipoResolucion}
+                            disabled={ isDisabled }
                             onChange={handleInputChange}
                             error={!!errors["general.tipoResolucion"]}
                             label="Tipo Resolución:"
                             required
                         >
 
-                            <MenuItem key={1} value="condenatoria">
+                            <MenuItem key={1} value="CONDENATORIA">
                                 Condenatoria
                             </MenuItem>
-                            <MenuItem key={2} value="obsolutoria">
+                            <MenuItem key={2} value="OBSOLUTORIA">
                                 Obsolutoria
                             </MenuItem>
-                            <MenuItem key={3} value="declarativa">
+                            <MenuItem key={3} value="DECLARATIVA">
                                 Declarativa
                             </MenuItem>
-                            <MenuItem key={4} value="improcedente">
+                            <MenuItem key={4} value="IMPROCEDENTE">
                                 Improcedente
                             </MenuItem>
                         </Select>
@@ -284,6 +292,7 @@ const General = ({
                         fullWidth
                         error={!!errors["general.extractoSentencia"]}
                         helperText={errors["gemeral.extractoSentencia"]}
+                        disabled={ isDisabled }
                         inputProps={{
                             maxLength: 600
                         }}
@@ -292,7 +301,7 @@ const General = ({
             </Grid>
         )}
 
-        {!crearSentencia && (
+        {!isSentencia && (
             <Grid container spacing={2} sx={{ mt: 2 }}>
 
                 <Grid item sm={8}>
@@ -304,7 +313,8 @@ const General = ({
                         value={formData.general.resumen}
                         variant="outlined"
                         error={!!errors["general.resumen"]}
-                        helperText={errors["general.resumen"]} />
+                        helperText={errors["general.resumen"]} 
+                        disabled={ isDisabled } />
                 </Grid>
 
                 <Grid item sm={4}>
@@ -337,6 +347,7 @@ const General = ({
                                     <TableCell> <FormControlLabel
                                         control={
                                             <Checkbox
+                                                disabled={ isDisabled }
                                                 checked={formData.general.promocionesRelacionadas.some(
                                                     item => item.id === promocion.id
                                                 )}

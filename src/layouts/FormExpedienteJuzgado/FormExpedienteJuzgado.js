@@ -6,7 +6,7 @@ import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled}) => {
+const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado=true}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
@@ -67,7 +67,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
   return (
     <form>
-      <Acciones accion1={handleSubmit} accion2={ handleCancel }/>
+      <Acciones textoBoton1={"Publicar"} accion1={handleSubmit} accion2={ handleCancel }/>
 
       <Grid container spacing={2} sx={{ marginTop: 1 }} className='box-sombra'>
         <Grid item xs={12} sm={6} md={4}>
@@ -110,23 +110,25 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <Autocomplete
-            options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-            getOptionLabel={(option) => option.nombre || ''}
-            groupBy={(option) => option.materia}
-            value={formData?.juzgado || null}
-            onChange={handleJuzgadoChange}
-            disabled={mostrarActual}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Juzgado"
-                variant="outlined"
-                error={!!errorMessages.juzgado}
-                helperText={errorMessages.juzgado}
-              />
-            )}
-          />
+          {showJuzgado && (
+            <Autocomplete
+              options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+              getOptionLabel={(option) => option.nombre || ''}
+              groupBy={(option) => option.materia}
+              value={formData?.juzgado || null}
+              onChange={handleJuzgadoChange}
+              disabled={mostrarActual}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Juzgado"
+                  variant="outlined"
+                  error={!!errorMessages.juzgado}
+                  helperText={errorMessages.juzgado}
+                />
+              )}
+            />
+          )}
         </Grid>
         {!isDisabled && (
         <Grid container spacing={2} sx={{ marginTop: 2,  marginBottom: 6}}>

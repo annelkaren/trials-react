@@ -62,10 +62,10 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocu
   
   }
 
-  export const fetchPromocionesCarpeta = async(token, idCarpeta, actualizacion) =>{
- 
+  export const fetchPromocionesCarpeta = async(token, idCarpeta, documentoId, tipoDocumento) =>{
+
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${actualizacion}`,{
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${documentoId}/${tipoDocumento}`,{
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -118,7 +118,7 @@ export const crearAcuerdo = async (token, acuerdoData) => {
 };
 
 //cambiarURL
-export const fetchCrearSentencia = async (token, sentenciaData) => {
+export const crearSentencia = async (token, sentenciaData) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearSentencia', sentenciaData, {
           headers: {
@@ -151,10 +151,10 @@ export const fetchActualizarAcuerdo = async (token, data) => {
   }
 };
 
-// cambiar URL
+
 export const fetchActualizarSentencia = async (token, data) => {
   try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data, {
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarSentencia`, data, {
           headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json'
@@ -188,7 +188,7 @@ export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
 //TODO: CAMBIAR URL
 export const fetchPublicarSentencia = async (token, acuerdoData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData, {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, {
           headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json'

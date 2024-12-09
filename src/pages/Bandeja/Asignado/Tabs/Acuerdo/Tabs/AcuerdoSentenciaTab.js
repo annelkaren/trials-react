@@ -10,7 +10,8 @@ const AcuerdoSentenciaTab = ({
     setFormData,
     errors,
     validacionCampos,
-    crearSentencia
+    isSentencia,
+    isDisabled
 }) => {
     const [template, setTemplate] = useState("");
     const [templates, setTemplates] = useState([{ id: 1, nombreCompleto: 'dsd' }]);
@@ -37,6 +38,7 @@ const AcuerdoSentenciaTab = ({
                         labelId="select-tamanio-papel-label"
                         value={formData.acuerdo.tamanioPapel || ""}
                         onChange={handleInputChange}
+                        disabled={ isDisabled }
                         label="Tamaño de papel"
                         error={!!errors["acuerdo.tamanioPapel"]}
                     >
@@ -48,7 +50,7 @@ const AcuerdoSentenciaTab = ({
             </Grid>
 
             <Grid item sm={4}>
-                <InputLabel id="select-acuerdo-label">{ crearSentencia ? "Sentencia" : "Acuerdo" }</InputLabel>
+                <InputLabel id="select-acuerdo-label">{ isSentencia ? "Sentencia" : "Acuerdo" }</InputLabel>
                 { /*  CONTAINER ACUERDO */}
 
                 {formData.acuerdo.acuerdoPublicado === "S" && (
@@ -74,6 +76,7 @@ const AcuerdoSentenciaTab = ({
                         value={template}
                         onChange={handleLoadTemplate}
                         label="Tamaño de papel"
+                        disabled={ isDisabled }
                     >
                         {templates.map((template) => (
                             <MenuItem key={template.id} value={template.id}>
@@ -88,13 +91,14 @@ const AcuerdoSentenciaTab = ({
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item sm={12}>
-                <Button sx={{ mb: 2 }} variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)}>
+                <Button  disabled={ isDisabled } sx={{ mb: 2 }} variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)}>
                     <Typography variant="button">Publicar</Typography>
                 </Button>
 
                 <Editor
                     apiKey='zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589'
                     value={formData.acuerdo.textoEditor}
+                    disabled={ isDisabled }
                     onEditorChange={(newValue) =>
                         setFormData((prevState) => ({
                             ...prevState,
@@ -144,8 +148,8 @@ const AcuerdoSentenciaTab = ({
             open={modalOpenPublicarOficio}
             onClose={() => setModalOpenPublicarOficio(false)}
             onConfirm={handlePublicarAcuerdo}
-            title="Publicar acuerdo"
-            message={"Se publicará el acuerdo."}
+            title={ isSentencia ? "Publicar sentencia" : "Publicar acuerdo" }
+            message={ isSentencia ? "Se publicara la sentencia." : "Se publicará el acuerdo."}
             confirmationButton="Sí, publicar"
             closeButton="No, salir"
         />
