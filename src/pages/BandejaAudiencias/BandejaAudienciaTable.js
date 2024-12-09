@@ -27,7 +27,8 @@ const BandejaAudienciaTable = ({
     handleRefresh,
     token,
     isTab,
-    isPieza = false
+    isPieza = false,
+    isConsulta
 }) => {
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -124,6 +125,7 @@ const BandejaAudienciaTable = ({
                                                                 event.stopPropagation();
                                                                 handleOpenModal(item.id, item); 
                                                             }}
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
@@ -133,6 +135,7 @@ const BandejaAudienciaTable = ({
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);
                                                             }} 
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                 </Box>
@@ -146,6 +149,7 @@ const BandejaAudienciaTable = ({
                                                                 event.stopPropagation();
                                                                 navigate('/api/bandeja/reprogramarAudiencias', { state: { item } });
                                                             }}
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
@@ -155,6 +159,7 @@ const BandejaAudienciaTable = ({
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);
                                                             }} 
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                 </Box>

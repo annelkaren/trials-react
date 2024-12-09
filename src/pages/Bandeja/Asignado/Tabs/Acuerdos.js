@@ -14,7 +14,7 @@ import texto from '../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
 import { getDocumento } from "../../BandejaService";
 
-const Acuerdos = ({ item }) => {
+const Acuerdos = ({ item, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const { getToken } = useContext(keycloakConf);
@@ -144,7 +144,7 @@ const Acuerdos = ({ item }) => {
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
 
-                <ButtonAdd onClick={handleAddAcuerdos} />
+                <ButtonAdd onClick={handleAddAcuerdos} disabled={isConsulta} />
 
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />
@@ -157,6 +157,7 @@ const Acuerdos = ({ item }) => {
                     variant="contained"
                     className="button-save"
                     onClick={handleCrearSentencia}
+                    disabled={isConsulta}
                 >
                     Crear Sentencia
                 </Button>

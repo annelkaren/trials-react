@@ -35,7 +35,7 @@ import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 
-const Documentos = ({ item, general }) => {
+const Documentos = ({ item, general, isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
@@ -91,8 +91,6 @@ const Documentos = ({ item, general }) => {
         }
 
         loadDocumentos(tipoDoc);
-
-        //setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
 
     };
 
@@ -255,19 +253,19 @@ const Documentos = ({ item, general }) => {
             </Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handleAmparo}>
+                <Button variant="contained" className="button-save" onClick={handleAmparo} disabled={isConsulta}>
                     Amparo
                 </Button>
             </Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handleOficio}>
+                <Button variant="contained" className="button-save" onClick={handleOficio} disabled={isConsulta}>
                     Oficio
                 </Button>
             </Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handleExhorto}>
+                <Button variant="contained" className="button-save" onClick={handleExhorto} disabled={isConsulta}>
                     Exhorto
                 </Button>
             </Grid>
@@ -307,7 +305,7 @@ const Documentos = ({ item, general }) => {
                                                 <Checkbox
                                                     checked={isItemSelected}
                                                     disabled={
-                                                        documento.tipoCarpeta === "PIEZA"
+                                                        documento.tipoCarpeta === "PIEZA" && isConsulta
                                                     }
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -331,7 +329,7 @@ const Documentos = ({ item, general }) => {
                                                 )}
 
                                                 {(documento.tipoCarpeta !== 'PIEZA') && (
-                                                    <DriveFolderUploadIcon
+                                                    <DriveFolderUploadIcon disabled={isConsulta}
                                                         onClick={() => {
                                                             handlePieza(documento.id);
                                                         }} />

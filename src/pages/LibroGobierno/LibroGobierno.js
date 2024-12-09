@@ -4,6 +4,7 @@ import keycloakConf from "../../api/keycloakConf";
 import { fetchLibroGobierno } from "../../shared/services/CarpetaService";
 import TableLibroGobierno from "./Grid/TableLibroGobierno";
 import SearchInput from "../../components/Search/SearchInput";
+import { useNavigate } from "react-router-dom";
 
 const LibroGobierno = () => {
   const [bandejas, setData] = useState([]);
@@ -20,6 +21,7 @@ const LibroGobierno = () => {
   const [numExpediente, setNumExpediente] = useState("");
   const [actorDemandado, setActorDemandado] = useState("");
   const [cujus, setCujus] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadLibroGobierno();
@@ -115,6 +117,12 @@ const LibroGobierno = () => {
       setCujus("");
     }
   };
+
+  const verExpediente = (item) =>{
+    if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
+      navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0, isConsulta: true  } });
+    }
+  }
 
   return (
     <>
@@ -222,6 +230,7 @@ const LibroGobierno = () => {
             setPage={setPage}
             rowsPerPage={rowsPerPage}
             setRowsPerPage={setRowsPerPage}
+            verExpediente={verExpediente}
           />
         )}
       </Box>

@@ -14,7 +14,7 @@ const Asignado = () => {
 
     const item = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const tabnav = location.state.tabnav || 0;
-
+    const isConsulta = location.state.isConsulta || false;
 
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
@@ -98,15 +98,15 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-        {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral} />)}
+        {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral} isConsulta={isConsulta}/>)}
 
-        {tabvalue === 1 && (<Documentos item={item} general={general} />)}
+        {tabvalue === 1 && (<Documentos item={item} general={general} isConsulta={isConsulta}/>)}
 
-        {tabvalue === 2 && (<Acuerdos item={item} />)}
+        {tabvalue === 2 && (<Acuerdos item={item} isConsulta={isConsulta} />)}
 
-        {tabvalue === 3 && (<Audiencias item={item} />)}
+        {tabvalue === 3 && (<Audiencias item={item} isConsulta={isConsulta} />)}
 
-        {tabvalue === 4 && (<Historico item={item} />)}
+        {tabvalue === 4 && (<Historico item={item} isConsulta={isConsulta} />)}
 
     </>
 }
