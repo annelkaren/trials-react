@@ -1,11 +1,11 @@
-import {useContext, useEffect, useState} from 'react';
+import { useContext, useEffect, useState } from 'react';
 import axios from 'axios';
 import KeycloakConf from '../../api/keycloakConf';
 
 export default function useMenuItems() {
     const [items, setItems] = useState([]);
     const [cargando, setCargando] = useState(false);
-    const {getToken} = useContext(KeycloakConf);
+    const { getToken } = useContext(KeycloakConf);
 
     useEffect(() => {
         const fetchMenuItems = async () => {
@@ -23,7 +23,7 @@ export default function useMenuItems() {
                     icon: "none"
                 }));
                 sessionStorage.setItem("menu", JSON.stringify(menuItems));
-              
+
                 setItems(menuItems);
             } catch (error) {
                 console.error('Error al obtener datos de ítems:', error);
@@ -36,10 +36,28 @@ export default function useMenuItems() {
             fetchMenuItems();
         } else {
             const menuItems = JSON.parse(sessionStorage.getItem("menu"));
-        
             setItems(menuItems);
+        }
+        if (sessionStorage.getItem("policies") == null) {
+            getPolicies();
         }
     }, [getToken]);
 
-    return {items, cargando};
+    const getPolicies = async () => {
+        try {
+            const token = getToken();
+            const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/recursos`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            sessionStorage.setItem("policies", JSON.stringify(response.data));
+        } catch (error) {
+            console.error('Error al obtener permisos:', error);
+        }
+    };
+
+    return { items, cargando };
 }

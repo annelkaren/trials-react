@@ -31,6 +31,7 @@ import {
   salidaDocumento,
 } from "../../Demanda/DemandaService";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { hasPermission } from "../../../shared/Util";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -185,6 +186,7 @@ const BandejaTable = ({
 
                     <TableCell align="center">
                       <Stack direction="row">
+                      {hasPermission() && (
                         <Tooltip title="Digitalización">
                           {!item.hasFile && (
                             <PictureAsPdfIcon
@@ -197,6 +199,7 @@ const BandejaTable = ({
                             />
                           )}
                         </Tooltip>
+                      )}
                         <Tooltip title="Vista previa">
                           {item.hasFile && (
                             <FindInPageIcon
