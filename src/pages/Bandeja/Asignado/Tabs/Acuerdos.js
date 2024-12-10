@@ -16,7 +16,7 @@ import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
 
 
-const Acuerdos = ({ item }) => {
+const Acuerdos = ({ item, general }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const { getToken } = useContext(keycloakConf);
@@ -166,14 +166,16 @@ const Acuerdos = ({ item }) => {
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
 
-                <ButtonAdd onClick={handleAddAcuerdos} />
+                {general.etapaProcesal && (
+                    <ButtonAdd onClick={handleAddAcuerdos} />
+                )}
 
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />
             </Box>
 
             <Box display="flex" alignItems="end">
-
+            {general.etapaProcesal && (
                 <Button
                     type="button"
                     variant="contained"
@@ -182,6 +184,7 @@ const Acuerdos = ({ item }) => {
                 >
                     Crear Sentencia
                 </Button>
+            )}
             </Box>
         </Box>
 
@@ -195,19 +198,27 @@ const Acuerdos = ({ item }) => {
                                 <TableCell className='table-header'>{texto.FechaPublicacion}</TableCell>
                                 <TableCell className='table-header'>{texto.Resumen}</TableCell>
                                 <TableCell className='table-header'>{texto.Estatus}</TableCell>
-                                <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
-
-
+                                {general.etapaProcesal && (
+                                    <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
+                                )}
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {(acuerdos ?? [])
                                 .map((acuerdo) => (
-                                    <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }} onClick={() => handleShowRegistro(acuerdo)} >
+                                    <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }} 
+                                    onClick={(e) => {
+                                        if (!general.etapaProcesal) {
+                                            e.preventDefault();
+                                            return;
+                                        }
+                                        handleShowRegistro(acuerdo);
+                                    }}>
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
                                         <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
                                         <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
+                                        {general.etapaProcesal && (
                                         <TableCell>
                                             <IconButton>
                                                 <TaskIcon />
@@ -232,7 +243,7 @@ const Acuerdos = ({ item }) => {
                                                 <ApprovalIcon />
                                             </IconButton>
                                         </TableCell>
-
+                                        )}
                                     </StyledTableRow>
                                 ))}
                             {acuerdos.length === 0 && (
