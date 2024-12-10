@@ -28,7 +28,8 @@ const BandejaAudienciaTable = ({
     token,
     isTab,
     isPieza = false,
-    isConsulta
+    isConsulta,
+    hasNotEtapaProcesal = false
 }) => {
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -48,8 +49,8 @@ const BandejaAudienciaTable = ({
     };
 
     const handleRowClick = (item) => {
-        if (!isPieza) {
-            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isConsulta } });
+        if (!(isPieza || hasNotEtapaProcesal)) {
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item }, isConsulta });
         }
     };
 
@@ -82,7 +83,7 @@ const BandejaAudienciaTable = ({
                                     <TableCell className='table-header'>{text.FechaHora}</TableCell>
                                 )}
                                 <TableCell className='table-header'>{text.Estatus}</TableCell>
-                                {!isPieza && <TableCell className='table-header'>{text.Acciones}</TableCell>}
+                                {!(isPieza || hasNotEtapaProcesal) && <TableCell className='table-header'>{text.Acciones}</TableCell>}
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -114,7 +115,7 @@ const BandejaAudienciaTable = ({
                                             </TableCell>
                                         )}
                                         <TableCell>{item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}</TableCell>
-                                        {!isPieza && (
+                                        {!(isPieza || hasNotEtapaProcesal) && (
                                         <TableCell>
                                             {item.estatus === "PROGRAMADA" && (
                                                 <Box display="flex" justifyContent="center" alignItems="center" gap={1}>

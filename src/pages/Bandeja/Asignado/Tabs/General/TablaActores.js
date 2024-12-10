@@ -27,7 +27,7 @@ import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/T
 import { useNavigate } from 'react-router-dom'; 
 import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 
-const TablaActores = ({ data, tipo, onDelete, isPieza = false, isDisabled }) => {
+const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled }) => {
   const [open, setOpen] = useState(false);
   const { getToken } = useContext(keycloakConf);
   const navigate = useNavigate();
@@ -114,7 +114,7 @@ console.log(isDisabled);
                 <TableRow>
                   <TableCell className="table-header">{text.Nombre}</TableCell>
                   <TableCell className="table-header">{text.Tipo}</TableCell>
-                  {!isPieza && (
+                  {!(isPieza || hasNotEtapaProcesal) && (
                     <TableCell className="table-header">{text.Acciones}</TableCell>
                   )}
                 </TableRow>
@@ -124,12 +124,12 @@ console.log(isDisabled);
                   
                   
                   <StyledTableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
-                    onClick={() => !isPieza && handleRowEditClick(persona.id, isEdit)}
+                    onClick={() => !(isPieza || hasNotEtapaProcesal) && handleRowEditClick(persona.id, isEdit)}
                   >
 
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
-                    {!isPieza && (
+                    {!(isPieza || hasNotEtapaProcesal) && (
                     <TableCell>
                       <IconButton
                         onClick={(e) => {

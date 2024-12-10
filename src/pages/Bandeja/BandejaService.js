@@ -101,3 +101,24 @@ export const fetchListaEstrado = async (token, page = 0, size = 25, sort = '', s
     throw error;
   }
 };
+
+export const obtenerAcuerdoCargado = async (token, documentoId, tamanio) => {
+
+    
+  let formato = tamanio === 'o' ? true : false;
+  try {
+
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${documentoId}`, {
+          responseType: 'arraybuffer',
+          headers: {
+              Authorization: `Bearer ${token}`,
+          }
+      });
+
+      return response.data;
+
+  } catch (error) {
+      console.error("Error al obtener el oficio: ", error)
+  }
+}
+

@@ -31,6 +31,7 @@ import {
   salidaDocumento,
 } from "../../Demanda/DemandaService";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { hasPermission } from "../../../shared/Util";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -70,15 +71,15 @@ const BandejaTable = ({
     const editarPromocion = '/api/bandeja/entrada/correccion/promocion';
 
     const editarRegistros = {
-        Demanda: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
-        Exhorto: () => navigate(editarExhorto, { state: { documentoId } }),
-        Promocion: () => navigate(editarPromocion, { state: { documentoId } }),
+      Demanda: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
+      Exhorto: () => navigate(editarExhorto, { state: { documentoId } }),
+      Promocion: () => navigate(editarPromocion, { state: { documentoId } }),
     };
 
     // Ejecuta la función correspondiente
     editarRegistros[tipoEntrada]();
 
-}
+  }
 
   //Metodo para descargar el documento
   const handleDownloadDocumento = async (item) => {
@@ -185,22 +186,24 @@ const BandejaTable = ({
 
                     <TableCell align="center">
                       <Stack direction="row">
-                        <Tooltip title="Digitalización">
-                          {!item.hasFile && (
-                            <PictureAsPdfIcon
-                            style={{ marginRight: '10px' }} 
-                              className="icon-color"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleDigitalizacion(item);
-                              }}
-                            />
-                          )}
-                        </Tooltip>
+                        {hasPermission("workflow-digitalizacion", "POST") && (
+                          <Tooltip title="Digitalización">
+                            {!item.hasFile && (
+                              <PictureAsPdfIcon
+                                style={{ marginRight: '10px' }}
+                                className="icon-color"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  handleDigitalizacion(item);
+                                }}
+                              />
+                            )}
+                          </Tooltip>
+                        )}
                         <Tooltip title="Vista previa">
                           {item.hasFile && (
                             <FindInPageIcon
-                            style={{ marginRight: '10px' }} 
+                              style={{ marginRight: '10px' }}
                               className="icon-color"
                               onClick={(event) => {
                                 event.stopPropagation();
@@ -211,7 +214,7 @@ const BandejaTable = ({
                         </Tooltip>
                         <Tooltip title="Impresión de sello">
                           <ApprovalIcon
-                            style={{ marginRight: '10px' }} 
+                            style={{ marginRight: '10px' }}
                             className="icon-color"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -221,7 +224,7 @@ const BandejaTable = ({
                         </Tooltip>
                         <Tooltip title="Impresión de carátula">
                           <PrintIcon
-                            style={{ marginRight: '10px' }} 
+                            style={{ marginRight: '10px' }}
                             className="icon-color"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -232,7 +235,7 @@ const BandejaTable = ({
                         <Tooltip title="Salida">
                           {item.selloEstatus === "VALIDO" && item.hasFile && (
                             <SalidaIcon
-                            style={{ marginRight: '10px' }} 
+                              style={{ marginRight: '10px' }}
                               className="icon-color"
                               onClick={(event) => {
                                 event.stopPropagation();
@@ -241,13 +244,15 @@ const BandejaTable = ({
                             />
                           )}
                         </Tooltip>
-                        <Tooltip title="Corrección">
-                          <EditNoteIcon
-                            style={{ marginRight: '10px' }} 
-                            className="icon-color"
-                            onClick={() => handleEditDemanda(item.id, item.tipoEntrada)}
-                          />
-                        </Tooltip>
+                        {hasPermission("workflow-editar-demandas", "PATCH") && (
+                          <Tooltip title="Corrección">
+                            <EditNoteIcon
+                              style={{ marginRight: '10px' }}
+                              className="icon-color"
+                              onClick={() => handleEditDemanda(item.id, item.tipoEntrada)}
+                            />
+                          </Tooltip>
+                        )}
                       </Stack>
                     </TableCell>
                   </StyledTableRow>
