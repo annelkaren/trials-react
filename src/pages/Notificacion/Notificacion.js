@@ -24,16 +24,23 @@ const Notificacion = () => {
     const [toastType, setToastType] = useState('success');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
     const [tipo, setTipo] = useState('');
+    const [estado, setEstadoNotificacion] = useState('');
+
+    const [selectedIds, setSelectedIds] = useState([]);
+
+    const handleSelectionChange = (selected) => {
+        setSelectedIds(selected);
+    };
 
     useEffect(() => {
         loadNotificacionData();
-    }, [page, rowsPerPage, searchQuery, tipo]);
+    }, [page, rowsPerPage, searchQuery, tipo, estado]);
 
     const loadNotificacionData = async () => {
         setLoading(true);
         const token = getToken();
         try {
-            const data = await findAll(token, page, rowsPerPage, '', tipo);
+            const data = await findAll(token, page, rowsPerPage, '', tipo, estado);
             setNotificacionData(data.content || []);
             setPageable(data.page || {});
         } catch (error) {
@@ -73,7 +80,14 @@ const Notificacion = () => {
             )}
 
             <Box mb={4} mt={4}>
-                <NotificacionFiltros setTipo={setTipo} />
+                <NotificacionFiltros
+                    setTipo={setTipo}
+                    setEstadoNotificacion={setEstadoNotificacion}
+                    isButtonEnabled={selectedIds.length > 0}
+                    cantidadNotificaciones={selectedIds.length}
+                    selectedIds={selectedIds}
+                    loadNotificacionData={loadNotificacionData}
+                />
             </Box>
 
             {loading ? <p>Cargando...</p> : (
@@ -87,6 +101,8 @@ const Notificacion = () => {
                     setPage={setPage}
                     rowsPerPage={rowsPerPage}
                     setRowsPerPage={setRowsPerPage}
+                    onSelectionChange={handleSelectionChange}
+                    fetchData={handleRefresh}
                 />
             )}
 
