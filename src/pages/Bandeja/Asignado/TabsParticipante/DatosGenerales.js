@@ -6,7 +6,7 @@
   import { useLocation } from 'react-router-dom';
   import fetchListTipoPartes from '../../../TipoPartes/TipoPartesService';
   import { fetchPersonasDocumento } from '../../../Personas/PersonasService';
-
+ 
   const DatosGenerales = ({
     participante, 
     onInputChange, 
@@ -58,7 +58,7 @@
 }, [nombreTipo, onNombreTipoChange]);
 
     const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];  
-
+  
     const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);
 
     const handleInputChange = (e) => {
@@ -279,8 +279,8 @@
                 onChange={handleInputChange}
                 label="Selecciona tipo de persona"
               >
-                <MenuItem value="Fisica">Física</MenuItem>
-                <MenuItem value="Moral">Moral</MenuItem>
+                <MenuItem value="fisica">Física</MenuItem>
+                <MenuItem value="moral">Moral</MenuItem>
               </Select>
             </FormControl>
             
@@ -379,7 +379,7 @@
               max: new Date().toISOString().split('T')[0]
             }}
             InputLabelProps={{
-              shrink: true // Esto hace que el label siempre esté encima, incluso con el tipo 'date'
+              shrink: true 
             }}
           />
           )}
