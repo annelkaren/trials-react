@@ -249,27 +249,27 @@ const Documentos = ({ item, general }) => {
             <Grid item xs={2}></Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza"}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza" || !general.etapaProcesal}>
                     Pieza
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handleAmparo}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleAmparo} disabled={!general.etapaProcesal}>
                     Amparo
-                </Button>
+                </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handleOficio}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleOficio} disabled={!general.etapaProcesal}>
                     Oficio
-                </Button>
+                </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <Button variant="contained" className="button-save" onClick={handleExhorto}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleExhorto} disabled={!general.etapaProcesal}>
                     Exhorto
-                </Button>
+                </StyledButtonSave>
             </Grid>
         </Grid>
 
@@ -291,7 +291,7 @@ const Documentos = ({ item, general }) => {
                                 <TableCell className='table-header'>Identificador</TableCell>
                                 <TableCell className='table-header'>Fecha de recepción</TableCell>
                                 <TableCell className='table-header'>Observaciones</TableCell>
-                                <TableCell className='table-header'>Acciones</TableCell>
+                                {general.etapaProcesal && <TableCell className='table-header'>Acciones</TableCell>}
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -314,7 +314,7 @@ const Documentos = ({ item, general }) => {
                                                 <Checkbox
                                                     checked={isItemSelected}
                                                     disabled={
-                                                        documento.tipoCarpeta === "PIEZA"
+                                                        documento.tipoCarpeta === "PIEZA" || !general.etapaProcesal
                                                     }
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -331,6 +331,7 @@ const Documentos = ({ item, general }) => {
                                             <TableCell>{documento.identificador}</TableCell>
                                             <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
                                             <TableCell>{documento.observaciones  || documento.estatus}</TableCell>
+                                            {general.etapaProcesal && (
                                             <TableCell>
 
                                                 {(documento.ruta || (documento.tipo === 'OFICIO' || documento.tipo === 'ACUERDO')) && (
@@ -349,8 +350,7 @@ const Documentos = ({ item, general }) => {
                                                 )}
 
                                             </TableCell>
-
-
+                                            )}
                                         </StyledTableRow>);
                                 })}
                             {documentosData.length === 0 && (
