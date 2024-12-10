@@ -12,7 +12,8 @@
     onInputChange, 
     handleFechaNacimientoChange, 
     token,
-    onNombreTipoChange
+    onNombreTipoChange,
+    isDisabled
   }) => {
     
     const location = useLocation();
@@ -194,6 +195,7 @@
                 value={participante.tipo || ''}
                 onChange={(e) => onInputChange('tipo', e.target.value)}
                 label="Tipo"
+                disabled={isDisabled}
               >
                 {tipos.map((tipo) => (
                   <MenuItem key={tipo.id} value={tipo.id}>
@@ -211,6 +213,7 @@
               onChange={handleInputChange}
               label="Nombre"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
             )}
 
@@ -222,6 +225,7 @@
               onChange={handleInputChange}
               label="Pseudónimo"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
             )}
 
@@ -233,6 +237,7 @@
                 value={participante.nacionalidad.id || participante.nacionalidad}
                 onChange={handleInputChange}
                 label="Nacionalidad"
+                disabled={isDisabled}
               >
                 {nacionalidades.map((nacionalidad) => (
                 <MenuItem key={nacionalidad.id} value={nacionalidad.id}>
@@ -254,6 +259,7 @@
              error={!!errors.rfc}
              helperText={errors.rfc || ""}
              sx={{ marginBottom: 2 }}
+             disabled={isDisabled}
            />
             )}
 
@@ -265,6 +271,7 @@
               onChange={handleInputChange}
               label="Cédula profesional"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
             )}
           </Grid>
@@ -278,6 +285,7 @@
                 value={participante.tipoPersona}
                 onChange={handleInputChange}
                 label="Selecciona tipo de persona"
+                disabled={isDisabled}
               >
                 <MenuItem value="fisica">Física</MenuItem>
                 <MenuItem value="moral">Moral</MenuItem>
@@ -292,6 +300,7 @@
               onChange={handleInputChange}
               label="Apellido paterno"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
               {isFieldVisible('sexo') && (
@@ -302,6 +311,7 @@
                 value={participante.sexo}
                 onChange={handleInputChange}
                 label="Sexo"
+                disabled={isDisabled}
               >
                 {sexos.map((sexo, index) => (
                   <MenuItem key={index} value={sexo}>
@@ -319,6 +329,7 @@
               label="Edad"
               disabled
               sx={{ marginBottom: 2 }}
+
             />
           )}
             {isFieldVisible('curp') && (
@@ -332,6 +343,7 @@
              error={!!errors.curp}
              helperText={errors.curp || ""}
              sx={{ marginBottom: 2 }}
+             disabled={isDisabled}
            />
           )}
             {isFieldVisible('tipoDefensor') && (
@@ -342,6 +354,7 @@
                 value={participante.tipoDefensor ?? ''}
                 onChange={handleInputChange}
                 label="Tipo de defensor"
+                disabled={isDisabled}
               >
               {tiposDefensores.map((tipoDefensor) => (
                 <MenuItem key={tipoDefensor.clave} value={tipoDefensor.clave}>
@@ -364,6 +377,7 @@
               onChange={handleInputChange}
               label="Razón social"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
             {isFieldVisible('fechaNacimiento') && (
@@ -375,6 +389,7 @@
             onChange={handleFechaNacimientoChange}
             label="Fecha de nacimiento"
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
             inputProps={{
               max: new Date().toISOString().split('T')[0]
             }}
@@ -392,6 +407,7 @@
               onChange={handleInputChange}
               label="Apellido materno"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
 
@@ -403,6 +419,7 @@
                 value={participante.estadoCivil ?? ''}
                 onChange={handleInputChange}
                 label="Estado civil"
+                disabled={isDisabled}
               >
                 {estadosCiviles.map((estado) => (
                 <MenuItem key={estado.clave} value={estado.clave}>
@@ -420,6 +437,7 @@
               value={participante.enRepresentacion}
               onChange={handleInputChange}
               label="En representación de"
+              disabled={isDisabled}
             >
                {(enRepresentacion ?? []).map((representacion) => (
                 <MenuItem key={representacion.id} value={representacion.id}>
@@ -437,6 +455,7 @@
               onChange={handleInputChange}
               label="Adscripción"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
           </Grid>

@@ -49,7 +49,7 @@ const BandejaAudienciaTable = ({
 
     const handleRowClick = (item) => {
         if (!isPieza) {
-            navigate(`/api/bandeja/audiencias/vista`, { state: { item } });
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isConsulta } });
         }
     };
 

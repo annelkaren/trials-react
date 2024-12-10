@@ -26,7 +26,7 @@ const Acuerdos = ({ item, isConsulta }) => {
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
-    useEffect(() => { loadAcuerdos(); }, []);
+    useEffect(() => { loadAcuerdos(); console.log(isConsulta) }, []);
 
     const loadAcuerdos = async () => {
         const token = getToken();
@@ -144,7 +144,7 @@ const Acuerdos = ({ item, isConsulta }) => {
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
 
-                <ButtonAdd onClick={handleAddAcuerdos} disabled={isConsulta} />
+                <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
 
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />

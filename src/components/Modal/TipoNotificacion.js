@@ -23,7 +23,7 @@ import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService'
 import { createNotificacion } from '../../pages/BandejaAsignados/NotificacionesService';
 import { useNavigate } from 'react-router-dom'; 
 
-const NotificationModal = ({ open, handleClose, personId }) => {
+const NotificationModal = ({ open, handleClose, personId, isDisabled }) => {
   const [metodo, setMetodo] = useState('');
   const [correo, setCorreo] = useState('');
   const [tiposNotificacion, setTiposNotificacion] = useState([]);
@@ -308,6 +308,7 @@ useEffect(() => {
               onChange={handleMethodChange}
               fullWidth
               sx={{ mt: 1 }}
+              disabled={isDisabled}
             >
             {tiposNotificacion.map((tipo) => (
               <MenuItem key={tipo.ordinal} value={tipo.ordinal}>{tipo.descripcion}</MenuItem>
@@ -469,6 +470,7 @@ useEffect(() => {
             className="button-save"
             onClick={handleSave}
             sx={{ marginRight: "10px" }}
+            disabled={isDisabled}
           >
             Guardar
           </Button>

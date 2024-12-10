@@ -93,7 +93,7 @@ const Audiencias = ({ item, isConsulta }) => {
             <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
                 <Box display="flex" alignItems="center">
                     {item.tipoEntrada !== "Pieza" && (
-                        <ButtonAdd onClick={handleCrearAudiencia} disabled={isConsulta} />
+                        <ButtonAdd onClick={handleCrearAudiencia} isDisabled={isConsulta} />
                     )}
                     &nbsp;
                     <RefreshButton onClick={handleRefresh} />

@@ -86,7 +86,7 @@ const Asignado = () => {
     }
 
     return <>
-        <Acciones accion1={accion1} accion2={accion2} toolTip={toopTips} />
+        <Acciones accion1={accion1} accion2={accion2} toolTip={toopTips} isDisabled={isConsulta} />
 
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">

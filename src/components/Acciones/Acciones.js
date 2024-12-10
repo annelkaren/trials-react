@@ -22,6 +22,7 @@ const Acciones = ({
     textoAccion2 = "Cerrar",
     isVisibleBtn2 = true,
     toolTip = false,
+    isDisabled = false
 }) => {
     // Estado para almacenar la fecha y hora actual
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
@@ -61,6 +62,7 @@ const Acciones = ({
                             variant="contained"
                             className="button-save"
                             onClick={accion1} // Llama a la función asociada al botón 1
+                            disabled={isDisabled}
                         >
                             {textoBoton1}
                         </Button>

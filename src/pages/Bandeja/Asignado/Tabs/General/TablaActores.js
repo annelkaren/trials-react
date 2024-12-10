@@ -92,7 +92,7 @@ console.log(isDisabled);
 
   const handleRowEditClick = (personaId, isEdit) => {
     isEdit = true;
-    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit} });
+    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit, isDisabled} });
   };
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -124,7 +124,7 @@ console.log(isDisabled);
                   
                   
                   <StyledTableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
-                    onClick={() => !isPieza && !isDisabled && handleRowEditClick(persona.id, isEdit)}
+                    onClick={() => !isPieza && handleRowEditClick(persona.id, isEdit)}
                   >
 
                     <TableCell>{persona.nombre}</TableCell>
@@ -164,6 +164,7 @@ console.log(isDisabled);
         open={open}
         handleClose={handleClose}
         personId={selectedPersonId}
+        isDisabled={isDisabled}
       />
       </Box>
 

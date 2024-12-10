@@ -6,7 +6,7 @@ import { fetchEstados } from '../../../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
 import validCombinations from './validCombinations';
 
-const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona, isEdit, showValidations}) => {
+const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona, isEdit, showValidations, isDisabled}) => {
   const [tiposDomicilios, setTipoDomicilio] = useState([]);
   const [paisesResidencia, setPaisesResidencia] = useState([]);
   const [estados, setEstados] = useState([]);
@@ -171,6 +171,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
               value={paisSeleccionado || ''}
               onChange={handleInputChange}
               label="País de residencia"
+              disabled={isDisabled}
             >
                {paisesResidencia.map((pais) => (
                 <MenuItem key={pais.id} value={pais.id}>{pais.nombre}</MenuItem>
@@ -194,6 +195,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
           label="Estado"
           error={!!errors.estado}
           helperText={errors.estado} 
+          disabled={isDisabled}
         >
           {estados.map((estado) => (
             <MenuItem key={estado.id} value={estado.name}>
@@ -212,6 +214,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         label="Estado"
         error={!!errors.municipio}
         helperText={errors.municipio} 
+        disabled={isDisabled}
       />
     )}
   </FormControl>
@@ -228,6 +231,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
           value={participante.municipio || ''}
           onChange={handleInputChange}
           label="Ciudad"
+          disabled={isDisabled}
         >
           {municipios.map((municipio) => (
             <MenuItem key={municipio.id} value={municipio.name}>
@@ -246,6 +250,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         label="Ciudad" 
         error={!!errors.municipio}
         helperText={errors.municipio} 
+        disabled={isDisabled}
       />
     )}
   </FormControl>
@@ -262,6 +267,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             sx={{ marginBottom: 2, '& .MuiInputBase-root': { borderColor: errors.codigoPostal ? 'red' : '' } }}
             error={!!errors.codigoPostal} 
             helperText={errors.codigoPostal} 
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -276,6 +282,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             error={!!errors.colonia} 
             helperText={errors.colonia} 
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -290,6 +297,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             error={!!errors.calle} 
             helperText={errors.calle} 
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -304,6 +312,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             error={!!errors.numeroExterior} 
             helperText={errors.numeroExterior} 
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -318,6 +327,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             error={!!errors.numeroInterior} 
             helperText={errors.numeroInterior}
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -332,6 +342,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
               label="Tipo de domicilio"
               error={!!errors.tipoDomicilio} 
               helperText={errors.tipoDomicilio}
+              disabled={isDisabled}
             >
               {tiposDomicilios.map((tipo) => (
                 <MenuItem key={tipo.clave} value={tipo.clave}>
@@ -354,7 +365,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             error={!!errors.correoElectronico} // Mostrar error si hay un error en el campo
             helperText={errors.correoElectronico || ''}
             sx={{ marginBottom: 2 }}
-            
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -369,6 +380,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             error={!!errors.telefono} 
             helperText={errors.telefono}
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
           
         </Grid>
