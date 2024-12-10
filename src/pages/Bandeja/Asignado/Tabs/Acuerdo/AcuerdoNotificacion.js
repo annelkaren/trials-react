@@ -2,7 +2,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "../../../../../components/Acciones/Acciones";
 import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState, useContext } from "react";
-import { fetchTipoPartesAcuerdo } from "./AcuerdoService";
+import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "./AcuerdoService";
 import keycloakConf from "../../../../../api/keycloakConf";
 import texto from '../../../../../assets/Glosario';
 import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
@@ -18,13 +18,14 @@ const AcuerdoNotificacion = () => {
     const navigate = useNavigate();
     const { getToken } = useContext(keycloakConf);
 
-    const accion1 = () => {
+    const handleEnviarNotificaciones = async () => {
         let personasNotificacion = [];
-
+        
         if(especificar && notificados.length > 0){
             personasNotificacion = notificados;
+            
         }else{
-            personasNotificacion = notificarA;
+            personasNotificacion = partes.map(item =>  item.id  );
         }
 
         if(personasNotificacion.length === 0){
@@ -35,10 +36,18 @@ const AcuerdoNotificacion = () => {
         let data = {
             documentoId: item.id,
             notas: "",
-            personasDocumentosId: notificados 
+            personasDocumentosId: personasNotificacion 
         }
 
-        console.log(data);
+        const response = await enviarNotificaciones(getToken(), data);
+        if(response.estatus === 200){
+            showAlertValidate('Se han enviado las notificaciones a las partes seleccionadas.', 'success', 'Notificaciones enviadas');
+            accion2();
+        }else{
+            showAlertValidate('No ha sido posible enviar las notificaciones.', 'error', 'Ha ocurrido un problema');
+        }
+
+        
         
     }
     const accion2 = () => {
@@ -80,7 +89,7 @@ const AcuerdoNotificacion = () => {
     }));
 
     return <>
-        <Acciones accion1={accion1} accion2={accion2} textoAccion2="CERRAR" />
+        <Acciones accion1={handleEnviarNotificaciones} accion2={accion2} textoAccion2="CERRAR" />
 
         <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
             <Grid container spacing={2} sx={{ mt: 2 }}>

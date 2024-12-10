@@ -92,7 +92,6 @@ const Asignado = () => {
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="General" />
                 <Tab label="Documentos" />
-                <Tab label="Acuerdos" />
                 {general.etapaProcesal && (<Tab label="Acuerdos" />)}
                 {verifyShowAudiencias() && (<Tab label="Audiencias" />)}
                 <Tab label="Histórico" />
