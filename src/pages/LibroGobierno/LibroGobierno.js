@@ -33,8 +33,14 @@ const LibroGobierno = () => {
     const token = getToken();
     try {
       const libroGobiernoData = await fetchLibroGobierno(token, page, rowsPerPage, searchQuery); 
-      setData(libroGobiernoData.content);
-      setFilteredBandejas(libroGobiernoData.content);
+
+      const data = libroGobiernoData.content.map((item)=>({
+        ...item,
+        carpetaId: item.id
+      }));
+
+      setData(data);
+      setFilteredBandejas(data);
       setPageable(libroGobiernoData.page);
     } catch (error) {
       console.error('Error cargando registros:', error);

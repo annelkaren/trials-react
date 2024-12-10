@@ -70,6 +70,7 @@ const Documentos = ({ item, general, isConsulta }) => {
         setLoading(true);
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
         const token = getToken();
+        console.log(item);
 
         try {
             const documentosData = await fetchDocumentosAndPiezas(token, item, key);
@@ -299,7 +300,7 @@ const Documentos = ({ item, general, isConsulta }) => {
                                     const isItemSelected = isSelected(documento.id);
                                     return (
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
-                                            selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO")?'disabled':''}
+                                            selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO" || isConsulta)?'disabled':''}
                                             onClick={() => {
                                                 if (documento.tipo === "AMPARO") {
                                                     navigate('/api/workflow/amparo', {
@@ -336,14 +337,14 @@ const Documentos = ({ item, general, isConsulta }) => {
                                                     <PictureAsPdfIcon onClick={()=>handlePDF(documento)} />
                                                 )}
 
-                                                {(documento.tipoCarpeta !== 'PIEZA') && (
-                                                    <DriveFolderUploadIcon disabled={isConsulta}
+                                                {(documento.tipoCarpeta !== 'PIEZA' && !isConsulta) && (
+                                                    <DriveFolderUploadIcon 
                                                         onClick={() => {
                                                             handlePieza(documento.id);
                                                         }} />
                                                 )}
 
-                                                {(documento.tipo === 'OFICIO') && (
+                                                {(documento.tipo === 'OFICIO' && !isConsulta) && (
                                                     <DoNotDisturbAltIcon />
                                                 )}
 
