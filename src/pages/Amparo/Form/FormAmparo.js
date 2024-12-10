@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   TextField,
   Divider,
@@ -35,11 +35,12 @@ export default function FormAmparo({
   const [listTribunales, setListTribunales] = useState([]);
   const [tribunalSelect, setTribunalSelect] = useState();
 
+  const { isEdit } = location.state || {};
+  
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     if (name === 'tipoAmparo'){
-
       setTipoAmparo({ tipoAmparo: event.target.value });
       handleRadioTipoAmparo({carpetaId: carpeta.idCarpeta, clavePieza: value}, setNumeroAmparo);
 
@@ -67,6 +68,13 @@ export default function FormAmparo({
       setFormAmparoData((prevData) => ({
         ...prevData,
        fechaPresentacion: value
+      }));
+    }
+
+    if (name === 'fechaTermino'){
+      setFormAmparoData((prevData) => ({
+        ...prevData,
+        fechaTermino: value
       }));
     }
 
@@ -120,6 +128,30 @@ export default function FormAmparo({
     
   };
 
+  useEffect(() => {  
+    if (isEdit && formAmparoData.tipoAmparo) {
+      handleRadioTipoAmparo(
+        { carpetaId: carpeta.idCarpeta, clavePieza: formAmparoData.tipoAmparo },
+        setNumeroAmparo
+      );
+    }
+  }, [isEdit, formAmparoData.tipoAmparo]); 
+
+  useEffect(() => {
+    if (formAmparoData.tipoAmparo){
+      setListTribunales(tribunales.content);
+    }
+
+    if (formAmparoData.tipoAmparo){
+      setListTribunales(salas);
+    }
+    if (formAmparoData.tribunalId) {
+      setTribunalSelect(formAmparoData.tribunalId);
+    } else if (formAmparoData.salaId) {
+      setTribunalSelect(formAmparoData.salaId);
+    }
+  }, [formAmparoData.tribunalId, formAmparoData.salaId]);
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
@@ -167,7 +199,7 @@ export default function FormAmparo({
                 <RadioGroup
                   labelId="radio-tipo-amparo-label"
                   name="tipoAmparo"
-                  value={tipoAmparo.tipoAmparo}
+                  value={formAmparoData.tipoAmparo}
                   onChange={handleChange}
                   label=""
                   error={!!errorMessages.tipoAmparo}
@@ -200,19 +232,35 @@ export default function FormAmparo({
             </Box>
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <TextField
-                label="Fecha de presentación: "
-                name="fechaPresentacion"
-                fullWidth
-                type="date"
-                InputLabelProps={{ shrink: true }}
-                error={errorMessages.fechaPresentacion}
-                value={formAmparoData.fechaPresentacion}
-                onChange={handleChange}
-            />
-            {errorMessages.fechaPresentacion && (
-              <FormHelperText>{errorMessages.fechaPresentacion}</FormHelperText>
-            )}
+            <Grid container direction="column" spacing={2}>
+              <Grid item>
+                <TextField
+                  label="Fecha de presentación: "
+                  name="fechaPresentacion"
+                  fullWidth
+                  type="date"
+                  InputLabelProps={{ shrink: true }}
+                  error={errorMessages.fechaPresentacion}
+                  value={formAmparoData.fechaPresentacion}
+                  onChange={handleChange}
+                />
+                {errorMessages.fechaPresentacion && (
+                  <FormHelperText>{errorMessages.fechaPresentacion}</FormHelperText>
+                )}
+              </Grid>
+              <Grid item>
+                <TextField
+                  label="Fecha Término"
+                  name="fechaTermino"
+                  fullWidth
+                  type="date"
+                  InputLabelProps={{ shrink: true }}
+                  error={errorMessages.fechaTermino}
+                  value={formAmparoData.fechaTermino}
+                  onChange={handleChange}
+                />
+              </Grid>
+            </Grid>
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -239,7 +287,6 @@ export default function FormAmparo({
               </FormControl>
             </Box>
           </Grid>
-          
         </Grid>
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
@@ -298,7 +345,6 @@ export default function FormAmparo({
               </Select>
               <FormHelperText >{errorMessages.sentidoAmparo || ''}</FormHelperText>
             </FormControl>
-            
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth variant="outlined">
@@ -319,10 +365,9 @@ export default function FormAmparo({
                         </MenuItem>
                     ))}
                 </Select>
-                <FormHelperText >{errorMessages.sentidoImpugnacion || ''}</FormHelperText>
-              </FormControl>
+              <FormHelperText>{errorMessages.sentidoImpugnacion || ''}</FormHelperText>
+            </FormControl>
           </Grid>
-
         </Grid>
       </form>
     </div>

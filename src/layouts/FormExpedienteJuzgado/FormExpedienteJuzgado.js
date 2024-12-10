@@ -6,14 +6,14 @@ import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado=true}) => {
+const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado=true, isEditAmparo}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
   const { getToken } = useContext(keycloakConf);
   const mostrarActual = irAruta ? true:false;
-
-  useEffect(() => {
+  
+  useEffect(() => { 
     loadJuzgados();
 
     const interval = setInterval(() => {
@@ -23,8 +23,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
     return () => clearInterval(interval);
   }, [getToken]);
-
-
+  
   const loadJuzgados = async () => {
     try {
       const token = getToken();
@@ -64,6 +63,19 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
   };
 
   const [date, time] = currentDateTime.split(', ');
+
+   useEffect(() => {
+    if(isEditAmparo){
+      if (
+        formData?.expediente?.trim() &&
+        formData?.year?.trim() &&
+        formData?.juzgado &&
+        !isDisabled
+      ) {
+        handleValidate();
+      }
+    }
+  }, [isEditAmparo, handleValidate]);
 
   return (
     <form>

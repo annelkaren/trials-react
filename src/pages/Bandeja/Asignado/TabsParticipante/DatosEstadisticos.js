@@ -665,7 +665,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               name="discapacidad"
               value={participante.discapacidad ?? ''}
               onChange={handleInputChange}
-              label="Selecciona una discapacidad"
+              label="Discapacidad"
             >
               {discapacidades.map((discapacidad) => (
                 <MenuItem key={discapacidad.clave} value={discapacidad.clave}>
@@ -769,7 +769,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 name="cantidadBienes"
                 value={participante.cantidadBienes}
                 onChange={handleInputChange}
-                label="Cantidad de bienes"
+                label="Cantidad de bienes o propiedades"
               >
                 {cantidadBienes.map((cantidad, index) => (
                   <MenuItem key={index} value={cantidad}>{cantidad}</MenuItem>

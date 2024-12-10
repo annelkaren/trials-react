@@ -18,9 +18,8 @@ import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import DetalleExpediente from '../../pages/Bandeja/Asignado/Tabs/General/DetalleExpediente';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
-import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
-
+import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
@@ -41,6 +40,7 @@ import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
 import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
+import ListaEstrado from '../../pages/Bandeja/ListaEstrados/ListaEstrado';
 import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
@@ -536,6 +536,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Notificacion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/listaestrado',
+        element: (
+          <ProtectedRoute>
+            <ListaEstrado />
           </ProtectedRoute>
         )
       },

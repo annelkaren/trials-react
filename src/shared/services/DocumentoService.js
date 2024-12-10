@@ -3,6 +3,9 @@ import axios from "../../api/axiosConfig";
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
 const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
 const urlExhortoSalida = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/exhorto/salida`;
+const urlGetAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo`;
+const urlUpdateAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo/update`;
+
 
 // Función para añadir promocion
 export const addPromocion = async (token, data) => {
@@ -273,3 +276,33 @@ export const adjuntarPromocion = async (token, promocionId) => {
   }
   
 };
+
+export const getAmparoById = async (token, id) => {
+  try {
+      const response = await axios.get(`${urlGetAmparo}/${id}`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al obtener la informacion del amparo:', error, " con id:", id);
+      throw error;
+  }
+};
+
+export const updateAmparo = async (token, id, formData) => {
+  try {
+    const response = await axios.put(`${urlUpdateAmparo}/${id}`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`, 
+        'Content-Type': 'application/json'
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Error al actualizar amparo:", error);
+    throw error; 
+  }
+}

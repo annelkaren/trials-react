@@ -20,7 +20,7 @@ const AgregarParticipante = () => {
     const navigate = useNavigate();  
 
     const { showSnackbar } = useToastAlertValidation(); 
-
+    const [showValidations, setShowValidations] = useState(false);
     
     const initialParticipante = {
         datosGenerales: {
@@ -104,14 +104,11 @@ const AgregarParticipante = () => {
     const [newParticipantId, setNewParticipantId] = useState(null);
     const [participantCreated, setParticipantCreated] = useState(false);
 
-
-
-
     const location = useLocation();
     const { participanteId, isEdit } = location.state || {}; 
 
     const [nombreTipo, setNombreTipo] = useState('');
-
+    const [errors, setErrors] = useState({});
 
     const [currentDateTime, setCurrentDateTime] = useState({
         date: new Date().toLocaleDateString(),
@@ -119,6 +116,10 @@ const AgregarParticipante = () => {
     });
 
     const handleChange = (event, newValue) => {
+        if (newValue === 1 && !validateErrors()) {
+            showSnackbar("Complete la información faltante", "error");
+            return;
+        }
         setActiveTab(newValue);
     };
 
@@ -144,32 +145,41 @@ const AgregarParticipante = () => {
         navigate('/api/bandeja/asignados'); 
     };
 
-    const onInputChange = (section, name, value) => {
+        const onInputChange = (section, name, value) => {
         setParticipante((prevData) => {
-            if (prevData[section][name] === (value || "")) {
-                return prevData;
-            }
-            return {
+            const updatedData = {
                 ...prevData,
                 [section]: {
                     ...prevData[section],
-                    [name]: value === null || value === '' ? null : value,  
+                    [name]: value === null || value === '' ? null : value,
                 }
             };
+
+            const newErrors = validateErrors(section);
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                ...newErrors
+            }));
+
+            return updatedData;
         });
     };
 
     const handleFechaNacimientoChange = (e) => {
         const fechaNacimiento = e.target.value;
         const edad = calculateAge(fechaNacimiento);
-        setParticipante(prevData => ({
-            ...prevData,
-            datosGenerales: {
-                ...prevData.datosGenerales,
-                fechaNacimiento,
-                edad
-            }
-        }));
+        if (edad < 18) {
+            showSnackbar("La persona debe ser mayor de edad, ingrese una fecha de nacimiento diferente", "error");
+        } else {
+            setParticipante(prevData => ({
+                ...prevData,
+                datosGenerales: {
+                    ...prevData.datosGenerales,
+                    fechaNacimiento,
+                    edad
+                }
+            }));
+        } 
     };
 
     const calculateAge = (fechaNacimiento) => {
@@ -206,35 +216,71 @@ const AgregarParticipante = () => {
         };
     };
 
-    const handleSubmit = () => {
+    const validateErrors = (section) => {
+        const errors = {};
+        if (section === 'datosContacto') {
+            const { datosContacto } = participante;
+            const camposObligatorios = [
+                "pais", 
+                "estado", 
+                "municipio", 
+                "codigoPostal", 
+                "colonia", 
+                "calle", 
+                "numeroExterior",
+                "numeroInterior",  
+                "tipoDomicilio", 
+                "correoElectronico", 
+                "telefono"
+            ];
+            camposObligatorios.forEach(campo => {
+                if (!datosContacto[campo]) {
+                    errors[campo] = 'Este campo es obligatorio';
+                }
+            });
+        }
+        return errors;
+    };
+
+      const handleSubmit = () => {
+        const newErrors = validateErrors('datosContacto');
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            showSnackbar("Complete la información faltante", "error");
+            setActiveTab(1);
+            setShowValidations(true);
+
+            return;
+        }
         setModalOpen(true);
-        // setmodalNotificacionOpen(true);
         const participanteTransformado = transformToOnlyIds(participante);
         setParticipante(participanteTransformado);
     };
 
     const handleConfirm = useCallback(async () => {
-        try {
-            if (isEdit && participanteId) {
-                await updateParticipante(token, participanteId, participante);
-                showSnackbar("Participante actualizado con éxito", "success");
-            } else {
-                const createdParticipant = await addNewParticipant(token, participante);
-    
-                if (createdParticipant && createdParticipant.personaDocumentoId) {
-                    setNewParticipantId(createdParticipant.personaDocumentoId);
-                    setParticipantCreated(true);
+            try {
+                if (isEdit && participanteId) {
+                    await updateParticipante(token, participanteId, participante);
+                    showSnackbar("Participante actualizado con éxito", "success");
                 } else {
-                    console.error("El ID del participante no se asignó correctamente.");
-                }
-    
-                setModalOpen(false);
-                showSnackbar("Participante generado con éxito", "success");
-            }            
-        } catch (error) {
-            console.error("Error al guardar el participante:", error);
-            showSnackbar("Hubo un error al generar o actualizar el participante", "error");
-        }
+                    const createdParticipant = await addNewParticipant(token, participante);
+        
+                    if (createdParticipant && createdParticipant.personaDocumentoId) {
+                        setNewParticipantId(createdParticipant.personaDocumentoId);
+                        setParticipantCreated(true);
+                    } else {
+                        console.error("El ID del participante no se asignó correctamente.");
+                    }
+        
+                    setModalOpen(false);
+                    showSnackbar("Participante generado con éxito", "success");
+                }            
+            } catch (error) {
+                console.error("Error al guardar el participante:", error);
+                showSnackbar("Hubo un error al generar o actualizar el participante", "error");
+            }
+        
+        
     }, [isEdit, token, participante, participanteId, navigate]);
     
 
@@ -274,8 +320,7 @@ const AgregarParticipante = () => {
             fetchParticipant();
         }
     }, [isEdit, participanteId, token]);
-    
-    
+
     return (
         <Grid container spacing={2} alignItems="center" sx={{ width: '100%' }}>
             <Acciones accion1={handleSubmit} accion2={handleCancelClick}/>         
@@ -291,7 +336,7 @@ const AgregarParticipante = () => {
             />
            
             <Box sx={{ mt: 2, width: '100%' }}>
-                <Tabs value={activeTab} onChange={handleChange}>
+                <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)}>
                     <Tab label="General" />
                     <Tab label="Datos de Contacto" />
                     <Tab label="Datos de Estadística" />
@@ -326,6 +371,9 @@ const AgregarParticipante = () => {
                         tipoSeleccionado={participante.datosGenerales.tipoNombre}
                         tipoPersona={participante.datosGenerales.tipoPersona}
                         isEdit={isEdit}
+                        validateErrors={validateErrors}
+                        errors={errors} 
+                        showValidations={showValidations}
                     />
                 )}
                 {activeTab === 2 && (
@@ -356,10 +404,10 @@ const AgregarParticipante = () => {
             )}
             
             <NotificationModal
-    open={modalNotificacionOpen}
-    handleClose={() => setModalNotificacionOpen(false)}
-    personId={newParticipantId}
-/>
+                open={modalNotificacionOpen}
+                handleClose={() => setModalNotificacionOpen(false)}
+                personId={newParticipantId}
+            />
 
 
 

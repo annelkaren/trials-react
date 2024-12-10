@@ -149,6 +149,13 @@ const Breadcrumbs = () => {
     filteredBreadcrumbs.push({ path: '/api/workflow/exhorto/edit', label: 'Exhorto' });
     filteredBreadcrumbs.push({ path: '/api/core/personal/edit', label: 'Corrección anexos' });
   }
+
+  if (location.pathname === '/api/bandeja/listaestrado') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Lista Estrados' });
+  }
   
 
   if(location.pathname == "/api/workflow/oficio"){
