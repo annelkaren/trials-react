@@ -111,7 +111,7 @@ const CarpetaTable = ({
                                     <TableCell>{new Date(item.fechaRegistro).toLocaleString()}</TableCell>
                                     <TableCell align="left">
                                         <Tooltip title="Impresión de sello">
-                                            <ApprovalIcon className='icon-color' onClick={() => handleDownloadSello(item)} />
+                                            <ApprovalIcon style={{ marginRight: '10px' }} className='icon-color' onClick={() => handleDownloadSello(item)} />
                                         </Tooltip>
                                         <Tooltip title="Impresión de carátula">
                                             <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />
