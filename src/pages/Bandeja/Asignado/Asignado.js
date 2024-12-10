@@ -33,15 +33,6 @@ const Asignado = () => {
         razonDevolucion: ""
     });
 
-    useEffect(() => {
-        if (item.tipoEntrada?.toLowerCase() === "pieza" && !general.etapaProcesal) {
-            setGeneral((prev) => ({
-                ...prev,
-                etapaProcesal: "Sin Etapa"
-            }));
-        }
-    }, [item.tipoEntrada, general.etapaProcesal]);
-
     const accion1 = () => {
         alert("Accion 1 lista");
     }
@@ -53,22 +44,7 @@ const Asignado = () => {
     //Cambio a tabs
     const handleTabChange = (event, newValue) => {
         setTabValue(newValue);
-    };
-    
-    const verifyShowAudiencias = () => {
-        if (!general.etapaProcesal) return false;
-        if (!general.materia) return false;
-        if (!general.tipoSistema) return false;
-        const materiaLower = general.materia.toLowerCase();
-        const tipoSistemaLower = general.tipoSistema.toLowerCase();
-        
-        if (materiaLower === "laboral" && tipoSistemaLower === "tradicional") return false;
-        if (materiaLower === "exhorto") return false;
-        if (materiaLower === "pieza") return false;
-
-        return true;
-    };
-       
+    };    
 
     const toopTips = () => {
 
@@ -92,8 +68,8 @@ const Asignado = () => {
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="General" />
                 <Tab label="Documentos" />
-                {general.etapaProcesal && (<Tab label="Acuerdos" />)}
-                {verifyShowAudiencias() && (<Tab label="Audiencias" />)}
+                <Tab label="Acuerdos" />
+                <Tab label="Audiencias" />
                 <Tab label="Histórico" />
             </Tabs>
         </Grid>
@@ -102,11 +78,11 @@ const Asignado = () => {
 
         {tabvalue === 1 && (<Documentos item={item} general={general} />)}
 
-        {tabvalue === 2 && (<Acuerdos item={item} />)}
+        {tabvalue === 2 && (<Acuerdos item={item} general={general}/>)}
 
-        {tabvalue === 3 && (<Audiencias item={item} />)}
+        {tabvalue === 3 && (<Audiencias item={item} general={general}/>)}
 
-        {tabvalue === 4 && (<Historico item={item} />)}
+        {tabvalue === 4 && (<Historico item={item} general={general}/>)}
 
     </>
 }
