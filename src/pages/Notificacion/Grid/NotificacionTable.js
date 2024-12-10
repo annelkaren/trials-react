@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     Box,
     Paper,
@@ -9,11 +9,14 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Tooltip
+    Tooltip,
+    Checkbox
 } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 import text from '../../../assets/Glosario';
 import NoteIcon from '@mui/icons-material/Note';
+import AgregarNota from '../ModalesGrid/AgregarNota';
+
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
         backgroundColor: theme.palette.action.hover,
@@ -40,10 +43,62 @@ const NotificacionTable = ({
     page,
     setPage,
     rowsPerPage,
-    setRowsPerPage
+    setRowsPerPage,
+    onSelectionChange,
+    fetchData
 }) => {
 
+    const [selected, setSelected] = useState([]);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedExpediente, setSelectedExpediente] = useState(null);
+    const [selectedConcepto, setSelectedConcepto] = useState('');
+    const [selectedId, setSelectedId] = useState(null);
+
+    const handleSelectAll = (event) => {
+        if (event.target.checked) {
+            const allIds = data.map((item) => item.id);
+            setSelected(allIds);
+            onSelectionChange(allIds);
+        } else {
+            setSelected([]);
+            onSelectionChange([]); // evniar los ids seleccionados
+        }
+    };
+
+    const handleSelect = (id) => {
+        const updatedSelected = selected.includes(id)
+            ? selected.filter((selectedId) => selectedId !== id)
+            : [...selected, id];
+        setSelected(updatedSelected);
+        onSelectionChange(updatedSelected); // Notificar al padre
+    };
+
+
     const sortedData = [...data].sort((a, b) => new Date(b.fechaPublicacion) - new Date(a.fechaPublicacion));
+
+    const handleOpenModal = (id, expediente, concepto) => {
+        setSelectedId(id);
+        setSelectedExpediente(expediente);
+        setSelectedConcepto(concepto);
+        setIsModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setSelectedExpediente(null);
+        setSelectedConcepto('');
+    };
+
+    const handleSelectionChange = (selected) => {
+        setSelected(selected);
+        onSelectionChange(selected.length); // Pasa la cantidad seleccionada 
+    };
+
+    const refreshData = async () => {
+        if (fetchData) {
+            await fetchData(); // Llama a la función para recargar los datos
+        }
+    };
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -60,6 +115,13 @@ const NotificacionTable = ({
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
+                                <TableCell className='table-header' padding="checkbox">
+                                    <Checkbox
+                                        indeterminate={selected.length > 0 && selected.length < data.length}
+                                        checked={data.length > 0 && selected.length === data.length}
+                                        onChange={handleSelectAll}
+                                    />
+                                </TableCell>
                                 <TableCell className='table-header'>{text.NoExpediente}</TableCell>
                                 <TableCell className='table-header'>{text.Concepto}</TableCell>
                                 <TableCell className='table-header'>{text.Notas}</TableCell>
@@ -72,11 +134,17 @@ const NotificacionTable = ({
                         <TableBody>
                             {sortedData.map((item, index) => (
                                 <StyledTableRow
-                                    key={index}
+                                    key={item.id}
                                     hover
                                 >
+                                    <TableCell padding="checkbox">
+                                        <Checkbox
+                                            checked={selected.includes(item.id)}
+                                            onChange={() => handleSelect(item.id)}
+                                        />
+                                    </TableCell>
                                     <TableCell>{item.expediente}</TableCell>
-                                    <TableCell>{item.concepto}</TableCell>
+                                    <TableCell align="center">{item.concepto && item.concepto.length > 0 ? item.concepto : '-'}</TableCell>
                                     <TableCell>{item.notas}</TableCell>
 
                                     <TableCell>
@@ -85,12 +153,24 @@ const NotificacionTable = ({
                                             .toUpperCase() + item.tipo.slice(1).toLowerCase()
                                                 .replace(/_/g, ' ')}
                                     </TableCell>
+                                    <TableCell align="center">
+                                        {item.documentoDetalleRecord?.fechaPublicacion
+                                            ? formatDate(item.documentoDetalleRecord.fechaPublicacion)
+                                            : '-'}
+                                    </TableCell>
+                                    <TableCell align="center">
+                                        {item.documentoDetalleRecord?.fechaResolucion
+                                            ? formatDate(item.documentoDetalleRecord.fechaResolucion)
+                                            : '-'}
+                                    </TableCell>
 
-                                    <TableCell>{formatDate(item.fechaPublicacion)}</TableCell>
-                                    <TableCell>{item.fechaResolucion ? formatDate(item.fechaResolucion) : ' '}</TableCell>
                                     <TableCell align="left">
                                         <Tooltip title="Agregar nota">
-                                            <NoteIcon className='icon-color' />
+                                            <NoteIcon
+                                                className="icon-color"
+                                                onClick={() => handleOpenModal(item.id, item.expediente, item.concepto)}
+                                                style={{ cursor: 'pointer' }}
+                                            />
                                         </Tooltip>
                                     </TableCell>
                                 </StyledTableRow>
@@ -113,6 +193,16 @@ const NotificacionTable = ({
                     setRowsPerPage={setRowsPerPage}
                 />
             </Paper>
+            {isModalOpen && (
+                <AgregarNota
+                    isOpen={isModalOpen}
+                    handleClose={handleCloseModal}
+                    expediente={selectedExpediente}
+                    concepto={selectedConcepto}
+                    id={selectedId}
+                    handleSave={refreshData}
+                />
+            )}
         </Box>
     );
 };
