@@ -1,4 +1,4 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,7 +12,9 @@ import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
 import keycloakConf from "../../../../api/keycloakConf";
 import texto from '../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
-import { getDocumento } from "../../BandejaService";
+import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
+import ApprovalIcon from "@mui/icons-material/Approval";
+
 
 const Acuerdos = ({ item }) => {
     const [pageable, setPageable] = useState([]);
@@ -74,7 +76,7 @@ const Acuerdos = ({ item }) => {
         let isSentencia = elemento.tipoDocumento === "SENTENCIA";
 
         let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
-        
+
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
         });
@@ -119,6 +121,26 @@ const Acuerdos = ({ item }) => {
             border: 0,
         },
     }));
+
+    //Metodo para mostrar acuerdo digitalizado
+    const handleShowAcuerdo = async (item) => {
+        console.log(item);
+
+        try {
+            const token = getToken();
+            let documento = await obtenerAcuerdoCargado(token, item, item.tamanioPapel);
+
+            let blob = new Blob([documento], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = "acuerdo.pdf";
+            link.click();
+
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+        }
+    };
+
 
     const getPromocionesAcuerdos = async (acuerdoId) => {
         const token = getToken();
@@ -201,6 +223,13 @@ const Acuerdos = ({ item }) => {
                                                 handleOpen("promociones", acuerdo)
                                             }}>
                                                 <LibraryBooksIcon />
+                                            </IconButton>
+                                            <IconButton onClick={(event) => {
+                                                event.stopPropagation();
+                                                handleShowAcuerdo(acuerdo.numeroAcuerdo);
+
+                                            }}>
+                                                <ApprovalIcon />
                                             </IconButton>
                                         </TableCell>
 
