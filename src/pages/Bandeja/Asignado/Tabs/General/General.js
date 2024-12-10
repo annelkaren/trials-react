@@ -146,7 +146,7 @@ const General = ({item, general, setGeneral}) => {
     return <>
         <Grid container spacing={2}>
             <Grid item xs={12} sm={12} md={4}>
-                {!(item.tipoEntrada !== "Pieza" || !general.etapaProcesal) && (
+                {item.tipoEntrada !== "Pieza" && (
                     <Button variant="contained" className="button-save" onClick={handleDetalle}>
                         Detalle
                     </Button>
