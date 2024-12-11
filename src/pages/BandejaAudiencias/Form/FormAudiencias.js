@@ -297,10 +297,11 @@ const FormularioAudiencia = () => {
 
                 <Grid item xs={12} sm={2} md={2}>
                     <Button
+                        className="button-save"
                         variant="contained"
                         color="primary"
                     >
-                        agenda
+                        AGENDA
                     </Button>
                 </Grid>
             </Grid>

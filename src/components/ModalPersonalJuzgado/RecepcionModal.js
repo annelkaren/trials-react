@@ -84,7 +84,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
                 borderRadius: 2,
             }}>
                 <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
-                    {item.prioridad === 'URGENTE' ? 'URGENTE' : 'Recepción'}
+                    {item.prioridad === 'URGENTE' ? 'Urgente' : 'Recepción'}
                 </Typography>
 
                 <Grid container spacing={2} alignItems="center">

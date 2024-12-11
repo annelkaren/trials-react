@@ -250,7 +250,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
                             {acuerdos.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
-                                        No hay Documentos.
+                                        No hay registros disponibles.
                                     </TableCell>
                                 </TableRow>
                             )}
