@@ -24,7 +24,7 @@ import DetalleExhorto from './Detalle/Exhorto';
 const DetalleExpediente = ({  }) => {
   const navigate = useNavigate();
   const { getToken } = useContext(KeycloakConf);
-  const token = getToken();
+  const token = getToken(); 
   const location = useLocation();
   const { item, general, isConsulta } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
   const { showSnackbar, showConfirmDialog } = useToastAlert();

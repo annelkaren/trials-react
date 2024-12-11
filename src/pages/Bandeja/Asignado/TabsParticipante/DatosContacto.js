@@ -58,10 +58,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
     onInputChange(name, value); 
   
     if (name === 'pais') {
-      setPaisSeleccionado(value); 
-     
+      setPaisSeleccionado(value);
       if (value === paisMx?.id) {
         loadEstados();  
+       
       } else {
         onInputChange('estado', '');
         onInputChange('municipio', '');
@@ -69,6 +69,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         setMunicipios([]);
       }
     }  else if (name === 'estado') {
+
       if (paisSeleccionado === paisMx?.id && value) {
         const estadoSeleccionado = estados.find(estado => estado.name === value);
         if (estadoSeleccionado) {
@@ -97,16 +98,12 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
       setPaisesResidencia(paisesResidenciaData);
       const paisMx = paisesResidenciaData.find((pais)=> pais.codeAlpha2 === 'MX');
       
-      if(paisMx && !isEdit) {
+      if(paisMx ) {
         setPaisSeleccionado(paisMx.id);
         setPaisMx(paisMx);
         onInputChange('pais', paisMx.id); 
       }
-
-      if(isEdit){
-        setPaisSeleccionado(participante?.pais?.id);
-      }
-
+      
     } catch (error) {
       console.error('Error al obtener paises:', error);
     }

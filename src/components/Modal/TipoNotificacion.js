@@ -23,7 +23,7 @@ import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService'
 import { createNotificacion } from '../../pages/BandejaAsignados/NotificacionesService';
 import { useNavigate } from 'react-router-dom'; 
 
-const NotificationModal = ({ open, handleClose, personId, isDisabled }) => {
+const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => {
   const [metodo, setMetodo] = useState('');
   const [correo, setCorreo] = useState('');
   const [tiposNotificacion, setTiposNotificacion] = useState([]);
@@ -34,8 +34,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled }) => {
   const [municipios, setMunicipios] = useState([]);
   const [selectedEstado, setSelectedEstado] = useState('');
   const [selectedMunicipio, setSelectedMunicipio] = useState('');
-  const navigate = useNavigate();  
-
+  const navigate = useNavigate();
   
   const notificacion = {
     personId,
@@ -139,7 +138,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled }) => {
     await createNotificacion(token, notificacion);
     showSnackbar('Notificación creada exitosamente.', 'success');
     handleClose();
-    navigate('/api/bandeja/asignados');
+    navigate("/api/bandeja/expediente/", { state: { item } });
   } catch (error) {
     console.error('Error al guardar la notificación:', error);
     showSnackbar('Error al crear la notificación.', 'error');

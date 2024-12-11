@@ -19,7 +19,7 @@ const style = {
     p: 4,
 };
 
-const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcuse, handleSaveAcuseFile, errors }) => {
+const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, fileInputRefAcuse, handleSaveAcuseFile, errors }) => {
     const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formDataTemp, setFormDataTemp] = useState({
@@ -50,10 +50,10 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
     const handlePreviewFile = (event) => {
         const file = formDataTemp.acuseFile;
         let blob = new Blob([file], { type: 'application/pdf' });
-            let link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob)
-            link.target = "acuse.pdf"
-            link.click()
+        let link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob)
+        link.target = "acuse.pdf"
+        link.click()
     }
 
     return (
@@ -86,7 +86,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
                             </Typography>
                         )}
                     </Grid>
-                    
+
                     <Grid item xs={0} sm={2}></Grid>
 
                     {formDataTemp.acuseFile && (
@@ -102,18 +102,18 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
                                         fontWeight: 'bold',
                                         color: 'red',
                                     }}
-                                    onClick={ () => {
+                                    onClick={() => {
                                         setFormDataTemp((prevState) => ({
                                             ...prevState,
                                             acuseFile: ""
                                         }));
 
                                         if (fileInputRefAcuse.current) {
-                                            fileInputRefAcuse.current.value = null; 
-                                          }
-                                    } 
-                                   
-                                }
+                                            fileInputRefAcuse.current.value = null;
+                                        }
+                                    }
+
+                                    }
                                 >
                                     X
                                 </Typography>
@@ -128,7 +128,19 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
                                     <PictureAsPdfIcon sx={{ fontSize: 50, color: 'black' }} />
                                 </Box>
                                 <CardContent sx={{ textAlign: 'center', padding: 1 }}>
-                                    <Typography onClick={ handlePreviewFile } variant="body2" component="a" href="#">
+
+                                    <Typography
+                                        variant="body1"
+                                        sx={{
+                                            color: "blue",
+                                            textDecoration: "underline",
+                                            cursor: "pointer",
+                                            "&:hover": {
+                                                textDecoration: "none", 
+                                            },
+                                        }}
+                                        onClick={handlePreviewFile}
+                                    >
                                         acuse.pdf
                                     </Typography>
                                 </CardContent>
@@ -148,7 +160,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
                             <FormLabel component="legend">¿Se entregó el oficio?</FormLabel>
                             <RadioGroup
                                 row
-                                value={ (formDataTemp.estatusAcuse === 'CREADO' ? "" : formDataTemp.estatusAcuse) || ""}
+                                value={(formDataTemp.estatusAcuse === 'CREADO' ? "" : formDataTemp.estatusAcuse) || ""}
                                 onChange={(e) => {
                                     setFormDataTemp((prevState) => ({
                                         ...prevState,
@@ -208,7 +220,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData,  fileInputRefAcu
                     <Button variant="outlined" className="button-close" onClick={handleClose}>
                         Cancelar
                     </Button>
-                    <Button variant="contained" className="button-save"  style={{ marginLeft: '10px' }} onClick={() => {
+                    <Button variant="contained" className="button-save" style={{ marginLeft: '10px' }} onClick={() => {
                         handleSaveAcuseFile(formDataTemp);
                     }}>
                         Guardar
