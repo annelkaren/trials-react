@@ -15,7 +15,6 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import MailIcon from '@mui/icons-material/Mail';
 import MenuIcon from '@mui/icons-material/Menu';
-import { fetchPersonas } from '../../pages/Personas/PersonasService'
 import MenuPJEP from '../Menu/Menu';
 
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
@@ -47,16 +46,6 @@ const drawerWidth = 240;
   const handleDrawerClose = () => {
     setIsClosing(true);
     setMobileOpen(false);
-  };
-
-  const loadPersonas = async (query = "") => {
-    const token = getToken(); 
-    try {
-      const data = await fetchPersonas(token, 10, 10, "", query);  // query es el término de búsqueda
-      setPersonas(data.content);
-    } catch (error) {
-      console.error('Error cargando personas:', error);
-    }
   };
 
   const handleDrawerTransitionEnd = () => {
