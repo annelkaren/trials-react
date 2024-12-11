@@ -35,7 +35,7 @@ const AcuerdoNotificacion = () => {
         }
 
         let data = {
-            documentoId: item.id,
+            documentoId: data.id,
             notas: "",
             personasDocumentosId: personasNotificacion
         }
