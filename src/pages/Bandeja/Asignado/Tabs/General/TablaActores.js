@@ -27,7 +27,7 @@ import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/T
 import { useNavigate } from 'react-router-dom'; 
 import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 
-const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false }) => {
+const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled }) => {
   const [open, setOpen] = useState(false);
   const { getToken } = useContext(keycloakConf);
   const navigate = useNavigate();
@@ -40,7 +40,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
   const [actorToDelete, setActorToDelete] = useState(null);
   const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
 
-
+console.log(isDisabled);
   let isEdit = false;
 
   const handleOpen = (personId) => { 
@@ -92,7 +92,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
 
   const handleRowEditClick = (personaId, isEdit) => {
     isEdit = true;
-    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit} });
+    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit, isDisabled} });
   };
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -140,7 +140,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
                         <NotificationsNoneIcon />
                       </IconButton>
 
-                      <IconButton onClick={handleOpen}>
+                      <IconButton onClick={handleOpen} disabled={isDisabled}>
                         <DeleteIcon className="icon-color" />
                       </IconButton>
 
@@ -164,6 +164,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
         open={open}
         handleClose={handleClose}
         personId={selectedPersonId}
+        isDisabled={isDisabled}
       />
       </Box>
 

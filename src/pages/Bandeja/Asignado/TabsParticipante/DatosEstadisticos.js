@@ -10,7 +10,7 @@ import fetchIdentificaciones from '../../../../shared/services/IdentificacionSer
 import validCombinations from './validCombinations';
 
 
-const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tipoPersona, isEdit}) => {
+const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tipoPersona, isEdit, isDisabled}) => {
   const [hablaLenguaExtranjera, setHablaLenguaExtranjera] = useState(false);
   const [hablaLenguaIndigena, sethablaLenguaIndigena] = useState(false);
   const [tieneReligion, setTieneReligion] = useState(false);
@@ -147,6 +147,8 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
           loadMunicipios(currentEstado.id);
         }
       }
+
+      console.log(participante);
     }, [estados, participante?.estado]);
 
     
@@ -261,6 +263,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                             value={paisSeleccionado || ''}
                             onChange={handleInputChange}
                             label="Selecciona un país"
+                            disabled={isDisabled}
                         >
                             {paises.map((pais) => (
                                 <MenuItem key={pais.id} value={pais.id}>{pais.nombre}</MenuItem>
@@ -281,6 +284,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                                 value={participante.entidadNacimiento || ''}
                                 onChange={handleEstadoChange}
                                 label="Entidad de nacimiento"
+                                disabled={isDisabled}
                             >
                                 {estados.map((estado) => (
                                     <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
@@ -295,6 +299,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                             onChange={handleInputChange}
                             label="Especifique el estado"
                             sx={{ marginBottom: 2 }}
+                            disabled={isDisabled}
                         />
                     )}
                     </>
@@ -312,6 +317,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                                 value={participante.municipioNacimiento || ''}
                                 onChange={handleInputChange}
                                 label="Municipio/Delegación"
+                                disabled={isDisabled}
                             >
                                 {municipios.length > 0 ? (
                                     municipios.map((municipio) => (
@@ -330,6 +336,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                             onChange={handleInputChange}
                             label="Especifique el municipio"
                             sx={{ marginBottom: 2 }}
+                            disabled={isDisabled}
                         />
                     )}
                   </>
@@ -348,6 +355,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               value={participante.condicionMigratoria ?? ''}
               onChange={handleInputChange}
               label="Condición migratoria"
+              disabled={isDisabled}
             >
               {condicionesMigratorias.map((condicionMigratoria) => (
                 <MenuItem key={condicionMigratoria.clave} value={condicionMigratoria.clave}>{condicionMigratoria.etiqueta}</MenuItem>
@@ -364,6 +372,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               value={participante.profesion ?? ''}
               onChange={handleInputChange}
               label="Profesión u oficio"
+              disabled={isDisabled}
             >
               {profesionesOficios.map((profesion) => (
                 <MenuItem key={profesion.clave} value={profesion.clave}>{profesion.etiqueta}</MenuItem>
@@ -385,6 +394,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                   onInputChange("hablaLenguaExtranjera", e.target.checked)
                 }
                 color="primary"
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -397,6 +407,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               onChange={handleInputChange}
               label="Especifique lengua extranjera"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
           </>
@@ -413,6 +424,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={(e) =>
                   onInputChange("tieneDependientes", e.target.checked)
                 }
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -427,6 +439,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                   value={participante.cantidadDependientes}
                   onChange={handleInputChange}
                   label="Cantidad de dependientes"
+                  disabled={isDisabled}
                 >
                   {cantidadDependientes.map((cantidad, index) => (
                     <MenuItem key={index} value={cantidad}>{cantidad}</MenuItem>
@@ -441,6 +454,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={handleInputChange}
                 label="Detalles de los dependientes económicos"
                 sx={{ marginBottom: 2 }}
+                disabled={isDisabled}
               />
             </>
           )}
@@ -457,6 +471,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               onInputChange("tieneReligion", e.target.checked)
             } name="tieneReligion" />}
             label="Sí"
+            disabled={isDisabled}
           />
 
           {participante.tieneReligion && (
@@ -467,6 +482,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               onChange={handleInputChange}
               label="Especifique religión"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
           </>
@@ -487,6 +503,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
             }
             label="Sí"
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
           {participante.perteneceGrupoEtnico && (
             <TextField
@@ -496,6 +513,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               onChange={handleInputChange}
               label="Especifique grupo étnico"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
           </>
@@ -513,6 +531,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               value={isEdit  ? participante?.escolaridad.id || participante.escolaridad : participante.escolaridad || ''}
               onChange={handleInputChange}
               label="Selecciona una opción"
+              disabled={isDisabled}
             >
               {escolaridades.map((escolaridad) => (
                 <MenuItem key={escolaridad.id} value={escolaridad.id}>{escolaridad.nombre}</MenuItem>
@@ -531,6 +550,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 checked={participante.hablaEspanol}
                 onChange={handleHablaEspanolChange}
                 color="primary"
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -549,6 +569,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={(e) =>
                   onInputChange("sabeLeer", e.target.checked)}
                 color="primary"
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -567,6 +588,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={(e) =>
                   onInputChange("recibePercepciones", e.target.checked)
                 }
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -581,6 +603,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                   value={participante.ingresosMensuales ?? ''}
                   onChange={handleInputChange}
                   label="Ingreso mensual neto"
+                  disabled={isDisabled}
                 >
                   {ingresosMensuales.map((ingreso) => (
                     <MenuItem key={ingreso.clave} value={ingreso.clave}>{ingreso.etiqueta}</MenuItem>
@@ -595,6 +618,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                   value={participante.frecuenciaIngreso ?? ''}
                   onChange={handleInputChange}
                   label="Frecuencia del ingreso"
+                  disable={isDisabled}
                 >
                   {frecuenciaIngresos.map((frecuencia) => (
                     <MenuItem key={frecuencia.clave} value={frecuencia.clave}>{frecuencia.etiqueta}</MenuItem>
@@ -617,6 +641,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={(e) =>
                   onInputChange("tieneSeniasParticulares", e.target.checked)
                 }
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -630,6 +655,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               onChange={handleInputChange}
               label="Especifica las señas"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
           </>
@@ -646,6 +672,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={(e) =>
                   onInputChange("datosPrivados", e.target.checked)}
                 color="primary"
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -666,6 +693,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               value={participante.discapacidad ?? ''}
               onChange={handleInputChange}
               label="Discapacidad"
+              disabled={isDisabled}
             >
               {discapacidades.map((discapacidad) => (
                 <MenuItem key={discapacidad.clave} value={discapacidad.clave}>
@@ -687,6 +715,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               onChange={(e) =>
                 onInputChange("hablaLenguaIndigena", e.target.checked)
               }
+              disabled={isDisabled}
               />
             }
             label="Sí"
@@ -699,6 +728,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 value={isEdit? participante?.lenguaIndigena.id || participante.lenguaIndigena : participante.lenguaIndigena || ''}
                 onChange={handleInputChange}
                 label="Lengua indígena"
+                disabled={isDisabled}
               >
                 {lenguasIndigenas.map((lenguaIndigena) => (
                   <MenuItem key={lenguaIndigena.id} value={lenguaIndigena.id}>{lenguaIndigena.name}</MenuItem>
@@ -721,6 +751,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={(e) =>
                   onInputChange("perteneceGrupoVulnerable", e.target.checked)
                 }
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -735,6 +766,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 value={participante.grupoVulnerable ?? ''} //no se si esta bien
                 onChange={handleInputChange}
                 label="Selecciona un grupo"
+                disabled={isDisabled}
               >
                 {gruposVulnerables.map((grupoVulnerable) => (
                   <MenuItem key={grupoVulnerable.clave} value={grupoVulnerable.clave}>{grupoVulnerable.etiqueta}</MenuItem>
@@ -756,6 +788,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 onChange={(e) =>
                   onInputChange("tieneBienes", e.target.checked)
                 }
+                disabled={isDisabled}
               />
             }
             label="Sí"
@@ -770,6 +803,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 value={participante.cantidadBienes}
                 onChange={handleInputChange}
                 label="Cantidad de bienes o propiedades"
+                disabled={isDisabled}
               >
                 {cantidadBienes.map((cantidad, index) => (
                   <MenuItem key={index} value={cantidad}>{cantidad}</MenuItem>
@@ -788,6 +822,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               value={isEdit ? participante?.documentoIdentificacion.id || participante.documentoIdentificacion :  participante.documentoIdentificacion || ''}
               onChange={handleInputChange}
               label="Documento con el cual se identifica"
+              disabled={isDisabled}
             >
             {documento.map((documento) => (
                 <MenuItem key={documento.id} value={documento.id}>{documento.identificacion}</MenuItem>
@@ -804,6 +839,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               onChange={handleInputChange}
               label="Lugar de trabajo"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
         )}
         </Grid>

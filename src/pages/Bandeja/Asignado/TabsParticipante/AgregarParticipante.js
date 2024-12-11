@@ -105,7 +105,7 @@ const AgregarParticipante = () => {
     const [participantCreated, setParticipantCreated] = useState(false);
 
     const location = useLocation();
-    const { participanteId, isEdit } = location.state || {}; 
+    const { participanteId, isEdit, isDisabled } = location.state || {}; 
 
     const [nombreTipo, setNombreTipo] = useState('');
     const [errors, setErrors] = useState({});
@@ -359,7 +359,7 @@ const AgregarParticipante = () => {
                         handleFechaNacimientoChange={handleFechaNacimientoChange}
                         onNombreTipoChange={setNombreTipo}
                         handleTipoChange={handleTipoChange} 
-                                        
+                        isDisabled={isDisabled}    
 
                         
                     />
@@ -374,6 +374,7 @@ const AgregarParticipante = () => {
                         validateErrors={validateErrors}
                         errors={errors} 
                         showValidations={showValidations}
+                        isDisabled={isDisabled}
                     />
                 )}
                 {activeTab === 2 && (
@@ -383,6 +384,7 @@ const AgregarParticipante = () => {
                         nombreTipo={nombreTipo} 
                         tipoPersona={participante.datosGenerales.tipoPersona}
                         isEdit={isEdit}
+                        isDisabled={isDisabled}
                     />
                 )}
             </Box>

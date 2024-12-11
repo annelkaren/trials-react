@@ -15,7 +15,8 @@ const DetalleFamiliar = ({
   formData, 
   setFormData, 
   tiposJuicio,
-  general
+  general,
+  isConsulta
 }) => {
 const [etapaProcesal, setEtapaProcesal] = useState([]);
 const { getToken } = useContext(KeycloakConf);
@@ -130,6 +131,7 @@ return (
               value={formData.determinacion || "PRESENTACION"}
               onChange={handleChange}
               label="Determinación"
+              disabled={isConsulta}
             >
                 <MenuItem key={"PRESENTACION"} value={"PRESENTACION"}>{"Presentación"}</MenuItem>
                 <MenuItem key={"ADMITIDA"} value={"ADMITIDA"}>{"Admitida"}</MenuItem>
@@ -159,6 +161,7 @@ return (
                 }));
               }}
               label="Tipo de juicio"
+              disabled={isConsulta}
             >
               <MenuItem value="">Seleccionar</MenuItem>
               {tiposJuicio.map((tipo) => (
@@ -197,6 +200,7 @@ return (
               value={formData.etapaProcesal || ""}
               onChange={handleChange}
               label="Etapa Procesal"
+              disabled={isConsulta}
             >
               <MenuItem value="">Seleccionar</MenuItem>
               {generateMenuItems(etapaProcesal, "id", "etapaProcesal")}
@@ -211,6 +215,7 @@ return (
           fullWidth
           value={formData.numeroHijos || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
       <Grid item xs={12} sm={12} md={4}>
@@ -221,6 +226,7 @@ return (
           fullWidth
           value={formData.numeroHijosMenoresEdad || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={8}>
@@ -231,6 +237,7 @@ return (
           fullWidth
           value={formData.observaciones || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
     </Grid>

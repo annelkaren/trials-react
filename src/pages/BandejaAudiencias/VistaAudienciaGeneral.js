@@ -10,6 +10,7 @@ const VistaAudienciaGeneral = () => {
     const location = useLocation();
     
     const  item  = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const  isConsulta  = location.state.isConsulta || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const  tabnav  = location.state.tabnav || 0;
     const generalRef = useRef();
     const [tabvalue, setTabValue] = useState(tabnav);
@@ -35,7 +36,7 @@ const VistaAudienciaGeneral = () => {
     };
 
     return <>
-        <Acciones accion1={handleActualizarAudiencia} accion2={accion2}/>
+        <Acciones accion1={handleActualizarAudiencia} accion2={accion2} isDisabled={isConsulta} />
             
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
@@ -45,11 +46,11 @@ const VistaAudienciaGeneral = () => {
             </Tabs>
         </Grid>
 
-            {tabvalue === 0 && (<General item={item} ref={generalRef}/>)}
+            {tabvalue === 0 && (<General item={item} ref={generalRef} isConsulta={isConsulta} />)}
 
-            {tabvalue === 1 && (<Asistencia item={ item } />)}
+            {tabvalue === 1 && (<Asistencia item={ item } isConsulta={isConsulta} />)}
 
-            {tabvalue === 2 && (<DetallesPruebas item={item} />)}
+            {tabvalue === 2 && (<DetallesPruebas item={item} isConsulta={isConsulta} />)}
 
     </>
 }

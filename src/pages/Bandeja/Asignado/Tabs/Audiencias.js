@@ -10,7 +10,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 import { removeAudiencia } from "../../../../shared/AudienciasService";
 
-const Audiencias = ({ item, general }) => {
+const Audiencias = ({ item, general, isConsulta }) => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -92,8 +92,9 @@ const Audiencias = ({ item, general }) => {
         <>
             <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
                 <Box display="flex" alignItems="center">
+                        
                     {!(item.tipoEntrada === "Pieza" || !general.etapaProcesal) && (
-                        <ButtonAdd onClick={handleCrearAudiencia} />
+                        <ButtonAdd onClick={handleCrearAudiencia} isDisabled={isConsulta} />
                     )}
                     &nbsp;
                     <RefreshButton onClick={handleRefresh} />
@@ -115,6 +116,7 @@ const Audiencias = ({ item, general }) => {
                         handleRefresh={handleRefresh}
                         isTab={true}
                         isPieza={item.tipoEntrada === "Pieza"}
+                        isConsulta={isConsulta}
                         hasNotEtapaProcesal={!general.etapaProcesal}
                     />
                 )}

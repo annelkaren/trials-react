@@ -13,10 +13,10 @@ const StyledButton = styled(IconButton)(({ theme }) => ({
     },
 }));
 
-const ButtonAdd = ({ onClick, ariaLabel }) => {
+const ButtonAdd = ({ onClick, ariaLabel, isDisabled=false }) => {
     return (
         <Tooltip title="Agregar">
-            <StyledButton aria-label={ariaLabel} onClick={onClick}>
+            <StyledButton aria-label={ariaLabel} onClick={onClick} disabled={isDisabled}>
                 <AddIcon />
             </StyledButton>
         </Tooltip>
