@@ -4,7 +4,7 @@ import { Modal, Box, Typography, RadioGroup, FormControlLabel, Radio, Button } f
 import { diferirAudiencia } from '../../shared/AudienciasService';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
 
-const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token, isTab }) => {
+const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token, isTab, itemAsignado }) => {
     const [selectedOption, setSelectedOption] = useState("");
     const { showSnackbar } = useToastAlert();
     const navigate = useNavigate();
@@ -24,7 +24,7 @@ const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token
                 showSnackbar('Error al diferir la audiencia', 'error');
             }
         } else if (selectedOption === "diferirProgramar") {
-            navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab } });
+            navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado } });
         }
     };
 
