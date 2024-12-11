@@ -73,10 +73,10 @@ const JuzgadosTable = ({
                       {juzgado.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
                     <TableCell align="center">
-                      <Stack direction="row" spacing={1}>
+                      <Stack direction="row">
                         <Tooltip title="Eliminar">
                             <DeleteIcon 
-                            style={{ marginRight: '15px' }} 
+                            style={{ marginRight: '10px' }} 
                             className='icon-color' onClick={(event) => {
                             event.stopPropagation();
                             onDelete(juzgado.id, juzgado.nombre); // Llama a la función de eliminar
@@ -85,7 +85,7 @@ const JuzgadosTable = ({
                         </Tooltip>
 
                         <Tooltip title={juzgado.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
-                          <CheckIcon className='icon-color' onClick={(event) => {
+                          <CheckIcon  style={{ marginRight: '10px' }} className='icon-color' onClick={(event) => {
                             event.stopPropagation();
                             onUpdateStatus(juzgado); // Llama a la función de eliminar
                           }}>
