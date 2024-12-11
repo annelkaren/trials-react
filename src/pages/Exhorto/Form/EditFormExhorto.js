@@ -135,6 +135,12 @@ function EditFormExhorto() {
 
             await updateAnexos(token, documentoId, formData.anexos, razonEdicion);
             showSnackbar("Anexos actualizados con éxito", "success");
+            const sello = await getSello(token, documentoId);
+            var blob = new Blob([sello], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = "sello.pdf";
+            link.click();
             navigate("/api/bandeja/entrada");
         } catch (error) {
             if (error.response && error.response.data[0]) {
