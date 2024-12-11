@@ -29,7 +29,8 @@ const BandejaAudienciaTable = ({
     isTab,
     isPieza = false,
     isConsulta,
-    hasNotEtapaProcesal = false
+    hasNotEtapaProcesal = false,
+    itemAsignado
 }) => {
 
     const [modalOpen, setModalOpen] = useState(false);
@@ -151,7 +152,7 @@ const BandejaAudienciaTable = ({
                                                             style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
-                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab } });
+                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado  } });
                                                             }}
                                                             disabled={isConsulta}
                                                         />
@@ -201,6 +202,7 @@ const BandejaAudienciaTable = ({
                 handleRefresh={handleRefresh}
                 token={token}
                 isTab={isTab}
+                itemAsignado={itemAsignado}
             />
         </Box>
     )

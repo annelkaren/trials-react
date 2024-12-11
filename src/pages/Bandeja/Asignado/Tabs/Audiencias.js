@@ -118,6 +118,7 @@ const Audiencias = ({ item, general, isConsulta }) => {
                         isPieza={item.tipoEntrada === "Pieza"}
                         isConsulta={isConsulta}
                         hasNotEtapaProcesal={!general.etapaProcesal}
+                        itemAsignado={item}
                     />
                 )}
             </Box>

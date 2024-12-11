@@ -389,7 +389,7 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
               value={selectedEstatus}
               onChange={handleChange}
               sx={{ width: "100%" }}
-              disabled={isConsulta || !fechaAudienciaPasada}
+              disabled={!fechaAudienciaPasada || isConsulta}
             >
               {estatusAudiencias.map((estatus) => (
                 <MenuItem key={estatus} value={estatus}>
