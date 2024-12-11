@@ -11,6 +11,7 @@ import { useExpediente } from '../../../../../components/Breadcrumb/ExpedienteCo
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
 import { useNavigate } from 'react-router-dom'; 
+import { useItem } from '../../../../../components/ItemProvider/ItemContext';
 
 const demandTypeConfig = {
     laboral: {
@@ -51,10 +52,11 @@ const demandTypeConfig = {
     }
 };
 
-const General = ({item, general, setGeneral, isConsulta}) => {
+const General = ({ general, setGeneral, isConsulta}) => {
     const { getToken } = useContext(KeycloakConf);
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
+    const { item } = useItem();
 
     const [tipoDemanda, setTipoDemanda] = useState("");
 

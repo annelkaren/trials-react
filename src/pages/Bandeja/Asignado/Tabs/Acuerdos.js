@@ -1,7 +1,7 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
@@ -14,15 +14,16 @@ import texto from '../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
 import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
-const Acuerdos = ({ item, general, isConsulta }) => {
+const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const { getToken } = useContext(keycloakConf);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
     const [promociones, setPromociones] = useState([]);
-
+    const { item } = useItem();
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);

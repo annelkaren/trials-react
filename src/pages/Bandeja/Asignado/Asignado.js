@@ -82,13 +82,13 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-        {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral} isConsulta={isConsulta}/>)}
+        {tabvalue === 0 && (<General  general={general} setGeneral={setGeneral} isConsulta={isConsulta}/>)}
 
-        {tabvalue === 1 && (<Documentos item={item} general={general} isConsulta={isConsulta}/>)}
+        {tabvalue === 1 && (<Documentos general={general} isConsulta={isConsulta}/>)}
 
-        {tabvalue === 2 && (<Acuerdos item={item} general={general} isConsulta={isConsulta} />)}
+        {tabvalue === 2 && (<Acuerdos general={general} isConsulta={isConsulta} />)}
 
-        {tabvalue === 3 && (<Audiencias item={item} general={general} isConsulta={isConsulta} />)}
+        {tabvalue === 3 && (<Audiencias general={general} isConsulta={isConsulta} />)}
 
         {tabvalue === 4 && (<Historico  />)}
 

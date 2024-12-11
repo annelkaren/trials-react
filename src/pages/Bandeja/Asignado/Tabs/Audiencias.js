@@ -1,4 +1,4 @@
-import { Box, Grid, Tooltip } from "@mui/material";
+import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../../api/keycloakConf";
@@ -6,11 +6,11 @@ import { fetchAudienciasGenerales } from "../../../../shared/AudienciasService";
 import BandejaAudienciaTable from '../../../BandejaAudiencias/BandejaAudienciaTable'
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from '../../../../components/Button/ButtonAdd';
-import InfoIcon from '@mui/icons-material/Info';
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 import { removeAudiencia } from "../../../../shared/AudienciasService";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
-const Audiencias = ({ item, general, isConsulta }) => {
+const Audiencias = ({  general, isConsulta }) => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -19,6 +19,7 @@ const Audiencias = ({ item, general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
+    const { item } = useItem();
 
     const [itemToDelete, setItemToDelete] = useState(null);
     const [dialogOpen, setDialogOpen] = useState(false);

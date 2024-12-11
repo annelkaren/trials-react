@@ -34,12 +34,14 @@ import { getDocumento } from "../../BandejaService";
 import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
-const Documentos = ({ item, general, isConsulta }) => {
+const Documentos = ({ general, isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useToastAlert();
+    const { item } = useItem();
     //variables de documentos
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
