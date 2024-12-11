@@ -22,6 +22,7 @@ const ReprogramarAudiencia = () => {
   const navigate = useNavigate();
   const { item } = location.state || {};
   const isTab = location.state?.isTab || false;
+  const { itemAsignado } = location.state|| false;
   const [minFecha, setMinFecha] = useState("");
 
   const [formData, setFormData] = useState({
@@ -201,7 +202,7 @@ const ReprogramarAudiencia = () => {
   const handleCancel = () => {
     isTab ? navigate('/api/bandeja/expediente', {
       state: {
-          item: item,
+          item: itemAsignado,
           tabnav: 3
       }
   }) : navigate('/api/bandeja/audiencias');

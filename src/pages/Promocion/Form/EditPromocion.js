@@ -13,6 +13,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   onlyAlphaNumericSpace,
 } from "../../../components/Caracteres/caracteresEspeciales";
+import { getSello } from "../../Demanda/DemandaService";
 
 export default function EditPromocion() {
   const { getToken } = useContext(keycloakConf);
@@ -80,6 +81,13 @@ export default function EditPromocion() {
         await updateAnexos(token, documentoId, anexos, formData?.razonEdicion);
         showUpdateSnackbar('Registro actualizado con éxito', 'success');
         
+        const sello = await getSello(token, documentoId);
+        var blob = new Blob([sello], { type: "application/pdf" });
+        let link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "sello.pdf";
+        link.click();
+
         navigate("/api/bandeja/entrada");
       } catch (error) {
         showSnackbar('¡Algo salió mal!', 'error');
