@@ -71,8 +71,6 @@ const drawerWidth = 240;
 
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
-    loadPersonas('admin');
-
   };
 
   const handleClose = () => {
