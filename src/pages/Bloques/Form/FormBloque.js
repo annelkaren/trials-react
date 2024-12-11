@@ -46,8 +46,8 @@ const FormBloque = ({token, onAdd, onEdit}) => {
     const resetForm = () => {
         setFormData({
             id: '',
-            horaInicial: '',
-            horaFinal: '',
+            horaInicial: '01:00',
+            horaFinal: '01:00',
             estado: 'ACTIVE'
         });
         setErrorMessages({});
@@ -57,6 +57,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
         const loadbyId = async () => {
             try {
                 const bloque = await fetchById(token, onEdit.id);
+                console.log(bloque);
                 setFormData(bloque);
             } catch (error) {
                 console.error('Error al obtener el bloque:', error);
@@ -126,7 +127,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
     return (
         <form>
             <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
-            <Grid container spacing={2} sx={{marginTop: 1}}>
+            <Grid container spacing={2} sx={{marginTop: 1}}  className='box-sombra'>
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
                         type="time"
@@ -137,7 +138,6 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                         value={formData.horaInicial}
                         onChange={handleChange}
                         error={!!errorMessages.horaInicial}
-                        inputProps={{ step: 1 }}
                         InputLabelProps={{
                             shrink: true, 
                         }}
@@ -154,7 +154,6 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                         value={formData.horaFinal}
                         onChange={handleChange}
                         error={!!errorMessages.horaFinal}
-                        inputProps={{ step: 1 }}
                         InputLabelProps={{
                             shrink: true, 
                         }}

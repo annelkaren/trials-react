@@ -1,5 +1,5 @@
 const validCombinations = {
-  "Actor_Fisica": [
+  "Actor_fisica": [
     "nombre",
     "apellidoPaterno",
     "apellidoMaterno",
@@ -19,7 +19,7 @@ const validCombinations = {
     "condicionMigratoria",
     "hablaEspanol",
     "lenguaIndigena",
-    "lenguaExtranjeraDetalle",
+    "hablaLenguaExtranjera",
     "grupoVulnerable",
     "sabeLeer",
     "profesion",
@@ -27,13 +27,13 @@ const validCombinations = {
     "lugarTrabajo",
     "tieneDependientes",
     "bienes",
-    "religion",
-    "senias",
+    "tieneReligion",
+    "tieneSeniasParticulares",
     "grupoEtnico",
     "datosPrivados",
-    "documento"
+    "documentoIdentificacion"
   ], 
-  "Actor_Moral": [
+  "Actor_moral": [
     "razonSocial",
     "nacionalidad",
     "rfc",
@@ -43,7 +43,7 @@ const validCombinations = {
     "recibePercepciones",
     "lugarTrabajo"
   ],
-  "Actor - Promovente_Fisica": [
+  "Actor - Promovente_fisica": [
     "curp",
     "apellidoPaterno",
     "apellidoMaterno",
@@ -63,7 +63,7 @@ const validCombinations = {
     "condicionMigratoria",
     "hablaEspanol",
     "lenguaIndigena",
-    "lenguaExtranjeraDetalle",
+    "lenguaExtranjera",
     "grupoVulnerable",
     "sabeLeerYEscribir",
     "profesion",
@@ -71,14 +71,14 @@ const validCombinations = {
     "lugarTrabajo",
     "tieneDependientes",
     "bienes",
-    "religion",
-    "senias",
+    "tieneReligion",
+    "tieneSeniasParticulares",
     "grupoEtnico",
     "datosPrivados",
-    "documento"
+    "documentoIdentificacion"
   ],
 
-  "Actor - Promovente_Moral":[
+  "Actor - Promovente_moral":[
     "razonSocial",
     "nacionalidad",
     "rfc",
@@ -87,10 +87,10 @@ const validCombinations = {
     "profesion",
     "recibePercepciones",
     "lugarTrabajo",
-    "documento"
+    "documentoIdentificacion"
   ],
 
-  "Actor - Abogado patrono_Fisica":[
+  "Actor - Abogado patrono_fisica":[
     "nombre",
     "apellidoPaterno",
     "apellidoMaterno",
@@ -113,7 +113,7 @@ const validCombinations = {
     "condicionMigratoria",
     "hablaEspanol",
     "lenguaIndigena",
-    "lenguaExtranjeraDetalle",
+    "lenguaExtranjera",
     "grupoVulnerable",
     "sabeLeerYEscribir",
     "profesion",
@@ -121,18 +121,18 @@ const validCombinations = {
     "lugarTrabajo",
     "tieneDependientes",
     "bienes",
-    "religion",
-    "senias",
+    "tieneReligion",
+    "tieneSeniasParticulares",
     "grupoEtnico",
     "datosPrivados",
-    "documento"
+    "documentoIdentificacion"
   ],
 
-  "Actor - Abogado patrono_Moral": "disableAll",
+  "Actor - Abogado patrono_moral": "disableAll",
 
-  "Demandado - Abogado patrono_Moral": "disableAll",
+  "Demandado - Abogado patrono_moral": "disableAll",
 
-  "Demandado - Abogado patrono_Fisica": [
+  "Demandado - Abogado patrono_fisica": [
     "nombre",
     "apellidoPaterno",
     "apellidoMaterno",
@@ -155,7 +155,7 @@ const validCombinations = {
     "condicionMigratoria",
     "hablaEspanol",
     "lenguaIndigena",
-    "lenguaExtranjeraDetalle",
+    "lenguaExtranjera",
     "grupoVulnerable",
     "sabeLeerYEscribir",
     "profesion",
@@ -163,14 +163,14 @@ const validCombinations = {
     "lugarTrabajo",
     "tieneDependientes",
     "bienes",
-    "religion",
-    "senias",
+    "tieneReligion",
+    "tieneSeniasParticulares",
     "grupoEtnico",
     "datosPrivados",
-    "documento"
+    "documentoIdentificacion"
   ],
 
-    "Abogado autorizado, pero no patrono_Fisica": [
+    "Abogado autorizado, pero no patrono_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -192,7 +192,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -200,16 +200,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Abogado autorizado, pero no patrono_Moral": "disableAll",
+    "Abogado autorizado, pero no patrono_moral": "disableAll",
 
-    "Actor - Abogado autorizado, pero no patrono_Fisica": [
+    "Actor - Abogado autorizado, pero no patrono_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -231,7 +231,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -239,16 +239,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Actor - Abogado autorizado, pero no patrono_Moral": "disableAll",
+    "Actor - Abogado autorizado, pero no patrono_moral": "disableAll",
 
-    "Demandado - Abogado autorizado, pero no patrono_Fisica": [
+    "Demandado - Abogado autorizado, pero no patrono_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -270,7 +270,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -278,16 +278,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Demandado - Abogado autorizado, pero no patrono_Moral": "disableAll",
+    "Demandado - Abogado autorizado, pero no patrono_moral": "disableAll",
 
-    "Actor - Abogado litigante_Fisica": [
+    "Actor - Abogado litigante_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -309,7 +309,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -317,16 +317,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Actor - Abogado litigante_Moral": "disableAll",
+    "Actor - Abogado litigante_moral": "disableAll",
 
-    "Demandado - Abogado litigante_Fisica": [
+    "Demandado - Abogado litigante_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -348,7 +348,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -356,56 +356,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Demandado - Abogado litigante_Moral": "disableAll",
+    "Demandado - Abogado litigante_moral": "disableAll",
 
-    "Actor - Representante legal de la persona moral actora_Fisica": [
-        "nombre",
-        "apellidoPaterno",
-        "apellidoMaterno",
-        "pseudonimo",
-        "sexo",
-        "fechaNacimiento",
-        "nacionalidad",
-        "edad",
-        "rfc",
-        "curp",
-        "estadoCivil",
-        "cedula",
-        "tipoDefensor",
-        "enRepresentacion",
-        "paisNacimiento",
-        "entidadNacimiento",
-        "municipioNacimiento",
-        "escolaridad",
-        "discapacidad",
-        "condicionMigratoria",
-        "hablaEspanol",
-        "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
-        "grupoVulnerable",
-        "sabeLeerYEscribir",
-        "profesion",
-        "recibePercepciones",
-        "lugarTrabajo",
-        "tieneDependientes",
-        "bienes",
-        "religion",
-        "senias",
-        "grupoEtnico",
-        "datosPrivados",
-        "documento"
-    ],
-
-    "Actor - Representante legal de la persona moral actora_Moral": "disableAll",
-
-    "Actor - Representante legal_Fisica": [
+    "Actor - Representante legal de la persona moral actora_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -428,7 +388,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -436,16 +396,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Actor - Representante legal_Moral": "disableAll",
+    "Actor - Representante legal de la persona moral actora_moral": "disableAll",
 
-    "Demandado - Representante legal_Fisica": [
+    "Actor - Representante legal_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -468,7 +428,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -476,16 +436,56 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Demandado - Representante legal_Moral": "disableAll",
+    "Actor - Representante legal_moral": "disableAll",
 
-    "Demandado_Fisica": [
+    "Demandado - Representante legal_fisica": [
+        "nombre",
+        "apellidoPaterno",
+        "apellidoMaterno",
+        "pseudonimo",
+        "sexo",
+        "fechaNacimiento",
+        "nacionalidad",
+        "edad",
+        "rfc",
+        "curp",
+        "estadoCivil",
+        "cedula",
+        "tipoDefensor",
+        "enRepresentacion",
+        "paisNacimiento",
+        "entidadNacimiento",
+        "municipioNacimiento",
+        "escolaridad",
+        "discapacidad",
+        "condicionMigratoria",
+        "hablaEspanol",
+        "lenguaIndigena",
+        "lenguaExtranjera",
+        "grupoVulnerable",
+        "sabeLeerYEscribir",
+        "profesion",
+        "recibePercepciones",
+        "lugarTrabajo",
+        "tieneDependientes",
+        "bienes",
+        "tieneReligion",
+        "tieneSeniasParticulares",
+        "grupoEtnico",
+        "datosPrivados",
+        "documentoIdentificacion"
+    ],
+
+    "Demandado - Representante legal_moral": "disableAll",
+
+    "Demandado_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -505,7 +505,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -513,14 +513,14 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
     
-    "Demandado_Moral": [
+    "Demandado_moral": [
         "razonSocial",
         "nacionalidad",
         "rfc",
@@ -529,10 +529,10 @@ const validCombinations = {
         "profesion",
         "recibePercepciones",
         "lugarTrabajo",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Demandado - Representante legal de la persona moral demandada_Fisica": [
+    "Demandado - Representante legal de la persona moral demandada_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -555,7 +555,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -563,16 +563,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Demandado - Representante legal de la persona moral demandada_Moral": "disableAll",
+    "Demandado - Representante legal de la persona moral demandada_moral": "disableAll",
 
-    "Ministerio Publico_Fisica": [
+    "Ministerio Publico_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -594,7 +594,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -602,16 +602,16 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Ministerio Publico_Moral": "disableAll",
+    "Ministerio Publico_moral": "disableAll",
 
-    "Tercero Interesado_Fisica": [
+    "Tercero Interesado_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -631,7 +631,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -639,14 +639,14 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado_Moral": [
+    "Tercero Interesado_moral": [
         "razonSocial",
         "nacionalidad",
         "rfc",
@@ -655,10 +655,10 @@ const validCombinations = {
         "profesion",
         "recibePercepciones",
         "lugarTrabajo",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado - Representante del Sindicato_Fisica": [
+    "Tercero Interesado - Representante del Sindicato_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -678,7 +678,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -686,14 +686,14 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado - Representante del Sindicato_Moral": [
+    "Tercero Interesado - Representante del Sindicato_moral": [
         "razonSocial",
         "nacionalidad",
         "rfc",
@@ -702,10 +702,10 @@ const validCombinations = {
         "profesion",
         "recibePercepciones",
         "lugarTrabajo",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado - IMSS_Fisica": [
+    "Tercero Interesado - IMSS_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -725,7 +725,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -733,14 +733,14 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado - IMSS_Moral": [
+    "Tercero Interesado - IMSS_moral": [
         "razonSocial",
         "nacionalidad",
         "rfc",
@@ -749,10 +749,10 @@ const validCombinations = {
         "profesion",
         "recibePercepciones",
         "lugarTrabajo",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado - Infonavit_Fisica": [
+    "Tercero Interesado - Infonavit_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -772,7 +772,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -780,14 +780,14 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado - Infonavit_Moral": [
+    "Tercero Interesado - Infonavit_moral": [
         "razonSocial",
         "nacionalidad",
         "rfc",
@@ -796,10 +796,10 @@ const validCombinations = {
         "profesion",
         "recibePercepciones",
         "lugarTrabajo",
-        "documento"
+        "documentoIdentificacion"
     ],
    
-    "Tercero Interesado - Testigo_Fisica": [
+    "Tercero Interesado - Testigo_fisica": [
         "nombre",
         "apellidoPaterno",
         "apellidoMaterno",
@@ -819,7 +819,7 @@ const validCombinations = {
         "condicionMigratoria",
         "hablaEspanol",
         "lenguaIndigena",
-        "lenguaExtranjeraDetalle",
+        "lenguaExtranjera",
         "grupoVulnerable",
         "sabeLeerYEscribir",
         "profesion",
@@ -827,14 +827,14 @@ const validCombinations = {
         "lugarTrabajo",
         "tieneDependientes",
         "bienes",
-        "religion",
-        "senias",
+        "tieneReligion",
+        "tieneSeniasParticulares",
         "grupoEtnico",
         "datosPrivados",
-        "documento"
+        "documentoIdentificacion"
     ],
 
-    "Tercero Interesado - Testigo_Moral": [
+    "Tercero Interesado - Testigo_moral": [
         "razonSocial",
         "nacionalidad",
         "rfc",
@@ -843,7 +843,7 @@ const validCombinations = {
         "profesion",
         "recibePercepciones",
         "lugarTrabajo",
-        "documento"
+        "documentoIdentificacion"
     ]
 
 };

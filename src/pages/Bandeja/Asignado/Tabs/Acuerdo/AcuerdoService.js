@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios from "../../../../../api/axiosConfig";
 
 export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocumento, nombre = '') => {
   
@@ -62,16 +62,15 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocu
   
   }
 
-  export const fetchPromocionesCarpeta = async(token, idCarpeta, actualizacion) =>{
- 
+  export const fetchPromocionesCarpeta = async(token, idCarpeta, documentoId, tipoDocumento) =>{
+
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${actualizacion}`,{
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${documentoId}/${tipoDocumento}`,{
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
   
-      
       return response.data;
   
     } catch (error) {
@@ -117,6 +116,22 @@ export const crearAcuerdo = async (token, acuerdoData) => {
   }
 };
 
+//cambiarURL
+export const crearSentencia = async (token, sentenciaData) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearSentencia', sentenciaData, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al crear la sentencia:', error);
+      throw error;
+  }
+};
+
 
 
 export const fetchActualizarAcuerdo = async (token, data) => {
@@ -136,10 +151,42 @@ export const fetchActualizarAcuerdo = async (token, data) => {
 };
 
 
+export const fetchActualizarSentencia = async (token, data) => {
+  try {
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarSentencia`, data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          },
+
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar el registro:', error);
+      throw error;
+  }
+};
+
+
 
 export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al publicar el acuerdo:', error);
+      throw error;
+  }
+};
+
+export const fetchPublicarSentencia = async (token, acuerdoData) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, {
           headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json'
@@ -193,3 +240,38 @@ export const fetchTipoPartesAcuerdo = async(token, carpetaId, tipoParte) =>{
   }
 
 }
+
+export const fetchPromocionesAcuerdo = async(token, acuerdoId) =>{
+ 
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${acuerdoId}/promociones`,{
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    
+    return response.data;
+
+  } catch (error) {
+    console.log('Error al descargar el documento: ', error);
+    
+    
+  }
+
+}
+
+export const enviarNotificaciones = async (token, data) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/enviarNotificacion', data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al  el acuerdo:', error);
+      throw error;
+  }
+};

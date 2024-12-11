@@ -20,7 +20,8 @@ const DetalleLaboral = ({
   formData, 
   setFormData, 
   tiposJuicio,
-  general
+  general,
+  isConsulta
 }) => {
 const [rubroToAdd, setRubroToAdd] = useState("");
 const [tipoProcedimiento, setTipoProcedimiento] = useState([]);
@@ -33,9 +34,14 @@ const [etapaFlag, setEtapaFlag] = useState(false);
 const [rubrosResetFlag, setRubrosResetFlag] = useState(false);
 
 useEffect(() => {
+  if(formData.tipoJuicioId){
+    loadEtapasProcesales();
+  }
+}, [token, formData.tipoJuicioId]);
+
+useEffect(() => {
   if(formData.tipoJuicioHijoId){
     loadProcedimiento();
-    loadEtapasProcesales();
   }
 }, [token, formData.tipoJuicioHijoId]);
 
@@ -144,7 +150,7 @@ const loadRubros = async () => {
 
 const loadEtapasProcesales = async () => {
   try {
-    const response = await fetchEtapasProcesales(token, formData.tipoJuicioHijoId);
+    const response = await fetchEtapasProcesales(token, formData.tipoJuicioId );
     setEtapaProcesal(response);
     setEtapaFlag(true);
   } catch (error) {
@@ -210,6 +216,7 @@ const handleDeleteRubro = (rubro) => {
               value={formData.determinacion || "PRESENTACION"}
               onChange={handleChange}
               label="Determinación"
+              disabled={isConsulta}
             >
                 <MenuItem key={"PRESENTACION"} value={"PRESENTACION"}>{"Presentación"}</MenuItem>
                 <MenuItem key={"ADMITIDA"} value={"ADMITIDA"}>{"Admitida"}</MenuItem>
@@ -239,6 +246,7 @@ const handleDeleteRubro = (rubro) => {
                 }));
               }}
               label="Tipo de juicio"
+              disabled={isConsulta}
             >
               <MenuItem value="">Seleccionar</MenuItem>
               {tiposJuicio.map((tipo) => (
@@ -261,6 +269,7 @@ const handleDeleteRubro = (rubro) => {
               value={formData.procedimiento || ""}
               onChange={handleChange}
               label="Procedimiento"
+              disabled={isConsulta}
             >
               <MenuItem value="">Seleccionar</MenuItem>
               {generateMenuItems(tipoProcedimiento, "id")}
@@ -300,6 +309,7 @@ const handleDeleteRubro = (rubro) => {
               labelId="rubro-label1"
               name="rubroId"
               fullWidth
+              disabled={isConsulta}
             >
               <MenuItem value="">
                 <em>Seleccionar</em>
@@ -321,6 +331,7 @@ const handleDeleteRubro = (rubro) => {
                     label={rubro.name}
                     onDelete={() => handleDeleteRubro(rubro)}
                     style={{ marginRight: 5, marginBottom: 5 }}
+                    disabled={isConsulta}
                   />
                 ))}
               </Box>
@@ -339,6 +350,7 @@ const handleDeleteRubro = (rubro) => {
             value={formData.etapaProcesal || ""}
             onChange={handleChange}
             label="Etapa Procesal"
+            disabled={isConsulta}
           >
             <MenuItem value="">Seleccionar</MenuItem>
             {generateMenuItems(etapaProcesal, "id", "etapaProcesal")}
@@ -353,6 +365,7 @@ const handleDeleteRubro = (rubro) => {
           fullWidth
           value={formData.observaciones || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
     </Grid>

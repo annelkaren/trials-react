@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box, Button, Divider, Grid, Typography, TextField } from "@mui/material";
+import { Box, Button, Divider, Grid, Typography, TextField, Tooltip } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -10,7 +10,7 @@ import { fetchInfoExpediente } from '../../../../../shared/services/CarpetaServi
 import { useExpediente } from '../../../../../components/Breadcrumb/ExpedienteContext';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
-import { useNavigate } from 'react-router-dom'; // Importar useNavigate
+import { useNavigate } from 'react-router-dom'; 
 
 const demandTypeConfig = {
     laboral: {
@@ -51,23 +51,11 @@ const demandTypeConfig = {
     }
 };
 
-const General = ({ item }) => {
+const General = ({item, general, setGeneral, isConsulta}) => {
     const { getToken } = useContext(KeycloakConf);
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
-    const [general, setGeneral] = useState({
-        expediente: "",
-        tipoJuicio: "",
-        tipoCausa: "",
-        juezAsignado: "",
-        fechaPresentacion: "",
-        asunto: "",
-        tipoProcedimiento: "",
-        rubros: "",
-        etapaProcesal: "",
-        participantes: [],
-        razonDevolucion: ""
-    });
+
     const [tipoDemanda, setTipoDemanda] = useState("");
 
     const getTipoDemanda = (materia, tipoSistema, numExpediente) => {
@@ -82,23 +70,23 @@ const General = ({ item }) => {
         if (materiaLower) {
             if (materiaLower === "mercantil" ||
                 materiaLower === "civil" ||
-                materiaLower === "familiar") {
-                demandType = "other";
+                materiaLower === "familiar" ){
+                    demandType = "other";
             }
 
-            if (tipoSistemaLower === "oral") {
+            if(tipoSistemaLower === "oral"){
                 expedienteSeleccionado = "Carpeta Digital ";
             }
 
-            if (materiaLower === "penal") {
+            if(materiaLower === "penal"){
                 expedienteSeleccionado = "Causa ";
             }
 
-            if (materiaLower === "exhorto") {
+            if(materiaLower === "exhorto"){
                 expedienteSeleccionado = "Exhorto ";
             }
         }
-
+        
         //asigna expediente para breadcrums
         expedienteSeleccionado = expedienteSeleccionado + numExpediente;
         setExpedienteSeleccionado(expedienteSeleccionado);
@@ -106,7 +94,7 @@ const General = ({ item }) => {
 
         return demandType;
     };
-
+    
     const loadInfoExpediente = async () => {
         const token = getToken();
         try {
@@ -118,17 +106,17 @@ const General = ({ item }) => {
             console.error('Error cargando información de expediente:', error);
         }
     };
-
+    
     useEffect(() => {
         loadInfoExpediente();
     }, []);
-
+ 
     const handleNewParticipante = () => {
         navigate("/api/agregar-participante", { state: { item } });
     };
 
     const handleDetalle = () => {
-        navigate('/api/bandeja/expediente/detalle', { state: { item, general } });
+        navigate('/api/bandeja/expediente/detalle', { state: { item, general, isConsulta: isConsulta } });
     }
     const handleDeleteParticipante = (id) => {
         setGeneral((prev) => ({
@@ -140,8 +128,16 @@ const General = ({ item }) => {
         }));
     };
 
+    const demandaConfig = demandTypeConfig[tipoDemanda] || { fields: [] };
+    const fields = [...demandaConfig.fields];
 
-    const demandaConfig = demandTypeConfig[tipoDemanda] || {};
+    if (item.tipoEntrada === "Pieza") {
+        fields.splice(fields.findIndex(field => field.key === "etapaProcesal"), 0, {
+            key: "tipoPieza",
+            label: "Tipo de pieza",
+            editable: false
+        });
+    }
 
     const getNestedValue = (obj, path) => {
         return path.split('.').reduce((acc, key) => acc && acc[key], obj);
@@ -150,18 +146,24 @@ const General = ({ item }) => {
     return <>
         <Grid container spacing={2}>
             <Grid item xs={12} sm={12} md={4}>
-                <Button variant="contained" className="button-save" onClick={handleDetalle}>
-                    Detalle
-                </Button>
+                {item.tipoEntrada !== "Pieza" && (
+                    <Button variant="contained" className="button-save" onClick={handleDetalle}>
+                        Detalle
+                    </Button>
+                )}
             </Grid>
             <Grid item xs={12} sm={12} md={8}>
-                <Typography style={{ color: "Red" }}> {general.razonDevolucion || ""} </Typography>
+                {item.tipoEntrada === "Pieza" && (
+                    <Typography style={{ color: "Red", textAlign: "right" }}>
+                        Razones de la devolución: {general.razonDevolucion || "General"}
+                    </Typography>
+                )}
             </Grid>
         </Grid>
 
         <form>
             <Grid container spacing={2} sx={{ mt: 2, mb: 5 }}>
-                {demandaConfig.fields?.map(field => (
+                {fields.map(field => (
                     <Grid item xs={12} sm={12} md={4} sx={{ mb: 2 }} key={field.key}>
                         {field.editable ? (
                             <TextField
@@ -174,7 +176,9 @@ const General = ({ item }) => {
                         ) : (
                             <>
                                 <Typography sx={{ fontWeight: 'bold', mb: 1 }}>
-                                    {field.label}:
+                                    {item.tipoEntrada === "Pieza" && field.key === "tipoJuicio"
+                                    ? "Tipo de causa"
+                                    : field.label}:
                                 </Typography>
                                 {field.key === "rubros" ? (
                                     // Lógica específica para rubros
@@ -186,7 +190,11 @@ const General = ({ item }) => {
                                             : getNestedValue(general, field.key)?.name || ""}
                                     </Typography>
                                 ) : (
-                                    <Typography>{getNestedValue(general, field.key) || ""}</Typography>
+                                    <Typography>
+                                        {item.tipoEntrada === "Pieza" && field.key === "tipoJuicio"
+                                        ? general.asunto
+                                        : getNestedValue(general, field.key) || ""}
+                                    </Typography>
                                 )}
                             </>
                         )}
@@ -200,11 +208,13 @@ const General = ({ item }) => {
         </Box>
 
         <Box display="flex" alignItems="center" justifyContent="space-between">
-            <IconButton onClick={handleNewParticipante}>
+        <Tooltip title="Agregar participante">
+            <IconButton  className="icon-color" onClick={handleNewParticipante} disabled={item.tipoEntrada === "Pieza"  || !general.etapaProcesal || isConsulta}>
                 <PersonAddIcon />
             </IconButton>
+        </Tooltip>
         </Box>
-        <Typography variant="h5">Participantes</Typography>
+        <Typography variant="h7">Participantes</Typography>
 
         {general.participantes.map((participante, index) => (
 
@@ -220,35 +230,35 @@ const General = ({ item }) => {
                 <AccordionDetails>
                     {/* Campos mostrados para expediente */}
                     {participante.tipo === "Actor" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Demandado" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                     {participante.tipo === "Ministerio Público" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Tercero Involucrado" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Involucrado"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                     {participante.tipo === "Tercero Interesado - Testigo" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Interesado - Testigo"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Interesado - Testigo"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                     {participante.tipo === "Actor - Promovente" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Promovente"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Promovente"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                     {participante.tipo === "Actor - Abogado autorizado, pero no patrono" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Abogado autorizado, pero no patrono"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Abogado autorizado, pero no patrono"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                     {/* Campos mostrados para penal */}
                     {participante.tipo === "Víctimas" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Víctimas"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Víctimas"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                     {participante.tipo === "Imputados" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Imputados"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Imputados"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                     {participante.tipo === "Parte Ofendida" && (
-                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} />
+                        <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Parte Ofendida"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
                 </AccordionDetails>
             </Accordion>

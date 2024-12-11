@@ -6,6 +6,8 @@ import { fetchList } from "./BandejaService";
 import RecepcionTable from "./RecepcionTable";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SearchInput from "../../../components/Search/SearchInput";
+import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
+
 
 const RecepcionList = () => {
     const [bandejas, setData] = useState([]);
@@ -15,6 +17,11 @@ const RecepcionList = () => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedExpediente, setSelectedExpediente] = useState(null);
+    const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
+    const [recepcionItem, setRecepcionItem] = useState(null);
+
 
     useEffect(() => {
         loadBandejas();
@@ -40,12 +47,25 @@ const RecepcionList = () => {
         loadBandejas();
     };
 
+    const handleRecepcion = (item) => {  
+        setRecepcionItem(item);
+        setIsRecepcionModalOpen(true);
+    };
+
+    const handleCloseRecepcionModal = () => {
+        setIsRecepcionModalOpen(false);
+    };
+
     return (
         <>
             <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                 <Box display="flex" alignItems="center">
                     <RefreshButton onClick={handleRefresh} />
                 </Box>
+
+                <IndicadoresComponent 
+                isRecepcion={true} 
+                />
                 <Box flexBasis="300px" ml={2}>
                     <SearchInput
                         value={searchQuery}

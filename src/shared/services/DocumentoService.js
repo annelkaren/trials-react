@@ -1,7 +1,11 @@
-import axios from 'axios';
+import axios from "../../api/axiosConfig";
 
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
 const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
+const urlExhortoSalida = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/exhorto/salida`;
+const urlGetAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo`;
+const urlUpdateAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo/update`;
+
 
 // Función para añadir promocion
 export const addPromocion = async (token, data) => {
@@ -215,3 +219,90 @@ export const fetchInfoPromocion = async (token, id) => {
       throw error;
   }
 };
+
+export const createExhortoSalida = async (token, documentoExhortoSalida, file) => {
+  const formData = new FormData();
+  formData.append('documentoExhortoSalida', JSON.stringify(documentoExhortoSalida));
+
+  if (file) {
+    formData.append('file', file);
+  }
+
+  try {
+    const response = await axios.post(urlExhortoSalida, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al crear el exhorto de salida:', error);
+    throw error;
+  }
+};
+
+export const createSentenciaPublica = async (token, idDocumento, file) => {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/sentencia/publica/${idDocumento}`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+  } catch (error) {
+    console.error('Error al crear la sentencia pública:', error);
+    throw error;
+  }
+};
+
+export const adjuntarPromocion = async (token, promocionId) => {
+  const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
+  
+  try{
+      const response = await axios.post(url, {}, {
+          headers:{
+              Authorization: `Bearer ${token}`
+          }
+      });
+
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar la pieza:', error);
+      throw error;
+  }
+  
+};
+
+export const getAmparoById = async (token, id) => {
+  try {
+      const response = await axios.get(`${urlGetAmparo}/${id}`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+          }
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al obtener la informacion del amparo:', error, " con id:", id);
+      throw error;
+  }
+};
+
+export const updateAmparo = async (token, id, formData) => {
+  try {
+    const response = await axios.put(`${urlUpdateAmparo}/${id}`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`, 
+        'Content-Type': 'application/json'
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Error al actualizar amparo:", error);
+    throw error; 
+  }
+}

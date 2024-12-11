@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState, useContext } from 'react';
 import PersonasTable from './CRUD/PersonasTable';
+import SearchInput from "../../components/Search/SearchInput"
 import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from './PersonasService';
 import KeycloakConf from '../../api/keycloakConf';
 import { Box, Button, Grid, TextField } from '@mui/material';
@@ -23,6 +24,7 @@ const Personas = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
@@ -38,17 +40,19 @@ const Personas = () => {
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
 
-  const loadPersonas = async () => {
+  const loadPersonas = async (query = "") => {
     setLoading(true);
-    const token = getToken();
+    const token = getToken(); 
     try {
-      const data = await fetchPersonas(token, page, rowsPerPage);
+      const data = await fetchPersonas(token, page, rowsPerPage, "", query);  // query es el término de búsqueda
+      
       setPersonas(data.content);
+      
       setPageable(data.page);
     } catch (error) {
       console.error('Error cargando personas:', error);
     } finally {
-      setLoading(false);
+      setLoading(false); 
     }
   };
 
@@ -120,15 +124,31 @@ const Personas = () => {
 
   const handleConfirm = async () => {
     setModalOpen(false);
+    setSearchQuery("");
     navigate('/api/core/personal/edit', { state: { item: curpData } });
   };
 
   return (
     <div>
-      <Box mb={2}>
+      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+      <Box display="flex" alignItems="center">
         <ButtonAdd onClick={handleOpen} />
         &nbsp;
         <RefreshButton onClick={handleRefresh} />
+        </Box>
+        <Box flexBasis="300px" ml={2}>
+                <SearchInput
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      loadPersonas(e.target.value); // Ejecuta la búsqueda cada vez que cambia el valor
+                    }}
+                    placeholder="Buscar..."
+                    ariaLabel="Campo de busqueda para instituciones"
+                    tooltipTitle="Escriba para buscar"
+                    onKeyDown={(e) => e.key === 'Enter' && loadPersonas(searchQuery)}
+                />
+            </Box>
       </Box>
       <Box>
         <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Buscar por CURP"} >
@@ -146,6 +166,7 @@ const Personas = () => {
             </Grid>
             <Grid item xs={12}>
               <Button
+                className='button-validation'
                 type="button"
                 variant="contained"
                 color="success"

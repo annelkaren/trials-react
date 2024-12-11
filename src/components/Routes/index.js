@@ -18,9 +18,8 @@ import Asignado from '../../pages/Bandeja/Asignado/Asignado';
 import DetalleExpediente from '../../pages/Bandeja/Asignado/Tabs/General/DetalleExpediente';
 import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
-import Acuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuerdo';
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
-
+import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
@@ -41,25 +40,28 @@ import EditPersona from '../../pages/Personas/CRUD/Formulario/EditPersona';
 import CreateSala from '../../pages/Salas/CRUD/CreateSala';
 import EditSala from '../../pages/Salas/CRUD/EditSala';
 import EditFormDemanda from '../../pages/Demanda/Form/EditFormDemanda';
-
+import ListaEstrado from '../../pages/Bandeja/ListaEstrados/ListaEstrado';
 import CreateInstitucion from '../../pages/Instituciones/Form/CreateInstitucion';
 import EditInstitucion from '../../pages/Instituciones/Form/EditInstitucion';
 import CreateBloque from '../../pages/Bloques/Form/CreateBloque';
 import EditBloque from '../../pages/Bloques/Form/EditBloque';
 import FormularioExhortos from '../../pages/Exhorto/Form/FormExhorto';
-
 import Carpeta from '../../pages/Carpeta/Carpeta';
 import Apelacion from '../../pages/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandeja/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandeja/Recepcion/RecepcionList';
-
 import Amparo from '../../pages/Amparo/Amparo';
-
 import BandejaAudienciasGenerales from '../../pages/BandejaAudiencias/BandejaAudienciasGenerales';
 import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
-
 import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
 import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
+import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhortoSalida';
+import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
+import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
+import SentenciaPublica from '../../pages/Sentencia/Publica/SentenciaPublica';
+import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
+import Notificacion from '../../pages/Notificacion/Notificacion';
+import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/ReprogramarAudiencia';
 
 const router = createBrowserRouter([
   {
@@ -451,7 +453,7 @@ const router = createBrowserRouter([
         path: '/api/bandeja/expediente/agregarAcuerdo',
         element: (
           <ProtectedRoute>
-            <Acuerdo />
+            <CrearAcuerdo />
           </ProtectedRoute>
         )
       },
@@ -495,6 +497,71 @@ const router = createBrowserRouter([
             <EditFormExhorto />
           </ProtectedRoute>
         ),
+      },
+      {
+        path: '/api/workflow/exhorto/salida',
+        element: (
+          <ProtectedRoute>
+            <FormularioExhortoSalida/>
+          </ProtectedRoute>
+        ),
+      },
+
+      {
+        path: '/api/bandeja/crearAudiencias',
+        element: (
+          <ProtectedRoute>
+            <FormularioAudiencia />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/bandeja/audiencias/vista',
+        element: (
+          <ProtectedRoute>
+            <VistaAudienciaGeneral />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/librogobierno',
+        element: (
+          <ProtectedRoute>
+            <LibroGobierno />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/notificaciones',
+        element: (
+          <ProtectedRoute>
+            <Notificacion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/listaestrado',
+        element: (
+          <ProtectedRoute>
+            <ListaEstrado />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/sentencia/publica',
+        element: (
+          <ProtectedRoute>
+            <SentenciaPublica />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/reprogramarAudiencias',
+        element: (
+          <ProtectedRoute>
+            <ReprogramarAudiencia />
+          </ProtectedRoute>
+        )
       },
 
     ],

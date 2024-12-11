@@ -13,7 +13,7 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
     const materiaFamiliar = (materia.toUpperCase() === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
     const navigateForm = materiaFamiliar ? formDemanda : (materia.toUpperCase() === 'FAMILIAR' ? formFamiliar : formDemanda);
 
-    onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio });
+    onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio , materia });
     navigate(navigateForm, {
       state: { juicioId, nombreJuicio, materia }
     });
@@ -27,8 +27,8 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
   };
 
   return (
-    <Box mb={3}>
-      <TableContainer component={Paper}>
+    <Box mb={3} >
+      <TableContainer component={Paper} style={{boxShadow:' 0px 0px 12px 0px hsl(0deg 0% 0% / 18%)',  border: '2px solid #636569',}}>
         <Table>
           <TableBody>
             {datos.map(({ materia, juicios }) => (

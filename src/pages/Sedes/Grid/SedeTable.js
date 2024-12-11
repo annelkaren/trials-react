@@ -61,10 +61,11 @@ const SedeTable = ({
                     <TableCell>
                       {item.telefono}
                     </TableCell>
-                    <TableCell align="left">
-                      <Stack direction="row" spacing={1}>
+                    <TableCell align="center">
+                      <Stack direction="row" >
                         <Tooltip title="Eliminar">
                           <DeleteIcon
+                           style={{ marginRight: '10px' }}
                             className='icon-color'
                             onClick={(event) => {
                               event.stopPropagation();

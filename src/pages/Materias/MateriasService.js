@@ -23,6 +23,7 @@ export const fetchMaterias = async (token, page = 0, size = 10, sort = '') => {
 
 // Función para agregar una nueva materia a la API
 export const addMateria = async (token, nuevaMateria) => {
+
     try {
         const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, nuevaMateria, {
             headers: {
@@ -35,10 +36,12 @@ export const addMateria = async (token, nuevaMateria) => {
         console.error('Error al agregar materia:', error);
         throw error;
     }
+    
 };
 
 // Función para actualizar una materia en la API
 export const updateMateria = async (token, materia) => {
+
     try {
         const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, materia, {
             headers: {
@@ -51,6 +54,7 @@ export const updateMateria = async (token, materia) => {
         console.error('Error al actualizar materia:', error);
         throw error;
     }
+
 };
 
 // Función para eliminar una materia usando la API

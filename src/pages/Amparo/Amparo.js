@@ -14,8 +14,11 @@ import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
 import { fetchPersonaById } from "../Personas/PersonasService";
 import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { getAmparoById } from "../../shared/services/DocumentoService";
+import { updateAmparo } from "../../shared/services/DocumentoService";
 
-export default function Promocion() {
+export default function Amparo() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
   const { showSnackbar } = useToastAlert();
@@ -27,31 +30,75 @@ export default function Promocion() {
   const [salas, setSalas] = useState([]);
   const [sentidoAmparo, setSentidoAmparo] = useState([]);
   const [sentidoImpugnacion, setSentidoImpugnacion] = useState([]);
+  const location = useLocation();
+  const { item } = location.state || {};
+  const formDisabled = item && item.expediente ? true:false;
+
   const irAruta = '/api/bandeja/asignados';
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
-    expediente: '',
-    año: '',
+    expediente: item?.expediente ? item.expediente.split("/")[0] : '',
+    year: item?.expediente ? item.expediente.split("/")[1] : '',
     juzgado: null
   });
 
   const [carpeta, setCarpeta] = useState({
-    idCarpeta: 0,
+    idCarpeta: item?.carpetaId ? item.carpetaId:0,
     actor: '',
     demandado: ''
   });
+
+  const { documentoId, isEdit, expediente} = location.state || {};
+  const [expedienteNumero, year] = expediente ? expediente.split("/") : ["", ""];
+
+  useEffect(() => {
+    if (isEdit && expediente) {
+      setFormData({
+        expediente: expedienteNumero, 
+        year: year, 
+        juzgado: formData.juzgado 
+      });
+    }
+  }, [isEdit, expediente, expedienteNumero, year]);
 
   const [formAmparoData, setFormAmparoData] = useState({
     carpetaId: '',
     tipoAmparo: '',
     fechaPresentacion: '',
+    fechaTermino: '',
     impugnacion: null,
     sentidoAmparo: '',
     sentidoImpugnacion: '',
     quejoso: '',
     tribunalId: null,
-    salaId: null
+    salaId: null,
   })
+
+  useEffect(() => {
+    if (documentoId) {
+      getAmparoById(token, documentoId)
+        .then((data) => {
+          setFormAmparoData((prevData) => ({
+            ...prevData,
+            tipoAmparo: data.tipoAmparo || '',
+            fechaPresentacion: data.fechaPresentacion || '',
+            fechaTermino: data.fechaTermino || '',
+            impugnacion: data.impugnacion || '',
+            sentidoImpugnacion: data.impugnacionAmparo || '',
+            sentidoAmparo: data.sentidoAmparo || '',
+            quejoso: data.quejoso || '',
+            tribunalId: data.tribunalId || '',
+            salaId: !data.tribunalId ? data.salaId : '',
+            numeroAmparo: data.numeroAmparo || '',
+          }));
+        })
+        
+        .catch((error) => {
+          console.error("Error al obtener la información de amparo:", error); 
+        });
+    }
+  }, [documentoId, token, setFormAmparoData]);
 
 
   useEffect(() => {
@@ -62,12 +109,18 @@ export default function Promocion() {
         console.error("Error al obtener el token:", error);
       }
     };
-
+    
     obtenerDatos();
     loadTribunales();
     loadSalas();
     loadCatalogos();
   }, [getToken]);
+
+  useEffect(()=>{
+    if(item && formData.expediente && formData.year && formData.juzgado && formData.juzgado.id && !carpeta.actor){
+      searchCarpeta();
+    }
+  });
 
   const loadTribunales = async () => {
     const token = getToken();
@@ -114,6 +167,7 @@ export default function Promocion() {
       const rules = {
         tipoAmparo: { required: true },
         fechaPresentacion: { required: true },
+        fechaTermino: '',
         impugnacion: { required: true },
         sentidoAmparo: { required: true },
         sentidoImpugnacion: {required: formAmparoData.impugnacion==='1'},
@@ -121,8 +175,6 @@ export default function Promocion() {
         salaId: {required: formAmparoData.tipoAmparo==='AM' },
         quejoso: { required: true },
       };
-
-      console.log(formAmparoData);
 
       const errors = validateFields(formAmparoData, rules, showAlertValidate);
       if (Object.keys(errors).length > 0) {
@@ -137,7 +189,7 @@ export default function Promocion() {
     }else{
       const rules = {
         expediente: { required: true },
-        año: { required: true },
+        year: { required: true },
         juzgado: { required: true },
       };
       const errors = validateFields(formData, rules, showAlertValidate);
@@ -154,7 +206,7 @@ export default function Promocion() {
   const handleValidateFEJ = (e) => {
     const rules = {
       expediente: { required: true },
-      año: { required: true },
+      year: { required: true },
       juzgado: { required: true },
     };
     const errors = validateFields(formData, rules, showAlertValidate);
@@ -170,7 +222,7 @@ export default function Promocion() {
     try {
       const data= {
         "numExpediente": formData.expediente,
-        "year": Number(formData.año),
+        "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
       const response = await fetchCarpetaActorDemandado(token, data);
@@ -207,7 +259,7 @@ export default function Promocion() {
   const clearFields = () => {
     setFormData({
       expediente: '',
-      año: '',
+      year: '',
       juzgado: null
     });
 
@@ -221,22 +273,31 @@ export default function Promocion() {
 
   const handleConfirm = async () => {
     const token = await getToken();
-
+    
     try {
-      let documento = await addAmparo(token, formAmparoData);
-
-      showSnackbar("Amparo generado con éxito", "success");
-
-      const caratula = await getCaratulaPieza(token, documento.id);
-
-      var blob = new Blob([caratula], { type: "application/pdf" });
-      let link = document.createElement("a");
       
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "caratulaPieza.pdf";
-      link.click();
-      
-      clearFields();
+      if (isEdit && documentoId) {
+        
+        const updatedAmparo = await updateAmparo(token, documentoId, formAmparoData);
+        showSnackbar("Amparo actualizado con éxito", "success");
+        navigate('/api/bandeja/asignados')
+       
+      } else {
+        let documento = await addAmparo(token, formAmparoData);
+
+        showSnackbar("Amparo generado con éxito", "success");
+
+        const caratula = await getCaratulaPieza(token, documento.documentoId);
+
+        var blob = new Blob([caratula], { type: "application/pdf" });
+        let link = document.createElement("a");
+        
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "caratulaPieza.pdf";
+        link.click();
+        
+        clearFields();
+      }
     } catch (error) {
       console.error("Error al guardar el Amparo.");
       showSnackbar("¡Algo salió mal!", "error");
@@ -251,20 +312,24 @@ export default function Promocion() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
-        title="¿Generar Amparo?"
-        message="Se generará un nuevo Amparo en el sistema, con la información proporcionada."
-        confirmationButton="Sí, generar"
+        title={isEdit ? "¿Actualizar amparo?" : "¿Generar amparo?"}
+        message={isEdit 
+          ? "Se actualizarán los datos del amparo en el sistema." 
+          : "Se generará un nuevo amparo en el sistema con la información proporcionada."}
+        confirmationButton={"Sí, generar"}
         closeButton="No, cancelar"
       />
 
       <Grid item xs={12} sm={6} md={6}>
         <FormExpedienteJuzgado 
+          isEditAmparo={isEdit}
           handleSubmit={handleSubmitFEJ}
           handleValidate={handleValidateFEJ}
           formData={formData}
           setFormData={setFormData}
           errorMessages={errorMessages}
           irAruta={irAruta}
+          isDisabled={bandValidate}
         />
       </Grid>
       {bandValidate && (
@@ -281,5 +346,6 @@ export default function Promocion() {
         />
       )}
     </>
+  
   );
 }
