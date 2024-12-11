@@ -33,6 +33,7 @@ import {
     setPage,
     rowsPerPage,
     setRowsPerPage,
+    verExpediente
   }) => {
   
   
@@ -72,7 +73,9 @@ import {
                 </TableHead>
                 <TableBody>
                   {bandejas.map((item) => (
-                    <StyledTableRow key={item.id} hover>
+                    <StyledTableRow key={item.id} hover onClick={(e)=>{
+                      verExpediente(item);
+                    }}>
                       <TableCell>{item.numExpediente}</TableCell>
                       <TableCell>
                         {item.fechaHora ? new Date(item.fechaHora).toLocaleString() : null}

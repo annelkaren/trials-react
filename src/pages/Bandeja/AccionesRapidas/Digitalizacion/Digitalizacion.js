@@ -112,7 +112,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
         </Typography>
 
         <Box mt={2}>
-          <Button variant="contained" component="label">
+          <Button variant="contained" component="label" className="button-save">
             Cargar Archivo
             <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
           </Button>

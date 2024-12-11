@@ -35,7 +35,7 @@ import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 
-const Documentos = ({ item, general }) => {
+const Documentos = ({ item, general, isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
@@ -70,6 +70,7 @@ const Documentos = ({ item, general }) => {
         setLoading(true);
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
         const token = getToken();
+        console.log(item);
 
         try {
             const documentosData = await fetchDocumentosAndPiezas(token, item, key);
@@ -91,8 +92,6 @@ const Documentos = ({ item, general }) => {
         }
 
         loadDocumentos(tipoDoc);
-
-        //setDocumentos(documentosData.filter((d)=> d.tipo.toUpperCase().includes(tipoDoc)));
 
     };
 
@@ -255,19 +254,19 @@ const Documentos = ({ item, general }) => {
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleAmparo} disabled={!general.etapaProcesal}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleAmparo} disabled={!general.etapaProcesal || isConsulta}>
                     Amparo
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleOficio} disabled={!general.etapaProcesal}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleOficio} disabled={!general.etapaProcesal || isConsulta}>
                     Oficio
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleExhorto} disabled={!general.etapaProcesal}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleExhorto} disabled={!general.etapaProcesal || isConsulta}>
                     Exhorto
                 </StyledButtonSave>
             </Grid>
@@ -301,7 +300,7 @@ const Documentos = ({ item, general }) => {
                                     const isItemSelected = isSelected(documento.id);
                                     return (
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
-                                            selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO")?'disabled':''}
+                                            selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO" || isConsulta)?'disabled':''}
                                             onClick={() => {
                                                 if (documento.tipo === "AMPARO") {
                                                     navigate('/api/workflow/amparo', {
@@ -314,7 +313,7 @@ const Documentos = ({ item, general }) => {
                                                 <Checkbox
                                                     checked={isItemSelected}
                                                     disabled={
-                                                        documento.tipoCarpeta === "PIEZA" || !general.etapaProcesal
+                                                        documento.tipoCarpeta === "PIEZA" || !general.etapaProcesal || isConsulta
                                                     }
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -338,14 +337,14 @@ const Documentos = ({ item, general }) => {
                                                     <PictureAsPdfIcon onClick={()=>handlePDF(documento)} />
                                                 )}
 
-                                                {(documento.tipoCarpeta !== 'PIEZA') && (
-                                                    <DriveFolderUploadIcon
+                                                {(documento.tipoCarpeta !== 'PIEZA' && !isConsulta) && (
+                                                    <DriveFolderUploadIcon 
                                                         onClick={() => {
                                                             handlePieza(documento.id);
                                                         }} />
                                                 )}
 
-                                                {(documento.tipo === 'OFICIO') && (
+                                                {(documento.tipo === 'OFICIO' && !isConsulta) && (
                                                     <DoNotDisturbAltIcon />
                                                 )}
 

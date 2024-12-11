@@ -12,7 +12,8 @@ import {
 const DetalleExhorto = ({ 
   formData, 
   setFormData, 
-  general
+  general,
+  isConsulta
 }) => {
 const handleChange = (e) => {
   const { name, value } = e.target;
@@ -48,6 +49,7 @@ const handleChange = (e) => {
               value={formData.determinacion || "PRESENTACION"}
               onChange={handleChange}
               label="Determinación"
+              disabled={isConsulta}
             >
                 <MenuItem key={"PRESENTACION"} value={"PRESENTACION"}>{"Presentación"}</MenuItem>
                 <MenuItem key={"ADMITIDA"} value={"ADMITIDA"}>{"Admitida"}</MenuItem>
@@ -89,6 +91,7 @@ const handleChange = (e) => {
           fullWidth
           value={formData.asunto || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={8}>
@@ -99,6 +102,7 @@ const handleChange = (e) => {
           fullWidth
           value={formData.observaciones || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
     </Grid>

@@ -16,7 +16,8 @@ const DetalleMercantilCivil = ({
   formData, 
   setFormData, 
   tiposJuicio,
-  general
+  general,
+  isConsulta
 }) => {
 
 const [etapaProcesal, setEtapaProcesal] = useState([]);
@@ -139,6 +140,7 @@ const handleChange = (e) => {
               value={formData.determinacion || "PRESENTACION"}
               onChange={handleChange}
               label="Determinación"
+              disabled={isConsulta}
             >
                 <MenuItem key={"PRESENTACION"} value={"PRESENTACION"}>{"Presentación"}</MenuItem>
                 <MenuItem key={"ADMITIDA"} value={"ADMITIDA"}>{"Admitida"}</MenuItem>
@@ -168,6 +170,7 @@ const handleChange = (e) => {
               }));
             }}
             label="Tipo de juicio"
+            disabled={isConsulta}
           >
             <MenuItem value="">Seleccionar</MenuItem>
             {tiposJuicio.map((tipo) => (
@@ -209,6 +212,7 @@ const handleChange = (e) => {
             value={formData.etapaProcesal || ""}
             onChange={handleChange}
             label="Etapa Procesal"
+            disabled={isConsulta}
           >
             <MenuItem value="">Seleccionar</MenuItem>
             {generateMenuItems(etapaProcesal, "id", "etapaProcesal")}
@@ -223,6 +227,7 @@ const handleChange = (e) => {
           fullWidth
           value={formData.cantidadPrincipal || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
       <Grid item xs={12} sm={12} md={4}>
@@ -233,6 +238,7 @@ const handleChange = (e) => {
           fullWidth
           value={formData.moneda || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={8}>
@@ -243,6 +249,7 @@ const handleChange = (e) => {
           fullWidth
           value={formData.observaciones || ""}
           onChange={handleChange}
+          disabled={isConsulta}
         />
       </Grid>
     </Grid>

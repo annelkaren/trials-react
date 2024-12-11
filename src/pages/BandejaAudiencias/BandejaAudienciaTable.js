@@ -28,6 +28,7 @@ const BandejaAudienciaTable = ({
     token,
     isTab,
     isPieza = false,
+    isConsulta,
     hasNotEtapaProcesal = false
 }) => {
 
@@ -49,7 +50,7 @@ const BandejaAudienciaTable = ({
 
     const handleRowClick = (item) => {
         if (!(isPieza || hasNotEtapaProcesal)) {
-            navigate(`/api/bandeja/audiencias/vista`, { state: { item } });
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab }, isConsulta });
         }
     };
 
@@ -125,6 +126,7 @@ const BandejaAudienciaTable = ({
                                                                 event.stopPropagation();
                                                                 handleOpenModal(item.id, item); 
                                                             }}
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
@@ -134,6 +136,7 @@ const BandejaAudienciaTable = ({
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);
                                                             }} 
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                 </Box>
@@ -145,8 +148,9 @@ const BandejaAudienciaTable = ({
                                                             className='icon-color' 
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
-                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item } });
+                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab } });
                                                             }}
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
@@ -156,6 +160,7 @@ const BandejaAudienciaTable = ({
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);
                                                             }} 
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                 </Box>
@@ -191,6 +196,7 @@ const BandejaAudienciaTable = ({
                 item={selectedItem}
                 handleRefresh={handleRefresh}
                 token={token}
+                isTab={isTab}
             />
         </Box>
     )

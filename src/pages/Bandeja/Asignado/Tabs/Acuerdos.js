@@ -15,8 +15,7 @@ import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
 import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
 
-
-const Acuerdos = ({ item, general }) => {
+const Acuerdos = ({ item, general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const { getToken } = useContext(keycloakConf);
@@ -28,7 +27,7 @@ const Acuerdos = ({ item, general }) => {
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
-    useEffect(() => { loadAcuerdos(); }, []);
+    useEffect(() => { loadAcuerdos(); console.log(isConsulta) }, []);
 
     const loadAcuerdos = async () => {
         const token = getToken();
@@ -166,8 +165,9 @@ const Acuerdos = ({ item, general }) => {
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
 
+                
                 {general.etapaProcesal && (
-                    <ButtonAdd onClick={handleAddAcuerdos} />
+                    <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
                 )}
 
                 &nbsp;
@@ -181,6 +181,7 @@ const Acuerdos = ({ item, general }) => {
                     variant="contained"
                     className="button-save"
                     onClick={handleCrearSentencia}
+                    disabled={isConsulta}
                 >
                     Crear Sentencia
                 </Button>

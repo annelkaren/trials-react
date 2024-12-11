@@ -8,13 +8,21 @@ import Historico from "./Tabs/Historico";
 import Documentos from "./Tabs/Documentos";
 import Acuerdos from "./Tabs/Acuerdos";
 import Audiencias from "./Tabs/Audiencias";
+import { useItem } from "../../../components/ItemProvider/ItemContext";
 
 const Asignado = () => {
+    const { initialItem, setItem } = useItem();
     const location = useLocation();
 
     const item = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const tabnav = location.state.tabnav || 0;
+    const isConsulta = location.state.isConsulta || false;
 
+    useEffect(() => {
+        if (JSON.stringify(initialItem) !== JSON.stringify(item)) {
+          setItem(item);
+        }
+      }, [item, initialItem, setItem]);
 
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
@@ -62,7 +70,7 @@ const Asignado = () => {
     }
 
     return <>
-        <Acciones accion1={accion1} accion2={accion2} toolTip={toopTips} />
+        <Acciones accion1={accion1} accion2={accion2} toolTip={toopTips} isDisabled={isConsulta} />
 
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
@@ -74,15 +82,15 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-        {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral} />)}
+        {tabvalue === 0 && (<General item={item} general={general} setGeneral={setGeneral} isConsulta={isConsulta}/>)}
 
-        {tabvalue === 1 && (<Documentos item={item} general={general} />)}
+        {tabvalue === 1 && (<Documentos item={item} general={general} isConsulta={isConsulta}/>)}
 
-        {tabvalue === 2 && (<Acuerdos item={item} general={general}/>)}
+        {tabvalue === 2 && (<Acuerdos item={item} general={general} isConsulta={isConsulta} />)}
 
-        {tabvalue === 3 && (<Audiencias item={item} general={general}/>)}
+        {tabvalue === 3 && (<Audiencias item={item} general={general} isConsulta={isConsulta} />)}
 
-        {tabvalue === 4 && (<Historico item={item} general={general}/>)}
+        {tabvalue === 4 && (<Historico item={item} general={general} isConsulta={isConsulta} />)}
 
     </>
 }

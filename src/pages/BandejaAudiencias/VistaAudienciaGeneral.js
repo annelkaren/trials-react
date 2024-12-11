@@ -5,12 +5,17 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General";
 import Asistencia from "./Tabs/Asistencia"
 import DetallesPruebas from "./Tabs/DetallesPruebas"
+import { useItem } from "../../components/ItemProvider/ItemContext";
 
 const VistaAudienciaGeneral = () => {
+    const { item } = useItem();
     const location = useLocation();
+    const itemFromLocation = location.state?.item || {};
+    const itemToUse = item || itemFromLocation;
     
-    const  item  = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const  isConsulta  = location.state.isConsulta || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const  tabnav  = location.state.tabnav || 0;
+    const isTab = location.state?.isTab || false;
     const generalRef = useRef();
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
@@ -26,7 +31,12 @@ const VistaAudienciaGeneral = () => {
     }
 
     const accion2 = () => {
-        navigate('/api/bandeja/audiencias');
+        isTab ? navigate('/api/bandeja/expediente', {
+            state: {
+                item: itemToUse,
+                tabnav: 3
+            }
+        }) : navigate('/api/bandeja/audiencias');
     }
 
     //Cambio a tabs
@@ -35,7 +45,7 @@ const VistaAudienciaGeneral = () => {
     };
 
     return <>
-        <Acciones accion1={handleActualizarAudiencia} accion2={accion2}/>
+        <Acciones accion1={handleActualizarAudiencia} accion2={accion2} isDisabled={isConsulta} />
             
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
@@ -45,11 +55,11 @@ const VistaAudienciaGeneral = () => {
             </Tabs>
         </Grid>
 
-            {tabvalue === 0 && (<General item={item} ref={generalRef}/>)}
+            {tabvalue === 0 && (<General item={itemFromLocation} ref={generalRef} isConsulta={isConsulta} isTabF={isTab} itemToUse={item}/>)}
 
-            {tabvalue === 1 && (<Asistencia item={ item } />)}
+            {tabvalue === 1 && (<Asistencia item={ itemFromLocation } isConsulta={isConsulta} />)}
 
-            {tabvalue === 2 && (<DetallesPruebas item={item} />)}
+            {tabvalue === 2 && (<DetallesPruebas item={itemFromLocation} isConsulta={isConsulta} />)}
 
     </>
 }

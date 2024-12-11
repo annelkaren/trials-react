@@ -72,10 +72,10 @@ const ListaEstradoTabla = ({
                     hover
                     style={{ cursor: 'pointer' }}>
                     <TableCell>{formatFecha(item.fechaAlta)}</TableCell>
-                    <TableCell>{item.id}</TableCell>
+                    <TableCell>{item.noNotificaciones}</TableCell>
                     <TableCell>{item.usuarioAlta}</TableCell>
                     <TableCell >
-                      <Tooltip title="Eliminar">
+                      <Tooltip title="">
                         <PictureAsPdfIcon
                           style={{ marginLeft: '20px' }}
                           className='icon-color' onClick={(event) => {

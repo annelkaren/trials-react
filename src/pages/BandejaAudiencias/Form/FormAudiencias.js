@@ -205,7 +205,7 @@ const FormularioAudiencia = () => {
 
     return (
         <>
-            <Acciones accion1={ handleCreateAudiencia } accion2={handleCancel} textoBoton1="Asignar" />
+            <Acciones accion1={ handleCreateAudiencia } accion2={handleCancel} textoBoton1="Guardar" />
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                 <Grid item xs={12} sm={2} md={2}>
                     <FormControl fullWidth variant="outlined">
@@ -271,7 +271,7 @@ const FormularioAudiencia = () => {
                 <Grid item xs={12} sm={2} md={2}>
                     <Button
                         variant="contained"
-                        color="primary"
+                        className='button-validation'
                         disabled={item}
                         onClick={handleValidate}
                     >
@@ -297,10 +297,11 @@ const FormularioAudiencia = () => {
 
                 <Grid item xs={12} sm={2} md={2}>
                     <Button
+                        className="button-save"
                         variant="contained"
                         color="primary"
                     >
-                        agenda
+                        AGENDA
                     </Button>
                 </Grid>
             </Grid>
@@ -333,26 +334,27 @@ const FormularioAudiencia = () => {
 
                     <Grid container spacing={1} sx={{ marginTop: 2 }}>
                         <Grid item xs={12} sm={2} md={2}>
-                            <FormControl fullWidth>
-                                <InputLabel id="select-tipo-label">Tipo</InputLabel>
-                                <Select
-                                    name="tipo"
-                                    labelId="select-tipo-label"
-                                    value={formData.tipo || ""}
-                                    onChange={handleChange}
-                                    label="Tipo"
-                                    error={!!errorMessages.tipo}
-                                >
-                                    {audiencias.map(item => (
-                                        <MenuItem key={item.id} value={item.id}>
-                                            {item.nombre}
-                                        </MenuItem>
-                                    ))}
-
-
-                                </Select>
-                                <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["tipo"] || ''}</FormHelperText>
-                            </FormControl>
+                            <Autocomplete
+                                options={audiencias}
+                                getOptionLabel={(option) => option.nombre || ""}
+                                value={audiencias.find((a) => a.id === formData.tipo) || null}
+                                onChange={(event, newValue) => {
+                                    setFormData((prevData) => ({
+                                        ...prevData,
+                                        tipo: newValue ? newValue.id : "",
+                                    }));
+                                }}
+                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Tipo"
+                                        variant="outlined"
+                                        error={!!errorMessages.tipo}
+                                        helperText={errorMessages.tipo}
+                                    />
+                                )}
+                            />
                         </Grid>
 
                         <Grid item xs={12} sm={2} md={2}>
@@ -433,7 +435,7 @@ const FormularioAudiencia = () => {
 
 
                                 </Select>
-                                <FormHelperText sx={{ color: 'error.main' } } >{errorMessages["sala"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' } } >{errorMessages["duracion"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 

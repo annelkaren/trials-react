@@ -9,7 +9,7 @@ import { fetchDesahogoAudiencias } from "../../../shared/services/DesahogoAudien
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useNavigate } from 'react-router-dom';
 
-const General = forwardRef(({ item }, ref) => {
+const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const { getToken } = useContext(keycloakConf);
   const [tiposAudiencia, setTiposAudiencia] = useState([]);
   const [salas, setSalas] = useState([]);
@@ -29,10 +29,13 @@ const General = forwardRef(({ item }, ref) => {
   const [selectedMotivoRetraso, setSelectedMotivoRetraso] = useState("");
   const [selectedParteNoPresentada, setSelectedParteNoPresentada] = useState("");
   const { showSnackbar } = useToastAlert();
+  const [selectedItem, setSelectedItem] = useState(null);
+  const isTab = false;
   const navigate = useNavigate();
 
-  const handleOpenModal = (id) => {
+  const handleOpenModal = (id, item) => {
     setSelectedId(id);
+    setSelectedItem(item);
     setModalOpen(true);
   };
 
@@ -62,7 +65,12 @@ const General = forwardRef(({ item }, ref) => {
     try {
       await audienciaTabGeneral(token, audienciaData);
       showSnackbar('Audiencia actualizada con éxito', 'success');
-      navigate('/api/bandeja/audiencias');
+      isTabF ? navigate('/api/bandeja/expediente', {
+        state: {
+            item: itemToUse,
+            tabnav: 3
+        }
+      }) : navigate('/api/bandeja/audiencias');;
     } catch (error) {
       showSnackbar('Error al actualizar la audiencia', 'error');
     }
@@ -223,7 +231,8 @@ const General = forwardRef(({ item }, ref) => {
               onChange={(event, newValue) => {
                 setSelectedTipoAudiencia(newValue);
               }}
-              renderInput={(params) => <TextField {...params} />}
+              renderInput={(params) => <TextField {...params}
+              disabled={isConsulta} />}
             />
           </Grid>
           <Grid item xs={4}>
@@ -236,7 +245,8 @@ const General = forwardRef(({ item }, ref) => {
               onChange={(event, newValue) => {
                 setSelectedSala(newValue);
               }}
-              renderInput={(params) => <TextField {...params} />}
+              renderInput={(params) => <TextField {...params} 
+              disabled={isConsulta} />}
             />
           </Grid>
           <Grid item xs={4}>
@@ -255,7 +265,7 @@ const General = forwardRef(({ item }, ref) => {
               value={selectedMotivoRetraso}
               onChange={handleMotivoRetrasoChange}
               displayEmpty
-              disabled={!fechaAudienciaPasada}
+              disabled={!fechaAudienciaPasada || isConsulta}
               renderValue={(selected) => {
                 const motivoSeleccionado = motivos.find((motivo) => motivo.clave === selected);
                 return motivoSeleccionado ? motivoSeleccionado.etiqueta : "Seleccione uno";
@@ -279,6 +289,7 @@ const General = forwardRef(({ item }, ref) => {
                 variant="contained"
                 className="button-save"
                 onClick={handleIniciar}
+                disabled={isConsulta}
               >
                 Iniciar
               </Button>
@@ -296,6 +307,7 @@ const General = forwardRef(({ item }, ref) => {
                 variant="contained"
                 className="button-close"
                 onClick={handleTerminar}
+                disabled={isConsulta}
               >
                 Terminar
               </Button>
@@ -310,17 +322,17 @@ const General = forwardRef(({ item }, ref) => {
 
         <Grid container spacing={2} sx={{ marginBottom: 5 }}>
           <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save">
+            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
               Generar Acta Mínima
             </Button>
           </Grid>
           <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save">
+            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
               Crear Acuerdo
             </Button>
           </Grid>
           <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save">
+            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
               Programar nueva audiencia
             </Button>
           </Grid>
@@ -342,7 +354,7 @@ const General = forwardRef(({ item }, ref) => {
                         Otro: e.target.value,
                       }));
                     }}
-                    disabled={selectedEstatus !== "DESAHOGADA"}
+                    disabled={selectedEstatus !== "DESAHOGADA" || isConsulta}
                   />
                 ) : (
                   <FormControlLabel
@@ -355,7 +367,7 @@ const General = forwardRef(({ item }, ref) => {
                             [desahogo.desahogoAudiencia]: e.target.checked,
                           }));
                         }}
-                        disabled={selectedEstatus !== "DESAHOGADA"}
+                        disabled={selectedEstatus !== "DESAHOGADA" || isConsulta}
                       />
                     }
                     label={desahogo.desahogoAudiencia}
@@ -377,6 +389,7 @@ const General = forwardRef(({ item }, ref) => {
               value={selectedEstatus}
               onChange={handleChange}
               sx={{ width: "100%" }}
+              disabled={isConsulta || !fechaAudienciaPasada}
             >
               {estatusAudiencias.map((estatus) => (
                 <MenuItem key={estatus} value={estatus}>
@@ -389,8 +402,9 @@ const General = forwardRef(({ item }, ref) => {
                 <Button
                   variant="contained"
                   className="button-save"
-                  onClick={() => handleOpenModal(item.id)}
+                  onClick={() => handleOpenModal(item.id, item)}
                   sx={{ marginLeft: 2, nwhiteSpace: "nowrap", padding: "6px 16px" }}
+                  disabled={isConsulta}
                 >
                   Reprogramar audiencia
                 </Button>
@@ -408,6 +422,7 @@ const General = forwardRef(({ item }, ref) => {
                     : "Parte que no se presentó";
                 }}
                 sx={{ marginLeft: 2, width: "300px" }}
+                disabled={isConsulta}
               >
                 <MenuItem value="ACTOR">Actor</MenuItem>
                 <MenuItem value="DEMANDADO">Demandado</MenuItem>
@@ -421,6 +436,7 @@ const General = forwardRef(({ item }, ref) => {
         open={modalOpen}
         onClose={handleCloseModal}
         id={selectedId}
+        item={selectedItem}
         handleRefresh={handleRefresh}
         token={getToken()}
       />
