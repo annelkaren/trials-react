@@ -19,6 +19,7 @@ const AcuerdoNotificacion = () => {
     const { getToken } = useContext(keycloakConf);
     const [btnGuardar, setBtnGuardar] = useState(false);
 
+    
     const handleEnviarNotificaciones = async () => {
         let personasNotificacion = [];
 
@@ -35,7 +36,7 @@ const AcuerdoNotificacion = () => {
         }
 
         let data = {
-            documentoId: item.id,
+            documentoId: data.acuerdoId,
             notas: "",
             personasDocumentosId: personasNotificacion
         }
