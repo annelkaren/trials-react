@@ -250,7 +250,7 @@ export default function FormAmparo({
               </Grid>
               <Grid item>
                 <TextField
-                  label="Fecha Término"
+                  label="Fecha término"
                   name="fechaTermino"
                   fullWidth
                   type="date"
