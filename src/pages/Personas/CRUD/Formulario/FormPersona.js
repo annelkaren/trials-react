@@ -557,9 +557,9 @@ const FormPersona = ({ token, onEdit }) => {
       <Grid container spacing={2} sx={{ marginTop: 1 }} className='box-sombra'>
         <Grid item xs={12}>
           <Tabs value={infoTab} onChange={handleTabChange} >
-            <Tab label="Datos generales" />
-            <Tab label="Datos de contacto" />
-            <Tab label="Permisos" />
+            <Tab className='tab-lowercase' label="Datos generales" />
+            <Tab className='tab-lowercase' label="Datos de contacto" />
+            <Tab className='tab-lowercase' label="Permisos" />
           </Tabs>
         </Grid>
 

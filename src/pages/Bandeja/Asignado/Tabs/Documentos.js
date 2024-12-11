@@ -355,7 +355,7 @@ const Documentos = ({ item, general, isConsulta }) => {
                             {documentosData.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
-                                        No hay Documentos.
+                                        No hay registros disponibles.
                                     </TableCell>
                                 </TableRow>
                             )}

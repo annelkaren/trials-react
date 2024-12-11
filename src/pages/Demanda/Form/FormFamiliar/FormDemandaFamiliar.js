@@ -250,7 +250,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     const { name, value } = event.target;
 
     const keys = name.split('.');
-    console.log(domicilioGeneralSeleccionado);
     
     if((name === "demandado.domicilio" || name === "actor.domicilio") && domicilioGeneralSeleccionado ){
       

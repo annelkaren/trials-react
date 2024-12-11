@@ -31,7 +31,7 @@ import {
   salidaDocumento,
 } from "../../Demanda/DemandaService";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { hasPermission } from "../../../shared/Util";
+import { hasPermission, hasRole } from "../../../shared/Util";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -186,7 +186,7 @@ const BandejaTable = ({
 
                     <TableCell align="center">
                       <Stack direction="row">
-                        {hasPermission("workflow-digitalizacion", "POST") && (
+                        {hasRole("DIGITALIZADOR,OFICIAL_MAYOR_OFICIALIA") && (
                           <Tooltip title="Digitalización">
                             {!item.hasFile && (
                               <PictureAsPdfIcon

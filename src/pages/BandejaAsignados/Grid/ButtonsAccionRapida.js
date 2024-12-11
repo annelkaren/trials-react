@@ -53,7 +53,6 @@ const ButtonsAccionRapida = ({
     };
 
     const handleAdjuntarPieza = (item) => {
-        console.log(item);
         const data = {
             carpetaId: item.carpetaId,
             expediente: item.expediente,
@@ -102,7 +101,7 @@ const ButtonsAccionRapida = ({
                     />
                 </Tooltip>
             }
-            {item.estatus !== "Turnado" &&
+            {/*{item.estatus !== "Turnado" &&
                 <Tooltip title={item.observaciones}>
                     <ObservacionesIcon
                       style={{ marginRight: '10px' }}
@@ -113,6 +112,8 @@ const ButtonsAccionRapida = ({
                     />
                 </Tooltip>
             }
+            */}
+            {/*
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
 
                 <Tooltip title="Publicar">
@@ -126,7 +127,8 @@ const ButtonsAccionRapida = ({
                     />
                 </Tooltip>
             }
-
+            */}
+            {/*
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Notificaciones">
                     <NotificationsIcon
@@ -139,7 +141,7 @@ const ButtonsAccionRapida = ({
                     />
                 </Tooltip>
             }
-
+            */}
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Turnar">
                     <SendIcon

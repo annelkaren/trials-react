@@ -52,7 +52,6 @@ export default function useMenuItems() {
                     'Content-Type': 'application/json',
                 },
             });
-
             sessionStorage.setItem("policies", JSON.stringify(response.data));
         } catch (error) {
             console.error('Error al obtener permisos:', error);

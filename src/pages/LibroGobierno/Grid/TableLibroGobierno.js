@@ -66,9 +66,6 @@ import {
                     <TableCell className="table-header">
                       {text.demandado}
                     </TableCell>
-                    <TableCell className="table-header">
-                      {text.Acciones}
-                    </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -83,20 +80,6 @@ import {
                       <TableCell>{item.tipoJuicio}</TableCell>
                       <TableCell>{item.actor}</TableCell>
                       <TableCell>{item.demandado}</TableCell>
-  
-                      <TableCell align="center">
-                        <Stack direction="row" justifyContent="center" alignItems="center">
-                        {item.tipoJuicio === "Familiar Oralidad" && (
-                          <Tooltip title="Agregar promociones">
-                            <InsertDriveFileIcon
-                              className="icon-color"
-                              onClick={(event) => {}}
-                              sx={{ cursor: 'pointer' }}
-                            />
-                          </Tooltip>
-                        )}
-                        </Stack>
-                      </TableCell>
                     </StyledTableRow>
                   ))}
                   {bandejas.length === 0 && (

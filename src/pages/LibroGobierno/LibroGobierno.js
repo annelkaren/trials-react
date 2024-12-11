@@ -158,15 +158,15 @@ const LibroGobierno = () => {
           <RadioGroup row value={filter} onChange={(e) => handleFilterChange(e.target.value)}>
             <FormControlLabel value="fechaExpediente" control={<Radio />} label="Fecha" />
             <FormControlLabel value="expediente" control={<Radio />} label="Expediente" />
-            <FormControlLabel value="actorDemandado" control={<Radio />} label="Actor o Demandado" />
-            <FormControlLabel value="cujus" control={<Radio />} label="CUJUS" />
+            <FormControlLabel value="actorDemandado" control={<Radio />} label="Actor o demandado" />
+            {/*<FormControlLabel value="cujus" control={<Radio />} label="CUJUS" />  */}
           </RadioGroup>
         </Box>
 
         {filter === "fechaExpediente" && (
           <Box display="flex" alignItems="center" mt={2} gap={2}>
           <TextField
-            label="Fecha Inicio"
+            label="Fecha inicio"
             type="date"
             value={fechaInicio}
             InputLabelProps={{ shrink: true }}
@@ -174,7 +174,7 @@ const LibroGobierno = () => {
             onChange={(e) => setFechaInicio(e.target.value)}
           />
           <TextField
-            label="Fecha Fin"
+            label="Fecha fin"
             type="date"
             value={fechaFin}
             InputLabelProps={{ shrink: true }}
@@ -200,7 +200,7 @@ const LibroGobierno = () => {
         {filter === "actorDemandado" && (
           <Box display="flex" alignItems="center" mt={2}>
             <TextField
-              label="Nombre del Actor o Demandado"
+              label="Nombre del actor o demandado"
               value={actorDemandado}
               onChange={(e) => setActorDemandado(e.target.value)}
               size="small"

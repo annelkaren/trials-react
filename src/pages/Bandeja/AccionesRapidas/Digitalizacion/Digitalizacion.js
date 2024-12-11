@@ -108,12 +108,12 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
       </Box>
       <Box>
         <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-          De clic en el botón "Cargar Archivo", posteriormente de clic en el botón de guardar.
+          De clic en el botón "Cargar archivo", posteriormente de clic en el botón de guardar.
         </Typography>
 
         <Box mt={2}>
           <Button variant="contained" component="label" className="button-save">
-            Cargar Archivo
+            Cargar archivo
             <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
           </Button>
         </Box>

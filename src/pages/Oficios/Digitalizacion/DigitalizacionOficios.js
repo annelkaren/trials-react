@@ -281,8 +281,8 @@ const DigitalizacionOficios = () => {
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
-                    <Tab label="General" />
-                    <Tab label="Oficio" />
+                    <Tab className="tab-lowercase" label="General" />
+                    <Tab className="tab-lowercase" label="Oficio" />
                 </Tabs>
             </Grid>
             <Grid item xs={4}></Grid>

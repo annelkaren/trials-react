@@ -46,13 +46,13 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
 
                 <Grid>
                     <Typography variant="body2" sx={{ fontWeight: "bold" }}>
-                        De clic en el botón "Cargar Archivo" para seleccionar un archivo PDF.
+                        De clic en el botón "Cargar archivo" para seleccionar un archivo PDF.
                     </Typography>
                 </Grid>
 
                 <Grid ml={2}>
                     <Button className='button-validation' variant="contained" component="label">
-                        Cargar Archivo
+                        Cargar archivo
                         <input
                             type="file"
                             accept="application/pdf"
