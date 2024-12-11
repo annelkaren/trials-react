@@ -145,7 +145,7 @@ export default function FormApelacion({
                         disabled={isDemandadoSelected}
                       />
                     </ListItemIcon>
-                    <ListItemText primary={`${actor.nombre} ${actor.apellidoPaterno} ${actor.apellidoMaterno}`} />
+                    <ListItemText primary={`${actor.nombre} ${actor.apellidoPaterno || ''} ${actor.apellidoMaterno || ''}`.trim()} />
                   </ListItemButton>
                 ))}
               </List>
@@ -167,7 +167,7 @@ export default function FormApelacion({
                         disabled={isActorSelected}
                       />
                     </ListItemIcon>
-                    <ListItemText primary={`${demandado.nombre} ${demandado.apellidoPaterno} ${demandado.apellidoMaterno}`} />
+                    <ListItemText primary={`${demandado.nombre} ${demandado.apellidoPaterno || ''} ${demandado.apellidoMaterno || ''}`.trim()} />
                   </ListItemButton>
                 ))}
               </List>
