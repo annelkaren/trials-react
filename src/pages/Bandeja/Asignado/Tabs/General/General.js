@@ -52,12 +52,25 @@ const demandTypeConfig = {
     }
 };
 
-const General = ({ general, setGeneral, isConsulta}) => {
+const General = ({  isConsulta}) => {
     const { getToken } = useContext(KeycloakConf);
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
-    const { item } = useItem();
+    const { item, setItem } = useItem();
 
+    const [general, setGeneral] = useState({
+        expediente: "",
+        tipoJuicio: "",
+        tipoCausa: "",
+        juezAsignado: "",
+        fechaPresentacion: "",
+        asunto: "",
+        tipoProcedimiento: "",
+        rubros: "",
+        etapaProcesal: "",
+        participantes: [],
+        razonDevolucion: ""
+    });
     const [tipoDemanda, setTipoDemanda] = useState("");
 
     const getTipoDemanda = (materia, tipoSistema, numExpediente) => {
@@ -101,6 +114,19 @@ const General = ({ general, setGeneral, isConsulta}) => {
         const token = getToken();
         try {
             const response = await fetchInfoExpediente(token, item.id);
+            let newItem = item;
+            newItem.juzgadoNombre = response.juzgadoNombre;
+            newItem.etapaProcesal = response.etapaProcesal;
+            console.log("nuevo item:", newItem);
+            
+            setItem(prevState => ({
+                ...prevState, // Mantenemos el estado anterior
+                juzgadoNombre: response.juzgadoNombre,
+                etapaProcesal: response.etapaProcesal
+            }));
+            
+            console.log("Item construido: ", item);
+            
             setGeneral(response);
             const tipoDemanda = getTipoDemanda(response.materia, response.tipoSistema, response.expediente);
             setTipoDemanda(tipoDemanda);

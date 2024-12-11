@@ -15,31 +15,15 @@ const Asignado = () => {
     const location = useLocation();
 
     const item = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    setItem(item)
+    
     const tabnav = location.state.tabnav || 0;
     const isConsulta = location.state.isConsulta || false;
 
-    useEffect(() => {
-        if (JSON.stringify(initialItem) !== JSON.stringify(item)) {
-          setItem(item);
-        }
-      }, [item, initialItem, setItem]);
+   
 
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
-
-    const [general, setGeneral] = useState({
-        expediente: "",
-        tipoJuicio: "",
-        tipoCausa: "",
-        juezAsignado: "",
-        fechaPresentacion: "",
-        asunto: "",
-        tipoProcedimiento: "",
-        rubros: "",
-        etapaProcesal: "",
-        participantes: [],
-        razonDevolucion: ""
-    });
 
     const accion1 = () => {
         alert("Accion 1 lista");
@@ -82,13 +66,13 @@ const Asignado = () => {
             </Tabs>
         </Grid>
 
-        {tabvalue === 0 && (<General  general={general} setGeneral={setGeneral} isConsulta={isConsulta}/>)}
+        {tabvalue === 0 && (<General  isConsulta={isConsulta}/>)}
 
-        {tabvalue === 1 && (<Documentos general={general} isConsulta={isConsulta}/>)}
+        {tabvalue === 1 && (<Documentos isConsulta={isConsulta}/>)}
 
-        {tabvalue === 2 && (<Acuerdos general={general} isConsulta={isConsulta} />)}
+        {tabvalue === 2 && (<Acuerdos isConsulta={isConsulta} />)}
 
-        {tabvalue === 3 && (<Audiencias general={general} isConsulta={isConsulta} />)}
+        {tabvalue === 3 && (<Audiencias isConsulta={isConsulta} />)}
 
         {tabvalue === 4 && (<Historico  />)}
 
