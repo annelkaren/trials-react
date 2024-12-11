@@ -277,8 +277,7 @@ function FormularioExhortos() {
                     {/* Button anexos */}
                     <Grid item xs={12}>
                       <Button
-  
-                       className='button-validation'
+                        className='button-validation'
                         startIcon={<AddCircleOutlineIcon />}
                         variant="contained"
                         onClick={handleAddAnexo}
