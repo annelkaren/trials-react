@@ -105,8 +105,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     label="Estado del oficio"
                     name="oficio.estatusAcuse"
                     disabled
-                    fullWidth
-                    value={formData.oficio.estatusAcuse}
+                    value={formData.oficio.estatusAcuse.charAt(0).toUpperCase() + formData.oficio.estatusAcuse.slice(1).toLowerCase() }
                 />
             </Grid>
 

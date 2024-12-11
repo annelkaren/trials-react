@@ -63,7 +63,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
-        console.log("Estoy por ingresar a acuerso");
+        
 
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, isSentencia: false }
@@ -99,7 +99,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
     const handlePDF = async (data) => {
         const token = getToken();
 
-        console.log(data);
+      
         try {
             const documento = await getDocumento(token, data.id);
             let blob = new Blob([documento], { type: "application/pdf" });
