@@ -166,10 +166,10 @@ const NotificacionTable = ({
 
                                     <TableCell align="left">
                                         <Tooltip title="Agregar nota">
-                                            <NoteIcon
+                                            <NoteIcon          
                                                 className="icon-color"
                                                 onClick={() => handleOpenModal(item.id, item.expediente, item.concepto)}
-                                                style={{ cursor: 'pointer' }}
+                                                style={{ cursor: 'pointer', marginRight: '10px'}}
                                             />
                                         </Tooltip>
                                     </TableCell>

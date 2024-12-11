@@ -122,6 +122,7 @@ const BandejaAudienciaTable = ({
                                                     <Tooltip title="Diferir">
                                                         <CalendarTodayIcon 
                                                             className='icon-color' 
+                                                            style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 handleOpenModal(item.id, item); 
@@ -132,6 +133,7 @@ const BandejaAudienciaTable = ({
                                                     <Tooltip title="Cancelar">
                                                         <DoDisturbAltIcon 
                                                             className='icon-color' 
+                                                            style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);
@@ -146,6 +148,7 @@ const BandejaAudienciaTable = ({
                                                     <Tooltip title="Reprogramar">
                                                         <CalendarTodayIcon 
                                                             className='icon-color' 
+                                                            style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab } });
@@ -156,6 +159,7 @@ const BandejaAudienciaTable = ({
                                                     <Tooltip title="Cancelar">
                                                         <DoDisturbAltIcon 
                                                             className='icon-color' 
+                                                            style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);

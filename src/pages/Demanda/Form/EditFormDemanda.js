@@ -6,6 +6,7 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
+import { getSello } from "../DemandaService";
 
 export default function EditFormDemanda() {
   const location = useLocation();
@@ -41,6 +42,13 @@ export default function EditFormDemanda() {
       try {
         await updateAnexos(token, documentoId, anexos, razonEdicion);
         showUpdateSnackbar('Registro actualizado con éxito', 'success');
+        const sello = await getSello(token, documentoId);
+        var blob = new Blob([sello], { type: "application/pdf" });
+        let link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "sello.pdf";
+        link.click();
+
       } catch (error) {
         showSnackbar('¡Algo salió mal!', 'error');
       }
