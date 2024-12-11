@@ -312,9 +312,7 @@ export default function RegistrosAntiguos({
   };
 
   const handleClose = () => {
-
-    navigate("/api/workflow/demanda");
-
+    navigate("/home");
   };
 
   const handleRemoveAnexo = (index) => {
@@ -328,7 +326,7 @@ export default function RegistrosAntiguos({
         handleClose={handleClose}
         fechaHoraActual={fechaHoraActual}
       />
-
+<Box className="box-sombra">
 
       <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
 
@@ -444,6 +442,8 @@ export default function RegistrosAntiguos({
           </Grid>
         </form>
       </>
+      </Box>
     </>
   );
+  
 }

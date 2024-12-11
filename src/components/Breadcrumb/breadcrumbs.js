@@ -112,6 +112,13 @@ const Breadcrumbs = () => {
     });
   }
 
+  if (location.pathname === '/api/workflow/exhorto/salida') {
+    filteredBreadcrumbs.push({
+      path: `/api/workflow/exhorto/salida/${expedienteSeleccionado}/${' / Agregar exhorto salida'}`,
+      label: expedienteSeleccionado,
+    });
+  }
+
   if (location.pathname === '/api/core/personal/edit') {
     filteredBreadcrumbs.splice(1, 0, { path: 'menuItem', label: 'Catálogo' });
     filteredBreadcrumbs.splice(2, 0, { path: '/api/core/personas', label: 'Personal' });
@@ -141,6 +148,13 @@ const Breadcrumbs = () => {
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Entrada' });
     filteredBreadcrumbs.push({ path: '/api/workflow/exhorto/edit', label: 'Exhorto' });
     filteredBreadcrumbs.push({ path: '/api/core/personal/edit', label: 'Corrección anexos' });
+  }
+
+  if (location.pathname === '/api/bandeja/listaestrado') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Lista Estrados' });
   }
   
 

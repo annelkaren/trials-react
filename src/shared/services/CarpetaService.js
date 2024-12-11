@@ -1,5 +1,4 @@
-import axios from 'axios';
-
+import axios from "../../api/axiosConfig";
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
 
 export const fetchCarpetaActorDemandado = async (token, data) => {
@@ -163,4 +162,84 @@ export const adjuntarPieza = async (token, data) => {
         throw error;
     }
   
+};
+
+export const fetchDocumentosAndPiezas = async (token, data, key) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
+  
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            },
+            params:{
+                key: key
+            }
+        });
+  
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener los documentos de la carpeta:', error);
+        throw error;
+    }
+  
+};
+
+export const acoplarPieza = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
+
+    try{
+        const response = await axios.post(url, {}, {
+            headers:{
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al actualizar la pieza:', error);
+        throw error;
+    }
+
+};
+
+export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') => {
+    try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/librogobierno`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        params: {
+          page,
+          size,
+          key,
+          sort: 'id,asc',
+        },
+      });
+
+      return response.data;
+    } catch (error) {
+      console.error('Error al obtener el libro de gobierno:', error);
+      throw error;
+    }
+};
+
+export const fetchCarpetaSentencia = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/sentencia`;
+
+    try{
+        const response = await axios.get(url, {
+            headers:{
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            params: data
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener los documentos de la carpeta:', error);
+        throw error;
+    }
+
 };

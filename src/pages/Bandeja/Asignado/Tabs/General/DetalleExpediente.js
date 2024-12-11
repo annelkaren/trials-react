@@ -24,9 +24,9 @@ import DetalleExhorto from './Detalle/Exhorto';
 const DetalleExpediente = ({  }) => {
   const navigate = useNavigate();
   const { getToken } = useContext(KeycloakConf);
-  const token = getToken();
+  const token = getToken(); 
   const location = useLocation();
-  const { item, general } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
+  const { item, general, isConsulta } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
@@ -77,20 +77,20 @@ const DetalleExpediente = ({  }) => {
     switch (tipoMateria) {
       case 'penal':
         if (tipoSistema === 'oral') 
-          return <DetallePenalOralidad formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio}/>;
-        return <DetallePenal formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio}/>;
+          return <DetallePenalOralidad formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
+        return <DetallePenal formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
       case 'laboral':
-        return <DetalleLaboral formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio}/>;
+        return <DetalleLaboral formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
       case 'mercantil':
-        return <DetalleMercantilCivil formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio}/>;
+        return <DetalleMercantilCivil formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
       case 'familiar':
         if (tipoSistema === 'oral') 
-          return <DetalleFamiliarOralidad formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio}/>;
-        return <DetalleFamiliar formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio}/>;
+          return <DetalleFamiliarOralidad formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
+        return <DetalleFamiliar formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
       case 'civil':
-        return <DetalleMercantilCivil formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio}/>;
+        return <DetalleMercantilCivil formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
       case 'exhorto':
-        return <DetalleExhorto formData={formData} setFormData={setFormData} general={general}/>;
+        return <DetalleExhorto formData={formData} setFormData={setFormData} general={general} isConsulta={isConsulta}/>;
       case 'default':
         return <></>;
       default:
@@ -166,6 +166,7 @@ const DetalleExpediente = ({  }) => {
             variant="contained" 
             onClick={handleSubmit} 
             className="button-save"
+            disabled={isConsulta}
           >
             Guardar
           </Button>

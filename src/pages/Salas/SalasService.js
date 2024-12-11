@@ -1,5 +1,4 @@
-import axios from 'axios';
-
+import axios from "../../api/axiosConfig";
 // Función para obtener todas las salas
 export const fetchSalas = async (token, page = 0, size = 10, sort = '', nombre = '') => {
   try {
@@ -105,6 +104,29 @@ export const findAllBloques = async (token) => {
     return response.data.content;
   } catch (error) {
     console.error('Error al listar los bloques:', error);
+    throw error;
+  }
+};
+
+
+export const fetchSalasbyJuzgado = async (token, idAudiencia, page = 0, size = 10, sort = '', nombre = '') => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/juzgado/${idAudiencia}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        page,
+        size,
+        sort,
+        nombre
+      },
+    });
+
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar salas:', error);
     throw error;
   }
 };

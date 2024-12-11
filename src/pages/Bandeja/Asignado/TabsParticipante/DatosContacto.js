@@ -1,20 +1,45 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid } from '@mui/material';
+import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormHelperText } from '@mui/material';
 import { fetchCatalogo } from '../../../../shared/services/CatalogoListService';
 import fetchPaises from '../../../../shared/services/PaisService';
 import { fetchEstados } from '../../../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
 import validCombinations from './validCombinations';
 
-const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona}) => {
+const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona, isEdit, showValidations, isDisabled}) => {
   const [tiposDomicilios, setTipoDomicilio] = useState([]);
   const [paisesResidencia, setPaisesResidencia] = useState([]);
   const [estados, setEstados] = useState([]);
   const [municipios, setMunicipios] = useState([]);
-  const [paisSeleccionado, setPaisSeleccionado] = useState("484");
-
+  const [paisSeleccionado, setPaisSeleccionado] = useState('');
+  const [paisMx, setPaisMx] = useState('');
   const [hideAllFields, setHideAllFields] = useState(false);
+  const [errors, setErrors] = useState({});
 
+  const validateFields = () => {
+    const newErrors = {};
+    if (!participante.pais) newErrors.pais = 'País de residencia es obligatorio';
+    if (!participante.estado) newErrors.estado = 'Estado es obligatorio';
+    if (!participante.municipio) newErrors.municipio = 'Ciudad es obligatorio';
+    if (!participante.codigoPostal || participante.codigoPostal.length !== 5) newErrors.codigoPostal = 'Código postal es obligatorio';
+    if (!participante.calle) newErrors.calle = 'Calle es obligatoria';
+    if (!participante.colonia) newErrors.colonia = 'Colonia es obligatoria';
+    if (!participante.numeroExterior) newErrors.numeroExterior = 'Número exterior es obligatorio';
+    if (!participante.numeroInterior) newErrors.numeroInterior = 'Número interior es obligatorio';
+    if (!participante.tipoDomicilio) newErrors.tipoDomicilio = 'Tipo de domicilio es obligatorio';
+    if (!participante.correoElectronico) newErrors.correoElectronico = 'Correo electrónico es obligatorio';
+    if (!participante.telefono) newErrors.telefono = 'Teléfono es obligatorio';
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  useEffect(() => {
+    if (showValidations) {
+      validateFields();
+    }
+  }, [showValidations]);
+  
   useEffect(() => {
     const combinationKey = `${tipoSeleccionado}_${tipoPersona}`;
     const selectedType = validCombinations[combinationKey];
@@ -29,14 +54,14 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
   
   const handleInputChange = (e) => {
     const { name, value } = e.target;
+
     onInputChange(name, value); 
   
     if (name === 'pais') {
-      setPaisSeleccionado(value); 
-     
-      if (value === "484") {
-        loadEstados(); 
-        loadMunicipios(""); 
+      setPaisSeleccionado(value);
+      if (value === paisMx?.id) {
+        loadEstados();  
+       
       } else {
         onInputChange('estado', '');
         onInputChange('municipio', '');
@@ -44,7 +69,8 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         setMunicipios([]);
       }
     }  else if (name === 'estado') {
-      if (paisSeleccionado === "484" && value) {
+
+      if (paisSeleccionado === paisMx?.id && value) {
         const estadoSeleccionado = estados.find(estado => estado.name === value);
         if (estadoSeleccionado) {
           loadMunicipios(estadoSeleccionado.id);
@@ -53,6 +79,8 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         setMunicipios([]); 
       }
     }
+
+    validateFields();
   };
 
   const loadTiposDomicilio = async () => {
@@ -68,6 +96,14 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
     try {
       const paisesResidenciaData = await fetchPaises(token);
       setPaisesResidencia(paisesResidenciaData);
+      const paisMx = paisesResidenciaData.find((pais)=> pais.codeAlpha2 === 'MX');
+      
+      if(paisMx ) {
+        setPaisSeleccionado(paisMx.id);
+        setPaisMx(paisMx);
+        onInputChange('pais', paisMx.id); 
+      }
+      
     } catch (error) {
       console.error('Error al obtener paises:', error);
     }
@@ -78,9 +114,25 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
       const estadosData = await fetchEstados(token);
       setEstados(estadosData);
     } catch (error) {
-      console.error('Error al obtener los estados:', error);
+      console.error("Error al cargar estados:", error);
     }
   };
+  
+  useEffect(() => {
+    if (paisSeleccionado === paisMx?.id) {
+      loadEstados();
+    }
+  }, [paisSeleccionado, paisMx]);
+  
+  useEffect(() => {
+    if (estados.length > 0 && participante?.estado) {
+      const nombreEstado = participante.estado;
+      const currentEstado = estados.find((estado) => estado?.name === nombreEstado);
+      if (currentEstado) {
+        loadMunicipios(currentEstado.id);
+      }
+    }
+  }, [estados, participante?.estado]);
 
   const loadMunicipios = async (estadoId) => {
     try {
@@ -95,13 +147,12 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
     loadTiposDomicilio();
     loadPaises();
     loadEstados();
-    loadMunicipios();
   }
   
   useEffect(() => {
     loadData();
   }, [token]);
-
+  
   return (
     <Box p={4} sx={{ width: '100%' }}>
       <Grid container spacing={2} sx={{ width: '100%' }}>
@@ -114,23 +165,24 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             <InputLabel>País de residencia</InputLabel>
             <Select
               name="pais"
-              value={participante.pais || paisSeleccionado}
+              value={paisSeleccionado || ''}
               onChange={handleInputChange}
               label="País de residencia"
-              
+              disabled={isDisabled}
             >
                {paisesResidencia.map((pais) => (
-                <MenuItem key={pais.codeNumeric} value={pais.codeNumeric}>{pais.nombre}</MenuItem>
+                <MenuItem key={pais.id} value={pais.id}>{pais.nombre}</MenuItem>
               ))}
             </Select>
+            <FormHelperText>{errors.pais}</FormHelperText>
           </FormControl>
         
         </Grid>
 
         {/* Columna 2: Estado */}
         <Grid item xs={12} md={4}>
-        <FormControl fullWidth sx={{ marginBottom: 2 }}>
-    {paisSeleccionado === "484" ? (
+        <FormControl fullWidth sx={{ marginBottom: 2 }}  error={!!errors.estado}>
+      {paisSeleccionado === paisMx?.id ? (
       <React.Fragment>
         <InputLabel>Estado</InputLabel>
         <Select
@@ -138,6 +190,9 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
           value={participante.estado || ''}
           onChange={handleInputChange}
           label="Estado"
+          error={!!errors.estado}
+          helperText={errors.estado} 
+          disabled={isDisabled}
         >
           {estados.map((estado) => (
             <MenuItem key={estado.id} value={estado.name}>
@@ -145,6 +200,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             </MenuItem>
           ))}
         </Select>
+        <FormHelperText>{errors.estado}</FormHelperText>
       </React.Fragment>
     ) : (
       <TextField
@@ -152,7 +208,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         name="estado"
         value={participante.estado || ''}
         onChange={handleInputChange}
-        label="Estado" 
+        label="Estado"
+        error={!!errors.municipio}
+        helperText={errors.municipio} 
+        disabled={isDisabled}
       />
     )}
   </FormControl>
@@ -160,8 +219,8 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
 
 {/* Columna 3: Municipio/Ciudad */}
 <Grid item xs={12} md={4}>
-  <FormControl fullWidth sx={{ marginBottom: 2 }}>
-    {paisSeleccionado === "484" ? (
+  <FormControl fullWidth sx={{ marginBottom: 2 }} error={!!errors.municipio}>
+    {paisSeleccionado === paisMx?.id ? (
       <React.Fragment>
         <InputLabel>Ciudad</InputLabel>
         <Select
@@ -169,13 +228,15 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
           value={participante.municipio || ''}
           onChange={handleInputChange}
           label="Ciudad"
+          disabled={isDisabled}
         >
           {municipios.map((municipio) => (
             <MenuItem key={municipio.id} value={municipio.name}>
               {municipio.name}
             </MenuItem>
-          ))}
+          ))} 
         </Select>
+        <FormHelperText>{errors.municipio}</FormHelperText>
       </React.Fragment>
     ) : (
       <TextField
@@ -184,6 +245,9 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
         value={participante.municipio || ''}
         onChange={handleInputChange}
         label="Ciudad" 
+        error={!!errors.municipio}
+        helperText={errors.municipio} 
+        disabled={isDisabled}
       />
     )}
   </FormControl>
@@ -197,7 +261,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.codigoPostal}
             onChange={handleInputChange}
             label="Código postal"
-            sx={{ marginBottom: 2 }}
+            sx={{ marginBottom: 2, '& .MuiInputBase-root': { borderColor: errors.codigoPostal ? 'red' : '' } }}
+            error={!!errors.codigoPostal} 
+            helperText={errors.codigoPostal} 
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -209,7 +276,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.colonia}
             onChange={handleInputChange}
             label="Colonia"
+            error={!!errors.colonia} 
+            helperText={errors.colonia} 
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -221,7 +291,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.calle}
             onChange={handleInputChange}
             label="Calle"
+            error={!!errors.calle} 
+            helperText={errors.calle} 
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -233,7 +306,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.numeroExterior}
             onChange={handleInputChange}
             label="Número exterior"
+            error={!!errors.numeroExterior} 
+            helperText={errors.numeroExterior} 
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -245,24 +321,33 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.numeroInterior}
             onChange={handleInputChange}
             label="Número interior"
+            error={!!errors.numeroInterior} 
+            helperText={errors.numeroInterior}
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
         {/* Columna 1: Tipo de Domicilio */}
         <Grid item xs={12} md={4}>
-          <FormControl fullWidth sx={{ marginBottom: 2 }}>
+          <FormControl fullWidth sx={{ marginBottom: 2 }} error={!!errors.estado}>
             <InputLabel>Tipo de domicilio</InputLabel>
             <Select
               name="tipoDomicilio"
-              value={participante.tipoDomicilio || ''}
+              value={participante.tipoDomicilio ?? ''}
               onChange={handleInputChange}
               label="Tipo de domicilio"
+              error={!!errors.tipoDomicilio} 
+              helperText={errors.tipoDomicilio}
+              disabled={isDisabled}
             >
               {tiposDomicilios.map((tipo) => (
-                <MenuItem key={tipo.clave} value={tipo.clave}>{tipo.etiqueta}</MenuItem>
+                <MenuItem key={tipo.clave} value={tipo.clave}>
+                  {tipo.etiqueta}
+                </MenuItem>
               ))}
             </Select>
+            <FormHelperText>{errors.tipoDomicilio}</FormHelperText>
           </FormControl>
         </Grid>
 
@@ -274,8 +359,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.correoElectronico}
             onChange={handleInputChange}
             label="Correo electrónico"
-            required
+            error={!!errors.correoElectronico} // Mostrar error si hay un error en el campo
+            helperText={errors.correoElectronico || ''}
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
         </Grid>
 
@@ -287,7 +374,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
             value={participante.telefono}
             onChange={handleInputChange}
             label="Teléfono"
+            error={!!errors.telefono} 
+            helperText={errors.telefono}
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
           />
           
         </Grid>

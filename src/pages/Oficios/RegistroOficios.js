@@ -263,11 +263,18 @@ const RegistroOficios = () => {
     return (
         <>
             <Acciones accion1={validacionCampos} accion2={ handleCerrar } />
-            <Grid container spacing={2}>
+            <Grid container spacing={2}       sx={{
+                borderRadius: '8px', 
+                boxShadow: '0px 0px 12px 0px hsl(0deg 0% 0% / 18%)',
+                padding: '20px', 
+                marginBottom: '20px', 
+                backgroundColor: 'white',
+            }}>
 
                 <Grid item xs={12} sm={12} mb={2}>
-                    <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}>
-                        <FormLabel component="legend">Tipo de oficio:</FormLabel>
+                    <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}
+                    >
+                        <FormLabel component="legend"><h2 >Tipo de oficio:</h2></FormLabel>
                         <ToggleButtonGroup
                             color="primary"
                             value={formdata.tipoOficio}
@@ -344,6 +351,7 @@ const RegistroOficios = () => {
 
                         <Grid item xs={12} mb={4}>
                             <Button
+                                className='button-validation'
                                 variant="contained"
                                 color="primary"
                                 onClick={handleValidate}

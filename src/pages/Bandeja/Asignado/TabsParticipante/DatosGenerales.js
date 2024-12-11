@@ -6,14 +6,14 @@
   import { useLocation } from 'react-router-dom';
   import fetchListTipoPartes from '../../../TipoPartes/TipoPartesService';
   import { fetchPersonasDocumento } from '../../../Personas/PersonasService';
-
-  // props de AgregarParticipante
+ 
   const DatosGenerales = ({
     participante, 
     onInputChange, 
     handleFechaNacimientoChange, 
     token,
-    handleTipoChange
+    onNombreTipoChange,
+    isDisabled
   }) => {
     
     const location = useLocation();
@@ -26,12 +26,13 @@
     const [enRepresentacion, setEnRepresentacion] = useState([]); 
     const [tipos, setTipos] = useState([]); 
     const [errors, setErrors] = useState("");
-
+    
     const curpRegex =
   /^[A-Z]{1}[AEIOU]{1}[A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM]{1}[A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]{1}[0-9]{1}$/;
 
   const rfcRegex =
   /^([A-ZÑ&]{3,4})[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])([A-Z0-9]{3})?$/;
+
 
     const [item, setItem] = useState(() => {
       const storedItem = localStorage.getItem('currentItem');
@@ -44,11 +45,21 @@
       }
     }, [locationItem]);
 
-    const tipoPersona = participante.tipoPersona ;
-    const tipo = participante.tipo ;
+    const tipoPersona = participante.tipoPersona;
+    const tipo = participante.tipo;
 
-    const camposVisibles = validCombinations[`${tipo}_${tipoPersona}`] || [];  
-    
+    const getNombreTipoById = (id) => {
+      const tipoEncontrado = tipos.find(tipo => tipo.id === id);
+      return tipoEncontrado ? tipoEncontrado.nombre : 'Tipo no encontrado';
+  };
+
+  const nombreTipo = getNombreTipoById(tipo);
+  useEffect(() => {
+    onNombreTipoChange(nombreTipo);
+}, [nombreTipo, onNombreTipoChange]);
+
+    const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];  
+  
     const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);
 
     const handleInputChange = (e) => {
@@ -110,14 +121,22 @@
     }
   };
 
-    const getTipoParte = (tipo) => {
-      if (tipo.includes("Actor")) {
-          return "Actor";
-      }
-      if (tipo.includes("Demandado")) {
-          return "Demandado";
-      }
-      return tipo; 
+
+  const getTipoParte = (tipo) => {
+    const nombreObtenido = getNombreTipoById(tipo)
+    let newTipo;   
+
+    const tipoStr = nombreObtenido.toLowerCase(); 
+
+    if (tipoStr.includes("actor")) {
+      newTipo = "Actor";  
+    }
+    
+    if (tipoStr.includes("demandado")) {
+      newTipo = "Demandado";  
+    }
+
+    return newTipo;
   };
 
     const loadEnRepresentacion = async () => {
@@ -125,7 +144,7 @@
         setEnRepresentacion([]); 
         return;
       }
-  
+
       try {
        const data = await fetchPersonasDocumento(token, item.id, getTipoParte(participante.tipo));
         setEnRepresentacion(data);
@@ -159,10 +178,10 @@
       loadEnRepresentacion();
       loadTipos();
     },[item]);
-
+  
     useEffect(() => {
       loadEnRepresentacion();
-    }, [participante.tipo, participante.tipoPersona]); 
+    }, [participante.tipo, participante.tipoPersona]);
 
     return (
       <Box p={4}>
@@ -172,12 +191,13 @@
               <InputLabel>Tipo</InputLabel>
               <Select
                 name="tipo"
-                value={participante.tipo || ''}
-                onChange={(e) => handleTipoChange(e.target.value)}
+                value={participante.tipo ?? ''}
+                onChange={(e) => onInputChange('tipo', e.target.value)}
                 label="Tipo"
+                disabled={isDisabled}
               >
                 {tipos.map((tipo) => (
-                  <MenuItem key={tipo.id} value={tipo.nombre}>
+                  <MenuItem key={tipo.id} value={tipo.id}>
                     {tipo.nombre}
                   </MenuItem>
                 ))}
@@ -191,8 +211,8 @@
               value={participante.nombre}
               onChange={handleInputChange}
               label="Nombre"
-              required
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
             )}
 
@@ -204,6 +224,7 @@
               onChange={handleInputChange}
               label="Pseudónimo"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
             )}
 
@@ -212,9 +233,11 @@
               <InputLabel>Nacionalidad</InputLabel>
               <Select
                 name="nacionalidad"
-                value={participante.nacionalidad}
+                value={participante.nacionalidad?.id || participante.nacionalidad || ''}
+
                 onChange={handleInputChange}
                 label="Nacionalidad"
+                disabled={isDisabled}
               >
                 {nacionalidades.map((nacionalidad) => (
                 <MenuItem key={nacionalidad.id} value={nacionalidad.id}>
@@ -233,10 +256,10 @@
              onChange={handleInputChange}
              onBlur={(e) => validateRFC(e.target.value)}
              label="RFC"
-             required
              error={!!errors.rfc}
              helperText={errors.rfc || ""}
              sx={{ marginBottom: 2 }}
+             disabled={isDisabled}
            />
             )}
 
@@ -248,6 +271,7 @@
               onChange={handleInputChange}
               label="Cédula profesional"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
             )}
           </Grid>
@@ -258,12 +282,13 @@
               <InputLabel>Tipo de persona</InputLabel>
               <Select
                 name="tipoPersona"
-                value={participante.tipoPersona}
+                value={participante.tipoPersona || ''}
                 onChange={handleInputChange}
                 label="Selecciona tipo de persona"
+                disabled={isDisabled}
               >
-                <MenuItem value="Fisica">Fisica</MenuItem>
-                <MenuItem value="Moral">Moral</MenuItem>
+                <MenuItem value="fisica">Física</MenuItem>
+                <MenuItem value="moral">Moral</MenuItem>
               </Select>
             </FormControl>
             
@@ -271,10 +296,11 @@
             <TextField
               fullWidth
               name="apellidoPaterno"
-              value={participante.apellidoPaterno}
+              value={participante.apellidoPaterno || ''}
               onChange={handleInputChange}
               label="Apellido paterno"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
               {isFieldVisible('sexo') && (
@@ -282,9 +308,10 @@
               <InputLabel>Sexo</InputLabel>
               <Select
                 name="sexo"
-                value={participante.sexo}
+                value={participante.sexo || ''}
                 onChange={handleInputChange}
                 label="Sexo"
+                disabled={isDisabled}
               >
                 {sexos.map((sexo, index) => (
                   <MenuItem key={index} value={sexo}>
@@ -298,24 +325,25 @@
             <TextField
               fullWidth
               name="edad"
-              value={participante.edad}
+              value={participante.edad || ''}
               label="Edad"
               disabled
               sx={{ marginBottom: 2 }}
+
             />
           )}
             {isFieldVisible('curp') && (
              <TextField
              fullWidth
              name="curp"
-             value={participante.curp || ""}
+             value={participante.curp || ''}
              onChange={handleInputChange}
              onBlur={(e) => validateCURP(e.target.value)}
              label="CURP"
-             required
              error={!!errors.curp}
              helperText={errors.curp || ""}
              sx={{ marginBottom: 2 }}
+             disabled={isDisabled}
            />
           )}
             {isFieldVisible('tipoDefensor') && (
@@ -323,9 +351,10 @@
               <InputLabel>Tipo de defensor</InputLabel>
               <Select
                 name="tipoDefensor"
-                value={participante.tipoDefensor || ''}
+                value={participante.tipoDefensor ?? ''}
                 onChange={handleInputChange}
                 label="Tipo de defensor"
+                disabled={isDisabled}
               >
               {tiposDefensores.map((tipoDefensor) => (
                 <MenuItem key={tipoDefensor.clave} value={tipoDefensor.clave}>
@@ -344,10 +373,11 @@
             <TextField
               fullWidth
               name="razonSocial"
-              value={participante.razonSocial}
+              value={participante.razonSocial || ''}
               onChange={handleInputChange}
               label="Razón social"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
             {isFieldVisible('fechaNacimiento') && (
@@ -355,16 +385,16 @@
             fullWidth
             type="date"
             name="fechaNacimiento"
-            value={participante.fechaNacimiento}
+            value={participante.fechaNacimiento || ''}
             onChange={handleFechaNacimientoChange}
-            required
             label="Fecha de nacimiento"
             sx={{ marginBottom: 2 }}
+            disabled={isDisabled}
             inputProps={{
               max: new Date().toISOString().split('T')[0]
             }}
             InputLabelProps={{
-              shrink: true // Esto hace que el label siempre esté encima, incluso con el tipo 'date'
+              shrink: true 
             }}
           />
           )}
@@ -373,10 +403,11 @@
             <TextField
               fullWidth
               name="apellidoMaterno"
-              value={participante.apellidoMaterno}
+              value={participante.apellidoMaterno || ''}
               onChange={handleInputChange}
               label="Apellido materno"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
 
@@ -385,9 +416,10 @@
               <InputLabel>Estado civil</InputLabel>
               <Select
                 name="estadoCivil"
-                value={participante.estadoCivil}
+                value={participante.estadoCivil ?? ''}
                 onChange={handleInputChange}
                 label="Estado civil"
+                disabled={isDisabled}
               >
                 {estadosCiviles.map((estado) => (
                 <MenuItem key={estado.clave} value={estado.clave}>
@@ -402,12 +434,13 @@
             <InputLabel>En representación de</InputLabel>
             <Select
               name="enRepresentacion"
-              value={participante.enRepresentacion}
+              value={participante.enRepresentacion || ''}
               onChange={handleInputChange}
               label="En representación de"
+              disabled={isDisabled}
             >
                {(enRepresentacion ?? []).map((representacion) => (
-                <MenuItem key={representacion.id} value={representacion.nombreCompleto}>
+                <MenuItem key={representacion.id} value={representacion.id}>
                   {representacion.nombreCompleto}
                 </MenuItem>
               ))}
@@ -418,10 +451,11 @@
             <TextField
               fullWidth
               name="adscripcion"
-              value={participante.adscripcion}
+              value={participante.adscripcion || ''}
               onChange={handleInputChange}
               label="Adscripción"
               sx={{ marginBottom: 2 }}
+              disabled={isDisabled}
             />
           )}
           </Grid>

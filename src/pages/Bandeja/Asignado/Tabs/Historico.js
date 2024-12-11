@@ -1,52 +1,31 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import { useEffect, useState } from "react";
-import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { useContext, useEffect, useState } from "react";
 import RefreshButton from "../../../../components/Button/RefreshButton";
+import keycloakConf from "../../../../api/keycloakConf";
+import { getTurnados } from "../../../../shared/services/MovimientoService";
 
-const Historico = () => {
-    const [pageable, setPageable] = useState([]);
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(25);
+const Historico = ({ item }) => {
+    const { getToken } = useContext(keycloakConf);
     const [historico, setHistorico] = useState([]);
-    const [open, setOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         loadHistorico();
     }, []);
 
     const loadHistorico = async () => {
+        setLoading(true);
+        const token = getToken();
+
         try {
-            const historicoData = {
-                content: [
-                    { origen: "Oficialia comun", destino: "Oficialia Mayor", fechaEnvio: new Date().toISOString(), fechaRecepcion: new Date().toISOString(), conceptoEnvio: "Distribuir", conceptoRecepcion: "Distribuir", diasTermino: 1 }
-                ],
-                page: {
-                    number: 0,
-                    size: 25,
-                    totalElements: 4,
-                    totalPages: 1
-                }
-            }
-
-            setHistorico(historicoData.content);
-            setPageable(historicoData.page);
+            const historicoData = await getTurnados(token, item.carpetaId);
+            setHistorico(historicoData);
         } catch (error) {
-
+            console.error(error);
         } finally {
-
+            setLoading(false);
         }
     }
-
-
-    // Función para abrir el modal
-    const handleOpen = () => {
-        setOpen(true);
-    };
-
-    // Función para cerrar el modal
-    const handleClose = () => {
-        setOpen(false);
-    };
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         '&:nth-of-type(odd)': {
@@ -65,13 +44,6 @@ const Historico = () => {
                 </Box>
             </Box>
             <Paper sx={{ width: '100%', mb: 2 }}>
-                <PaginationGeneric
-                    pageable={pageable}
-                    page={page}
-                    setPage={setPage}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
@@ -88,45 +60,28 @@ const Historico = () => {
                         </TableHead>
                         <TableBody>
                             {historico.map((historico) => (
-                                <StyledTableRow key={historico.id} hover style={{ cursor: 'pointer' }}>
+                                <StyledTableRow hover>
                                     <TableCell>{historico.origen}</TableCell>
                                     <TableCell>{historico.destino}</TableCell>
-                                    <TableCell>{historico.fechaEnvio}</TableCell>
-                                    <TableCell>{historico.fechaRecepcion}</TableCell>
+                                    <TableCell>{historico.envio}</TableCell>
+                                    <TableCell>{historico.recepcion}</TableCell>
                                     <TableCell>{historico.conceptoEnvio}</TableCell>
                                     <TableCell>{historico.conceptoRecepcion}</TableCell>
-                                    <TableCell>{historico.diasTermino}</TableCell>
+                                    <TableCell>{historico.duration}</TableCell>
 
                                 </StyledTableRow>
                             ))}
                             {historico.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center">
-                                        No hay Actores.
+                                        No hay turnados.
                                     </TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
                     </Table>
                 </TableContainer>
-                <PaginationGeneric
-                    pageable={pageable}
-                    page={page}
-                    setPage={setPage}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
             </Paper>
-
-            <Dialog open={open} onClose={handleClose}>
-                <DialogTitle>Modal</DialogTitle>
-                <DialogContent>
-                    CONTENIDO POR CONFIRMAR
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleClose} color="primary">Cerrar</Button>
-                </DialogActions>
-            </Dialog>
         </Box>
     );
 }

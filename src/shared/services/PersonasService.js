@@ -16,17 +16,13 @@ export const fetchEncargadosCarrito = async (token) => {
     }
 };
 
-export const fetchPersonalTurnado = async (token, pageable) => {
+export const fetchPersonalTurnado = async (token) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/turnado`, {
             headers: {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json',
-            },
-            params: {
-                page: pageable.page,
-                size: pageable.size,
-            },
+            }
         });
         return response.data;
     } catch (error) {

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from "react-router-dom";
 import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../components/Pagination/PaginationGeneric";
 import text from '../../assets/Glosario';
@@ -25,20 +26,33 @@ const BandejaAudienciaTable = ({
     setRowsPerPage,
     handleRefresh,
     token,
-    isTab
+    isTab,
+    isPieza = false,
+    isConsulta,
+    hasNotEtapaProcesal = false,
+    itemAsignado
 }) => {
 
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const navigate = useNavigate();
 
-    const handleOpenModal = (id) => {
+    const handleOpenModal = (id, item) => {
         setSelectedId(id);
+        setSelectedItem(item);
         setModalOpen(true);
     };
 
     const handleCloseModal = () => {
         setModalOpen(false);
         setSelectedId(null);
+    };
+
+    const handleRowClick = (item) => {
+        if (!(isPieza || hasNotEtapaProcesal)) {
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab }, isConsulta });
+        }
     };
 
     return (
@@ -70,7 +84,7 @@ const BandejaAudienciaTable = ({
                                     <TableCell className='table-header'>{text.FechaHora}</TableCell>
                                 )}
                                 <TableCell className='table-header'>{text.Estatus}</TableCell>
-                                <TableCell className='table-header'>{text.Acciones}</TableCell>
+                                {!(isPieza || hasNotEtapaProcesal) && <TableCell className='table-header'>{text.Acciones}</TableCell>}
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -83,7 +97,8 @@ const BandejaAudienciaTable = ({
                                     <StyledTableRow
                                         key={item.id}
                                         hover
-                                        style={{ cursor: 'pointer' }}>
+                                        style={{ cursor: 'pointer' }}
+                                        onClick={() => handleRowClick(item)}>
                                         <TableCell>{item.tipoAudiencia.charAt(0).toUpperCase() + item.tipoAudiencia.slice(1).toLowerCase()}</TableCell>
                                         <TableCell>{item.juez}</TableCell>
                                         {!isTab && (
@@ -101,22 +116,30 @@ const BandejaAudienciaTable = ({
                                             </TableCell>
                                         )}
                                         <TableCell>{item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}</TableCell>
+                                        {!(isPieza || hasNotEtapaProcesal) && (
                                         <TableCell>
                                             {item.estatus === "PROGRAMADA" && (
                                                 <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
                                                     <Tooltip title="Diferir">
                                                         <CalendarTodayIcon 
                                                             className='icon-color' 
-                                                            onClick={() => handleOpenModal(item.id)} 
+                                                            style={{ marginRight: '10px' }}
+                                                            onClick={(event) => {
+                                                                event.stopPropagation();
+                                                                handleOpenModal(item.id, item); 
+                                                            }}
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
                                                         <DoDisturbAltIcon 
                                                             className='icon-color' 
+                                                            style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);
                                                             }} 
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                 </Box>
@@ -126,21 +149,29 @@ const BandejaAudienciaTable = ({
                                                     <Tooltip title="Reprogramar">
                                                         <CalendarTodayIcon 
                                                             className='icon-color' 
-                                                            onClick={() => {}} // TODO redirigir a la pantalla correspondiente
+                                                            style={{ marginRight: '10px' }}
+                                                            onClick={(event) => {
+                                                                event.stopPropagation();
+                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado  } });
+                                                            }}
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title="Cancelar">
                                                         <DoDisturbAltIcon 
                                                             className='icon-color' 
+                                                            style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 onDelete(item.id);
                                                             }} 
+                                                            disabled={isConsulta}
                                                         />
                                                     </Tooltip>
                                                 </Box>
                                             )}
                                         </TableCell>
+                                        )}
                                     </StyledTableRow>
                                 );
                             })}
@@ -167,8 +198,11 @@ const BandejaAudienciaTable = ({
                 open={modalOpen}
                 onClose={handleCloseModal}
                 id={selectedId}
+                item={selectedItem}
                 handleRefresh={handleRefresh}
                 token={token}
+                isTab={isTab}
+                itemAsignado={itemAsignado}
             />
         </Box>
     )

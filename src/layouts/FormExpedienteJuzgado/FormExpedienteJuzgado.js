@@ -6,16 +6,16 @@ import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled = false}) => {
+const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado=true, isEditAmparo}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const [currentDateTime, setCurrentDateTime] = useState('');
   const { getToken } = useContext(keycloakConf);
   const mostrarActual = irAruta ? true:false;
-
-  useEffect(() => {
+  
+  useEffect(() => { 
     loadJuzgados();
-    
+
     const interval = setInterval(() => {
       const now = new Date();
       setCurrentDateTime(now.toLocaleString());
@@ -23,8 +23,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
     return () => clearInterval(interval);
   }, [getToken]);
-
-
+  
   const loadJuzgados = async () => {
     try {
       const token = getToken();
@@ -65,11 +64,24 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
   const [date, time] = currentDateTime.split(', ');
 
+   useEffect(() => {
+    if(isEditAmparo){
+      if (
+        formData?.expediente?.trim() &&
+        formData?.year?.trim() &&
+        formData?.juzgado &&
+        !isDisabled
+      ) {
+        handleValidate();
+      }
+    }
+  }, [isEditAmparo, handleValidate]);
+
   return (
     <form>
-      <Acciones accion1={handleSubmit} accion2={handleCancel}/>
+      <Acciones textoBoton1={"Publicar"} accion1={handleSubmit} accion2={ handleCancel }/>
 
-      <Grid container spacing={2} sx={{ marginTop: 1 }}>
+      <Grid container spacing={2} sx={{ marginTop: 1 }} className='box-sombra'>
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <TextField
@@ -92,14 +104,14 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         <Grid item xs={12} sm={6} md={4}>
           <FormControl fullWidth variant="outlined">
             <TextField
-              name="año"
+              name="year"
               label="Año"
               variant="outlined"
               fullWidth
-              value={formData?.año || ''}
+              value={formData?.year || ''}
               onChange={handleChange}
-              error={!!errorMessages.año}
-              helperText={errorMessages.año}
+              error={!!errorMessages.year}
+              helperText={errorMessages.year}
               onInput={(e) => {
                 e.target.value = e.target.value.replace(/[^0-9]/g, '');  // Solo permite números
               }}
@@ -110,29 +122,31 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         </Grid>
 
         <Grid item xs={12} sm={6} md={4}>
-          <Autocomplete
-            options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-            getOptionLabel={(option) => option.nombre || ''}
-            groupBy={(option) => option.materia}
-            value={formData?.juzgado || null}
-            onChange={handleJuzgadoChange}
-            disabled={mostrarActual}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Juzgado"
-                variant="outlined"
-                error={!!errorMessages.juzgado}
-                helperText={errorMessages.juzgado}
-              />
-            )}
-          />
+          {showJuzgado && (
+            <Autocomplete
+              options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+              getOptionLabel={(option) => option.nombre || ''}
+              groupBy={(option) => option.materia}
+              value={formData?.juzgado || null}
+              onChange={handleJuzgadoChange}
+              disabled={mostrarActual}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Juzgado"
+                  variant="outlined"
+                  error={!!errorMessages.juzgado}
+                  helperText={errorMessages.juzgado}
+                />
+              )}
+            />
+          )}
         </Grid>
-      </Grid>
-      {!isDisabled && (
+        {!isDisabled && (
         <Grid container spacing={2} sx={{ marginTop: 2,  marginBottom: 6}}>
           <Grid item xs={12}>
               <Button
+                className='button-validation'
                 variant="contained"
                 color="primary"
                 onClick={handleValidate}
@@ -142,6 +156,8 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
           </Grid>
         </Grid>
       )}
+      </Grid>
+
     </form>
   );
 };

@@ -1,24 +1,27 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Typography, TextField, Select, MenuItem, Checkbox, FormControlLabel, Button, FormControl, FormHelperText } from "@mui/material";
+import { Modal, Box, Typography, TextField, Select, MenuItem, Autocomplete, FormControlLabel, Button, FormControl, FormHelperText, RadioGroup, Radio, FormLabel, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { fetchPiezas } from '../../shared/services/CarpetaService';
 import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
 import { createPiezas } from '../../shared/services/CarpetaService';
 import { adjuntarPieza } from '../../shared/services/CarpetaService';
 import { fetchCatalogos } from '../../shared/services/CarpetaService';
 import { getCaratulaPieza } from '../../shared/services/DocumentoService';
+import { adjuntarPromocion } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
 const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [selectedTipoPieza, setSelectedTipoPieza] = useState(null);
   const [selectedPieza, setSelectedPieza] = useState(null);
-  const [numPieza, setNumeroPieza] = useState(null);
-  const [catalogoTipoPiezas, setCatalogTipoPiezas] = useState([]);
-  const [listaPiezas, setListaPiezas] = useState([{id:"NP", numeroPieza:"Pieza Nueva", tipoPieza:"Pieza Nueva"}]);
+  const [numPieza, setNumPieza] = useState("----");
+  const [catalogoTipoPiezas, setCatalogoTipoPiezas] = useState([]);
+  const [listaPiezas, setListaPiezas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState({});
   const { getToken } = useContext(keycloakConf);
   const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const [ tipoDocAdjuntar, setTipoDocAdjuntar ] =useState(null);
+  const [disableTipoDoc, setDisableTipoDoc] = useState(false);
 
   const token = getToken();
 
@@ -26,9 +29,11 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     if (open) {
       const loadCatalogoTipoPiezas = async () => {
         setLoading(true);
+        setSelectedPieza(null);
+        setListaPiezas([]);
         try {
           const response = await fetchCatalogos(token, "catalogoTipoPiezas")
-          setCatalogTipoPiezas(response);
+          setCatalogoTipoPiezas(response);
         } catch (err) {
           setError('Error al cargar el catálogo de Tipos de Pieza');
         } finally {
@@ -38,6 +43,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       const loadListaPiezas = async () => {
         setLoading(true);
+        setListaPiezas([{id:"NP", numeroPieza:"Pieza Nueva", tipoPieza:"Pieza Nueva"}]);
         try {
           const documento = data.documentos[0];
           const response = await fetchPiezas(token, {documentoId: documento.id});
@@ -52,12 +58,24 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       loadCatalogoTipoPiezas();
       loadListaPiezas();
+      console.log(data);
+      if (data.tipo && data.tipo === 'Promocion'){
+        setTipoDocAdjuntar(0);
+      }else{
+        setTipoDocAdjuntar(1);
+        setDisableTipoDoc(true);
+      }
+
+      if (!data.carpetaAsignada){
+        setTipoDocAdjuntar(1);
+      }
+
     } else {
-      setListaPiezas([{id:"NP", numeroPieza:"PIEZA NUEVA", tipoPieza:"Pieza Nueva"}]);
-      setCatalogTipoPiezas([]);
+      setListaPiezas([{id:"NP", numeroPieza:"Pieza nueva", tipoPieza:"Pieza nueva"}]);
+      setCatalogoTipoPiezas([]);
       setSelectedTipoPieza("");
       setSelectedPieza("");
-      setNumeroPieza("");
+      setNumPieza("");
     }
   }, [open, token]); 
 
@@ -69,7 +87,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     }
     try{
       const response = await fetchNumeroPieza(token, request);
-      setNumeroPieza(response.numPieza);
+      setNumPieza(response.numPieza);
     } catch (err) {
       setError('Error al obtener el número de Pieza' + err);
     } finally {
@@ -77,18 +95,33 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     }
   };
 
-  const handleChangeTipoPieza = (event) => {
-    const selectedTipoPiezaId = event.target.value;
+  const handleChangeTipoPieza = (event, valor) => {
+    const selectedTipoPiezaItem = valor;
 
-    setSelectedTipoPieza(selectedTipoPiezaId);
-    getNumeroPieza(selectedTipoPiezaId);
+    setSelectedTipoPieza(selectedTipoPiezaItem);
+
+    if (valor){
+      getNumeroPieza(selectedTipoPiezaItem.clave);
+    }
+    
   };
 
   const handleChangePieza = (event) => {
     const selectedPiezaId = event.target.value;
 
+    setSelectedTipoPieza(null);
+    setNumPieza("");
     setSelectedPieza(selectedPiezaId);
+    
   };
+
+  const handleChange = (event, value) =>{
+    setTipoDocAdjuntar(value);
+
+    if (value===0){
+      setSelectedPieza(null);
+    }
+  }
 
 
   const handleAceptar = async (e) => {
@@ -97,10 +130,26 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       piezaId: selectedPieza,
       pieza: {
         tipoPiezaId: null,
-        clavePieza: selectedTipoPieza,
+        clavePieza: selectedTipoPieza.clave,
         documentos: data.documentos.map((i)=>i.id)
       }
     };
+
+    if (tipoDocAdjuntar === 0){
+      try{
+        const promocionId = data.documentos[0].id;
+        const result = await adjuntarPromocion(token, promocionId);
+
+        showSnackbar(`Promoción ${result.folio} integrada con exito`, 'success');
+        handleRefresh();
+        onClose(e, "pieza");
+      }catch(error){
+        setError(error);
+        showSnackbar('No se pudo adjuntar la promoción al expediente','error');
+      }
+
+      return;
+    }
 
     if (payload.piezaId==="NP"){
       try {
@@ -126,7 +175,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     } else {
       try {
         await adjuntarPieza(token, payload);
-        showSnackbar('Documento adjuntado con éxito a la Pieza', 'success');
+        showSnackbar('Documento adjuntado con éxito a la pieza', 'success');
         handleRefresh();
         onClose(e, "pieza");
       } catch (err) {
@@ -143,7 +192,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         top: '50%',
         left: '50%',
         transform: 'translate(-50%, -50%)',
-        width: 700,
+        width: 600,
         bgcolor: 'background.paper',
         boxShadow: 24,
         p: 4,
@@ -151,83 +200,98 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         flexDirection: 'column',
         borderRadius: 2,
       }}>
-        <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Adjuntar Pieza</Typography>
-        <Typography sx={{ minWidth: 70 }}>Relacionada al expediente {data.expediente}</Typography>
-
-        <Box display="flex" alignItems="center" gap={2} mt={2}>
-          <Typography sx={{ minWidth: 145 }}>Adjuntar a: </Typography>
-          <FormControl fullWidth size="small">
-            <Select
-              name="pieza"
-              value={selectedPieza}
-              onChange={handleChangePieza}
-              displayEmpty
-              sx={{ width: '100%' }}
-              error={!!error.pieza}
-              renderValue={(selected) => {
-                return selected ? listaPiezas.find(pieza => pieza.id === selected)?.numeroPieza : <span style={{ color: "gray" }}>Selecciona uno</span>;
-              }}
-            >
-              {loading ? (
-                <MenuItem disabled>Cargando...</MenuItem>
-              ) : (
-
-                listaPiezas.map(pieza => (
-                  <MenuItem key={pieza.id} value={pieza.id}>
-                    {pieza.numeroPieza}
-                  </MenuItem>
-                ))
-              )}
-            </Select>
-            {error.pieza && <FormHelperText>{error.pieza}</FormHelperText>}
-          </FormControl>
+        <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Adjuntar</Typography>
+        <Typography sx={{ minWidth: 70 }}>Relacionada al expediente {data.expediente}</Typography> 
+        <Divider sx={{ my: 2 }} />
+        <Typography sx={{ minWidth: 100 }}>Adjuntar a:</Typography> 
+        <Box display="flex" alignItems="center" gap={2} mt={2} sx={6}>
+          { Object.getOwnPropertyNames(data).includes('carpetaAsignada') &&
+            <ToggleButtonGroup
+              value={tipoDocAdjuntar}
+              color="primary"
+              exclusive
+              onChange={handleChange}
+              fullWidth 
+              disabled={disableTipoDoc}
+              >
+              <ToggleButton value={0} disabled={!data.carpetaAsignada}>Expediente</ToggleButton>
+              <ToggleButton value={1}>Pieza</ToggleButton>
+            </ToggleButtonGroup>
+}
         </Box>
-        { selectedPieza==="NP" && 
+        {tipoDocAdjuntar === 0 && 
           <Box display="flex" alignItems="center" gap={2} mt={2}>
-            <Typography sx={{ minWidth: 145 }}>Tipo de Pieza:</Typography>
-            <FormControl fullWidth size="small" error={!!error}>
+            <TextField
+                type="test"
+                value={data.expediente}
+                disabled
+            />
+          </Box>
+        }
+        {tipoDocAdjuntar===1 &&
+          <Box display="flex" alignItems="center" gap={2} mt={2}>
+            <FormControl fullWidth>
               <Select
-                name="tipoPieza"
-                value={selectedTipoPieza}
-                onChange={handleChangeTipoPieza}
+                name="pieza"
+                value={selectedPieza}
+                onChange={handleChangePieza}
                 displayEmpty
-                error={!!error.tipoPieza}
+                sx={{ width: '100%' }}
+                error={!!error.pieza}
                 renderValue={(selected) => {
-                  return selected ? catalogoTipoPiezas.find(tipoPieza => tipoPieza.clave === selected)?.etiqueta : <span style={{ color: "gray" }}>Selecciona uno</span>;
+                  return selected ? listaPiezas.find(pieza => pieza.id === selected)?.numeroPieza : <span style={{ color: "gray" }}>Selecciona una opción</span>;
                 }}
               >
                 {loading ? (
                   <MenuItem disabled>Cargando...</MenuItem>
                 ) : (
-                  catalogoTipoPiezas.map(tipoPieza => (
-                    <MenuItem key={tipoPieza.clave} value={tipoPieza.clave}>
-                      {tipoPieza.etiqueta}
+
+                  listaPiezas.map(pieza => (
+                    <MenuItem key={pieza.id} value={pieza.id}>
+                      {pieza.numeroPieza}
                     </MenuItem>
                   ))
                 )}
               </Select>
-              {error.tipoPieza && <FormHelperText>{error.tipoPieza}</FormHelperText>}
+              {error.pieza && <FormHelperText>{error.pieza}</FormHelperText>}
             </FormControl>
-          </Box>        
+            </Box>
         }
-        { selectedPieza === "NP" &&
-          <Box mt={2} gap={2} display="flex" alignItems="center">
-            <Typography sx={{ minWidth: 145 }}>Número de Pieza:</Typography>
-            <TextField
-              type="test"
-              value={numPieza}
+        { selectedPieza==="NP" && 
+          <Box display="flex" alignItems="center" gap={2} mt={2} fullWidth>
+            <Autocomplete fullWidth
+              options={catalogoTipoPiezas}
+              getOptionLabel={(option) => option.etiqueta || ''}
+              value={selectedTipoPieza || null}
+              onChange={handleChangeTipoPieza}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Tipo de pieza"
+                  variant="outlined"
+                  error={!!error.tipoPieza}
+                  fullWidth
+                />
+              )}
             />
-          </Box> 
+            <TextField
+              minWidth="70"
+              type="test"
+              label="Número de pieza"
+              value={numPieza}
+              disabled
+            />
+          </Box>        
         }
 
         <Typography mt={3}>Total de elementos seleccionados a adjuntar: {data.documentos?data.documentos.length:""} </Typography>
 
         <Box display="flex" justifyContent="flex-end" mt={3} gap={2}>
-          <Button variant="contained" className="button-save" onClick={(e)=>handleAceptar(e)}>
-            Aceptar
-          </Button>
           <Button variant="outlined" className="button-close" onClick={(e)=>onClose(e, "pieza")}>
             Cancelar
+          </Button>
+          <Button variant="contained" className="button-save" onClick={(e)=>handleAceptar(e)}>
+            Aceptar
           </Button>
         </Box>
       </Box>

@@ -15,6 +15,7 @@ import {
   DialogActions,
   Button,
   IconButton,
+  dividerClasses,
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../assets/Glosario";
@@ -23,14 +24,13 @@ import { deleteParticipante } from "../../../../BandejaAsignados/BandejaAsignado
 import keycloakConf from "../../../../../api/keycloakConf";
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
+import { useNavigate } from 'react-router-dom'; 
+import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 
-
-
-
-const TablaActores = ({ data, tipo, onDelete }) => {
+const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const { getToken } = useContext(keycloakConf);
-
+  const navigate = useNavigate();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
@@ -38,10 +38,14 @@ const TablaActores = ({ data, tipo, onDelete }) => {
   const [toastMessage, setToastMessage] = useState('');
   const [toastType, setToastType] = useState('success');
   const [actorToDelete, setActorToDelete] = useState(null);
+  const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
 
-  const handleOpen = () => {
+console.log(isDisabled);
+  let isEdit = false;
+
+  const handleOpen = (personId) => { 
+    setSelectedPersonId(personId); 
     setOpen(true);
-
   };
 
   const handleClose = () => {
@@ -86,6 +90,10 @@ const TablaActores = ({ data, tipo, onDelete }) => {
     setToastOpen(false);
   };
 
+  const handleRowEditClick = (personaId, isEdit) => {
+    isEdit = true;
+    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit, isDisabled, item} });
+  };
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
     "&:nth-of-type(odd)": {
@@ -106,26 +114,41 @@ const TablaActores = ({ data, tipo, onDelete }) => {
                 <TableRow>
                   <TableCell className="table-header">{text.Nombre}</TableCell>
                   <TableCell className="table-header">{text.Tipo}</TableCell>
-                  <TableCell className="table-header">{text.Acciones}</TableCell>
+                  {!(isPieza || hasNotEtapaProcesal) && (
+                    <TableCell className="table-header">{text.Acciones}</TableCell>
+                  )}
                 </TableRow>
               </TableHead>
               <TableBody>
                 {data.map((persona) => (
-                  <StyledTableRow key={persona.id} hover style={{ cursor: "pointer" }}>
+                  
+                  
+                  <StyledTableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
+                    onClick={() => !(isPieza || hasNotEtapaProcesal) && handleRowEditClick(persona.id, isEdit)}
+                  >
+
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
+                    {!(isPieza || hasNotEtapaProcesal) && (
                     <TableCell>
-                      <IconButton onClick={handleOpen}>
+                      <IconButton
+                        onClick={(e) => {
+                          handleOpen(persona.id);
+                          e.stopPropagation();
+                        }}
+                      > 
                         <NotificationsNoneIcon />
                       </IconButton>
 
-                      <IconButton
-                        onClick={() => handleDeleteClick(persona.id, tipo, persona.rol)}
-                      >
+                      <IconButton  onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteClick(persona.id, persona.tipo, persona.rol)
+                      }} disabled={isDisabled} >
                         <DeleteIcon className="icon-color" />
                       </IconButton>
 
                     </TableCell>
+                    )}
                   </StyledTableRow>
                 ))}
                 {data.length === 0 && (
@@ -140,15 +163,12 @@ const TablaActores = ({ data, tipo, onDelete }) => {
           </TableContainer>
         </Paper>
 
-        <Dialog open={open} onClose={handleClose}>
-          <DialogTitle>Modal</DialogTitle>
-          <DialogContent>CONTENIDO POR CONFIRMAR</DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose} color="primary">
-              Cerrar
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <NotificationModal
+        open={open}
+        handleClose={handleClose}
+        personId={selectedPersonId}
+        isDisabled={isDisabled}
+      />
       </Box>
 
       <ConfirmationDialog

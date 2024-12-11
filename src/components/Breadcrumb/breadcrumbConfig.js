@@ -35,10 +35,14 @@ const breadcrumbConfig = {
     '/api/workflow/registro': 'Expedientes antiguos',
     '/api/workflow/documentoContenido': 'Bandeja / Oficios / Editar oficio',
     '/expediente/:expedienteSeleccionado/api/agregar-participante': 'Expediente / Agregar participante',
-    '/api/workflow/oficio': 'Oficios',
+    '/api/workflow/oficio': 'Oficio',
     '/api/bandeja/entrada/correccion': 'Promoción',
     '/api/bandeja/entrada/correccion/promocion': 'Corrección anexos',
-    '/api/workflow/exhorto/edit': 'Corrección anexos'
+    '/api/workflow/exhorto/edit': 'Corrección anexos',
+    '/api/workflow/amparo': 'Agregar amparo',
+    '/api/workflow/librogobierno': 'Buscador',
+    '/api/bandeja/notificaciones': 'Notificaciones',
+    '/api/bandeja/reprogramarAudiencias' : 'Reprogramar Audiencia'
 };
   
 export default breadcrumbConfig;

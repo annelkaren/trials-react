@@ -10,6 +10,7 @@ const Actor = ({
   setActorMoral,
   errors,
   isEditable,
+  materia
 }) => {
   return (
     <Grid container spacing={2} mt={1}>
@@ -60,18 +61,20 @@ const Actor = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
-              <TextField
-                label="Pseudónimo"
-                name="pseudonimoActor"
-                fullWidth
-                value={actorFisica.pseudonimoActor}
-                onChange={(e) =>
-                  handleInputChange(e, setActorFisica, 'pseudonimoActor')
-                }
-                disabled={isEditable}
-              />
-            </Grid>
+            {materia === "Penal" && (
+              <Grid item xs={4}>
+                <TextField
+                  label="Pseudónimo"
+                  name="pseudonimoActor"
+                  fullWidth
+                  value={actorFisica.pseudonimoActor}
+                  onChange={(e) =>
+                    handleInputChange(e, setActorFisica, 'pseudonimoActor')
+                  }
+                  disabled={isEditable}
+                />
+              </Grid>
+            )}
           </Grid>
         )}
 

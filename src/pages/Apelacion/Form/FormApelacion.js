@@ -110,7 +110,7 @@ export default function FormApelacion({
   return (
     <div>
       <form>
-        <Grid container spacing={1} sx={{ marginTop: 2 }}>
+        <Grid container spacing={1} sx={{ marginTop: 2 }} className="box-sombra">
           <Grid item xs={12} sm={6} md={2}>
             <Typography>Actor: </Typography>
           </Grid>
@@ -145,7 +145,7 @@ export default function FormApelacion({
                         disabled={isDemandadoSelected}
                       />
                     </ListItemIcon>
-                    <ListItemText primary={`${actor.nombre} ${actor.apellidoPaterno} ${actor.apellidoMaterno}`} />
+                    <ListItemText primary={`${actor.nombre} ${actor.apellidoPaterno || ''} ${actor.apellidoMaterno || ''}`.trim()} />
                   </ListItemButton>
                 ))}
               </List>
@@ -167,7 +167,7 @@ export default function FormApelacion({
                         disabled={isActorSelected}
                       />
                     </ListItemIcon>
-                    <ListItemText primary={`${demandado.nombre} ${demandado.apellidoPaterno} ${demandado.apellidoMaterno}`} />
+                    <ListItemText primary={`${demandado.nombre} ${demandado.apellidoPaterno || ''} ${demandado.apellidoMaterno || ''}`.trim()} />
                   </ListItemButton>
                 ))}
               </List>
@@ -228,6 +228,7 @@ export default function FormApelacion({
 
                 <Grid item xs ={12}>
                 <Button
+                  className="button-validation"
                   startIcon={<AddCircleOutlineIcon />}
                   variant="contained"
                   onClick={handleAddAnexo}

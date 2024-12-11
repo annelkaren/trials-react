@@ -5,7 +5,6 @@ import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
 import ChatIcon from '@mui/icons-material/Chat';
 import text from '../../../assets/Glosario';
-import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
 import { useNavigate } from "react-router-dom";
 import RecepcionModal from '../../../components/ModalPersonalJuzgado/RecepcionModal';
@@ -66,9 +65,6 @@ const RecepcionTable = ({
 
     return (
         <Box sx={{ width: '100%' }}>
-            <IndicadoresComponent 
-                isRecepcion={true} 
-            />
             <Paper sx={{ width: '100%', mb: 2 }}>
             <PaginationGeneric
                     pageable={pageable}
@@ -105,6 +101,7 @@ const RecepcionTable = ({
                                         {item.isInterno && (
                                             <Tooltip title="Devolver">
                                                 <UndoIcon 
+                                                    style={{ marginRight: '10px' }} 
                                                     className='icon-color' 
                                                     onClick={() => handleOpenModal(item.expediente, item.id)} 
                                                 />
@@ -112,13 +109,12 @@ const RecepcionTable = ({
                                         )}
                                         <Tooltip title="Recepción">
                                             <AddTaskIcon 
+                                             style={{ marginRight: '10px' }}
                                                 className='icon-color' 
                                                 onClick={() => item.isInterno ? handleRecepcion(item) : handleRecepcionAnexos(item)} 
                                             />
                                         </Tooltip>
-                                        <Tooltip title="Observaciones">
-                                            <ChatIcon className='icon-color' />
-                                        </Tooltip>
+                                        
                                     </TableCell>
                                 </StyledTableRow>
                             ))}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import {
   Box,
   Paper,
@@ -11,6 +11,7 @@ import {
   TableRow,
   Checkbox,
 } from "@mui/material";
+import keycloakConf from "../../../api/keycloakConf";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
@@ -20,6 +21,8 @@ import text from "../../../assets/Glosario";
 import ButtonsAccionRapida from "./ButtonsAccionRapida";
 import ModalTurnado from "../../../components/ModalTurnarPersonalJuzgado/ModalTurnar";
 import ModalPieza from "../../../components/ModalPieza/ModalPieza";
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import { acoplarPieza } from "../../../shared/services/CarpetaService";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -38,7 +41,6 @@ const TableBandejaAsignados = ({
   rowsPerPage,
   setRowsPerPage,
   loadBandejaAsignados,
-  setToastOpen,
   loading,
   cartItems,
   setCartItems,
@@ -49,10 +51,22 @@ const TableBandejaAsignados = ({
   const [selected, setSelected] = useState([]);
   const [openModal, setOpenModal] = useState(false);
   const [modalData, setModalData] = useState([]);
+  const [titleDialogConfirm, setTitleDialogConfirm] = useState("");
+  const [messageDialogConfirm, setMessageDialogConfirm] = useState("");
+  const [buttonOkLabel, setButtonOkLabel] = useState("");
+  const [buttonCancelLabel, setButtonCancelLabel] = useState("");
+  const { getToken } = useContext(keycloakConf);
 
   const [openModalPieza, setOpenModalPieza] = useState(false);
   const [modalDataPieza, setModalDataPieza] = useState([]);
+  const [openConfirmPieza, setOpenConfirmPieza] = useState(false);
+  const [confirmDataPieza, setConfirmDataPieza] = useState([]);
+  const [token, setToken] = useState({});
 
+  useEffect(()=>{
+    setToken(getToken());
+  }, [getToken,]);
+  
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
   const handleOpenModal = (items, modal="") => {
@@ -60,6 +74,13 @@ const TableBandejaAsignados = ({
     if (modal && modal === "pieza"){
       setModalDataPieza(items);
       setOpenModalPieza(true);
+
+      return;
+    }
+
+    if (modal && modal === "confirm"){
+      setOpenConfirmPieza(true);
+      setConfirmDataPieza(items);
 
       return;
     }
@@ -73,6 +94,10 @@ const TableBandejaAsignados = ({
     if (modal && modal === "pieza"){
       setOpenModalPieza(false);
       setModalDataPieza({});
+    }
+
+    if (modal && modal === "confirm"){
+      setOpenConfirmPieza(false);
     }
 
     setOpenModal(false);
@@ -134,11 +159,38 @@ const TableBandejaAsignados = ({
     setSelected([]);
     if (newItemsToAdd.length > 0) {
       handleOpenModal(newItemsToAdd);
+    } else { 
+      showSnackbar('Seleccione al menos un registro', 'error');
     }
   };
 
+  const handleConfirmPieza = async () => {
+    try{
+      await acoplarPieza(token, confirmDataPieza);
+
+      if (confirmDataPieza.estatus==="CANCELADO")
+        showSnackbar('Pieza cancelada', 'success');
+      else
+        showSnackbar('Pieza intregada exitosamente', 'success'); 
+
+      handleRefresh();
+    }catch(error){
+      console.log(error);
+      showSnackbar("¡Algo salió mal!", error);
+    }
+  }
+
   const verExpediente = (item) =>{
-    navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
+    if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
+      navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
+    }
+  }
+
+  const isCarpetaAsignadaPromocion = (carpetaId) =>{
+    const result = bandeja.find((element) => element.carpetaId === carpetaId && element.tipoEntrada === 'Demanda' && element.estatus === 'Asignado');
+
+    console.log(result);
+    return result !== undefined;
   }
 
   return (
@@ -235,7 +287,7 @@ const TableBandejaAsignados = ({
                             <Checkbox
                               checked={isItemSelected}
                               disabled={
-                                item.estatus === "TURNADO"
+                                item.estatus === "Turnado"
                               }
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -251,7 +303,7 @@ const TableBandejaAsignados = ({
                             {item.expediente}
                           </TableCell>
                           <TableCell align="center">
-                            {item.tipoEntrada}
+                            {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
                           </TableCell>
                           <TableCell align="center">{item.concepto}</TableCell>
                           <TableCell align="center">
@@ -269,6 +321,13 @@ const TableBandejaAsignados = ({
                               handleSingleTurnar={handleSingleTurnar}
                               handleOpenModal={handleOpenModal}
                               handleCloseModal={handleCloseModal}
+                              handleConfirmPieza={handleConfirmPieza}
+                              setMessageDialogPieza={setMessageDialogConfirm}
+                              setTitleDialogConfirm={setTitleDialogConfirm}
+                              setButtonCancelLabel={setButtonCancelLabel}
+                              setButtonOkLabel={setButtonOkLabel}
+                              handleRefresh={handleRefresh}
+                              isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
                             />
                           </TableCell>
                         </StyledTableRow>
@@ -295,6 +354,15 @@ const TableBandejaAsignados = ({
           </Box>
         )}
       </Box>
+      <ConfirmationDialog
+          open={openConfirmPieza}
+          onClose={(e)=>handleCloseModal(e, "confirm")}
+          onConfirm={handleConfirmPieza}
+          message={messageDialogConfirm}
+          title={titleDialogConfirm}
+          btnLeft={buttonCancelLabel}
+          btnRight={buttonOkLabel}
+        />
     </>
   );
 };

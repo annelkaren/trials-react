@@ -13,6 +13,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   onlyAlphaNumericSpace,
 } from "../../../components/Caracteres/caracteresEspeciales";
+import { getSello } from "../../Demanda/DemandaService";
 
 export default function EditPromocion() {
   const { getToken } = useContext(keycloakConf);
@@ -32,7 +33,7 @@ export default function EditPromocion() {
 
   const [formData, setFormData] = useState({
     expediente: "",
-    año: "",
+    year: "",
     juzgado: null,
     razonEdicion: ""
   });
@@ -47,7 +48,7 @@ export default function EditPromocion() {
         const response = await fetchInfoPromocion(token, documentoId);
         const updatedResponse = {
           ...response,
-          año: response.year
+          year: response.year
         };
         setFormData(prevFormData => ({
           ...prevFormData, 
@@ -61,6 +62,14 @@ export default function EditPromocion() {
   };
 
   const handleSubmitFEJ = async () => {
+    if (!formData.razonEdicion.trim()) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        razonEdicion: "Este campo es obligatorio.",
+      }));
+      return;
+    }
+  
     setModalOpen(true);
   };
 
@@ -72,6 +81,13 @@ export default function EditPromocion() {
         await updateAnexos(token, documentoId, anexos, formData?.razonEdicion);
         showUpdateSnackbar('Registro actualizado con éxito', 'success');
         
+        const sello = await getSello(token, documentoId);
+        var blob = new Blob([sello], { type: "application/pdf" });
+        let link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "sello.pdf";
+        link.click();
+
         navigate("/api/bandeja/entrada");
       } catch (error) {
         showSnackbar('¡Algo salió mal!', 'error');
@@ -212,6 +228,7 @@ export default function EditPromocion() {
                 variant="outlined"
                 value={formData?.razonEdicion}
                 onChange={handleChange}
+                error={!!errors.razonEdicion} 
                 helperText={
                   <Box display="flex" justifyContent="space-between">
                     <span>{errors.razonEdicion}</span>
@@ -219,6 +236,7 @@ export default function EditPromocion() {
                   </Box>
                 }
                 inputProps={{ maxLength: 150 }}
+                required={true} 
               />
             </Box>
           </Box>
@@ -267,6 +285,7 @@ export default function EditPromocion() {
               {/* Button anexos */}
               <Grid item xs={12}>
                 <Button
+                  className="button-validation"
                   startIcon={<AddCircleOutlineIcon />}
                   variant="contained"
                   onClick={handleAddAnexo}

@@ -250,6 +250,19 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     const { name, value } = event.target;
 
     const keys = name.split('.');
+    
+    if((name === "demandado.domicilio" || name === "actor.domicilio") && domicilioGeneralSeleccionado ){
+      
+      setNuevoDocumento(prevState => ({
+        ...prevState,
+        general: {
+          ...prevState.general,
+          domicilio: domicilioGeneralSeleccionado === '1' ? value : domicilioGeneralSeleccionado === '2' ? value : domicilioGeneralSeleccionado === '3' ? "" : ""
+        }
+      }));
+      
+    }
+    
 
     setNuevoDocumento(prevState => {
       let updatedState = { ...prevState };
@@ -336,7 +349,6 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
 
       if (!existeJuzgado) {
         let juiciosTemp = nuevoDocumento.general.tiposJuicios;
-        console.log(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
         juiciosTemp.push(juzgados.filter(element => element.id === tiposJuiciosSelected)[0]);
 
@@ -696,7 +708,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
               {/* Sección de Anexos */}
               <Grid item xs={12}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography variant="h6">Anexos</Typography>
+                  <Typography >Anexos</Typography>
                   <Box sx={{ flexGrow: 2 }}>
                     {nuevoDocumento.anexos.map((anexo, index) => (
                       <Grid
@@ -732,6 +744,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                     {/* Button anexos */}
                     <Grid item xs={12}>
                       <Button
+                        className="button-validation"
                         startIcon={<AddCircleOutlineIcon />}
                         variant="contained"
                         onClick={handleAddAnexo}

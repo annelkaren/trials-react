@@ -44,6 +44,7 @@ export const KeycloakProvider = ({ children }) => {
   const logout = useCallback(() => {
     if (keycloak) {
       sessionStorage.removeItem("menu");
+      sessionStorage.removeItem("policies");
       keycloak.logout({ redirectUri: window.location.origin });
     }
   }, [keycloak]);

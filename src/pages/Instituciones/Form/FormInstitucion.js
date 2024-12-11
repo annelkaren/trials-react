@@ -39,14 +39,10 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
             codigoPostal: '',
             estadoRepublica: '',
             referencia: '',
-        },
-        distrito: {
-            id: ''
         }
     });
 
     useEffect(() => {
-        loadDistritos();
         if (onEdit) {
             getById();
         } else {
@@ -145,7 +141,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
             telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
             'domicilio.calle': { required: true },
             'domicilio.estadoRepublica': { required: true },
-            'distrito.id': { required: true },
             'domicilio.municipio': { required: true },
             'tipoInstitucion': { required: true }
         }
@@ -219,9 +214,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                 municipio: '',
                 estadoRepublica: '',
                 referencia: ''
-            },
-            distrito: {
-                id: ''
             }
 
         });
@@ -258,15 +250,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                     [fieldName]: value
                 }
             }));
-        } else if (name.startsWith('distrito.')) {
-            const fieldName = name.split('.')[1];
-            setFormData((prevData) => ({
-                ...prevData,
-                distrito: {
-                    ...prevData.distrito,
-                    [fieldName]: value
-                }
-            }));
         } else {
             setFormData((prevData) => ({
                 ...prevData,
@@ -280,10 +263,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
         });
 
     };
-
     
-
-    // Exponer las funciones a través de la ref
     useImperativeHandle(ref, () => ({
         guardar: handleSubmit,
         cancelar: handleCancel
@@ -300,7 +280,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
 
 
 
-            <Grid container spacing={2} sx={{ marginTop: 1 }}>
+            <Grid container spacing={2} sx={{ marginTop: 1 }} className="box-sombra">
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
                         name="nombre"
@@ -422,26 +402,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                         value={formData.domicilio.codigoPostal}
                         onChange={handleChange}
                     />
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages['distrito.id']}>
-                        <InputLabel id="distrito-label">Distrito</InputLabel>
-                        <Select
-                            labelId="distrito-label"
-                            name="distrito.id"
-                            value={formData.distrito.id}
-                            onChange={handleChange}
-                            label="Distrito"
-                            error={!!errorMessages['distrito.id']}
-                        >
-                            {distritos.map((distrito) => (
-                                <MenuItem key={distrito.id} value={distrito.id}>{distrito.nombre}</MenuItem>
-                            ))}
-                        </Select>
-                        {errorMessages['distrito.id'] &&
-                            <FormHelperText>{errorMessages['distrito.id']}</FormHelperText>}
-
-                    </FormControl>
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
