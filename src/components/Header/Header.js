@@ -150,7 +150,7 @@ const drawerWidth = 240;
           <MenuItem disabled>{userEmail}</MenuItem>
           <MenuItem disabled>{personas}</MenuItem>
           <MenuItem>
-            <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc'}} onClick={() => { 
+            <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc'}}className="button-save" onClick={() => { 
               logout(); 
               handleClose(); 
             }}>
