@@ -250,6 +250,20 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
     const { name, value } = event.target;
 
     const keys = name.split('.');
+    console.log(domicilioGeneralSeleccionado);
+    
+    if((name === "demandado.domicilio" || name === "actor.domicilio") && domicilioGeneralSeleccionado ){
+      
+      setNuevoDocumento(prevState => ({
+        ...prevState,
+        general: {
+          ...prevState.general,
+          domicilio: domicilioGeneralSeleccionado === '1' ? value : domicilioGeneralSeleccionado === '2' ? value : domicilioGeneralSeleccionado === '3' ? "" : ""
+        }
+      }));
+      
+    }
+    
 
     setNuevoDocumento(prevState => {
       let updatedState = { ...prevState };
