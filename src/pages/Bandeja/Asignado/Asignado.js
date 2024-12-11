@@ -8,13 +8,21 @@ import Historico from "./Tabs/Historico";
 import Documentos from "./Tabs/Documentos";
 import Acuerdos from "./Tabs/Acuerdos";
 import Audiencias from "./Tabs/Audiencias";
+import { useItem } from "../../../components/ItemProvider/ItemContext";
 
 const Asignado = () => {
+    const { initialItem, setItem } = useItem();
     const location = useLocation();
 
     const item = location.state.item || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const tabnav = location.state.tabnav || 0;
     const isConsulta = location.state.isConsulta || false;
+
+    useEffect(() => {
+        if (JSON.stringify(initialItem) !== JSON.stringify(item)) {
+          setItem(item);
+        }
+      }, [item, initialItem, setItem]);
 
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();

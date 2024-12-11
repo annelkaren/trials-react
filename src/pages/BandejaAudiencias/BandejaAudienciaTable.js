@@ -50,7 +50,7 @@ const BandejaAudienciaTable = ({
 
     const handleRowClick = (item) => {
         if (!(isPieza || hasNotEtapaProcesal)) {
-            navigate(`/api/bandeja/audiencias/vista`, { state: { item }, isConsulta });
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab }, isConsulta });
         }
     };
 
@@ -148,7 +148,7 @@ const BandejaAudienciaTable = ({
                                                             className='icon-color' 
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
-                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item } });
+                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab } });
                                                             }}
                                                             disabled={isConsulta}
                                                         />
@@ -196,6 +196,7 @@ const BandejaAudienciaTable = ({
                 item={selectedItem}
                 handleRefresh={handleRefresh}
                 token={token}
+                isTab={isTab}
             />
         </Box>
     )

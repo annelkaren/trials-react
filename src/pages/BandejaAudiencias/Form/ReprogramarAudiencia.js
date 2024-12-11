@@ -21,6 +21,7 @@ const ReprogramarAudiencia = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { item } = location.state || {};
+  const isTab = location.state?.isTab || false;
   const [minFecha, setMinFecha] = useState("");
 
   const [formData, setFormData] = useState({
@@ -198,7 +199,12 @@ const ReprogramarAudiencia = () => {
   };
 
   const handleCancel = () => {
-    navigate("/api/bandeja/audiencias");
+    isTab ? navigate('/api/bandeja/expediente', {
+      state: {
+          item: item,
+          tabnav: 3
+      }
+  }) : navigate('/api/bandeja/audiencias');
   };
 
   const handleReprogramarAudiencia = async () => {
@@ -324,7 +330,7 @@ const ReprogramarAudiencia = () => {
         <Grid item xs={12} sm={2} md={2}>
           <Button
             variant="contained"
-            color="primary"
+            className='button-validation'
             disabled={item}
             onClick={handleValidate}
           >
@@ -349,7 +355,7 @@ const ReprogramarAudiencia = () => {
 
         <Grid item xs={12} sm={2} md={2}>
           <Button variant="contained" color="primary">
-            agendaaa
+            agenda
           </Button>
         </Grid>
       </Grid>
@@ -377,26 +383,27 @@ const ReprogramarAudiencia = () => {
 
         <Grid container spacing={1} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={2} md={2}>
-            <FormControl fullWidth>
-              <InputLabel id="select-tipo-label">Tipo</InputLabel>
-              <Select
-                name="tipo"
-                labelId="select-tipo-label"
-                value={formData.tipo || ""}
-                onChange={handleTipoChange}
-                label="Tipo"
-                error={!!errorMessages.tipo}
-              >
-                {audiencias.map((item) => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-              <FormHelperText sx={{ color: "error.main" }}>
-                {errorMessages["tipo"] || ""}
-              </FormHelperText>
-            </FormControl>
+            <Autocomplete
+              options={audiencias}
+              getOptionLabel={(option) => option.nombre}
+              value={audiencias.find((audiencia) => audiencia.id === formData.tipo) || null}
+              onChange={(event, newValue) => {
+                setFormData((prevData) => ({
+                  ...prevData,
+                  tipo: newValue ? newValue.id : "",
+                }));
+              }}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Tipo"
+                  variant="outlined"
+                  error={!!errorMessages.tipo}
+                  helperText={errorMessages["tipo"] || ""}
+                />
+              )}
+            />
           </Grid>
 
           <Grid item xs={12} sm={2} md={2}>
@@ -482,7 +489,7 @@ const ReprogramarAudiencia = () => {
                 ))}
               </Select>
               <FormHelperText sx={{ color: "error.main" }}>
-                {errorMessages["sala"] || ""}
+                {errorMessages["duracion"] || ""}
               </FormHelperText>
             </FormControl>
           </Grid>
