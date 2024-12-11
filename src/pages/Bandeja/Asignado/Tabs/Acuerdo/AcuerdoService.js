@@ -71,7 +71,6 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocu
         },
       });
   
-      
       return response.data;
   
     } catch (error) {

@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "../../../../../components/Acciones/Acciones";
 import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "./AcuerdoService";
 import keycloakConf from "../../../../../api/keycloakConf";
 import texto from '../../../../../assets/Glosario';
@@ -17,18 +17,19 @@ const AcuerdoNotificacion = () => {
     const [notificados, setNotificados] = useState([]);
     const navigate = useNavigate();
     const { getToken } = useContext(keycloakConf);
+    const [btnGuardar, setBtnGuardar] = useState(false);
 
     const handleEnviarNotificaciones = async () => {
         let personasNotificacion = [];
-        
-        if(especificar && notificados.length > 0){
+
+        if (especificar && notificados.length > 0) {
             personasNotificacion = notificados;
-            
-        }else{
-            personasNotificacion = partes.map(item =>  item.id  );
+
+        } else {
+            personasNotificacion = partes.map(item => item.id);
         }
 
-        if(personasNotificacion.length === 0){
+        if (personasNotificacion.length === 0) {
             showAlertValidate('Es necesario seleccionar algun registro', 'error', 'Selección no valida');
             return;
         }
@@ -36,20 +37,47 @@ const AcuerdoNotificacion = () => {
         let data = {
             documentoId: item.id,
             notas: "",
-            personasDocumentosId: personasNotificacion 
+            personasDocumentosId: personasNotificacion
         }
 
         const response = await enviarNotificaciones(getToken(), data);
-        if(response.estatus === 200){
+        if (response.estatus === 200) {
             showAlertValidate('Se han enviado las notificaciones a las partes seleccionadas.', 'success', 'Notificaciones enviadas');
             accion2();
-        }else{
+        } else {
             showAlertValidate('No ha sido posible enviar las notificaciones.', 'error', 'Ha ocurrido un problema');
         }
 
-        
-        
     }
+    
+    useEffect(() => {
+        let desactivarBtn = false;
+    
+        if (!especificar) {
+            // Si no se especifica, desactivar el botón si alguna parte carece de 'metodo'
+            desactivarBtn = partes.some((parte) => !parte.metodo);
+        } else {
+            // Si se especifica pero no hay seleccionados, desactivar el botón
+            if (notificados.length === 0) {
+                desactivarBtn = true;
+            } else {
+                // Desactivar el botón si algún seleccionado carece de 'metodo'
+                desactivarBtn = notificados.some((id) => {
+                    const parte = partes.find((p) => p.id === id);
+                    return parte && !parte.metodo;
+                });
+            }
+        }
+        if(notificarA === ""){
+            setBtnGuardar(false);
+        }else{
+            setBtnGuardar(!desactivarBtn);
+        }
+       
+    }, [partes, notificados, especificar]);
+    
+
+
     const accion2 = () => {
         navigate('/api/bandeja/expediente', {
             state: { item: item, tabnav: 2 }
@@ -68,6 +96,7 @@ const AcuerdoNotificacion = () => {
     }
 
     const handleCheckParte = (parte, checked) => {
+
         setNotificados(prevState => {
             if (checked) {
 
@@ -89,7 +118,7 @@ const AcuerdoNotificacion = () => {
     }));
 
     return <>
-        <Acciones accion1={handleEnviarNotificaciones} accion2={accion2} textoAccion2="CERRAR" />
+        <Acciones accion1={handleEnviarNotificaciones} accion2={accion2} textoAccion2="CERRAR" isVisibleBtn1={btnGuardar} />
 
         <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
             <Grid container spacing={2} sx={{ mt: 2 }}>
@@ -153,7 +182,7 @@ const AcuerdoNotificacion = () => {
                                         </TableCell>
                                         <TableCell>{parte.nombre}</TableCell>
                                         <TableCell>{parte.tipo}</TableCell>
-                                        <TableCell>{parte.metodo}</TableCell>
+                                        <TableCell>{parte.metodo ? parte.metodo : 'Sin especificar'}</TableCell>
                                     </StyledTableRow>
                                 ))}
                                 {partes.length === 0 && (
