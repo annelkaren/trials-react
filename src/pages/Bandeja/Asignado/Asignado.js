@@ -90,7 +90,7 @@ const Asignado = () => {
 
         {tabvalue === 3 && (<Audiencias item={item} general={general} isConsulta={isConsulta} />)}
 
-        {tabvalue === 4 && (<Historico item={item} general={general} isConsulta={isConsulta} />)}
+        {tabvalue === 4 && (<Historico  />)}
 
     </>
 }
