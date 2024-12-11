@@ -8,6 +8,7 @@ import fetchLenguasIndigenas from '../../../../shared/services/LenguasIndigenasS
 import fetchPaises from '../../../../shared/services/PaisService';
 import fetchIdentificaciones from '../../../../shared/services/IdentificacionService';
 import validCombinations from './validCombinations';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 
 const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tipoPersona, isEdit, isDisabled}) => {
@@ -29,6 +30,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
   const [paisSeleccionado, setPaisSeleccionado] = useState('');
   const [paisMx, setPaisMx] = useState('');
   const [documento, setDocumento] = useState([]);
+  const { showSnackbar } = useToastAlertValidation(); 
   
   const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];  
   const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);
@@ -203,7 +205,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
       const paisesData = await fetchPaises(token);
       setPaises(paisesData);
       const paisMx = paisesData.find((pais)=> pais.codeAlpha2 == 'MX');
-      if(paisMx && !isEdit) {
+      if(paisMx) {
         setPaisSeleccionado(paisMx.id);
         setPaisMx(paisMx);
         onInputChange('paisNacimiento', paisMx.id);
@@ -246,7 +248,11 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
     loadData();
   }, [token]);
 
-
+  useEffect(() => {
+    if (!nombreTipo || !tipoPersona) {
+      showSnackbar("Debe seleccionar un tipo y un tipo de persona para visualizar los datos", "error");
+    }
+  }, [nombreTipo, tipoPersona, showSnackbar]);
 
   return (
     <Box p={4} sx={{ width: '100%' }}>
@@ -260,7 +266,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                         <InputLabel>País de nacimiento</InputLabel>
                         <Select
                             name="paisNacimiento"
-                            value={paisSeleccionado || ''}
+                            value={paisSeleccionado}
                             onChange={handleInputChange}
                             label="Selecciona un país"
                             disabled={isDisabled}
@@ -389,7 +395,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               <Checkbox
                 name="hablaLenguaExtranjera"
                 checked={participante.hablaLenguaExtranjera}
-                value={participante.hablaLenguaExtranjera}
+                value={participante.hablaLenguaExtranjera || ''}
                 onChange={(e) =>
                   onInputChange("hablaLenguaExtranjera", e.target.checked)
                 }
@@ -436,7 +442,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 <InputLabel>Cantidad de dependientes</InputLabel>
                 <Select
                   name="cantidadDependientes"
-                  value={participante.cantidadDependientes}
+                  value={participante.cantidadDependientes || ''}
                   onChange={handleInputChange}
                   label="Cantidad de dependientes"
                   disabled={isDisabled}
@@ -528,7 +534,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
             <InputLabel>Escolaridad</InputLabel>
             <Select
               name="escolaridad"
-              value={isEdit  ? participante?.escolaridad.id || participante.escolaridad : participante.escolaridad || ''}
+              value={participante.escolaridad?.id || participante.escolaridad || ''}
               onChange={handleInputChange}
               label="Selecciona una opción"
               disabled={isDisabled}
@@ -651,7 +657,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
             <TextField
               fullWidth
               name="senias"
-              value={participante.senias}
+              value={participante.senias || ''}
               onChange={handleInputChange}
               label="Especifica las señas"
               sx={{ marginBottom: 2 }}
@@ -819,7 +825,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
             <InputLabel>Documento con el cuál se identifica</InputLabel>
             <Select
               name="documentoIdentificacion"
-              value={isEdit ? participante?.documentoIdentificacion.id || participante.documentoIdentificacion :  participante.documentoIdentificacion || ''}
+              value={participante.documentoIdentificacion?.id || participante.documentoIdentificacion || ''}
               onChange={handleInputChange}
               label="Documento con el cual se identifica"
               disabled={isDisabled}

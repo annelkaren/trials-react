@@ -14,7 +14,6 @@ import { useLocation } from 'react-router-dom';
 import { getParticipanteById, updateParticipante} from './Service/ParticipanteService';
 import NotificationModal from '../../../../components/Modal/TipoNotificacion';
 
-
 const AgregarParticipante = () => {
     const [activeTab, setActiveTab] = useState(0);
     const navigate = useNavigate();  
@@ -106,10 +105,10 @@ const AgregarParticipante = () => {
 
     const location = useLocation();
     const { participanteId, isEdit, isDisabled } = location.state || {}; 
-
+    const { item } = location.state || {};
     const [nombreTipo, setNombreTipo] = useState('');
     const [errors, setErrors] = useState({});
-
+    
     const [currentDateTime, setCurrentDateTime] = useState({
         date: new Date().toLocaleDateString(),
         time: new Date().toLocaleTimeString(),
@@ -142,7 +141,7 @@ const AgregarParticipante = () => {
     };
 
     const handleClose = () => {
-        navigate('/api/bandeja/asignados'); 
+        navigate("/api/bandeja/expediente/", { state: { item } });
     };
 
         const onInputChange = (section, name, value) => {
@@ -261,7 +260,9 @@ const AgregarParticipante = () => {
             try {
                 if (isEdit && participanteId) {
                     await updateParticipante(token, participanteId, participante);
+                   
                     showSnackbar("Participante actualizado con éxito", "success");
+                    navigate("/api/bandeja/expediente/", { state: { item } });
                 } else {
                     const createdParticipant = await addNewParticipant(token, participante);
         
@@ -303,8 +304,6 @@ const AgregarParticipante = () => {
         return () => clearInterval(interval);
     }, []);    
 
- 
-
     //EDITAR
     useEffect(() => {
         if (isEdit && participanteId) {
@@ -324,22 +323,12 @@ const AgregarParticipante = () => {
     return (
         <Grid container spacing={2} alignItems="center" sx={{ width: '100%' }}>
             <Acciones accion1={handleSubmit} accion2={handleCancelClick}/>         
-
-            <ConfirmationDialogGeneric
-                open={openDialog}  
-                onClose={handleCloseDialog}
-                onConfirm={handleClose}
-                title={"Se perderán todos los datos ingresados"}
-                message={"¿Desea cancelar?"}
-                btnLeft={"No, continuar"}
-                btnRight={"Sí. cancelar"}
-            />
-           
+                      
             <Box sx={{ mt: 2, width: '100%' }}>
                 <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)}>
                     <Tab label="General" />
-                    <Tab label="Datos de Contacto" />
-                    <Tab label="Datos de Estadística" />
+                    <Tab label="Datos de contacto" />
+                    <Tab label="Datos de estadística" />
                 </Tabs>
                 {activeTab === 0 && (
                     <DatosGenerales token={token}
@@ -359,9 +348,7 @@ const AgregarParticipante = () => {
                         handleFechaNacimientoChange={handleFechaNacimientoChange}
                         onNombreTipoChange={setNombreTipo}
                         handleTipoChange={handleTipoChange} 
-                        isDisabled={isDisabled}    
-
-                        
+                        isDisabled={isDisabled}                        
                     />
                 )}
                 {activeTab === 1 && (
@@ -404,14 +391,25 @@ const AgregarParticipante = () => {
                     closeButton="No, cancelar"
                 />
             )}
-            
+
+            {openDialog && (
+            <ConfirmationModal
+                open={openDialog}
+                onClose={handleCloseDialog} 
+                onConfirm={handleClose} 
+                title={isEdit ? "¿Salir sin actualizar participante?" : "¿Salir sin generar participante?"}
+                message={isEdit ? "Se perderán los datos actualizdos" : "Se perderán los datos del participante"}
+                closeButton={"No, cancelar"}
+                confirmationButton={"Sí, salir"}
+            />
+            )}
+
             <NotificationModal
                 open={modalNotificacionOpen}
                 handleClose={() => setModalNotificacionOpen(false)}
                 personId={newParticipantId}
+                item={item}
             />
-
-
 
         </Grid>
     );

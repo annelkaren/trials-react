@@ -27,7 +27,7 @@ import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/T
 import { useNavigate } from 'react-router-dom'; 
 import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 
-const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled }) => {
+const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const { getToken } = useContext(keycloakConf);
   const navigate = useNavigate();
@@ -92,7 +92,7 @@ console.log(isDisabled);
 
   const handleRowEditClick = (personaId, isEdit) => {
     isEdit = true;
-    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit, isDisabled} });
+    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit, isDisabled, item} });
   };
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -140,7 +140,10 @@ console.log(isDisabled);
                         <NotificationsNoneIcon />
                       </IconButton>
 
-                      <IconButton onClick={handleOpen} disabled={isDisabled}>
+                      <IconButton  onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteClick(persona.id, persona.tipo, persona.rol)
+                      }} disabled={isDisabled} >
                         <DeleteIcon className="icon-color" />
                       </IconButton>
 

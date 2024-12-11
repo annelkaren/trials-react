@@ -183,7 +183,6 @@
       loadEnRepresentacion();
     }, [participante.tipo, participante.tipoPersona]);
 
-
     return (
       <Box p={4}>
         <Grid container spacing={2}>
@@ -192,7 +191,7 @@
               <InputLabel>Tipo</InputLabel>
               <Select
                 name="tipo"
-                value={participante.tipo || ''}
+                value={participante.tipo ?? ''}
                 onChange={(e) => onInputChange('tipo', e.target.value)}
                 label="Tipo"
                 disabled={isDisabled}
@@ -234,7 +233,8 @@
               <InputLabel>Nacionalidad</InputLabel>
               <Select
                 name="nacionalidad"
-                value={participante.nacionalidad.id || participante.nacionalidad}
+                value={participante.nacionalidad?.id || participante.nacionalidad || ''}
+
                 onChange={handleInputChange}
                 label="Nacionalidad"
                 disabled={isDisabled}
@@ -282,7 +282,7 @@
               <InputLabel>Tipo de persona</InputLabel>
               <Select
                 name="tipoPersona"
-                value={participante.tipoPersona}
+                value={participante.tipoPersona || ''}
                 onChange={handleInputChange}
                 label="Selecciona tipo de persona"
                 disabled={isDisabled}
@@ -296,7 +296,7 @@
             <TextField
               fullWidth
               name="apellidoPaterno"
-              value={participante.apellidoPaterno}
+              value={participante.apellidoPaterno || ''}
               onChange={handleInputChange}
               label="Apellido paterno"
               sx={{ marginBottom: 2 }}
@@ -308,7 +308,7 @@
               <InputLabel>Sexo</InputLabel>
               <Select
                 name="sexo"
-                value={participante.sexo}
+                value={participante.sexo || ''}
                 onChange={handleInputChange}
                 label="Sexo"
                 disabled={isDisabled}
@@ -325,7 +325,7 @@
             <TextField
               fullWidth
               name="edad"
-              value={participante.edad}
+              value={participante.edad || ''}
               label="Edad"
               disabled
               sx={{ marginBottom: 2 }}
@@ -336,7 +336,7 @@
              <TextField
              fullWidth
              name="curp"
-             value={participante.curp || ""}
+             value={participante.curp || ''}
              onChange={handleInputChange}
              onBlur={(e) => validateCURP(e.target.value)}
              label="CURP"
@@ -373,7 +373,7 @@
             <TextField
               fullWidth
               name="razonSocial"
-              value={participante.razonSocial}
+              value={participante.razonSocial || ''}
               onChange={handleInputChange}
               label="Razón social"
               sx={{ marginBottom: 2 }}
@@ -385,7 +385,7 @@
             fullWidth
             type="date"
             name="fechaNacimiento"
-            value={participante.fechaNacimiento}
+            value={participante.fechaNacimiento || ''}
             onChange={handleFechaNacimientoChange}
             label="Fecha de nacimiento"
             sx={{ marginBottom: 2 }}
@@ -403,7 +403,7 @@
             <TextField
               fullWidth
               name="apellidoMaterno"
-              value={participante.apellidoMaterno}
+              value={participante.apellidoMaterno || ''}
               onChange={handleInputChange}
               label="Apellido materno"
               sx={{ marginBottom: 2 }}
@@ -434,7 +434,7 @@
             <InputLabel>En representación de</InputLabel>
             <Select
               name="enRepresentacion"
-              value={participante.enRepresentacion}
+              value={participante.enRepresentacion || ''}
               onChange={handleInputChange}
               label="En representación de"
               disabled={isDisabled}
@@ -451,7 +451,7 @@
             <TextField
               fullWidth
               name="adscripcion"
-              value={participante.adscripcion}
+              value={participante.adscripcion || ''}
               onChange={handleInputChange}
               label="Adscripción"
               sx={{ marginBottom: 2 }}
