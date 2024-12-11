@@ -9,7 +9,7 @@ import { fetchDesahogoAudiencias } from "../../../shared/services/DesahogoAudien
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useNavigate } from 'react-router-dom';
 
-const General = forwardRef(({ item, isConsulta }, ref) => {
+const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const { getToken } = useContext(keycloakConf);
   const [tiposAudiencia, setTiposAudiencia] = useState([]);
   const [salas, setSalas] = useState([]);
@@ -29,10 +29,13 @@ const General = forwardRef(({ item, isConsulta }, ref) => {
   const [selectedMotivoRetraso, setSelectedMotivoRetraso] = useState("");
   const [selectedParteNoPresentada, setSelectedParteNoPresentada] = useState("");
   const { showSnackbar } = useToastAlert();
+  const [selectedItem, setSelectedItem] = useState(null);
+  const isTab = false;
   const navigate = useNavigate();
 
-  const handleOpenModal = (id) => {
+  const handleOpenModal = (id, item) => {
     setSelectedId(id);
+    setSelectedItem(item);
     setModalOpen(true);
   };
 
@@ -62,7 +65,12 @@ const General = forwardRef(({ item, isConsulta }, ref) => {
     try {
       await audienciaTabGeneral(token, audienciaData);
       showSnackbar('Audiencia actualizada con éxito', 'success');
-      navigate('/api/bandeja/audiencias');
+      isTabF ? navigate('/api/bandeja/expediente', {
+        state: {
+            item: itemToUse,
+            tabnav: 3
+        }
+      }) : navigate('/api/bandeja/audiencias');;
     } catch (error) {
       showSnackbar('Error al actualizar la audiencia', 'error');
     }
@@ -381,7 +389,7 @@ const General = forwardRef(({ item, isConsulta }, ref) => {
               value={selectedEstatus}
               onChange={handleChange}
               sx={{ width: "100%" }}
-              disabled={isConsulta}
+              disabled={isConsulta || !fechaAudienciaPasada}
             >
               {estatusAudiencias.map((estatus) => (
                 <MenuItem key={estatus} value={estatus}>
@@ -394,7 +402,7 @@ const General = forwardRef(({ item, isConsulta }, ref) => {
                 <Button
                   variant="contained"
                   className="button-save"
-                  onClick={() => handleOpenModal(item.id)}
+                  onClick={() => handleOpenModal(item.id, item)}
                   sx={{ marginLeft: 2, nwhiteSpace: "nowrap", padding: "6px 16px" }}
                   disabled={isConsulta}
                 >
@@ -428,6 +436,7 @@ const General = forwardRef(({ item, isConsulta }, ref) => {
         open={modalOpen}
         onClose={handleCloseModal}
         id={selectedId}
+        item={selectedItem}
         handleRefresh={handleRefresh}
         token={getToken()}
       />
