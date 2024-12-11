@@ -11,6 +11,7 @@ import {
   TableRow,
   Tooltip,
   IconButton,
+  Stack
 } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 import text from '../../../assets/Glosario';
@@ -68,9 +69,12 @@ const OficialiasTable = ({
                     <TableCell>{oficialia.materiaNombresList}</TableCell>
                     <TableCell>{oficialia.tipoOficialiaNombre}</TableCell>
                     <TableCell>{oficialia.juzgadoNombre}</TableCell>
-                    <TableCell>
-                    <Tooltip title={oficialia.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
+
+                    <TableCell align="center" >
+                      <Stack direction="row">
+                      <Tooltip title={oficialia.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
                       <IconButton className='icon-color'
+                        style={{ marginRight: '10px' }}
                         onClick={(event) => {
                           event.stopPropagation();
                           
@@ -80,6 +84,7 @@ const OficialiasTable = ({
                         <CheckIcon />
                       </IconButton>
                     </Tooltip>
+                      </Stack>
                     </TableCell>
                   </StyledTableRow>
                 ))}

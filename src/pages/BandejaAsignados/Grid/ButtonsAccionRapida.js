@@ -93,6 +93,7 @@ const ButtonsAccionRapida = ({
             {item.estatus === "Turnado" &&
                 <Tooltip title="Cancelar turnado">
                     <DevolverIcon
+                      style={{ marginRight: '10px' }}
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -104,6 +105,7 @@ const ButtonsAccionRapida = ({
             {item.estatus !== "Turnado" &&
                 <Tooltip title={item.observaciones}>
                     <ObservacionesIcon
+                      style={{ marginRight: '10px' }}
                         className="icon-color"
                         onClick={() =>
                             null
@@ -115,6 +117,7 @@ const ButtonsAccionRapida = ({
 
                 <Tooltip title="Publicar">
                     <PublishIcon
+                      style={{ marginRight: '10px' }}
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -127,6 +130,7 @@ const ButtonsAccionRapida = ({
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Notificaciones">
                     <NotificationsIcon
+                      style={{ marginRight: '10px' }}
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -139,6 +143,7 @@ const ButtonsAccionRapida = ({
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Turnar">
                     <SendIcon
+                      style={{ marginRight: '10px' }}
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -151,6 +156,7 @@ const ButtonsAccionRapida = ({
             {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
                 <Tooltip title="Adjuntar">
                     <DriveFolderUploadIcon
+                      style={{ marginRight: '10px' }}
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();
@@ -163,8 +169,9 @@ const ButtonsAccionRapida = ({
             {item.tipoEntrada === "Pieza" &&
                 <Tooltip title="Integrar Pieza">
                     <DriveFolderUploadIcon
+                    
                         className="icon-color"
-                        style={{ transform: 'rotate(180deg)' }}
+                        style={{ transform: 'rotate(180deg)', marginRight: '10px' }}
                         onClick={(e) => {
                             e.stopPropagation();
                             handleAcoplarPieza(item, "INTEGRAR");
@@ -175,6 +182,7 @@ const ButtonsAccionRapida = ({
             {item.tipoEntrada === "Pieza" &&
                 <Tooltip title="Cancelar Pieza">
                     <DoNotDisturbAltIcon
+                      style={{ marginRight: '10px' }}
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();

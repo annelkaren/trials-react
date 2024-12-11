@@ -101,7 +101,7 @@ const RecepcionTable = ({
                                         {item.isInterno && (
                                             <Tooltip title="Devolver">
                                                 <UndoIcon 
-                                                    style={{ marginRight: '15px' }} 
+                                                    style={{ marginRight: '10px' }} 
                                                     className='icon-color' 
                                                     onClick={() => handleOpenModal(item.expediente, item.id)} 
                                                 />
@@ -109,15 +109,12 @@ const RecepcionTable = ({
                                         )}
                                         <Tooltip title="Recepción">
                                             <AddTaskIcon 
+                                             style={{ marginRight: '10px' }}
                                                 className='icon-color' 
                                                 onClick={() => item.isInterno ? handleRecepcion(item) : handleRecepcionAnexos(item)} 
                                             />
                                         </Tooltip>
-                                         {/*
-                                        <Tooltip title="Observaciones">
-                                            <ChatIcon className='icon-color' />
-                                        </Tooltip>
-                                        */}
+                                        
                                     </TableCell>
                                 </StyledTableRow>
                             ))}

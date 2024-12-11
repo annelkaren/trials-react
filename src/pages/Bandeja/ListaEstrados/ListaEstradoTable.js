@@ -77,7 +77,7 @@ const ListaEstradoTabla = ({
                     <TableCell >
                       <Tooltip title="">
                         <PictureAsPdfIcon
-                          style={{ marginLeft: '20px' }}
+                           style={{ marginRight: '10px' }}
                           className='icon-color' onClick={(event) => {
                             event.stopPropagation();
                             onListaEstrado(item.id, item.nombre);
