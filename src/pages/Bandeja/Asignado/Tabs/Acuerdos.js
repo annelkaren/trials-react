@@ -28,7 +28,7 @@ const Acuerdos = ({ general, isConsulta }) => {
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
-    useEffect(() => { loadAcuerdos(); console.log(isConsulta) }, []);
+    useEffect(() => { loadAcuerdos();  }, []);
 
     const loadAcuerdos = async () => {
         const token = getToken();
@@ -167,7 +167,7 @@ const Acuerdos = ({ general, isConsulta }) => {
             <Box display="flex" alignItems="center">
 
                 
-                {general.etapaProcesal && (
+                {item.etapaProcesal && (
                     <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
                 )}
 
@@ -176,7 +176,7 @@ const Acuerdos = ({ general, isConsulta }) => {
             </Box>
 
             <Box display="flex" alignItems="end">
-            {general.etapaProcesal && (
+            {item.etapaProcesal && (
                 <Button
                     type="button"
                     variant="contained"
@@ -200,7 +200,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 <TableCell className='table-header'>{texto.FechaPublicacion}</TableCell>
                                 <TableCell className='table-header'>{texto.Resumen}</TableCell>
                                 <TableCell className='table-header'>{texto.Estatus}</TableCell>
-                                {general.etapaProcesal && (
+                                {item.etapaProcesal && (
                                     <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
                                 )}
                             </TableRow>
@@ -210,7 +210,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }} 
                                     onClick={(e) => {
-                                        if (!general.etapaProcesal) {
+                                        if (!item.etapaProcesal) {
                                             e.preventDefault();
                                             return;
                                         }
@@ -220,7 +220,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                         <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
                                         <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
-                                        {general.etapaProcesal && (
+                                        {item.etapaProcesal && (
                                         <TableCell>
                                             <IconButton>
                                                 <TaskIcon />
@@ -268,15 +268,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                     />
                 )}
             </Paper>
-            <Dialog open={open} onClose={handleClose}>
-                <DialogTitle>Modal</DialogTitle>
-                <DialogContent>
-                    CONTENIDO POR CONFIRMAR
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleClose} color="primary">Cerrar</Button>
-                </DialogActions>
-            </Dialog>
+        
             <Dialog open={openPromociones} onClose={() => handleClose("promociones")}>
                 <DialogTitle>Promociones ligadas al acuerdo</DialogTitle>
                 <DialogContent>

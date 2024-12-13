@@ -52,12 +52,13 @@ const demandTypeConfig = {
     }
 };
 
-const General = ({  isConsulta}) => {
+const General = ({ isConsulta}) => {
     const { getToken } = useContext(KeycloakConf);
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
     const { item, setItem } = useItem();
-
+    console.log(item);
+    
     const [general, setGeneral] = useState({
         expediente: "",
         tipoJuicio: "",

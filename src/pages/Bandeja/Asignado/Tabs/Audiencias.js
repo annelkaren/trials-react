@@ -10,7 +10,7 @@ import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog"
 import { removeAudiencia } from "../../../../shared/AudienciasService";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
-const Audiencias = ({  general, isConsulta }) => {
+const Audiencias = ({  isConsulta }) => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -94,7 +94,7 @@ const Audiencias = ({  general, isConsulta }) => {
             <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
                 <Box display="flex" alignItems="center">
                         
-                    {!(item.tipoEntrada === "Pieza" || !general.etapaProcesal) && (
+                    {!(item.tipoEntrada === "Pieza" || !item.etapaProcesal) && (
                         <ButtonAdd onClick={handleCrearAudiencia} isDisabled={isConsulta} />
                     )}
                     &nbsp;
@@ -118,7 +118,7 @@ const Audiencias = ({  general, isConsulta }) => {
                         isTab={true}
                         isPieza={item.tipoEntrada === "Pieza"}
                         isConsulta={isConsulta}
-                        hasNotEtapaProcesal={!general.etapaProcesal}
+                        hasNotEtapaProcesal={!item.etapaProcesal}
                         itemAsignado={item}
                     />
                 )}
