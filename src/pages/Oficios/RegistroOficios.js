@@ -51,7 +51,7 @@ const RegistroOficios = () => {
         loadInstituciones();
         loadJuzgados();
 
-        todaydefauld();
+        todayDefault();
     }, []);
 
 
@@ -79,7 +79,7 @@ const RegistroOficios = () => {
     }
 
     
-    const todaydefauld = () => {
+    const todayDefault = () => {
                 const today = new Date().toISOString().split('T')[0]; 
                 setFormData((prevState) => ({
                     ...prevState,
@@ -118,6 +118,7 @@ const RegistroOficios = () => {
             ...formdata,
             tipoOficio: newAlignment
         });
+        todayDefault();
     }, [formdata]);
 
     const handleInputChange = (e) => {
@@ -200,7 +201,7 @@ const RegistroOficios = () => {
                 });
                 if (imprimirMensaje) {
                     showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
-                    todaydefauld();
+                    todayDefault();
                 }
             } catch (error) {
                 setCarpeta({});
