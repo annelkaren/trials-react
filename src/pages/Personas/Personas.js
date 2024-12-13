@@ -141,7 +141,6 @@ const Personas = () => {
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
-                      loadPersonas(searchQuery);
                     }}
                     placeholder="Buscar..."
                     ariaLabel="Campo de busqueda para instituciones"
