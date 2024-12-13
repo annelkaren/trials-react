@@ -115,13 +115,9 @@ const General = ({ isConsulta}) => {
         const token = getToken();
         try {
             const response = await fetchInfoExpediente(token, item.id);
-            let newItem = item;
-            newItem.juzgadoNombre = response.juzgadoNombre;
-            newItem.etapaProcesal = response.etapaProcesal;
-            console.log("nuevo item:", newItem);
-            
+          
             setItem(prevState => ({
-                ...prevState, // Mantenemos el estado anterior
+                ...prevState,
                 juzgadoNombre: response.juzgadoNombre,
                 etapaProcesal: response.etapaProcesal
             }));

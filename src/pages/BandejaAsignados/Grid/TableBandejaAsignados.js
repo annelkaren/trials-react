@@ -23,7 +23,7 @@ import ModalTurnado from "../../../components/ModalTurnarPersonalJuzgado/ModalTu
 import ModalPieza from "../../../components/ModalPieza/ModalPieza";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { acoplarPieza } from "../../../shared/services/CarpetaService";
-
+import { useItem } from "../../../components/ItemProvider/ItemContext";
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
@@ -62,6 +62,7 @@ const TableBandejaAsignados = ({
   const [openConfirmPieza, setOpenConfirmPieza] = useState(false);
   const [confirmDataPieza, setConfirmDataPieza] = useState([]);
   const [token, setToken] = useState({});
+  const { item, setItem } = useItem();
 
   useEffect(()=>{
     setToken(getToken());
@@ -180,8 +181,9 @@ const TableBandejaAsignados = ({
     }
   }
 
-  const verExpediente = (item) =>{
-    if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
+  const verExpediente = (expediente) =>{
+    if(expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado'){
+      setItem(expediente);
       navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0  } });
     }
   }

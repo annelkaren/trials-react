@@ -5,6 +5,7 @@ import { fetchLibroGobierno } from "../../shared/services/CarpetaService";
 import TableLibroGobierno from "./Grid/TableLibroGobierno";
 import SearchInput from "../../components/Search/SearchInput";
 import { useNavigate } from "react-router-dom";
+import { useItem } from "../../../components/ItemProvider/ItemContext";
 
 const LibroGobierno = () => {
   const [bandejas, setData] = useState([]);
@@ -22,6 +23,7 @@ const LibroGobierno = () => {
   const [actorDemandado, setActorDemandado] = useState("");
   const [cujus, setCujus] = useState("");
   const navigate = useNavigate();
+  const { item, setItem } = useItem();
 
   useEffect(() => {
     loadLibroGobierno();
@@ -126,6 +128,7 @@ const LibroGobierno = () => {
 
   const verExpediente = (item) =>{
     if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
+      setItem(expediente);
       navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0, isConsulta: !item.asignado  } });
     }
   }
