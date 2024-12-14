@@ -9,6 +9,8 @@ import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosServ
 import Acciones from "../../../components/Acciones/Acciones";
 import { createAudiencia, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
+import CalendarComponent from "../../../components/Calendario/calendario";
+import dayjs from "dayjs";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useToastAlert();
@@ -21,6 +23,8 @@ const FormularioAudiencia = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { item } = location.state || {};
+    
+    const [events, setEvents] = useState([]);
 
     const [formData, setFormData] = useState({
         expediente: "",
@@ -60,6 +64,7 @@ const FormularioAudiencia = () => {
         loadData(() => fetchJuzgadosAutocomplete(getToken(), 0, 10, '', ''), setJuzgados, "Juzgados");
         loadData(() => getTipoAudiencias(getToken()), setTipoAudiencias, "Audiencias");
         loadData(() => getSalasAll(getToken()), setSalas, "Salas");
+        loadData(() => getAgenda() )
     }, [])
 
     useEffect(() => {
@@ -67,6 +72,22 @@ const FormularioAudiencia = () => {
         if(item && formData.juzgado && formData.expediente && formData.year){ handleValidate(false); }
     }, [juzgados, formData.juzgado]);
 
+    const getAgenda = () => {
+        const events = [
+            {
+              start: dayjs('2024-12-14T12:00:00').toDate(),
+              end: dayjs('2024-12-14T14:00:00').toDate(),
+              title: "Audiencia 1",
+            },
+            {
+              start: dayjs('2024-12-15T09:00:00').toDate(),
+              end: dayjs('2024-12-15T11:00:00').toDate(),
+              title: "Audiencia 2",
+            },
+          ];
+
+        setEvents(events);
+    }
 
     const asignarData = () => {
         if (item) {
@@ -279,37 +300,15 @@ const FormularioAudiencia = () => {
                     </Button>
                 </Grid>
 
-
-                {/* Divider Vertical */}
-                <Grid item xs={1} md={1} sx={{ position: "relative" }}>
-                    <Divider
-                        orientation="vertical"
-                        flexItem
-                        sx={{
-                            display: { xs: "none", md: "block" },
-                            position: "absolute",
-                            top: 0,
-                            bottom: 0,
-                            height: "100vh",
-                        }}
-                    />
-                </Grid>
-
-                <Grid item xs={12} sm={2} md={2}>
-                    <Button
-                        className="button-save"
-                        variant="contained"
-                        color="primary"
-                    >
-                        AGENDA
-                    </Button>
+                <Grid item xs={12} sm={4} md={4} >
+                   <CalendarComponent events={events} />
                 </Grid>
             </Grid>
 
 
-            {carpeta.idCarpeta != 0 && (
+            {carpeta.idCarpeta !== 0 && (
                 <>
-                    <Grid container spacing={1} sx={{ marginTop: 3 }}>
+                    <Grid container spacing={1} sx={{ marginTop: 3 }} >
                         <Grid item xs={12} sm={6} md={2}>
                             <Typography>Actor: </Typography>
                         </Grid>
