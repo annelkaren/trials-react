@@ -11,6 +11,7 @@ import { useExpediente } from '../../../../../components/Breadcrumb/ExpedienteCo
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
 import { useNavigate } from 'react-router-dom'; 
+import { useItem } from '../../../../../components/ItemProvider/ItemContext';
 
 const demandTypeConfig = {
     laboral: {
@@ -51,11 +52,26 @@ const demandTypeConfig = {
     }
 };
 
-const General = ({item, general, setGeneral, isConsulta}) => {
+const General = ({ isConsulta}) => {
     const { getToken } = useContext(KeycloakConf);
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
-
+    const { item, setItem } = useItem();
+    console.log(item);
+    
+    const [general, setGeneral] = useState({
+        expediente: "",
+        tipoJuicio: "",
+        tipoCausa: "",
+        juezAsignado: "",
+        fechaPresentacion: "",
+        asunto: "",
+        tipoProcedimiento: "",
+        rubros: "",
+        etapaProcesal: "",
+        participantes: [],
+        razonDevolucion: ""
+    });
     const [tipoDemanda, setTipoDemanda] = useState("");
 
     const getTipoDemanda = (materia, tipoSistema, numExpediente) => {
@@ -99,6 +115,15 @@ const General = ({item, general, setGeneral, isConsulta}) => {
         const token = getToken();
         try {
             const response = await fetchInfoExpediente(token, item.id);
+          
+            setItem(prevState => ({
+                ...prevState,
+                juzgadoNombre: response.juzgadoNombre,
+                etapaProcesal: response.etapaProcesal
+            }));
+            
+            console.log("Item construido: ", item);
+            
             setGeneral(response);
             const tipoDemanda = getTipoDemanda(response.materia, response.tipoSistema, response.expediente);
             setTipoDemanda(tipoDemanda);

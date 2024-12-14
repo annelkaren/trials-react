@@ -1,7 +1,7 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../components/Button/ButtonAdd";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
@@ -14,20 +14,21 @@ import texto from '../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
 import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
-const Acuerdos = ({ item, general, isConsulta }) => {
+const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const { getToken } = useContext(keycloakConf);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
     const [promociones, setPromociones] = useState([]);
-
+    const { item } = useItem();
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
-    useEffect(() => { loadAcuerdos(); console.log(isConsulta) }, []);
+    useEffect(() => { loadAcuerdos();  }, []);
 
     const loadAcuerdos = async () => {
         const token = getToken();
@@ -166,7 +167,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
             <Box display="flex" alignItems="center">
 
                 
-                {general.etapaProcesal && (
+                {item.etapaProcesal && (
                     <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
                 )}
 
@@ -175,7 +176,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
             </Box>
 
             <Box display="flex" alignItems="end">
-            {general.etapaProcesal && (
+            {item.etapaProcesal && (
                 <Button
                     type="button"
                     variant="contained"
@@ -199,7 +200,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
                                 <TableCell className='table-header'>{texto.FechaPublicacion}</TableCell>
                                 <TableCell className='table-header'>{texto.Resumen}</TableCell>
                                 <TableCell className='table-header'>{texto.Estatus}</TableCell>
-                                {general.etapaProcesal && (
+                                {item.etapaProcesal && (
                                     <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
                                 )}
                             </TableRow>
@@ -209,7 +210,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }} 
                                     onClick={(e) => {
-                                        if (!general.etapaProcesal) {
+                                        if (!item.etapaProcesal) {
                                             e.preventDefault();
                                             return;
                                         }
@@ -219,7 +220,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
                                         <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
                                         <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
-                                        {general.etapaProcesal && (
+                                        {item.etapaProcesal && (
                                         <TableCell>
                                             <IconButton>
                                                 <TaskIcon />
@@ -267,15 +268,7 @@ const Acuerdos = ({ item, general, isConsulta }) => {
                     />
                 )}
             </Paper>
-            <Dialog open={open} onClose={handleClose}>
-                <DialogTitle>Modal</DialogTitle>
-                <DialogContent>
-                    CONTENIDO POR CONFIRMAR
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleClose} color="primary">Cerrar</Button>
-                </DialogActions>
-            </Dialog>
+        
             <Dialog open={openPromociones} onClose={() => handleClose("promociones")}>
                 <DialogTitle>Promociones ligadas al acuerdo</DialogTitle>
                 <DialogContent>
