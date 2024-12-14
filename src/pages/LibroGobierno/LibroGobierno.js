@@ -57,7 +57,8 @@ const LibroGobierno = () => {
         const inicio = fechaInicio ? new Date(fechaInicio) : null;
         const fin = fechaFin ? new Date(fechaFin) : null;
     
-        const bandejaDate = fecha.toISOString().split('T')[0];
+        const localFecha = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+        const bandejaDate = localFecha.toISOString().split('T')[0];
         const inicioFormatted = inicio ? inicio.toISOString().split('T')[0] : null;
         const finFormatted = fin ? fin.toISOString().split('T')[0] : null;
    
