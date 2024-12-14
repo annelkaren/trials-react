@@ -45,9 +45,12 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
                 });
 
                 showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                if (onError) {
+                    onError(true);
+                }
+                 
             } catch (error) {
                 // habilitar
-                showAlertValidate("Expediente inexistente.", "error", "Error en la validación");
                 if (onError) {
                     onError(false); 
                 }
