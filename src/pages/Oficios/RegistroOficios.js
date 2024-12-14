@@ -51,6 +51,7 @@ const RegistroOficios = () => {
         loadInstituciones();
         loadJuzgados();
 
+        todayDefault();
     }, []);
 
 
@@ -77,6 +78,15 @@ const RegistroOficios = () => {
 
     }
 
+    
+    const todayDefault = () => {
+                const today = new Date().toISOString().split('T')[0]; 
+                setFormData((prevState) => ({
+                    ...prevState,
+                    fechaEmision: today 
+                }));
+    }
+
     const limpiarFormulario = () => {
         setFormData((prevState) => ({
             ...prevState,
@@ -88,7 +98,6 @@ const RegistroOficios = () => {
         }));
 
         setCarpeta({});
-
     }
 
     const loadInstituciones = async () => {
@@ -109,6 +118,7 @@ const RegistroOficios = () => {
             ...formdata,
             tipoOficio: newAlignment
         });
+        todayDefault();
     }, [formdata]);
 
     const handleInputChange = (e) => {
@@ -191,9 +201,8 @@ const RegistroOficios = () => {
                 });
                 if (imprimirMensaje) {
                     showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                    todayDefault();
                 }
-
-
             } catch (error) {
                 setCarpeta({});
                 showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
