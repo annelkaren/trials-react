@@ -24,7 +24,7 @@ import { deleteParticipante } from "../../../../BandejaAsignados/BandejaAsignado
 import keycloakConf from "../../../../../api/keycloakConf";
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
-import { useNavigate } from 'react-router-dom'; 
+import { useNavigate } from 'react-router-dom';
 import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 
 const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
@@ -40,11 +40,11 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
   const [actorToDelete, setActorToDelete] = useState(null);
   const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
 
-console.log(isDisabled);
+  console.log(isDisabled);
   let isEdit = false;
 
-  const handleOpen = (personId) => { 
-    setSelectedPersonId(personId); 
+  const handleOpen = (personId) => {
+    setSelectedPersonId(personId);
     setOpen(true);
   };
 
@@ -53,12 +53,11 @@ console.log(isDisabled);
   };
 
   const handleDeleteClick = (id, tipo, rol) => {
-    
-    if(rol === 'PRINCIPAL'){
+    if (rol === 'PRINCIPAL') {
       setToastMessage("No es posible eliminar a este participante");
       setToastType("error");
       setToastOpen(true);
-    }else{
+    } else {
       const message = `El ${tipo} seleccionado será permanentemente eliminado del sistema.`;
       setDialogMessage(message);
       setActorToDelete(id);
@@ -92,7 +91,7 @@ console.log(isDisabled);
 
   const handleRowEditClick = (personaId, isEdit) => {
     isEdit = true;
-    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId , isEdit, isDisabled, item} });
+    navigate(`/api/agregar-participante/`, { state: { participanteId: personaId, isEdit, isDisabled, item } });
   };
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -121,8 +120,8 @@ console.log(isDisabled);
               </TableHead>
               <TableBody>
                 {data.map((persona) => (
-                  
-                  
+
+
                   <StyledTableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
                     onClick={() => !(isPieza || hasNotEtapaProcesal) && handleRowEditClick(persona.id, isEdit)}
                   >
@@ -130,24 +129,27 @@ console.log(isDisabled);
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
                     {!(isPieza || hasNotEtapaProcesal) && (
-                    <TableCell>
-                      <IconButton
-                        onClick={(e) => {
-                          handleOpen(persona.id);
-                          e.stopPropagation();
-                        }}
-                      > 
-                        <NotificationsNoneIcon />
-                      </IconButton>
+                      <TableCell>
+                        <IconButton
+                          onClick={(e) => {
+                            handleOpen(persona.id);
+                            e.stopPropagation();
+                          }}
+                        >
+                          <NotificationsNoneIcon />
+                        </IconButton>
 
-                      <IconButton  onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteClick(persona.id, persona.tipo, persona.rol)
-                      }} disabled={isDisabled} >
-                        <DeleteIcon className="icon-color" />
-                      </IconButton>
+                        {persona.rol !== "PRINCIPAL" && (
+                          <IconButton onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteClick(persona.id, persona.tipo, persona.rol);
+                          }} disabled={isDisabled}>
+                            <DeleteIcon className="icon-color" />
+                          </IconButton>
+                        )}
 
-                    </TableCell>
+
+                      </TableCell>
                     )}
                   </StyledTableRow>
                 ))}
@@ -164,11 +166,11 @@ console.log(isDisabled);
         </Paper>
 
         <NotificationModal
-        open={open}
-        handleClose={handleClose}
-        personId={selectedPersonId}
-        isDisabled={isDisabled}
-      />
+          open={open}
+          handleClose={handleClose}
+          personId={selectedPersonId}
+          isDisabled={isDisabled}
+        />
       </Box>
 
       <ConfirmationDialog
