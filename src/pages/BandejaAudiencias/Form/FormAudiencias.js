@@ -7,10 +7,10 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 import Acciones from "../../../components/Acciones/Acciones";
-import { createAudiencia, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
+import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
 import CalendarComponent from "../../../components/Calendario/calendario";
-import dayjs from "dayjs";
+import moment from "moment";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useToastAlert();
@@ -23,7 +23,7 @@ const FormularioAudiencia = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { item } = location.state || {};
-    
+
     const [events, setEvents] = useState([]);
 
     const [formData, setFormData] = useState({
@@ -37,7 +37,7 @@ const FormularioAudiencia = () => {
         duracion: "",
         descripcion: "",
     });
-    
+
     const duraciones = [
         { id: 15, label: "15 minutos" },
         { id: 30, label: "30 minutos" },
@@ -64,30 +64,24 @@ const FormularioAudiencia = () => {
         loadData(() => fetchJuzgadosAutocomplete(getToken(), 0, 10, '', ''), setJuzgados, "Juzgados");
         loadData(() => getTipoAudiencias(getToken()), setTipoAudiencias, "Audiencias");
         loadData(() => getSalasAll(getToken()), setSalas, "Salas");
-        loadData(() => getAgenda() )
+        loadData(() => getAgenda())
     }, [])
 
     useEffect(() => {
         if (juzgados.length == 1 && item && !formData.juzgado) { asignarData(); }
-        if(item && formData.juzgado && formData.expediente && formData.year){ handleValidate(false); }
+        if (item && formData.juzgado && formData.expediente && formData.year) { handleValidate(false); }
     }, [juzgados, formData.juzgado]);
 
-    const getAgenda = () => {
-        const events = [
-            {
-              start: dayjs('2024-12-14T12:00:00').toDate(),
-              end: dayjs('2024-12-14T14:00:00').toDate(),
-              title: "Audiencia 1",
-            },
-            {
-              start: dayjs('2024-12-15T09:00:00').toDate(),
-              end: dayjs('2024-12-15T11:00:00').toDate(),
-              title: "Audiencia 2",
-            },
-          ];
+    const getAgenda = async (salaId) => {
+        const response = await getAgendaSala(getToken(), salaId); // Suponiendo que `getAgendaSala` retorna un array
+        const events = response.map((item) => ({
+            start: new Date(item.horaInicio),
+            end: new Date(item.horaFin),
+            title: item.titulo
+        }));
 
         setEvents(events);
-    }
+    };
 
     const asignarData = () => {
         if (item) {
@@ -123,6 +117,12 @@ const FormularioAudiencia = () => {
             ...prevData,
             [name]: value
         }));
+
+        if (name === "sala") {
+            getAgenda(value);
+        }
+
+
     };
 
     const handleJuzgadoChange = (event, newValue) => {
@@ -180,7 +180,7 @@ const FormularioAudiencia = () => {
         }) : navigate('/api/bandeja/audiencias');
     }
 
-    const handleCreateAudiencia = async () =>{
+    const handleCreateAudiencia = async () => {
         let rules = {
             expediente: { required: true },
             year: { required: true },
@@ -194,9 +194,9 @@ const FormularioAudiencia = () => {
         }
 
         const errores = validateFields(formData, rules, showAlertValidate);
-               
+
         setErrorMessages(errores);
-        if(Object.keys(errores).length === 0){
+        if (Object.keys(errores).length === 0) {
             const dataSend = {
                 carpetaId: carpeta.idCarpeta,
                 tipoAudiencia: formData.tipo,
@@ -210,7 +210,7 @@ const FormularioAudiencia = () => {
             try {
                 const response = await createAudiencia(getToken(), dataSend);
 
-                if(response.audienciaId){
+                if (response.audienciaId) {
                     showAlertValidate("Audiencia creada exitosamente.", "success", "Audiencia creada");
                     handleCancel();
                 }
@@ -218,15 +218,15 @@ const FormularioAudiencia = () => {
             } catch (error) {
                 showAlertValidate('Ocurrio un error.', 'error', 'Error en la creación de la audiencia.');
                 console.log("Ocurrio un error", error);
-                
+
             }
-           
+
         }
     }
 
     return (
         <>
-            <Acciones accion1={ handleCreateAudiencia } accion2={handleCancel} textoBoton1="Guardar" />
+            <Acciones accion1={handleCreateAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                 <Grid item xs={12} sm={2} md={2}>
                     <FormControl fullWidth variant="outlined">
@@ -299,10 +299,12 @@ const FormularioAudiencia = () => {
                         Validar
                     </Button>
                 </Grid>
+                {formData.sala && (
+                    <Grid item xs={12} sm={4} md={4} >
+                        <CalendarComponent events={events} />
+                    </Grid>
+                )}
 
-                <Grid item xs={12} sm={4} md={4} >
-                   <CalendarComponent events={events} />
-                </Grid>
             </Grid>
 
 
@@ -374,7 +376,7 @@ const FormularioAudiencia = () => {
                                     ))}
 
                                 </Select>
-                                <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["sala"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["sala"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
                     </Grid>
@@ -393,7 +395,7 @@ const FormularioAudiencia = () => {
                                     error={!!errorMessages.fecha}
                                     onChange={handleChange}
                                 />
-                                 <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["fecha"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["fecha"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
@@ -411,7 +413,7 @@ const FormularioAudiencia = () => {
                                     value={formData.hora || ""}
                                     onChange={handleChange}
                                 />
-                                 <FormHelperText sx={{ color: 'error.main' } }>{errorMessages["hora"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["hora"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
@@ -434,7 +436,7 @@ const FormularioAudiencia = () => {
 
 
                                 </Select>
-                                <FormHelperText sx={{ color: 'error.main' } } >{errorMessages["duracion"] || ''}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' }} >{errorMessages["duracion"] || ''}</FormHelperText>
                             </FormControl>
                         </Grid>
 
