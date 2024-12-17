@@ -3,6 +3,7 @@ import { Calendar, momentLocalizer } from "react-big-calendar";
 import moment from "moment";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "moment/locale/es";
+import { Button } from "@mui/material";
 
 // Asegurarse de que Moment esté configurado en español
 moment.locale('es');  // Esto configura los días y meses en español
@@ -19,7 +20,7 @@ const CalendarComponent = ({ events }) => {
     height: "100vh",
     padding: "10px",
     borderRadius: "10px",
-    boxShadow: "0 4px 10px rgba(0, 0, 0, 0.1)",
+    boxShadow: "0 4px 10px rgba(2, 2, 2, 0.1)",
     backgroundColor: "#fff",
   };
 
@@ -50,25 +51,25 @@ const CalendarComponent = ({ events }) => {
       <>
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px' }}>
           <div>
-            <button onClick={goToToday} variant="contained" className="button-save">
+            <Button  type="button" variant="contained" className="button-save" onClick={goToToday} >
               Hoy
-            </button>
+            </Button>
           </div>
           <span style={{ fontSize: '18px' }}>{toolbar.label}</span>
           <div>
-            <button onClick={goToNext}>Siguiente </button>
+            <Button  type="button" variant="contained" className="button-save" onClick={goToNext}>Siguiente </Button>
           </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px' }}>
           <div>
-            <button onClick={filterWithDay} variant="contained" className="button-save">Día</button>
+            <Button type="button" variant="contained" className="button-save" onClick={filterWithDay} variant="contained" className="button-save">Día</Button>
           </div>
           <div>
-            <button onClick={filterWithWeek}>Semana</button>
+            <Button type="button" variant="contained" className="button-save" onClick={filterWithWeek}>Semana</Button>
           </div>
           <div>
-            <button onClick={filterWithAgenda}>Agenda</button>
+            <Button type="button" variant="contained" className="button-save" onClick={filterWithAgenda}>Agenda</Button>
           </div>
         </div>
       </>
@@ -103,6 +104,8 @@ const CalendarComponent = ({ events }) => {
           week: 'Semana',
           day: 'Día',
           agenda: 'Agenda',
+          time: 'Horario',
+          event:"Audiencia",
           date: 'Fecha',
           noEventsInRange: 'No hay eventos en este rango',
           showMore: (total) => `+ Ver más (${total})`,

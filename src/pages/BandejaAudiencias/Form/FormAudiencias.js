@@ -229,7 +229,7 @@ const FormularioAudiencia = () => {
             <Acciones accion1={handleCreateAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                 {/* Primera mitad */}
-                <Grid item xs={12} sm={6} md={6}>
+                <Grid item xs={12} sm={6} md={6} p={4}>
                     { /*  PARTE DE EXPEDIENTE, AÑO, JUZGAOD  */}
                     <Grid container spacing={2}>
 
@@ -312,7 +312,7 @@ const FormularioAudiencia = () => {
                     { /* Resto del formulario */}
                     {carpeta.idCarpeta !== 0 && (
                         <>
-                            { /* ACTOR Y DEMANDADO */ }
+                            { /* ACTOR Y DEMANDADO */}
                             <Grid container spacing={2} mt={4}>
                                 <Grid item xs={12} sm={6} md={2}>
                                     <Typography>Actor: </Typography>
@@ -335,7 +335,7 @@ const FormularioAudiencia = () => {
                                 </Grid>
                             </Grid>
 
-                            { /* Tipo de audiencia y sala */ }
+                            { /* Tipo de audiencia y sala */}
                             <Grid container spacing={2} mt={4}>
                                 <Grid item xs={12} sm={2} md={4}>
                                     <Autocomplete
@@ -383,8 +383,8 @@ const FormularioAudiencia = () => {
                                     </FormControl>
                                 </Grid>
                             </Grid>
-                            
-                            { /* Fecha, hora y duración de audiencia */ }
+
+                            { /* Fecha, hora y duración de audiencia */}
                             <Grid container spacing={2} mt={4}>
                                 <Grid item xs={12} sm={2} md={4}>
                                     <FormControl fullWidth>
@@ -444,25 +444,28 @@ const FormularioAudiencia = () => {
                                     </FormControl>
                                 </Grid>
                             </Grid>
-                            
-                            { /* DESCRIPCION (NOTAS) AUDIENCIA */ }
-                            <Grid container spacing={2} mt={4}>
-                                <TextField
-                                    name="descripcion"
 
-                                    multiline
-                                    rows={3}
-                                    FormHelperTextProps={{
-                                        style: { textAlign: 'right' }
-                                    }}
-                                    label="Descripción (Notas)"
-                                    variant="outlined"
-                                    fullWidth
-                                    error={!!errorMessages.descripcion}
-                                    helperText={errorMessages.descripcion || ""}
-                                    value={formData.descripcion || ""}
-                                    onChange={handleChange}
-                                />
+                            { /* DESCRIPCION (NOTAS) AUDIENCIA */}
+                            <Grid container spacing={2} mt={4}>
+                                <Grid item xs={12} sm={12} md={12}>
+                                    <TextField
+                                        name="descripcion"
+
+                                        multiline
+                                        rows={3}
+                                        FormHelperTextProps={{
+                                            style: { textAlign: 'right' }
+                                        }}
+                                        label="Descripción (Notas)"
+                                        variant="outlined"
+                                        fullWidth
+                                        error={!!errorMessages.descripcion}
+                                        helperText={errorMessages.descripcion || ""}
+                                        value={formData.descripcion || ""}
+                                        onChange={handleChange}
+                                    />
+                                </Grid>
+
                             </Grid>
                         </>
                     )}
