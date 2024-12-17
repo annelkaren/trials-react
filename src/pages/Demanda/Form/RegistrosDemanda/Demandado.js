@@ -97,7 +97,7 @@ const Demandado = ({
               fullWidth
               value={demandadoMoral.nombreDemandadoMoral}
               onChange={(e) =>
-                handleFilteredInputChange(e, setDemandadoFisica, 'pseudonimoDemandado')
+                handleFilteredInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral')
               }
               error={!!errors.nombreDemandadoMoral}
               helperText={errors.nombreDemandadoMoral}
