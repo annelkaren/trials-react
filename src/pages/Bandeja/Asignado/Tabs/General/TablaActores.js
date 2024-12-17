@@ -58,7 +58,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
       setToastType("error");
       setToastOpen(true);
     } else {
-      const message = `El ${tipo} seleccionado será permanentemente eliminado del sistema.`;
+      const message = `El "${tipo}" seleccionado será permanentemente eliminado del sistema.`;
       setDialogMessage(message);
       setActorToDelete(id);
       setDialogOpen(true);
@@ -142,7 +142,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
                         {persona.rol !== "PRINCIPAL" && (
                           <IconButton onClick={(e) => {
                             e.stopPropagation();
-                            handleDeleteClick(persona.id, persona.tipo, persona.rol);
+                            handleDeleteClick(persona.id, tipo, persona.rol);
                           }} disabled={isDisabled}>
                             <DeleteIcon className="icon-color" />
                           </IconButton>
