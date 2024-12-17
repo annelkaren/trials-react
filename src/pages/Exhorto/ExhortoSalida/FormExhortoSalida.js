@@ -17,7 +17,7 @@ import { validateFields } from "../../../components/Alert/ValidationRequired/val
 
 function FormularioExhortoSalida() {
   const location = useLocation();
-  const { item, general } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
+  const { item } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
   const { getToken } = useContext(KeycloakConf);
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -97,12 +97,12 @@ function FormularioExhortoSalida() {
   };
 
   const mapInfoExpediente = async () => {
-    const [expediente, year] = general.expediente.split("/");
+    const [expediente, year] = item.expediente.split("/");
     setFormData((prev) => ({
       ...prev,
       numeroExpediente: expediente,
       year: year,
-      juzgado: general.juzgadoNombre,
+      juzgado: item.juzgadoNombre,
     }));
   };
 

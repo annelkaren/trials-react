@@ -118,11 +118,12 @@ export const getDemandaById = async (token, id) => {
   }
 };
 
-export const updateAnexos = async (token, id, anexos, motivoEdita) => {
+export const updateAnexos = async (token, id, anexos, motivoEdita, procedencia) => {
   try {
     const data = {
       anexos,
-      motivoEdita
+      motivoEdita,
+      procedencia
     };
     const response = await axios.patch(`${urlDemanda}/${id}/anexos`, data, {
       headers: {

@@ -129,7 +129,7 @@ const BandejaTable = ({
   const handleSalida = async (item) => {
     try {
       const response = await salidaDocumento(token, item.id, 1);
-      showSnackbar("Estatus actualizado con éxito", "success");
+      showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
       loadBandejas();
     } catch (error) {
       console.error("Error al cambiar status:", error);

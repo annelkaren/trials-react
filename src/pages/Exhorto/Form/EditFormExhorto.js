@@ -42,7 +42,7 @@ function EditFormExhorto() {
 
     const [touched, setTouched] = useState({
         tipoExhorto: false,
-        procedencia: false,
+        procedencia: true,
         observaciones: false,
     });
 
@@ -88,15 +88,26 @@ function EditFormExhorto() {
             ...formData,
             [name]: value,
         });
+
+        if (errors.procedencia) {
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                procedencia: "",
+            }));
+        }
     };
 
 
     const validateForm = () => {
         const rules = {
             razonEdicion: { required: true },
+            procedencia: { required: true },
         };
-
-        const edicionErrors = validateFields({ razonEdicion }, rules, showAlertValidate);
+        const dataToValidate = {
+            razonEdicion: razonEdicion,
+            procedencia: formData.procedencia,
+        };
+        const edicionErrors = validateFields(dataToValidate, rules, showAlertValidate);
 
         setErrors({
             ...edicionErrors,
@@ -132,8 +143,8 @@ function EditFormExhorto() {
     const handleConfirm = async () => {
         try {
             const token = getToken();
-
-            await updateAnexos(token, documentoId, formData.anexos, razonEdicion);
+            
+            await updateAnexos(token, documentoId, formData.anexos, razonEdicion, formData.procedencia);
             showSnackbar("Anexos actualizados con éxito", "success");
             const sello = await getSello(token, documentoId);
             var blob = new Blob([sello], { type: "application/pdf" });
