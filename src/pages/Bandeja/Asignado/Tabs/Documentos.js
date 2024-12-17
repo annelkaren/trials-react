@@ -56,7 +56,10 @@ const Documentos = ({  isConsulta }) => {
         { id: "AMPARO", nombre: "Amparo" },
         { id: "PIEZA", nombre: "Pieza" },
         { id: "OFICIO", nombre: "Oficio" },
-        { id: "DEMANDA", nombre: "Presentación de Demanda" }
+        { id: "DEMANDA", nombre: "Presentación de Demanda" },
+        { id: "ACUERDO", nombre: "Acuerdos" },
+        { id: "SENTENCIA", nombre: "Sentencia" },
+        { id: "EXHORTO", nombre: "Exhortos" }
     ]);
     const [selected, setSelected] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -227,7 +230,7 @@ const Documentos = ({  isConsulta }) => {
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item xs={2}>
+            <Grid item xs={3}>
                 <FormControl fullWidth variant="outlined">
                     <InputLabel id="select-juzgado-label">Seleccione una opción</InputLabel>
                     <Select
@@ -246,7 +249,7 @@ const Documentos = ({  isConsulta }) => {
                 </FormControl>
             </Grid>
 
-            <Grid item xs={2}></Grid>
+            <Grid item xs={1}></Grid>
 
             <Grid item xs={2}>
                 <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza" || !item.etapaProcesal}>
