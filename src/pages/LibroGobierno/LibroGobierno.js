@@ -96,7 +96,11 @@ const LibroGobierno = () => {
   };
 
   const handleSearchCujus = (filteredData) => {
-    // TODO return CUJUS
+    if (cujus) {
+      filteredData = filteredData.filter((bandeja) => {
+        return bandeja.cujus.toLowerCase().includes(cujus.toLowerCase());
+      });
+    }
     return filteredData;
   };
 
@@ -163,7 +167,7 @@ const LibroGobierno = () => {
             <FormControlLabel value="fechaExpediente" control={<Radio />} label="Fecha" />
             <FormControlLabel value="expediente" control={<Radio />} label="Expediente" />
             <FormControlLabel value="actorDemandado" control={<Radio />} label="Actor o demandado" />
-            {/*<FormControlLabel value="cujus" control={<Radio />} label="CUJUS" />  */}
+            <FormControlLabel value="cujus" control={<Radio />} label="CUJUS" /> 
           </RadioGroup>
         </Box>
 
