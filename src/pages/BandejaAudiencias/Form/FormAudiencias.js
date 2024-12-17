@@ -68,7 +68,7 @@ const FormularioAudiencia = () => {
     }, [])
 
     useEffect(() => {
-        if (juzgados.length == 1 && item && !formData.juzgado) { asignarData(); }
+        if (juzgados.length === 1 && item && !formData.juzgado) { asignarData(); }
         if (item && formData.juzgado && formData.expediente && formData.year) { handleValidate(false); }
     }, [juzgados, formData.juzgado]);
 
@@ -228,245 +228,259 @@ const FormularioAudiencia = () => {
         <>
             <Acciones accion1={handleCreateAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
-                <Grid item xs={12} sm={2} md={2}>
-                    <FormControl fullWidth variant="outlined">
-                        <TextField
-                            name="expediente"
-                            label="Expediente"
-                            variant="outlined"
-                            fullWidth
-                            value={formData?.expediente || ''}
-                            disabled={item != null}
-                            onChange={handleChange}
-                            error={!!errorMessages.expediente}
-                            helperText={errorMessages.expediente}
-                            onInput={(e) => {
-                                e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');
-                            }}
-                        />
-                    </FormControl>
-                </Grid>
+                {/* Primera mitad */}
+                <Grid item xs={12} sm={6} md={6}>
+                    { /*  PARTE DE EXPEDIENTE, AÑO, JUZGAOD  */}
+                    <Grid container spacing={2}>
 
-                <Grid item xs={12} sm={2} md={2}>
-                    <FormControl fullWidth variant="outlined">
-                        <TextField
-                            name="year"
-                            label="Año"
-                            variant="outlined"
-                            disabled={item != null}
-                            fullWidth
-                            value={formData?.year || ''}
-                            onChange={handleChange}
-                            error={!!errorMessages.year}
-                            helperText={errorMessages.year}
-                            onInput={(e) => {
-                                e.target.value = e.target.value.replace(/[^0-9]/g, '');
-                            }}
-                            inputProps={{ maxLength: 4 }}
-
-                        />
-                    </FormControl>
-                </Grid>
-
-                <Grid item xs={12} sm={2} md={2}>
-                    <Autocomplete
-                        options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-                        getOptionLabel={(option) => option.nombre || ''}
-                        groupBy={(option) => option.materia}
-                        disabled={item != null}
-                        value={formData?.juzgado || null}
-                        onChange={handleJuzgadoChange}
-                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                        renderInput={(params) => (
-                            <TextField
-                                {...params}
-                                label="Juzgado"
-                                variant="outlined"
-                                error={!!errorMessages.juzgado}
-                                helperText={errorMessages.juzgado}
-                            />
-                        )}
-                    />
-                </Grid>
-
-                <Grid item xs={12} sm={2} md={2}>
-                    <Button
-                        variant="contained"
-                        className='button-validation'
-                        disabled={item}
-                        onClick={handleValidate}
-                    >
-                        Validar
-                    </Button>
-                </Grid>
-                {formData.sala && (
-                    <Grid item xs={12} sm={4} md={4} >
-                        <CalendarComponent events={events} />
-                    </Grid>
-                )}
-
-            </Grid>
-
-
-            {carpeta.idCarpeta !== 0 && (
-                <>
-                    <Grid container spacing={1} sx={{ marginTop: 3 }} >
-                        <Grid item xs={12} sm={6} md={2}>
-                            <Typography>Actor: </Typography>
+                        <Grid item xs={4}>
+                            <FormControl fullWidth variant="outlined">
+                                <TextField
+                                    name="expediente"
+                                    label="Expediente"
+                                    variant="outlined"
+                                    fullWidth
+                                    value={formData?.expediente || ''}
+                                    disabled={item != null}
+                                    onChange={handleChange}
+                                    error={!!errorMessages.expediente}
+                                    helperText={errorMessages.expediente}
+                                    onInput={(e) => {
+                                        e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');
+                                    }}
+                                />
+                            </FormControl>
                         </Grid>
-                        <Grid item xs={12} sm={6} md={10}>
-                            <Typography style={{ color: "gray" }}>
-                                {carpeta.actor}
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={2}>
-                            <Typography>Demandado: </Typography>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={8}>
-                            <Typography style={{ color: "gray" }}>
-                                {carpeta.demandado || ""}
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={8}>
-                            <Divider sx={{ mb: 3 }} />
-                        </Grid>
-                    </Grid>
 
+                        <Grid item xs={4}>
+                            <FormControl fullWidth variant="outlined">
+                                <TextField
+                                    name="year"
+                                    label="Año"
+                                    variant="outlined"
+                                    disabled={item != null}
+                                    fullWidth
+                                    value={formData?.year || ''}
+                                    onChange={handleChange}
+                                    error={!!errorMessages.year}
+                                    helperText={errorMessages.year}
+                                    onInput={(e) => {
+                                        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                                    }}
+                                    inputProps={{ maxLength: 4 }}
 
-                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        <Grid item xs={12} sm={2} md={2}>
+                                />
+                            </FormControl>
+                        </Grid>
+
+                        <Grid item xs={4}>
                             <Autocomplete
-                                options={audiencias}
-                                getOptionLabel={(option) => option.nombre || ""}
-                                value={audiencias.find((a) => a.id === formData.tipo) || null}
-                                onChange={(event, newValue) => {
-                                    setFormData((prevData) => ({
-                                        ...prevData,
-                                        tipo: newValue ? newValue.id : "",
-                                    }));
-                                }}
+                                options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+                                getOptionLabel={(option) => option.nombre || ''}
+                                groupBy={(option) => option.materia}
+                                disabled={item != null}
+                                value={formData?.juzgado || null}
+                                onChange={handleJuzgadoChange}
                                 isOptionEqualToValue={(option, value) => option.id === value.id}
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
-                                        label="Tipo"
+                                        label="Juzgado"
                                         variant="outlined"
-                                        error={!!errorMessages.tipo}
-                                        helperText={errorMessages.tipo}
+                                        error={!!errorMessages.juzgado}
+                                        helperText={errorMessages.juzgado}
                                     />
                                 )}
                             />
                         </Grid>
+                    </Grid>
 
-                        <Grid item xs={12} sm={2} md={2}>
-                            <FormControl fullWidth>
-                                <InputLabel id="select-sala-label">Sala</InputLabel>
-                                <Select
-                                    name="sala"
-                                    labelId="select-sala-label"
-                                    value={formData.sala || ""}
-                                    onChange={handleChange}
-                                    label="Sala"
-                                    error={!!errorMessages.sala}
-                                >
-                                    {salas.map(item => (
-                                        <MenuItem key={item.id} value={item.id}>
-                                            {item.nombre}
-                                        </MenuItem>
-                                    ))}
-
-                                </Select>
-                                <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["sala"] || ''}</FormHelperText>
-                            </FormControl>
+                    { /*  boton de validación. */}
+                    <Grid container spacing={2}>
+                        <Grid item xs={3} mt={2}>
+                            <Button
+                                variant="contained"
+                                className='button-validation'
+                                disabled={item}
+                                onClick={handleValidate}
+                            >
+                                Validar
+                            </Button>
                         </Grid>
                     </Grid>
 
-                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        <Grid item xs={12} sm={2} md={2}>
-                            <FormControl fullWidth>
+                    { /* Resto del formulario */}
+                    {carpeta.idCarpeta !== 0 && (
+                        <>
+                            { /* ACTOR Y DEMANDADO */ }
+                            <Grid container spacing={2} mt={4}>
+                                <Grid item xs={12} sm={6} md={2}>
+                                    <Typography>Actor: </Typography>
+                                </Grid>
+                                <Grid item xs={12} sm={6} md={10}>
+                                    <Typography style={{ color: "gray" }}>
+                                        {carpeta.actor}
+                                    </Typography>
+                                </Grid>
+                                <Grid item xs={12} sm={6} md={2}>
+                                    <Typography>Demandado: </Typography>
+                                </Grid>
+                                <Grid item xs={12} sm={6} md={10}>
+                                    <Typography style={{ color: "gray" }}>
+                                        {carpeta.demandado || ""}
+                                    </Typography>
+                                </Grid>
+                                <Grid item xs={12} sm={12} md={12}>
+                                    <Divider sx={{ mb: 3 }} />
+                                </Grid>
+                            </Grid>
+
+                            { /* Tipo de audiencia y sala */ }
+                            <Grid container spacing={2} mt={4}>
+                                <Grid item xs={12} sm={2} md={4}>
+                                    <Autocomplete
+                                        options={audiencias}
+                                        getOptionLabel={(option) => option.nombre || ""}
+                                        value={audiencias.find((a) => a.id === formData.tipo) || null}
+                                        onChange={(event, newValue) => {
+                                            setFormData((prevData) => ({
+                                                ...prevData,
+                                                tipo: newValue ? newValue.id : "",
+                                            }));
+                                        }}
+                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                label="Tipo"
+                                                variant="outlined"
+                                                error={!!errorMessages.tipo}
+                                                helperText={errorMessages.tipo}
+                                            />
+                                        )}
+                                    />
+                                </Grid>
+
+                                <Grid item xs={12} sm={2} md={4}>
+                                    <FormControl fullWidth>
+                                        <InputLabel id="select-sala-label">Sala</InputLabel>
+                                        <Select
+                                            name="sala"
+                                            labelId="select-sala-label"
+                                            value={formData.sala || ""}
+                                            onChange={handleChange}
+                                            label="Sala"
+                                            error={!!errorMessages.sala}
+                                        >
+                                            {salas.map(item => (
+                                                <MenuItem key={item.id} value={item.id}>
+                                                    {item.nombre}
+                                                </MenuItem>
+                                            ))}
+
+                                        </Select>
+                                        <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["sala"] || ''}</FormHelperText>
+                                    </FormControl>
+                                </Grid>
+                            </Grid>
+                            
+                            { /* Fecha, hora y duración de audiencia */ }
+                            <Grid container spacing={2} mt={4}>
+                                <Grid item xs={12} sm={2} md={4}>
+                                    <FormControl fullWidth>
+                                        <TextField
+                                            name="fecha"
+                                            type="date"
+                                            label="Fecha"
+                                            variant="outlined"
+                                            fullWidth
+                                            InputLabelProps={{ shrink: true }}
+                                            value={formData.fecha || ""}
+                                            error={!!errorMessages.fecha}
+                                            onChange={handleChange}
+                                        />
+                                        <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["fecha"] || ''}</FormHelperText>
+                                    </FormControl>
+                                </Grid>
+
+                                <Grid item xs={12} sm={2} md={4}>
+                                    <FormControl fullWidth>
+                                        <TextField
+                                            name="hora"
+                                            type="time"
+                                            label="Hora"
+                                            variant="outlined"
+                                            fullWidth
+                                            inputProps={{ step: 1 }}
+                                            InputLabelProps={{ shrink: true }}
+                                            error={!!errorMessages.hora}
+                                            value={formData.hora || ""}
+                                            onChange={handleChange}
+                                        />
+                                        <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["hora"] || ''}</FormHelperText>
+                                    </FormControl>
+                                </Grid>
+
+                                <Grid item xs={12} sm={2} md={4}>
+                                    <FormControl fullWidth>
+                                        <InputLabel id="select-sala-label">Duración estimada</InputLabel>
+                                        <Select
+                                            name="duracion"
+                                            labelId="select-duracion-label"
+                                            value={formData.duracion || ""}
+                                            onChange={handleChange}
+                                            label="Duracion estimada"
+                                            error={!!errorMessages.duracion}
+                                        >
+                                            {duraciones.map(item => (
+                                                <MenuItem key={item.id} value={item.id}>
+                                                    {item.label}
+                                                </MenuItem>
+                                            ))}
+
+
+                                        </Select>
+                                        <FormHelperText sx={{ color: 'error.main' }} >{errorMessages["duracion"] || ''}</FormHelperText>
+                                    </FormControl>
+                                </Grid>
+                            </Grid>
+                            
+                            { /* DESCRIPCION (NOTAS) AUDIENCIA */ }
+                            <Grid container spacing={2} mt={4}>
                                 <TextField
-                                    name="fecha"
-                                    type="date"
-                                    label="Fecha"
+                                    name="descripcion"
+
+                                    multiline
+                                    rows={3}
+                                    FormHelperTextProps={{
+                                        style: { textAlign: 'right' }
+                                    }}
+                                    label="Descripción (Notas)"
                                     variant="outlined"
                                     fullWidth
-                                    InputLabelProps={{ shrink: true }}
-                                    value={formData.fecha || ""}
-                                    error={!!errorMessages.fecha}
+                                    error={!!errorMessages.descripcion}
+                                    helperText={errorMessages.descripcion || ""}
+                                    value={formData.descripcion || ""}
                                     onChange={handleChange}
                                 />
-                                <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["fecha"] || ''}</FormHelperText>
-                            </FormControl>
+                            </Grid>
+                        </>
+                    )}
+
+                </Grid>
+
+                {/* Segunda mitad */}
+                <Grid item xs={12} sm={6} md={6}>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12}>
+                            {formData.sala && (
+                                <CalendarComponent events={events} />
+                            )}
                         </Grid>
-
-                        <Grid item xs={12} sm={2} md={2}>
-                            <FormControl fullWidth>
-                                <TextField
-                                    name="hora"
-                                    type="time"
-                                    label="Hora"
-                                    variant="outlined"
-                                    fullWidth
-                                    inputProps={{ step: 1 }}
-                                    InputLabelProps={{ shrink: true }}
-                                    error={!!errorMessages.hora}
-                                    value={formData.hora || ""}
-                                    onChange={handleChange}
-                                />
-                                <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["hora"] || ''}</FormHelperText>
-                            </FormControl>
-                        </Grid>
-
-                        <Grid item xs={12} sm={2} md={2}>
-                            <FormControl fullWidth>
-                                <InputLabel id="select-sala-label">Duración estimada</InputLabel>
-                                <Select
-                                    name="duracion"
-                                    labelId="select-duracion-label"
-                                    value={formData.duracion || ""}
-                                    onChange={handleChange}
-                                    label="Duracion estimada"
-                                    error={!!errorMessages.duracion}
-                                >
-                                    {duraciones.map(item => (
-                                        <MenuItem key={item.id} value={item.id}>
-                                            {item.label}
-                                        </MenuItem>
-                                    ))}
-
-
-                                </Select>
-                                <FormHelperText sx={{ color: 'error.main' }} >{errorMessages["duracion"] || ''}</FormHelperText>
-                            </FormControl>
-                        </Grid>
-
 
                     </Grid>
-                    <Grid container spacing={1} sx={{ marginTop: 2 }}>
-                        <Grid item xs={8} sm={8} md={8}>
-
-                            <TextField
-                                name="descripcion"
-
-                                multiline
-                                rows={3}
-                                FormHelperTextProps={{
-                                    style: { textAlign: 'right' }
-                                }}
-                                label="Descripción (Notas)"
-                                variant="outlined"
-                                fullWidth
-                                error={!!errorMessages.descripcion}
-                                helperText={errorMessages.descripcion || ""}
-                                value={formData.descripcion || ""}
-                                onChange={handleChange}
-                            />
-
-                        </Grid>
-                    </Grid>
-                </>
-
-            )}
+                </Grid>
+            </Grid>
         </>);
 };
 
