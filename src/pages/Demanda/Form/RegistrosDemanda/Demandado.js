@@ -1,5 +1,6 @@
 import React from 'react';
 import { Grid, TextField } from '@mui/material';
+import { onlyText } from '../../../../components/Caracteres/caracteresEspeciales';
 
 const Demandado = ({
   demandadoTab,
@@ -12,6 +13,17 @@ const Demandado = ({
   isEditable,
   materia
 }) => {
+
+  const handleFilteredInputChange = (event, setDemandadoState, fieldName) => {
+    const { value } = event.target;
+    const filteredValue = onlyText(value); 
+    handleInputChange(
+      { target: { name: fieldName, value: filteredValue } },
+      setDemandadoState,
+      fieldName
+    );
+  };
+
   return (
     <Grid container spacing={2} mt={1}>
       <Grid sm={1}></Grid>
@@ -25,7 +37,7 @@ const Demandado = ({
                 fullWidth
                 value={demandadoFisica.nombreDemandado}
                 onChange={(e) =>
-                  handleInputChange(e, setDemandadoFisica, 'nombreDemandado')
+                  handleFilteredInputChange(e, setDemandadoFisica, 'nombreDemandado')
                 }
                 error={!!errors.nombreDemandado}
                 helperText={errors.nombreDemandado}
@@ -40,7 +52,7 @@ const Demandado = ({
                 fullWidth
                 value={demandadoFisica.apellidoPaternoDemandado}
                 onChange={(e) =>
-                  handleInputChange(e, setDemandadoFisica, 'apellidoPaternoDemandado')
+                  handleFilteredInputChange(e, setDemandadoFisica, 'apellidoPaternoDemandado')
                 }
                 error={!!errors.apellidoPaternoDemandado}
                 helperText={errors.apellidoPaternoDemandado}
@@ -55,7 +67,7 @@ const Demandado = ({
                 fullWidth
                 value={demandadoFisica.apellidoMaternoDemandado}
                 onChange={(e) =>
-                  handleInputChange(e, setDemandadoFisica, 'apellidoMaternoDemandado')
+                  handleFilteredInputChange(e, setDemandadoFisica, 'apellidoMaternoDemandado')
                 }
                 disabled={isEditable}
               />
@@ -85,7 +97,7 @@ const Demandado = ({
               fullWidth
               value={demandadoMoral.nombreDemandadoMoral}
               onChange={(e) =>
-                handleInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral')
+                handleFilteredInputChange(e, setDemandadoFisica, 'pseudonimoDemandado')
               }
               error={!!errors.nombreDemandadoMoral}
               helperText={errors.nombreDemandadoMoral}
