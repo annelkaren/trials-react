@@ -62,7 +62,7 @@ const Recepcion = () => {
         try {
             await UpdateEstatusAnexos(token, item.id, bodyData );
 
-            showSnackbar('Anexos actualizados con éxito', 'success');
+            showSnackbar('Registro recibido. Revise su bandeja de asignados.', 'success');
             navigate('/api/bandeja/recepcion');
 
         } catch (error) {
@@ -159,11 +159,9 @@ const Recepcion = () => {
         <Grid container spacing={2} sx={{ marginTop: 4 }}>
 
             <Grid item sm={4}>
-                <Typography variant="body1">Anexos: </Typography>
                 <Card variant="outlined">
                     {formData.anexos.map((anexo) => (
-
-                        <Grid item xs={12} key={anexo.id}>
+                        <Grid item xs={12} key={anexo.id} sx={{ margin: '10px' }}>
                             <FormControlLabel
                                 control={
                                     <Checkbox
@@ -190,6 +188,7 @@ const Recepcion = () => {
                     helperText={`${formData.observaciones.length}/300 caracteres`}
                     inputProps={{ maxLength: 300 }}
                     multiline
+                    rows={8}
                     maxRows={4}
                     FormHelperTextProps={{
                         style: { textAlign: 'right' }
@@ -208,6 +207,7 @@ const Recepcion = () => {
                     helperText={`${formData.recomendaciones.length}/60 caracteres`}
                     inputProps={{ maxLength: 60 }}
                     multiline
+                    rows={8}
                     maxRows={2}
                     FormHelperTextProps={{
                         style: { textAlign: 'right' }
