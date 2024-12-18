@@ -64,7 +64,6 @@ const FormularioAudiencia = () => {
         loadData(() => fetchJuzgadosAutocomplete(getToken(), 0, 10, '', ''), setJuzgados, "Juzgados");
         loadData(() => getTipoAudiencias(getToken()), setTipoAudiencias, "Audiencias");
         loadData(() => getSalasAll(getToken()), setSalas, "Salas");
-        loadData(() => getAgenda())
     }, [])
 
     useEffect(() => {
@@ -314,25 +313,29 @@ const FormularioAudiencia = () => {
                         <>
                             { /* ACTOR Y DEMANDADO */}
                             <Grid container spacing={2} mt={4}>
-                                <Grid item xs={12} sm={6} md={2}>
+
+                                <Grid item xs={12} sm={6} md={4}>
                                     <Typography>Actor: </Typography>
                                 </Grid>
-                                <Grid item xs={12} sm={6} md={10}>
+                                <Grid item xs={12} sm={6} md={8}>
                                     <Typography style={{ color: "gray" }}>
                                         {carpeta.actor}
                                     </Typography>
                                 </Grid>
-                                <Grid item xs={12} sm={6} md={2}>
+
+                                <Grid item xs={12} sm={6} md={4}>
                                     <Typography>Demandado: </Typography>
                                 </Grid>
-                                <Grid item xs={12} sm={6} md={10}>
+                                <Grid item xs={12} sm={6} md={8}>
                                     <Typography style={{ color: "gray" }}>
-                                        {carpeta.demandado || ""}
+                                        {carpeta.demandado }
                                     </Typography>
                                 </Grid>
+
                                 <Grid item xs={12} sm={12} md={12}>
                                     <Divider sx={{ mb: 3 }} />
                                 </Grid>
+
                             </Grid>
 
                             { /* Tipo de audiencia y sala */}
