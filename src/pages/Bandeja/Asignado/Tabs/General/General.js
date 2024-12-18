@@ -57,7 +57,7 @@ const General = ({ isConsulta }) => {
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
     const { item, setItem } = useItem();
-    console.log(item);
+    
 
     const [general, setGeneral] = useState({
         expediente: "",
@@ -121,8 +121,6 @@ const General = ({ isConsulta }) => {
                 juzgadoNombre: response.juzgadoNombre,
                 etapaProcesal: response.etapaProcesal
             }));
-
-            console.log("Item construido: ", item);
 
             setGeneral(response);
             const tipoDemanda = getTipoDemanda(response.materia, response.tipoSistema, response.expediente);
