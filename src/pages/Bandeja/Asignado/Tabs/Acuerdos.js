@@ -103,9 +103,9 @@ const Acuerdos = ({ general, isConsulta }) => {
     const handlePDF = async (data) => {
         const token = getToken();
 
-
         try {
-            const documento = await getDocumento(token, data.id);
+            const documento = await (tipoDocumento === "SENTENCIA" ? obtenerAcuerdoCargado(token, data.id)
+                                                                   : getDocumento(token, data.id));
             let blob = new Blob([documento], { type: "application/pdf" });
             let link = document.createElement("a");
             link.href = window.URL.createObjectURL(blob);
@@ -285,7 +285,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                         <TableCell>{promocion.nombre}</TableCell>
                                         <TableCell>
                                             <IconButton onClick={(e) => handlePDF(promocion)}>
-                                                <PictureAsPdfIcon />
+                                                <PictureAsPdfIcon className="icon-color" />
                                             </IconButton></TableCell>
                                     </StyledTableRow>
                                 ))}
