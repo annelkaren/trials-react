@@ -113,7 +113,7 @@ const BandejaAudienciasGenerales = () => {
 
             <Box mb={2} display="flex" alignItems="center">
                 <Box display="flex" alignItems="center" sx={{ mr: 1 }}>
-                    <ButtonAdd onClick={ handleCrearAudiencia } />
+                    <ButtonAdd onClick={handleCrearAudiencia} />
                 </Box>
                 <Box display="flex" alignItems="center">
                     <RefreshButton onClick={handleRefresh} />

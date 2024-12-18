@@ -79,7 +79,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
   return (
     <form>
-      <Acciones textoBoton1={"Publicar"} accion1={handleSubmit} accion2={ handleCancel }/>
+      <Acciones textoBoton1={"Guardar"} accion1={handleSubmit} accion2={ handleCancel }/>
 
       <Grid container spacing={2} sx={{ marginTop: 1 }} className='box-sombra'>
         <Grid item xs={12} sm={6} md={4}>

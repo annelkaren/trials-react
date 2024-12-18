@@ -192,21 +192,21 @@ const generateMenuItems = (items, key, labelKey = "name") => {
           <></>
         }
       <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
-            <InputLabel id="tipo-label">Etapa procesal</InputLabel>
-            <Select
-              labelId="etapa-label"
-              name="etapaProcesal"
-              value={formData.etapaProcesal || ""}
-              onChange={handleChange}
-              label="Etapa Procesal"
-              disabled={isConsulta}
-            >
-              <MenuItem value="">Seleccionar</MenuItem>
-              {generateMenuItems(etapaProcesal, "id", "etapaProcesal")}
-            </Select>
-          </FormControl>
-        </Grid>
+        <FormControl fullWidth variant="outlined">
+          <InputLabel id="tipo-label">Etapa procesal</InputLabel>
+          <Select
+            labelId="etapa-label"
+            name="etapaProcesal"
+            value={formData.etapaProcesal || ""}
+            onChange={handleChange}
+            label="Etapa Procesal"
+            disabled={isConsulta}
+          >
+            <MenuItem value="">Seleccionar</MenuItem>
+            {generateMenuItems(etapaProcesal, "id", "etapaProcesal")}
+          </Select>
+        </FormControl>
+      </Grid>
       <Grid item xs={12} sm={12} md={4}>
         <TextField
           name="numeroHijos"

@@ -104,8 +104,6 @@ export const fetchListaEstrado = async (token, page = 0, size = 25, sort = '', s
 
 export const obtenerAcuerdoCargado = async (token, documentoId, tamanio) => {
 
-    
-  let formato = tamanio === 'o' ? true : false;
   try {
 
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${documentoId}`, {

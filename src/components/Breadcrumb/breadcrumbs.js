@@ -156,6 +156,13 @@ const Breadcrumbs = () => {
     filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Bandeja' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Lista Estrados' });
   }
+
+  if (location.pathname === '/api/workflow/amparo') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/amparo', label: 'Registro' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/amparo', label: 'Amparo' });
+  }
   
 
   if(location.pathname == "/api/workflow/oficio"){

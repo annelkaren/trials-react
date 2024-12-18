@@ -128,6 +128,13 @@ export default function FormAmparo({
     
   };
 
+  const todayDefault = () => {
+    const today = new Date().toISOString().split('T')[0]; 
+    setFormAmparoData((prevData) => ({
+      ...prevData,
+     fechaPresentacion: today
+    }));
+  }
   useEffect(() => {  
     if (isEdit && formAmparoData.tipoAmparo) {
       handleRadioTipoAmparo(
@@ -138,6 +145,7 @@ export default function FormAmparo({
   }, [isEdit, formAmparoData.tipoAmparo]); 
 
   useEffect(() => {
+   todayDefault();
     if (formAmparoData.tipoAmparo){
       setListTribunales(tribunales.content);
     }
