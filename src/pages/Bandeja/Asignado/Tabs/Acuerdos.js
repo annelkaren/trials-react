@@ -23,12 +23,13 @@ const Acuerdos = ({ general, isConsulta }) => {
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
     const [promociones, setPromociones] = useState([]);
+    const [tipoDocumento, setTipoDocumento] = useState("");
     const { item } = useItem();
     const navigate = useNavigate();
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
-    useEffect(() => { loadAcuerdos();  }, []);
+    useEffect(() => { loadAcuerdos(); }, []);
 
     const loadAcuerdos = async () => {
         const token = getToken();
@@ -43,7 +44,9 @@ const Acuerdos = ({ general, isConsulta }) => {
 
     // Función para abrir el modal
     const handleOpen = (modal, data) => {
+
         if (modal && modal === "promociones") {
+            setTipoDocumento(data.tipoDocumento);
             getPromocionesAcuerdos(data.numeroAcuerdo);
             setOpenPromociones(true);
             return;
@@ -64,7 +67,7 @@ const Acuerdos = ({ general, isConsulta }) => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
-        
+
 
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, isSentencia: false }
@@ -100,7 +103,7 @@ const Acuerdos = ({ general, isConsulta }) => {
     const handlePDF = async (data) => {
         const token = getToken();
 
-      
+
         try {
             const documento = await getDocumento(token, data.id);
             let blob = new Blob([documento], { type: "application/pdf" });
@@ -124,8 +127,6 @@ const Acuerdos = ({ general, isConsulta }) => {
 
     //Metodo para mostrar acuerdo digitalizado
     const handleShowAcuerdo = async (item) => {
-        console.log(item);
-
         try {
             const token = getToken();
             let documento = await obtenerAcuerdoCargado(token, item, item.tamanioPapel);
@@ -154,8 +155,6 @@ const Acuerdos = ({ general, isConsulta }) => {
     }
 
     const handleCrearSentencia = () => {
-        console.log("Estoy por ingresar a sentencia");
-
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, isSentencia: true }
         });
@@ -166,7 +165,7 @@ const Acuerdos = ({ general, isConsulta }) => {
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
 
-                
+
                 {item.etapaProcesal && (
                     <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
                 )}
@@ -176,17 +175,17 @@ const Acuerdos = ({ general, isConsulta }) => {
             </Box>
 
             <Box display="flex" alignItems="end">
-            {item.etapaProcesal && (
-                <Button
-                    type="button"
-                    variant="contained"
-                    className="button-save"
-                    onClick={handleCrearSentencia}
-                    disabled={isConsulta}
-                >
-                    Crear Sentencia
-                </Button>
-            )}
+                {item.etapaProcesal && (
+                    <Button
+                        type="button"
+                        variant="contained"
+                        className="button-save"
+                        onClick={handleCrearSentencia}
+                        disabled={isConsulta}
+                    >
+                        Crear Sentencia
+                    </Button>
+                )}
             </Box>
         </Box>
 
@@ -208,43 +207,43 @@ const Acuerdos = ({ general, isConsulta }) => {
                         <TableBody>
                             {(acuerdos ?? [])
                                 .map((acuerdo) => (
-                                    <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }} 
-                                    onClick={(e) => {
-                                        if (!item.etapaProcesal) {
-                                            e.preventDefault();
-                                            return;
-                                        }
-                                        handleShowRegistro(acuerdo);
-                                    }}>
+                                    <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
+                                        onClick={(e) => {
+                                            if (!item.etapaProcesal) {
+                                                e.preventDefault();
+                                                return;
+                                            }
+                                            handleShowRegistro(acuerdo);
+                                        }}>
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
                                         <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
                                         <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
                                         {item.etapaProcesal && (
-                                        <TableCell>
-                                            <IconButton>
-                                                <TaskIcon />
-                                            </IconButton>
-                                            <IconButton onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleShowNotificacioines(acuerdo)
-                                            }}>
-                                                <NotificationsNoneIcon />
-                                            </IconButton>
-                                            <IconButton onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleOpen("promociones", acuerdo)
-                                            }}>
-                                                <LibraryBooksIcon />
-                                            </IconButton>
-                                            <IconButton onClick={(event) => {
-                                                event.stopPropagation();
-                                                handleShowAcuerdo(acuerdo.numeroAcuerdo);
+                                            <TableCell>
+                                                <IconButton>
+                                                    <TaskIcon />
+                                                </IconButton>
+                                                <IconButton onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleShowNotificacioines(acuerdo)
+                                                }}>
+                                                    <NotificationsNoneIcon />
+                                                </IconButton>
+                                                <IconButton className="icon-color" onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleOpen("promociones", acuerdo)
+                                                }}>
+                                                    <LibraryBooksIcon />
+                                                </IconButton>
+                                                <IconButton onClick={(event) => {
+                                                    event.stopPropagation();
+                                                    handleShowAcuerdo(acuerdo.numeroAcuerdo);
 
-                                            }}>
-                                                <ApprovalIcon />
-                                            </IconButton>
-                                        </TableCell>
+                                                }}>
+                                                    <ApprovalIcon />
+                                                </IconButton>
+                                            </TableCell>
                                         )}
                                     </StyledTableRow>
                                 ))}
@@ -268,9 +267,13 @@ const Acuerdos = ({ general, isConsulta }) => {
                     />
                 )}
             </Paper>
-        
+
             <Dialog open={openPromociones} onClose={() => handleClose("promociones")}>
-                <DialogTitle>Promociones ligadas al acuerdo</DialogTitle>
+                <DialogTitle>
+                    {tipoDocumento === "SENTENCIA" ? "Promociones y acuerdos ligados a la sentencia" : "Promociones ligadas al acuerdo"
+                    }
+
+                </DialogTitle>
                 <DialogContent>
                     <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                         <Table stickyHeader sx={{ minWidth: 400 }}>
@@ -289,7 +292,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 {promociones.length === 0 && (
                                     <TableRow>
                                         <TableCell colSpan={6} align="center">
-                                            No hay registros disponibles.
+                                            {tipoDocumento === "SENTENCIA" ? "No hay promociones ni acuerdos ligados a esta sentencia." : "No hay registros disponibles." }
                                         </TableCell>
                                     </TableRow>
                                 )}
