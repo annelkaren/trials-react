@@ -90,6 +90,9 @@ const FormBloque = ({token, onAdd, onEdit}) => {
 
         const errors = validateFields(formData, rules, showAlertValidate)
 
+        if (formData.horaFinal <= formData.horaInicial) {
+            errors.horaFinal = 'La hora final debe ser mayor que la hora inicial';
+        }
         if (Object.keys(errors).length > 0) {
             setErrorMessages(errors);
             return;

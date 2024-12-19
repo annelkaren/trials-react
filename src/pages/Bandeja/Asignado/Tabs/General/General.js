@@ -57,7 +57,6 @@ const General = ({ isConsulta }) => {
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
     const { item, setItem } = useItem();
-    console.log(item);
 
     const [general, setGeneral] = useState({
         expediente: "",
@@ -122,8 +121,6 @@ const General = ({ isConsulta }) => {
                 etapaProcesal: response.etapaProcesal
             }));
 
-            console.log("Item construido: ", item);
-
             setGeneral(response);
             const tipoDemanda = getTipoDemanda(response.materia, response.tipoSistema, response.expediente);
             setTipoDemanda(tipoDemanda);
@@ -144,7 +141,6 @@ const General = ({ isConsulta }) => {
         navigate('/api/bandeja/expediente/detalle', { state: { item, general, isConsulta: isConsulta } });
     }
     const handleDeleteParticipante = (id) => {
-        console.log("hola estoy aqui");
         setGeneral((prev) => ({
             ...prev,
             participantes: prev.participantes.map((participante) => ({
