@@ -18,23 +18,23 @@ const style = {
     p: 4,
 };
 
-const DigitalizarAcuseModal = ({ 
+const DigitalizarAcuseModal = ({
     isOpen,
     handleClose,
-    formData, 
+    formData,
     fileInputRefAcuse,
     handleSaveAcuseFile,
     errors
- }) => {
+}) => {
     const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formDataTemp, setFormDataTemp] = useState({
-        acuseFile: formData.acuseFile,
-        estatusAcuse: formData.estatusAcuse,
-        fechaEntregaOficio: formData.fechaEntregaOficio,
-        acuseComentario: formData.acuseComentario
+        acuseFile: "",
+        estatusAcuse: "",
+        fechaEntregaOficio: "",
+        acuseComentario: ""
     });
-    
+
     const handleFileUpload = (event) => {
         const file = event.target.files[0];
         if (!file) return;
@@ -64,7 +64,18 @@ const DigitalizarAcuseModal = ({
     }
 
     return (
-        <Modal open={isOpen} onClose={handleClose}>
+        <Modal open={isOpen} onClose={(event, reason) => {
+
+            if (reason !== "backdropClick") {
+                setFormDataTemp({
+                    acuseFile: "",
+                    estatusAcuse: "",
+                    fechaEntregaOficio: "",
+                    acuseComentario: ""
+                })
+                handleClose();
+            }
+        }}>
             <Box sx={style}>
                 <Typography variant="h6" component="h2" sx={{ fontWeight: 'bold', mb: 2 }}>
                     Digitalizar acuse
@@ -143,7 +154,7 @@ const DigitalizarAcuseModal = ({
                                             textDecoration: "underline",
                                             cursor: "pointer",
                                             "&:hover": {
-                                                textDecoration: "none", 
+                                                textDecoration: "none",
                                             },
                                         }}
                                         onClick={handlePreviewFile}

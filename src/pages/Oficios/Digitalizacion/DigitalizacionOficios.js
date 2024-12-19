@@ -216,13 +216,13 @@ const DigitalizacionOficios = () => {
 
 
         let errors = validateFields(formTemp, rules, showAlertValidate);
-        console.log(formTemp.estatusAcuse);
+
         
         if (formTemp.estatusAcuse === "CREADO") {
             errors["estatusAcuse"] = "Este campo es obligatorio";
         }
 
-        return
+     
 
         if (Object.keys(errors).length > 0) {
             setErrors(errors);

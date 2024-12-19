@@ -89,3 +89,44 @@ export const getTipoAudiencias = async(token) =>{
       
     }
   };
+
+  export const validateDisponibilidadSala = async (token, salaId, fecha, hora, duracion) => {
+    
+    try {
+      const requestData = {
+        salaId,
+        fecha,
+        hora,
+        duracion,
+      };
+
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/validarDisponibilidad`,
+        requestData,
+        {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      return response.data;
+  
+    } catch (error) {
+       if (error.response) {
+        if (error.response.status === 400) {
+            console.error('Error 400 - Audiencia en conflicto: ', error.response.data);
+            return { error: 'Audiencia en conflicto', details: error.response.data };
+        }
+        console.error('Error al validar la disponibilidad: ', error.response);
+        return { error: 'Hubo un problema al validar la disponibilidad de la sala' };
+    } else if (error.request) {
+        console.error('No se recibió respuesta del servidor: ', error.request);
+        return { error: 'No se pudo contactar al servidor' };
+    } else {
+        console.error('Error en la configuración de la solicitud: ', error.message);
+        return { error: 'Error en la configuración de la solicitud' };
+    }     
+    }
+  };
+
+  

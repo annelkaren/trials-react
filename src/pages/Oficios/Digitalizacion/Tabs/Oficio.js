@@ -91,6 +91,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         <Button
                             component="label"
                             role={undefined}
+                            disabled={ formData.oficio.acuseComentario }
                             variant="contained"
                             onClick={preLoadAcuse}
                             tabIndex={-1}
@@ -182,7 +183,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     name="oficio.acuseComentario"
                     disabled
                     fullWidth
-                    value={formData.oficio.acuseComentario}
+                    value={formData.oficio.acuseComentario || ""} 
                 />
             </Grid>
 
