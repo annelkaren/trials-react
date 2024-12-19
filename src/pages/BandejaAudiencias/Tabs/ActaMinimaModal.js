@@ -84,7 +84,7 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
     top: '50%',
     left: '50%',
     transform: 'translate(-50%, -50%)',
-    width: 600,
+    width: 400,
     bgcolor: 'white',
     borderRadius: '8px',
     boxShadow: 24,
@@ -101,7 +101,7 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
         {/* Botón de cargar archivo */}
         <Grid container spacing={3} alignItems="center">
           <Grid item xs={12}>
-            <Button   sx={{ width: '50%' }} variant="contained" component="label" className="button-save"
+            <Button   sx={{ width: '80%' }} variant="contained" component="label" className="button-save"
               startIcon={<CloudUploadIcon />}
               fullWidth>
               Cargar acta mínima PDF
@@ -111,29 +111,45 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
 
           {/* Mostrar el archivo cargado */}
           {formData.file && (
-            <Grid item xs={12}>
-              <Card sx={{ maxWidth: 250, margin: "0 auto", position: "relative" }}>
-                <Typography
-                  variant="body4"
-                  sx={{ position: "absolute", top: 10, right: 10, cursor: "pointer", fontWeight: "bold", color: "red", zIndex: 1 }}
-                  onClick={() => setDialogOpen(true)}
-                >
-                  X
-                </Typography>
-                <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 100 }}>
-                  <PictureAsPdfIcon sx={{ fontSize: 80, color: "black" }} />
-                </Box>
-                <CardContent>
-                  <Typography
-                    variant="body1"
-                    sx={{ color: 'blue', textDecoration: 'underline', cursor: 'pointer', maxWidth: '200px' }}
-                    onClick={handleDownloadPdf}
-                  >
-                    {formData.file.name}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
+            <Card sx={{ maxWidth: 160, margin: "0 auto", position: "relative" , marginTop: 1}}>
+  <Typography
+    variant="body4"
+    sx={{
+      position: "absolute",
+      top: 5,
+      right: 5,
+      cursor: "pointer",
+      fontWeight: "bold",
+      color: "red",
+      zIndex: 1,
+      fontSize: '16px',
+    }}
+    onClick={() => setDialogOpen(true)}
+  >
+    X
+  </Typography>
+  <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
+    <PictureAsPdfIcon sx={{ fontSize: 60, color: "black" }} />
+  </Box>
+  <CardContent sx={{ padding: 1 }}>
+    <Typography
+      variant="body2"
+      sx={{
+        color: 'blue',
+        textDecoration: 'underline',
+        cursor: 'pointer',
+        maxWidth: '150px',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      }}
+      onClick={handleDownloadPdf}
+    >
+      {formData.file.name}
+    </Typography>
+  </CardContent>
+</Card>
+
           )}
         </Grid>
 
