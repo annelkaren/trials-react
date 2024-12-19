@@ -9,6 +9,7 @@ import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosServ
 import Acciones from "../../../components/Acciones/Acciones";
 import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
+import { validateDisponibilidadSala } from "../BandejaAudienciasService";
 import CalendarComponent from "../../../components/Calendario/calendario";
 import moment from "moment";
 
@@ -23,6 +24,7 @@ const FormularioAudiencia = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { item } = location.state || {};
+    const [conflict, setConflict] = useState(false);
 
     const [events, setEvents] = useState([]);
 
@@ -120,8 +122,6 @@ const FormularioAudiencia = () => {
         if (name === "sala") {
             getAgenda(value);
         }
-
-
     };
 
     const handleJuzgadoChange = (event, newValue) => {
@@ -179,6 +179,27 @@ const FormularioAudiencia = () => {
         }) : navigate('/api/bandeja/audiencias');
     }
 
+    useEffect(() => {
+        if (formData.sala && formData.fecha && formData.hora && formData.duracion) {
+            const token = getToken();
+
+            validateDisponibilidadSala(token, formData.sala, formData.fecha, formData.hora, formData.duracion)
+                .then((response) => {
+                    if (response.error || response.conflict) {
+                        setConflict(true);
+                        showSnackbar("Audiencia en conflicto: ajuste la fecha/hora de la audiencia", "error");
+                    } else {
+                        setConflict(false);
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error al validar disponibilidad de la sala:", error);
+                    showSnackbar("Hubo un problema al validar la disponibilidad de la sala", "error");
+                    setConflict(true);
+                });
+        }
+    }, [formData.sala, formData.fecha, formData.hora, formData.duracion, getToken]);
+
     const handleCreateAudiencia = async () => {
         let rules = {
             expediente: { required: true },
@@ -193,6 +214,11 @@ const FormularioAudiencia = () => {
         }
 
         const errores = validateFields(formData, rules, showAlertValidate);
+       
+        if (conflict) {
+            showAlertValidate("No se puede guardar la audiencia debido a un conflicto en la fecha y hora. Horarios traslapados.", "error");
+            return;
+        }
 
         setErrorMessages(errores);
         if (Object.keys(errores).length === 0) {
@@ -208,7 +234,6 @@ const FormularioAudiencia = () => {
 
             try {
                 const response = await createAudiencia(getToken(), dataSend);
-
                 if (response.audienciaId) {
                     showAlertValidate("Audiencia creada exitosamente.", "success", "Audiencia creada");
                     handleCancel();

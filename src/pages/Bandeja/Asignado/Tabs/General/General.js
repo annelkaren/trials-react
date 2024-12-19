@@ -57,7 +57,6 @@ const General = ({ isConsulta }) => {
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
     const { item, setItem } = useItem();
-    
 
     const [general, setGeneral] = useState({
         expediente: "",
@@ -142,7 +141,6 @@ const General = ({ isConsulta }) => {
         navigate('/api/bandeja/expediente/detalle', { state: { item, general, isConsulta: isConsulta } });
     }
     const handleDeleteParticipante = (id) => {
-        console.log("hola estoy aqui");
         setGeneral((prev) => ({
             ...prev,
             participantes: prev.participantes.map((participante) => ({
