@@ -70,3 +70,22 @@ export const getTipoAudiencias = async(token) =>{
       throw error;
     }
   };
+
+  export const getAgendaSala = async (token, salaId) => {
+    
+    try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/getAgenda/${salaId}`,{
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+  
+      
+      return response.data;
+  
+    } catch (error) {
+      console.log('Error al obtener la agenda: ', error);
+
+      
+    }
+  };

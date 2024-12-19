@@ -105,7 +105,7 @@ export default function RegistrosAntiguos({
 
   const handleFormSubmit = (data) => {
     setFormData(data);
-};
+  };
 
   const handleActorTabChange = (event, newValue) => {
     setActorTab(newValue);
@@ -274,7 +274,6 @@ export default function RegistrosAntiguos({
       anexos: anexos,
       numero: formData.numeroExpediente,
       anio: formData.anioExpediente,
-    
     };
 
     if (!file) {
@@ -290,7 +289,7 @@ export default function RegistrosAntiguos({
       setDemandadoFisica(initialDemandadoFisica);
       setDemandadoMoral(initialDemandadoMoral);
       setAnexos([]);
-      setFormData(null); 
+      setFormData(null);
       setFile(null);
       setActorTab(0);
       setDemandadoTab(0);
@@ -319,6 +318,7 @@ export default function RegistrosAntiguos({
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
   };
+ 
   return (
     <>
       <GenerarDemanda
@@ -326,124 +326,125 @@ export default function RegistrosAntiguos({
         handleClose={handleClose}
         fechaHoraActual={fechaHoraActual}
       />
-<Box className="box-sombra">
+      <Box className="box-sombra">
 
-      <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
+        <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
 
+       
+        <ConfirmationModal
+          open={modalOpen && !isEditAnexos}
+          onClose={() => setModalOpen(false)}
+          onConfirm={handleConfirm}
+          title="¿Generar demanda?"
+          message="Se generará una nueva demanda en el sistema."
+          confirmationButton="Sí, generar"
+          closeButton="No, cancelar"
+        />
 
+        <>
+          <form onSubmit={handleSubmit}>
+           
+            {!isError ? (  <Grid sx={{ mt: 4 }} >
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={1}>
+                  <Typography>Actor: </Typography>
+                </Grid>
 
-      <ConfirmationModal
-        open={modalOpen && !isEditAnexos}
-        onClose={() => setModalOpen(false)}
-        onConfirm={handleConfirm}
-        title="¿Generar demanda?"
-        message="Se generará una nueva demanda en el sistema."
-        confirmationButton="Sí, generar"
-        closeButton="No, cancelar"
-      />
-
-      <>
-        <form onSubmit={handleSubmit}>
-          <Grid sx={{ mt: 4 }}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1}>
-                <Typography>Actor: </Typography>
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    value={actorTab}
+                    color="primary"
+                    exclusive
+                    onChange={handleActorToggleChange}
+                    fullWidth
+                  >
+                    <ToggleButton value={0}>Persona física</ToggleButton>
+                    <ToggleButton value={1}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
+                </Grid>
               </Grid>
 
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={actorTab}
-                  color="primary"
-                  exclusive
-                  onChange={handleActorToggleChange}
-                  fullWidth
-                >
-                  <ToggleButton value={0}>Persona física</ToggleButton>
-                  <ToggleButton value={1}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
-            </Grid>
+              {/* FORM ACTOR */}
+              <Actor
+                actorTab={actorTab}
+                actorFisica={actorFisica}
+                actorMoral={actorMoral}
+                handleInputChange={handleInputChange}
+                setActorFisica={setActorFisica}
+                setActorMoral={setActorMoral}
+                errors={errors}
+                isEditable={isError}
+              />
+              {/* FORM DEMANDADO */}
+              <Divider sx={{ my: 5 }} />
 
-            {/* FORM ACTOR */}
-            <Actor
-              actorTab={actorTab}
-              actorFisica={actorFisica}
-              actorMoral={actorMoral}
-              handleInputChange={handleInputChange}
-              setActorFisica={setActorFisica}
-              setActorMoral={setActorMoral}
-              errors={errors}
-              isEditable={isError}
-            />
-            {/* FORM DEMANDADO */}
-            <Divider sx={{ my: 5 }} />
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={1}>
+                  <Typography>Demandado: </Typography>
+                </Grid>
 
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1}>
-                <Typography>Demandado: </Typography>
-              </Grid>
-
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={demandadoTab}
-                  color="primary"
-                  exclusive
-                  onChange={handleDemandadoTabChange}
-                  fullWidth
-                >
-                  <ToggleButton value={0}>Persona física</ToggleButton>
-                  <ToggleButton value={1}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
-            </Grid>
-
-            <Demandado
-              demandadoTab={demandadoTab}
-              demandadoFisica={demandadoFisica}
-              demandadoMoral={demandadoMoral}
-              handleInputChange={handleInputChange}
-              setDemandadoFisica={setDemandadoFisica}
-              setDemandadoMoral={setDemandadoMoral}
-              errors={errors}
-              isEditable={isError}
-            />
-
-
-
-            <Divider sx={{ my: 5 }} />
-            {/*  */}
-
-            {/* ANEXOS */}
-            <Grid container spacing={12}>
-              <Grid item xs={12} sm={1} mt={2}>
-                <Typography>Anexos: </Typography>
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    value={demandadoTab}
+                    color="primary"
+                    exclusive
+                    onChange={handleDemandadoTabChange}
+                    fullWidth
+                  >
+                    <ToggleButton value={0}>Persona física</ToggleButton>
+                    <ToggleButton value={1}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
+                </Grid>
               </Grid>
 
-
-              <Anexo
-                anexos={anexos}
-                handleAnexoChange={handleAnexoChange}
-                handleRemoveAnexo={handleRemoveAnexo}
-                handleAddAnexo={handleAddAnexo}
-                anexosErrors={anexosErrors}
-                anexoRefs={anexoRefs}
+              <Demandado
+                demandadoTab={demandadoTab}
+                demandadoFisica={demandadoFisica}
+                demandadoMoral={demandadoMoral}
+                handleInputChange={handleInputChange}
+                setDemandadoFisica={setDemandadoFisica}
+                setDemandadoMoral={setDemandadoMoral}
+                errors={errors}
+                isEditable={isError}
               />
 
-            </Grid>
-
-            <Divider sx={{ my: 5 }} />
 
 
-            <Grid container spacing={12}>
+              <Divider sx={{ my: 5 }} />
+              {/*  */}
 
-              <Grid item xs={12} sm={1} mt={2}>Documento: </Grid>
-              <DigitalizarDemanda onFileSelect={handleFileSelect} />
-            </Grid>
-          </Grid>
-        </form>
-      </>
+              {/* ANEXOS */}
+              <Grid container spacing={12}>
+                <Grid item xs={12} sm={1} mt={2}>
+                  <Typography>Anexos: </Typography>
+                </Grid>
+
+
+                <Anexo
+                  anexos={anexos}
+                  handleAnexoChange={handleAnexoChange}
+                  handleRemoveAnexo={handleRemoveAnexo}
+                  handleAddAnexo={handleAddAnexo}
+                  anexosErrors={anexosErrors}
+                  anexoRefs={anexoRefs}
+                />
+
+              </Grid>
+
+              <Divider sx={{ my: 5 }} />
+
+
+              <Grid container spacing={12}>
+
+                <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
+                <DigitalizarDemanda onFileSelect={handleFileSelect} />
+              </Grid>
+            </Grid>) : (<Grid></Grid>)}
+          
+          </form>
+        </>
       </Box>
     </>
   );
-  
+
 }

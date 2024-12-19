@@ -51,6 +51,7 @@ const RegistroOficios = () => {
         loadInstituciones();
         loadJuzgados();
 
+        todayDefault();
     }, []);
 
 
@@ -77,6 +78,15 @@ const RegistroOficios = () => {
 
     }
 
+
+    const todayDefault = () => {
+        const today = new Date().toISOString().split('T')[0];
+        setFormData((prevState) => ({
+            ...prevState,
+            fechaEmision: today
+        }));
+    }
+
     const limpiarFormulario = () => {
         setFormData((prevState) => ({
             ...prevState,
@@ -88,7 +98,6 @@ const RegistroOficios = () => {
         }));
 
         setCarpeta({});
-
     }
 
     const loadInstituciones = async () => {
@@ -109,6 +118,7 @@ const RegistroOficios = () => {
             ...formdata,
             tipoOficio: newAlignment
         });
+        todayDefault();
     }, [formdata]);
 
     const handleInputChange = (e) => {
@@ -126,10 +136,10 @@ const RegistroOficios = () => {
             [name]: caracterValue,
         }));
 
-       setErrors((prevErrors) => {
-        const { [name]: _, ...rest } = prevErrors; 
-        return rest;
-    });
+        setErrors((prevErrors) => {
+            const { [name]: _, ...rest } = prevErrors;
+            return rest;
+        });
     };
 
     const handlerSave = async () => {
@@ -191,9 +201,8 @@ const RegistroOficios = () => {
                 });
                 if (imprimirMensaje) {
                     showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                    todayDefault();
                 }
-
-
             } catch (error) {
                 setCarpeta({});
                 showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
@@ -262,19 +271,21 @@ const RegistroOficios = () => {
 
     return (
         <>
-            <Acciones accion1={validacionCampos} accion2={ handleCerrar } />
-            <Grid container spacing={2}       sx={{
-                borderRadius: '8px', 
+            <Acciones accion1={validacionCampos} accion2={handleCerrar} />
+            <Grid container spacing={2} sx={{
+                borderRadius: '8px',
                 boxShadow: '0px 0px 12px 0px hsl(0deg 0% 0% / 18%)',
-                padding: '20px', 
-                marginBottom: '20px', 
+                padding: '20px',
+                marginBottom: '20px',
                 backgroundColor: 'white',
             }}>
 
                 <Grid item xs={12} sm={12} mb={2}>
                     <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}
                     >
-                        <FormLabel component="legend"><h2 >Tipo de oficio:</h2></FormLabel>
+                        {juzgados.length < 2 && (
+                            <FormLabel component="legend"><h2 >Tipo de oficio:</h2></FormLabel>
+                        )}
                         <ToggleButtonGroup
                             color="primary"
                             value={formdata.tipoOficio}

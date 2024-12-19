@@ -176,7 +176,6 @@ const Oficialias = () => {
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
-                      loadOficialias(e.target.value); 
                     }}
                     placeholder="Buscar..."
                     ariaLabel="Campo de busqueda para instituciones"

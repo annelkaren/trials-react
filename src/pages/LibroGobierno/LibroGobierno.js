@@ -5,6 +5,7 @@ import { fetchLibroGobierno } from "../../shared/services/CarpetaService";
 import TableLibroGobierno from "./Grid/TableLibroGobierno";
 import SearchInput from "../../components/Search/SearchInput";
 import { useNavigate } from "react-router-dom";
+import { useItem } from "../../components/ItemProvider/ItemContext"; 
 
 const LibroGobierno = () => {
   const [bandejas, setData] = useState([]);
@@ -22,6 +23,7 @@ const LibroGobierno = () => {
   const [actorDemandado, setActorDemandado] = useState("");
   const [cujus, setCujus] = useState("");
   const navigate = useNavigate();
+  const { item, setItem } = useItem();
 
   useEffect(() => {
     loadLibroGobierno();
@@ -57,7 +59,8 @@ const LibroGobierno = () => {
         const inicio = fechaInicio ? new Date(fechaInicio) : null;
         const fin = fechaFin ? new Date(fechaFin) : null;
     
-        const bandejaDate = fecha.toISOString().split('T')[0];
+        const localFecha = new Date(fecha.getTime() - fecha.getTimezoneOffset() * 60000);
+        const bandejaDate = localFecha.toISOString().split('T')[0];
         const inicioFormatted = inicio ? inicio.toISOString().split('T')[0] : null;
         const finFormatted = fin ? fin.toISOString().split('T')[0] : null;
    
@@ -93,7 +96,11 @@ const LibroGobierno = () => {
   };
 
   const handleSearchCujus = (filteredData) => {
-    // TODO return CUJUS
+    if (cujus) {
+      filteredData = filteredData.filter((bandeja) => {
+        return bandeja.cujus.toLowerCase().includes(cujus.toLowerCase());
+      });
+    }
     return filteredData;
   };
 
@@ -124,9 +131,10 @@ const LibroGobierno = () => {
     }
   };
 
-  const verExpediente = (item) =>{
-    if(item.tipoEntrada !== 'Promocion' && item.estatus !== 'Turnado'){
-      navigate('/api/bandeja/expediente', { state: { item: item, tabnav: 0, isConsulta: !item.asignado  } });
+  const verExpediente = (expediente) =>{
+    if(expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado'){
+      setItem(expediente);
+      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !item.asignado  } });
     }
   }
 
@@ -159,7 +167,7 @@ const LibroGobierno = () => {
             <FormControlLabel value="fechaExpediente" control={<Radio />} label="Fecha" />
             <FormControlLabel value="expediente" control={<Radio />} label="Expediente" />
             <FormControlLabel value="actorDemandado" control={<Radio />} label="Actor o demandado" />
-            {/*<FormControlLabel value="cujus" control={<Radio />} label="CUJUS" />  */}
+            <FormControlLabel value="cujus" control={<Radio />} label="CUJUS" /> 
           </RadioGroup>
         </Box>
 
