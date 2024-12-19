@@ -3,6 +3,7 @@ import { Modal, Box, Button, Typography, Grid, Card, CardContent } from "@mui/ma
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 
 const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, handleCargarArchivos }) => {
   const [formData, setFormData] = useState({ file: null });
@@ -44,7 +45,7 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
       // Aquí puedes hacer la llamada a tu servicio para guardar el archivo
       // await createDocument(token, dataSend, formData.id);
       showSnackbar('Archivo guardado con éxito', 'success');
-      
+
       // Llamar a handleAceptar para pasar el archivo al componente padre
       if (handleAceptar) {
         handleAceptar(formData.file);
@@ -78,50 +79,67 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
     setDialogOpen(false);
   };
 
+  const style = {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    width: 600,
+    bgcolor: 'white',
+    borderRadius: '8px',
+    boxShadow: 24,
+    p: 4,
+  };
+
   return (
     <Modal open={isModalOpen} onClose={onClose} aria-labelledby="modal-acta-minima-title">
-      <Box sx={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: "35%", bgcolor: "background.paper", boxShadow: 24, p: 4, maxHeight: "80vh", overflowY: "auto" }}>
-        <Typography variant="h6" component="h2" id="modal-acta-minima-title">
+      <Box sx={style}>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 'bold', mb: 2 }}>
           Subir acta mínima
         </Typography>
-        <Box mt={2}>
-          <Grid container spacing={3} alignItems="center">
-            <Grid item>
-              <Button variant="contained" component="label" className="button-save">
-                Cargar archivo
-                <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
-              </Button>
-            </Grid>
-            {formData.file && (
-              <Grid item>
-                <Card sx={{ maxWidth: 250, margin: "0 auto", position: "relative" }}>
-                  <Typography
-                    variant="body4"
-                    sx={{ position: "absolute", top: 10, right: 10, cursor: "pointer", fontWeight: "bold", color: "red", zIndex: 1 }}
-                    onClick={() => setDialogOpen(true)}
-                  >
-                    X
-                  </Typography>
-                  <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 100 }}>
-                    <PictureAsPdfIcon sx={{ fontSize: 80, color: "black" }} />
-                  </Box>
-                  <CardContent>
-                    <Typography
-                      variant="body1"
-                      sx={{ color: 'blue', textDecoration: 'underline', cursor: 'pointer', maxWidth: '200px' }}
-                      onClick={handleDownloadPdf}
-                    >
-                      {formData.file.name}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            )}
-          </Grid>
-        </Box>
 
+        {/* Botón de cargar archivo */}
+        <Grid container spacing={3} alignItems="center">
+          <Grid item xs={12}>
+            <Button   sx={{ width: '50%' }} variant="contained" component="label" className="button-save"
+              startIcon={<CloudUploadIcon />}
+              fullWidth>
+              Cargar acta mínima PDF
+              <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
+            </Button>
+          </Grid>
+
+          {/* Mostrar el archivo cargado */}
+          {formData.file && (
+            <Grid item xs={12}>
+              <Card sx={{ maxWidth: 250, margin: "0 auto", position: "relative" }}>
+                <Typography
+                  variant="body4"
+                  sx={{ position: "absolute", top: 10, right: 10, cursor: "pointer", fontWeight: "bold", color: "red", zIndex: 1 }}
+                  onClick={() => setDialogOpen(true)}
+                >
+                  X
+                </Typography>
+                <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 100 }}>
+                  <PictureAsPdfIcon sx={{ fontSize: 80, color: "black" }} />
+                </Box>
+                <CardContent>
+                  <Typography
+                    variant="body1"
+                    sx={{ color: 'blue', textDecoration: 'underline', cursor: 'pointer', maxWidth: '200px' }}
+                    onClick={handleDownloadPdf}
+                  >
+                    {formData.file.name}
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          )}
+        </Grid>
+
+        {/* Botones de acción */}
         <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2, marginTop: 3 }}>
-          <Button variant="outlined" onClick={onClose} className="button-cancel">
+          <Button variant="outlined" onClick={onClose} className="button-close">
             Cancelar
           </Button>
           <Button variant="outlined" onClick={handleSubmit} className="button-save">
