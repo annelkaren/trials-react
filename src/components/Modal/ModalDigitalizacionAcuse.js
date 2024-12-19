@@ -1,4 +1,3 @@
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
@@ -19,7 +18,14 @@ const style = {
     p: 4,
 };
 
-const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, fileInputRefAcuse, handleSaveAcuseFile, errors }) => {
+const DigitalizarAcuseModal = ({ 
+    isOpen,
+    handleClose,
+    formData, 
+    fileInputRefAcuse,
+    handleSaveAcuseFile,
+    errors
+ }) => {
     const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formDataTemp, setFormDataTemp] = useState({
@@ -28,6 +34,7 @@ const DigitalizarAcuseModal = ({ isOpen, handleClose, formData, fileInputRefAcus
         fechaEntregaOficio: formData.fechaEntregaOficio,
         acuseComentario: formData.acuseComentario
     });
+    
     const handleFileUpload = (event) => {
         const file = event.target.files[0];
         if (!file) return;
