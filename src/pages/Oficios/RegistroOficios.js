@@ -113,12 +113,14 @@ const RegistroOficios = () => {
     };
 
     const handleToggleChange = useCallback((event, newAlignment) => {
+        if (newAlignment) {
+            setFormData({
+                ...formdata,
+                tipoOficio: newAlignment
+            });
+            todayDefault();
+        }
 
-        setFormData({
-            ...formdata,
-            tipoOficio: newAlignment
-        });
-        todayDefault();
     }, [formdata]);
 
     const handleInputChange = (e) => {

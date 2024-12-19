@@ -61,7 +61,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     <Select
                         name="oficio.tamanioPapel"
                         labelId="select-tamanio-papel-label"
-                        disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
+                        disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                         value={formData.oficio.tamanioPapel || ""}
                         onChange={handleInputChange}
                         error={!!errors["oficio.tamanioPapel"]}
@@ -84,20 +84,25 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
             </Grid>
 
             <Grid item xs={3}>
-                <InputLabel id="select-oficio-label">Acuse</InputLabel>
+                {formData.oficio.oficioPublicado === "S" && (
+                    <>
+                        <InputLabel id="select-oficio-label">Acuse</InputLabel>
 
-                <Button
-                    component="label"
-                    disabled={formData.oficio.rutaAcuse !== "" & formData.oficio.rutaAcuse !== null}
-                    role={undefined}
-                    variant="contained"
-                    onClick={preLoadAcuse}
-                    tabIndex={-1}
-                    startIcon={<CloudUploadIcon />}
-                >
-                    Cargar acuse pdf
+                        <Button
+                            component="label"
+                            role={undefined}
+                            disabled={ formData.oficio.acuseComentario }
+                            variant="contained"
+                            onClick={preLoadAcuse}
+                            tabIndex={-1}
+                            startIcon={<CloudUploadIcon />}
+                        >
+                            Cargar acuse pdf
 
-                </Button>
+                        </Button>
+                    </>
+                )}
+
             </Grid>
 
             <Grid item xs={3}>
@@ -105,7 +110,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     label="Estado del oficio"
                     name="oficio.estatusAcuse"
                     disabled
-                    value={formData.oficio.estatusAcuse.charAt(0).toUpperCase() + formData.oficio.estatusAcuse.slice(1).toLowerCase() }
+                    value={formData.oficio.estatusAcuse.charAt(0).toUpperCase() + formData.oficio.estatusAcuse.slice(1).toLowerCase()}
                 />
             </Grid>
 
@@ -122,7 +127,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         </Box>
 
                         <CardContent>
-                          
+
                             <Typography
                                 variant="body1"
                                 sx={{
@@ -152,7 +157,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                         </Box>
 
                         <CardContent>
-                           
+
                             <Typography
                                 variant="body1"
                                 sx={{
@@ -160,14 +165,14 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                                     textDecoration: "underline",
                                     cursor: "pointer",
                                     "&:hover": {
-                                        textDecoration: "none", 
+                                        textDecoration: "none",
                                     },
                                 }}
                                 onClick={handleObtenerAcuseCargado}
                             >
                                 acuerdo.pdf
                             </Typography>
-                        
+
                         </CardContent>
                     </Card>
                 )}
@@ -178,7 +183,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     name="oficio.acuseComentario"
                     disabled
                     fullWidth
-                    value={formData.oficio.acuseComentario}
+                    value={formData.oficio.acuseComentario || ""} 
                 />
             </Grid>
 
@@ -188,7 +193,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     apiKey='zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589'
                     onInit={(_evt, editor) => editorRef.current = editor}
                     value={formData.oficio.textoEditor}
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                     onEditorChange={(newValue) =>
                         setFormData((prevState) => ({
                             ...prevState,
@@ -227,7 +232,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                     {errors["oficio.textoEditor"] || ''}
                 </FormHelperText>
                 <Button
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                     type="submit" variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)} sx={{ mt: 2 }}>
                     <Typography variant="button">Publicar</Typography>
                 </Button>
