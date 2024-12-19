@@ -3,11 +3,12 @@ import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlL
 import keycloakConf from "../../../api/keycloakConf";
 import { fetchTipoAudienciasAutocomplete } from "../../../shared/services/TipoAudienciasService";
 import { fetchSalasbyJuzgado } from "../../Salas/SalasService";
-import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, audienciaTabGeneral } from "../../../shared/AudienciasService";
+import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima ,audienciaTabGeneral, getActaMinima } from "../../../shared/AudienciasService";
 import ModalDiferirReprogramar from "../../../components/Acciones/ModalDiferirReprogramar";
 import { fetchDesahogoAudiencias } from "../../../shared/services/DesahogoAudienciaService";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useNavigate } from 'react-router-dom';
+import ActaMinimaModal from "./ActaMinimaModal";
 
 const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const { getToken } = useContext(keycloakConf);
@@ -31,6 +32,13 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const { showSnackbar } = useToastAlert();
   const [selectedItem, setSelectedItem] = useState(null);
   const isTab = false;
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+  file: "", 
+  });
+
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
   const navigate = useNavigate();
 
   const handleOpenModal = (id, item) => {
@@ -43,9 +51,32 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
     setModalOpen(false);
     setSelectedId(null);
   };
+
+  const handleFileUploaded = (file) => {
+    console.log('File uploaded successfully:', file);
+    setFormData({ ...formData, file });
+  };
+
+  const handleFileGet = async () => {
+    const token = getToken();
+    try {
+      const documento = await getActaMinima(token, item.id);
+      let blob = new Blob([documento], { type: "application/pdf" });
+      let link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.target = "_blank"; 
+      
+      link.click();
+    } catch (error) {
+      console.error("Error al generar el documento:", error);
+      showSnackbar("¡Algo salió mal!", "error");
+    }
+  };
+  
   
   const handleActualizarAudiencia = async () => {
     const token = getToken();
+
     const audienciaData = {
       idAudiencia: item?.id,
       idTipoAudiencia: selectedTipoAudiencia?.id || undefined,
@@ -59,10 +90,16 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
         .filter(Boolean)
         .join(",") || undefined,
       actores: selectedParteNoPresentada || undefined,
-      estatusAudiencia: selectedEstatus || undefined,
+      estatusAudiencia: selectedEstatus || undefined
     };
 
+    let dataSend = new FormData();
+    
+    dataSend.append("file", formData.file);
     try {
+      if(formData.file !== ""){
+        await createActaMinima(token, dataSend, audienciaData.idAudiencia);
+      }
       await audienciaTabGeneral(token, audienciaData);
       showSnackbar('Audiencia actualizada con éxito', 'success');
       isTabF ? navigate('/api/bandeja/expediente', {
@@ -322,9 +359,15 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
 
         <Grid container spacing={2} sx={{ marginBottom: 5 }}>
           <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
+            <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
               Generar Acta Mínima
             </Button>
+            <ActaMinimaModal
+            isModalOpen={isModalOpen}
+            setModalOpen={setIsModalOpen} // Control modal open state
+            onClose={closeModal} // Control modal close state
+            handleAceptar={handleFileUploaded} // Handle file upload
+          />
           </Grid>
           <Grid item xs={4}>
             <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
