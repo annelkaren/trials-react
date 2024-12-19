@@ -436,7 +436,7 @@ export default function RegistrosAntiguos({
 
               <Grid container spacing={12}>
 
-                <Grid item xs={12} sm={1} mt={2}>Documento: </Grid>
+                <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
                 <DigitalizarDemanda onFileSelect={handleFileSelect} />
               </Grid>
             </Grid>) : (<Grid></Grid>)}

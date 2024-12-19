@@ -75,7 +75,12 @@ const Breadcrumbs = () => {
     });
   }
 
-  if (location.pathname === '/api/bandeja/expediente') {
+  if (location.pathname === '/api/bandeja/expediente' || location.pathname === '/api/bandeja/expediente/') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/asignados', label: 'Asignado' });
+
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
       label: expedienteSeleccionado,
@@ -83,6 +88,8 @@ const Breadcrumbs = () => {
   }
   
   if (location.pathname === '/api/bandeja/expediente/detalle') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/api/bandeja/expediente/detalle', label: 'Detalle' });
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/detalle/${expedienteSeleccionado}`,
       label: expedienteSeleccionado,
@@ -180,9 +187,10 @@ const Breadcrumbs = () => {
   const validateFields = (item, breadcrumb) => {
     let validate = item.path === breadcrumb.path;
     //Revisa si es la ruta dada para no agregarle link
-    if(breadcrumb.path === '/api/bandeja/entrada/correccion'){
-      return true;
-    }
+    if(breadcrumb.path === '/api/bandeja/entrada/correccion') return true;
+    if(breadcrumb.path === '/api/bandeja') return true;
+    if(breadcrumb.path === '/api/bandeja/expediente/detalle') return true;
+
     return validate;
   };
 
