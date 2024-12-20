@@ -50,8 +50,10 @@ const Glosario = {
   FechaCreacion: "Fecha de creación",
   NoElementos: "No. Elementos",
   usuario: "Usuario",
-  Notas: "Notas"
-
+  Notas: "Notas",
+  rol: "Rol",
+  asistencia: "Asistencia",
+  documentoIdenficacion: "Documento con el que se identifica"
 };
 
 export default Glosario;
