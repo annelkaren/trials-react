@@ -113,7 +113,7 @@ const General = ({ isConsulta }) => {
     const loadInfoExpediente = async () => {
         const token = getToken();
         try {
-            const response = await fetchInfoExpediente(token, item.id);
+            const response = await fetchInfoExpediente(token, item.carpetaId);
 
             setItem(prevState => ({
                 ...prevState,

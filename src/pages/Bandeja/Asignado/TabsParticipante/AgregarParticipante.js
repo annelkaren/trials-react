@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
-import { Box, Button, Grid, Typography, Tabs, Tab, Divider } from '@mui/material';
+import { Box, Grid, Tabs, Tab } from '@mui/material';
 import DatosGenerales from './DatosGenerales';
 import DatosContacto from './DatosContacto';
 import DatosEstadistica from './DatosEstadisticos';
 import KeycloakConf from '../../../../api/keycloakConf';
-import ConfirmationDialogGeneric from '../../../../components/Alert/ConfirmationDialog';
 import { useNavigate } from 'react-router-dom'; 
 import Acciones from '../../../../components/Acciones/Acciones';
 import ConfirmationModal from '../../../../components/Modal/ConfirmationModal';
@@ -199,7 +198,7 @@ const AgregarParticipante = () => {
                 if (value && typeof value === 'object' && value.id) {
                     acc[key] = value.id; 
                 } else if (Array.isArray(value)) {
-                   
+                    console.log(item);
                     acc[key] = value.map(item => item && typeof item === 'object' && item.id ? item.id : item);
                 } else {
                     acc[key] = value;
@@ -264,6 +263,7 @@ const AgregarParticipante = () => {
                     showSnackbar("Participante actualizado con éxito", "success");
                     navigate("/api/bandeja/expediente/", { state: { item } });
                 } else {
+                    participante.datosGenerales.idCarpeta = item.carpetaId;
                     const createdParticipant = await addNewParticipant(token, participante);
         
                     if (createdParticipant && createdParticipant.personaDocumentoId) {
