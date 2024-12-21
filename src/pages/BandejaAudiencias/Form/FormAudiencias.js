@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete, styled } from "@mui/material";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete, InputLabelProps} from "@mui/material";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
@@ -11,6 +11,7 @@ import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateDisponibilidadSala } from "../BandejaAudienciasService";
 import CalendarComponent from "../../../components/Calendario/calendario";
+import { checkDiaInhabil } from "../BandejaAudienciasService";
 import moment from "moment";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
@@ -180,10 +181,26 @@ const FormularioAudiencia = () => {
         }) : navigate('/api/bandeja/audiencias');
     }
 
+    const validarDiaInhabil = async (fecha, juzgadoId) => {
+        const token = getToken();
+        try {
+            const response = await checkDiaInhabil(token, fecha, juzgadoId);
+            if (response) {
+                showSnackbar("El día seleccionado es un día inhabil, por favor elija otra fecha.", "error");
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error("Error al verificar el día inhabil:", error);
+        }
+    };
+
     useEffect(() => {
+        const isDiaInhabil = validarDiaInhabil(formData.fecha, formData.juzgado.id);
+        
         if (formData.sala && formData.fecha && formData.hora && formData.duracion) {
             const token = getToken();
-
+            
             validateDisponibilidadSala(token, formData.sala, formData.fecha, formData.hora, formData.duracion)
                 .then((response) => {
                     if (response.error || response.conflict) {
@@ -215,7 +232,13 @@ const FormularioAudiencia = () => {
         }
 
         const errores = validateFields(formData, rules, showAlertValidate);
-       
+        const isDiaInhabil = await validarDiaInhabil(formData.fecha, formData.juzgado.id);
+        
+        if (isDiaInhabil) {
+            showAlertValidate("El día seleccionado es inhabil. Por favor elija otro día.", "error");
+            return;
+        }
+
         if (conflict) {
             showAlertValidate("No se puede guardar la audiencia debido a un conflicto en la fecha y hora. Horarios traslapados.", "error");
             return;
