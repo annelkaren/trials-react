@@ -96,19 +96,19 @@ const HeaderBandejaAsignados = ({
       <Grid item xs={12} sm={12} md={6}>
         <Stack direction="row" spacing={2}>
           <Item>
-            <div>Expedientes<br />asignados</div>
+            <div style={{ color: "#636569" }}>Expedientes<br />asignados</div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador1}</div>
           </Item>
           <Item>
-            <div>Término<br /><strong>rebasado</strong></div>
+            <div style={{ color: "#636569" }}>Término<br /><strong>rebasado</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
           </Item>
           <Item>
-            <div>Término<br /><strong>24 hrs</strong></div>
+            <div style={{ color: "#636569" }}>Término<br /><strong>24 hrs</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
           </Item>
           <Item>
-            <div>Término<br /><strong>3 días</strong></div>
+            <div style={{ color: "#636569" }}>Término<br /><strong>3 días</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
           </Item>
         </Stack>
