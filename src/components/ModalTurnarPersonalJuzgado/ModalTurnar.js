@@ -116,7 +116,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
     if (!validateForm()) return;
 
     const payload = data.map((item) => ({
-      idDocumentoAsignado: item.id,
+      idDocumentoAsignado: item.carpetaId,
       idPersonalJuzgado: selectedPersonal,
       idConcepto: selectedConcept,
       horas: specifyTime || time ? time : null,

@@ -42,8 +42,6 @@ const BandejaSalidaTable = ({
   loading,
   cartItems,
   setCartItems,
-  setToastMessage,
-  setToastTitle,
 }) => {
   const { showSnackbar } = useToastAlert();
   const navigate = useNavigate();
@@ -101,13 +99,9 @@ const BandejaSalidaTable = ({
     setSelected([]);
 
     if (newItemsToAdd.length > 0) {
-      setToastTitle("Registros agregados");
-      setToastMessage(
-        "Se agregaron " + newItemsToAdd.length + " registros al carrito."
-      );
+      showSnackbar("Se agregaron " + newItemsToAdd.length + " registros al carrito.", 'success');
     } else {
-      setToastTitle("Seleccione registros");
-      setToastMessage("Ningun registro seleccionado.");
+      showSnackbar("Ningun registro seleccionado.", 'error');
     }
     setToastOpen(true);
   };
@@ -133,7 +127,7 @@ const BandejaSalidaTable = ({
         ) : (
           <Box sx={{ width: "100%" }}>
             <Paper sx={{ width: "100%", mb: 2 }}>
-            <PaginationGeneric
+              <PaginationGeneric
                 pageable={pageable}
                 page={page}
                 setPage={setPage}
@@ -161,7 +155,7 @@ const BandejaSalidaTable = ({
                         {text.Folio}
                       </TableCell>
                       <TableCell className="table-header" align="center">
-                       {text.NoExpediente}
+                        {text.NoExpediente}
                       </TableCell>
                       <TableCell className="table-header" align="center">
                         {text.TipoEntrada}

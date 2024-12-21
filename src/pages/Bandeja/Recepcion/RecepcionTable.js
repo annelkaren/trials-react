@@ -96,7 +96,7 @@ const RecepcionTable = ({
                                     hover>
                                     <TableCell>{item.folio}</TableCell>
                                     <TableCell>{item.expediente}</TableCell>
-                                    <TableCell>{item.tipoEntrada}</TableCell>
+                                    <TableCell>{item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}</TableCell>
                                     <TableCell>{item.origen}</TableCell>
                                     <TableCell>{item.concepto}</TableCell>
                                     <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>

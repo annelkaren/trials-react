@@ -41,8 +41,7 @@ const Item = styled(Paper)(({ theme }) => ({
 const HeaderBandejaAsignados = ({
   loadBandejas,
   searchQuery,
-  setSearchQuery,
-  setDialogOpen
+  setSearchQuery
 }) => {
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
@@ -93,15 +92,19 @@ const HeaderBandejaAsignados = ({
       <Grid item xs={12} sm={12} md={6}>
         <Stack direction="row" spacing={2}>
           <Item>
-            <div>Término<br /><strong>REBASADO</strong></div>
+            <div>Expedientes<br />asignados</div>
+            <div style={{ fontSize: '24px' }}>{indicadores.indicador1}</div>
+          </Item>
+          <Item>
+            <div>Término<br /><strong>rebasado</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
           </Item>
           <Item>
-            <div>Término<br /><strong>24 HRS</strong></div>
+            <div>Término<br /><strong>24 hrs</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
           </Item>
           <Item>
-            <div>Término<br /><strong>3 DÍAS</strong></div>
+            <div>Término<br /><strong>3 días</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
           </Item>
         </Stack>
