@@ -53,8 +53,18 @@ tbody tr:hover {
     margin-bottom: 10px;
     background-color: white; 
   }
+
+  .title1 {
+    font-size: 20px;
+    margin: 5px; 
+    margin-left: 30px;
+    color: rgba(92, 86, 86, 0.861);
+  }
   
-
-
-
-
+  .title2 {
+    font-size: 20px;
+    margin: 5px; 
+    margin-left: 10px;
+    color: rgba(92, 86, 86, 0.861);
+  }
+  

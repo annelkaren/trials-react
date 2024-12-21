@@ -1,6 +1,7 @@
 import {
   Box,
   Divider,
+  Grid,
 } from "@mui/material";
 
 import { useContext, useEffect, useState } from "react";
@@ -134,6 +135,7 @@ const Bandeja = () => {
         <Divider />
       </Box>
 
+    <Grid className="box-sombra"> 
       <BandejaSalidaTable
         bandejas={bandejas}
         pageable={pageable}
@@ -150,6 +152,7 @@ const Bandeja = () => {
         setToastMessage={setToastMessage}
         setToastTitle={setToastTitle}
       />
+      </Grid>
 
       <ConfirmationModal
         isModalOpen={confirmationModalOpen}

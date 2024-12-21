@@ -24,6 +24,7 @@ import ModalPieza from "../../../components/ModalPieza/ModalPieza";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { acoplarPieza } from "../../../shared/services/CarpetaService";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
@@ -202,7 +203,8 @@ const TableBandejaAsignados = ({
   return (
     <>
       <Box mb={2} display="flex" alignItems="center">
-        <Box display="flex" alignItems="center">
+      <Breadcrumbs istitulo="true" className="title2"/>
+        <Box display="flex" alignItems="center" sx={{marginLeft:2}}>
           <RefreshButton onClick={handleRefresh} />
         </Box>
 

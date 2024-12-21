@@ -39,7 +39,7 @@ import {
 } from "../Demanda/Form/RegistrosDemanda/DemandaUtils/initialStates";
 import DigitalizarDemanda from "./DigitalizarDemanda";
 import { createDemandaAntigua } from "../Demanda/DemandaService";
-
+import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 
 
 export default function RegistrosAntiguos({
@@ -327,7 +327,7 @@ export default function RegistrosAntiguos({
         fechaHoraActual={fechaHoraActual}
       />
       <Box className="box-sombra">
-
+        <Breadcrumbs istitulo="true" className="title2"/>
         <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
 
        

@@ -9,6 +9,7 @@ import { fetchDistritos } from "../../../shared/services/DistritosService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { create, fetchById, update } from "../institucionService";
 import AccionesOnlyButtons from "../../../components/Acciones/AccionesOnlyButtons";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => {
     const navigate = useNavigate();
@@ -277,10 +278,9 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                 </>
             )}
 
-
-
-
-            <Grid container spacing={2} sx={{ marginTop: 1 }} className="box-sombra">
+            <Grid  className="box-sombra">
+                <Breadcrumbs istitulo="true"/>
+                <Grid container spacing={2} sx={{ marginTop: 1 }} >
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
                         name="nombre"
@@ -477,6 +477,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
                         />
                         {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                     </FormControl>
+                </Grid>
                 </Grid>
             </Grid>
         </form>

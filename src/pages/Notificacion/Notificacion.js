@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 import NotificacionTable from "./Grid/NotificacionTable";
 import KeycloakConf from '../../api/keycloakConf';
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
@@ -8,6 +8,7 @@ import RefreshButton from "../../components/Button/RefreshButton";
 import SearchInput from "../../components/Search/SearchInput";
 import { findAll } from './NotificacionService';
 import NotificacionFiltros from './Grid/NotificacionFiltros';
+import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
 const Notificacion = () => {
     const [notificacionData, setNotificacionData] = useState([]);
@@ -62,9 +63,13 @@ const Notificacion = () => {
 
     return (
         <>
+        <Grid className="box-sombra">
             {!isDigitalizacion && (
                 <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                     <Box display="flex" alignItems="center">
+                        <Grid sx={{marginRight:1}}>
+                            <Breadcrumbs istitulo="true" className="title2"/>
+                        </Grid>
                         <RefreshButton onClick={handleRefresh} />
                     </Box>
                     <Box flexBasis="300px" ml={2}>
@@ -118,6 +123,7 @@ const Notificacion = () => {
                 message={toastMessage}
                 type={toastType}
             />
+            </Grid>
         </>
     );
 };

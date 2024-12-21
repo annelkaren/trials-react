@@ -1,4 +1,4 @@
-import { Box } from "@mui/material"
+import { Box, Grid } from "@mui/material"
 import RefreshButton from "../../components/Button/RefreshButton"
 import SearchInput from "../../components/Search/SearchInput"
 import { useContext, useEffect, useState } from "react";
@@ -9,6 +9,7 @@ import ToastAlertDelete from "../../components/Alert/ToastAlertDelete/ToastAlert
 import InstitucionesTable from "./Grid/InstitucionTable";
 import { Link, useNavigate } from 'react-router-dom';
 import ButtonAdd from "../../components/Button/ButtonAdd";
+import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 
 const Institucion = () => {
 
@@ -107,7 +108,8 @@ const Institucion = () => {
                 />
             </Box>
         </Box>
-
+        <Grid className="box-sombra">
+            <Breadcrumbs istitulo="true" className="title2"/>
         <Box>
             {loading ? <p>Cargando ... </p> : (
 
@@ -125,6 +127,7 @@ const Institucion = () => {
 
             )}
         </Box>
+        </Grid>
 
         <ConfirmationDialog
             open={dialogOpen}
