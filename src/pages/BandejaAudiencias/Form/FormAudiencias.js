@@ -12,6 +12,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateDisponibilidadSala } from "../BandejaAudienciasService";
 import CalendarComponent from "../../../components/Calendario/calendario";
 import moment from "moment";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useToastAlert();
@@ -251,6 +252,8 @@ const FormularioAudiencia = () => {
     return (
         <>
             <Acciones accion1={handleCreateAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
+            <Grid className="box-sombra">
+                <Breadcrumbs istitulo="true" className="title2"/>
             <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                 {/* Primera mitad */}
                 <Grid item xs={12} sm={6} md={6} p={4}>
@@ -511,6 +514,7 @@ const FormularioAudiencia = () => {
 
                     </Grid>
                 </Grid>
+            </Grid>
             </Grid>
         </>);
 };

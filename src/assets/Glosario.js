@@ -53,7 +53,20 @@ const Glosario = {
   Notas: "Notas",
   rol: "Rol",
   asistencia: "Asistencia",
-  documentoIdenficacion: "Documento con el que se identifica"
+  documentoIdenficacion: "Documento con el que se identifica",
+  /*Titulos de paguinas */
+  sede:"Sedes",
+  agregarSede:"Agregar sede",
+  oralidadFamiliar:"Oralidad Familiar",
+  institucion: "Instituciones",
+  agreInstitucion: "Agregar institución",
+  oficialia:"Oficialías",
+  agreOficialia:"Agregar oficialía",
+  juzgados:"Órgano jurisdiccional",
+  agreJuzgado:"Agregar órgano jurisdiccional",
+  personal:"Personal",
+  agrePersonal:"Agregar personal",
+  /*fin titulos */
 };
 
 export default Glosario;

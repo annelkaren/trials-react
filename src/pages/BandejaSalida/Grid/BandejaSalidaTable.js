@@ -19,6 +19,7 @@ import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import AddCartButton from "../../../components/Button/AddCartButton";
 import text from "../../../assets/Glosario";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -116,7 +117,8 @@ const BandejaSalidaTable = ({
   return (
     <>
       <Box mb={2} display="flex" alignItems="center">
-        <Box display="flex" alignItems="center">
+          <Breadcrumbs istitulo="true" className="title2"/>
+        <Box display="flex" alignItems="center" sx={{marginLeft:1}}>
           <RefreshButton onClick={loadBandejaSalida} />
         </Box>
 

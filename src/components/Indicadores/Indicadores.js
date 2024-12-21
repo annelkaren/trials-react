@@ -17,25 +17,23 @@ const Item = styled(Paper)(({ theme }) => ({
     boxShadow: 'none',
     fontWeight: 'bold',
     fontSize: '16px',
-    border: '2px solid transparent',
+    border: '3px solid transparent',
     height: '100px',
+    color: '#636569',
     "&:nth-of-type(1)": {
-        color: '#d30000', // Rojo oscuro
         borderColor: '#d30000',
     },
     "&:nth-of-type(2)": {
-        color: '#c4f45d', // Verde
         borderColor: '#c4f45d',
     },
     "&:nth-of-type(3)": {
-        color: '#8c92bc', // Azul grisáceo
         borderColor: '#8c92bc',
     },
     "&:nth-of-type(4)": {
-        color: '#666666', // Gris oficial
         borderColor: '#666666',
     },
 }));
+
 
 const IndicadoresComponent = ({ isRecepcion }) => {
     const [indicadores, setIndicadores] = useState(null);
