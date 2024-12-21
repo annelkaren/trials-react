@@ -131,7 +131,7 @@ const Recepcion = () => {
                 <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Tipo: ${formData.tipoEntrada}`}</Typography>
+                <Typography variant="body1">{`Tipo: ${formData.tipoEntrada === "Promocion" ? 'Promoción' : formData.tipoEntrada}`}</Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
                 <Typography variant="body1">{`Origen: ${formData.origen}`}</Typography>

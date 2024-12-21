@@ -64,22 +64,22 @@ const TableBandejaAsignados = ({
   const [token, setToken] = useState({});
   const { item, setItem } = useItem();
 
-  useEffect(()=>{
+  useEffect(() => {
     setToken(getToken());
   }, [getToken,]);
-  
+
   const isSelected = (id) => selected.indexOf(id) !== -1;
 
-  const handleOpenModal = (items, modal="") => {
+  const handleOpenModal = (items, modal = "") => {
 
-    if (modal && modal === "pieza"){
+    if (modal && modal === "pieza") {
       setModalDataPieza(items);
       setOpenModalPieza(true);
 
       return;
     }
 
-    if (modal && modal === "confirm"){
+    if (modal && modal === "confirm") {
       setOpenConfirmPieza(true);
       setConfirmDataPieza(items);
 
@@ -92,12 +92,12 @@ const TableBandejaAsignados = ({
 
   const handleCloseModal = (event, modal = "") => {
 
-    if (modal && modal === "pieza"){
+    if (modal && modal === "pieza") {
       setOpenModalPieza(false);
       setModalDataPieza({});
     }
 
-    if (modal && modal === "confirm"){
+    if (modal && modal === "confirm") {
       setOpenConfirmPieza(false);
     }
 
@@ -126,8 +126,8 @@ const TableBandejaAsignados = ({
   }
 
   const handleSingleTurnar = (id) => {
-    const itemToAdd = bandeja.find((item) => item.id === id);
-    const isItemInCart = cartItems.some((cartItem) => cartItem.id === id);
+    const itemToAdd = bandeja.find((item) => item.carpetaId === id);
+    const isItemInCart = cartItems.some((cartItem) => cartItem.carpetaId === id);
 
     if (!isItemInCart && itemToAdd) {
       setCartItems((prevItems) => [...prevItems, itemToAdd]);
@@ -160,35 +160,39 @@ const TableBandejaAsignados = ({
     setSelected([]);
     if (newItemsToAdd.length > 0) {
       handleOpenModal(newItemsToAdd);
-    } else { 
+    } else {
       showSnackbar('Seleccione al menos un registro', 'error');
     }
   };
 
   const handleConfirmPieza = async () => {
-    try{
+    try {
       await acoplarPieza(token, confirmDataPieza);
 
-      if (confirmDataPieza.estatus==="CANCELADO")
+      if (confirmDataPieza.estatus === "CANCELADO")
         showSnackbar('Pieza cancelada', 'success');
       else
-        showSnackbar('Pieza intregada exitosamente', 'success'); 
+        showSnackbar('Pieza intregada exitosamente', 'success');
 
       handleRefresh();
-    }catch(error){
+    } catch (error) {
       console.log(error);
-      showSnackbar("¡Algo salió mal!", error);
+      if (error.response) {
+        showSnackbar(error.response.data.detail, error);
+      } else {
+        showSnackbar("¡Algo salió mal!", error);
+      }
     }
   }
 
-  const verExpediente = (expediente) =>{
-    if(expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado'){
+  const verExpediente = (expediente) => {
+    if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
-      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0  } });
+      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0 } });
     }
   }
 
-  const isCarpetaAsignadaPromocion = (carpetaId) =>{
+  const isCarpetaAsignadaPromocion = (carpetaId) => {
     const result = bandeja.find((element) => element.carpetaId === carpetaId && element.tipoEntrada === 'Demanda' && element.estatus === 'Asignado');
 
     console.log(result);
@@ -204,13 +208,13 @@ const TableBandejaAsignados = ({
 
         <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
           <SendButton onClick={addToTurnado} />
-          <ModalTurnado 
+          <ModalTurnado
             open={openModal}
             onClose={handleCloseModal}
             data={modalData}
             handleRefresh={handleRefresh}
           />
-          <ModalPieza 
+          <ModalPieza
             open={openModalPieza}
             onClose={handleCloseModal}
             data={modalDataPieza}
@@ -225,7 +229,7 @@ const TableBandejaAsignados = ({
         ) : (
           <Box sx={{ width: "100%" }}>
             <Paper sx={{ width: "100%", mb: 2 }}>
-            <PaginationGeneric
+              <PaginationGeneric
                 pageable={pageable}
                 page={page}
                 setPage={setPage}
@@ -281,7 +285,7 @@ const TableBandejaAsignados = ({
                           hover
                           style={{ cursor: "pointer" }}
                           selected={isItemSelected}
-                          onClick={(e)=>{
+                          onClick={(e) => {
                             verExpediente(item);
                           }}
                         >
@@ -294,10 +298,10 @@ const TableBandejaAsignados = ({
                               onClick={(e) => {
                                 e.stopPropagation();
                               }
-                            }
+                              }
                               onChange={(e) => {
-                                  handleSelectRow(item.id)
-                                }
+                                handleSelectRow(item.id)
+                              }
                               }
                             />
                           </TableCell>
@@ -312,7 +316,8 @@ const TableBandejaAsignados = ({
                             {new Date(item.fechaTurnado).toLocaleString()}
                           </TableCell>
                           <TableCell align="center">
-                            {new Date(item.fechaTermino).toLocaleString()}
+                            {item.fechaTermino != null && (new Date(item.fechaTermino).toLocaleString())}
+                            {item.fechaTermino == null && ("-")}
                           </TableCell>
                           <TableCell align="center">
                             {item.estatus}
@@ -357,14 +362,14 @@ const TableBandejaAsignados = ({
         )}
       </Box>
       <ConfirmationDialog
-          open={openConfirmPieza}
-          onClose={(e)=>handleCloseModal(e, "confirm")}
-          onConfirm={handleConfirmPieza}
-          message={messageDialogConfirm}
-          title={titleDialogConfirm}
-          btnLeft={buttonCancelLabel}
-          btnRight={buttonOkLabel}
-        />
+        open={openConfirmPieza}
+        onClose={(e) => handleCloseModal(e, "confirm")}
+        onConfirm={handleConfirmPieza}
+        message={messageDialogConfirm}
+        title={titleDialogConfirm}
+        btnLeft={buttonCancelLabel}
+        btnRight={buttonOkLabel}
+      />
     </>
   );
 };

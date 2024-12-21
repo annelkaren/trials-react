@@ -169,7 +169,7 @@ const handleChange = (e) => {
                 tipoJuicioHijoId: selectedId,
               }));
             }}
-            label="Tipo de juicio"
+            label="Tipo de acciones"
             disabled={isConsulta}
           >
             <MenuItem value="">Seleccionar</MenuItem>
@@ -222,7 +222,7 @@ const handleChange = (e) => {
       <Grid item xs={12} sm={12} md={4}>
         <TextField
           name="cantidadPrincipal"
-          label="Cantidad Principal"
+          label="Cantidad principal"
           variant="outlined"
           fullWidth
           value={formData.cantidadPrincipal || ""}
