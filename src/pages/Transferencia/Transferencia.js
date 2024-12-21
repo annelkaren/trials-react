@@ -10,6 +10,7 @@ import FormTransferencia from './Form/FormTransferencia';
 import SearchInput from '../../components/Search/SearchInput';
 import { fetchAsignados } from '../BandejaAsignados/BandejaAsignadosService';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
+import { fetchTransferencia } from './TransferenciaService';
 
 const Transferencia = () =>{
     const [expedientes, setExpedientes] = useState([]);
@@ -23,6 +24,7 @@ const Transferencia = () =>{
         puesto: ''
         })
     const [error, setError] = useState([]);
+    const [transferencia, setTransferencia] = useState([]);
 
     const loadExpedientes = async (personaEntregaId) =>{
         const token = getToken();
@@ -35,6 +37,16 @@ const Transferencia = () =>{
         }
     };
 
+    const loadRegistroTransferencia = async () => {
+        const token = getToken();
+
+        try{
+            const response = await fetchTransferencia(token);
+            setTransferencia(response);
+        }catch(error){
+            console.error(error);
+        }
+    }
 
 
     const handleCancel = () =>{
@@ -60,6 +72,7 @@ const Transferencia = () =>{
 
         loadExpedientes();
         loadPersonalJuzgado();
+        loadRegistroTransferencia();
     },[getToken])
 
     return(

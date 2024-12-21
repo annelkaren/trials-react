@@ -1,8 +1,8 @@
-import axios from "../api/axiosConfig";
+import axios from "axios";
 
-export const fetchTransferencia = async (personaEntregaId) =>{
+export const fetchTransferencia = async (token) =>{
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencia/${personaEntregaId}`, { 
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/registro`, { 
           headers: {
             Authorization: `Bearer ${token}`,
           }
@@ -15,9 +15,9 @@ export const fetchTransferencia = async (personaEntregaId) =>{
       }
 };
 
-export const createTransferencia = async (data) =>{
+export const createTransferencia = async (token, data) =>{
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencia/`, data, { 
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/`, data, { 
           headers: {
             Authorization: `Bearer ${token}`,
           }
@@ -30,9 +30,9 @@ export const createTransferencia = async (data) =>{
       }
 };
 
-export const updateTransferencia = async (personaEntregaId) =>{
+export const updateTransferencia = async (token, data) =>{
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencia/`, data, { 
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/`, data, { 
           headers: {
             Authorization: `Bearer ${token}`,
           }
@@ -45,9 +45,9 @@ export const updateTransferencia = async (personaEntregaId) =>{
       }
 };
 
-export const downloadTransferencia = async (uuid) =>{
+export const downloadTransferencia = async (token, uuid) =>{
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencia/download/${uuid}`, { 
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/download/${uuid}`, { 
           headers: {
             Authorization: `Bearer ${token}`,
           }
