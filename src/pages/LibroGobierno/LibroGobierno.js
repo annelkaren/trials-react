@@ -248,7 +248,6 @@ const LibroGobierno = () => {
       </Grid>
       </Box>
 
-
     </>
   );
 };

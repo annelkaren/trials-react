@@ -36,6 +36,10 @@ const Item = styled(Paper)(({ theme }) => ({
     color: '#8c92bc', // Color azul grisáceo
     borderColor: '#8c92bc',
   },
+  "&:nth-of-type(4)": {
+    color: '#8c92bc', // Color azul grisáceo
+    borderColor: '#8c92bc',
+  },
 }));
 
 const HeaderBandejaAsignados = ({
