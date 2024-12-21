@@ -70,7 +70,7 @@
      const loadTipos = async () => {
       if (item) {
         try {
-          const tipos = await fetchListTipoPartes(token, item.id);
+          const tipos = await fetchListTipoPartes(token, item.carpetaId);
           setTipos(tipos);
         } catch (error) {
           console.error('Error al cargar los tipos de partes:', error);
@@ -146,7 +146,7 @@
       }
 
       try {
-       const data = await fetchPersonasDocumento(token, item.id, getTipoParte(participante.tipo));
+       const data = await fetchPersonasDocumento(token, item.carpetaId, getTipoParte(participante.tipo));
         setEnRepresentacion(data);
       } catch (error) {
         console.error('Error al cargar enRepresentacion:', error);
@@ -284,7 +284,7 @@
                 name="tipoPersona"
                 value={participante.tipoPersona || ''}
                 onChange={handleInputChange}
-                label="Selecciona tipo de persona"
+                label="Tipo de persona"
                 disabled={isDisabled}
               >
                 <MenuItem value="fisica">Física</MenuItem>
