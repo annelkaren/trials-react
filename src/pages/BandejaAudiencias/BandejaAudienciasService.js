@@ -129,4 +129,25 @@ export const getTipoAudiencias = async(token) =>{
     }
   };
 
+  export const checkDiaInhabil = async (token, fecha, juzgadoId) => {
+    try {
+      const response = await axios.get(
+        `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/getDiaInhabil`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          params: {
+            fecha: fecha,
+            juzgadoId : juzgadoId,
+          },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error('Error al verificar si el día es inhabil:', error);
+      throw error;  
+    }
+  };
+
   
