@@ -131,3 +131,44 @@ export const audienciaTabGeneral = async (token, audienciaTabGeneralRecord) => {
     throw error;
   }
 };
+
+export const createActaMinima = async (token, documentoNuevo, audienciaId) => {
+  try {
+    const response = await axios.post(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
+      documentoNuevo,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al actualizar la audiencia en la pestaña general:', error);
+    throw error;
+  }
+};
+
+export const getActaMinima = async(token, audienciaId) =>{
+ 
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
+      {
+        responseType: 'arraybuffer',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response.data;
+
+  } catch (error) {
+    console.log('Error al descargar el documento: ', error);
+    
+    
+  }
+
+}

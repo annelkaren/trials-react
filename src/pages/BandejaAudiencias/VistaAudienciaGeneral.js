@@ -57,7 +57,7 @@ const VistaAudienciaGeneral = () => {
 
             {tabvalue === 0 && (<General item={itemFromLocation} ref={generalRef} isConsulta={isConsulta} isTabF={isTab} itemToUse={item}/>)}
 
-            {tabvalue === 1 && (<Asistencia item={ itemFromLocation } isConsulta={isConsulta} />)}
+            {tabvalue === 1 && (<Asistencia item={itemFromLocation} isConsulta={isConsulta} />)}
 
             {tabvalue === 2 && (<DetallesPruebas item={itemFromLocation} isConsulta={isConsulta} />)}
 

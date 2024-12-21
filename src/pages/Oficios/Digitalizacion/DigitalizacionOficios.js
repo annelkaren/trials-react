@@ -217,9 +217,12 @@ const DigitalizacionOficios = () => {
 
         let errors = validateFields(formTemp, rules, showAlertValidate);
 
+        
         if (formTemp.estatusAcuse === "CREADO") {
             errors["estatusAcuse"] = "Este campo es obligatorio";
         }
+
+     
 
         if (Object.keys(errors).length > 0) {
             setErrors(errors);
@@ -336,11 +339,11 @@ const DigitalizacionOficios = () => {
         <DigitalizarAcuseModal
             isOpen={modalOpenUploadAcuse}
             handleClose={() => { setModalOpenUploadAcuse(false); }}
-            handleSaveAcuseFile={handleSaveAcuseFile}
-            setFormData={setFormData}
             formData={formData}
             fileInputRefAcuse={fileInputRefAcuse}
+            handleSaveAcuseFile={handleSaveAcuseFile}
             errors={errors}
+            setFormData={setFormData}
         >
 
         </DigitalizarAcuseModal>

@@ -35,6 +35,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
     dataSend.append("file", formData.file);
 
     try {
+      console.log(dataSend);
       await createDocument(token, dataSend, formData.id);
       showSnackbar('Registro guardado con éxito', 'success');
       onClose(); // Cierra el componente al guardar
