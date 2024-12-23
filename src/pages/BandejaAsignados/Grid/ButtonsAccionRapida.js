@@ -8,6 +8,7 @@ import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import { useState } from "react";
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
+import SmsFailedIcon from '@mui/icons-material/SmsFailed';
 
 const ButtonsAccionRapida = ({
     item,
@@ -94,18 +95,18 @@ const ButtonsAccionRapida = ({
                     />
                 </Tooltip>
             }
-            {/*{item.estatus !== "Turnado" &&
+            {item.estatus !== "Turnado" &&
                 <Tooltip title={item.observaciones}>
-                    <ObservacionesIcon
+                    <SmsFailedIcon
                       style={{ marginRight: '10px' }}
                         className="icon-color"
-                        onClick={() =>
-                            null
-                        }
+                        onClick={(e) => {
+                            e.stopPropagation();
+                        }}
                     />
                 </Tooltip>
             }
-            */}
+            
             {/*
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
 
