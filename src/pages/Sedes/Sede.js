@@ -60,7 +60,8 @@ const Sede = () => {
       setToastType('success');
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      setToastMessage('El registro no fue eliminado');
+      const errorMessage = error.response?.data[0]?.message || 'El registro no fue eliminado';
+      setToastMessage(errorMessage);
       setToastType('error');
     }
     setToastOpen(true);
