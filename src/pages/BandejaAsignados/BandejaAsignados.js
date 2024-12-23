@@ -10,6 +10,7 @@ import {
     TableHead,
     TableRow,
     Paper,
+    Grid,
   } from "@mui/material";
   
   import { useContext, useEffect, useState } from "react";
@@ -173,6 +174,7 @@ import {
           <Divider />
         </Box>
   
+        <Grid className="box-sombra">
         <TableBandejaAsignados
           bandeja={bandeja}
           pageable={pageable}
@@ -190,7 +192,7 @@ import {
           setToastMessage={setToastMessage}
           setToastTitle={setToastTitle}
         />
-  
+        </Grid>
         <ConfirmationDialog
           open={dialogOpen}
           onClose={handleCloseDialog}

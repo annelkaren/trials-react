@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Grid, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
@@ -8,6 +8,7 @@ import text from '../../../assets/Glosario';
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
 import { useNavigate } from "react-router-dom";
 import RecepcionModal from '../../../components/ModalPersonalJuzgado/RecepcionModal';
+import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -65,6 +66,8 @@ const RecepcionTable = ({
 
     return (
         <Box sx={{ width: '100%' }}>
+            <Grid className="box-sombra">
+                <Breadcrumbs istitulo="true" className="title2"/>
             <Paper sx={{ width: '100%', mb: 2 }}>
             <PaginationGeneric
                     pageable={pageable}
@@ -149,6 +152,7 @@ const RecepcionTable = ({
                 item={recepcionItem}
                 handleRefresh={handleRefresh}
             />
+            </Grid>
         </Box>
     )
 };

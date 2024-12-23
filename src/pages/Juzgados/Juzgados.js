@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import JuzgadosTable from './CRUD/JuzgadosTable';
 import KeycloakConf from '../../api/keycloakConf';
-import { Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
@@ -10,6 +10,7 @@ import RefreshButton from '../../components/Button/RefreshButton';
 import { deleteJuzgado, fetchJuzgados, updateJuzgado, updateStatus } from '../../shared/services/JuzgadosService';
 import Progress from '../../components/Progress/Progress';
 import SearchInput from '../../components/Search/SearchInput';
+import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 const Juzgados = () => {
 
   const [juzgados, setJuzgados] = useState([]);
@@ -130,6 +131,8 @@ const Juzgados = () => {
           />
         </Box>
       </Box>
+      <Grid className="box-sombra">
+      <Breadcrumbs istitulo="true" className="title2"/>
       <Box>
         {loading ?
           <Box
@@ -154,6 +157,7 @@ const Juzgados = () => {
             />
           )}
       </Box>
+      </Grid>
 
       <ConfirmationDialog
         open={dialogOpen}

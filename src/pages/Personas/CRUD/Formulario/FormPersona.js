@@ -36,6 +36,7 @@ import { useToastAlertValidation } from '../../../../components/Alert/ToastAlert
 import { validateCurp } from '../../../../components/CURP/validationCurp'
 import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
+import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -554,7 +555,9 @@ const FormPersona = ({ token, onEdit }) => {
     <form>
       <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
       
-      <Grid container spacing={2} sx={{ marginTop: 1 }} className='box-sombra'>
+      <Grid className='box-sombra'>
+        <Breadcrumbs istitulo="true" className="title2"/>
+        <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12}>
           <Tabs value={infoTab} onChange={handleTabChange} >
             <Tab className='tab-lowercase' label="Datos generales" />
@@ -950,6 +953,7 @@ const FormPersona = ({ token, onEdit }) => {
             </Grid>
           </>
         )}
+        </Grid>
       </Grid>
     </form>
   );

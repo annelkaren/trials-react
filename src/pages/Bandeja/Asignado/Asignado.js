@@ -8,6 +8,7 @@ import Historico from "./Tabs/Historico";
 import Documentos from "./Tabs/Documentos";
 import Acuerdos from "./Tabs/Acuerdos";
 import Audiencias from "./Tabs/Audiencias";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 const Asignado = () => {
     const location = useLocation();
     const tabnav = location.state?.tabnav || 0;
@@ -41,6 +42,8 @@ const Asignado = () => {
         <>
             <Acciones accion2={accion2} toolTip={toolTips} isDisabled={isConsulta} isVisibleBtn1={false} />
 
+            <Grid className="box-sombra">
+                <Breadcrumbs istitulo="true" className="title2"/>
             <Grid item xs={12} sx={{ marginBottom: 4 }}>
                 <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                     <Tab label="General" className="tab-lowercase" />
@@ -56,6 +59,8 @@ const Asignado = () => {
             {tabvalue === 2 && (<Acuerdos isConsulta={isConsulta} />)}
             {tabvalue === 3 && (<Audiencias isConsulta={isConsulta} />)}
             {tabvalue === 4 && (<Historico />)}
+            </Grid>
+
         </>
     );
 };

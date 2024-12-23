@@ -22,7 +22,7 @@ const StyledAppBar = styled(AppBar)(({ theme }) => ({
   color: 'black',
   zIndex: 1201, 
   marginLeft: 240, 
- 
+  boxShadow: '0 5px 5px rgba(87, 40, 141, 0.1)'
 }));
 
 const Header = (props) => {

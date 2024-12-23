@@ -3,13 +3,14 @@ import OficialiasTable from './CRUD/OficialiasTable';
 import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias, updateOficialia } from './OficialiasService';
 import { useToastAlertUpdate } from '../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import KeycloakConf from '../../api/keycloakConf';
-import { Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import RefreshButton from '../../components/Button/RefreshButton';
-import SearchInput from "../../components/Search/SearchInput"
+import SearchInput from "../../components/Search/SearchInput";
+import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
 const Oficialias = () => {
 
@@ -184,6 +185,8 @@ const Oficialias = () => {
                 />
         </Box>
       </Box>
+      <Grid className="box-sombra">
+        <Breadcrumbs istitulo="true" className="title2"/>
       <Box>
         {loading ? <p>Cargando...</p> : (
           <OficialiasTable
@@ -200,6 +203,7 @@ const Oficialias = () => {
           />
         )}
       </Box>
+      </Grid>
 
       <ConfirmationDialog
         open={dialogOpen}
