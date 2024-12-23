@@ -30,9 +30,9 @@ export const createTransferencia = async (token, data) =>{
       }
 };
 
-export const updateTransferencia = async (token, data) =>{
+export const updateTransferencia = async (token, data, id) =>{
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/`, data, { 
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/${id}`, data, { 
           headers: {
             Authorization: `Bearer ${token}`,
           }
