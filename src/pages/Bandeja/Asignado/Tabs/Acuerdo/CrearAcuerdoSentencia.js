@@ -252,9 +252,13 @@ const CrearAcuerdo = () => {
     }
 
     const handleCancelButton = () => {
-        navigate('/api/bandeja/expediente', {
-            state: { item: item, tabnav: 2 }
-        })
+        if(item.routeNotificaciones){
+            navigate('/api/bandeja/notificaciones')
+        }else{
+            navigate('/api/bandeja/expediente', {
+                state: { item: item, tabnav: 2 }
+            })
+        }
     }
 
     return (

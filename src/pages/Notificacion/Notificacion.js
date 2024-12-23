@@ -25,7 +25,7 @@ const Notificacion = () => {
     const [toastType, setToastType] = useState('success');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
     const [tipo, setTipo] = useState('');
-    const [estado, setEstadoNotificacion] = useState('');
+    const [estado, setEstadoNotificacion] = useState('PENDIENTE_DE_ASIGNAR');
 
     const [selectedIds, setSelectedIds] = useState([]);
 
@@ -92,6 +92,7 @@ const Notificacion = () => {
                     cantidadNotificaciones={selectedIds.length}
                     selectedIds={selectedIds}
                     loadNotificacionData={loadNotificacionData}
+                    tipo={tipo}
                 />
             </Box>
 
@@ -108,6 +109,7 @@ const Notificacion = () => {
                     setRowsPerPage={setRowsPerPage}
                     onSelectionChange={handleSelectionChange}
                     fetchData={handleRefresh}
+                    tipo={tipo}
                 />
             )}
 
