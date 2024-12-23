@@ -49,11 +49,12 @@ export const downloadTransferencia = async (token, uuid) =>{
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/download/${uuid}`, { 
           headers: {
+            responseType: 'arraybuffer',
             Authorization: `Bearer ${token}`,
           }
         });
     
-        return response.data;
+        return response.blob;
       } catch (error) {
         console.error('Error al obtener los documentos asignados:', error);
         throw error;

@@ -14,6 +14,7 @@ import { validateFields } from '../../components/Alert/ValidationRequired/valida
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { fetchTransferencia } from './TransferenciaService';
 import { updateTransferencia } from './TransferenciaService';
+import { downloadTransferencia } from './TransferenciaService';
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
 
@@ -55,7 +56,6 @@ const Transferencia = () =>{
         try{
             const response = await fetchTransferencia(token);
             setTransferencia(response);
-            console.log(response);
         }catch(error){
             console.error(error);
         }
@@ -65,11 +65,28 @@ const Transferencia = () =>{
         const token = getToken();
 
         try{
-            console.log(data);
             const response = await updateTransferencia(token, data, transferencia.id);
             setTransferencia(response);
+            getReporte(response.uuid);
         }catch(error){
             console.error(error);
+        }
+    }
+
+    const getReporte = async (uuid) =>{
+        const token = getToken();
+
+        try{
+            const response = downloadTransferencia(token, uuid); 
+
+            var blob = new Blob([response], { type: "application/pdf" });
+            let link = document.createElement("a");
+            
+            link.href = window.URL.createObjectURL(blob);
+            link.target = "ListaTransferencia.pdf";
+            link.click();
+        }catch (error) {
+            showSnackbar("No se pudo descargar la lista de transferencia", "error");
         }
     }
 
