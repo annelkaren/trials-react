@@ -1,9 +1,7 @@
 // Función para limpiar caracteres especiales en campos de texto
-export const onlyText = (value) => value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s.]/g, '');
+export const onlyText = (value) => value.normalize('NFC').replace(/[\u0300-\u036f]/gu, '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s.]/gu, '');
 
-// Función para limpiar caracteres especiales en campos de nombres y apellidos
-export const onlyNames = (value) => value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
-
+export const onlyNames = (value) => value.normalize('NFC').replace(/[\u0300-\u036f]/gu, '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/gu, '');
 // Función para limpiar caracteres no numericos
 export const onlyNumbers = (value) => value.replace(/\D/g, '');
 
@@ -11,7 +9,7 @@ export const onlyNumbers = (value) => value.replace(/\D/g, '');
 export const onlyAlphaNumeric = (value) => value.replace(/[^a-zA-Z0-9]/g, '');
 
 // Función para limpiar caracteres no alfanuméricos y permite espacios
-export const onlyAlphaNumericSpace = (value) => value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.]/g, '');
+export const onlyAlphaNumericSpace = (value) => value.normalize('NFC').replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.]/g, '');
 
 // Funciones para correos electronicos
 export const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
