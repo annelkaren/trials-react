@@ -1,7 +1,7 @@
 // Función para limpiar caracteres especiales en campos de texto
-export const onlyText = (value) => value.normalize('NFC').replace(/[\u0300-\u036f]/gu, '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ´\s.]/gu, '');
+export const onlyText = (value) => value.normalize('NFC').replace(/[\u0300-\u036f]/gu, '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s.]/gu, '');
 
-export const onlyNames = (value) => value.normalize('NFC').replace(/[\u0300-\u036f]/gu, '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ´\s]/gu, '');
+export const onlyNames = (value) => value.normalize('NFC').replace(/[\u0300-\u036f]/gu, '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/gu, '');
 // Función para limpiar caracteres no numericos
 export const onlyNumbers = (value) => value.replace(/\D/g, '');
 

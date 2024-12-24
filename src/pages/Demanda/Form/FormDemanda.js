@@ -138,9 +138,10 @@ export default function FormDemanda({
   };
 
   const handleDemandadoTabChange = (event, newValue) => {
-    setDemandadoTab(newValue);
+    if (newValue !== null) {
+      setDemandadoTab(newValue);
+    }
   };
-
   const handleAddAnexo = () => {
     setAnexos([...anexos, ""]);
 
@@ -390,8 +391,8 @@ export default function FormDemanda({
                   onChange={handleActorToggleChange}
                   fullWidth
                 >
-                  <ToggleButton value={0}>Persona física</ToggleButton>
-                  <ToggleButton value={1}>Persona moral</ToggleButton>
+                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
                 </ToggleButtonGroup>
               </Grid>
             </Grid>
@@ -423,8 +424,8 @@ export default function FormDemanda({
                   onChange={handleDemandadoTabChange}
                   fullWidth
                 >
-                  <ToggleButton value={0}>Persona física</ToggleButton>
-                  <ToggleButton value={1}>Persona moral</ToggleButton>
+                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
                 </ToggleButtonGroup>
               </Grid>
             </Grid>
