@@ -41,13 +41,13 @@ export default function NotificacionFiltros({
               <InputLabel>TIPO</InputLabel>
               <Select
                 value={tipo}
-                onChange={(e) =>  { 
-                  if(e.target.value !== "CORREO_ELECTRONICO"){
+                onChange={(e) => {
+                  if (e.target.value !== "CORREO_ELECTRONICO") {
                     setEstadoNotificacion("PENDIENTE_DE_ASIGNAR");
-                  }else{
+                  } else {
                     setEstadoNotificacion("POR_LEER")
                   }
-                  setTipo(e.target.value) 
+                  setTipo(e.target.value)
 
                 }}
                 label="TIPO"
@@ -68,7 +68,7 @@ export default function NotificacionFiltros({
 
               {tipo !== 'CORREO_ELECTRONICO' ? (
                 <Select
-                  value={estado || 'PENDIENTE_DE_ASIGNAR'} 
+                  value={estado || 'PENDIENTE_DE_ASIGNAR'}
                   onChange={(e) => setEstadoNotificacion(e.target.value)}
                   label="Ver"
                 >
@@ -78,7 +78,7 @@ export default function NotificacionFiltros({
               ) : (
                 <Select
                   value={estado || 'POR_LEER'} // Valor por defecto para evitar `undefined`
-                  onChange={(e) => setEstadoNotificacion(e.target.value) }
+                  onChange={(e) => setEstadoNotificacion(e.target.value)}
                   label="Ver"
                 >
                   <MenuItem value="POR_LEER">Por leer</MenuItem>
@@ -90,18 +90,20 @@ export default function NotificacionFiltros({
           </Box>
         </Grid>
 
+        {tipo !== 'CORREO_ELECTRONICO' && (
+          <Grid item>
+            <Button
+              type="button"
+              variant="contained"
+              className="button-save"
+              onClick={handleCreateList}
+              disabled={!isButtonEnabled}
+            >
+              Crear lista
+            </Button>
+          </Grid>
+        )}
 
-        <Grid item>
-          <Button
-            type="button"
-            variant="contained"
-            className="button-save"
-            onClick={handleCreateList}
-            disabled={!isButtonEnabled}
-          >
-            Crear lista
-          </Button>
-        </Grid>
       </Grid>
       <CrearLista
         isOpen={isModalOpen}
