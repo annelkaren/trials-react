@@ -6,7 +6,7 @@ import useMenuItems from "../../hooks/Menu/useMenuItems";
 import { useJuicio } from "./JuicioContext";
 import { useExpediente } from "./ExpedienteContext";
 
-const Breadcrumbs = ({ istitulo = false }) => {
+const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const location = useLocation();
   const pathnames = location.pathname.split("/").filter((x) => x);
   const { items } = useMenuItems();
@@ -202,6 +202,16 @@ const Breadcrumbs = ({ istitulo = false }) => {
 
     return validate;
   };
+
+  if (type) {
+    const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
+    if(lastBreadcrumbLabel === "Oficio"){
+    return (
+      <Box>
+        <h3></h3>
+      </Box>
+    );}
+  }
 
       // Si istitulo es verdadero, mostramos solo el título de la última sección
       if (istitulo) {

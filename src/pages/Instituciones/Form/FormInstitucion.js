@@ -279,7 +279,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
             )}
 
             <Grid  className="box-sombra">
-                <Breadcrumbs istitulo="true"/>
+                <Breadcrumbs type="true" istitulo="true" className="title2"/>
                 <Grid container spacing={2} sx={{ marginTop: 1 }} >
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
