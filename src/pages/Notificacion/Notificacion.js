@@ -9,6 +9,7 @@ import SearchInput from "../../components/Search/SearchInput";
 import { findAll } from './NotificacionService';
 import NotificacionFiltros from './Grid/NotificacionFiltros';
 import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
+import { useLocation } from 'react-router-dom';
 
 const Notificacion = () => {
     const [notificacionData, setNotificacionData] = useState([]);
@@ -24,17 +25,22 @@ const Notificacion = () => {
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState('success');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
-    const [tipo, setTipo] = useState('');
-    const [estado, setEstadoNotificacion] = useState('');
+    const [tipo, setTipo] = useState('ESTRADO');
+    const [estado, setEstadoNotificacion] = useState('PENDIENTE_DE_ASIGNAR');
 
     const [selectedIds, setSelectedIds] = useState([]);
-
+    const location = useLocation();
     const handleSelectionChange = (selected) => {
         setSelectedIds(selected);
     };
 
     useEffect(() => {
         loadNotificacionData();
+        if(location.state?.tipo && location.state?.estado){
+            setTipo(location.state.tipo);
+            setEstadoNotificacion(location.state.estado);
+            location.state = {};
+        }
     }, [page, rowsPerPage, searchQuery, tipo, estado]);
 
     const loadNotificacionData = async () => {
@@ -92,6 +98,8 @@ const Notificacion = () => {
                     cantidadNotificaciones={selectedIds.length}
                     selectedIds={selectedIds}
                     loadNotificacionData={loadNotificacionData}
+                    tipo={tipo}
+                    estado={estado}
                 />
             </Box>
 
@@ -108,6 +116,8 @@ const Notificacion = () => {
                     setRowsPerPage={setRowsPerPage}
                     onSelectionChange={handleSelectionChange}
                     fetchData={handleRefresh}
+                    tipo={tipo}
+                    estado={estado}
                 />
             )}
 
