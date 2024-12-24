@@ -6,6 +6,7 @@ import { fetchListaEstrado } from '../BandejaService';
 import ListaEstradoTable from "../ListaEstrados/ListaEstradoTable";
 import SearchInput from "../../../components/Search/SearchInput"
 import { getListaEstrado } from '../../../shared/services/ListaEstradoService';
+import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 
 const ListaEstrado = () => {
   const [listaEstrado, setListaEstrado] = useState([]);
@@ -46,10 +47,15 @@ const ListaEstrado = () => {
 
   return (
     <>
+    <Grid className="box-sombra">
       <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
         <Box display="flex" alignItems="center">
+        <Grid sx={{marginRight:1}}>
+            <Breadcrumbs istitulo="true"/>
+          </Grid>
           &nbsp;
         </Box>
+
         <Box flexBasis="300px" ml={2}>
           <SearchInput
            value={searchQuery}
@@ -95,6 +101,7 @@ const ListaEstrado = () => {
           />
         )}
       </Box>
+      </Grid>
     </>
   );
 };

@@ -1,4 +1,4 @@
-import { Box, Typography, TextField, Button, RadioGroup, FormControlLabel, Radio, Divider } from "@mui/material";
+import { Box, Typography, TextField, Button, RadioGroup, FormControlLabel, Radio, Divider, Grid } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../api/keycloakConf";
 import { fetchLibroGobierno } from "../../shared/services/CarpetaService";
@@ -160,7 +160,7 @@ const LibroGobierno = () => {
         <Box sx={{ marginTop: 2, marginBottom: 2 }}>
             <Divider />
         </Box>
-
+        <Grid className="box-sombra">
         <Box display="flex" alignItems="center" mt={2}>
         <Typography variant="subtitle1" mr={3}>Buscar por:</Typography>
           <RadioGroup row value={filter} onChange={(e) => handleFilterChange(e.target.value)}>
@@ -230,9 +230,6 @@ const LibroGobierno = () => {
             />
           </Box>
         )}
-
-      </Box>
-
       <Box>
         {loading ? <p>Cargando ... </p> : (
           <TableLibroGobierno
@@ -248,6 +245,9 @@ const LibroGobierno = () => {
           />
         )}
       </Box>
+      </Grid>
+      </Box>
+
     </>
   );
 };

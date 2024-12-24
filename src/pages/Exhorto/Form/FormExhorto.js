@@ -27,6 +27,7 @@ import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../components/Acciones/Acciones.js";
 import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
 import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs.js";
 
 
 function FormularioExhortos() {
@@ -224,6 +225,7 @@ function FormularioExhortos() {
         <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
         <Grid className="box-sombra">
+        <Breadcrumbs className="title2" istitulo="true"/>
           <Box sx={{ p: 3, mx: "auto" }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>

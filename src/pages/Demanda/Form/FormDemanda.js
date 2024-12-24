@@ -25,6 +25,7 @@ import { useToastAlertValidation } from "../../../components/Alert/ToastAlertVal
 import DeleteIcon from "@mui/icons-material/Delete";
 import GenerarDemanda from "./GenerarDemanda";
 import RegistrosAntiguosForm from "../../RegistrosAntiguos/RegistrosAntiguosForm";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 // formularios
 import Actor from "./RegistrosDemanda/Actor";
@@ -371,7 +372,8 @@ export default function FormDemanda({
         confirmationButton="Sí, actualizar"
         closeButton="No, cancelar"
       />
-
+    <Grid className="box-sombra">
+      <Breadcrumbs istitulo="true" className="title2"/>
       <>
         <form onSubmit={handleSubmit}>
           <Grid sx={{ mt: 4 }}>
@@ -501,8 +503,10 @@ export default function FormDemanda({
          
             </Grid>
           </Grid>
+          
         </form>
       </>
+      </Grid>
     </>
   );
 }

@@ -44,32 +44,37 @@ const theme = createTheme({
     MuiTabs: {
       styleOverrides: {
         root: {
-          borderRadius: '8px', // Bordes redondeados
-          padding: '4px', // Espaciado entre los bordes y las tabs
+          borderBottom: '1px solid rgba(100, 105, 99, 0.62)', // Borde inferior
+          boxShadow: '0px 0.5px 1px rgba(134, 134, 134, 0.74)', // Sombra suave en la parte inferior
         },
       },
-    },
+    },    
     MuiTab: {
       styleOverrides: {
         root: {
-          border: '2px solid #636569', // Borde gris oficial alrededor de las tabs
-          marginRight: '5px',
-          color: '#636569', // Gris para tabs inactivos
-          fontWeight: 'normal', // Estilo de fuente normal para tabs inactivas
-          padding: '6px 12px', // Espaciado para las pestañas
-          borderRadius: '4px', // Bordes redondeados para cada tab
+          border: '2px solid rgba(99, 101, 105, 0.62)',
+          marginRight: '8px',
+          fontWeight: 500, 
+          color: 'rgba(99, 101, 105, 0.62)', 
+          padding: '6px 12px',
+          borderTopLeftRadius: '4px',
+          borderTopRightRadius: '4px',
           '&.Mui-selected': {
-            color: 'rgb(140, 146, 188)', // Color morado para tabs activas
-            fontWeight: 800, // Negrita para el tab activo
-            borderColor: 'rgb(140, 146, 188)', // Borde morado para el tab activo
+            color: 'rgb(140 146 188)',
+            fontWeight: 750, 
+            border: '2px solid rgba(140, 146, 188, 1)', 
+            backgroundColor: 'rgba(140, 146, 188, 0.001)',
+            boxShadow: '0px 0px 10px rgba(134, 134, 134, 0.32)', 
           },
           '&:hover': {
-            backgroundColor: '#e0e0e0', // Fondo claro cuando el tab no está seleccionado y se pasa el cursor
-            color: '#636569', // Color gris para hover
+            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            color: '#636569',
+            borderColor: 'rgba(99, 101, 105, 0.85)',
           },
         },
       },
-    },TableRow: {
+    },
+    TableRow: {
       styleOverrides: {
         root: {
           '&:hover': {
@@ -132,7 +137,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           '&.Mui-checked': {
-            color: '#95b74b', // Gris oficial para los checkboxes seleccionados
+            color: '#95b74b',
           },
           '&:hover': {
             backgroundColor: 'rgba(99, 101, 105, 0.1)',
@@ -147,7 +152,7 @@ const App = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setSpinnerCallback(setLoading); // Spinner con Axios
+    setSpinnerCallback(setLoading); 
   }, []);
 
   return (

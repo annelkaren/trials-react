@@ -16,6 +16,7 @@ import { validateFields } from "../../../components/Alert/ValidationRequired/val
 import General from "./Tabs/General";
 import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 const DigitalizacionOficios = () => {
 
@@ -281,15 +282,14 @@ const DigitalizacionOficios = () => {
     return <>
         <Acciones accion1={actualizarInformacion} accion2={handleBackBandejaOficios} />
 
-        <Grid container spacing={2} sx={{ mt: 2 }}>
+<Grid className="box-sombra">
+<Breadcrumbs istitulo="true" className="box-sombra"/>
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
                     <Tab className="tab-lowercase" label="General" />
                     <Tab className="tab-lowercase" label="Oficio" />
                 </Tabs>
             </Grid>
-            <Grid item xs={4}></Grid>
-        </Grid>
 
         {tabvalue === 0 && (
             <General
@@ -347,6 +347,7 @@ const DigitalizacionOficios = () => {
         >
 
         </DigitalizarAcuseModal>
+        </Grid>
     </>
 }
 

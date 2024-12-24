@@ -10,6 +10,7 @@ import InfoIcon from '@mui/icons-material/Info';
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
 import { removeAudiencia } from "../../shared/AudienciasService";
 import Acciones from "../../components/Acciones/Acciones";
+import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 const BandejaAudienciasGenerales = () => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
@@ -110,15 +111,19 @@ const BandejaAudienciasGenerales = () => {
     return (
         <>
             <Acciones isVisibleBtn1={false} toolTip={ toopTips } />
-
+            <Grid className="box-sombra">
             <Box mb={2} display="flex" alignItems="center">
                 <Box display="flex" alignItems="center" sx={{ mr: 1 }}>
+                    <Grid sx={{marginRight:1}}>
+                    <Breadcrumbs istitulo="true" className="title2"/>
+                    </Grid>
                     <ButtonAdd onClick={handleCrearAudiencia} />
                 </Box>
                 <Box display="flex" alignItems="center">
                     <RefreshButton onClick={handleRefresh} />
                 </Box>
             </Box>
+
             <Box>
                 {loading ? <p>Cargando ... </p> : (
 
@@ -138,7 +143,7 @@ const BandejaAudienciasGenerales = () => {
 
                 )}
             </Box>
-
+            </Grid>
             <ConfirmationDialog
                 open={dialogOpen}
                 onClose={handleCloseDialog}
