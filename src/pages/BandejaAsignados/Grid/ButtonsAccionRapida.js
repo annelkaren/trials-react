@@ -8,7 +8,7 @@ import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import { useState } from "react";
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
-import SmsFailedIcon from '@mui/icons-material/SmsFailed';
+import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 
 const ButtonsAccionRapida = ({
     item,
@@ -39,10 +39,6 @@ const ButtonsAccionRapida = ({
         handleCloseModalInterno();
     };
     const publicarAcuerdo = (id) => {
-        console.log(id);
-    };
-
-    const verNotificaciones = (id) => {
         console.log(id);
     };
 
@@ -95,11 +91,11 @@ const ButtonsAccionRapida = ({
                     />
                 </Tooltip>
             }
-            {item.estatus !== "Turnado" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' && 
                 <Tooltip title={item.observaciones}>
-                    <SmsFailedIcon
-                      style={{ marginRight: '10px' }}
-                        className="icon-color"
+                    <FeedbackOutlinedIcon
+                      style={{ marginRight: '10px', color: 'red'}}
+                        className={item.observaciones == 'Urgente' ? '' : 'icon-color'}
                         onClick={(e) => {
                             e.stopPropagation();
                         }}
