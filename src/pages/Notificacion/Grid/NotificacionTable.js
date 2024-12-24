@@ -49,7 +49,8 @@ const NotificacionTable = ({
     setRowsPerPage,
     onSelectionChange,
     fetchData,
-    tipo
+    tipo,
+    estado
 }) => {
 
     const [selected, setSelected] = useState([]);
@@ -108,10 +109,9 @@ const NotificacionTable = ({
 
     const handleShowRegister = async (registro) => {
         
-        console.log(registro);
         let isSentencia = registro.tipoDocumento === "SENTENCIA";
         let data = await fetchGetAcuerdo(getToken(), registro.documentoId);
-        let item = { carpetaId: data.carpetaId, routeNotificaciones:true, tipo:tipo  }
+        let item = { carpetaId: data.carpetaId, routeNotificaciones:true, tipo:tipo, estado:estado  }
         
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, data: data, isSentencia: isSentencia, isDisabled: true }

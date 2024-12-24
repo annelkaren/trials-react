@@ -3,7 +3,16 @@ import React, { useState } from 'react';
 import { Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Box } from '@mui/material';
 import CrearLista from '../ModalesGrid/CrearLista';
 
-export default function NotificacionFiltros({ setTipo, setEstadoNotificacion, isButtonEnabled, cantidadNotificaciones, selectedIds, loadNotificacionData, tipo }) {
+export default function NotificacionFiltros({
+  setTipo,
+  setEstadoNotificacion,
+  isButtonEnabled,
+  cantidadNotificaciones,
+  selectedIds,
+  loadNotificacionData,
+  tipo,
+  estado
+}) {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -31,8 +40,16 @@ export default function NotificacionFiltros({ setTipo, setEstadoNotificacion, is
             <FormControl sx={{ width: 300, marginRight: 5 }}>
               <InputLabel>TIPO</InputLabel>
               <Select
-                defaultValue="ESTRADO"
-                onChange={(e) => setTipo(e.target.value)}
+                value={tipo}
+                onChange={(e) =>  { 
+                  if(e.target.value !== "CORREO_ELECTRONICO"){
+                    setEstadoNotificacion("PENDIENTE_DE_ASIGNAR");
+                  }else{
+                    setEstadoNotificacion("POR_LEER")
+                  }
+                  setTipo(e.target.value) 
+
+                }}
                 label="TIPO"
               >
                 <MenuItem value="ESTRADO">Estrado</MenuItem>
@@ -48,30 +65,31 @@ export default function NotificacionFiltros({ setTipo, setEstadoNotificacion, is
             <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
             <FormControl sx={{ width: 300, marginRight: 5 }}>
               <InputLabel>Ver</InputLabel>
-              <Select
-                defaultValue={tipo !== 'CORREO_ELECTRONICO' ? "PENDIENTE_DE_ASIGNAR" : 'POR_LEER'}
-                onChange={(e) => setEstadoNotificacion(e.target.value)}
-                label="Ver"
-              >
-                {tipo !== 'CORREO_ELECTRONICO' && (
-                  [
-                    <MenuItem key="pendiente" value="PENDIENTE_DE_ASIGNAR">Pendiente de asignar</MenuItem>,
-                    <MenuItem key="asignado" value="ASIGNADO">Asignado</MenuItem>
-                  ]
-                )}
 
-                {tipo === 'CORREO_ELECTRONICO' && (
-                  [
-                    <MenuItem key="por_leer" value="POR_LEER">Por leer</MenuItem>,
-                    <MenuItem key="leidos" value="LEIDOS">Leídos</MenuItem>
-                  ]
-                )}
-              </Select>
-
+              {tipo !== 'CORREO_ELECTRONICO' ? (
+                <Select
+                  value={estado || 'PENDIENTE_DE_ASIGNAR'} 
+                  onChange={(e) => setEstadoNotificacion(e.target.value)}
+                  label="Ver"
+                >
+                  <MenuItem value="PENDIENTE_DE_ASIGNAR">Pendiente de asignar</MenuItem>
+                  <MenuItem value="ASIGNADO">Asignado</MenuItem>
+                </Select>
+              ) : (
+                <Select
+                  value={estado || 'POR_LEER'} // Valor por defecto para evitar `undefined`
+                  onChange={(e) => setEstadoNotificacion(e.target.value) }
+                  label="Ver"
+                >
+                  <MenuItem value="POR_LEER">Por leer</MenuItem>
+                  <MenuItem value="LEIDOS">Leídos</MenuItem>
+                </Select>
+              )}
 
             </FormControl>
           </Box>
         </Grid>
+
 
         <Grid item>
           <Button
