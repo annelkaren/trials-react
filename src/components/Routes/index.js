@@ -62,6 +62,7 @@ import SentenciaPublica from '../../pages/Sentencia/Publica/SentenciaPublica';
 import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
 import Notificacion from '../../pages/Notificacion/Notificacion';
 import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/ReprogramarAudiencia';
+import Transferencia from '../../pages/Transferencia/Transferencia';
 
 const router = createBrowserRouter([
   {
@@ -563,6 +564,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+      {
+        path: '/api/workflow/transferencia',
+        element: (
+          <ProtectedRoute>
+            <Transferencia />
+          </ProtectedRoute>
+        )
+      }
 
     ],
   },
