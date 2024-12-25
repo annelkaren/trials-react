@@ -204,7 +204,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         <Typography sx={{ minWidth: 70 }}>Relacionada al expediente {data.expediente}</Typography> 
         <Divider sx={{ my: 2 }} />
         <Typography sx={{ minWidth: 100 }}>Adjuntar a:</Typography> 
-        <Box display="flex" alignItems="center" gap={2} mt={2} sx={6}>
+        <Box display="flex" alignItems="center" gap={2} mt={2}>
           { Object.getOwnPropertyNames(data).includes('carpetaAsignada') &&
             <ToggleButtonGroup
               value={tipoDocAdjuntar}

@@ -2,13 +2,14 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { findAll, remove } from './SedeService';
 import KeycloakConf from '../../api/keycloakConf';
-import { Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
 import SedeTable from './Grid/SedeTable';
 import RefreshButton from '../../components/Button/RefreshButton';
+import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
 const Sede = () => {
   const [sedes, setData] = useState([]);
@@ -59,7 +60,8 @@ const Sede = () => {
       setToastType('success');
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      setToastMessage('El registro no fue eliminado');
+      const errorMessage = error.response?.data[0]?.message || 'El registro no fue eliminado';
+      setToastMessage(errorMessage);
       setToastType('error');
     }
     setToastOpen(true);
@@ -92,6 +94,8 @@ const Sede = () => {
         <RefreshButton onClick={handleRefresh} />
       </Box>
       <Box>
+        <Grid className="box-sombra">
+        <Breadcrumbs istitulo="true" className="title2"/>
         {loading ? <p>Cargando...</p> : (
           <SedeTable
             sedes={sedes}
@@ -104,6 +108,7 @@ const Sede = () => {
             setRowsPerPage={setRowsPerPage}
           />
         )}
+        </Grid>
       </Box>
 
       <ConfirmationDialog

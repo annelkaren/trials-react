@@ -14,6 +14,8 @@ import GenericModal from '../../components/Modal/Modal';
 import { validateCurp } from '../../components/CURP/validationCurp'
 import ConfirmationModal from '../../components/Modal/ConfirmationModal';
 import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
+import Glosario from '../../assets/Glosario';
+import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
 const Personas = () => {
   const [personas, setPersonas] = useState([]);
@@ -141,7 +143,6 @@ const Personas = () => {
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
-                      loadPersonas(e.target.value); // Ejecuta la búsqueda cada vez que cambia el valor
                     }}
                     placeholder="Buscar..."
                     ariaLabel="Campo de busqueda para instituciones"
@@ -177,6 +178,8 @@ const Personas = () => {
             </Grid>
           </Grid>
         </GenericModal>
+        <Grid className="box-sombra">
+        <Breadcrumbs istitulo="true" className="title2"/>
         {loading ? <p>Cargando...</p> : (
           <PersonasTable
             personas={personas}
@@ -189,6 +192,7 @@ const Personas = () => {
             setRowsPerPage={setRowsPerPage}
           />
         )}
+        </Grid>
       </Box>
 
       <ConfirmationDialog

@@ -1,5 +1,6 @@
 import {
   Box,
+  Grid,
   Paper,
   styled,
   Table,
@@ -22,6 +23,7 @@ import { useNavigate } from "react-router-dom";
 import keycloakConf from "../../../api/keycloakConf";
 import { useContext } from "react";
 import { obtenerAcuseCargado, obtenerOficioCargado } from "../../Oficios/RegistroOficiosService";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
@@ -109,6 +111,10 @@ const TableBandejaOficios = ({
         alignItems="center"
       >
         <Box display="flex" alignItems="center">
+          <Grid sx={{marginRight:2}}>
+          <Breadcrumbs istitulo="true" className="title2" />
+          </Grid>
+
           <RefreshButton onClick={loadBandeja} />
         </Box>
         <Box flexBasis="300px" ml={2}>

@@ -17,25 +17,23 @@ const Item = styled(Paper)(({ theme }) => ({
     boxShadow: 'none',
     fontWeight: 'bold',
     fontSize: '16px',
-    border: '2px solid transparent',
+    border: '3px solid transparent',
     height: '100px',
+    color: '#636569',
     "&:nth-of-type(1)": {
-        color: '#d30000', // Rojo oscuro
         borderColor: '#d30000',
     },
     "&:nth-of-type(2)": {
-        color: '#c4f45d', // Verde
         borderColor: '#c4f45d',
     },
     "&:nth-of-type(3)": {
-        color: '#8c92bc', // Azul grisáceo
         borderColor: '#8c92bc',
     },
     "&:nth-of-type(4)": {
-        color: '#666666', // Gris oficial
         borderColor: '#666666',
     },
 }));
+
 
 const IndicadoresComponent = ({ isRecepcion }) => {
     const [indicadores, setIndicadores] = useState(null);
@@ -69,19 +67,19 @@ const IndicadoresComponent = ({ isRecepcion }) => {
                 <Stack direction="row" spacing={2} justifyContent="center">
                     <Item>
                         <div>Pendientes de<br />RECEPCIÓN</div>
-                        <div style={{ fontSize: '24px' }}>{indicadores.indicador1}</div>
+                        <div style={{ fontSize: '24px', color:"#d30000" }}>{indicadores.indicador1}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HOY</div>
-                        <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
+                        <div style={{ fontSize: '24px', color:"#c4f45d" }}>{indicadores.indicador2}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />AYER</div>
-                        <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
+                        <div style={{ fontSize: '24px', color:"#8c92bc" }}>{indicadores.indicador3}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HACE 3 DÍAS</div>
-                        <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
+                        <div style={{ fontSize: '24px', color:"#666666" }}>{indicadores.indicador4}</div>
                     </Item>
                 </Stack>
             </Grid>

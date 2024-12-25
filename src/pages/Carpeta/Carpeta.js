@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 import CarpetaTable from "./Grid/CarpetaTable";
 import KeycloakConf from '../../api/keycloakConf';
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
@@ -7,6 +7,7 @@ import ToastAlertDelete from "../../components/Alert/ToastAlertDelete/ToastAlert
 import RefreshButton from "../../components/Button/RefreshButton";
 import SearchInput from "../../components/Search/SearchInput";
 import { findAllHistorialRegistroOficialias } from './CarpetaService';
+import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
 const Carpeta = () => {
   const [carpetaData, setCarpetaData] = useState([]);
@@ -55,9 +56,13 @@ const Carpeta = () => {
 
   return (
     <>
+    <Grid className="box-sombra">
       {!isDigitalizacion && (
         <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
           <Box display="flex" alignItems="center">
+            <Grid sx={{marginRight:1}}>
+            <Breadcrumbs istitulo="true" className="title2"/>
+            </Grid>
             <RefreshButton onClick={handleRefresh} />
           </Box>
           <Box flexBasis="300px" ml={2}>
@@ -100,6 +105,7 @@ const Carpeta = () => {
         message={toastMessage}
         type={toastType}
       />
+      </Grid>
     </>
   );
 };

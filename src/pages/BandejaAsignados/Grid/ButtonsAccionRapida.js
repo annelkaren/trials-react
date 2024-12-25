@@ -4,22 +4,16 @@ import {
 
 import DevolverIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
-import PublishIcon from '@mui/icons-material/Publish';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import NotificationsIcon from '@mui/icons-material/Notifications';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
-import ObservacionesIcon from '@mui/icons-material/Feedback';
-import { acoplarPieza } from "../../../shared/services/CarpetaService";
 import { useState } from "react";
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
+import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 
 const ButtonsAccionRapida = ({
     item,
     handleSingleTurnar,
     handleOpenModal,
-    handleCloseModal,
-    handleConfirmPieza,
     setMessageDialogPieza,
     setTitleDialogConfirm,
     setButtonCancelLabel,
@@ -48,10 +42,6 @@ const ButtonsAccionRapida = ({
         console.log(id);
     };
 
-    const verNotificaciones = (id) => {
-        console.log(id);
-    };
-
     const handleAdjuntarPieza = (item) => {
         const data = {
             carpetaId: item.carpetaId,
@@ -70,15 +60,15 @@ const ButtonsAccionRapida = ({
         }
 
         if (accion === "CANCELAR") {
-            setMessageDialogPieza(`Se cancelará la Pieza ${item.expediente} de manera permanente`);
-            setTitleDialogConfirm("¿Cancelar Pieza?");
+            setMessageDialogPieza(`Se cancelará la pieza ${item.expediente} de manera permanente`);
+            setTitleDialogConfirm("¿Cancelar pieza?");
             setButtonOkLabel("Si, cancelar");
             setButtonCancelLabel("No, salir");
         }
 
         if (accion === "INTEGRAR") {
-            setTitleDialogConfirm("¿Integrar Pieza?");
-            setMessageDialogPieza(`Se integrará la Pieza ${item.expediente} al expediente principal`);
+            setTitleDialogConfirm("¿Integrar pieza?");
+            setMessageDialogPieza(`Se integrará la pieza ${item.expediente} al expediente principal`);
             setButtonOkLabel("Si, integrar");
             setButtonCancelLabel("No, cancelar");
         }
@@ -96,23 +86,23 @@ const ButtonsAccionRapida = ({
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();
-                            devolverExpediente(item.id, item.expediente);
+                            devolverExpediente(item.carpetaId, item.expediente);
                         }}
                     />
                 </Tooltip>
             }
-            {/*{item.estatus !== "Turnado" &&
+            {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' && 
                 <Tooltip title={item.observaciones}>
-                    <ObservacionesIcon
-                      style={{ marginRight: '10px' }}
-                        className="icon-color"
-                        onClick={() =>
-                            null
-                        }
+                    <FeedbackOutlinedIcon
+                      style={{ marginRight: '10px', color: 'red'}}
+                        className={item.observaciones == 'Urgente' ? '' : 'icon-color'}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                        }}
                     />
                 </Tooltip>
             }
-            */}
+            
             {/*
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
 
@@ -149,7 +139,7 @@ const ButtonsAccionRapida = ({
                         className="icon-color"
                         onClick={(e) => {
                             e.stopPropagation();
-                            handleSingleTurnar(item.id)
+                            handleSingleTurnar(item.carpetaId)
                         }}
                     />
                 </Tooltip>
@@ -169,7 +159,7 @@ const ButtonsAccionRapida = ({
             }
 
             {item.tipoEntrada === "Pieza" &&
-                <Tooltip title="Integrar Pieza">
+                <Tooltip title="Integrar pieza">
                     <DriveFolderUploadIcon
                     
                         className="icon-color"
@@ -182,7 +172,7 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
             {item.tipoEntrada === "Pieza" &&
-                <Tooltip title="Cancelar Pieza">
+                <Tooltip title="Cancelar pieza">
                     <DoNotDisturbAltIcon
                       style={{ marginRight: '10px' }}
                         className="icon-color"

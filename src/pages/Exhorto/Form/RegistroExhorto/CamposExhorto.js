@@ -68,7 +68,6 @@ const CamposExhorto = ({
                     onChange={handleChange}
                     placeholder="Procedencia"
                     error={errors.procedencia && touched.procedencia}
-                    disabled={isDisabled}
                     helperText={
                         errors.procedencia && touched.procedencia ? "*Campo requerido" : ""
                     }

@@ -207,6 +207,27 @@ return (
             </Select>
           </FormControl>
         </Grid>
+        {(() => {
+          const selectedTipoJuicio = tiposJuicio.find(
+            (tipo) => tipo.id === formData.tipoJuicioHijoId
+          );
+          return (
+            selectedTipoJuicio &&
+            (selectedTipoJuicio.nombre?.toLowerCase().includes("testamentaria")) //incluye intestamentaria y testamentaria
+          );
+        })() && (
+          <Grid item xs={12} sm={12} md={4}>
+            <TextField
+              name="cujus"
+              label="CUJUS"
+              variant="outlined"
+              fullWidth
+              value={formData.cujus || ""}
+              onChange={handleChange}
+              disabled={isConsulta}
+            />
+          </Grid>
+        )}
       <Grid item xs={12} sm={12} md={4}>
         <TextField
           name="numeroHijos"

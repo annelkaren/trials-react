@@ -6,7 +6,7 @@ import useMenuItems from "../../hooks/Menu/useMenuItems";
 import { useJuicio } from "./JuicioContext";
 import { useExpediente } from "./ExpedienteContext";
 
-const Breadcrumbs = () => {
+const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const location = useLocation();
   const pathnames = location.pathname.split("/").filter((x) => x);
   const { items } = useMenuItems();
@@ -75,7 +75,12 @@ const Breadcrumbs = () => {
     });
   }
 
-  if (location.pathname === '/api/bandeja/expediente') {
+  if (location.pathname === '/api/bandeja/expediente' || location.pathname === '/api/bandeja/expediente/') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/asignados', label: 'Asignado' });
+
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
       label: expedienteSeleccionado,
@@ -83,6 +88,8 @@ const Breadcrumbs = () => {
   }
   
   if (location.pathname === '/api/bandeja/expediente/detalle') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/api/bandeja/expediente/detalle', label: 'Detalle' });
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/detalle/${expedienteSeleccionado}`,
       label: expedienteSeleccionado,
@@ -156,6 +163,22 @@ const Breadcrumbs = () => {
     filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Bandeja' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/listaestrado', label: 'Lista Estrados' });
   }
+
+  if (location.pathname === '/api/workflow/amparo') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/amparo', label: 'Registro' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/amparo', label: 'Amparo' });
+  }
+
+  if (location.pathname === '/api/workflow/documentoContenido') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/documentoContenido', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/documentoContenido', label: 'Oficios' });
+    filteredBreadcrumbs.push({ path: '/api/workflow/documentoContenido', label: 'Editar oficio' });
+  }
+  
   
 
   if(location.pathname == "/api/workflow/oficio"){
@@ -173,11 +196,32 @@ const Breadcrumbs = () => {
   const validateFields = (item, breadcrumb) => {
     let validate = item.path === breadcrumb.path;
     //Revisa si es la ruta dada para no agregarle link
-    if(breadcrumb.path === '/api/bandeja/entrada/correccion'){
-      return true;
-    }
+    if(breadcrumb.path === '/api/bandeja/entrada/correccion') return true;
+    if(breadcrumb.path === '/api/bandeja') return true;
+    if(breadcrumb.path === '/api/bandeja/expediente/detalle') return true;
+
     return validate;
   };
+
+  if (type) {
+    const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
+    if(lastBreadcrumbLabel === "Oficio"){
+    return (
+      <Box>
+        <h3></h3>
+      </Box>
+    );}
+  }
+
+      // Si istitulo es verdadero, mostramos solo el título de la última sección
+      if (istitulo) {
+        const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
+        return (
+          <Box>
+            <h3>{lastBreadcrumbLabel}</h3>
+          </Box>
+        );
+      }
 
   return (
     <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1 }}>

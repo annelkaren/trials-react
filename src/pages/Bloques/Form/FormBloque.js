@@ -17,6 +17,7 @@ import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAle
 import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import AccionesOnlyButtons from '../../../components/Acciones/AccionesOnlyButtons';
+import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 
 const FormBloque = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
@@ -90,6 +91,9 @@ const FormBloque = ({token, onAdd, onEdit}) => {
 
         const errors = validateFields(formData, rules, showAlertValidate)
 
+        if (formData.horaFinal <= formData.horaInicial) {
+            errors.horaFinal = 'La hora final debe ser mayor que la hora inicial';
+        }
         if (Object.keys(errors).length > 0) {
             setErrorMessages(errors);
             return;
@@ -127,7 +131,9 @@ const FormBloque = ({token, onAdd, onEdit}) => {
     return (
         <form>
             <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
-            <Grid container spacing={2} sx={{marginTop: 1}}  className='box-sombra'>
+            <Grid  className='box-sombra'>
+                <Breadcrumbs istitulo="true" className="box-sombra"/>
+                <Grid container spacing={2} sx={{marginTop: 1}}>
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
                         type="time"
@@ -180,6 +186,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                         {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                     </FormControl>
                 </Grid>
+                </Grid> 
             </Grid>
         </form>
     );

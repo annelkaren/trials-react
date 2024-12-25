@@ -22,7 +22,8 @@ const AcuerdoNotificacion = () => {
     
     const handleEnviarNotificaciones = async () => {
         let personasNotificacion = [];
-
+        console.log(data);
+        
         if (especificar && notificados.length > 0) {
             personasNotificacion = notificados;
 
@@ -35,13 +36,14 @@ const AcuerdoNotificacion = () => {
             return;
         }
 
-        let data = {
-            documentoId: data.acuerdoId,
+        let dataSend = {
+            documentoId: data.acuerdoId ? data.acuerdoId : data.sentenciaId,
             notas: "",
             personasDocumentosId: personasNotificacion
         }
 
-        const response = await enviarNotificaciones(getToken(), data);
+
+        const response = await enviarNotificaciones(getToken(), dataSend);
         if (response.estatus === 200) {
             showAlertValidate('Se han enviado las notificaciones a las partes seleccionadas.', 'success', 'Notificaciones enviadas');
             accion2();

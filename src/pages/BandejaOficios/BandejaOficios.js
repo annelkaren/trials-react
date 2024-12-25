@@ -5,6 +5,7 @@ import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchOficios, cancelOficio } from "../../shared/services/DocumentoService";
+import { Grid } from "@mui/material";
 
 const Bandeja = () => {
   const [bandejas, setData] = useState([]);
@@ -58,6 +59,7 @@ const Bandeja = () => {
 
   return (
     <>
+    <Grid className="box-sombra">
       <TableBandejaOficios
         bandejas={bandejas}
         pageable={pageable}
@@ -72,6 +74,7 @@ const Bandeja = () => {
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
       />
+      </Grid>
 
       <ConfirmationModal
         open={modalOpen}

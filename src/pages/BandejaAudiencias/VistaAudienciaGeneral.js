@@ -46,7 +46,7 @@ const VistaAudienciaGeneral = () => {
 
     return <>
         <Acciones accion1={handleActualizarAudiencia} accion2={accion2} isDisabled={isConsulta} />
-            
+        <Grid className="box-sombra">
         <Grid item xs={12} sx={{ marginBottom: 4 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                 <Tab label="General" />
@@ -57,9 +57,11 @@ const VistaAudienciaGeneral = () => {
 
             {tabvalue === 0 && (<General item={itemFromLocation} ref={generalRef} isConsulta={isConsulta} isTabF={isTab} itemToUse={item}/>)}
 
-            {tabvalue === 1 && (<Asistencia item={ itemFromLocation } isConsulta={isConsulta} />)}
+            {tabvalue === 1 && (<Asistencia item={itemFromLocation} isConsulta={isConsulta} />)}
 
             {tabvalue === 2 && (<DetallesPruebas item={itemFromLocation} isConsulta={isConsulta} />)}
+
+            </Grid>  
 
     </>
 }

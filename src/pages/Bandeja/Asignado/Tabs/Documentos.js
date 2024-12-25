@@ -21,10 +21,9 @@ import {
     Checkbox
 } from "@mui/material";
 import { useEffect, useState, useContext } from "react";
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../../components/Button/RefreshButton";
-import { ReduceCapacityOutlined } from "@mui/icons-material";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
@@ -34,12 +33,16 @@ import { getDocumento } from "../../BandejaService";
 import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
-const Documentos = ({ item, general, isConsulta }) => {
+const Documentos = ({  isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useToastAlert();
+    const { item } = useItem();
+    console.log("el item de documentos es: ",  item);
+    
     //variables de documentos
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -53,10 +56,12 @@ const Documentos = ({ item, general, isConsulta }) => {
         { id: "AMPARO", nombre: "Amparo" },
         { id: "PIEZA", nombre: "Pieza" },
         { id: "OFICIO", nombre: "Oficio" },
-        { id: "DEMANDA", nombre: "Presentación de Demanda" }
+        { id: "DEMANDA", nombre: "Presentación de Demanda" },
+        { id: "ACUERDO", nombre: "Acuerdos" },
+        { id: "SENTENCIA", nombre: "Sentencia" },
+        { id: "EXHORTO", nombre: "Exhortos" }
     ]);
     const [selected, setSelected] = useState([]);
-    const [searchQuery, setSearchQuery] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const [openModalPieza, setOpenModalPieza] = useState(false);
@@ -120,7 +125,7 @@ const Documentos = ({ item, general, isConsulta }) => {
     }
 
     const handleExhorto = () => {
-        navigate("/api/workflow/exhorto/salida", { state: { item, general } });
+        navigate("/api/workflow/exhorto/salida", { state: { item } });
     };
 
     const handleOpen = () => {
@@ -196,7 +201,6 @@ const Documentos = ({ item, general, isConsulta }) => {
     };
 
     const handleRefresh = () => {
-        setSearchQuery('');
         setPage(0);
         loadDocumentos();
     };
@@ -226,7 +230,7 @@ const Documentos = ({ item, general, isConsulta }) => {
 
     return (<>
         <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item xs={2}>
+            <Grid item xs={3}>
                 <FormControl fullWidth variant="outlined">
                     <InputLabel id="select-juzgado-label">Seleccione una opción</InputLabel>
                     <Select
@@ -245,28 +249,28 @@ const Documentos = ({ item, general, isConsulta }) => {
                 </FormControl>
             </Grid>
 
-            <Grid item xs={2}></Grid>
+            <Grid item xs={1}></Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza" || !general.etapaProcesal}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza" || !item.etapaProcesal}>
                     Pieza
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleAmparo} disabled={!general.etapaProcesal || isConsulta}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleAmparo} disabled={!item.etapaProcesal || isConsulta}>
                     Amparo
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleOficio} disabled={!general.etapaProcesal || isConsulta}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleOficio} disabled={!item.etapaProcesal || isConsulta}>
                     Oficio
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleExhorto} disabled={!general.etapaProcesal || isConsulta}>
+                <StyledButtonSave variant="contained" className="button-save" onClick={handleExhorto} disabled={!item.etapaProcesal || isConsulta}>
                     Exhorto
                 </StyledButtonSave>
             </Grid>
@@ -290,7 +294,7 @@ const Documentos = ({ item, general, isConsulta }) => {
                                 <TableCell className='table-header'>Identificador</TableCell>
                                 <TableCell className='table-header'>Fecha de recepción</TableCell>
                                 <TableCell className='table-header'>Observaciones</TableCell>
-                                {general.etapaProcesal && <TableCell className='table-header'>Acciones</TableCell>}
+                                {item.etapaProcesal && <TableCell className='table-header'>Acciones</TableCell>}
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -313,7 +317,7 @@ const Documentos = ({ item, general, isConsulta }) => {
                                                 <Checkbox
                                                     checked={isItemSelected}
                                                     disabled={
-                                                        documento.tipoCarpeta === "PIEZA" || !general.etapaProcesal || isConsulta
+                                                        documento.tipoCarpeta === "PIEZA" || !item.etapaProcesal || isConsulta
                                                     }
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -330,7 +334,7 @@ const Documentos = ({ item, general, isConsulta }) => {
                                             <TableCell>{documento.identificador}</TableCell>
                                             <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
                                             <TableCell>{documento.observaciones  || documento.estatus}</TableCell>
-                                            {general.etapaProcesal && (
+                                            {item.etapaProcesal && (
                                             <TableCell>
 
                                                 {(documento.ruta || (documento.tipo === 'OFICIO' || documento.tipo === 'ACUERDO')) && (

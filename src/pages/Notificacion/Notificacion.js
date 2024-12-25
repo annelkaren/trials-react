@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Box } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 import NotificacionTable from "./Grid/NotificacionTable";
 import KeycloakConf from '../../api/keycloakConf';
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
@@ -8,6 +8,8 @@ import RefreshButton from "../../components/Button/RefreshButton";
 import SearchInput from "../../components/Search/SearchInput";
 import { findAll } from './NotificacionService';
 import NotificacionFiltros from './Grid/NotificacionFiltros';
+import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
+import { useLocation } from 'react-router-dom';
 
 const Notificacion = () => {
     const [notificacionData, setNotificacionData] = useState([]);
@@ -23,17 +25,22 @@ const Notificacion = () => {
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState('success');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
-    const [tipo, setTipo] = useState('');
-    const [estado, setEstadoNotificacion] = useState('');
+    const [tipo, setTipo] = useState('ESTRADO');
+    const [estado, setEstadoNotificacion] = useState('PENDIENTE_DE_ASIGNAR');
 
     const [selectedIds, setSelectedIds] = useState([]);
-
+    const location = useLocation();
     const handleSelectionChange = (selected) => {
         setSelectedIds(selected);
     };
 
     useEffect(() => {
         loadNotificacionData();
+        if(location.state?.tipo && location.state?.estado){
+            setTipo(location.state.tipo);
+            setEstadoNotificacion(location.state.estado);
+            location.state = {};
+        }
     }, [page, rowsPerPage, searchQuery, tipo, estado]);
 
     const loadNotificacionData = async () => {
@@ -62,9 +69,13 @@ const Notificacion = () => {
 
     return (
         <>
+        <Grid className="box-sombra">
             {!isDigitalizacion && (
                 <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                     <Box display="flex" alignItems="center">
+                        <Grid sx={{marginRight:1}}>
+                            <Breadcrumbs istitulo="true" className="title2"/>
+                        </Grid>
                         <RefreshButton onClick={handleRefresh} />
                     </Box>
                     <Box flexBasis="300px" ml={2}>
@@ -87,6 +98,8 @@ const Notificacion = () => {
                     cantidadNotificaciones={selectedIds.length}
                     selectedIds={selectedIds}
                     loadNotificacionData={loadNotificacionData}
+                    tipo={tipo}
+                    estado={estado}
                 />
             </Box>
 
@@ -103,6 +116,8 @@ const Notificacion = () => {
                     setRowsPerPage={setRowsPerPage}
                     onSelectionChange={handleSelectionChange}
                     fetchData={handleRefresh}
+                    tipo={tipo}
+                    estado={estado}
                 />
             )}
 
@@ -118,6 +133,7 @@ const Notificacion = () => {
                 message={toastMessage}
                 type={toastType}
             />
+            </Grid>
         </>
     );
 };

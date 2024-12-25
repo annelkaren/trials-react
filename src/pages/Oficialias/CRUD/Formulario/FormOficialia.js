@@ -29,6 +29,7 @@ import { useToastAlertValidation } from '../../../../components/Alert/ToastAlert
 import { fetchJuzgadoByOficialiaId } from '../../../../shared/services/JuzgadosService';
 import { fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
+import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
@@ -425,7 +426,9 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     <form onSubmit={handleSubmit}>
       <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
       
-      <Grid container spacing={2} sx={{ marginTop: 1}} className='box-sombra'>
+      <Grid className='box-sombra'>
+        <Breadcrumbs istitulo="true" className="title2"/>
+        <Grid container spacing={2} sx={{ marginTop: 1}}>
         <Grid item xs={4}  >
           <TextField
             name="nombre"
@@ -611,7 +614,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
           </Grid>
 
         </Grid>
-
+        </Grid>
       </Grid>
     </form>
   );

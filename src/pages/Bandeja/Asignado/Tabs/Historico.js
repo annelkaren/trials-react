@@ -3,12 +3,13 @@ import { useContext, useEffect, useState } from "react";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import keycloakConf from "../../../../api/keycloakConf";
 import { getTurnados } from "../../../../shared/services/MovimientoService";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
-const Historico = ({ item }) => {
+const Historico = () => {
     const { getToken } = useContext(keycloakConf);
     const [historico, setHistorico] = useState([]);
     const [loading, setLoading] = useState(true);
-
+    const { item } = useItem();
     useEffect(() => {
         loadHistorico();
     }, []);
