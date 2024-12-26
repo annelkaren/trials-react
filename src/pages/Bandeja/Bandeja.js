@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 import RefreshButton from "../../components/Button/RefreshButton";
 
 import SearchInput from "../../components/Search/SearchInput";
@@ -8,6 +8,7 @@ import BandejaTable from "./Grid/BandejaTable";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import { fetchEntradas } from "./BandejaService";
+import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 
 const Bandeja = () => {
     const [bandejas, setData] = useState([]);
@@ -74,6 +75,8 @@ const Bandeja = () => {
                 </Box>
             )}
 
+            <Grid className="box-sombra">
+                <Breadcrumbs istitulo="true" className="title2"/>
             <Box>
                 {loading ? <p>Cargando ... </p> : (
 
@@ -91,6 +94,8 @@ const Bandeja = () => {
 
                 )}
             </Box>
+
+            </Grid>
 
             <ConfirmationDialog
                 open={dialogOpen}

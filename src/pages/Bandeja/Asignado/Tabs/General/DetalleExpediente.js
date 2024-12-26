@@ -116,7 +116,7 @@ const DetalleExpediente = ({  }) => {
   
   const loadDetalle = async () => {
     try {
-      const response = await fetchExpedienteDetalle(token, item.id);
+      const response = await fetchExpedienteDetalle(token, item.carpetaId);
       setFormData(() => ({
         ...general,
         ...response,
@@ -143,7 +143,7 @@ const DetalleExpediente = ({  }) => {
     }
 
     try {
-      await updateDetalleExpediente(token, formData, item.id);
+      await updateDetalleExpediente(token, formData, item.carpetaId);
       showUpdateSnackbar("Registro actualizado con éxito", "success");
       navigate("/api/bandeja/expediente/", { state: { item } });
     } catch (error) {

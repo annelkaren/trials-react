@@ -17,6 +17,7 @@ import { useToastAlertValidation } from '../../../../components/Alert/ToastAlert
 import { fetchAllJueces } from '../../../Personas/PersonasService';
 import { fetchJuzgados, fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
+import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
@@ -224,7 +225,9 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     <form>
       <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel} />
 
-      <Grid container spacing={2} sx={{ marginTop: 1 }}  className='box-sombra'>
+      <Grid className='box-sombra'>
+        <Breadcrumbs istitulo="true" className="title2"/>
+        <Grid container spacing={2} sx={{ marginTop: 1 }}>
 
         {formData.nombre !== '' && (
           <Grid item xs={12} sm={6} md={4}>
@@ -334,6 +337,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
             />
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
+        </Grid>
         </Grid>
       </Grid>
     </form>

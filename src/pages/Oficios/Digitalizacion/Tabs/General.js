@@ -72,7 +72,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
             <Grid item xs={4}>
                 <Autocomplete
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado" }
                     options={
                         [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                             (option, index, self) =>
@@ -140,7 +140,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     label="Asunto"
                     name="general.asunto"
                     multiline
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO" }
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado" }
                     variant="outlined"
                     value={formData.general.asunto}
                     onChange={handleInputChange}
@@ -150,7 +150,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
             <Grid item xs={4}>
                 <Button
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "CREADO"}
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                     type="button"
                     variant="contained"
                     className="button-close"

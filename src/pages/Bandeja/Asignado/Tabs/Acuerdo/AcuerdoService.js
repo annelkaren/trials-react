@@ -1,9 +1,9 @@
 import axios from "../../../../../api/axiosConfig";
 
-export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocumento, nombre = '') => {
+export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, carpetaId, nombre = '') => {
   
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/acuerdorubros/autocomplete/${idDocumento}`, {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/acuerdorubros/autocomplete/${carpetaId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -42,10 +42,10 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, idDocu
   }
 
   
-  export const fetchTipoAcuerdos = async(token, idDocumento) =>{
+  export const fetchTipoAcuerdos = async(token, carpetaId) =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoacuerdo/${idDocumento}`,{
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoacuerdo/${carpetaId}`,{
         headers: {
           Authorization: `Bearer ${token}`,
         },

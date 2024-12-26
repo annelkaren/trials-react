@@ -34,6 +34,9 @@ export default function FormAmparo({
   const [numeroAmparo, setNumeroAmparo] = useState([]);
   const [listTribunales, setListTribunales] = useState([]);
   const [tribunalSelect, setTribunalSelect] = useState();
+  const [errorFechaTermino, setErrorFechaTermino] = useState("");
+  const [errorfechaPresentacion, setErrorFechaPresentacion] = useState("");
+
 
   const { isEdit } = location.state || {};
   
@@ -65,17 +68,33 @@ export default function FormAmparo({
     }
 
     if (name === 'fechaPresentacion'){
-      setFormAmparoData((prevData) => ({
-        ...prevData,
-       fechaPresentacion: value
-      }));
+      const fechaTermino = new Date(formAmparoData.fechaTermino);
+      const fechaPresentacion = new Date(value);
+      if (fechaPresentacion > fechaTermino) {
+        setErrorFechaPresentacion("La fecha de presentación no puede ser posterior a la de término.");
+      } else {
+        setErrorFechaPresentacion(""); // Limpiar el error si es válido
+        setFormAmparoData((prevData) => ({
+          ...prevData,
+          fechaPresentacion: value,
+        }));
+      }
     }
 
-    if (name === 'fechaTermino'){
-      setFormAmparoData((prevData) => ({
-        ...prevData,
-        fechaTermino: value
-      }));
+    if (name === "fechaTermino") {
+      const fechaPresentacion = new Date(formAmparoData.fechaPresentacion);
+      const fechaTermino = new Date(value);
+  
+      // Verificar que la fecha término no sea menor que la fecha presentación
+      if (fechaTermino < fechaPresentacion) {
+        setErrorFechaTermino("La fecha de término no puede ser anterior a la de presentación.");
+      } else {
+        setErrorFechaTermino(""); // Limpiar el error si es válido
+        setFormAmparoData((prevData) => ({
+          ...prevData,
+          fechaTermino: value,
+        }));
+      }
     }
 
     if (name === 'impugnacion'){
@@ -128,6 +147,13 @@ export default function FormAmparo({
     
   };
 
+  const todayDefault = () => {
+    const today = new Date().toISOString().split('T')[0]; 
+    setFormAmparoData((prevData) => ({
+      ...prevData,
+     fechaPresentacion: today
+    }));
+  }
   useEffect(() => {  
     if (isEdit && formAmparoData.tipoAmparo) {
       handleRadioTipoAmparo(
@@ -138,6 +164,7 @@ export default function FormAmparo({
   }, [isEdit, formAmparoData.tipoAmparo]); 
 
   useEffect(() => {
+   todayDefault();
     if (formAmparoData.tipoAmparo){
       setListTribunales(tribunales.content);
     }
@@ -247,18 +274,26 @@ export default function FormAmparo({
                 {errorMessages.fechaPresentacion && (
                   <FormHelperText>{errorMessages.fechaPresentacion}</FormHelperText>
                 )}
+                {errorfechaPresentacion && (
+  <FormHelperText error>{errorfechaPresentacion}</FormHelperText>
+)}
               </Grid>
               <Grid item>
-                <TextField
-                  label="Fecha término"
-                  name="fechaTermino"
-                  fullWidth
-                  type="date"
-                  InputLabelProps={{ shrink: true }}
-                  error={errorMessages.fechaTermino}
-                  value={formAmparoData.fechaTermino}
-                  onChange={handleChange}
-                />
+              <TextField
+  label="Fecha término"
+  name="fechaTermino"
+  fullWidth
+  type="date"
+  InputLabelProps={{ shrink: true }}
+  error={!!errorFechaTermino} // Si hay un error, el campo se marca como error
+  value={formAmparoData.fechaTermino}
+  onChange={handleChange}
+/>
+{errorFechaTermino && (
+  <FormHelperText error>{errorFechaTermino}</FormHelperText>
+)}
+
+
               </Grid>
             </Grid>
           </Grid>

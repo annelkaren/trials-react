@@ -15,7 +15,7 @@ const CrearAcuerdo = () => {
     const { getToken } = useContext(keycloakConf);
     const location = useLocation();
     const { item, isSentencia, data, isDisabled  } = location.state || {};
-
+    
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -63,14 +63,14 @@ const CrearAcuerdo = () => {
         if (!isSentencia) {
             // Cargar rubros
             loadData({
-                fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 200, item.id, ""),
+                fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 200, item.carpetaId, ""),
                 setFieldState: setRubros,
                 typeData: "Rubros"
             });
     
             // Cargar tipos de acuerdos
             loadData({
-                fetchFunction: () => fetchTipoAcuerdos(getToken(), item.id),
+                fetchFunction: () => fetchTipoAcuerdos(getToken(), item.carpetaId),
                 setFieldState: setTiposAcuerdos,
                 typeData: "Tipos de acuerdos"
             });
@@ -252,9 +252,15 @@ const CrearAcuerdo = () => {
     }
 
     const handleCancelButton = () => {
-        navigate('/api/bandeja/expediente', {
-            state: { item: item, tabnav: 2 }
-        })
+        if(item.routeNotificaciones){
+            navigate('/api/bandeja/notificaciones', {
+                state:{ estado:item.estado, tipo: item.tipo }
+            })
+        }else{
+            navigate('/api/bandeja/expediente', {
+                state: { item: item, tabnav: 2 }
+            })
+        }
     }
 
     return (

@@ -13,11 +13,15 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import MarkAsUnreadIcon from '@mui/icons-material/MarkAsUnread';
 import DescriptionIcon from '@mui/icons-material/Description';
 import CachedIcon from '@mui/icons-material/Cached';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
+import OutboxIcon from '@mui/icons-material/Outbox';
 
 const iconMapping = {
   Cat\u00E1logo: <AutoStoriesIcon style={{ color: '#636569' }} />,
   Bandeja: <MarkAsUnreadIcon style={{ color: '#636569' }} />,
-  Registro: <DescriptionIcon style={{ color: '#636569' }} />
+  Registro: <DescriptionIcon style={{ color: '#636569' }} />,
+  "Libro de gobierno": <MenuBookIcon style={{ color: '#636569' }} />,
+  Transferencia: <OutboxIcon style={{ color: '#636569' }} />
 };
 
 const drawerWidth = 240;

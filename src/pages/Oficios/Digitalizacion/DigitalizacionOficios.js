@@ -16,6 +16,7 @@ import { validateFields } from "../../../components/Alert/ValidationRequired/val
 import General from "./Tabs/General";
 import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 const DigitalizacionOficios = () => {
 
@@ -217,9 +218,12 @@ const DigitalizacionOficios = () => {
 
         let errors = validateFields(formTemp, rules, showAlertValidate);
 
+        
         if (formTemp.estatusAcuse === "CREADO") {
             errors["estatusAcuse"] = "Este campo es obligatorio";
         }
+
+     
 
         if (Object.keys(errors).length > 0) {
             setErrors(errors);
@@ -278,15 +282,14 @@ const DigitalizacionOficios = () => {
     return <>
         <Acciones accion1={actualizarInformacion} accion2={handleBackBandejaOficios} />
 
-        <Grid container spacing={2} sx={{ mt: 2 }}>
+<Grid className="box-sombra">
+<Breadcrumbs istitulo="true" className="box-sombra"/>
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
                     <Tab className="tab-lowercase" label="General" />
                     <Tab className="tab-lowercase" label="Oficio" />
                 </Tabs>
             </Grid>
-            <Grid item xs={4}></Grid>
-        </Grid>
 
         {tabvalue === 0 && (
             <General
@@ -336,14 +339,15 @@ const DigitalizacionOficios = () => {
         <DigitalizarAcuseModal
             isOpen={modalOpenUploadAcuse}
             handleClose={() => { setModalOpenUploadAcuse(false); }}
-            handleSaveAcuseFile={handleSaveAcuseFile}
-            setFormData={setFormData}
             formData={formData}
             fileInputRefAcuse={fileInputRefAcuse}
+            handleSaveAcuseFile={handleSaveAcuseFile}
             errors={errors}
+            setFormData={setFormData}
         >
 
         </DigitalizarAcuseModal>
+        </Grid>
     </>
 }
 

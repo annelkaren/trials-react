@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
     Box,
     Paper,
@@ -16,6 +16,9 @@ import PaginationGeneric from '../../../components/Pagination/PaginationGeneric'
 import text from '../../../assets/Glosario';
 import NoteIcon from '@mui/icons-material/Note';
 import AgregarNota from '../ModalesGrid/AgregarNota';
+import { fetchGetAcuerdo } from '../../Bandeja/Asignado/Tabs/Acuerdo/AcuerdoService';
+import keycloakConf from '../../../api/keycloakConf';
+import { useNavigate } from 'react-router-dom';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -45,7 +48,9 @@ const NotificacionTable = ({
     rowsPerPage,
     setRowsPerPage,
     onSelectionChange,
-    fetchData
+    fetchData,
+    tipo,
+    estado
 }) => {
 
     const [selected, setSelected] = useState([]);
@@ -53,6 +58,8 @@ const NotificacionTable = ({
     const [selectedExpediente, setSelectedExpediente] = useState(null);
     const [selectedConcepto, setSelectedConcepto] = useState('');
     const [selectedId, setSelectedId] = useState(null);
+    const { getToken } = useContext(keycloakConf);
+    const navigate = useNavigate();
 
     const handleSelectAll = (event) => {
         if (event.target.checked) {
@@ -100,6 +107,17 @@ const NotificacionTable = ({
         }
     };
 
+    const handleShowRegister = async (registro) => {
+        
+        let isSentencia = registro.tipoDocumento === "SENTENCIA";
+        let data = await fetchGetAcuerdo(getToken(), registro.documentoId);
+        let item = { carpetaId: data.carpetaId, routeNotificaciones:true, tipo:tipo, estado:estado  }
+        
+        navigate('/api/bandeja/expediente/agregarAcuerdo', {
+            state: { item: item, data: data, isSentencia: isSentencia, isDisabled: true }
+        });
+    }
+
     return (
         <Box sx={{ width: '100%' }}>
 
@@ -124,17 +142,24 @@ const NotificacionTable = ({
                                 </TableCell>
                                 <TableCell className='table-header'>{text.NoExpediente}</TableCell>
                                 <TableCell className='table-header'>{text.Concepto}</TableCell>
-                                <TableCell className='table-header'>{text.Notas}</TableCell>
-                                <TableCell className='table-header'>{text.Tipo}</TableCell>
+                                {tipo !== "CORREO_ELECTRONICO" && (<>
+                                    <TableCell className='table-header'>{text.Notas}</TableCell>
+                                    <TableCell className='table-header'>{text.Tipo}</TableCell>
+                                </>)}
+
                                 <TableCell className='table-header'>{text.FechaPublicacion}</TableCell>
                                 <TableCell className='table-header'>{text.FechaResolucion}</TableCell>
-                                <TableCell className='table-header'>{text.Acciones}</TableCell>
+                                {tipo !== "CORREO_ELECTRONICO" && (<>
+                                    <TableCell className='table-header'>{text.Acciones}</TableCell>
+                                </>)}
+
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {sortedData.map((item, index) => (
                                 <StyledTableRow
                                     key={item.id}
+                                    onClick={ () => { handleShowRegister(item) } }
                                     hover
                                 >
                                     <TableCell padding="checkbox">
@@ -145,14 +170,16 @@ const NotificacionTable = ({
                                     </TableCell>
                                     <TableCell>{item.expediente}</TableCell>
                                     <TableCell align="center">{item.concepto && item.concepto.length > 0 ? item.concepto : '-'}</TableCell>
-                                    <TableCell>{item.notas}</TableCell>
+                                    {tipo !== "CORREO_ELECTRONICO" && (<>
+                                        <TableCell>{item.notas}</TableCell>
+                                        <TableCell>
+                                            {item.tipo
+                                                .charAt(0)
+                                                .toUpperCase() + item.tipo.slice(1).toLowerCase()
+                                                    .replace(/_/g, ' ')}
+                                        </TableCell>
+                                    </>)}
 
-                                    <TableCell>
-                                        {item.tipo
-                                            .charAt(0)
-                                            .toUpperCase() + item.tipo.slice(1).toLowerCase()
-                                                .replace(/_/g, ' ')}
-                                    </TableCell>
                                     <TableCell align="center">
                                         {item.documentoDetalleRecord?.fechaPublicacion
                                             ? formatDate(item.documentoDetalleRecord.fechaPublicacion)
@@ -163,16 +190,18 @@ const NotificacionTable = ({
                                             ? formatDate(item.documentoDetalleRecord.fechaResolucion)
                                             : '-'}
                                     </TableCell>
+                                    {tipo !== "CORREO_ELECTRONICO" && (<>
+                                        <TableCell align="left">
+                                            <Tooltip title="Agregar nota">
+                                                <NoteIcon
+                                                    className="icon-color"
+                                                    onClick={() => handleOpenModal(item.id, item.expediente, item.concepto)}
+                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
+                                                />
+                                            </Tooltip>
+                                        </TableCell>
+                                    </>)}
 
-                                    <TableCell align="left">
-                                        <Tooltip title="Agregar nota">
-                                            <NoteIcon          
-                                                className="icon-color"
-                                                onClick={() => handleOpenModal(item.id, item.expediente, item.concepto)}
-                                                style={{ cursor: 'pointer', marginRight: '10px'}}
-                                            />
-                                        </Tooltip>
-                                    </TableCell>
                                 </StyledTableRow>
                             ))}
                             {sortedData.length === 0 && (

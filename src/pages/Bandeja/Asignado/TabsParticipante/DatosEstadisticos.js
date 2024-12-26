@@ -30,6 +30,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
   const [paisSeleccionado, setPaisSeleccionado] = useState('');
   const [paisMx, setPaisMx] = useState('');
   const [documento, setDocumento] = useState([]);
+  const [paisMxId, setPaisMxId] = useState('');
   const { showSnackbar } = useToastAlertValidation(); 
   
   const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];  
@@ -150,7 +151,6 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
         }
       }
 
-      console.log(participante);
     }, [estados, participante?.estado]);
 
     
@@ -205,14 +205,20 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
       const paisesData = await fetchPaises(token);
       setPaises(paisesData);
       const paisMx = paisesData.find((pais)=> pais.codeAlpha2 == 'MX');
-      if(paisMx) {
-        setPaisSeleccionado(paisMx.id);
-        setPaisMx(paisMx);
-        onInputChange('paisNacimiento', paisMx.id);
-      }
 
-      if(isEdit){
-        setPaisSeleccionado(participante?.paisNacimiento?.id);
+      if( !isEdit && paisMx ) {
+        setPaisSeleccionado(paisMx.id);
+        setPaisMxId(paisMx?.id);
+        setPaisMx(paisMx);
+        onInputChange('pais', paisMx.id); 
+      } else if(isEdit && participante?.paisNacimiento?.id == null && paisMx?.id ){
+        setPaisSeleccionado(paisMx?.id);
+        setPaisMxId(paisMx?.id);
+        onInputChange('pais', paisMx.id);
+      } else if(isEdit && participante?.paisNacimiento?.id){
+        setPaisSeleccionado(participante?.paisNacimiento.id);
+        setPaisMxId(paisMx?.id);
+        onInputChange('pais', participante?.paisNacimiento.id);
       }
 
     } catch (error) {
@@ -266,7 +272,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                         <InputLabel>País de nacimiento</InputLabel>
                         <Select
                             name="paisNacimiento"
-                            value={paisSeleccionado}
+                            value={paisSeleccionado || ''}
                             onChange={handleInputChange}
                             label="Selecciona un país"
                             disabled={isDisabled}
@@ -282,7 +288,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 <Grid item xs={4}>
                 {isFieldVisible('entidadNacimiento') && (
                   <>
-                    {paisSeleccionado === paisMx?.id ? ( 
+                    {paisSeleccionado === paisMxId ? ( 
                         <FormControl fullWidth sx={{ marginBottom: 2 }}>
                             <InputLabel>Entidad de nacimiento</InputLabel>
                             <Select
@@ -315,7 +321,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
                 <Grid item xs={4}>
                 {isFieldVisible('municipioNacimiento') && (
                   <>
-                    {paisSeleccionado === paisMx?.id ? ( // Si el país es México
+                    {paisSeleccionado === paisMxId ? ( // Si el país es México
                         <FormControl fullWidth sx={{ marginBottom: 2 }}>
                             <InputLabel>Municipio</InputLabel>
                             <Select
@@ -717,7 +723,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
             control={
               <Checkbox
               name="hablaLenguaIndigena"
-              checked={participante.hablaLenguaIndigena || ''}
+              checked={participante.hablaLenguaIndigena}
               onChange={(e) =>
                 onInputChange("hablaLenguaIndigena", e.target.checked)
               }
@@ -731,7 +737,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
               <InputLabel>Lengua indígena</InputLabel>
               <Select
                 name="lenguaIndigena"
-                value={isEdit? participante?.lenguaIndigena.id || participante.lenguaIndigena : participante.lenguaIndigena || ''}
+                value={participante.lenguaIndigena?.id || participante.lenguaIndigena || ''}
                 onChange={handleInputChange}
                 label="Lengua indígena"
                 disabled={isDisabled}
