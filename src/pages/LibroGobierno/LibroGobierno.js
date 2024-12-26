@@ -134,7 +134,7 @@ const LibroGobierno = () => {
   const verExpediente = (expediente) =>{
     if(expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado'){
       setItem(expediente);
-      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !item.asignado  } });
+      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !expediente.asignado  } });
     }
   }
 
