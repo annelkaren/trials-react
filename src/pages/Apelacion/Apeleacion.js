@@ -9,6 +9,7 @@ import { useToastAlertValidation } from '../../components/Alert/ToastAlertValida
 import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../shared/services/CarpetaService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { createApelacion } from "./ApelacionService"; 
+import { getSello } from "../Demanda/DemandaService";
 
 
 export default function Apelacion() {
@@ -148,6 +149,16 @@ export default function Apelacion() {
 
     try {
       const result = await createApelacion(token, data);
+      //Se imprime sello: 
+      if(result.id){
+        const sello = await getSello(token, result.id);
+        var blob = new Blob([sello], { type: "application/pdf" });
+        let link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.target = "sello.pdf";
+        link.click();
+      }
+      
       showSnackbar("Apelación generada con éxito", "success");
     } catch (error) {
       console.error("Error al enviar la apelación:", error);
