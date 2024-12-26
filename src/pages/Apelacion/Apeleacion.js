@@ -73,7 +73,8 @@ export default function Apelacion() {
       const data = {
         "numExpediente": formData.expediente,
         "year": Number(formData.year),
-        "idJuzgado": formData.juzgado.id
+        "idJuzgado": formData.juzgado.id,
+        "isApelacion": 1
       };
       response = await fetchCarpetaActorDemandado(token, data);
       setCarpeta({
@@ -85,7 +86,14 @@ export default function Apelacion() {
       setBandValidate(true);
     } catch (error) {
       setBandValidate(false);
-      showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
+      console.log(error);
+      
+      if(error.response.data.detail){
+        showSnackbar(error.response.data.detail, 'error');
+      }else{
+        showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
+      }
+      
     }
 
     try {
