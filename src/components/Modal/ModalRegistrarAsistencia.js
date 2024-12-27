@@ -83,17 +83,11 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
     try {
       await registrarAsistencia(token, asistenciaAudienciaRecord, file);
       navigate(`/api/bandeja/audiencias`);
-      showSnackbar(
-        `Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`,
-        'success'
-      );
+      showSnackbar(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
       onClose();
     } catch (error) {
       console.error('Error al registrar asistencia:', error);
-      showSnackbar(
-        `Hubo un error al registrar la asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`,
-        'error'
-      );
+      showSnackbar(`Hubo un error al registrar la asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`, 'error');
     }
   };
   
@@ -105,13 +99,10 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
 
   useEffect(() => {
     if (open) {
-      setSelectedTipo(
-        participante?.tipoParte
-          ? tipos.find((tipo) => tipo.nombre === participante.tipoParte)?.id || ""
-          : ""
-      );
+      setSelectedTipo(participante?.tipoParte ? tipos.find((tipo) => tipo.nombre === participante.tipoParte)?.id || "" : "");
       setSelectedDocumento("");
       setErrors({ tipo: false, documento: false });
+      setFile(null);
     }
   }, [open, participante, tipos]);
 
