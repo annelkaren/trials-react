@@ -53,7 +53,11 @@ const Glosario = {
   Notas: "Notas",
   rol: "Rol",
   asistencia: "Asistencia",
-  documentoIdenficacion: "Documento con el que se identifica"
+  documentoIdenficacion: "Documento con el que se identifica",
+  selector:"Selector",
+  domicilio:"Domicilio",
+  fechaSalida: "Fecha salida",
+  fechaNotificado: "Fecha notificado"
 };
 
 export default Glosario;

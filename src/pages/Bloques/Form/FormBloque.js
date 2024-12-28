@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+    Autocomplete,
     Box,
     Button,
     Divider,
@@ -47,26 +48,47 @@ const FormBloque = ({token, onAdd, onEdit}) => {
     const resetForm = () => {
         setFormData({
             id: '',
-            horaInicial: '01:00',
-            horaFinal: '01:00',
+            horaInicial: '08:00',
+            horaFinal: '08:00',
             estado: 'ACTIVE'
         });
         setErrorMessages({});
     };
 
+    const generateTimeOptions = (startHour, endHour) => {
+        let options = [];
+        let startTime = new Date(`2024-01-01T${startHour}:00`);
+        let endTime = new Date(`2024-01-01T${endHour}:00`);
+        
+        while (startTime <= endTime) {
+            let time = startTime.toTimeString().slice(0, 5); // Formato HH:mm
+            options.push(time);
+            startTime.setMinutes(startTime.getMinutes() + 15); // Intervalos de 15 minutos
+        }
+    
+        return options;
+    };
+    
+
     const getById = function (id) {
         const loadbyId = async () => {
             try {
                 const bloque = await fetchById(token, onEdit.id);
-                console.log(bloque);
-                setFormData(bloque);
+                // Formatea las horas a HH:mm
+                const formattedBloque = {
+                    ...bloque,
+                    horaInicial: bloque.horaInicial.slice(0, 5), // toma solo HH:mm
+                    horaFinal: bloque.horaFinal.slice(0, 5)      // toma solo HH:mm
+                };
+                console.log(formattedBloque);
+                setFormData(formattedBloque);
             } catch (error) {
                 console.error('Error al obtener el bloque:', error);
             }
         };
         loadbyId();
     };
-
+   
 
     const handleChange = (e) => {
         const {name, value} = e.target;
@@ -84,26 +106,34 @@ const FormBloque = ({token, onAdd, onEdit}) => {
 
     const handleSubmit = async (e) => {
         const rules = {
-            horaInicial: {required: true},
-            horaFinal: {required: true},
-            estado: {required: true}
+            horaInicial: { required: true },
+            horaFinal: { required: true },
+            estado: { required: true }
         };
-
-        const errors = validateFields(formData, rules, showAlertValidate)
-
+   
+        const errors = validateFields(formData, rules, showAlertValidate);
+   
+        // Validar que las horas estén dentro del rango permitido
+        const validTimeRange = generateTimeOptions('08:00', '16:00');
+        if (!validTimeRange.includes(formData.horaInicial)) {
+            errors.horaInicial = 'La hora inicial debe estar entre 8:00 am y 4:00 pm';
+        }
+        if (!validTimeRange.includes(formData.horaFinal)) {
+            errors.horaFinal = 'La hora final debe estar entre 8:00 am y 4:00 pm';
+        }
+   
         if (formData.horaFinal <= formData.horaInicial) {
             errors.horaFinal = 'La hora final debe ser mayor que la hora inicial';
         }
+   
         if (Object.keys(errors).length > 0) {
             setErrorMessages(errors);
             return;
         }
-
-        let formDataToSubmit = {
-            ...formData,
-            audit: {}
-        };
-
+   
+        // Procesa el envío
+        let formDataToSubmit = { ...formData, audit: {} };
+   
         try {
             if (formData.id) {
                 await update(token, formDataToSubmit);
@@ -112,18 +142,18 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                 await create(token, formDataToSubmit);
                 showSnackbar('Registro guardado con éxito', 'success');
             }
-
+   
             if (onAdd) {
                 onAdd();
             }
-
+   
             resetForm();
         } catch (error) {
             console.error('Error al guardar el registro:', error);
             showSnackbar('¡Algo salió mal!', 'error');
         }
     };
-
+   
     const handleCancel = () => {
         navigate('/api/core/bloques');
     };
@@ -135,35 +165,27 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                 <Breadcrumbs istitulo="true" className="box-sombra"/>
                 <Grid container spacing={2} sx={{marginTop: 1}}>
                 <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        type="time"
-                        name="horaInicial"
-                        label="Hora Inicial"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.horaInicial}
-                        onChange={handleChange}
-                        error={!!errorMessages.horaInicial}
-                        InputLabelProps={{
-                            shrink: true, 
-                        }}
-                    />
+<Autocomplete
+    name="horaInicial"
+    value={formData.horaInicial}
+    onChange={(e, newValue) => handleChange({ target: { name: 'horaInicial', value: newValue } })}
+    options={generateTimeOptions('08:00', '16:00')}
+    renderInput={(params) => <TextField {...params} label="Hora Inicial" />}
+    getOptionLabel={(option) => option}
+    disableClearable
+/>
                     {errorMessages.horaInicial && <FormHelperText error>{errorMessages.horaInicial}</FormHelperText>}
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        type="time"
-                        name="horaFinal"
-                        label="Hora Final"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.horaFinal}
-                        onChange={handleChange}
-                        error={!!errorMessages.horaFinal}
-                        InputLabelProps={{
-                            shrink: true, 
-                        }}
-                    />
+                <Autocomplete
+    name="horaFinal"
+    value={formData.horaFinal}
+    onChange={(e, newValue) => handleChange({ target: { name: 'horaFinal', value: newValue } })}
+    options={generateTimeOptions('08:00', '16:00')}
+    renderInput={(params) => <TextField {...params} label="Hora Final" />}
+    getOptionLabel={(option) => option}
+    disableClearable
+/>
                     {errorMessages.horaFinal && <FormHelperText error>{errorMessages.horaFinal}</FormHelperText>}
                 </Grid>
                 <Grid item xs={12} sm={6} md={4}>
