@@ -25,6 +25,8 @@ export default function Promocion() {
   const [displayForm, setDisplayForm] = useState(false);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
+  const [file, setFile] = useState(null);
+  const irAruta = '/api/bandeja/promocion';
 
   const [formData, setFormData] = useState({
     expediente: '',
@@ -152,6 +154,9 @@ export default function Promocion() {
     setBandValidate(false);
   }; 
 
+  const handleFileSelect = (selectedFile) => {
+    setFile(selectedFile); 
+  };
   const handleConfirm = async () => {
     const token = await getToken();
     const nuevoDocumento = {
@@ -160,8 +165,12 @@ export default function Promocion() {
       anexos: anexos
     };
 
+    if (!file) {
+      showSnackbar("Por favor, carga el archivo antes de continuar", "error");
+      return;
+    }
     try {
-      let documento = await addPromocion(token, nuevoDocumento);
+      let documento = await addPromocion(token, nuevoDocumento, file);
 
       showSnackbar("Promoción generada con éxito", "success");
 
@@ -200,6 +209,8 @@ export default function Promocion() {
           formData={formData}
           setFormData={setFormData}
           errorMessages={errorMessages}
+          irAruta={irAruta}
+          isDisabled={bandValidate}
         />
       </Grid>
       {bandValidate && (
@@ -210,6 +221,7 @@ export default function Promocion() {
           errorMessages = {errorMessages}
           anexos = {anexos}
           setAnexos = {setAnexos}
+          onFileSelect={handleFileSelect}
         />
       )}
     </>

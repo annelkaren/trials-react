@@ -17,6 +17,7 @@ import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import { useLocation } from "react-router-dom";
 import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
 import DeleteIcon from "@mui/icons-material/Delete";
+import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
 
 export default function FormPromocion({
   carpeta,
@@ -25,6 +26,7 @@ export default function FormPromocion({
   errorMessages,
   anexos,
   setAnexos,
+  onFileSelect  
 }) {
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const location = useLocation();
@@ -171,7 +173,7 @@ export default function FormPromocion({
                 ))}
 
                 {/* Button anexos */}
-                <Grid item xs={12}>
+                <Grid item xs={12} mb={3}>
                   <Button
                     className="button-validation"
                     startIcon={<AddCircleOutlineIcon />}
@@ -183,6 +185,10 @@ export default function FormPromocion({
                 </Grid>
               </Box>
             </Box>
+            <Grid container spacing={12} >
+              <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
+              <DigitalizarDemanda onFileSelect={onFileSelect} />
+            </Grid>
           </Grid>
         </Grid>
       </form>
