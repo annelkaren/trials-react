@@ -19,10 +19,12 @@ import ContactPageIcon from '@mui/icons-material/ContactPage';
 import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ModalRegistrarAsistencia from "../../../../components/Modal/ModalRegistrarAsistencia";
+import ModalListaParticipaciones from "../../../../components/Modal/ModalListaParticipaciones";
 
 const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalListaOpen, setModalListaOpen] = useState(false);
   const [selectedParticipante, setSelectedParticipante] = useState(null);
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
@@ -41,6 +43,16 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
   
   const handleCloseModal = () => {
     setModalOpen(false);
+    setSelectedParticipante(null);
+  };
+
+  const handleOpenModalLista = (participante) => {
+    setSelectedParticipante(participante);
+    setModalListaOpen(true);
+  };
+  
+  const handleCloseModalLista = () => {
+    setModalListaOpen(false);
     setSelectedParticipante(null);
   };
 
@@ -91,8 +103,8 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
                                 <ChatBubbleIcon />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title="Lista de Participacione" arrow>
-                              <IconButton className="icon-color" onClick={() => { }}>
+                            <Tooltip title="Lista de Participaciones" arrow>
+                              <IconButton className="icon-color" onClick={() => handleOpenModalLista(participante)}>
                                 <FormatListBulletedIcon />
                               </IconButton>
                             </Tooltip>
@@ -118,6 +130,12 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
           onClose={handleCloseModal}
           participante={selectedParticipante}
           item={item}
+        />
+
+        <ModalListaParticipaciones
+          open={modalListaOpen}
+          onClose={handleCloseModalLista}
+          participante={selectedParticipante}
         />
       </Box>
     </>
