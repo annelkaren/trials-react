@@ -63,6 +63,7 @@ import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
 import Notificacion from '../../pages/Notificacion/Notificacion';
 import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/ReprogramarAudiencia';
 import Transferencia from '../../pages/Transferencia/Transferencia';
+import NotificacionesAcuerdoTable from '../../pages/Bandeja/Grid/NotificacionesAcuerdoTable';
 
 const router = createBrowserRouter([
   {
@@ -569,6 +570,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Transferencia />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/expediente/notificacionesAcuerdo',
+        element: (
+          <ProtectedRoute>
+            <NotificacionesAcuerdoTable />
           </ProtectedRoute>
         )
       }
