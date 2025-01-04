@@ -31,3 +31,47 @@ export const updateEstadoNotificaciones = async (token, ids, estado) => {
       throw error;
     }
   };
+
+  export const updateEstadoDomicilio = async (token, crearActa, file) => {
+    try {
+      const formData = new FormData();
+      formData.append('notificacionActaJson', JSON.stringify(crearActa));
+  console.log(formData);
+      if (file) {
+        formData.append('file', file);
+      } else {
+        formData.append('file', null);
+      }
+  
+      const response = await axios.post(
+        `${urlNotificaciones}`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+  
+      return response.data;
+    } catch (error) {
+      console.error('Error al crear la audiencia prueba', error);
+      throw error;
+    }
+  };
+
+  export const fetchDocumentoActa = async (token, notificacionId) => {
+    try {
+      const response = await axios.get(`${urlNotificaciones}/${notificacionId}/file`, {
+        responseType: 'arraybuffer',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response.data;
+  
+    } catch (error) {
+      console.error('Error al generar el Prueva:', error);
+      throw error;
+    }
+  };

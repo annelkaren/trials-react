@@ -18,6 +18,7 @@ export const fetchEncargadosCarrito = async (token) => {
 
 export const fetchPersonalTurnado = async (token) => {
     try {
+        console.log("jejejej bua");
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/turnado`, {
             headers: {
                 Authorization: `Bearer ${token}`,

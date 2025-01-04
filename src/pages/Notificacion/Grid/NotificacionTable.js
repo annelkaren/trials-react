@@ -23,8 +23,10 @@ import { useNavigate } from 'react-router-dom';
 import ResumenNotificacionModal from '../ModalesGrid/ResumenNotificacionModal';
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { updateEstadoNotificaciones } from '../../../shared/services/NotificacionService';
-
+import { updateEstadoNotificaciones, fetchDocumentoActa } from '../../../shared/services/NotificacionService';
+import ModalCrearActa from '../../../components/Modal/ActaMinimaModal';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import NoteAddIcon from '@mui/icons-material/NoteAdd';
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
         backgroundColor: theme.palette.action.hover,
@@ -65,12 +67,15 @@ const NotificacionTable = ({
     const [selected, setSelected] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+    const [ModalActaOpen, setIsModalActaOpen] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
     const [selectedConcepto, setSelectedConcepto] = useState('');
     const [selectedId, setSelectedId] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
     const navigate = useNavigate();
-
+    const openModal = () => setIsModalActaOpen(true);
+    const closeModal = () => setIsModalActaOpen(false);
+    const token = getToken();
     const handleSelectAll = (event) => {
         if (event.target.checked) {
             const allIds = data.map((item) => item.id);
@@ -88,6 +93,19 @@ const NotificacionTable = ({
             : [...selected, id];
         setSelected(updatedSelected);
         onSelectionChange(updatedSelected); // Notificar al padre
+    };
+
+    const handleFile = async (item) => {
+    try {
+      const doc = await fetchDocumentoActa(token, item.id);
+      let blob = new Blob([doc], { type: "application/pdf" });
+      let link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.target = item.ruta;
+      link.click();
+    } catch (error) {
+      console.error("Error al generar el documento:", error);
+    }
     };
 
 
@@ -109,6 +127,11 @@ const NotificacionTable = ({
     const handleOpenModalDetalle = (item) => {
         setSelectedItem(item);
         setIsSummaryOpen(true);
+    };
+
+    const handleOpenModalActa = (item) => {
+        setSelectedItem(item);
+        setIsModalActaOpen(true);
     };
 
     const handleSelectionChange = (selected) => {
@@ -217,6 +240,20 @@ const NotificacionTable = ({
                                                 <LibraryBooksIcon
                                                     className="icon-color"
                                                     onClick={() => handleOpenModalDetalle(item)}
+                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                />
+                                            </Tooltip>
+                                            <Tooltip title="Crear acta">
+                                                <NoteAddIcon
+                                                    className="icon-color"
+                                                    onClick={() => handleOpenModalActa(item)}
+                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                />
+                                            </Tooltip>
+                                            <Tooltip title="Notificar">
+                                                <PictureAsPdfIcon
+                                                    className="icon-color"
+                                                    onClick={() => handleFile(item)}
                                                     style={{ cursor: 'pointer', marginRight: '10px'}}
                                                 />
                                             </Tooltip>
@@ -441,6 +478,13 @@ const NotificacionTable = ({
                 confirmationButton={"Sí, continuar"}
                 closeButton="No, cancelar"
             />
+        <ModalCrearActa
+            isModalOpen={ModalActaOpen}
+            setModalOpen={setIsModalActaOpen} // Control modal open state
+            onClose={closeModal} // Control modal close state
+            item={selectedItem}
+            token={token}
+          />
         </Box>
     );
 };
