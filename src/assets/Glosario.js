@@ -57,7 +57,10 @@ const Glosario = {
   selector:"Selector",
   domicilio:"Domicilio",
   fechaSalida: "Fecha salida",
-  fechaNotificado: "Fecha notificado"
+  fechaNotificado: "Fecha notificado",
+  nombreDestinatario: "Nombre del destinatario",
+  metodoNotificacion: "Metódo de notificación",
+  comentarios: "Comentarios"
 };
 
 export default Glosario;

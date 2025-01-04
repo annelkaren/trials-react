@@ -5,6 +5,7 @@ import { Breadcrumbs as MUIBreadcrumbs, Typography, Box } from "@mui/material";
 import useMenuItems from "../../hooks/Menu/useMenuItems";
 import { useJuicio } from "./JuicioContext";
 import { useExpediente } from "./ExpedienteContext";
+import { useNumAcuerdoContext } from "./NumAcuerdoContext";
 
 const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const location = useLocation();
@@ -12,6 +13,9 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const { items } = useMenuItems();
   const { juicioSeleccionado } = useJuicio();
   const { expedienteSeleccionado } = useExpediente();
+  const { numAcuerdo } = useNumAcuerdoContext();
+
+  console.log(expedienteSeleccionado, numAcuerdo);
   
   const breadcrumbs = pathnames.map((_, index, arr) => {
     const path = `/${arr.slice(0, index + 1).join("/")}`;
@@ -84,6 +88,23 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
       label: expedienteSeleccionado,
+    });
+  }
+
+  if (location.pathname === '/api/bandeja/expediente/notificacionesAcuerdo') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/asignados', label: 'Asignado' });
+
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
+      label: expedienteSeleccionado,
+    });
+
+    filteredBreadcrumbs.push({
+      path: `/api/bandeja/expediente/${expedienteSeleccionado}/${numAcuerdo}`,
+      label: 'Acuerdo' + ' ' + numAcuerdo,
     });
   }
   
