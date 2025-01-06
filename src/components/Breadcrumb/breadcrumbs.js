@@ -224,6 +224,13 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     return validate;
   };
 
+  if (location.pathname === '/api/bandeja/audiencias') {
+    filteredBreadcrumbs.length = 0;
+    filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja', label: 'Bandeja' });
+    filteredBreadcrumbs.push({ path: '/api/bandeja/audiencias', label: 'Audiencias' });
+  }
+  
   if (type) {
     const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
     if(lastBreadcrumbLabel === "Oficio"){
