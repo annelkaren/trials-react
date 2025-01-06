@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Typography, TextField, Select, MenuItem, Checkbox, FormControlLabel, Button, FormControl, FormHelperText } from "@mui/material";
+import { Modal, Box, Typography, TextField, Select, MenuItem, Checkbox, FormControlLabel, Button, FormControl, FormHelperText, Autocomplete, CircularProgress } from "@mui/material";
 import { getAllConceptos } from '../../shared/services/ConceptosService';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
@@ -25,11 +25,12 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
 
   useEffect(() => {
     if (open) {
+
       const fetchConceptos = async () => {
         setLoading(true);
         try {
-          const data = await getAllConceptos(token);
-          setConceptos(data.content);
+          const response = await getAllConceptos(token, data[0].carpetaId);
+          setConceptos(response);
         } catch (err) {
           setErrorConcepto('Error al cargar conceptos');
         } finally {
@@ -189,24 +190,33 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
         <Box display="flex" alignItems="center" gap={2} mt={2}>
           <Typography sx={{ minWidth: 70 }}>Concepto:</Typography>
           <FormControl fullWidth size="small" error={!!errorConcepto}>
-            <Select
-              value={selectedConcept}
+            <Autocomplete
+              value={conceptos.find((concepto) => concepto.id === selectedConcept) || null}
               onChange={handleChangeConcept}
-              displayEmpty
-              renderValue={(selected) => {
-                return selected ? conceptos.find(concepto => concepto.id === selected)?.nombre : <span style={{ color: "gray" }}>Selecciona uno</span>;
-              }}
-            >
-              {loading ? (
-                <MenuItem disabled>Cargando...</MenuItem>
-              ) : (
-                conceptos.map(concepto => (
-                  <MenuItem key={concepto.id} value={concepto.id}>
-                    {concepto.nombre}
-                  </MenuItem>
-                ))
+              options={conceptos}
+              getOptionLabel={(option) => option.nombre}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              loading={loading}
+              noOptionsText="Sin opciones"
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Selecciona un concepto"
+                  error={!!errorConcepto}
+                  helperText={errorConcepto}
+                  size="small"
+                  InputProps={{
+                    ...params.InputProps,
+                    endAdornment: (
+                      <>
+                        {loading ? <CircularProgress size={20} /> : null}
+                        {params.InputProps.endAdornment}
+                      </>
+                    ),
+                  }}
+                />
               )}
-            </Select>
+            />
             {errorConcepto && <FormHelperText>{errorConcepto}</FormHelperText>}
           </FormControl>
         </Box>
