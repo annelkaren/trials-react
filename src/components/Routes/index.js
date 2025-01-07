@@ -64,6 +64,7 @@ import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/Reprogramar
 import Transferencia from '../../pages/Transferencia/Transferencia';
 import NotificacionesAcuerdoTable from '../../pages/Bandeja/Grid/NotificacionesAcuerdoTable';
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
+import FormDemandaPenal from '../../pages/Demanda/Form/FormPenal/FormDemandaPenal';
 
 const router = createBrowserRouter([
   {
@@ -578,6 +579,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <NotificacionesAcuerdoTable />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/demanda/penal',
+        element: (
+          <ProtectedRoute>
+            <FormDemandaPenal />
           </ProtectedRoute>
         )
       }
