@@ -13,15 +13,16 @@ export default function NotificacionFiltros({
   selectedIds,
   loadNotificacionData,
   setSendRutaModal,
+  data
 }) {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    if( tipo === "DOMICILIO" ){
+    if (tipo === "DOMICILIO") {
       setEstadoNotificacion("POR_NOTIFICAR");
     }
-    if( estado === '' || (tipo !== "DOMICILIO" && (estado === "POR_NOTIFICAR" || estado === "EN_RUTA" || estado === "NOTIFICADOS"))){
+    if (estado === '' || (tipo !== "DOMICILIO" && (estado === "POR_NOTIFICAR" || estado === "EN_RUTA" || estado === "NOTIFICADOS"))) {
       setEstadoNotificacion("PENDIENTE_DE_ASIGNAR");
     }
   }, [tipo]);
@@ -45,9 +46,9 @@ export default function NotificacionFiltros({
 
   const handleChangeTipo = (e) => {
     if (e.target.value !== "CORREO_ELECTRONICO") {
-        setEstadoNotificacion("PENDIENTE_DE_ASIGNAR");
+      setEstadoNotificacion("PENDIENTE_DE_ASIGNAR");
     } else {
-        setEstadoNotificacion("POR_LEER")
+      setEstadoNotificacion("POR_LEER")
     }
     setTipo(e.target.value)
   };
@@ -72,110 +73,111 @@ export default function NotificacionFiltros({
             </FormControl>
           </Box>
         </Grid>
-      {tipo === "DOMICILIO" ? (
-        <>
-          <Grid item>
-            <Box display="flex" alignItems="center">
-              <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
-              <FormControl sx={{ width: 300, marginRight: 5 }}>
-                <InputLabel>Ver</InputLabel>
-                <Select
-                  value={estado}
-                  onChange={(e) => setEstadoNotificacion(e.target.value)}
-                  label="Ver"
+        {tipo === "DOMICILIO" ? (
+          <>
+            <Grid item>
+              <Box display="flex" alignItems="center">
+                <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
+                <FormControl sx={{ width: 300, marginRight: 5 }}>
+                  <InputLabel>Ver</InputLabel>
+                  <Select
+                    value={estado}
+                    onChange={(e) => setEstadoNotificacion(e.target.value)}
+                    label="Ver"
+                  >
+                    <MenuItem value="POR_NOTIFICAR">Por notificar</MenuItem>
+                    <MenuItem value="EN_RUTA">En ruta</MenuItem>
+                    <MenuItem value="NOTIFICADOS">Notificados</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+            </Grid>
+
+            {estado === "POR_NOTIFICAR" && (
+              <Grid item>
+                <Button
+                  type="button"
+                  variant="contained"
+                  className="button-save"
+                  onClick={() => setSendRutaModal(true)}
+                  disabled={!isButtonEnabled}
                 >
-                  <MenuItem value="POR_NOTIFICAR">Por notificar</MenuItem>
-                  <MenuItem value="EN_RUTA">En ruta</MenuItem>
-                  <MenuItem value="NOTIFICADOS">Notificados</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-          </Grid>
+                  En ruta
+                </Button>
+              </Grid>
+            )}
 
-          {estado === "POR_NOTIFICAR" && (
+            {estado === "EN_RUTA" && (
+              <Grid item>
+                <Button
+                  type="button"
+                  variant="contained"
+                  className="button-save"
+                  onClick={handleDescargarListaButton}
+                  disabled={!isButtonEnabled}
+                >
+                  Descargar lista
+                </Button>
+              </Grid>
+            )}
+          </>
+        ) : (
+          <>
             <Grid item>
-              <Button
-                type="button"
-                variant="contained"
-                className="button-save"
-                onClick={() => setSendRutaModal(true)}
-                disabled={!isButtonEnabled}
-              >
-                En ruta
-              </Button>
+              <Box display="flex" alignItems="center">
+                <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
+                <FormControl sx={{ width: 300, marginRight: 5 }}>
+                  <InputLabel>Ver</InputLabel>
+
+                  {tipo !== 'CORREO_ELECTRONICO' ? (
+                    <Select
+                      value={estado || 'PENDIENTE_DE_ASIGNAR'}
+                      onChange={(e) => setEstadoNotificacion(e.target.value)}
+                      label="Ver"
+                    >
+                      <MenuItem value="PENDIENTE_DE_ASIGNAR">Pendiente de asignar</MenuItem>
+                      <MenuItem value="ASIGNADO">Asignado</MenuItem>
+                    </Select>
+                  ) : (
+                    <Select
+                      value={estado || 'POR_LEER'} // Valor por defecto para evitar `undefined`
+                      onChange={(e) => setEstadoNotificacion(e.target.value)}
+                      label="Ver"
+                    >
+                      <MenuItem value="POR_LEER">Por leer</MenuItem>
+                      <MenuItem value="LEIDOS">Leídos</MenuItem>
+                    </Select>
+                  )}
+
+                </FormControl>
+              </Box>
             </Grid>
-          )}
 
-          {estado === "EN_RUTA" && (
-            <Grid item>
-              <Button
-                type="button"
-                variant="contained"
-                className="button-save"
-                onClick={handleDescargarListaButton}
-                disabled={!isButtonEnabled}
-              >
-                Descargar lista
-              </Button>
-            </Grid>
-          )}
-        </>
-      ) : (
-        <>
-          <Grid item>
-            <Box display="flex" alignItems="center">
-              <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
-              <FormControl sx={{ width: 300, marginRight: 5 }}>
-                <InputLabel>Ver</InputLabel>
-
-                {tipo !== 'CORREO_ELECTRONICO' ? (
-                  <Select
-                    value={estado || 'PENDIENTE_DE_ASIGNAR'}
-                    onChange={(e) => setEstadoNotificacion(e.target.value)}
-                    label="Ver"
-                  >
-                    <MenuItem value="PENDIENTE_DE_ASIGNAR">Pendiente de asignar</MenuItem>
-                    <MenuItem value="ASIGNADO">Asignado</MenuItem>
-                  </Select>
-                ) : (
-                  <Select
-                    value={estado || 'POR_LEER'} // Valor por defecto para evitar `undefined`
-                    onChange={(e) => setEstadoNotificacion(e.target.value)}
-                    label="Ver"
-                  >
-                    <MenuItem value="POR_LEER">Por leer</MenuItem>
-                    <MenuItem value="LEIDOS">Leídos</MenuItem>
-                  </Select>
-                )}
-
-              </FormControl>
-            </Box>
-          </Grid>
-
-          {tipo !== 'CORREO_ELECTRONICO' && (
-            <Grid item>
-              <Button
-                type="button"
-                variant="contained"
-                className="button-save"
-                onClick={handleCreateList}
-                disabled={!isButtonEnabled}
-              >
-                Crear lista
-              </Button>
-            </Grid>
-          )}
-        </>
-      )}
-      <CrearLista
-        isOpen={isModalOpen}
-        handleClose={handleCloseModal}
-        cantidadNotificaciones={cantidadNotificaciones}
-        handleSave={handleSaveList}
-        selectedIds={selectedIds}
-        loadNotificacionData={loadNotificacionData}
-      />
-    </Grid>
+            {tipo !== 'CORREO_ELECTRONICO' && (
+              <Grid item>
+                <Button
+                  type="button"
+                  variant="contained"
+                  className="button-save"
+                  onClick={handleCreateList}
+                  disabled={!isButtonEnabled}
+                >
+                  Crear lista
+                </Button>
+              </Grid>
+            )}
+          </>
+        )}
+        <CrearLista
+          isOpen={isModalOpen}
+          handleClose={handleCloseModal}
+          cantidadNotificaciones={cantidadNotificaciones}
+          handleSave={handleSaveList}
+          selectedIds={selectedIds}
+          loadNotificacionData={loadNotificacionData}
+          data={data}
+        />
+      </Grid>
     </>
   );
 }
