@@ -275,3 +275,22 @@ export const enviarNotificaciones = async (token, data) => {
       throw error;
   }
 };
+
+export const fetchNotificacionesAcuerdo = async (token, idNotificacion, page = 0, size = 10) => {
+  try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/acuerdo/notificaciones/${idNotificacion}`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+          },
+          params: {
+              page,
+              size
+          },
+      });
+
+      return response.data;
+  } catch (error) {
+      console.error('Error al obtener las notificaciones de acuerdo:', error);
+      throw error;
+  }
+};

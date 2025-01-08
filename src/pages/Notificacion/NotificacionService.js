@@ -14,6 +14,7 @@ export const findAll = async (token, page = 0, size = 25, sort = '', tipo = '', 
                 estado
             },
         });
+        // console.log(response.data)
         return response.data;
     } catch (error) {
         console.error('Error al listar los registros:', error);
@@ -58,6 +59,28 @@ export const createLista = async (token, listaResponse) => {
         return response.data;
     } catch (error) {
         console.error('Error al agregar la lista:', error);
+        throw error;
+    }
+};
+
+export const getNotificacionesTurnado = async (token, carpetaIds) => {
+    console.log(carpetaIds);
+    try {
+        const response = await axios.get(
+            process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/detalle/turnado`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                params: {
+                    carpetaIds: carpetaIds.join(",")
+                },
+            }
+        );
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener las notificaciones turnado:', error);
         throw error;
     }
 };

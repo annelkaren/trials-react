@@ -56,13 +56,14 @@ import RegistrosAntiguos from '../../pages/RegistrosAntiguos/RegistrosAntiguos';
 import AgregarParticipante from '../../pages/Bandeja/Asignado/TabsParticipante/AgregarParticipante';
 import EditFormExhorto from '../../pages/Exhorto/Form/EditFormExhorto';
 import FormularioExhortoSalida from '../../pages/Exhorto/ExhortoSalida/FormExhortoSalida';
-import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 import VistaAudienciaGeneral from '../../pages/BandejaAudiencias/VistaAudienciaGeneral';
 import SentenciaPublica from '../../pages/Sentencia/Publica/SentenciaPublica';
 import LibroGobierno from '../../pages/LibroGobierno/LibroGobierno';
 import Notificacion from '../../pages/Notificacion/Notificacion';
 import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/ReprogramarAudiencia';
 import Transferencia from '../../pages/Transferencia/Transferencia';
+import NotificacionesAcuerdoTable from '../../pages/Bandeja/Grid/NotificacionesAcuerdoTable';
+import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 
 const router = createBrowserRouter([
   {
@@ -509,7 +510,7 @@ const router = createBrowserRouter([
       },
 
       {
-        path: '/api/bandeja/crearAudiencias',
+        path: '/api/bandeja/audiencias/crearAudiencias',
         element: (
           <ProtectedRoute>
             <FormularioAudiencia />
@@ -569,6 +570,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Transferencia />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/expediente/notificacionesAcuerdo',
+        element: (
+          <ProtectedRoute>
+            <NotificacionesAcuerdoTable />
           </ProtectedRoute>
         )
       }

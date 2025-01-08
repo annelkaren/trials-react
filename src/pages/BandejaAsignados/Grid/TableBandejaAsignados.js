@@ -69,9 +69,14 @@ const TableBandejaAsignados = ({
     setToken(getToken());
   }, [getToken,]);
 
-  const isSelected = (id) => selected.indexOf(id) !== -1;
+  const isSelected = (carpetaId, tipoEntrada) => {
+    const uniqueId = `${carpetaId}-${tipoEntrada}`;
+    return selected.indexOf(uniqueId) !== -1;
+  };
 
   const handleOpenModal = (items, modal = "") => {
+    console.log(item);
+    
 
     if (modal && modal === "pieza") {
       setModalDataPieza(items);
@@ -106,25 +111,14 @@ const TableBandejaAsignados = ({
     setCartItems([]);
   };
 
-  const handleSelectRow = (id) => {
-    const selectedIndex = selected.indexOf(id);
-    let newSelected = [];
-
-    if (selectedIndex === -1) {
-      newSelected = newSelected.concat(selected, id);
-    } else if (selectedIndex === 0) {
-      newSelected = newSelected.concat(selected.slice(1));
-    } else if (selectedIndex === selected.length) {
-      newSelected = newSelected.concat(selected.slice(0, -1));
-    } else if (selectedIndex > 0) {
-      newSelected = newSelected.concat(
-        selected.slice(0, selectedIndex),
-        selected.slice(selectedIndex + 1)
-      );
-    }
-
-    setSelected(newSelected);
-  }
+  const handleSelectRow = (carpetaId, id, tipoEntrada) => {
+    const uniqueId = `${carpetaId}-${tipoEntrada}`;
+    setSelected((prevSelected) =>
+      prevSelected.includes(uniqueId)
+        ? prevSelected.filter((selectedId) => selectedId !== uniqueId)
+        : [...prevSelected, uniqueId]
+    );
+  };
 
   const handleSingleTurnar = (id) => {
     const itemToAdd = bandeja.find((item) => item.carpetaId === id);
@@ -138,7 +132,9 @@ const TableBandejaAsignados = ({
 
   const handleSelectAll = (event) => {
     if (event.target.checked) {
-      const newSelecteds = bandeja.map((item) => item.id);
+      const newSelecteds = bandeja
+        .map((item) => `${item.carpetaId}-${item.tipoEntrada}`)
+        .filter((itemId) => itemId !== null);
       setSelected(newSelecteds);
     } else {
       setSelected([]);
@@ -152,11 +148,13 @@ const TableBandejaAsignados = ({
   };
 
   const addToTurnado = () => {
-    const selectedItems = bandeja.filter((item) => selected.includes(item.id));
+    const selectedItems = bandeja.filter((item) =>
+      selected.includes(`${item.carpetaId}-${item.tipoEntrada}`)
+    );
     const newItemsToAdd = selectedItems.filter(
       (item) => !cartItems.some((cartItem) => cartItem.id === item.id)
     );
-
+  
     setCartItems([...cartItems, ...newItemsToAdd]);
     setSelected([]);
     if (newItemsToAdd.length > 0) {
@@ -280,31 +278,23 @@ const TableBandejaAsignados = ({
                   </TableHead>
                   <TableBody>
                     {bandeja.map((item) => {
-                      const isItemSelected = isSelected(item.id);
+                      const isItemSelected = isSelected(item.carpetaId);
                       return (
                         <StyledTableRow
                           key={item.id}
                           hover
                           style={{ cursor: "pointer" }}
-                          selected={isItemSelected}
+                          selected={isSelected(item.carpetaId, item.tipoEntrada)}
                           onClick={(e) => {
                             verExpediente(item);
                           }}
                         >
                           <TableCell padding="checkbox">
                             <Checkbox
-                              checked={isItemSelected}
-                              disabled={
-                                item.estatus === "Turnado"
-                              }
-                              onClick={(e) => {
-                                e.stopPropagation();
-                              }
-                              }
-                              onChange={(e) => {
-                                handleSelectRow(item.id)
-                              }
-                              }
+                              checked={isSelected(item.carpetaId, item.tipoEntrada)}
+                              disabled={item.estatus === "Turnado"}
+                              onClick={(e) => e.stopPropagation()}
+                              onChange={() => handleSelectRow(item.carpetaId, item.id, item.tipoEntrada)}
                             />
                           </TableCell>
                           <TableCell align="center">

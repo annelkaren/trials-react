@@ -272,6 +272,28 @@ const FormularioAudiencia = () => {
         }
     }
 
+    const handleSalaClick = () => {
+        if (salas.length === 0) {
+            showSnackbar("Debe existir una sala asociada al juzgado de la persona logueada", "error");
+        }
+    };
+
+    useEffect(() => {
+        const today = new Date().toISOString().split("T")[0];
+        setFormData(prevFormData => ({
+            ...prevFormData,
+            fecha: today,
+        }));
+    }, []);
+
+    useEffect(() => {
+        const defaultTime = "08:00:00";
+        setFormData(prevFormData => ({
+            ...prevFormData,
+            hora: defaultTime,
+        }));
+    }, []);
+
     return (
         <>
             <Acciones accion1={handleCreateAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
@@ -391,7 +413,7 @@ const FormularioAudiencia = () => {
 
                             { /* Tipo de audiencia y sala */}
                             <Grid container spacing={2} mt={4}>
-                                <Grid item xs={12} sm={2} md={4}>
+                                <Grid item xs={12} sm={2} md={5}>
                                     <Autocomplete
                                         options={audiencias}
                                         getOptionLabel={(option) => option.nombre || ""}
@@ -415,7 +437,7 @@ const FormularioAudiencia = () => {
                                     />
                                 </Grid>
 
-                                <Grid item xs={12} sm={2} md={4}>
+                                <Grid item xs={12} sm={2} md={5}>
                                     <FormControl fullWidth>
                                         <InputLabel id="select-sala-label">Sala</InputLabel>
                                         <Select
@@ -425,6 +447,7 @@ const FormularioAudiencia = () => {
                                             onChange={handleChange}
                                             label="Sala"
                                             error={!!errorMessages.sala}
+                                            onClick={handleSalaClick}
                                         >
                                             {salas.map(item => (
                                                 <MenuItem key={item.id} value={item.id}>

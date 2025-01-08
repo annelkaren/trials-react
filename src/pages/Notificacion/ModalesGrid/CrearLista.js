@@ -1,9 +1,11 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { createLista } from '../NotificacionService';
 import keycloakConf from '../../../api/keycloakConf';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import ModalTurnado from '../../../components/ModalTurnarPersonalJuzgado/ModalTurnar';
+import { getNotificacionesTurnado } from '../NotificacionService';
 
 const style = {
   position: 'absolute',
@@ -19,10 +21,28 @@ const style = {
 };
 
 
-const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, selectedIds, loadNotificacionData }) => {
+const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, selectedIds, loadNotificacionData, data }) => {
   const [selectedDate, setSelectedDate] = useState('');
   const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useToastAlert();
+
+  const [openModal, setOpenModal] = useState(false);
+  const [modalData, setModalData] = useState([]);
+
+
+  const handleRefresh = () => {
+    loadNotificacionData();
+  };
+
+  const handleCloseModal = (event, modal = "") => {
+    setOpenModal(false);
+  };
+
+
+  const handleOpenModal = (filteredData, modal = ""  ) => {
+    setModalData(filteredData);
+    setOpenModal(true);
+  };
 
   const handleConfirm = async () => {
 
@@ -46,12 +66,30 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
       handleClose();
       showSnackbar('Lista creada exitosamente.', 'success');
 
+      const filteredData = data.content.reduce((acc, item) => { 
+        if (selectedIds.includes(item.id)) { acc.push(item); } return acc; 
+      }, []);
+      
+      try {
+         const notificaciones = await getNotificacionesTurnado(token, filteredData.map(item => item.carpetaId));
+          const filteredByNotificaciones = filteredData.filter(item => notificaciones.includes(item.carpetaId)); 
+        
+          // turnado de notificaciones
+          if (filteredByNotificaciones.length > 0) { 
+            handleOpenModal(filteredByNotificaciones); 
+          }
+  
+        } catch (error) { 
+          console.error('Error al obtener las notificaciones:', error); 
+        }
+
     } catch (error) {
       showSnackbar('Error al crear la lista', 'error');
     }
   };
 
   return (
+    <>
     <MuiModal
       open={isOpen}
       onClose={handleClose}
@@ -105,6 +143,18 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
         </Box>
       </Box>
     </MuiModal>
+
+    <ModalTurnado 
+    open={openModal}
+    onClose={handleCloseModal}
+    data = {modalData}
+    handleRefresh={handleRefresh}
+    subTitle="Notificaciones completadas, Turnar ¿Expediente?"
+    /> 
+
+    </> 
+
+    
   );
 };
 

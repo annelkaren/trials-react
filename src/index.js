@@ -10,6 +10,7 @@ import { ToastAlertValidation } from './components/Alert/ToastAlertValidation/To
 import { JuicioProvider } from './components/Breadcrumb/JuicioContext';
 import { ExpedienteProvider } from './components/Breadcrumb/ExpedienteContext';
 import { ItemProvider } from './components/ItemProvider/ItemContext';
+import { NumAcuerdoProvider } from './components/Breadcrumb/NumAcuerdoContext'; 
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -20,7 +21,9 @@ root.render(
           <JuicioProvider>
             <ExpedienteProvider>
               <ItemProvider>
-                <App />
+                <NumAcuerdoProvider>
+                  <App />
+                </NumAcuerdoProvider>
               </ItemProvider>
             </ExpedienteProvider>
           </JuicioProvider>
