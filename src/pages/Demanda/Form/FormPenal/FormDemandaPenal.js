@@ -1,52 +1,73 @@
 import { useState } from "react";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { Grid, Tab, Tabs } from "@mui/material";
+import { Grid, Tab, Tabs, Box } from "@mui/material";
 import Glosario from "../../../../assets/Glosario";
+import General from "./tabs/General";
+import Participantes from "./tabs/Participantes";
 
 export default function FormDemandaPenal() {
-    const [tabvalue, setTabValue] = useState(0);
-    const [formData, setFormData] = useState({
-        general: {
+  const [tabvalue, setTabValue] = useState(0);
+  const [formData, setFormData] = useState({
+    general: {
+      nombrePromovente: "",
+      apellidoPaternoPromovente:"",
+      apellidoMaternoPromovente:"",
+      tipoJuzgado:"",
+      numOficio:"",
+      numCarpetaInv:"",
+      lugarHecho:"",
+      fechaHecho:"",
+      fechaPresentacion:"",
+      horaFormal:"",
+      horaMaterial:"",
+      lugarDisposicion:"",
+      tipoSolAudiencia:"",
+      anexos: []
+    },
+    participantes: []
+  });
 
-        },
-        participantes: {
+  const handleSave = () => {
+    // Acción para guardar
+  };
 
-        }
-    });
+  const handleClose = () => {
+    // Acción para cerrar
+  };
 
-    const handleSave = () => {
+  const handleTabChange = (event, newValue) => {
+    setTabValue(newValue);
+  };
 
-    }
-
-    const handleClose = () => {
-
-    }
-
-    const handleTabChange = (event, newValue) => {
-
-        setTabValue(newValue);
-    
-      };
-
-    return (<>
-        <Acciones accion1={handleSave} accion2={handleClose}></Acciones>
-        <Grid className="box-sombra ">
-            <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
-            <form>
-            <Grid container spacing={2} sx={{ padding: 4, flex: 1, overflowY: "auto" }}>
-            <Grid item xs={8}>
-              <Tabs value={tabvalue} onChange={handleTabChange}>
+  return (
+    <>
+      <Acciones accion1={handleSave} accion2={handleClose} />
+      <Box className="box-sombra" sx={{ padding: 4 }}>
+        <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
+        <form>
+          <Grid container spacing={2} sx={{ overflowY: "auto" }}>
+            {/* Tabs */}
+            <Grid item xs={12}>
+              <Tabs
+                value={tabvalue}
+                onChange={handleTabChange}
+                variant="scrollable"
+                scrollButtons="auto"
+                sx={{ borderBottom: 1, borderColor: "divider" }}
+              >
                 <Tab label="General" />
                 <Tab label="Participantes" />
-                
               </Tabs>
             </Grid>
-            <Grid item xs={4}></Grid>
+
+            {/* Contenido de los tabs */}
+            <Grid item xs={12}>
+              {tabvalue === 0 && <General formdata={formData.general} />}
+              {tabvalue === 1 && <Participantes formdata={formData.participantes} />}
             </Grid>
-            </form>
-        </Grid>
-    </>)
+          </Grid>
+        </form>
+      </Box>
+    </>
+  );
 }
-
-
-
