@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Button, MenuItem, Grid, Select, FormControl, InputLabel } from '@mui/material';
+import { getTipoParteByTipoJuicio } from '../../pages/Demanda/DemandaService';
+import keycloakConf from '../../api/keycloakConf';
 
-const ModalCreacionParticipantesPenal = ({ open, onClose }) => {
+const ModalCreacionParticipantesPenal = ({ open, onClose, tipoJuicio=307 }) => {
     const [type, setType] = useState('');
     const [role, setRole] = useState('');
     const [personType, setPersonType] = useState('');
@@ -9,7 +11,11 @@ const ModalCreacionParticipantesPenal = ({ open, onClose }) => {
     const [paternalSurname, setPaternalSurname] = useState('');
     const [maternalSurname, setMaternalSurname] = useState('');
     const [pseudonym, setPseudonym] = useState('');
+    const [tipoParticipantes, setTipoParticipantes] = useState([]);
+    const [rolesParticipantes, setRolesParticipantes] = useState([]);
 
+    const { getToken } = useContext(keycloakConf);
+    const token = getToken(); 
     const style = {
         position: 'absolute',
         top: '50%',
@@ -23,8 +29,17 @@ const ModalCreacionParticipantesPenal = ({ open, onClose }) => {
     };
 
     useEffect(()=> {
-        loadData(() => fetchtipo)
+        loadData(() => getTipoParteByTipoJuicio(token, tipoJuicio) );
     }, [])
+
+    const loadData  = async (callback) => {
+        const response = await callback();
+        const participantes = response.filter(item => !item.nombre.includes("-"))
+        const roles = response.filter(participante => participante.nombre.includes("-")   );
+
+        setRolesParticipantes(roles);
+        setTipoParticipantes(participantes)
+    }
 
     const handleSave = () => {
         // Lógica para guardar la información
@@ -47,9 +62,10 @@ const ModalCreacionParticipantesPenal = ({ open, onClose }) => {
                                 onChange={(e) => setType(e.target.value)}
                                 margin="normal"
                             >
-                                <MenuItem value="Actor (Víctima en penal)">Actor (Víctima en penal)</MenuItem>
-                                <MenuItem value="Demandado (Imputado en penal)">Demandado (Imputado en penal)</MenuItem>
-                                <MenuItem value="Ministerio público">Ministerio público</MenuItem>
+                                { tipoParticipantes.map(participante => {
+                                    return <MenuItem key={participante.id} value={participante.id}>{participante.nombre}</MenuItem>
+                                }) }
+                                
                             </Select>
                         </FormControl>
                     </Grid>
@@ -64,10 +80,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose }) => {
                                 onChange={(e) => setRole(e.target.value)}
                                 margin="normal"
                             >
-                                <MenuItem value="Actor">Actor</MenuItem>
-                                <MenuItem value="Promovente">Promovente</MenuItem>
-                                <MenuItem value="Abogado patrono">Abogado patrono</MenuItem>
-                                <MenuItem value="Abogado autorizado pero no patrono">Abogado autorizado pero no patrono</MenuItem>
+                                 { rolesParticipantes.map(rol => {
+                                    return <MenuItem key={rol.id} value={rol.id}>{rol.nombre}</MenuItem>
+                                }) }
                             </Select>
                         </FormControl>
                     </Grid>

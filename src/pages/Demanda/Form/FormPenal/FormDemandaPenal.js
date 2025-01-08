@@ -5,7 +5,7 @@ import Glosario from "../../../../assets/Glosario";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 
-export default function FormDemandaPenal() {
+export default function FormDemandaPenal({ tipoJuicio }) {
   const [tabvalue, setTabValue] = useState(0);
   const [formData, setFormData] = useState({
     general: {
