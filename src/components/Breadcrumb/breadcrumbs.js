@@ -15,7 +15,7 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const { expedienteSeleccionado } = useExpediente();
   const { numAcuerdo } = useNumAcuerdoContext();
 
-  console.log(expedienteSeleccionado, numAcuerdo);
+
   
   const breadcrumbs = pathnames.map((_, index, arr) => {
     const path = `/${arr.slice(0, index + 1).join("/")}`;

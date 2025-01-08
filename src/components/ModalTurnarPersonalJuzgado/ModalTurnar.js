@@ -6,7 +6,7 @@ import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
-const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
+const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [selectedConcept, setSelectedConcept] = useState("");
   const [selectedPersonal, setSelectedPersonal] = useState("");
   const [specifyTime, setSpecifyTime] = useState(false);
@@ -58,8 +58,9 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
     }
   }, [open, token]);
 
-  const handleChangeConcept = (event) => {
-    const selectedConceptId = event.target.value;
+  const handleChangeConcept = (event, newValue) => {
+  
+    const selectedConceptId = newValue ? newValue.id : "";
     setSelectedConcept(selectedConceptId);
     const selectedConceptData = conceptos.find(concepto => concepto.id === selectedConceptId);
     if (selectedConceptData) {
@@ -157,7 +158,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh }) => {
         borderRadius: 2,
       }}>
         <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Turnado</Typography>
-
+        {subTitle && ( <Typography variant="h7" align="left" sx={{ mb: 2 }}> {subTitle} </Typography> )}
         <Box display="flex" alignItems="center" gap={2} mt={2}>
           <Typography sx={{ minWidth: 70 }}>Para:</Typography>
           <FormControl fullWidth size="small" error={!!errorPara}>
