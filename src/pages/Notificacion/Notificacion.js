@@ -8,6 +8,7 @@ import RefreshButton from "../../components/Button/RefreshButton";
 import SearchInput from "../../components/Search/SearchInput";
 import { findAll } from './NotificacionService';
 import NotificacionFiltros from './Grid/NotificacionFiltros';
+import ConfirmAndDownloadListaModal from "./ModalesGrid/ConfirmAndDownloadListaModal";
 import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 import { useLocation } from 'react-router-dom';
 
@@ -25,13 +26,18 @@ const Notificacion = () => {
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState('success');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
+    const [sendRutaModal, setSendRutaModal] = useState(false);
+    const [isModalDescargarListaOpen, setIsModalDescargarListaOpen] = useState(false);
+    const [isButtonEnabled, setIsButtonEnabled] = useState(false);
     const [tipo, setTipo] = useState('ESTRADO');
     const [estado, setEstadoNotificacion] = useState('PENDIENTE_DE_ASIGNAR');
 
     const [selectedIds, setSelectedIds] = useState([]);
+    const [data, setData] = useState([]);
     const location = useLocation();
     const handleSelectionChange = (selected) => {
         setSelectedIds(selected);
+        setIsButtonEnabled(selected.length > 0);
     };
 
     useEffect(() => {
@@ -50,6 +56,7 @@ const Notificacion = () => {
             const data = await findAll(token, page, rowsPerPage, '', tipo, estado);
             setNotificacionData(data.content || []);
             setPageable(data.page || {});
+            setData(data)
         } catch (error) {
             console.error('Error al cargar datos de notificaciones:', error);
         } finally {
@@ -65,6 +72,15 @@ const Notificacion = () => {
         setSearchQuery('');
         setPage(0);
         loadNotificacionData();
+    };
+
+    //Descarga lista
+    const handleDescargarLista = async () => {
+        try {
+            //TODO Falta funcion para descargar lista
+        } catch (error) {
+            console.error('Error al Descargar Lista de registros en ruta', error);
+        }
     };
 
     return (
@@ -92,19 +108,22 @@ const Notificacion = () => {
 
             <Box mb={4} mt={4}>
                 <NotificacionFiltros
+                    tipo = {tipo}
                     setTipo={setTipo}
+                    estado = {estado}
                     setEstadoNotificacion={setEstadoNotificacion}
-                    isButtonEnabled={selectedIds.length > 0}
+                    isButtonEnabled={isButtonEnabled}
                     cantidadNotificaciones={selectedIds.length}
                     selectedIds={selectedIds}
                     loadNotificacionData={loadNotificacionData}
-                    tipo={tipo}
-                    estado={estado}
+                    setSendRutaModal = {setSendRutaModal}
+                    data={data}
                 />
             </Box>
 
             {loading ? <p>Cargando...</p> : (
                 <NotificacionTable
+                    estado = {estado}
                     data={notificacionData}
                     token={getToken()}
                     setIsDigitalizacion={setIsDigitalizacion}
@@ -117,7 +136,9 @@ const Notificacion = () => {
                     onSelectionChange={handleSelectionChange}
                     fetchData={handleRefresh}
                     tipo={tipo}
-                    estado={estado}
+                    sendRutaModal={sendRutaModal}
+                    setSendRutaModal={setSendRutaModal}
+                    setIsModalDescargarListaOpen={setIsModalDescargarListaOpen}
                 />
             )}
 
@@ -132,6 +153,13 @@ const Notificacion = () => {
                 onClose={() => setToastOpen(false)}
                 message={toastMessage}
                 type={toastType}
+            />
+
+            <ConfirmAndDownloadListaModal
+                open = {isModalDescargarListaOpen}
+                onClose = {() => setIsModalDescargarListaOpen(false)}
+                onConfirm = {handleDescargarLista}
+                numRegistros = {selectedIds.length}
             />
             </Grid>
         </>

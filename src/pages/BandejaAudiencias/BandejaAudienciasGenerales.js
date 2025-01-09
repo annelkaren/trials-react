@@ -105,7 +105,7 @@ const BandejaAudienciasGenerales = () => {
     }
 
     const handleCrearAudiencia = () => {
-        navigate("/api/bandeja/crearAudiencias");
+        navigate("/api/bandeja/audiencias/crearAudiencias");
     }
 
     return (

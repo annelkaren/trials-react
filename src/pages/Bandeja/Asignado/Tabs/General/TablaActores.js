@@ -26,9 +26,11 @@ import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDial
 import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import { useNavigate } from 'react-router-dom';
 import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
-
+import QuizIcon from '@mui/icons-material/Quiz';
+import { ModalRegistroPrueba } from "../../../../../components/ModalPruebas/ModalPruebas";
 const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
+  const [openTipoPrueba, setOpenTipoPrueba] = useState(false);
   const { getToken } = useContext(keycloakConf);
   const navigate = useNavigate();
 
@@ -48,8 +50,14 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
     setOpen(true);
   };
 
+  const handleOpenTipoPrueba = (personId) => {
+    setSelectedPersonId(personId);
+    setOpenTipoPrueba(true);
+  };
+
   const handleClose = () => {
     setOpen(false);
+    setOpenTipoPrueba(false); 
   };
 
   const handleDeleteClick = (id, tipo, rol) => {
@@ -138,6 +146,14 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
                         >
                           <NotificationsNoneIcon />
                         </IconButton>
+                        <IconButton
+                          onClick={(e) => {
+                            handleOpenTipoPrueba(persona.id);
+                            e.stopPropagation();
+                          }}
+                        >
+                          <QuizIcon />
+                        </IconButton>
 
                         {persona.rol !== "PRINCIPAL" && (
                           <IconButton onClick={(e) => {
@@ -170,6 +186,12 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
           handleClose={handleClose}
           personId={selectedPersonId}
           isDisabled={isDisabled}
+        />
+         <ModalRegistroPrueba
+          open={openTipoPrueba}
+          handleClose={handleClose}
+          personId={selectedPersonId}
+          item={item}
         />
       </Box>
 

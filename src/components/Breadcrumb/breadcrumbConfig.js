@@ -42,7 +42,7 @@ const breadcrumbConfig = {
     '/api/workflow/librogobierno': 'Buscador',
     '/api/bandeja/notificaciones': 'Notificaciones',
     '/api/bandeja/reprogramarAudiencias' : 'Reprogramar audiencia',
-    '/api/bandeja/crearAudiencias' : 'Crear audiencia'
+    '/api/bandeja/audiencias/crearAudiencias': 'Crear',
 };
   
 export default breadcrumbConfig;

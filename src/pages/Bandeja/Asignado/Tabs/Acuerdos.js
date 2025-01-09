@@ -15,6 +15,7 @@ import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
 import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
+import { useNumAcuerdoContext } from "../../../../components/Breadcrumb/NumAcuerdoContext";
 
 const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
@@ -26,6 +27,8 @@ const Acuerdos = ({ general, isConsulta }) => {
     const [tipoDocumento, setTipoDocumento] = useState("");
     const { item } = useItem();
     const navigate = useNavigate();
+
+    const { numAcuerdo, setNumAcuerdoValue } = useNumAcuerdoContext();
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
@@ -98,6 +101,12 @@ const Acuerdos = ({ general, isConsulta }) => {
                 state: { item: item, data: data, isSentencia: isSentencia }
             });
         }
+    }
+
+    const handleNotificacionesAcuerdos = async (elemento) => {
+        navigate('/api/bandeja/expediente/notificacionesAcuerdo', {
+            state: { item: item, acuerdo: elemento }
+        }); 
     }
 
     const handlePDF = async (data) => {
@@ -226,7 +235,8 @@ const Acuerdos = ({ general, isConsulta }) => {
                                                 </IconButton>
                                                 <IconButton onClick={(e) => {
                                                     e.stopPropagation();
-                                                    handleShowNotificacioines(acuerdo)
+                                                    setNumAcuerdoValue(acuerdo.numeroAcuerdo);
+                                                    handleNotificacionesAcuerdos(acuerdo);
                                                 }}>
                                                     <NotificationsNoneIcon />
                                                 </IconButton>

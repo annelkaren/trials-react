@@ -36,12 +36,11 @@ import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
 
 const Documentos = ({  isConsulta }) => {
-    const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState();
+    const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useToastAlert();
     const { item } = useItem();
-    console.log("el item de documentos es: ",  item);
     
     //variables de documentos
     const [pageable, setPageable] = useState([]);
@@ -54,7 +53,7 @@ const Documentos = ({  isConsulta }) => {
         { id: "ALL", nombre: "General" },
         { id: "PROMO", nombre: "Promoción" },
         { id: "AMPARO", nombre: "Amparo" },
-        { id: "PIEZA", nombre: "Pieza" },
+        { id: "TODAS PIEZAS", nombre: "Pieza" },
         { id: "OFICIO", nombre: "Oficio" },
         { id: "DEMANDA", nombre: "Presentación de Demanda" },
         { id: "ACUERDO", nombre: "Acuerdos" },
@@ -75,8 +74,6 @@ const Documentos = ({  isConsulta }) => {
         setLoading(true);
         //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
         const token = getToken();
-        console.log(item);
-
         try {
             const documentosData = await fetchDocumentosAndPiezas(token, item, key);
             setDocumentos(documentosData.content);
@@ -90,6 +87,8 @@ const Documentos = ({  isConsulta }) => {
 
     const handleTipoDocumentoChange = (e) => { 
         const tipoDoc = e.target.value;
+        
+        setTipoDocumentoSelected(tipoDoc);
 
         if (tipoDoc==="ALL"){
             loadDocumentos();
@@ -235,7 +234,7 @@ const Documentos = ({  isConsulta }) => {
                     <InputLabel id="select-juzgado-label">Seleccione una opción</InputLabel>
                     <Select
                         labelId="select-juzgado-label"
-                        value={tipoDocumentoSelected?.id || ''}
+                        value={tipoDocumentoSelected || ''}
                         onChange={(e)=>{handleTipoDocumentoChange(e)}}
                         label="Tipo de documento"
                         required

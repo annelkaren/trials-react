@@ -8,12 +8,15 @@ const urlUpdateAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/do
 
 
 // Función para añadir promocion
-export const addPromocion = async (token, data) => {
+export const addPromocion = async (token, documentoPromocionRecord, file) => {
+  const formData = new FormData();
+  formData.append('documentoPromocionRecord', JSON.stringify(documentoPromocionRecord));
+  formData.append('file', file);
     try {
-        const response = await axios.post(urlCarpeta, data, {
+        const response = await axios.post(urlCarpeta, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'multipart/form-data'
                 },
         });
         return response.data;

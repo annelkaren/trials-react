@@ -172,3 +172,59 @@ export const getActaMinima = async(token, audienciaId) =>{
   }
 
 }
+
+export const fetchAudienciasPruebas = async (token, page = 0, size = 20, id) => {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        params: {
+          page,
+          size,
+        },
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener Detalles de Pruebas:', error);
+    throw error;
+  }
+};
+
+export const fetchDocumentoPrueba = async (token, documentoId) => {
+  try {
+    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/pruebaDoc/${documentoId}`, {
+      responseType: 'arraybuffer',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.data;
+
+  } catch (error) {
+    console.error('Error al generar el Prueva:', error);
+    throw error;
+  }
+};
+
+
+export const fetchDesistimientoAdmision = async (token, id, desAdm) => {
+  try {
+    const response = await axios.post(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
+      desAdm, // Estatus 'desAdm' enviado en el cuerpo de la solicitud
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        }
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al realizar la solicitud:', error);
+    throw error;
+  }
+};

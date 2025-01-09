@@ -10,15 +10,22 @@ import {
   TableHead,
   TableRow,
   IconButton,
-  Tooltip
+  Tooltip,
+  Button
 } from "@mui/material";
 import text from "../../../../assets/Glosario";
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeople';
 import ContactPageIcon from '@mui/icons-material/ContactPage';
 import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
+import ModalRegistrarAsistencia from "../../../../components/Modal/ModalRegistrarAsistencia";
+import ModalListaParticipaciones from "../../../../components/Modal/ModalListaParticipaciones";
 
 const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalListaOpen, setModalListaOpen] = useState(false);
+  const [selectedParticipante, setSelectedParticipante] = useState(null);
 
   const StyledTableRow = styled(TableRow)(({ theme }) => ({
     "&:nth-of-type(odd)": {
@@ -28,6 +35,26 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
       border: 0,
     },
   }));
+
+  const handleOpenModal = (participante) => {
+    setSelectedParticipante(participante);
+    setModalOpen(true);
+  };
+  
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setSelectedParticipante(null);
+  };
+
+  const handleOpenModalLista = (participante) => {
+    setSelectedParticipante(participante);
+    setModalListaOpen(true);
+  };
+  
+  const handleCloseModalLista = () => {
+    setModalListaOpen(false);
+    setSelectedParticipante(null);
+  };
 
   const participantesFiltrados = filtrarAsistencia
     ? data.filter(participante => participante.asistencia === "SI")
@@ -54,12 +81,12 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
                     <StyledTableRow key={participante.id} hover>
                       <TableCell>{participante.nombre} {participante.apellidoPaterno} {participante.apellidoMaterno}</TableCell>
                       <TableCell>{participante.tipoParte}</TableCell>
-                      <TableCell>{participante.asistencia && participante.asistencia.charAt(0).toUpperCase() + participante.asistencia.slice(1).toLowerCase()}</TableCell>
+                      <TableCell>{participante.asistencia? participante.asistencia.charAt(0).toUpperCase() + participante.asistencia.slice(1).toLowerCase() : "No"}</TableCell>
                       <TableCell>{participante.documentoIdentificacion}</TableCell>
                       <TableCell sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                        {participante.asistencia === "NO" && (
+                        {participante.asistencia === null && (
                           <Tooltip title="Registrar asistencia" arrow>
-                            <IconButton className="icon-color" onClick={() => { }}>
+                            <IconButton className="icon-color" onClick={() => handleOpenModal(participante)} >
                               <EmojiPeopleIcon />
                             </IconButton>
                           </Tooltip>
@@ -76,8 +103,8 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
                                 <ChatBubbleIcon />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title="Lista de Participacione" arrow>
-                              <IconButton className="icon-color" onClick={() => { }}>
+                            <Tooltip title="Lista de Participaciones" arrow>
+                              <IconButton className="icon-color" onClick={() => handleOpenModalLista(participante)}>
                                 <FormatListBulletedIcon />
                               </IconButton>
                             </Tooltip>
@@ -97,6 +124,19 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
             </Table>
           </TableContainer>
         </Paper>
+
+        <ModalRegistrarAsistencia
+          open={modalOpen}
+          onClose={handleCloseModal}
+          participante={selectedParticipante}
+          item={item}
+        />
+
+        <ModalListaParticipaciones
+          open={modalListaOpen}
+          onClose={handleCloseModalLista}
+          participante={selectedParticipante}
+        />
       </Box>
     </>
   );
