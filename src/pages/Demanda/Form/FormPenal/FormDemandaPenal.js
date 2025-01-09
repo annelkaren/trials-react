@@ -6,6 +6,8 @@ import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 
 export default function FormDemandaPenal({ tipoJuicio }) {
+  console.log(tipoJuicio);
+  
   const [tabvalue, setTabValue] = useState(0);
   const [formData, setFormData] = useState({
     general: {
@@ -24,7 +26,7 @@ export default function FormDemandaPenal({ tipoJuicio }) {
       tipoSolAudiencia:"",
       anexos: []
     },
-    participantes: []
+    participantes: [{id:1, nombre:"prueba", tipo:"vnf"}, {id:2, nombre:"prueba", tipo:"vnf"}]
   });
 
   const handleSave = () => {
@@ -63,7 +65,7 @@ export default function FormDemandaPenal({ tipoJuicio }) {
             {/* Contenido de los tabs */}
             <Grid item xs={12}>
               {tabvalue === 0 && <General formdata={formData.general} />}
-              {tabvalue === 1 && <Participantes formdata={formData.participantes} />}
+              {tabvalue === 1 && <Participantes formData={formData.participantes} />}
             </Grid>
           </Grid>
         </form>

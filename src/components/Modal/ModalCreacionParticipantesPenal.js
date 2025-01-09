@@ -64,7 +64,6 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoJuicio=307
             onClose();
             limpiarCampos();
         }
-        console.log(isValid);    
         
         
 
