@@ -3,7 +3,7 @@ import { Modal, Box, Typography, TextField, Button, MenuItem, Grid, Select, Form
 import { getTipoParteByTipoJuicio } from '../../pages/Demanda/DemandaService';
 import keycloakConf from '../../api/keycloakConf';
 
-const ModalCreacionParticipantesPenal = ({ open, onClose, tipoJuicio=307 }) => {
+const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoJuicio=307 }) => {
     const [type, setType] = useState('');
     const [role, setRole] = useState('');
     const [personType, setPersonType] = useState('');
@@ -41,10 +41,46 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoJuicio=307 }) => {
         setTipoParticipantes(participantes)
     }
 
+    const hasUnsetProperties = (obj) => {
+        return Object.values(obj).some(value => value === null || value === undefined || value === "");
+    };
+
     const handleSave = () => {
         // Lógica para guardar la información
-        onClose();
+        const participante = {
+            tipo: type,
+            rol:role,
+            tipoPersona:personType,
+            nombre:firstName,
+            apellidoPaterno:paternalSurname,
+            apellidoMaterno:maternalSurname,
+            pseudonimo: pseudonym
+        }
+
+        const isValid = hasUnsetProperties(participante);
+
+        if(isValid){
+            //onSave();
+            onClose();
+            limpiarCampos();
+        }
+        console.log(isValid);    
+        
+        
+
     };
+
+    const limpiarCampos = () => {
+        setType("");
+        setRole("");
+        setPersonType("");
+        setFirstName("");
+        setPaternalSurname("");
+        setMaternalSurname("");
+        setPseudonym("");
+    }
+
+
 
     return (
         <Modal open={open} onClose={onClose}>
