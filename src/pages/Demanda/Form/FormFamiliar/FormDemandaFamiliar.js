@@ -152,7 +152,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
       let inputName = Object.keys(validationErrors)[0];
       let [tab, campo] = inputName.split(".");
 
-      if (campo == "cedulaAbogado" || campo == "correoAbogado") {
+      if (campo === "cedulaAbogado" || campo === "correoAbogado") {
         tab = "actor";
       }
 

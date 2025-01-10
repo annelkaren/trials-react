@@ -1,4 +1,4 @@
-import { Box, Button, Divider, FormControl, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Box, Button, FormControl, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { useRef, useState } from "react";
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -7,53 +7,53 @@ export default function General({ formData, handleInputChange, setFormData }) {
     const [anexosErrors, setAnexosErrors] = useState([]);
     const anexoRefs = useRef([]);
     const handleAddAnexo = () => {
-        
-        setFormData(prevState => ({
-          ...prevState,
-          general: {
-            ...prevState.general,
-            anexos: [...prevState.general.anexos, '']
-          }
-        }));
 
-    
-        setTimeout(() => {
-          const lastAnexoRef = anexoRefs.current[formData.general.anexos.length];
-          if (lastAnexoRef) lastAnexoRef.focus();
-        }, 0);
-      }
-
-      const handleAnexoChange = (index, value) => {
-        const newValue = value
-        const newAnexo = formData.general.anexos;
-    
-        newAnexo[index] = newValue;
-    
-        setFormData(prevState => ({
-          ...prevState,
-          general: {
-            ...prevState.general,
-            anexos: newAnexo
-          }
-          
-        }));
-    
-        const newAnexosErrors = [...anexosErrors];
-        newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-        setAnexosErrors(newAnexosErrors);
-    
-      }
-    const handleRemoveAnexo = (index) => {
-        const newAnexos = formData.general.anexos.filter((_, i) => i !== index);
-    
         setFormData(prevState => ({
             ...prevState,
             general: {
-              ...prevState.general,
-              anexos: newAnexos
+                ...prevState.general,
+                anexos: [...prevState.general.anexos, '']
             }
-          }));
-      }
+        }));
+
+
+        setTimeout(() => {
+            const lastAnexoRef = anexoRefs.current[formData.general.anexos.length];
+            if (lastAnexoRef) lastAnexoRef.focus();
+        }, 0);
+    }
+
+    const handleAnexoChange = (index, value) => {
+        const newValue = value
+        const newAnexo = formData.general.anexos;
+
+        newAnexo[index] = newValue;
+
+        setFormData(prevState => ({
+            ...prevState,
+            general: {
+                ...prevState.general,
+                anexos: newAnexo
+            }
+
+        }));
+
+        const newAnexosErrors = [...anexosErrors];
+        newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+        setAnexosErrors(newAnexosErrors);
+
+    }
+    const handleRemoveAnexo = (index) => {
+        const newAnexos = formData.general.anexos.filter((_, i) => i !== index);
+
+        setFormData(prevState => ({
+            ...prevState,
+            general: {
+                ...prevState.general,
+                anexos: newAnexos
+            }
+        }));
+    }
 
     return (<>
         { /* formulario principal */}
@@ -252,12 +252,12 @@ export default function General({ formData, handleInputChange, setFormData }) {
                                     />
                                 </Grid>
                                 <Grid item>
-                            <IconButton
-                              onClick={() => handleRemoveAnexo(index)}
-                            >
-                              <DeleteIcon className='icon-color' />
-                            </IconButton>
-                          </Grid>
+                                    <IconButton
+                                        onClick={() => handleRemoveAnexo(index)}
+                                    >
+                                        <DeleteIcon className='icon-color' />
+                                    </IconButton>
+                                </Grid>
                             </Grid>
                         ))}
                     </Box>
