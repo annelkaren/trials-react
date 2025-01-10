@@ -6,7 +6,6 @@ import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 
 export default function FormDemandaPenal({ tipoJuicio }) {
-  console.log(tipoJuicio);
   
   const [tabvalue, setTabValue] = useState(0);
   const [formData, setFormData] = useState({
@@ -41,6 +40,29 @@ export default function FormDemandaPenal({ tipoJuicio }) {
     setTabValue(newValue);
   };
 
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    
+    setFormData((prevState) => {
+      // Clona el estado actual
+      const updatedState = { ...prevState };
+      let current = updatedState;
+  
+      // Divide el name en claves y recorre el objeto hasta la penúltima clave
+      const keys = name.split('.');
+      keys.slice(0, -1).forEach((key) => {
+        current[key] = { ...current[key] }; 
+        current = current[key];
+      });
+  
+      // Actualiza el valor del último nivel
+      current[keys[keys.length - 1]] = value;
+  
+      return updatedState;
+    });
+  };
+  
+
   return (
     <>
       <Acciones accion1={handleSave} accion2={handleClose} />
@@ -64,7 +86,7 @@ export default function FormDemandaPenal({ tipoJuicio }) {
 
             {/* Contenido de los tabs */}
             <Grid item xs={12}>
-              {tabvalue === 0 && <General formdata={formData.general} />}
+              {tabvalue === 0 && <General formData={formData}  handleInputChange={handleInputChange} setFormData={setFormData}/>}
               {tabvalue === 1 && <Participantes formData={formData.participantes} />}
             </Grid>
           </Grid>

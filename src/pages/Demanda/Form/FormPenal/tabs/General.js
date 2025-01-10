@@ -1,12 +1,59 @@
-import { Box, Button, Divider, FormControl, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material";
-import DeleteIcon from '@mui/icons-material/Delete';
+import { Box, Button, Divider, FormControl, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import { useRef, useState } from "react";
+import DeleteIcon from '@mui/icons-material/Delete';
 
-export default function General({ formdata, onChangeInput }) {
-
+export default function General({ formData, handleInputChange, setFormData }) {
+    const [anexosErrors, setAnexosErrors] = useState([]);
+    const anexoRefs = useRef([]);
     const handleAddAnexo = () => {
+        
+        setFormData(prevState => ({
+          ...prevState,
+          general: {
+            ...prevState.general,
+            anexos: [...prevState.general.anexos, '']
+          }
+        }));
 
-    }
+    
+        setTimeout(() => {
+          const lastAnexoRef = anexoRefs.current[formData.general.anexos.length];
+          if (lastAnexoRef) lastAnexoRef.focus();
+        }, 0);
+      }
+
+      const handleAnexoChange = (index, value) => {
+        const newValue = value
+        const newAnexo = formData.general.anexos;
+    
+        newAnexo[index] = newValue;
+    
+        setFormData(prevState => ({
+          ...prevState,
+          general: {
+            ...prevState.general,
+            anexos: newAnexo
+          }
+          
+        }));
+    
+        const newAnexosErrors = [...anexosErrors];
+        newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+        setAnexosErrors(newAnexosErrors);
+    
+      }
+    const handleRemoveAnexo = (index) => {
+        const newAnexos = formData.general.anexos.filter((_, i) => i !== index);
+    
+        setFormData(prevState => ({
+            ...prevState,
+            general: {
+              ...prevState.general,
+              anexos: newAnexos
+            }
+          }));
+      }
 
     return (<>
         { /* formulario principal */}
@@ -15,9 +62,10 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={4}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.nombrePromovente || ""}
+                        value={formData?.general?.nombrePromovente || ""}
+                        name="general.nombrePromovente"
                         label="Nombre del promovente"
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -25,9 +73,10 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={4}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.apellidoPaternoPromovente || ""}
+                        value={formData?.general?.apellidoPaternoPromovente || ""}
                         label="Apellido paterno"
-                        onChange={onChangeInput}
+                        name="general.apellidoPaternoPromovente"
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -35,9 +84,10 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={4}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.apellidoMaternoPromovente || ""}
+                        value={formData?.general?.apellidoMaternoPromovente || ""}
                         label="Apellido materno"
-                        onChange={onChangeInput}
+                        name="general.apellidoMaternoPromovente"
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -49,12 +99,13 @@ export default function General({ formdata, onChangeInput }) {
                     <Select
                         labelId="demo-simple-select-label"
                         id="demo-simple-select"
-                        value={formdata?.general?.tipoJuzgado || ""}
+                        value={formData?.general?.tipoJuzgado || ""}
+                        name="general.tipoJuzgado"
                         label="Tipo Juzgado"
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     >
-                        <MenuItem value={"Ejecución"}>Ejecución</MenuItem>
-                        <MenuItem value={"Enjuiciamiento"}>Enjuiciamiento</MenuItem>
+                        <MenuItem value="Ejecución">Ejecución</MenuItem>
+                        <MenuItem value="Enjuiciamiento">Enjuiciamiento</MenuItem>
                     </Select>
                 </FormControl>
             </Grid>
@@ -62,9 +113,10 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={4}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.numOficio || ""}
+                        value={formData?.general?.numOficio || ""}
+                        name="general.numOficio"
                         label="Número de Oficio"
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -72,9 +124,10 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={4}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.numCarpetaInv || ""}
+                        value={formData?.general?.numCarpetaInv || ""}
                         label="Número de Carpeta de Investigación"
-                        onChange={onChangeInput}
+                        name="general.numCarpetaInv"
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -82,9 +135,10 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={4}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.lugarHecho || ""}
+                        value={formData?.general?.lugarHecho || ""}
                         label="Lugar del hecho"
-                        onChange={onChangeInput}
+                        name="general.lugarHecho"
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -92,11 +146,12 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={2}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.fechaHecho || ""}
+                        value={formData?.general?.fechaHecho || ""}
                         label="Fecha del hecho"
                         type="date"
+                        name="general.fechaHecho"
                         InputLabelProps={{ shrink: true }}
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -104,11 +159,12 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={2}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.fechaPresentacion || ""}
+                        value={formData?.general?.fechaPresentacion || ""}
                         label="Fecha de presentación"
                         type="date"
+                        name="general.fechaPresentacion"
                         InputLabelProps={{ shrink: true }}
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -116,11 +172,12 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={2}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.horaFormal || ""}
+                        value={formData?.general?.horaFormal || ""}
                         label="Hora formal"
+                        name="general.horaFormal"
                         type="time"
                         InputLabelProps={{ shrink: true }}
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -128,11 +185,12 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={2}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.horaMaterial || ""}
+                        value={formData?.general?.horaMaterial || ""}
                         label="Hora material"
+                        name="general.horaMaterial"
                         type="time"
                         InputLabelProps={{ shrink: true }}
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -140,9 +198,10 @@ export default function General({ formdata, onChangeInput }) {
             <Grid item xs={4}>
                 <FormControl fullWidth>
                     <TextField
-                        value={formdata?.general?.lugarDisposicion || ""}
+                        value={formData?.general?.lugarDisposicion || ""}
+                        name="general.lugarDisposicion"
                         label="Lugar del disposición"
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
@@ -153,33 +212,73 @@ export default function General({ formdata, onChangeInput }) {
                     <Select
                         labelId="tipo-solicitud-select-label"
                         id="select-tipo-solicitud"
-                        value={formdata?.general?.tipoSolAudiencia || ""}
+                        value={formData?.general?.tipoSolAudiencia || ""}
+                        name="general.tipoSolAudiencia"
                         label="Tipo de solicitud de audiencia"
-                        onChange={onChangeInput}
+                        onChange={handleInputChange}
                     >
-                        <MenuItem value={"porEscrito"}>Por escrito</MenuItem>
-                        <MenuItem value={"privada"}>Privada</MenuItem>
+                        <MenuItem value="porEscrito">Por escrito</MenuItem>
+                        <MenuItem value="privada">Privada</MenuItem>
                     </Select>
                 </FormControl>
             </Grid>
 
-        </Grid>
 
-        { /* ANEXOS */}
-        <Divider mb={2} />
-        <Grid container spacing={2} rowSpacing={4}>
+            { /* ANEXOS */}
             <Grid item xs={12}>
-                <Box display="flex" justifyContent="flex-start" mt={2}>
-                    <Button
-                        className='button-validation'
-                        startIcon={<AddCircleOutlineIcon />}
-                        variant="contained"
-                        onClick={handleAddAnexo}
-                    >
-                        Agregar Anexo
-                    </Button>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                    <Typography >Anexos</Typography>
+                    <Box sx={{ flexGrow: 2 }}>
+                        {formData.general.anexos.map((anexo, index) => (
+                            <Grid
+                                container
+                                alignItems="center"
+                                key={index}
+                                sx={{ mb: 2 }}
+                            >
+                                <Grid item xs={11}>
+                                    <TextField
+                                        label={`Anexo ${index + 1}`}
+                                        fullWidth
+                                        value={anexo}
+                                        onChange={(e) => handleAnexoChange(index, e.target.value)}
+                                        inputRef={(el) => (anexoRefs.current[index] = el)}
+                                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
+                                        FormHelperTextProps={{
+                                            style: {
+                                                color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
+                                            },
+                                        }}
+                                    />
+                                </Grid>
+                                <Grid item>
+                            <IconButton
+                              onClick={() => handleRemoveAnexo(index)}
+                            >
+                              <DeleteIcon className='icon-color' />
+                            </IconButton>
+                          </Grid>
+                            </Grid>
+                        ))}
+                    </Box>
                 </Box>
             </Grid>
+
         </Grid>
+
+        <Grid item xs={12}>
+            <Box display="flex" justifyContent="flex-start" mt={2}>
+                <Button
+                    className='button-validation'
+                    startIcon={<AddCircleOutlineIcon />}
+                    variant="contained"
+                    name="general.anexos"
+                    onClick={handleAddAnexo}
+                >
+                    Agregar Anexo
+                </Button>
+            </Box>
+        </Grid>
+
     </>);
 }
