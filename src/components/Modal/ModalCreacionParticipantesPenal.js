@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Button, MenuItem, Grid, Select, FormControl, InputLabel, FormHelperText } from '@mui/material';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateFields } from '../Alert/ValidationRequired/validationRequired';
-import { red } from '@mui/material/colors';
 
-const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipantes, rolesParticipantes, handleSaveParticipante }) => {
+const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipantes, rolesParticipantes, handleSaveParticipante, participanteSelected, handleUpdateParticipante }) => {
     const [type, setType] = useState('');
     const [role, setRole] = useState('');
     const [personType, setPersonType] = useState('');
@@ -16,8 +15,18 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
     const [errors, setErrors] = useState({});
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-
-    const style = {
+    
+    useEffect(() => {
+        setType(participanteSelected?.tipo || '');
+        setRole(participanteSelected?.rol || '');
+        setPersonType(participanteSelected?.tipoPersona || '');
+        setFirstName(participanteSelected?.nombre || '');
+        setPaternalSurname(participanteSelected?.apellidoPaterno || '');
+        setMaternalSurname(participanteSelected?.apellidoMaterno || '');
+        setPseudonym(participanteSelected?.pseudonimo || '');
+      }, [participanteSelected]);
+    
+      const style = {
         position: 'absolute',
         top: '50%',
         left: '50%',
@@ -41,9 +50,6 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
             pseudonimo: pseudonym
         }
 
-        console.log("participante: ", participante);
-        
-
         const rules = {
             'tipo': { required: true },
             'rol': { required: true },
@@ -55,11 +61,17 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
         }
 
         let validationErrors = validateFields(participante, rules, showAlertValidate);
-        console.log(validationErrors);
         
 
         if (Object.keys(validationErrors).length === 0) {
-            handleSaveParticipante(participante);
+            console.log(participanteSelected);
+            
+            if(Object.keys(participanteSelected).length > 0){
+                handleUpdateParticipante(participante);
+            }else{
+                handleSaveParticipante(participante);
+            }
+            
             onClose();
             limpiarCampos();
 
@@ -96,7 +108,7 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
                                 name="participante.tipo"
                                 value={type}
                                 onChange={(e) => setType(e.target.value)}
-                                margin="normal"
+
                             >
                                 {tipoParticipantes.map(participante => {
                                     return <MenuItem key={participante.id} value={participante.id}>{participante.nombre}</MenuItem>
@@ -116,7 +128,6 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
                                 name="participante.rol"
                                 value={role}
                                 onChange={(e) => setRole(e.target.value)}
-                                margin="normal"
                             >
                                 {rolesParticipantes.map(rol => {
                                     return <MenuItem key={rol.id} value={rol.id}>{rol.nombre}</MenuItem>
