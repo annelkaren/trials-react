@@ -20,6 +20,7 @@ export default function Participantes({ formData, setFormdata, tipoJuicio = 307 
     }, [])
 
     const handleNewParticipante = () => {
+        setParticipanteSelected({});
         setOpenModal(true);
     }
 
@@ -40,9 +41,23 @@ export default function Participantes({ formData, setFormdata, tipoJuicio = 307 
     }
 
     const handleRemoveParticipante = (item, indexElement) => {
-        console.log(item);
-        console.log(indexElement);
+        const participante = item;
         
+        // Encuentra la categoría correspondiente
+        const categoria = tipoParticipantes.find(
+            (tipo) => tipo.id === participante.tipo).nombre;
+
+        setFormdata((prevState) => {
+            const participantesCategoria = prevState.participantes[categoria];
+            const updatedParticipantes = participantesCategoria.filter((p, index) => indexElement !== index);
+            return {
+                ...prevState,
+                participantes: {
+                    ...prevState.participantes,
+                    [categoria]: updatedParticipantes,
+                },
+            };
+        });
     }
 
     const handleSaveParticipante = (item) => {
@@ -68,7 +83,7 @@ export default function Participantes({ formData, setFormdata, tipoJuicio = 307 
             },
         }));
     };
-    
+
 
     const handleUpdateParticipante = (item) => {
         const participante = item;
@@ -85,14 +100,14 @@ export default function Participantes({ formData, setFormdata, tipoJuicio = 307 
         participante.rolStr = rol;
 
         setFormdata((prevState) => {
-           
+
             const participantesCategoria = prevState.participantes[categoria];
 
             const updatedParticipantes = participantesCategoria.map((p, index) =>
                 p.indexElement === index ? participante : p
             );
-            console.log(updatedParticipantes);
             
+
             return {
                 ...prevState,
                 participantes: {
@@ -157,7 +172,12 @@ export default function Participantes({ formData, setFormdata, tipoJuicio = 307 
                                                     <TableCell>{item.nombre}</TableCell>
                                                     <TableCell>{item.rolStr}</TableCell>
                                                     <TableCell>
-                                                        <IconButton onClick={() => handleRemoveParticipante(item, indexElement)}>
+                                                        <IconButton
+                                                            onClick={(event) => {
+                                                                event.stopPropagation();
+                                                                handleRemoveParticipante(item, indexElement);
+                                                            }}
+                                                        >
                                                             <DeleteIcon className="icon-color" />
                                                         </IconButton>
                                                     </TableCell>
