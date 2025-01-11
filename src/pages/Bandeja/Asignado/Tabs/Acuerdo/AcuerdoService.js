@@ -294,3 +294,41 @@ export const fetchNotificacionesAcuerdo = async (token, idNotificacion, page = 0
       throw error;
   }
 };
+
+
+export const fetchTempletes = async (token) => {
+  try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/`, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+          }
+      });
+
+      return response.data;
+  } catch (error) {
+      console.error('Error al obtener los Templetes:', error);
+      throw error;
+  }
+};
+
+
+export const fetchGuardarTempletes = async (token, newTemplateData) => {
+  try {
+    const response = await axios.post(
+      process.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/create`,
+      newTemplateData,  // Enviar los datos como cuerpo de la solicitud
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',  // Asegura que los datos se envíen en formato JSON
+        }
+      }
+    );
+    
+    return response.data; 
+  } catch (error) {
+    console.error('Error al guardar los Templetes:', error);
+    throw error; 
+  }
+};
+
