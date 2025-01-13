@@ -65,6 +65,7 @@ import Transferencia from '../../pages/Transferencia/Transferencia';
 import NotificacionesAcuerdoTable from '../../pages/Bandeja/Grid/NotificacionesAcuerdoTable';
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 import Calendarios from '../../pages/Calendarios/Calendarios';
+import ArchivoJudicial from '../../pages/ArchivoJudicial/ArchivoJudicial';
 
 const router = createBrowserRouter([
   {
@@ -531,6 +532,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <LibroGobierno />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/archivoJudicial',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicial />
           </ProtectedRoute>
         )
       },
