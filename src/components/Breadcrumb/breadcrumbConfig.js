@@ -43,6 +43,7 @@ const breadcrumbConfig = {
     '/api/bandeja/notificaciones': 'Notificaciones',
     '/api/bandeja/reprogramarAudiencias' : 'Reprogramar audiencia',
     '/api/bandeja/audiencias/crearAudiencias': 'Crear',
+    '/api/core/calendarios': 'Calendarios'
 };
   
 export default breadcrumbConfig;
