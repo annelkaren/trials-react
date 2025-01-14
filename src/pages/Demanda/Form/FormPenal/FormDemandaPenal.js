@@ -17,7 +17,9 @@ export default function FormDemandaPenal() {
   const location = useLocation();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { juicioId, nombreJuicio, materia } = location.state || {};
+  const { nombreJuicio, juicioPadreId } = location.state || {};
+  
+  
   const [tabvalue, setTabValue] = useState(0);
   const navigate = useNavigate();
   const [tipoParticipantes, setTipoParticipantes] = useState([]);
@@ -49,7 +51,7 @@ export default function FormDemandaPenal() {
 
 
   const obtenerParticipantes = async() => {
-    const response = await getTipoParteByTipoJuicio(token, 307);
+    const response = await getTipoParteByTipoJuicio(token, juicioPadreId);
     const participantes = response.filter(item => !item.nombre.includes("-"))
     const roles = response.filter(participante => participante.nombre.includes("-"));
     
@@ -116,7 +118,7 @@ export default function FormDemandaPenal() {
       Imputados: "No es posible registrar la demanda sin imputados.",
       Ministerio: "No es posible registrar la demanda sin ministerio."
     };
-    const tiposParticipantes = ["Victimas", "Imputados", "Ministerio"];
+    const tiposParticipantes = ["Victimas", "Imputados", "Ministerio publico"];
     for (const tipo of tiposParticipantes) {
       if (formData.participantes[tipo].length === 0 || formData.participantes[tipo] === 0) {
         showAlertValidate(mensajes[tipo], "error", "error");
