@@ -10,7 +10,7 @@ import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../api/keycloakConf";
-
+import { onlyNames,onlyAlphaNumericSpace, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
 export default function FormDemandaPenal() {
   const { getToken } = useContext(keycloakConf);
   const token = getToken();
@@ -49,6 +49,12 @@ export default function FormDemandaPenal() {
     obtenerParticipantes();
   }, [])
 
+  const fieldsMap = {
+    "general.nombrePromovente": onlyNames,
+    "general.apellidoPaternoPromovente": onlyNames,
+    "general.apellidoMaternoPromovente": onlyNames,
+    "general.numOficio": onlyNumbers,
+  };
 
   const obtenerParticipantes = async() => {
     const response = await getTipoParteByTipoJuicio(token, juicioPadreId);
@@ -131,6 +137,20 @@ export default function FormDemandaPenal() {
   const handleSave = () => {
     // Acción para guardar
 
+    //ESTRUCTURA DEL BACKEND PARA PARTICIPANTES: 
+    const nuevoParticipante = {
+      nombre: "",
+      apellidoPaterno:"",
+      apellidoMaterno:"",
+      pseudonimo:"",
+      tipoPersona:"",
+      tipoParte: "", 
+      curp: "",
+      ine: "",
+      domicilio: "",
+      celular: "",
+      correoElectronico: ""
+  }
   };
 
   const handleClose = () => {
@@ -144,6 +164,7 @@ export default function FormDemandaPenal() {
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
+    const caracterValue = (fieldsMap[name] || ((val) => val))(value);
 
     setFormData((prevState) => {
       // Clona el estado actual
@@ -158,7 +179,7 @@ export default function FormDemandaPenal() {
       });
 
       // Actualiza el valor del último nivel
-      current[keys[keys.length - 1]] = value;
+      current[keys[keys.length - 1]] = caracterValue;
 
       return updatedState;
     });
