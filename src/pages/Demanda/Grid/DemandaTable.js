@@ -10,8 +10,8 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
     const formDemanda = '/api/workflow/demanda/add';
     const formFamiliar = '/api/workflow/demanda/familiar';
     const formPenal = '/api/workflow/demanda/penal';
-    
-    if(materia === "Penal"){
+
+    if(materia === "Penal"){ 
       navigate(formPenal, {
         state: { juicioId, nombreJuicio, materia }
       })

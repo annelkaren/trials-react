@@ -4,10 +4,19 @@ import { Grid, Tab, Tabs, Box } from "@mui/material";
 import Glosario from "../../../../assets/Glosario";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
+import { useLocation, useNavigate } from "react-router-dom";
+import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
-export default function FormDemandaPenal({ tipoJuicio }) {
-  
+export default function FormDemandaPenal() {
+  const location = useLocation();
+  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { juicioId, nombreJuicio, materia } = location.state || {};
   const [tabvalue, setTabValue] = useState(0);
+  const navigate = useNavigate();
+  const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     general: {
       nombrePromovente: "",
@@ -33,12 +42,62 @@ export default function FormDemandaPenal({ tipoJuicio }) {
     }
   });
 
+  const handleValidateFields = () => {
+    const tabs = {
+      "general": 0, 
+      "participantes":1
+    }
+
+    const rulesFields = {
+      "general.nombrePromovente": { required: true },
+      "general.apellidoPaternoPromovente": { required: true },
+      "general.tipoJuzgado": { required: true },
+      "general.numOficio": { required: true },
+      "general.numCarpetaInv": { required: true },
+      "general.lugarHecho": { required: true },
+      "general.fechaHecho": { required: true },
+      "general.fechaPresentacion":{ required: true },
+      "general.horaFormal": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
+      "general.horaMaterial": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
+      "general.lugarDisposicion": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
+      "general.tipoSolAudiencia": { required: nombreJuicio === "Causas Penales por Orden De Aprehensión" }
+    }
+
+    let errores = validateFields(formData, rulesFields, showAlertValidate);
+    
+    
+    if(Object.keys(errores).length > 0){
+      let inputName = Object.keys(errores)[0];
+      let [tab, campo] = inputName.split(".");
+      setErrors(errores);
+      handleTabChange(this, tabs[tab]);
+      
+      return false;
+    }
+
+    if(formData.participantes.Victimas.length === 0 ) {
+      alert("No es posible registrar la demanda sin victimas.")
+    }
+    if(formData.participantes.Imputados === 0) {
+      alert("No es posible registrar la demanda sin imputados")
+    } 
+    if(formData.participantes.Ministerio === 0) {
+      alert("No es posible registrar la demanda sin ministros s. ")
+    }
+
+    setErrors({});
+    return true;
+
+  }
+
   const handleSave = () => {
     // Acción para guardar
+    
   };
 
   const handleClose = () => {
     // Acción para cerrar
+    navigate('/api/workflow/demanda');
   };
 
   const handleTabChange = (event, newValue) => {
@@ -70,7 +129,8 @@ export default function FormDemandaPenal({ tipoJuicio }) {
 
   return (
     <>
-      <Acciones accion1={handleSave} accion2={handleClose} />
+      <Acciones accion1={handleValidateFields} accion2={handleClose} />
+      <p>holaaa</p>
       <Box className="box-sombra" sx={{ padding: 4 }}>
         <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
         <form>
@@ -91,8 +151,8 @@ export default function FormDemandaPenal({ tipoJuicio }) {
 
             {/* Contenido de los tabs */}
             <Grid item xs={12}>
-              {tabvalue === 0 && <General formData={formData}  handleInputChange={handleInputChange} setFormData={setFormData}/>}
-              {tabvalue === 1 && <Participantes formData={formData.participantes} setFormdata={setFormData} />}
+              {tabvalue === 0 && <General formData={formData}  handleInputChange={handleInputChange} setFormData={setFormData} nombreJuicio={nombreJuicio} errors={errors}/>}
+              {tabvalue === 1 && <Participantes formData={formData.participantes} setFormdata={setFormData} errors={errors}/>}
             </Grid>
           </Grid>
         </form>

@@ -1,11 +1,17 @@
-import { Box, Button, FormControl, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Box, Button, FormControl, FormHelperText, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { useRef, useState } from "react";
 import DeleteIcon from '@mui/icons-material/Delete';
 
-export default function General({ formData, handleInputChange, setFormData }) {
+export default function General({ 
+    formData,
+    handleInputChange,
+    setFormData,
+    nombreJuicio,
+    errors }) {
     const [anexosErrors, setAnexosErrors] = useState([]);
     const anexoRefs = useRef([]);
+
     const handleAddAnexo = () => {
 
         setFormData(prevState => ({
@@ -65,6 +71,8 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         value={formData?.general?.nombrePromovente || ""}
                         name="general.nombrePromovente"
                         label="Nombre del promovente"
+                        error={!!errors["general.nombrePromovente"]}
+                        helperText={errors["general.nombrePromovente"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
@@ -76,6 +84,8 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         value={formData?.general?.apellidoPaternoPromovente || ""}
                         label="Apellido paterno"
                         name="general.apellidoPaternoPromovente"
+                        error={!!errors["general.apellidoPaternoPromovente"]}
+                        helperText={errors["general.apellidoPaternoPromovente"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
@@ -87,6 +97,8 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         value={formData?.general?.apellidoMaternoPromovente || ""}
                         label="Apellido materno"
                         name="general.apellidoMaternoPromovente"
+                        error={!!errors["general.apellidoMaternoPromovente"]}
+                        helperText={errors["general.apellidoMaternoPromovente"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
@@ -94,7 +106,7 @@ export default function General({ formData, handleInputChange, setFormData }) {
 
 
             <Grid item xs={4}>
-                <FormControl fullWidth>
+                <FormControl fullWidth error={!!errors["general.tipoJuzgado"]}>
                     <InputLabel id="demo-simple-select-label">Tipo Juzgado</InputLabel>
                     <Select
                         labelId="demo-simple-select-label"
@@ -107,6 +119,7 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         <MenuItem value="Ejecución">Ejecución</MenuItem>
                         <MenuItem value="Enjuiciamiento">Enjuiciamiento</MenuItem>
                     </Select>
+                    <FormHelperText>{errors["general.tipoJuzgado"] || ""}</FormHelperText>
                 </FormControl>
             </Grid>
 
@@ -116,6 +129,8 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         value={formData?.general?.numOficio || ""}
                         name="general.numOficio"
                         label="Número de Oficio"
+                        error={!!errors["general.numOficio"]}
+                        helperText={errors["general.numOficio"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
@@ -127,6 +142,8 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         value={formData?.general?.numCarpetaInv || ""}
                         label="Número de Carpeta de Investigación"
                         name="general.numCarpetaInv"
+                        error={!!errors["general.numCarpetaInv"]}
+                        helperText={errors["general.numCarpetaInv"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
@@ -138,6 +155,8 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         value={formData?.general?.lugarHecho || ""}
                         label="Lugar del hecho"
                         name="general.lugarHecho"
+                        error={!!errors["general.lugarHecho"]}
+                        helperText={errors["general.lugarHecho"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
@@ -151,6 +170,8 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         type="date"
                         name="general.fechaHecho"
                         InputLabelProps={{ shrink: true }}
+                        error={!!errors["general.fechaHecho"]}
+                        helperText={errors["general.fechaHecho"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
@@ -164,64 +185,80 @@ export default function General({ formData, handleInputChange, setFormData }) {
                         type="date"
                         name="general.fechaPresentacion"
                         InputLabelProps={{ shrink: true }}
+                        error={!!errors["general.fechaPresentacion"]}
+                        helperText={errors["general.fechaPresentacion"] || ''}
                         onChange={handleInputChange}
                     />
                 </FormControl>
             </Grid>
 
-            <Grid item xs={2}>
-                <FormControl fullWidth>
-                    <TextField
-                        value={formData?.general?.horaFormal || ""}
-                        label="Hora formal"
-                        name="general.horaFormal"
-                        type="time"
-                        InputLabelProps={{ shrink: true }}
-                        onChange={handleInputChange}
-                    />
-                </FormControl>
-            </Grid>
+            { /* campos validos unicamente para tipo de juicio expedientillo de control judicial, expedientillo de control de actos de investigación */}
+            {(nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación") && (
+                <>
+                    <Grid item xs={2}>
+                        <FormControl fullWidth>
+                            <TextField
+                                value={formData?.general?.horaFormal || ""}
+                                label="Hora formal"
+                                name="general.horaFormal"
+                                type="time"
+                                InputLabelProps={{ shrink: true }}
+                                error={!!errors["general.horaFormal"]}
+                                helperText={errors["general.horaFormal"] || ''}
+                                onChange={handleInputChange}
+                            />
+                        </FormControl>
+                    </Grid>
 
-            <Grid item xs={2}>
-                <FormControl fullWidth>
-                    <TextField
-                        value={formData?.general?.horaMaterial || ""}
-                        label="Hora material"
-                        name="general.horaMaterial"
-                        type="time"
-                        InputLabelProps={{ shrink: true }}
-                        onChange={handleInputChange}
-                    />
-                </FormControl>
-            </Grid>
+                    <Grid item xs={2}>
+                        <FormControl fullWidth>
+                            <TextField
+                                value={formData?.general?.horaMaterial || ""}
+                                label="Hora material"
+                                name="general.horaMaterial"
+                                type="time"
+                                InputLabelProps={{ shrink: true }}
+                                error={!!errors["general.horaMaterial"]}
+                                helperText={errors["general.horaMaterial"] || ''}
+                                onChange={handleInputChange}
+                            />
+                        </FormControl>
+                    </Grid>
 
-            <Grid item xs={4}>
-                <FormControl fullWidth>
-                    <TextField
-                        value={formData?.general?.lugarDisposicion || ""}
-                        name="general.lugarDisposicion"
-                        label="Lugar del disposición"
-                        onChange={handleInputChange}
-                    />
-                </FormControl>
-            </Grid>
+                    <Grid item xs={4}>
+                        <FormControl fullWidth>
+                            <TextField
+                                value={formData?.general?.lugarDisposicion || ""}
+                                name="general.lugarDisposicion"
+                                label="Lugar del disposición"
+                                error={!!errors["general.lugarDisposicion"]}
+                                helperText={errors["general.lugarDisposicion"] || ''}
+                                onChange={handleInputChange}
+                            />
+                        </FormControl>
+                    </Grid>
+                </>)}
 
-            <Grid item xs={4}>
-                <FormControl fullWidth>
-                    <InputLabel id="demo-simple-select-label">Tipo de solicitud de audiencia</InputLabel>
-                    <Select
-                        labelId="tipo-solicitud-select-label"
-                        id="select-tipo-solicitud"
-                        value={formData?.general?.tipoSolAudiencia || ""}
-                        name="general.tipoSolAudiencia"
-                        label="Tipo de solicitud de audiencia"
-                        onChange={handleInputChange}
-                    >
-                        <MenuItem value="porEscrito">Por escrito</MenuItem>
-                        <MenuItem value="privada">Privada</MenuItem>
-                    </Select>
-                </FormControl>
-            </Grid>
+            {nombreJuicio === "Causas Penales por Orden De Aprehensión" && (
+                <Grid item xs={4}>
+                    <FormControl fullWidth error={!!errors.tipoSolAudiencia} >
+                        <InputLabel id="demo-simple-select-label">Tipo de solicitud de audiencia</InputLabel>
+                        <Select
+                            labelId="tipo-solicitud-select-label"
+                            id="select-tipo-solicitud"
+                            value={formData?.general?.tipoSolAudiencia || ""}
+                            name="general.tipoSolAudiencia"
+                            label="Tipo de solicitud de audiencia"
+                            onChange={handleInputChange}
+                        >
+                            <MenuItem value="porEscrito">Por escrito</MenuItem>
+                            <MenuItem value="privada">Privada</MenuItem>
+                        </Select>
+                        <FormHelperText>{errors?.tipoSolAudiencia || "Selecciona un tipo de solicitud de audiencia."}</FormHelperText>
+                    </FormControl>
+                </Grid>
+            )}
+
 
 
             { /* ANEXOS */}
