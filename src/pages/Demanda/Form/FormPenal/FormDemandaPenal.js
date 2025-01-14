@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { getTipoParteByTipoJuicio } from "../../DemandaService";
+import { getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../api/keycloakConf";
 import { onlyNames,onlyAlphaNumericSpace, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
 export default function FormDemandaPenal() {
@@ -40,12 +40,13 @@ export default function FormDemandaPenal() {
       horaMaterial: "",
       lugarDisposicion: "",
       tipoSolAudiencia: "",
+      tipoAudiencia: "",
       anexos: []
     },
     participantes: {}
   });
 
-  useEffect(( ) => {
+  useEffect(() => {
     obtenerParticipantes();
   }, [])
 
@@ -74,6 +75,14 @@ export default function FormDemandaPenal() {
     
     setRolesParticipantes(roles);
     setTipoParticipantes(participantes)
+  }
+
+  const obtenerTipoAudiencias = async () => {
+    console.log("entreeeeeee");
+    
+    const response = await getTipoAudiencias(token, 100);
+    console.log(response);
+     
   }
 
 
@@ -111,11 +120,13 @@ export default function FormDemandaPenal() {
     }
 
     //Evaluación de errores en el formData:
-    validarParticipantes();
+    const participantesValidos = validarParticipantes();
+   
+    if(participantesValidos){
+      handleSave();
+    }
 
     setErrors({});
-    return true;
-
   }
 
   function validarParticipantes() {
@@ -124,34 +135,86 @@ export default function FormDemandaPenal() {
       Imputados: "No es posible registrar la demanda sin imputados.",
       Ministerio: "No es posible registrar la demanda sin ministerio."
     };
-    const tiposParticipantes = ["Victimas", "Imputados", "Ministerio publico"];
+    const tiposParticipantes = ["Victimas", "Imputados", "Ministerio Publico"];
     for (const tipo of tiposParticipantes) {
       if (formData.participantes[tipo].length === 0 || formData.participantes[tipo] === 0) {
         showAlertValidate(mensajes[tipo], "error", "error");
         handleTabChange(this, 1);
-        return;
+        return false;
       }
     }
+    return true;
   }
 
-  const handleSave = () => {
+  const handleSave =  async() => {
     // Acción para guardar
+    const data = {
+      nombreProvente: formData.general.nombrePromovente,
+      apellidoPaternoProvente: formData.general.apellidoPaternoPromovente,
+      apellidoMaternoProvente: formData.general.apellidoMaternoPromovente,
+      tipoJuicio: formData.general.tipoJuzgado,
+      numOficio: formData.general.numOficio,
+      numCarpetaInv:formData.general.numCarpetaInv,
+      lugarHecho: formData.general.lugarHecho,
+      fechaHecho: formData.general.fechaHecho,
+      fechaPresentacion: formData.general.fechaPresentacion,
+      horaFormal: formData.general.horaFormal,
+      horaMaterial: formData.general.horaMaterial,
+      lugarDisposicion: formData.general.lugarDisposicion,
+      tipoSolAudiencia: formData.general.tipoSolAudiencia,
+      tipoAudiencia: formData.general.tipoAudiencia,
+      anexos:formData.general.anexos,
+      victimas: mapearEstructuraParticipante(formData.participantes["Victimas"]),
+      imputados:mapearEstructuraParticipante(formData.participantes["Imputados"]),
+      ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio publico"]),
+      terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
+    }
+    console.log(data);
+    
 
     //ESTRUCTURA DEL BACKEND PARA PARTICIPANTES: 
-    const nuevoParticipante = {
-      nombre: "",
-      apellidoPaterno:"",
-      apellidoMaterno:"",
-      pseudonimo:"",
-      tipoPersona:"",
-      tipoParte: "", 
-      curp: "",
-      ine: "",
-      domicilio: "",
-      celular: "",
-      correoElectronico: ""
-  }
+    
   };
+
+  const mapearEstructuraParticipante = (participantes) => {
+    if (!Array.isArray(participantes) || participantes.length === 0) {  return []; }
+
+    return participantes.map(({ nombre, apellidoPaterno, apellidoMaterno, pseudonimo, tipoPersona, categoria }) => {
+      let tipoParte;
+      switch (categoria) {
+        case "Victimas":
+          tipoParte = 3;
+          break;
+        case "Imputados":
+          tipoParte = 4;
+          break;
+        case "Ministerio Publico":
+          tipoParte = 5;
+          break;
+        case "Tercero Involucrado":
+          tipoParte = 6;
+          break;
+        default:
+          tipoParte = "";
+      }
+  
+      return {
+        nombre,
+        apellidoPaterno,
+        apellidoMaterno,
+        pseudonimo,
+        tipoPersona,
+        tipoParte,
+        curp: "",
+        ine: "",
+        domicilio: "",
+        celular: "",
+        correoElectronico: ""
+      };
+    });
+  }
+  
+  
 
   const handleClose = () => {
     // Acción para cerrar

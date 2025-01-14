@@ -7,7 +7,7 @@ const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda
 const urlDocumentos = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos`;
 const urlStatus = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja`;
 const urlPartes = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipopartes`
-
+const urlTipoAudiencias = process.env.REACT_APP_TRIALS_API_URL = `/api/core/tipoaudiencia/`
 export const getAllMaterias = async (token) => {
   try {
     const response = await axios.get(urlMaterias, {
@@ -37,6 +37,20 @@ export const getTipoParteByTipoJuicio = async (token, tipoJuicioId) => {
   }
 };
 
+export const getTipoAudiencias = async (token, materiaId) => {
+  try {
+    const response = await axios.get(urlTipoAudiencias + `/materia/${materiaId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los tipos de audiencias:', error);
+    throw error;
+  }
+};
 export const getAllTipoJuicio = async (token) => {
   try {
     const response = await axios.get(urlJuicios, {

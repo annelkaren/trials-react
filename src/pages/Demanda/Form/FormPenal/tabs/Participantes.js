@@ -70,7 +70,7 @@ export default function Participantes({
 
         participante.categoria = categoria;
         participante.rolStr = rol;
-
+        
         // Actualiza el estado respetando la estructura anidada
         setFormdata((prevState) => ({
             ...prevState,
