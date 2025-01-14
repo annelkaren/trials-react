@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import Acciones from "../../../../components/Acciones/Acciones";
 import { Grid, Tab, Tabs, Box } from "@mui/material";
 import Glosario from "../../../../assets/Glosario";
@@ -8,44 +8,71 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { getTipoParteByTipoJuicio } from "../../DemandaService";
+import keycloakConf from "../../../../api/keycloakConf";
 
 export default function FormDemandaPenal() {
+  const { getToken } = useContext(keycloakConf);
+  const token = getToken();
   const location = useLocation();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const { juicioId, nombreJuicio, materia } = location.state || {};
   const [tabvalue, setTabValue] = useState(0);
   const navigate = useNavigate();
+  const [tipoParticipantes, setTipoParticipantes] = useState([]);
+  const [rolesParticipantes, setRolesParticipantes] = useState([]);
   const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     general: {
       nombrePromovente: "",
-      apellidoPaternoPromovente:"",
-      apellidoMaternoPromovente:"",
-      tipoJuzgado:"",
-      numOficio:"",
-      numCarpetaInv:"",
-      lugarHecho:"",
-      fechaHecho:"",
-      fechaPresentacion:"",
-      horaFormal:"",
-      horaMaterial:"",
-      lugarDisposicion:"",
-      tipoSolAudiencia:"",
+      apellidoPaternoPromovente: "",
+      apellidoMaternoPromovente: "",
+      tipoJuzgado: "",
+      numOficio: "",
+      numCarpetaInv: "",
+      lugarHecho: "",
+      fechaHecho: "",
+      fechaPresentacion: "",
+      horaFormal: "",
+      horaMaterial: "",
+      lugarDisposicion: "",
+      tipoSolAudiencia: "",
       anexos: []
     },
-    participantes: {
-      Victimas: [],
-      Imputados: [],
-      Ministerio: [],
-      TerceroInvolucrado: []
-    }
+    participantes: {}
   });
+
+  useEffect(( ) => {
+    obtenerParticipantes();
+  }, [])
+
+
+  const obtenerParticipantes = async() => {
+    const response = await getTipoParteByTipoJuicio(token, 307);
+    const participantes = response.filter(item => !item.nombre.includes("-"))
+    const roles = response.filter(participante => participante.nombre.includes("-"));
+    
+    const participantesState = {}; 
+    participantes.forEach(participante => {
+      participantesState[participante.nombre] = [];
+    });
+   
+    setFormData(prevState => ({
+      ...prevState,
+        ...prevState.general,
+        participantes: participantesState
+    }));
+    
+    setRolesParticipantes(roles);
+    setTipoParticipantes(participantes)
+  }
+
 
   const handleValidateFields = () => {
     const tabs = {
-      "general": 0, 
-      "participantes":1
+      "general": 0,
+      "participantes": 1
     }
 
     const rulesFields = {
@@ -56,7 +83,7 @@ export default function FormDemandaPenal() {
       "general.numCarpetaInv": { required: true },
       "general.lugarHecho": { required: true },
       "general.fechaHecho": { required: true },
-      "general.fechaPresentacion":{ required: true },
+      "general.fechaPresentacion": { required: true },
       "general.horaFormal": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.horaMaterial": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.lugarDisposicion": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
@@ -64,35 +91,44 @@ export default function FormDemandaPenal() {
     }
 
     let errores = validateFields(formData, rulesFields, showAlertValidate);
-    
-    
-    if(Object.keys(errores).length > 0){
+
+
+    if (Object.keys(errores).length > 0) {
       let inputName = Object.keys(errores)[0];
       let [tab, campo] = inputName.split(".");
       setErrors(errores);
       handleTabChange(this, tabs[tab]);
-      
+
       return false;
     }
 
-    if(formData.participantes.Victimas.length === 0 ) {
-      alert("No es posible registrar la demanda sin victimas.")
-    }
-    if(formData.participantes.Imputados === 0) {
-      alert("No es posible registrar la demanda sin imputados")
-    } 
-    if(formData.participantes.Ministerio === 0) {
-      alert("No es posible registrar la demanda sin ministros s. ")
-    }
+    //Evaluación de errores en el formData:
+    validarParticipantes();
 
     setErrors({});
     return true;
 
   }
 
+  function validarParticipantes() {
+    const mensajes = {
+      Victimas: "No es posible registrar la demanda sin victimas.",
+      Imputados: "No es posible registrar la demanda sin imputados.",
+      Ministerio: "No es posible registrar la demanda sin ministerio."
+    };
+    const tiposParticipantes = ["Victimas", "Imputados", "Ministerio"];
+    for (const tipo of tiposParticipantes) {
+      if (formData.participantes[tipo].length === 0 || formData.participantes[tipo] === 0) {
+        showAlertValidate(mensajes[tipo], "error", "error");
+        handleTabChange(this, 1);
+        return;
+      }
+    }
+  }
+
   const handleSave = () => {
     // Acción para guardar
-    
+
   };
 
   const handleClose = () => {
@@ -106,31 +142,31 @@ export default function FormDemandaPenal() {
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    
+
     setFormData((prevState) => {
       // Clona el estado actual
       const updatedState = { ...prevState };
       let current = updatedState;
-  
+
       // Divide el name en claves y recorre el objeto hasta la penúltima clave
       const keys = name.split('.');
       keys.slice(0, -1).forEach((key) => {
-        current[key] = { ...current[key] }; 
+        current[key] = { ...current[key] };
         current = current[key];
       });
-  
+
       // Actualiza el valor del último nivel
       current[keys[keys.length - 1]] = value;
-  
+
       return updatedState;
     });
   };
-  
+
 
   return (
     <>
       <Acciones accion1={handleValidateFields} accion2={handleClose} />
-      <p>holaaa</p>
+
       <Box className="box-sombra" sx={{ padding: 4 }}>
         <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
         <form>
@@ -151,8 +187,8 @@ export default function FormDemandaPenal() {
 
             {/* Contenido de los tabs */}
             <Grid item xs={12}>
-              {tabvalue === 0 && <General formData={formData}  handleInputChange={handleInputChange} setFormData={setFormData} nombreJuicio={nombreJuicio} errors={errors}/>}
-              {tabvalue === 1 && <Participantes formData={formData.participantes} setFormdata={setFormData} errors={errors}/>}
+              {tabvalue === 0 && <General formData={formData} handleInputChange={handleInputChange} setFormData={setFormData} nombreJuicio={nombreJuicio} errors={errors}/>}
+              {tabvalue === 1 && <Participantes formData={formData.participantes} setFormdata={setFormData} errors={errors}  tipoParticipantes={tipoParticipantes} rolesParticipantes={rolesParticipantes} />}
             </Grid>
           </Grid>
         </form>

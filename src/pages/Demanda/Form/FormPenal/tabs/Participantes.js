@@ -1,23 +1,20 @@
 import { Accordion, AccordionDetails, AccordionSummary, Box, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
-import { useContext, useEffect, useState } from "react";
+import { useState } from "react";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ModalCreacionParticipantesPenal from "../../../../../components/Modal/ModalCreacionParticipantesPenal";
-import keycloakConf from "../../../../../api/keycloakConf";
-import { getTipoParteByTipoJuicio } from "../../../DemandaService";
 import glosario from "../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
 
-export default function Participantes({ formData, setFormdata, tipoJuicio = 307 }) {
-    const { getToken } = useContext(keycloakConf);
-    const token = getToken();
+export default function Participantes({ 
+    formData,
+    setFormdata,
+    tipoParticipantes,
+    rolesParticipantes
+ }) {
     const [openModal, setOpenModal] = useState(false);
-    const [tipoParticipantes, setTipoParticipantes] = useState([]);
-    const [rolesParticipantes, setRolesParticipantes] = useState([]);
     const [participanteSelected, setParticipanteSelected] = useState({});
-    useEffect(() => {
-        loadData(() => getTipoParteByTipoJuicio(token, tipoJuicio));
-    }, [])
+   
 
     const handleNewParticipante = () => {
         setParticipanteSelected({});
@@ -118,15 +115,6 @@ export default function Participantes({ formData, setFormdata, tipoJuicio = 307 
         });
     }
 
-    const loadData = async (callback) => {
-        const response = await callback();
-        const participantes = response.filter(item => !item.nombre.includes("-"))
-        const roles = response.filter(participante => participante.nombre.includes("-"));
-
-        setRolesParticipantes(roles);
-        setTipoParticipantes(participantes)
-    }
-
     return (<>
         <Box display="flex" alignItems="center" justifyContent="space-between">
             <Tooltip title="Agregar participante">
@@ -143,8 +131,8 @@ export default function Participantes({ formData, setFormdata, tipoJuicio = 307 
                     aria-controls={`panel-${index}-content`}
                     id={`panel-${index}-header`}
                 >
-                    <Typography variant="body1">
-                        {categoria === 'TerceroInvolucrado' ? 'Tercero Involucrado' : categoria}
+                    <Typography  variant="body1">
+                        { categoria }
                     </Typography>
                 </AccordionSummary>
 

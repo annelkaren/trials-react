@@ -8,7 +8,8 @@ export default function General({
     handleInputChange,
     setFormData,
     nombreJuicio,
-    errors }) {
+    errors
+ }) {
     const [anexosErrors, setAnexosErrors] = useState([]);
     const anexoRefs = useRef([]);
 
