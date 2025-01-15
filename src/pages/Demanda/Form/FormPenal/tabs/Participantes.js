@@ -41,6 +41,8 @@ export default function Participantes({
         const participante = item;
         
         // Encuentra la categoría correspondiente
+        
+        
         const categoria = tipoParticipantes.find(
             (tipo) => tipo.id === participante.tipo).nombre;
 
@@ -64,9 +66,10 @@ export default function Participantes({
         const categoria = tipoParticipantes.find(
             (tipo) => tipo.id === participante.tipo
         ).nombre;
-        const rol = rolesParticipantes.find(
+
+        const rol = participante.rol ? rolesParticipantes.find(
             (rol) => rol.id === participante.rol
-        ).nombre;
+        ).nombre : "";
 
         participante.categoria = categoria;
         participante.rolStr = rol;
@@ -88,9 +91,10 @@ export default function Participantes({
         const categoria = tipoParticipantes.find(
             (tipo) => tipo.id === participante.tipo
         ).nombre;
-        const rol = rolesParticipantes.find(
+
+         const rol = participante.rol ? rolesParticipantes.find(
             (rol) => rol.id === participante.rol
-        ).nombre;
+        ).nombre : "";
 
 
         participante.categoria = categoria;

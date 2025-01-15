@@ -55,7 +55,7 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
             'tipoPersona': { required: true },
             'nombre': { required: pseudonym === '' },
             'apellidoPaterno': { required: pseudonym === '' },
-            'apellidoMaterno': { required: true },
+            'apellidoMaterno': { required:  pseudonym === '' },
             'pseudonimo': { required: firstName === '' && paternalSurname === '' }
         }
 

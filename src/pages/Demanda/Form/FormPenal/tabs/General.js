@@ -131,8 +131,8 @@ export default function General({
                         label="Tipo Juzgado"
                         onChange={handleInputChange}
                     >
-                        <MenuItem value="Ejecución">Ejecución</MenuItem>
-                        <MenuItem value="Enjuiciamiento">Enjuiciamiento</MenuItem>
+                        <MenuItem value="0">Ejecución</MenuItem>
+                        <MenuItem value="1">Enjuiciamiento</MenuItem>
                     </Select>
                     <FormHelperText>{errors["general.tipoJuzgado"] || ""}</FormHelperText>
                 </FormControl>

@@ -17,7 +17,7 @@ export default function FormDemandaPenal() {
   const location = useLocation();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { nombreJuicio, juicioPadreId, materiaId } = location.state || {};
+  const { nombreJuicio, juicioPadreId, materiaId, juicioId } = location.state || {};
   
   
   const [tabvalue, setTabValue] = useState(0);
@@ -157,8 +157,9 @@ export default function FormDemandaPenal() {
       nombreProvente: formData.general.nombrePromovente,
       apellidoPaternoProvente: formData.general.apellidoPaternoPromovente,
       apellidoMaternoProvente: formData.general.apellidoMaternoPromovente,
-      tipoJuicio: formData.general.tipoJuzgado,
-      numOficio: formData.general.numOficio,
+      tipoJuzgado: formData.general.tipoJuzgado,
+      tipoJuicio: juicioId,
+      numOficio: parseInt(formData.general.numOficio),
       numCarpetaInv:formData.general.numCarpetaInv,
       lugarHecho: formData.general.lugarHecho,
       fechaHecho: formData.general.fechaHecho,
@@ -168,10 +169,11 @@ export default function FormDemandaPenal() {
       lugarDisposicion: formData.general.lugarDisposicion,
       tipoSolAudiencia: formData.general.tipoSolAudiencia,
       tipoAudiencia: formData.general.tipoAudiencia,
+      juezId: formData.general.juez !== "" ? formData.general.juez : null,
       anexos:formData.general.anexos,
       victimas: mapearEstructuraParticipante(formData.participantes["Victimas"]),
       imputados:mapearEstructuraParticipante(formData.participantes["Imputados"]),
-      ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio publico"]),
+      ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio Publico"]),
       terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
     }
     
