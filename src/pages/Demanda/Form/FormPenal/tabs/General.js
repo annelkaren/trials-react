@@ -1,17 +1,26 @@
-import { Box, Button, FormControl, FormHelperText, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Button, FormControl, FormHelperText, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import DeleteIcon from '@mui/icons-material/Delete';
+import { getJuecesByJuzgado } from "../../../DemandaService";
+import keycloakConf from "../../../../../api/keycloakConf";
 
-export default function General({ 
+export default function General({
     formData,
     handleInputChange,
     setFormData,
     nombreJuicio,
-    errors
- }) {
+    errors,
+    tiposAudiencias
+}) {
+    const { getToken } = useContext(keycloakConf);
+    const token = getToken();
+
     const [anexosErrors, setAnexosErrors] = useState([]);
     const anexoRefs = useRef([]);
+    const [jueces, setJueces] = useState([]);
+
+    useEffect(() => { obtenerJueces(); }, []);
 
     const handleAddAnexo = () => {
 
@@ -60,6 +69,11 @@ export default function General({
                 anexos: newAnexos
             }
         }));
+    }
+
+    const obtenerJueces = async () => {
+        const response = await getJuecesByJuzgado(token);
+        setJueces(response);
     }
 
     return (<>
@@ -123,6 +137,27 @@ export default function General({
                     <FormHelperText>{errors["general.tipoJuzgado"] || ""}</FormHelperText>
                 </FormControl>
             </Grid>
+
+            {formData.general.tipoJuzgado === "Enjuiciamiento" && (
+                <Grid item xs={4}>
+                    <FormControl fullWidth error={!!errors["general.juez"]}>
+                        <InputLabel id="demo-simple-select-label">Jueces</InputLabel>
+                        <Select
+                            labelId="demo-simple-select-label"
+                            id="demo-simple-select"
+                            value={formData?.general?.juez || ""}
+                            name="general.juez"
+                            label="Jueces"
+                            onChange={handleInputChange}
+                        >
+                            {jueces.map(element => <MenuItem value={element.id}>{element.nombreCompleto}</MenuItem>)}
+
+                        </Select>
+                        <FormHelperText>{errors["general.juez"] || ""}</FormHelperText>
+                    </FormControl>
+                </Grid>
+            )}
+
 
             <Grid item xs={4}>
                 <FormControl fullWidth>
@@ -242,7 +277,7 @@ export default function General({
 
             {nombreJuicio === "Causas Penales por Orden De Aprehensión" && (
                 <Grid item xs={4}>
-                    <FormControl fullWidth error={!!errors.tipoSolAudiencia} >
+                    <FormControl fullWidth error={!!errors["general.tipoSolAudiencia"]} >
                         <InputLabel id="demo-simple-select-label">Tipo de solicitud de audiencia</InputLabel>
                         <Select
                             labelId="tipo-solicitud-select-label"
@@ -255,10 +290,42 @@ export default function General({
                             <MenuItem value="porEscrito">Por escrito</MenuItem>
                             <MenuItem value="privada">Privada</MenuItem>
                         </Select>
-                        <FormHelperText>{errors?.tipoSolAudiencia || "Selecciona un tipo de solicitud de audiencia."}</FormHelperText>
+                        <FormHelperText>{errors["general.tipoSolAudiencia"] || ""}</FormHelperText>
                     </FormControl>
                 </Grid>
             )}
+
+            { /* CAMPO PARA SELECCIONAR EL TIPO DE AUDIENCIA */}
+            <Grid item xs={4}>
+                <Autocomplete
+                    fullWidth
+                    options={tiposAudiencias}
+                    getOptionLabel={(option) => option.nombre || ""}
+                    value={tiposAudiencias.find(element => element.id === formData?.general?.tipoAudiencia) || null}
+                    onChange={(event, newValue) => {
+                        handleInputChange({
+                            target: {
+                                name: "general.tipoAudiencia",
+                                value: newValue?.id || ""
+                            }
+                        });
+                    }}
+                    renderInput={(params) => (
+                        <TextField
+                            {...params}
+                            label="Tipo de audiencias"
+                            error={!!errors["general.tipoAudiencia"]}
+                            helperText={errors["general.tipoAudiencia"] || ""}
+                            variant="outlined"
+                        />
+                    )}
+                    renderOption={(props, option) => (
+                        <li {...props} key={option.id}>
+                            {option.nombre}
+                        </li>
+                    )}
+                />
+            </Grid>
 
 
 

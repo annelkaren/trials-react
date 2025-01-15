@@ -14,15 +14,16 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
 
     if (materia === "Penal") {
       //Se obtiene juicio padre apartir de los tipos de juicio, esto para listar los tipos parte de cada tipo juicio:
-      const juicioPadreId = datos
+      const dataPenal = datos
         .map(element => element.juicios) // map de juicios
         .flat() // aplanar el arreglo de arreglos
-        .find(juicio => juicio.nombre === "Penal") // buscar en los juicios
-        .id  // obtiene el id.
+        .find(juicio => juicio.nombre === "Penal"); // buscar en los juicios
+      
+      const juicioPadreId = dataPenal.id;
+      const materiaId = dataPenal.materiaRecord.id;
 
-  
       navigate(formPenal, {
-        state: { juicioId, nombreJuicio, materia, juicioPadreId }
+        state: { juicioId, nombreJuicio, materia, juicioPadreId, materiaId }
       })
       return
     }

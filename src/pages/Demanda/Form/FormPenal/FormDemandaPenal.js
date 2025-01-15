@@ -8,22 +8,23 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
+import {  getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../api/keycloakConf";
-import { onlyNames,onlyAlphaNumericSpace, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
 export default function FormDemandaPenal() {
   const { getToken } = useContext(keycloakConf);
   const token = getToken();
   const location = useLocation();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { nombreJuicio, juicioPadreId } = location.state || {};
+  const { nombreJuicio, juicioPadreId, materiaId } = location.state || {};
   
   
   const [tabvalue, setTabValue] = useState(0);
   const navigate = useNavigate();
   const [tipoParticipantes, setTipoParticipantes] = useState([]);
   const [rolesParticipantes, setRolesParticipantes] = useState([]);
+  const [tiposAudiencias, setTiposAudiencias] = useState([]);
   const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     general: {
@@ -41,6 +42,7 @@ export default function FormDemandaPenal() {
       lugarDisposicion: "",
       tipoSolAudiencia: "",
       tipoAudiencia: "",
+      juez: "",
       anexos: []
     },
     participantes: {}
@@ -48,7 +50,9 @@ export default function FormDemandaPenal() {
 
   useEffect(() => {
     obtenerParticipantes();
+    obtenerTipoAudiencias();
   }, [])
+
 
   const fieldsMap = {
     "general.nombrePromovente": onlyNames,
@@ -77,12 +81,11 @@ export default function FormDemandaPenal() {
     setTipoParticipantes(participantes)
   }
 
+
+
   const obtenerTipoAudiencias = async () => {
-    console.log("entreeeeeee");
-    
-    const response = await getTipoAudiencias(token, 100);
-    console.log(response);
-     
+    const response = await getTipoAudiencias(token, materiaId);
+    setTiposAudiencias(response);
   }
 
 
@@ -104,7 +107,9 @@ export default function FormDemandaPenal() {
       "general.horaFormal": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.horaMaterial": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.lugarDisposicion": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
-      "general.tipoSolAudiencia": { required: nombreJuicio === "Causas Penales por Orden De Aprehensión" }
+      "general.tipoSolAudiencia": { required: nombreJuicio === "Causas Penales por Orden De Aprehensión" },
+      "general.juez": { required: formData.general.tipoJuzgado === "Enjuiciamiento" },
+      "general.tipoAudiencia": { required: true }
     }
 
     let errores = validateFields(formData, rulesFields, showAlertValidate);
@@ -121,8 +126,8 @@ export default function FormDemandaPenal() {
 
     //Evaluación de errores en el formData:
     const participantesValidos = validarParticipantes();
-   
-    if(participantesValidos){
+    const anexosValidados = verificarAnexos();
+    if(participantesValidos && anexosValidados){
       handleSave();
     }
 
@@ -176,6 +181,13 @@ export default function FormDemandaPenal() {
     
   };
 
+  const verificarAnexos = () => {
+    const errores = formData.general.anexos.map(element => element.length < 3);
+    showAlertValidate("Anexos incorrectos, favor de validarlos.", "error", "error");
+    handleTabChange(null, 0);
+    return errores === 0 ? true : false
+  }
+
   const mapearEstructuraParticipante = (participantes) => {
     if (!Array.isArray(participantes) || participantes.length === 0) {  return []; }
 
@@ -227,6 +239,7 @@ export default function FormDemandaPenal() {
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
+    
     const caracterValue = (fieldsMap[name] || ((val) => val))(value);
 
     setFormData((prevState) => {
@@ -273,8 +286,22 @@ export default function FormDemandaPenal() {
 
             {/* Contenido de los tabs */}
             <Grid item xs={12}>
-              {tabvalue === 0 && <General formData={formData} handleInputChange={handleInputChange} setFormData={setFormData} nombreJuicio={nombreJuicio} errors={errors}/>}
-              {tabvalue === 1 && <Participantes formData={formData.participantes} setFormdata={setFormData} errors={errors}  tipoParticipantes={tipoParticipantes} rolesParticipantes={rolesParticipantes} />}
+              {tabvalue === 0 && 
+                <General 
+                  formData={formData}
+                  handleInputChange={handleInputChange} 
+                  setFormData={setFormData}
+                  nombreJuicio={nombreJuicio}
+                  errors={errors}
+                  tiposAudiencias={tiposAudiencias} />}
+
+              {tabvalue === 1 && 
+                <Participantes 
+                  formData={formData.participantes}
+                  setFormdata={setFormData}
+                  errors={errors}
+                  tipoParticipantes={tipoParticipantes}
+                  rolesParticipantes={rolesParticipantes} />}
             </Grid>
           </Grid>
         </form>
