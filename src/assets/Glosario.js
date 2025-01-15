@@ -1,3 +1,5 @@
+import Concepto from "../pages/Conceptos/Concepto";
+
 const Glosario = {
   Nombre: "Nombre",
   Mate: "Materia",
@@ -60,7 +62,10 @@ const Glosario = {
   fechaNotificado: "Fecha notificado",
   nombreDestinatario: "Nombre del destinatario",
   metodoNotificacion: "Metódo de notificación",
-  comentarios: "Comentarios"
+  comentarios: "Comentarios",
+  concepto: "Concepto",
+  dias:"Días de termino",
+  juicio: "Juicio"
 };
 
 export default Glosario;
