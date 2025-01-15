@@ -52,12 +52,11 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
 
         const rules = {
             'tipo': { required: true },
-            'rol': { required: true },
             'tipoPersona': { required: true },
-            'nombre': { required: true },
-            'apellidoPaterno': { required: true },
+            'nombre': { required: pseudonym === '' },
+            'apellidoPaterno': { required: pseudonym === '' },
             'apellidoMaterno': { required: true },
-            'pseudonimo': { required: true }
+            'pseudonimo': { required: firstName === '' && paternalSurname === '' }
         }
 
         let validationErrors = validateFields(participante, rules, showAlertValidate);

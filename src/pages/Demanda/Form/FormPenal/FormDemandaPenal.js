@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import {  getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
+import {  crearDemandaPenal, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../api/keycloakConf";
 import { onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
 export default function FormDemandaPenal() {
@@ -127,7 +127,7 @@ export default function FormDemandaPenal() {
     //Evaluación de errores en el formData:
     const participantesValidos = validarParticipantes();
     const anexosValidados = verificarAnexos();
-    if(participantesValidos && anexosValidados){
+    if(participantesValidos && !anexosValidados){
       handleSave();
     }
 
@@ -174,7 +174,11 @@ export default function FormDemandaPenal() {
       ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio publico"]),
       terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
     }
-    console.log(data);
+    
+    const response = await crearDemandaPenal(token, data);
+
+    console.log(response);
+    
     
 
     //ESTRUCTURA DEL BACKEND PARA PARTICIPANTES: 
@@ -182,10 +186,14 @@ export default function FormDemandaPenal() {
   };
 
   const verificarAnexos = () => {
-    const errores = formData.general.anexos.map(element => element.length < 3);
-    showAlertValidate("Anexos incorrectos, favor de validarlos.", "error", "error");
-    handleTabChange(null, 0);
-    return errores === 0 ? true : false
+    const errores = formData.general.anexos.some(element =>  element.length < 3  );
+    if(errores){
+      showAlertValidate("Anexos incorrectos, favor de validarlos.", "error", "error");
+      handleTabChange(null, 0);
+    }
+
+    
+    return errores
   }
 
   const mapearEstructuraParticipante = (participantes) => {
