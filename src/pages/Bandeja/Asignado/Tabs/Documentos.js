@@ -18,7 +18,8 @@ import {
     TableContainer,
     TableHead,
     TableRow,
-    Checkbox
+    Checkbox,
+    Tooltip
 } from "@mui/material";
 import { useEffect, useState, useContext } from "react";
 import { useNavigate } from 'react-router-dom';
@@ -34,6 +35,7 @@ import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
+import InfoIcon from "@mui/icons-material/Info";
 
 const Documentos = ({  isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
@@ -251,25 +253,49 @@ const Documentos = ({  isConsulta }) => {
             <Grid item xs={1}></Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handlePieza} disabled={selected.length === 0 || item.tipoEntrada === "Pieza" || !item.etapaProcesal}>
+                <StyledButtonSave 
+                    variant="contained" 
+                    className="button-save" 
+                    onClick={handlePieza} 
+                    disabled={selected.length === 0 || item.tipoEntrada === "Pieza" || !item.etapaProcesal}
+                    title={(selected.length === 0 || item.tipoEntrada === "Pieza" || !item.etapaProcesal ? "Falta seleccionar algún documento" : "")}
+                >
                     Pieza
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleAmparo} disabled={!item.etapaProcesal || isConsulta}>
+                <StyledButtonSave
+                    variant="contained"
+                    className="button-save"
+                    onClick={handleAmparo}
+                    disabled={!item.etapaProcesal || isConsulta}
+                    title={(!item.etapaProcesal ? "Falta asignar una etapa procesal al expediente dentro de General/detalle" : "")}
+                >
                     Amparo
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleOficio} disabled={!item.etapaProcesal || isConsulta}>
+                <StyledButtonSave
+                    variant="contained"
+                    className="button-save"
+                    onClick={handleOficio}
+                    disabled={!item.etapaProcesal || isConsulta}
+                    title={(!item.etapaProcesal ? "Falta asignar una etapa procesal al expediente dentro de General/detalle" : "")}
+                >
                     Oficio
                 </StyledButtonSave>
             </Grid>
 
             <Grid item xs={2}>
-                <StyledButtonSave variant="contained" className="button-save" onClick={handleExhorto} disabled={!item.etapaProcesal || isConsulta}>
+                <StyledButtonSave
+                    variant="contained"
+                    className="button-save"
+                    onClick={handleExhorto}
+                    disabled={!item.etapaProcesal || isConsulta}
+                    title={(!item.etapaProcesal ? "Falta asignar una etapa procesal al expediente dentro de General/detalle" : "")}
+                    >
                     Exhorto
                 </StyledButtonSave>
             </Grid>

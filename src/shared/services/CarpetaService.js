@@ -243,3 +243,62 @@ export const fetchCarpetaSentencia = async (token, data) => {
     }
 
 };
+
+export const changeEstadoCarpeta = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/actualizar-estado`;
+
+    try {
+        const response = await axios.post(url, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al actualizar el estado:', error);
+        throw error;
+    }
+};
+
+export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, year, estado, juzgadoId) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/expedientes`;
+  
+    try {
+      const response = await axios.get(url, {
+        params: {
+          numExpediente,
+          year,
+          estado,
+          idJuzgado: juzgadoId,
+        },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+  
+      return response.data;
+    } catch (error) {
+      console.error("Error al obtener los expedientes:", error);
+      throw error;
+    }
+};
+
+export const devolverArchivoJudicial = async (token, data) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
+
+    try {
+        const response = await axios.post(url, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al devolver los expedientes:', error);
+        throw error;
+    }
+};

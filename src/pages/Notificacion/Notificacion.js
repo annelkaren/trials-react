@@ -33,10 +33,11 @@ const Notificacion = () => {
     const [estado, setEstadoNotificacion] = useState('PENDIENTE_DE_ASIGNAR');
 
     const [selectedIds, setSelectedIds] = useState([]);
+    const [data, setData] = useState([]);
     const location = useLocation();
     const handleSelectionChange = (selected) => {
         setSelectedIds(selected);
-        setIsButtonEnabled(selectedIds.length > 0);
+        setIsButtonEnabled(selected.length > 0);
     };
 
     useEffect(() => {
@@ -55,6 +56,7 @@ const Notificacion = () => {
             const data = await findAll(token, page, rowsPerPage, '', tipo, estado);
             setNotificacionData(data.content || []);
             setPageable(data.page || {});
+            setData(data)
         } catch (error) {
             console.error('Error al cargar datos de notificaciones:', error);
         } finally {
@@ -115,6 +117,7 @@ const Notificacion = () => {
                     selectedIds={selectedIds}
                     loadNotificacionData={loadNotificacionData}
                     setSendRutaModal = {setSendRutaModal}
+                    data={data}
                 />
             </Box>
 

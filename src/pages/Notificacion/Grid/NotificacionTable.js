@@ -211,6 +211,7 @@ const NotificacionTable = ({
                                             <Checkbox
                                                 checked={selected.includes(item.id)}
                                                 onChange={() => handleSelect(item.id)}
+                                                onClick={(e) => e.stopPropagation()}
                                             />
                                         </TableCell>
                                         <TableCell>{item.expediente}</TableCell>
@@ -232,7 +233,10 @@ const NotificacionTable = ({
                                             <Tooltip title="Agregar nota">
                                                 <NoteIcon
                                                     className="icon-color"
-                                                    onClick={() => handleOpenModal(item.id, item.expediente, item.concepto)}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleOpenModal(item.id, item.expediente, item.concepto)
+                                                    }}
                                                     style={{ cursor: 'pointer', marginRight: '10px'}}
                                                 />
                                             </Tooltip>
@@ -387,13 +391,14 @@ const NotificacionTable = ({
                             {sortedData.map((item, index) => (
                                 <StyledTableRow
                                     key={item.id}
-                                    onClick={ () => { handleShowRegister(item) } }
                                     hover
+                                    onClick={ () => { handleShowRegister(item) } }
                                 >
                                     <TableCell padding="checkbox">
                                         <Checkbox
                                             checked={selected.includes(item.id)}
                                             onChange={() => handleSelect(item.id)}
+                                            onClick={(e) => e.stopPropagation()}
                                         />
                                     </TableCell>
                                     <TableCell>{item.expediente}</TableCell>

@@ -26,7 +26,8 @@ export default function FormPromocion({
   errorMessages,
   anexos,
   setAnexos,
-  onFileSelect  
+  onFileSelect,
+  isOficialia  
 }) {
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const location = useLocation();
@@ -180,15 +181,17 @@ export default function FormPromocion({
                     variant="contained"
                     onClick={handleAddAnexo}
                   >
-                    Agregar Anexo
+                    Agregar anexo
                   </Button>
                 </Grid>
               </Box>
             </Box>
+            {!isOficialia && (
             <Grid container spacing={12} >
               <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
               <DigitalizarDemanda onFileSelect={onFileSelect} />
             </Grid>
+            )}
           </Grid>
         </Grid>
       </form>
