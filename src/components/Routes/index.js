@@ -67,6 +67,9 @@ import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudienci
 import Calendarios from '../../pages/Calendarios/Calendarios';
 import ArchivoJudicial from '../../pages/ArchivoJudicial/ArchivoJudicial';
 import FormDemandaPenal from '../../pages/Demanda/Form/FormPenal/FormDemandaPenal';
+import Concepto from '../../pages/Conceptos/Concepto';
+import FormConcepto from '../../pages/Conceptos/Form/FormConcepto';
+import EditConcepto from '../../pages/Conceptos/Form/EditConcepto';
 
 const router = createBrowserRouter([
   {
@@ -599,6 +602,35 @@ const router = createBrowserRouter([
             <Calendarios />
           </ProtectedRoute>
         )
+      },
+      {
+
+        path: '/api/core/conceptos',
+        element: (
+          <ProtectedRoute>
+            <Concepto/>
+          </ProtectedRoute>
+        )
+      },
+      {
+
+        path: '/api/core/conceptos/crear_conceptos',
+        element: (
+          <ProtectedRoute>
+            <FormConcepto/>
+          </ProtectedRoute>
+        )
+      },
+
+      {
+
+        path: '/api/core/conceptos/editar_concepto',
+        element: (
+          <ProtectedRoute>
+            <EditConcepto/>
+          </ProtectedRoute>
+        )
+      },
       },
       {
         path: '/api/workflow/demanda/penal',
