@@ -159,6 +159,7 @@ export default function FormDemandaPenal() {
       apellidoMaternoProvente: formData.general.apellidoMaternoPromovente,
       tipoJuzgado: formData.general.tipoJuzgado,
       tipoJuicio: juicioId,
+      tipoJuicioPadre: juicioPadreId,
       numOficio: parseInt(formData.general.numOficio),
       numCarpetaInv:formData.general.numCarpetaInv,
       lugarHecho: formData.general.lugarHecho,
@@ -205,16 +206,16 @@ export default function FormDemandaPenal() {
       let tipoParte;
       switch (categoria) {
         case "Victimas":
-          tipoParte = 3;
-          break;
-        case "Imputados":
           tipoParte = 4;
           break;
-        case "Ministerio Publico":
+        case "Imputados":
           tipoParte = 5;
           break;
-        case "Tercero Involucrado":
+        case "Ministerio Publico":
           tipoParte = 6;
+          break;
+        case "Tercero Involucrado":
+          tipoParte = 7;
           break;
         default:
           tipoParte = "";
