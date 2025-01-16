@@ -138,7 +138,7 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            {formData.general.tipoJuzgado === "Enjuiciamiento" && (
+            {formData.general.tipoJuzgado === "1" && (
                 <Grid item xs={4}>
                     <FormControl fullWidth error={!!errors["general.juez"]}>
                         <InputLabel id="demo-simple-select-label">Jueces</InputLabel>
