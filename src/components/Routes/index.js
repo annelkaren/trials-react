@@ -66,6 +66,7 @@ import NotificacionesAcuerdoTable from '../../pages/Bandeja/Grid/NotificacionesA
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
 import Calendarios from '../../pages/Calendarios/Calendarios';
 import ArchivoJudicial from '../../pages/ArchivoJudicial/ArchivoJudicial';
+import FormDemandaPenal from '../../pages/Demanda/Form/FormPenal/FormDemandaPenal';
 import Concepto from '../../pages/Conceptos/Concepto';
 import FormConcepto from '../../pages/Conceptos/Form/FormConcepto';
 import EditConcepto from '../../pages/Conceptos/Form/EditConcepto';
@@ -630,6 +631,15 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
+      },
+      {
+        path: '/api/workflow/demanda/penal',
+        element: (
+          <ProtectedRoute>
+            <FormDemandaPenal />
+          </ProtectedRoute>
+        )
+      }
 
     ],
   },

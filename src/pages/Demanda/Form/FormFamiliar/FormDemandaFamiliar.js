@@ -152,7 +152,7 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
       let inputName = Object.keys(validationErrors)[0];
       let [tab, campo] = inputName.split(".");
 
-      if (campo == "cedulaAbogado" || campo == "correoAbogado") {
+      if (campo === "cedulaAbogado" || campo === "correoAbogado") {
         tab = "actor";
       }
 
@@ -652,12 +652,12 @@ export default function FormDemandaFamiliar({ data, handleEditDemanda }) {
                     onChange={handleInputChange}
                     fullWidth
                     value={nuevoDocumento.general.domicilio}
-                    disabled={domicilioGeneralSeleccionado != 3}
+                    disabled={domicilioGeneralSeleccionado !== 3}
                     error={!!errors["general.domicilio"]}
                     helperText={errors["general.domicilio"] || ''}
                   />
 
-                  {nuevoDocumento.general.tiposJuicios.some(item => item.nombre == "Familiar Oralidad (Alimentos)") && (
+                  {nuevoDocumento.general.tiposJuicios.some(item => item.nombre === "Familiar Oralidad (Alimentos)") && (
                     <TextField
                       sx={{ mt: 2 }}
                       label="Domicilio acreedor"
