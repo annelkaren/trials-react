@@ -18,6 +18,7 @@ import { fetchAllJueces } from '../../../Personas/PersonasService';
 import { fetchJuzgados, fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
+import ConfirmationExit from '../../../../components/Alert/ConfirmationExit';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
@@ -37,11 +38,23 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     juzgado: null,
     version: null
   });
+  const [formDataEdit, setFormDataEdit] = useState({
+    nombre: '',
+    estado: '',
+    juez: null,
+    bloque: null,
+    juzgado: null,
+    version: null
+  });
 
   const [bloques, setBloques] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
   const [jueces, setJueces] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
+  const [dialogMessage, setDialogMessage] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+    
+  
 
   useEffect(() => {
     loadBloques();
@@ -52,6 +65,10 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     } else {
       resetForm();
       setFormData((prevData) => ({
+        ...prevData,
+        estado: 'ACTIVE',
+      }));
+      setFormDataEdit((prevData) =>({
         ...prevData,
         estado: 'ACTIVE',
       }));
@@ -77,6 +94,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         nombre: sala.juez.nombreCompleto,
       });
       loadJueces(sala.juzgado.id);
+
     } catch (error) {
       console.error('Error al obtener la sala:', error);
     }
@@ -217,9 +235,32 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     }));
   };
 
-  const handleCancel = () => {
+const handleCancel = () => {
+  // Verificar si alguno de los campos de juez, juzgado o bloque están modificados
+  if (
+    (formData.juez !== null && isEdit.isEdit === 0) || 
+    (formData.juzgado !== null && isEdit.isEdit === 0) || 
+    (formData.bloque !== null && isEdit.isEdit === 0) ||
+
+    (formData.bloque !== formDataEdit.bloque && isEdit.isEdit === 1) ||
+    (formData.juzgado !== formDataEdit.juzgado && isEdit.isEdit === 1) ||
+    (formData.juez !== formDataEdit.juez && isEdit.isEdit === 1)
+  ) {
+    setDialogMessage('¿Estás seguro que deseas salir sin guardar los cambios?');
+    setDialogOpen(true);
+  } else {
     navigate('/api/core/salas');
+  }
+};
+
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
   };
+
+  const handleConfirmDelete = async () => {
+    navigate('/api/core/salas');
+  }
 
   return (
     <form>
@@ -340,6 +381,13 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         </Grid>
         </Grid>
       </Grid>
+      
+      <ConfirmationExit
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        onConfirm={handleConfirmDelete}
+        message={dialogMessage}
+      />
     </form>
   );
 };
