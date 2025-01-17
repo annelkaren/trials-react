@@ -88,6 +88,15 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         juzgado: sala.juzgado ? sala.juzgado : null,
         version: sala.version
       });
+      setFormDataEdit({
+        id: sala.id,
+        nombre: sala.nombre,
+        estado: sala.estado,
+        juez: sala.juez ? { id: sala.juez.id } : null,
+        bloque: sala.bloque ? { id: sala.bloque.id } : null,
+        juzgado: sala.juzgado ? sala.juzgado : null,
+        version: sala.version
+      });
       setJuzEdit({
         isEdit: 1,
         idJuez: sala.juez.id,
@@ -237,14 +246,14 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
 const handleCancel = () => {
   // Verificar si alguno de los campos de juez, juzgado o bloque están modificados
-  if (
-    (formData.juez !== null && isEdit.isEdit === 0) || 
-    (formData.juzgado !== null && isEdit.isEdit === 0) || 
-    (formData.bloque !== null && isEdit.isEdit === 0) ||
 
-    (formData.bloque !== formDataEdit.bloque && isEdit.isEdit === 1) ||
-    (formData.juzgado !== formDataEdit.juzgado && isEdit.isEdit === 1) ||
-    (formData.juez !== formDataEdit.juez && isEdit.isEdit === 1)
+  if (
+    (isEdit.isEdit === 0 && formData.juez !== null) || 
+    (isEdit.isEdit === 0 && formData.juzgado !== null ) || 
+    (isEdit.isEdit === 0 && formData.bloque !== null ) ||
+    (isEdit.isEdit === 1 && formData.bloque.id !== formDataEdit.bloque.id) ||
+    (isEdit.isEdit === 1 && formData.juzgado.id !== formDataEdit.juzgado.id) ||
+    (isEdit.isEdit === 1 && formData.juez.id !== formDataEdit.juez.id)
   ) {
     setDialogMessage('¿Estás seguro que deseas salir sin guardar los cambios?');
     setDialogOpen(true);
