@@ -9,6 +9,7 @@ import { ToastAlertUpdateProvider } from './components/Alert/ToastAlertUpdate/To
 import { ToastAlertValidation } from './components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { JuicioProvider } from './components/Breadcrumb/JuicioContext';
 import { ExpedienteProvider } from './components/Breadcrumb/ExpedienteContext';
+import { TooltipBProvider } from './components/Breadcrumb/TooltipContext';
 import { ItemProvider } from './components/ItemProvider/ItemContext';
 import { NumAcuerdoProvider } from './components/Breadcrumb/NumAcuerdoContext'; 
 
@@ -20,11 +21,13 @@ root.render(
         <ToastAlertValidation>
           <JuicioProvider>
             <ExpedienteProvider>
-              <ItemProvider>
-                <NumAcuerdoProvider>
-                  <App />
-                </NumAcuerdoProvider>
-              </ItemProvider>
+              <TooltipBProvider>
+                <ItemProvider>
+                  <NumAcuerdoProvider>
+                    <App />
+                  </NumAcuerdoProvider>
+                </ItemProvider>
+              </TooltipBProvider>
             </ExpedienteProvider>
           </JuicioProvider>
         </ToastAlertValidation>

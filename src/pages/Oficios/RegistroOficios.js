@@ -480,6 +480,7 @@ const RegistroOficios = () => {
 
                         }
                         }
+                        activeTitle = {false}
                         ref={(el) => { references.current = el; }}
                     />
                 }

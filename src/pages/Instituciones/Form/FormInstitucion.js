@@ -11,7 +11,7 @@ import { create, fetchById, update } from "../institucionService";
 import AccionesOnlyButtons from "../../../components/Acciones/AccionesOnlyButtons";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
-const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => {
+const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
     const navigate = useNavigate();
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
@@ -273,13 +273,11 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel }, ref) => 
     return (
         <form>
             {onCancel == null  && (
-                <>
-                    <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
-                </>
+                <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
             )}
 
             <Grid  className="box-sombra">
-                <Breadcrumbs type="true" istitulo="true" className="title2"/>
+                {activeTitle && (<Breadcrumbs type="true" istitulo="true" className="title2"/>)}
                 <Grid container spacing={2} sx={{ marginTop: 1 }} >
                 <Grid item xs={12} sm={6} md={4}>
                     <TextField
