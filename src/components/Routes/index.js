@@ -631,7 +631,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
-      },
+      
       {
         path: '/api/workflow/demanda/penal',
         element: (
