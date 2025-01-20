@@ -181,7 +181,7 @@ export default function FormDemandaPenal() {
     const response = await crearDemandaPenal(token, data);
 
     if(response.id){
-      showAlertValidate("La demanda ha sido creada con exito.", "Exito", "success");
+      showSnackbar("Demanda generada con éxito", "success");
       navigate("/api/workflow/demanda");
       try {
             const sello = await getSello(token, response.id);
