@@ -16,15 +16,15 @@ const Item = styled(Paper)(({ theme }) => ({
     borderRadius: '8px',
     boxShadow: 'none',
     fontWeight: 'bold',
-    fontSize: '16px',
+    fontSize: '13px',
     border: '3px solid transparent',
-    height: '100px',
+    height: '80px',
     color: '#636569',
     "&:nth-of-type(1)": {
         borderColor: '#d30000',
     },
     "&:nth-of-type(2)": {
-        borderColor: '#c4f45d',
+        borderColor: '#95b74b',
     },
     "&:nth-of-type(3)": {
         borderColor: '#8c92bc',
@@ -67,19 +67,19 @@ const IndicadoresComponent = ({ isRecepcion }) => {
                 <Stack direction="row" spacing={2} justifyContent="center">
                     <Item>
                         <div>Pendientes de<br />RECEPCIÓN</div>
-                        <div style={{ fontSize: '24px', color:"#d30000" }}>{indicadores.indicador1}</div>
+                        <div style={{ fontSize: '18px', color:"#d30000" }}>{indicadores.indicador1}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HOY</div>
-                        <div style={{ fontSize: '24px', color:"#c4f45d" }}>{indicadores.indicador2}</div>
+                        <div style={{ fontSize: '18px', color:"#95b74b" }}>{indicadores.indicador2}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />AYER</div>
-                        <div style={{ fontSize: '24px', color:"#8c92bc" }}>{indicadores.indicador3}</div>
+                        <div style={{ fontSize: '18px', color:"#8c92bc" }}>{indicadores.indicador3}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HACE 3 DÍAS</div>
-                        <div style={{ fontSize: '24px', color:"#666666" }}>{indicadores.indicador4}</div>
+                        <div style={{ fontSize: '18px', color:"#666666" }}>{indicadores.indicador4}</div>
                     </Item>
                 </Stack>
             </Grid>
