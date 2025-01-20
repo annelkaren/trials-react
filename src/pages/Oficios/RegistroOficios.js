@@ -274,13 +274,7 @@ const RegistroOficios = () => {
     return (
         <>
             <Acciones accion1={validacionCampos} accion2={handleCerrar} />
-            <Grid container spacing={2} sx={{
-                borderRadius: '8px',
-                boxShadow: '0px 0px 12px 0px hsl(0deg 0% 0% / 18%)',
-                padding: '20px',
-                marginBottom: '20px',
-                backgroundColor: 'white',
-            }}>
+            <Grid container spacing={1} sx={{ marginTop: 2 }} className="box-sombra">
 
                 <Grid item xs={12} sm={12} mb={2}>
                     <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}

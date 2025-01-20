@@ -42,7 +42,7 @@ const Acciones = ({
     }, []);
 
     return (
-        <Grid item xs={12}>
+        <Grid item xs={12} className="static-buttons">
             {/* Contenedor principal de la sección */}
             <Box
                 sx={{
