@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import {  crearDemandaPenal, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
+import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../api/keycloakConf";
 import { onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
 export default function FormDemandaPenal() {
@@ -180,11 +180,23 @@ export default function FormDemandaPenal() {
     
     const response = await crearDemandaPenal(token, data);
 
-    console.log(response);
-    
-    
-
-    //ESTRUCTURA DEL BACKEND PARA PARTICIPANTES: 
+    if(response.id){
+      showAlertValidate("La demanda ha sido creada con exito.", "Exito", "success");
+      navigate("/api/workflow/demanda");
+      try {
+            const sello = await getSello(token, response.id);
+            let blob = new Blob([sello], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = "sello.pdf";
+            link.click();
+          } catch (error) {
+            console.error("Error al generar el sello:", error);
+            showSnackbar("¡Algo salió mal al obtener el sello!", "error");
+          }
+    }else{
+      showAlertValidate("Ha ocurrido un error al generar la demanda.", "error", "error");
+    }
     
   };
 
