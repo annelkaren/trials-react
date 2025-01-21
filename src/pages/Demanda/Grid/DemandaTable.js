@@ -10,32 +10,54 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
     const formDemanda = '/api/workflow/demanda/add';
     const formFamiliar = '/api/workflow/demanda/familiar';
     const formPenal = '/api/workflow/demanda/penal';
-
-
-    if (materia === "Penal") {
-      //Se obtiene juicio padre apartir de los tipos de juicio, esto para listar los tipos parte de cada tipo juicio:
+  
+    const juicioNombreMap = {
+      Penal: "Penal",
+      "Justicia para adolescentes": "Justicia para adolescentes (ORAL)"
+    };
+    console.log(materia);
+    console.log(juicioNombreMap[materia]);
+    if (juicioNombreMap[materia]) {
+      // Obtener datos del juicio padre basado en la materia
       const dataPenal = datos
-        .map(element => element.juicios) // map de juicios
-        .flat() // aplanar el arreglo de arreglos
-        .find(juicio => juicio.nombre === "Penal"); // buscar en los juicios
+        .map(element => element.juicios) // Mapear los juicios
+        .flat() // Aplanar el arreglo de arreglos
+        .find(juicio => juicio.nombre.trim() === juicioNombreMap[materia]); // Buscar el juicio correspondiente
       
-      const juicioPadreId = dataPenal.id;
-      const materiaId = dataPenal.materiaRecord.id;
+      console.log(datos.map(element => element.juicios).flat());
+      console.log(dataPenal);
+      console.log(juicioNombreMap[materia])
+      
+      
 
-      navigate(formPenal, {
-        state: { juicioId, nombreJuicio, materia, juicioPadreId, materiaId }
-      })
-      return
+      if (dataPenal) {
+        const juicioPadreId = dataPenal.id;
+        const materiaId = dataPenal.materiaRecord.id;
+  
+        navigate(formPenal, {
+          state: { juicioId, nombreJuicio, materia, juicioPadreId, materiaId }
+        });
+        return; // Salir después de navegar
+      }
     }
-
-    const materiaFamiliar = (materia.toUpperCase() === 'FAMILIAR' && nombreJuicio === 'Familiar (Tradicional)');
-    const navigateForm = materiaFamiliar ? formDemanda : (materia.toUpperCase() === 'FAMILIAR' ? formFamiliar : formDemanda);
-
+  
+    // Verificar si es materia familiar (tradicional o no)
+    const materiaFamiliar =
+      materia.toUpperCase() === "FAMILIAR" && nombreJuicio === "Familiar (Tradicional)";
+    const navigateForm =
+      materiaFamiliar
+        ? formDemanda
+        : materia.toUpperCase() === "FAMILIAR"
+        ? formFamiliar
+        : formDemanda;
+  
+    // Seleccionar juicio y navegar al formulario correspondiente
     onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio, materia });
     navigate(navigateForm, {
       state: { juicioId, nombreJuicio, materia }
     });
   };
+  
 
   const toggleMateria = (materia) => {
     setOpenMaterias(prevState => ({
