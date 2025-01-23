@@ -64,6 +64,12 @@ import ReprogramarAudiencia from '../../pages/BandejaAudiencias/Form/Reprogramar
 import Transferencia from '../../pages/Transferencia/Transferencia';
 import NotificacionesAcuerdoTable from '../../pages/Bandeja/Grid/NotificacionesAcuerdoTable';
 import FormularioAudiencia from '../../pages/BandejaAudiencias/Form/FormAudiencias';
+import Calendarios from '../../pages/Calendarios/Calendarios';
+import ArchivoJudicial from '../../pages/ArchivoJudicial/ArchivoJudicial';
+import FormDemandaPenal from '../../pages/Demanda/Form/FormPenal/FormDemandaPenal';
+import Concepto from '../../pages/Conceptos/Concepto';
+import FormConcepto from '../../pages/Conceptos/Form/FormConcepto';
+import EditConcepto from '../../pages/Conceptos/Form/EditConcepto';
 
 const router = createBrowserRouter([
   {
@@ -534,6 +540,14 @@ const router = createBrowserRouter([
         )
       },
       {
+        path: '/api/workflow/archivoJudicial',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicial />
+          </ProtectedRoute>
+        )
+      },
+      {
         path: '/api/bandeja/notificaciones',
         element: (
           <ProtectedRoute>
@@ -578,6 +592,50 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <NotificacionesAcuerdoTable />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/core/calendarios',
+        element: (
+          <ProtectedRoute>
+            <Calendarios />
+          </ProtectedRoute>
+        )
+      },
+      {
+
+        path: '/api/core/conceptos',
+        element: (
+          <ProtectedRoute>
+            <Concepto/>
+          </ProtectedRoute>
+        )
+      },
+      {
+
+        path: '/api/core/conceptos/crear_conceptos',
+        element: (
+          <ProtectedRoute>
+            <FormConcepto/>
+          </ProtectedRoute>
+        )
+      },
+
+      {
+
+        path: '/api/core/conceptos/editar_concepto',
+        element: (
+          <ProtectedRoute>
+            <EditConcepto/>
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/demanda/penal',
+        element: (
+          <ProtectedRoute>
+            <FormDemandaPenal />
           </ProtectedRoute>
         )
       }

@@ -1,11 +1,13 @@
-import React from "react";
+import { React, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import breadcrumbConfig from "./breadcrumbConfig";
-import { Breadcrumbs as MUIBreadcrumbs, Typography, Box } from "@mui/material";
+import { Breadcrumbs as MUIBreadcrumbs, Typography, Box, Tooltip } from "@mui/material";
 import useMenuItems from "../../hooks/Menu/useMenuItems";
 import { useJuicio } from "./JuicioContext";
 import { useExpediente } from "./ExpedienteContext";
 import { useNumAcuerdoContext } from "./NumAcuerdoContext";
+import { useTooltipB } from "./TooltipContext";
+import InfoIcon from '@mui/icons-material/Info';
 
 const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const location = useLocation();
@@ -14,9 +16,13 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const { juicioSeleccionado } = useJuicio();
   const { expedienteSeleccionado } = useExpediente();
   const { numAcuerdo } = useNumAcuerdoContext();
-
-
+  const { tooltipBTitle } = useTooltipB();
+  const [bandTooltip, setBandTooltip] = useState(false);
   
+  useEffect(() => {
+    setBandTooltip(false);
+  }, [location.pathname]);
+
   const breadcrumbs = pathnames.map((_, index, arr) => {
     const path = `/${arr.slice(0, index + 1).join("/")}`;
     return {
@@ -199,11 +205,8 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     filteredBreadcrumbs.push({ path: '/api/workflow/documentoContenido', label: 'Oficios' });
     filteredBreadcrumbs.push({ path: '/api/workflow/documentoContenido', label: 'Editar oficio' });
   }
-  
-  
 
   if(location.pathname == "/api/workflow/oficio"){
-    
     const expediente = location?.state?.item?.expediente
     if(expediente){
       filteredBreadcrumbs.splice(1, 2);
@@ -229,16 +232,11 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
     filteredBreadcrumbs.push({ path: '/api/bandeja', label: 'Bandeja' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/audiencias', label: 'Audiencias' });
+    if(!bandTooltip) setBandTooltip(true);
   }
   
   if (type) {
     const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
-    if(lastBreadcrumbLabel === "Oficio"){
-    return (
-      <Box>
-        <h3></h3>
-      </Box>
-    );}
   }
 
       // Si istitulo es verdadero, mostramos solo el título de la última sección
@@ -252,7 +250,7 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
       }
 
   return (
-    <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1 }}>
+    <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <MUIBreadcrumbs aria-label="breadcrumb" separator="/">
         {filteredBreadcrumbs.map((breadcrumb, index) => {
           const isMenuItem = items.some(
@@ -278,6 +276,12 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
           );
         })}
       </MUIBreadcrumbs>
+
+      {bandTooltip && tooltipBTitle && (
+        <Tooltip title={tooltipBTitle}>
+          <InfoIcon color="action" />
+        </Tooltip>
+      )}
     </Box>
   );
 };

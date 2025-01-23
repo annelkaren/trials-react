@@ -261,7 +261,6 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   return (
     <form onSubmit={handleSubmit}>
       <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
-
       <Grid className='box-sombra'>
         <Breadcrumbs istitulo="true" className="title2"/>
         <Grid container spacing={2} sx={{ marginTop: 1 }}>

@@ -175,6 +175,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
                         }
                         }
+                        activeTitle = {false}
                         ref={(el) => { references.current = el; }}
                     />
                 }

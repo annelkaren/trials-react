@@ -31,6 +31,11 @@ const BandejaAudienciasGenerales = () => {
     const [isTab] = useState(false);
 
     useEffect(() => {
+        let title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una decisión sobre el caso."
+        localStorage.setItem('tooltipBTitle', JSON.stringify(title));
+    }, []);
+
+    useEffect(() => {
         loadBandejaAudiencia();
 
         const interval = setInterval(() => {
@@ -94,15 +99,6 @@ const BandejaAudienciasGenerales = () => {
     };
 
     const [date, time] = currentDateTime.split(', ');
-    const toopTips = () => {
-
-        return <>
-            <Tooltip title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una decisión sobre el caso.">
-                <InfoIcon color="action" />
-            </Tooltip>
-        </>
-
-    }
 
     const handleCrearAudiencia = () => {
         navigate("/api/bandeja/audiencias/crearAudiencias");
@@ -110,7 +106,7 @@ const BandejaAudienciasGenerales = () => {
 
     return (
         <>
-            <Acciones isVisibleBtn1={false} toolTip={ toopTips } />
+            <Acciones isVisibleBtn1={false} />
             <Grid className="box-sombra">
             <Box mb={2} display="flex" alignItems="center">
                 <Box display="flex" alignItems="center" sx={{ mr: 1 }}>
