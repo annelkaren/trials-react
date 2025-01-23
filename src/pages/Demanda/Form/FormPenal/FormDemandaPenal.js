@@ -136,9 +136,9 @@ export default function FormDemandaPenal() {
 
   function validarParticipantes() {
     const mensajes = {
-      Victimas: "No es posible registrar la demanda sin victimas.",
-      Imputados: "No es posible registrar la demanda sin imputados.",
-      Ministerio: "No es posible registrar la demanda sin ministerio."
+      "Victimas": "No es posible registrar la demanda sin victimas.",
+      "Imputados": "No es posible registrar la demanda sin imputados.",
+      "Ministerio Publico": "No es posible registrar la demanda sin ministerio."
     };
     const tiposParticipantes = ["Victimas", "Imputados", "Ministerio Publico"];
     for (const tipo of tiposParticipantes) {
