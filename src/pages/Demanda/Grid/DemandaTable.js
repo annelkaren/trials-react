@@ -15,20 +15,13 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
       Penal: "Penal",
       "Justicia para adolescentes": "Justicia para adolescentes (ORAL)"
     };
-    console.log(materia);
-    console.log(juicioNombreMap[materia]);
+   
     if (juicioNombreMap[materia]) {
       // Obtener datos del juicio padre basado en la materia
       const dataPenal = datos
         .map(element => element.juicios) // Mapear los juicios
         .flat() // Aplanar el arreglo de arreglos
         .find(juicio => juicio.nombre.trim() === juicioNombreMap[materia]); // Buscar el juicio correspondiente
-      
-      console.log(datos.map(element => element.juicios).flat());
-      console.log(dataPenal);
-      console.log(juicioNombreMap[materia])
-      
-      
 
       if (dataPenal) {
         const juicioPadreId = dataPenal.id;
