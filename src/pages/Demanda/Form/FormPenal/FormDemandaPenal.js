@@ -17,7 +17,7 @@ export default function FormDemandaPenal() {
   const location = useLocation();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { nombreJuicio, juicioPadreId, materiaId, juicioId } = location.state || {};
+  const { nombreJuicio, juicioPadreId, materiaId, juicioId, materia } = location.state || {};
   
   
   const [tabvalue, setTabValue] = useState(0);
@@ -103,7 +103,7 @@ export default function FormDemandaPenal() {
       "general.numCarpetaInv": { required: true },
       "general.lugarHecho": { required: true },
       "general.fechaHecho": { required: true },
-      "general.fechaPresentacion": { required: true },
+      "general.fechaPresentacion": { required: materia === "Penal" },
       "general.horaFormal": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.horaMaterial": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.lugarDisposicion": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
@@ -316,7 +316,9 @@ export default function FormDemandaPenal() {
                   setFormData={setFormData}
                   nombreJuicio={nombreJuicio}
                   errors={errors}
-                  tiposAudiencias={tiposAudiencias} />}
+                  tiposAudiencias={tiposAudiencias} 
+                  materia={materia}
+                  materiaId={materiaId} />}
 
               {tabvalue === 1 && 
                 <Participantes 

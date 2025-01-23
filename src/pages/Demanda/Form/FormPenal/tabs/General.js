@@ -11,7 +11,9 @@ export default function General({
     setFormData,
     nombreJuicio,
     errors,
-    tiposAudiencias
+    tiposAudiencias,
+    materiaId,
+    materia
 }) {
     const { getToken } = useContext(keycloakConf);
     const token = getToken();
@@ -72,7 +74,7 @@ export default function General({
     }
 
     const obtenerJueces = async () => {
-        const response = await getJuecesByJuzgado(token);
+        const response = await getJuecesByJuzgado(token, materiaId);
         setJueces(response);
     }
 
@@ -150,7 +152,7 @@ export default function General({
                             label="Jueces"
                             onChange={handleInputChange}
                         >
-                            {jueces.map(element => <MenuItem value={element.id}>{element.nombreCompleto}</MenuItem>)}
+                            {jueces.map(element => <MenuItem key={element.id} value={element.id}>{element.nombreCompleto}</MenuItem>)}
 
                         </Select>
                         <FormHelperText>{errors["general.juez"] || ""}</FormHelperText>
@@ -198,7 +200,7 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            <Grid item xs={2}>
+            <Grid item xs={  materia === "Penal" ? 2 : 4  }>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.fechaHecho || ""}
@@ -213,20 +215,22 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            <Grid item xs={2}>
-                <FormControl fullWidth>
-                    <TextField
-                        value={formData?.general?.fechaPresentacion || ""}
-                        label="Fecha de presentación"
-                        type="date"
-                        name="general.fechaPresentacion"
-                        InputLabelProps={{ shrink: true }}
-                        error={!!errors["general.fechaPresentacion"]}
-                        helperText={errors["general.fechaPresentacion"] || ''}
-                        onChange={handleInputChange}
-                    />
-                </FormControl>
-            </Grid>
+            {materia === "Penal" && (
+                <Grid item xs={2}>
+                    <FormControl fullWidth>
+                        <TextField
+                            value={formData?.general?.fechaPresentacion || ""}
+                            label="Fecha de presentación"
+                            type="date"
+                            name="general.fechaPresentacion"
+                            InputLabelProps={{ shrink: true }}
+                            error={!!errors["general.fechaPresentacion"]}
+                            helperText={errors["general.fechaPresentacion"] || ''}
+                            onChange={handleInputChange}
+                        />
+                    </FormControl>
+                </Grid>
+            )}
 
             { /* campos validos unicamente para tipo de juicio expedientillo de control judicial, expedientillo de control de actos de investigación */}
             {(nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación") && (

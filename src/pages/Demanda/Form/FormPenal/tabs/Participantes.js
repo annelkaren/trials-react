@@ -141,7 +141,7 @@ export default function Participantes({
                 </AccordionSummary>
 
                 <AccordionDetails>
-                    <Box sx={{ width: "100%" }}>
+                    <Box sx={{ width: "100%" }} key={index}>
                         <Paper sx={{ width: "100%", mb: 2 }}>
                             <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
                                 <Table stickyHeader sx={{ minWidth: 750 }}>
@@ -161,7 +161,7 @@ export default function Participantes({
                                                     style={{ cursor: "pointer" }}
                                                     onClick={() => handleShowRegister(item, indexElement)}
                                                 >
-                                                    <TableCell>{item.nombre}</TableCell>
+                                                    <TableCell>{item.nombre ? item.nombre + " " + item.apellidoPaterno + " " + item.apellidoMaterno : item.pseudonimo }</TableCell>
                                                     <TableCell>{item.rolStr}</TableCell>
                                                     <TableCell>
                                                         <IconButton

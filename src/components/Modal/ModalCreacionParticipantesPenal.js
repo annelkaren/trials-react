@@ -63,7 +63,6 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
         
 
         if (Object.keys(validationErrors).length === 0) {
-            console.log(participanteSelected);
             
             if(Object.keys(participanteSelected).length > 0){
                 handleUpdateParticipante(participante);

@@ -9,7 +9,7 @@ const urlDocumentos = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/docu
 const urlStatus = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja`;
 const urlPartes = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipopartes`
 const urlTipoAudiencias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`
-const urlJueces = process.env.REACT_APP_TRIALS_API_URL + '/api/core/personas/jueces';
+const urlJueces = process.env.REACT_APP_TRIALS_API_URL + '/api/core/personas/jueces/materia/';
 
 export const getAllMaterias = async (token) => {
   try {
@@ -55,9 +55,9 @@ export const getTipoAudiencias = async (token, materiaId) => {
   }
 };
 
-export const getJuecesByJuzgado = async (token) => {
+export const getJuecesByJuzgado = async (token, materiaId) => {
   try {
-    const response = await axios.get(urlJueces, {
+    const response = await axios.get(urlJueces + materiaId, {
       headers: {
         Authorization: `Bearer ${token}`
       }
