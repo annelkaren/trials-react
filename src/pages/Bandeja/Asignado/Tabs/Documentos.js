@@ -238,7 +238,7 @@ const Documentos = ({  isConsulta }) => {
                         labelId="select-juzgado-label"
                         value={tipoDocumentoSelected || ''}
                         onChange={(e)=>{handleTipoDocumentoChange(e)}}
-                        label="Tipo de documento"
+                        label="Seleccione una opción"
                         required
                     >
                         {tipoDocumentoData.map((tipoDoc) => (
