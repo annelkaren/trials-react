@@ -91,8 +91,9 @@ const ButtonsAccionRapida = ({
                     />
                 </Tooltip>
             }
+            {item.observaciones === ''}
             {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' && 
-                <Tooltip title={item.observaciones}>
+                <Tooltip title={item.observaciones == "" ? "Normal" : item.observaciones}>
                     <FeedbackOutlinedIcon
                       style={{ marginRight: '10px', color: 'red'}}
                         className={item.observaciones == 'Urgente' ? '' : 'icon-color'}

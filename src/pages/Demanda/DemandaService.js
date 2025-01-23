@@ -4,8 +4,12 @@ import axios from "../../api/axiosConfig";
 const urlMaterias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`;
 const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
 const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
+const urlDemandaPenal = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/crear/demandaPenal`;
 const urlDocumentos = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos`;
 const urlStatus = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja`;
+const urlPartes = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipopartes`
+const urlTipoAudiencias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`
+const urlJueces = process.env.REACT_APP_TRIALS_API_URL + '/api/core/personas/jueces/materia/';
 
 export const getAllMaterias = async (token) => {
   try {
@@ -20,6 +24,66 @@ export const getAllMaterias = async (token) => {
     throw error;
   }
 };
+
+export const getTipoParteByTipoJuicio = async (token, tipoJuicioId) => {
+  try {
+    const response = await axios.get(urlPartes + `/tipojuicio/${tipoJuicioId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener las materias:', error);
+    throw error;
+  }
+};
+
+export const getTipoAudiencias = async (token, materiaId) => {
+  try {
+    const response = await axios.get(urlTipoAudiencias + `/materia/${materiaId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los tipos de audiencias:', error);
+    throw error;
+  }
+};
+
+export const getJuecesByJuzgado = async (token, materiaId) => {
+  try {
+    const response = await axios.get(urlJueces + materiaId, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener los tipos de audiencias:', error);
+    throw error;
+  }
+};
+
+export const crearDemandaPenal = async (token, data) => {
+  try {
+    const response = await axios.post(urlDemandaPenal, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al agregar crear demanda:', error);
+    throw error;
+  }
+}
 
 export const getAllTipoJuicio = async (token) => {
   try {

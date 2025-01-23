@@ -2,7 +2,7 @@ import { Box, Button, Grid } from "@mui/material";
 
 const AccionesOnlyButtons = ({ accion1, textoBoton1 = "Guardar", accion2, textoAccion2 = "Cerrar" }) => {
     return (
-        <Grid item xs={12}>
+        <Grid item xs={12} className="static-buttons">
             <Box
                 sx={{
                     display: "flex",

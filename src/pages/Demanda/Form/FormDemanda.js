@@ -1,16 +1,13 @@
 import React, { useState, useContext, useEffect, useRef } from "react";
 import {
   TextField,
-  IconButton,
   Typography,
   Grid,
-  Button,
   Box,
   ToggleButtonGroup,
   ToggleButton,
   Divider,
 } from "@mui/material";
-import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import { addDocumento, getSello } from "../DemandaService";
 import KeycloakConf from "../../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -22,9 +19,7 @@ import {
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import DeleteIcon from "@mui/icons-material/Delete";
 import GenerarDemanda from "./GenerarDemanda";
-import RegistrosAntiguosForm from "../../RegistrosAntiguos/RegistrosAntiguosForm";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 // formularios

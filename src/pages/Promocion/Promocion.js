@@ -10,6 +10,7 @@ import { fetchCarpetaActorDemandado } from '../../shared/services/CarpetaService
 import { addPromocion } from '../../shared/services/DocumentoService';
 import { getSello } from '../Demanda/DemandaService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
+import { hasRole } from "../../shared/Util";
 
 
 export default function Promocion() {
@@ -18,7 +19,7 @@ export default function Promocion() {
   const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [errorMessages, setErrorMessages] = useState({});
-  const [tipoPromocion, setTipoPromocion] = useState({tipoPromocion: ''});
+  const [tipoPromocion, setTipoPromocion] = useState({ tipoPromocion: '' });
   const [modalOpen, setModalOpen] = useState(false);
   const [bandValidate, setBandValidate] = useState(false);
   const [anexos, setAnexos] = useState([]);
@@ -26,8 +27,8 @@ export default function Promocion() {
   const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [file, setFile] = useState(null);
-  const irAruta = '/api/bandeja/promocion';
-
+  const isOficialia = hasRole("CAPTURISTA,OFICIAL_MAYOR_OFICIALIA");
+  const irAruta = isOficialia ? undefined : '/api/bandeja/asignados';
   const [formData, setFormData] = useState({
     expediente: '',
     year: '',
@@ -55,7 +56,7 @@ export default function Promocion() {
 
 
   const handleSubmitFEJ = async () => {
-    if(bandValidate){
+    if (bandValidate) {
       const rules = {
         tipoPromocion: { required: true }
       };
@@ -83,7 +84,7 @@ export default function Promocion() {
 
       setModalOpen(true)
 
-    }else{
+    } else {
       const rules = {
         expediente: { required: true },
         year: { required: true },
@@ -96,10 +97,10 @@ export default function Promocion() {
       }
       setErrorMessages({});
       showSnackbar('Falta validar expediente, año y juzgado', 'error');
-    }  
+    }
 
   };
-  
+
   const handleValidateFEJ = (e) => {
     const rules = {
       expediente: { required: true },
@@ -118,7 +119,7 @@ export default function Promocion() {
 
   const searchCarpeta = async () => {
     try {
-      const data= {
+      const data = {
         "numExpediente": formData.expediente,
         "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
@@ -150,12 +151,12 @@ export default function Promocion() {
       actor: '',
       demandado: ''
     });
-    setTipoPromocion({tipoPromocion: ''});
+    setTipoPromocion({ tipoPromocion: '' });
     setBandValidate(false);
-  }; 
+  };
 
   const handleFileSelect = (selectedFile) => {
-    setFile(selectedFile); 
+    setFile(selectedFile);
   };
   const handleConfirm = async () => {
     const token = await getToken();
@@ -165,12 +166,13 @@ export default function Promocion() {
       anexos: anexos
     };
 
-    if (!file) {
+    if (!file && !isOficialia) {
       showSnackbar("Por favor, carga el archivo antes de continuar", "error");
       return;
     }
     try {
-      let documento = await addPromocion(token, nuevoDocumento, file);
+      file = (isOficialia) ? null : file;
+      let  documento = await addPromocion(token, nuevoDocumento, file);
 
       showSnackbar("Promoción generada con éxito", "success");
 
@@ -180,7 +182,7 @@ export default function Promocion() {
       link.href = window.URL.createObjectURL(blob);
       link.target = "sello.pdf";
       link.click();
-      
+
       clearFields();
     } catch (error) {
       console.error("Error al guardar promoción.");
@@ -203,7 +205,7 @@ export default function Promocion() {
       />
 
       <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado 
+        <FormExpedienteJuzgado
           handleSubmit={handleSubmitFEJ}
           handleValidate={handleValidateFEJ}
           formData={formData}
@@ -214,14 +216,15 @@ export default function Promocion() {
         />
       </Grid>
       {bandValidate && (
-        <FormPromocion 
-          carpeta = {carpeta}
-          tipoPromocion = {tipoPromocion}
-          setTipoPromocion = {setTipoPromocion}
-          errorMessages = {errorMessages}
-          anexos = {anexos}
-          setAnexos = {setAnexos}
+        <FormPromocion
+          carpeta={carpeta}
+          tipoPromocion={tipoPromocion}
+          setTipoPromocion={setTipoPromocion}
+          errorMessages={errorMessages}
+          anexos={anexos}
+          setAnexos={setAnexos}
           onFileSelect={handleFileSelect}
+          isOficialia={isOficialia}
         />
       )}
     </>
