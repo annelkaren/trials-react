@@ -108,7 +108,7 @@ export default function FormDemandaPenal() {
       "general.horaMaterial": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.lugarDisposicion": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
       "general.tipoSolAudiencia": { required: nombreJuicio === "Causas Penales por Orden De Aprehensión" },
-      "general.juez": { required: formData.general.tipoJuzgado === "Enjuiciamiento" },
+      "general.juez": { required: formData.general.tipoJuzgado === "2" },
       "general.tipoAudiencia": { required: true }
     }
 

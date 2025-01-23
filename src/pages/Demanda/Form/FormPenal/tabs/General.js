@@ -133,14 +133,15 @@ export default function General({
                         label="Tipo Juzgado"
                         onChange={handleInputChange}
                     >
-                        <MenuItem value="0">Ejecución</MenuItem>
-                        <MenuItem value="1">Enjuiciamiento</MenuItem>
+                        <MenuItem value="0">Control</MenuItem>
+                        <MenuItem value="1">Ejecución</MenuItem>
+                        <MenuItem value="2">Enjuiciamiento</MenuItem>
                     </Select>
                     <FormHelperText>{errors["general.tipoJuzgado"] || ""}</FormHelperText>
                 </FormControl>
             </Grid>
 
-            {formData.general.tipoJuzgado === "1" && (
+            {formData.general.tipoJuzgado === "2" && (
                 <Grid item xs={4}>
                     <FormControl fullWidth error={!!errors["general.juez"]}>
                         <InputLabel id="demo-simple-select-label">Jueces</InputLabel>
