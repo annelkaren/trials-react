@@ -170,7 +170,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
                                 }}
                                 onClick={handleObtenerAcuseCargado}
                             >
-                                acuerdo.pdf
+                                acuse.pdf
                             </Typography>
 
                         </CardContent>
