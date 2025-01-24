@@ -1,11 +1,11 @@
-import { Autocomplete, Box, Button, Divider, FormControl, FormHelperText, FormLabel, Grid, InputLabel, MenuItem, Select, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import Acciones from "../../components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useContext, useRef } from "react";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import { onlyAlphaNumeric, onlyAlphaNumericSpace, onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
+import {  onlyAlphaNumericSpace, onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
 import { fetchInstitucionesAutoComplete } from "../Instituciones/institucionService";
 import keycloakConf from "../../api/keycloakConf";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
@@ -19,7 +19,6 @@ const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
-    const [modalOpenOficioGenerado, setModalOpenOficioGenerado] = useState(false);
     const [errors, setErrors] = useState({});
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
@@ -61,7 +60,7 @@ const RegistroOficios = () => {
 
         setjuzgados(response);
 
-        if (response.length == 1 || item) {
+        if (response.length === 1 || item) {
             handleJuzgadoChange('', response[0]);
 
             tipoJuicio = "jurisdiccional";
@@ -252,7 +251,7 @@ const RegistroOficios = () => {
         //Aplicamos logica para ver si tiene información ingresada, de ser asi mandamos un modal advirtiendo.
         let informacionVacia = true;
         for (const key of Object.keys(formdata)) {
-            if (key != 'tipoOficio' && formdata[key] != "") {
+            if (key !== 'tipoOficio' && formdata[key] !== "") {
                 informacionVacia = false;
             }
         }
@@ -342,7 +341,7 @@ const RegistroOficios = () => {
                                 groupBy={(option) => option.materia}
                                 value={formdata?.juzgado || null}
                                 onChange={handleJuzgadoChange}
-                                disabled={juzgados.length == 1}
+                                disabled={juzgados.length === 1}
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
