@@ -14,3 +14,6 @@ export const onlyAlphaNumericSpace = (value) => value.normalize('NFC').replace(/
 // Funciones para correos electronicos
 export const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 export const onlyEmail = (email) => email.trim();
+
+//Función para permitir caracteres especiales: 
+export const allowSpecialCharacters = (value) => value.normalize('NFC').replace(/[0-9]/g, '');

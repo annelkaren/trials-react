@@ -14,12 +14,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import {
   onlyNames,
+  allowSpecialCharacters,
   onlyAlphaNumericSpace,
 } from "../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import GenerarDemanda from "./GenerarDemanda";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 // formularios
@@ -35,6 +35,7 @@ import {
   initialDemandadoFisica,
   initialDemandadoMoral,
 } from "./RegistrosDemanda/DemandaUtils/initialStates";
+import Acciones from "../../../components/Acciones/Acciones";
 
 export default function FormDemanda({
   isEditable,
@@ -43,36 +44,19 @@ export default function FormDemanda({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { juicioId, nombreJuicio, materia } = location.state || {};
+  const { juicioId } = location.state || {};
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
   const [modalOpen, setModalOpen] = useState(false);
   const [razonEdicion, setRazonEdicion] = useState("");
   const [isEditAnexos, setIsEditAnexos] = useState(false);
-  const [fechaHoraActual, setFechaHoraActual] = useState({
-    fecha: "",
-    hora: "",
-  });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      setFechaHoraActual({
-        fecha: now.toLocaleDateString(),
-        hora: now.toLocaleTimeString(),
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const [actorFisica, setActorFisica] = useState(initialActorFisica);
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
@@ -125,12 +109,7 @@ export default function FormDemanda({
   // Verifica si estamos en la ruta para poder editar
   const isEditRoute = location.pathname === "/api/workflow/demanda/edit";
 
-  const isDemandaDataComplete =
-    demandaData && demandaData.actor && demandaData.demandado;
-
-  const handleActorTabChange = (event, newValue) => {
-    setActorTab(newValue);
-  };
+  const isDemandaDataComplete = demandaData && demandaData.actor && demandaData.demandado;
 
   const handleDemandadoTabChange = (event, newValue) => {
     if (newValue !== null) {
@@ -165,12 +144,12 @@ export default function FormDemanda({
     apellidoPaternoActor: onlyNames,
     apellidoMaternoActor: onlyNames,
     pseudonimoActor: onlyNames,
-    nombreActorMoral: onlyNames,
+    nombreActorMoral: allowSpecialCharacters,
     nombreDemandado: onlyNames,
     apellidoPaternoDemandado: onlyNames,
     apellidoMaternoDemandado: onlyNames,
     pseudonimoDemandado: onlyNames,
-    nombreDemandadoMoral: onlyNames,
+    nombreDemandadoMoral: allowSpecialCharacters,
   };
 
   const handleInputChange = (e, setStateFunction) => {
@@ -304,7 +283,7 @@ export default function FormDemanda({
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
       anexos: anexos,
-      tipoJuicioId: tipoJuicioId,
+      tipoJuicioId: juicioId,
     };
 
     try {
@@ -343,12 +322,8 @@ export default function FormDemanda({
   };
   return (
     <>
-      <GenerarDemanda
-        handleButtonClick={handleButtonClick}
-        handleClose={handleClose}
-        fechaHoraActual={fechaHoraActual}
-      />
 
+      <Acciones accion1={handleButtonClick} accion2={handleClose}/>
 
       <ConfirmationModal
         open={modalOpen && !isEditAnexos}

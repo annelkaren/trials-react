@@ -1,6 +1,6 @@
 import React from 'react';
 import { Grid, TextField } from '@mui/material';
-import { onlyText } from '../../../../components/Caracteres/caracteresEspeciales';
+import { onlyText, allowSpecialCharacters } from '../../../../components/Caracteres/caracteresEspeciales';
 
 const Demandado = ({
   demandadoTab,
@@ -14,9 +14,9 @@ const Demandado = ({
   materia
 }) => {
 
-  const handleFilteredInputChange = (event, setDemandadoState, fieldName) => {
+  const handleFilteredInputChange = (event, setDemandadoState, fieldName, isPersonaMoral=false) => {
     const { value } = event.target;
-    const filteredValue = onlyText(value); 
+    const filteredValue = isPersonaMoral ? allowSpecialCharacters(value) : onlyText(value); 
     handleInputChange(
       { target: { name: fieldName, value: filteredValue } },
       setDemandadoState,
@@ -97,7 +97,7 @@ const Demandado = ({
               fullWidth
               value={demandadoMoral.nombreDemandadoMoral}
               onChange={(e) =>
-                handleFilteredInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral')
+                handleFilteredInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral', true)
               }
               error={!!errors.nombreDemandadoMoral}
               helperText={errors.nombreDemandadoMoral}
