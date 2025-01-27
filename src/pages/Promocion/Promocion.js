@@ -159,7 +159,6 @@ export default function Promocion() {
     setFile(selectedFile);
   };
   const handleConfirm = async () => {
-    console.log("Entee al metodo");
     
     const token = getToken();
     const nuevoDocumento = {

@@ -1,26 +1,15 @@
 import React, { useState, useContext, useEffect, useRef } from "react";
-import {
-  TextField,
-  Typography,
-  Grid,
-  Box,
-  ToggleButtonGroup,
-  ToggleButton,
-  Divider,
-} from "@mui/material";
+import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider, Autocomplete, Button } from "@mui/material";
 import { addDocumento, getSello } from "../DemandaService";
 import KeycloakConf from "../../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import {
-  onlyNames,
-  allowSpecialCharacters,
-  onlyAlphaNumericSpace,
-} from "../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import EditIcon from '@mui/icons-material/Edit';
 
 // formularios
 import Actor from "./RegistrosDemanda/Actor";
@@ -29,24 +18,20 @@ import Anexo from "./RegistrosDemanda/Anexo";
 // utils
 import { crearActor, crearDemandado } from "./RegistrosDemanda/DemandaUtils/documentoUtils";
 // states
-import { 
-  initialActorFisica,
-  initialActorMoral,
-  initialDemandadoFisica,
-  initialDemandadoMoral,
-} from "./RegistrosDemanda/DemandaUtils/initialStates";
+import { initialActorFisica, initialActorMoral, initialDemandadoFisica, initialDemandadoMoral } from "./RegistrosDemanda/DemandaUtils/initialStates";
 import Acciones from "../../../components/Acciones/Acciones";
 
 export default function FormDemanda({
   isEditable,
   handleEditDemanda,
   demandaData,
-}) {
+  onSave,
+  juicioId,
+  selectCambioDemanda }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { juicioId } = location.state || {};
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
@@ -63,13 +48,13 @@ export default function FormDemanda({
   const [demandadoFisica, setDemandadoFisica] = useState(initialDemandadoFisica);
   const [demandadoMoral, setDemandadoMoral] = useState(initialDemandadoMoral);
 
-
   const [errors, setErrors] = useState({});
   const handleActorToggleChange = (event, newValue) => {
     if (newValue !== null) {
       setActorTab(newValue);
     }
   };
+
   useEffect(() => {
     if (demandaData) {
       // Si la demandaData tiene información, actualiza los estados , este solo es para editar ya que solo trae los valores al form
@@ -105,7 +90,12 @@ export default function FormDemanda({
 
       setAnexos(demandaData.anexos || []);
     }
-  }, [demandaData]);
+
+    onSave(() => handleButtonClick);
+
+  }, [demandaData, onSave]);
+
+
   // Verifica si estamos en la ruta para poder editar
   const isEditRoute = location.pathname === "/api/workflow/demanda/edit";
 
@@ -132,10 +122,7 @@ export default function FormDemanda({
     setAnexos(newAnexos);
 
     const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] =
-      value.length >= 3
-        ? ""
-        : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
   };
 
@@ -223,8 +210,8 @@ export default function FormDemanda({
     );
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+
     if (!validateForm()) return;
 
     const newAnexosErrors = anexos.map((anexo, index) =>
@@ -266,12 +253,12 @@ export default function FormDemanda({
   };
 
   const handleButtonClick = (e) => {
-    e.preventDefault();
+    
 
     if (isEditRoute) {
-      handleSubmitEdicion(); 
+      handleSubmitEdicion();
     } else {
-      handleSubmit(e); 
+      handleSubmit();
     }
   };
 
@@ -320,11 +307,9 @@ export default function FormDemanda({
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
   };
+
   return (
     <>
-
-      <Acciones accion1={handleButtonClick} accion2={handleClose}/>
-
       <ConfirmationModal
         open={modalOpen && !isEditAnexos}
         onClose={() => setModalOpen(false)}
@@ -334,6 +319,7 @@ export default function FormDemanda({
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
+
       <ConfirmationModal
         open={modalOpen && isEditAnexos}
         onClose={() => setModalOpen(false)}
@@ -343,140 +329,144 @@ export default function FormDemanda({
         confirmationButton="Sí, actualizar"
         closeButton="No, cancelar"
       />
-    <Grid className="box-sombra">
-      <Breadcrumbs istitulo="true" className="title2"/>
-      <>
-        <form onSubmit={handleSubmit}>
-          <Grid sx={{ mt: 4 }}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1}>
-                <Typography>Actor: </Typography>
-              </Grid>
 
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={actorTab}
-                  color="primary"
-                  exclusive
-                  onChange={handleActorToggleChange}
-                  fullWidth
-                >
-                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
-            </Grid>
+      <Grid className="box-sombra">
 
-            {/* FORM ACTOR */}
-            <Actor
-              actorTab={actorTab}
-              actorFisica={actorFisica}
-              actorMoral={actorMoral}
-              handleInputChange={handleInputChange}
-              setActorFisica={setActorFisica}
-              setActorMoral={setActorMoral}
-              errors={errors}
-              isEditable={isEditable}
-            />
-            {/* FORM DEMANDADO */}
-            <Divider sx={{ my: 5 }} />
+        {  /* <Breadcrumbs istitulo="true" className="title2" /> */ }
 
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1}>
-                <Typography>Demandado: </Typography>
-              </Grid>
+        {  selectCambioDemanda() }
+        <>
+          <form onSubmit={handleSubmit}>
+            <Grid sx={{ mt: 4 }}>
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={1}>
+                  <Typography>Actor: </Typography>
+                </Grid>
 
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={demandadoTab}
-                  color="primary"
-                  exclusive
-                  onChange={handleDemandadoTabChange}
-                  fullWidth
-                >
-                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
-            </Grid>
-
-            <Demandado
-              demandadoTab={demandadoTab}
-              demandadoFisica={demandadoFisica}
-              demandadoMoral={demandadoMoral}
-              handleInputChange={handleInputChange}
-              setDemandadoFisica={setDemandadoFisica}
-              setDemandadoMoral={setDemandadoMoral}
-              errors={errors}
-              isEditable={isEditable}
-            />
- 
-            {/* MOTIVO EDICIÓN */}
-
-            {isEditRoute && isDemandaDataComplete && (
-              <Grid item xs={12}>
-                <Divider sx={{ my: 5 }} />
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={1}>
-                    <Typography>Motivo edición: </Typography>
-                  </Grid>
-
-                  <Grid item xs={10} mb={2} ml={7}>
-                    <TextField
-                      multiline
-                      placeholder="Motivo edición"
-                      fullWidth
-                      variant="outlined"
-                      value={razonEdicion}
-                      onChange={(e) => {
-                        setRazonEdicion(e.target.value);
-
-                        if (errors.razonEdicion) {
-                          setErrors((prevErrors) => ({
-                            ...prevErrors,
-                            razonEdicion: "",
-                          }));
-                        }
-                      }}
-                      error={!!errors.razonEdicion}
-                      helperText={
-                        <Box display="flex" justifyContent="space-between">
-                          <span>{errors.razonEdicion}</span>
-                          <span>{`${razonEdicion.length}/150 caracteres`}</span>
-                        </Box>
-                      }
-                      inputProps={{ maxLength: 150 }}
-                      required={isEditRoute}
-                    />
-                  </Grid>
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    value={actorTab}
+                    color="primary"
+                    exclusive
+                    onChange={handleActorToggleChange}
+                    fullWidth
+                  >
+                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
                 </Grid>
               </Grid>
-            )}
 
-            <Divider sx={{ my: 5 }} />
-            {/*  */}
+              {/* FORM ACTOR */}
+              <Actor
+                actorTab={actorTab}
+                actorFisica={actorFisica}
+                actorMoral={actorMoral}
+                handleInputChange={handleInputChange}
+                setActorFisica={setActorFisica}
+                setActorMoral={setActorMoral}
+                errors={errors}
+                isEditable={isEditable}
+              />
+              {/* FORM DEMANDADO */}
+              <Divider sx={{ my: 5 }} />
 
-          {/* ANEXOS */}
-            <Grid container spacing={12}>
-              <Grid item xs={12} sm={1} mt={2}>
-                <Typography>Anexos: </Typography>
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={1}>
+                  <Typography>Demandado: </Typography>
+                </Grid>
+
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    value={demandadoTab}
+                    color="primary"
+                    exclusive
+                    onChange={handleDemandadoTabChange}
+                    fullWidth
+                  >
+                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
+                </Grid>
               </Grid>
 
-
-              <Anexo
-                anexos={anexos}
-                handleAnexoChange={handleAnexoChange}
-                handleRemoveAnexo={handleRemoveAnexo}
-                handleAddAnexo={handleAddAnexo}
-                anexosErrors={anexosErrors}
-                anexoRefs={anexoRefs}
+              <Demandado
+                demandadoTab={demandadoTab}
+                demandadoFisica={demandadoFisica}
+                demandadoMoral={demandadoMoral}
+                handleInputChange={handleInputChange}
+                setDemandadoFisica={setDemandadoFisica}
+                setDemandadoMoral={setDemandadoMoral}
+                errors={errors}
+                isEditable={isEditable}
               />
-         
+
+              {/* MOTIVO EDICIÓN */}
+
+              {isEditRoute && isDemandaDataComplete && (
+                <Grid item xs={12}>
+                  <Divider sx={{ my: 5 }} />
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={1}>
+                      <Typography>Motivo edición: </Typography>
+                    </Grid>
+
+                    <Grid item xs={10} mb={2} ml={7}>
+                      <TextField
+                        multiline
+                        placeholder="Motivo edición"
+                        fullWidth
+                        variant="outlined"
+                        value={razonEdicion}
+                        onChange={(e) => {
+                          setRazonEdicion(e.target.value);
+
+                          if (errors.razonEdicion) {
+                            setErrors((prevErrors) => ({
+                              ...prevErrors,
+                              razonEdicion: "",
+                            }));
+                          }
+                        }}
+                        error={!!errors.razonEdicion}
+                        helperText={
+                          <Box display="flex" justifyContent="space-between">
+                            <span>{errors.razonEdicion}</span>
+                            <span>{`${razonEdicion.length}/150 caracteres`}</span>
+                          </Box>
+                        }
+                        inputProps={{ maxLength: 150 }}
+                        required={isEditRoute}
+                      />
+                    </Grid>
+                  </Grid>
+                </Grid>
+              )}
+
+              <Divider sx={{ my: 5 }} />
+              {/*  */}
+
+              {/* ANEXOS */}
+              <Grid container spacing={12}>
+                <Grid item xs={12} sm={1} mt={2}>
+                  <Typography>Anexos: </Typography>
+                </Grid>
+
+
+                <Anexo
+                  anexos={anexos}
+                  handleAnexoChange={handleAnexoChange}
+                  handleRemoveAnexo={handleRemoveAnexo}
+                  handleAddAnexo={handleAddAnexo}
+                  anexosErrors={anexosErrors}
+                  anexoRefs={anexoRefs}
+                />
+
+              </Grid>
             </Grid>
-          </Grid>
-          
-        </form>
-      </>
+
+          </form>
+        </>
       </Grid>
     </>
   );

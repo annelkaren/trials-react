@@ -20,6 +20,8 @@ import RegistroOficios from '../../pages/Oficios/RegistroOficios';
 import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/DigitalizacionOficios';
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
 import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
+import FormDemandaPadre from '../../pages/Demanda/Form/FormDemandaPadre';
+
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
 import CreateJuzgado from '../../pages/Juzgados/CRUD/CreateJuzgado';
@@ -636,6 +638,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <FormDemandaPenal />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/create-demanda',
+        element: (
+          <ProtectedRoute>
+            <FormDemandaPadre />
           </ProtectedRoute>
         )
       }

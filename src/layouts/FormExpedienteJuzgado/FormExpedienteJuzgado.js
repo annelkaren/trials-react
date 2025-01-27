@@ -30,7 +30,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
       const token = getToken();
       const juzgados = mostrarActual ? await fetchJuzgadoActual(token) : await fetchJuzgadosAutocomplete(token, 0, 20);
       setJuzgados(juzgados || []);
-
+      
       if (mostrarActual) {
         setFormData(prevFormData => ({
           ...prevFormData,

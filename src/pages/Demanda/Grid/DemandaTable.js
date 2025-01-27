@@ -7,6 +7,12 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
   const navigate = useNavigate();
 
   const handleCellClick = (nombreJuicio, materia, juicioId) => {
+
+    navigate('/api/workflow/create-demanda', {
+      state: { datos, nombreJuicio, materia, juicioId }
+    })
+
+    return;
     const formDemanda = '/api/workflow/demanda/add';
     const formFamiliar = '/api/workflow/demanda/familiar';
     const formPenal = '/api/workflow/demanda/penal';
@@ -35,20 +41,16 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
     }
   
     // Verificar si es materia familiar (tradicional o no)
-    const materiaFamiliar =
-      materia.toUpperCase() === "FAMILIAR" && nombreJuicio === "Familiar (Tradicional)";
-    const navigateForm =
-      materiaFamiliar
-        ? formDemanda
-        : materia.toUpperCase() === "FAMILIAR"
-        ? formFamiliar
-        : formDemanda;
+    const materiaFamiliar = materia.toUpperCase() === "FAMILIAR" && nombreJuicio === "Familiar (Tradicional)";
+    const navigateForm = materiaFamiliar ? formDemanda : materia.toUpperCase() === "FAMILIAR" ? formFamiliar : formDemanda;
   
     // Seleccionar juicio y navegar al formulario correspondiente
-    onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio, materia });
+    
     navigate(navigateForm, {
-      state: { juicioId, nombreJuicio, materia }
+      state: { juicioId, nombreJuicio, materia, datos }
     });
+    
+    onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio, materia });
   };
   
 
