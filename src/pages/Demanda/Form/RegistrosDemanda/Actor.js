@@ -64,18 +64,6 @@ const Actor = ({
               />
             </Grid>
 
-            {materia === "Penal" && (
-              <Grid item xs={4}>
-                <TextField
-                  label="Pseudónimo"
-                  name="pseudonimoActor"
-                  fullWidth
-                  value={actorFisica.pseudonimoActor}
-                  onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'pseudonimoActor')}
-                  disabled={isEditable}
-                />
-              </Grid>
-            )}
           </Grid>
         )}
 

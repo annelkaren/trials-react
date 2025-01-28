@@ -1,5 +1,5 @@
 import React, { useState, useContext, useEffect, useRef } from "react";
-import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider, Autocomplete, Button } from "@mui/material";
+import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { addDocumento, getSello } from "../DemandaService";
 import KeycloakConf from "../../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -27,7 +27,10 @@ export default function FormDemanda({
   demandaData,
   onSave,
   juicioId,
-  selectCambioDemanda }) {
+  selectCambioDemanda,
+  setSaveLocalStorage,
+  tipoDemandaSeleccionada
+}) {
   const location = useLocation();
   const navigate = useNavigate();
   const { showSnackbar } = useToastAlert();
@@ -90,11 +93,53 @@ export default function FormDemanda({
 
       setAnexos(demandaData.anexos || []);
     }
+  }, [demandaData]);
 
+  useEffect(() => {
     onSave(() => handleButtonClick);
+    setSaveLocalStorage(() => saveInStorage)
+  }, [onSave, setSaveLocalStorage, anexos, actorTab, demandadoTab, actorFisica, actorMoral, demandadoFisica, demandadoMoral])
 
-  }, [demandaData, onSave]);
 
+  useEffect(() => {
+    const demandaRecuperada = JSON.parse(localStorage.getItem('formDemanda'));
+    if (demandaRecuperada) {
+      const {
+        anexos,
+        demandadoTab,
+        actorTab,
+        actorFisica,
+        actorMoral,
+        demandadoFisica,
+        demandadoMoral,
+      } = demandaRecuperada;
+  
+      setAnexos(anexos);
+      setDemandadoTab(demandadoTab);
+      setActorTab(actorTab);
+  
+      setActorFisica(actorTab === 0 ? actorFisica : initialActorFisica);
+      setActorMoral(actorTab === 1 ? actorMoral : initialActorMoral);
+  
+      setDemandadoFisica(demandadoTab === 0 ? demandadoFisica : initialDemandadoFisica);
+      setDemandadoMoral(demandadoTab === 1 ? demandadoMoral : initialDemandadoMoral);
+    }
+  }, [tipoDemandaSeleccionada]);
+
+  //guardar en storage información: 
+  const saveInStorage = () => {
+
+    const data = {
+      anexos: anexos,
+      actorTab: actorTab,
+      demandadoTab: demandadoTab,
+      actorFisica: actorFisica,
+      actorMoral: actorMoral,
+      demandadoFisica: demandadoFisica,
+      demandadoMoral: demandadoMoral
+    }
+    localStorage.setItem('formDemanda', JSON.stringify(data));
+  }
 
   // Verifica si estamos en la ruta para poder editar
   const isEditRoute = location.pathname === "/api/workflow/demanda/edit";
@@ -253,7 +298,7 @@ export default function FormDemanda({
   };
 
   const handleButtonClick = (e) => {
-    
+
 
     if (isEditRoute) {
       handleSubmitEdicion();
@@ -261,6 +306,8 @@ export default function FormDemanda({
       handleSubmit();
     }
   };
+
+
 
   const handleConfirm = async () => {
     const token = await getToken();
@@ -310,6 +357,9 @@ export default function FormDemanda({
 
   return (
     <>
+
+      { /* <Acciones accion1={ handleButtonClick } accion2={ handleClose } /> */}
+
       <ConfirmationModal
         open={modalOpen && !isEditAnexos}
         onClose={() => setModalOpen(false)}
@@ -332,9 +382,9 @@ export default function FormDemanda({
 
       <Grid className="box-sombra">
 
-        {  /* <Breadcrumbs istitulo="true" className="title2" /> */ }
+        {  /* <Breadcrumbs istitulo="true" className="title2" /> */}
 
-        {  selectCambioDemanda() }
+        {selectCambioDemanda()}
         <>
           <form onSubmit={handleSubmit}>
             <Grid sx={{ mt: 4 }}>

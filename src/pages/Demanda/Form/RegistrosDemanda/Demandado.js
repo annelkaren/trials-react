@@ -72,20 +72,7 @@ const Demandado = ({
                 disabled={isEditable}
               />
             </Grid>
-            {materia === "Penal" && (
-              <Grid item xs={4}>
-                <TextField
-                  label="Pseudónimo"
-                  name="pseudonimoDemandado"
-                  fullWidth
-                  value={demandadoFisica.pseudonimoDemandado}
-                  onChange={(e) =>
-                    handleInputChange(e, setDemandadoFisica, 'pseudonimoDemandado')
-                  }
-                  disabled={isEditable}
-                />
-              </Grid>
-            )}
+            
           </Grid>
         )}
 

@@ -4,6 +4,7 @@ import Acciones from "../../../components/Acciones/Acciones";
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
 import EditIcon from '@mui/icons-material/Edit';
 import FormDemanda from "./FormDemanda";
+import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
 
 export default function FormDemandaPadre() {
     const location = useLocation();
@@ -13,6 +14,7 @@ export default function FormDemandaPadre() {
     const [tiposDemandas, setTiposDemandas] = useState([]);
     const [guardarFuncion, setGuardarFuncion] = useState(() => () => { });
     const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(true);
+    const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => {});
 
     useEffect(() => {
         mapTiposJucioGroupByMaterias();
@@ -23,6 +25,11 @@ export default function FormDemandaPadre() {
             renderComponenteDemanda();
         }
     }, [tipoDemandaSeleccionada]);
+
+
+    const saveInStorage = (form) => {
+
+    }
 
     const mapTiposJucioGroupByMaterias = () => {
         let nuevoArray = datos.flatMap(item =>
@@ -52,6 +59,7 @@ export default function FormDemandaPadre() {
     };
 
     const handleChangeTipoDemanda = (event, value) => {
+        saveDemandaLocalStorage();
         setTipoDemandaSeleccionada(value);
     }
 
@@ -61,21 +69,35 @@ export default function FormDemandaPadre() {
             return null; // No renderiza nada si no hay un tipo de demanda seleccionado
         }
 
+        console.log(tipoDemandaSeleccionada);
+        
+
         const demandaGeneral = <FormDemanda
             onSave={setGuardarFuncion}
             juicioId={juicioId}
             nombre={nombreJuicio}
             materia={materia}
-            selectCambioDemanda={renderComponentChangeDemanda} ></FormDemanda>;
+            selectCambioDemanda={renderComponentChangeDemanda}
+            setSaveLocalStorage={setSaveLocalStorage}
+            tipoDemandaSeleccionada={tipoDemandaSeleccionada}></FormDemanda>;
 
+        const demandaFamiliar = <FormDemandaFamiliar 
+            onSave={setGuardarFuncion}
+            juicioId={juicioId}
+            selectCambioDemanda={renderComponentChangeDemanda}
+            data={null}
+            handleEditDemanda={false}
+            setSaveLocalStorage={setSaveLocalStorage}
+            tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+            />
 
         switch (tipoDemandaSeleccionada.nombreMateria.toLowerCase()) {
             case "penal":
-            case "Justicia para adolescentes (ORAL)":
+            case "justicia para adolescentes (oral)":
                 return <p>DEMANDA PENAL</p>
             case "familiar":
                 if (tipoDemandaSeleccionada.nombreTipoSistema === "Oral") {
-                    return <p>DEMANDA FAMILIAR</p>;
+                    return demandaFamiliar;
                 }
                 return demandaGeneral
             default:
