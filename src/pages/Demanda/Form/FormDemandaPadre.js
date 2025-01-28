@@ -5,6 +5,7 @@ import { Autocomplete, Button, Grid, TextField } from "@mui/material";
 import EditIcon from '@mui/icons-material/Edit';
 import FormDemanda from "./FormDemanda";
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
+import FormDemandaPenal from "./FormPenal/FormDemandaPenal";
 
 export default function FormDemandaPadre() {
     const location = useLocation();
@@ -15,6 +16,7 @@ export default function FormDemandaPadre() {
     const [guardarFuncion, setGuardarFuncion] = useState(() => () => { });
     const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(true);
     const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => {});
+    const [cerrarFuncion, setCerrarFuncion] = useState(() => () => {});
 
     useEffect(() => {
         mapTiposJucioGroupByMaterias();
@@ -26,10 +28,6 @@ export default function FormDemandaPadre() {
         }
     }, [tipoDemandaSeleccionada]);
 
-
-    const saveInStorage = (form) => {
-
-    }
 
     const mapTiposJucioGroupByMaterias = () => {
         let nuevoArray = datos.flatMap(item =>
@@ -58,6 +56,15 @@ export default function FormDemandaPadre() {
         }
     };
 
+        // Función para manejar el botón "Guardar"
+        const handleButtonClickClose = () => {
+            if (cerrarFuncion) {
+                cerrarFuncion(); // Llama la función `save` específica del componente hijo.
+            } else {
+                console.log("No se ha definido una función de cerrado específica.");
+            }
+        };
+
     const handleChangeTipoDemanda = (event, value) => {
         saveDemandaLocalStorage();
         setTipoDemandaSeleccionada(value);
@@ -79,22 +86,51 @@ export default function FormDemandaPadre() {
             materia={materia}
             selectCambioDemanda={renderComponentChangeDemanda}
             setSaveLocalStorage={setSaveLocalStorage}
+            setCerrarFuncion={setCerrarFuncion}
             tipoDemandaSeleccionada={tipoDemandaSeleccionada}></FormDemanda>;
 
         const demandaFamiliar = <FormDemandaFamiliar 
             onSave={setGuardarFuncion}
             juicioId={juicioId}
             selectCambioDemanda={renderComponentChangeDemanda}
-            data={null}
             handleEditDemanda={false}
             setSaveLocalStorage={setSaveLocalStorage}
+            setCerrarFuncion={setCerrarFuncion}
             tipoDemandaSeleccionada={tipoDemandaSeleccionada}
             />
-
+        
         switch (tipoDemandaSeleccionada.nombreMateria.toLowerCase()) {
             case "penal":
-            case "justicia para adolescentes (oral)":
-                return <p>DEMANDA PENAL</p>
+            case "justicia para adolescentes":
+                let juicioPadreId = "";
+                let materiaId = "";
+
+                const juicioNombreMap = {
+                    Penal: "Penal",
+                    "Justicia para adolescentes": "Justicia para adolescentes (ORAL)"
+                  };
+
+                const data = datos
+                    .map(element =>  element.juicios)
+                    .flat()
+                    .find(juicio => juicio.nombre.trim() === juicioNombreMap[materia]);
+
+                if(data){
+                    juicioPadreId = data.id;
+                    materiaId = data.materiaRecord.id;
+                }
+                
+                return <FormDemandaPenal 
+                        onSave={setGuardarFuncion}
+                        juicioId={juicioId}
+                        nombreJuicio={nombreJuicio} 
+                        materia={materia}
+                        juicioPadreId={juicioPadreId}
+                        setCerrarFuncion={setCerrarFuncion}
+                        materiaId={materiaId}
+                        />
+
+
             case "familiar":
                 if (tipoDemandaSeleccionada.nombreTipoSistema === "Oral") {
                     return demandaFamiliar;
@@ -137,7 +173,7 @@ export default function FormDemandaPadre() {
 
 
     return (<>
-        <Acciones accion1={handleButtonClick} accion2={() => navigate("/api/workflow/demanda")} />
+        <Acciones accion1={handleButtonClick} accion2={handleButtonClickClose} />
         {renderComponenteDemanda()}
     </>)
 }

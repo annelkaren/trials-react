@@ -23,7 +23,9 @@ export default function FormDemandaFamiliar({
   onSave,
   juicioId,
   selectCambioDemanda,
-  setSaveLocalStorage
+  setSaveLocalStorage,
+  setCerrarFuncion,
+  tipoDemandaSeleccionada
    }) {
 
   const navigate = useNavigate();
@@ -174,9 +176,6 @@ export default function FormDemandaFamiliar({
     'general.cedulaAbogado': onlyAlphaNumeric,
 
   };
-
-
-
 
 
   const validationRules = {
@@ -496,23 +495,9 @@ export default function FormDemandaFamiliar({
     }
   }
 
-  
-
-  return (
-    <>
-
-      { /* <Acciones accion1={data ? actualizarAnexos : handleConfirmSave} accion2={handleClose} /> */ }
-
-      <ConfirmationModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onConfirm={handleButtonSave}
-        title="¿Generar demanda?"
-        message="Se generará una nueva demanda en el sistema."
-        confirmationButton="Sí, generar"
-        closeButton="No, cancelar"
-      />
-      <Grid className="box-sombra ">
+  const formulario = () => {
+    return (<>
+    <Grid className="box-sombra ">
         { selectCambioDemanda() }
         <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
         <form>
@@ -834,7 +819,26 @@ export default function FormDemandaFamiliar({
           </Grid>
         </form>
       </Grid>
+    </>)
+  }
 
+  return (
+    <>
+
+      { /* <Acciones accion1={data ? actualizarAnexos : handleConfirmSave} accion2={handleClose} /> */ }
+
+      <ConfirmationModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleButtonSave}
+        title="¿Generar demanda?"
+        message="Se generará una nueva demanda en el sistema con la siguiente."
+        confirmationButton="Sí, generar"
+        closeButton="No, cancelar"
+        formulario={  () => { formulario() } }
+      />
+      
+      { formulario() }
     </>
   );
 }

@@ -29,6 +29,7 @@ export default function FormDemanda({
   juicioId,
   selectCambioDemanda,
   setSaveLocalStorage,
+  setCerrarFuncion,
   tipoDemandaSeleccionada
 }) {
   const location = useLocation();
@@ -45,6 +46,7 @@ export default function FormDemanda({
   const [modalOpen, setModalOpen] = useState(false);
   const [razonEdicion, setRazonEdicion] = useState("");
   const [isEditAnexos, setIsEditAnexos] = useState(false);
+  const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
 
   const [actorFisica, setActorFisica] = useState(initialActorFisica);
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
@@ -97,7 +99,8 @@ export default function FormDemanda({
 
   useEffect(() => {
     onSave(() => handleButtonClick);
-    setSaveLocalStorage(() => saveInStorage)
+    setSaveLocalStorage(() => saveInStorage);
+    setCerrarFuncion(() => handleClose);
   }, [onSave, setSaveLocalStorage, anexos, actorTab, demandadoTab, actorFisica, actorMoral, demandadoFisica, demandadoMoral])
 
 
@@ -113,14 +116,14 @@ export default function FormDemanda({
         demandadoFisica,
         demandadoMoral,
       } = demandaRecuperada;
-  
+
       setAnexos(anexos);
       setDemandadoTab(demandadoTab);
       setActorTab(actorTab);
-  
+
       setActorFisica(actorTab === 0 ? actorFisica : initialActorFisica);
       setActorMoral(actorTab === 1 ? actorMoral : initialActorMoral);
-  
+
       setDemandadoFisica(demandadoTab === 0 ? demandadoFisica : initialDemandadoFisica);
       setDemandadoMoral(demandadoTab === 1 ? demandadoMoral : initialDemandadoMoral);
     }
@@ -298,16 +301,13 @@ export default function FormDemanda({
   };
 
   const handleButtonClick = (e) => {
-
-
+    setIsPreviewDemanda(true);
     if (isEditRoute) {
       handleSubmitEdicion();
     } else {
       handleSubmit();
     }
   };
-
-
 
   const handleConfirm = async () => {
     const token = await getToken();
@@ -343,17 +343,164 @@ export default function FormDemanda({
   };
 
   const handleClose = () => {
+
     if (isEditRoute) {
       navigate("/api/bandeja/entrada");
     } else {
       navigate("/api/workflow/demanda");
     }
+    localStorage.removeItem('formDemanda');
   };
 
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
   };
+
+  const formulario = () => {
+    return <Grid className="box-sombra">
+
+      {  /* <Breadcrumbs istitulo="true" className="title2" /> */}
+
+      {selectCambioDemanda()}
+      <>
+        <form onSubmit={handleSubmit} disabled>
+          <Grid sx={{ mt: 4 }}>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={1}>
+                <Typography>Actor: </Typography>
+              </Grid>
+
+              <Grid item xs={4} mb={2} ml={7}>
+                <ToggleButtonGroup
+                  value={actorTab}
+                  color="primary"
+                  disabled={isPreviewDemanda}
+                  exclusive
+                  onChange={handleActorToggleChange}
+                  fullWidth
+                >
+                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                </ToggleButtonGroup>
+              </Grid>
+            </Grid>
+
+            {/* FORM ACTOR */}
+            <Actor
+              actorTab={actorTab}
+              actorFisica={actorFisica}
+              actorMoral={actorMoral}
+              handleInputChange={handleInputChange}
+              setActorFisica={setActorFisica}
+              setActorMoral={setActorMoral}
+              errors={errors}
+              isEditable={isEditable || isPreviewDemanda}
+            />
+            {/* FORM DEMANDADO */}
+            <Divider sx={{ my: 5 }} />
+
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={1}>
+                <Typography>Demandado: </Typography>
+              </Grid>
+
+              <Grid item xs={4} mb={2} ml={7}>
+                <ToggleButtonGroup
+                  value={demandadoTab}
+                  color="primary"
+                  exclusive
+                  onChange={handleDemandadoTabChange}
+                  disabled={isPreviewDemanda}
+                  fullWidth
+                >
+                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                </ToggleButtonGroup>
+              </Grid>
+            </Grid>
+
+            <Demandado
+              demandadoTab={demandadoTab}
+              demandadoFisica={demandadoFisica}
+              demandadoMoral={demandadoMoral}
+              handleInputChange={handleInputChange}
+              setDemandadoFisica={setDemandadoFisica}
+              setDemandadoMoral={setDemandadoMoral}
+              errors={errors}
+              isEditable={isEditable || isPreviewDemanda}
+            />
+
+            {/* MOTIVO EDICIÓN */}
+
+            {isEditRoute && isDemandaDataComplete && (
+              <Grid item xs={12}>
+                <Divider sx={{ my: 5 }} />
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={1}>
+                    <Typography>Motivo edición: </Typography>
+                  </Grid>
+
+                  <Grid item xs={10} mb={2} ml={7}>
+                    <TextField
+                      multiline
+                      placeholder="Motivo edición"
+                      fullWidth
+                      variant="outlined"
+                      value={razonEdicion}
+                      onChange={(e) => {
+                        setRazonEdicion(e.target.value);
+
+                        if (errors.razonEdicion) {
+                          setErrors((prevErrors) => ({
+                            ...prevErrors,
+                            razonEdicion: "",
+                          }));
+                        }
+                      }}
+                      error={!!errors.razonEdicion}
+                      helperText={
+                        <Box display="flex" justifyContent="space-between">
+                          <span>{errors.razonEdicion}</span>
+                          <span>{`${razonEdicion.length}/150 caracteres`}</span>
+                        </Box>
+                      }
+                      inputProps={{ maxLength: 150 }}
+                      required={isEditRoute}
+                    />
+                  </Grid>
+                </Grid>
+              </Grid>
+            )}
+
+            <Divider sx={{ my: 5 }} />
+            {/*  */}
+
+            {/* ANEXOS */}
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={1} mt={2}>
+                <Typography>Anexos: </Typography>
+              </Grid>
+
+              <Anexo
+                anexos={anexos}
+                handleAnexoChange={handleAnexoChange}
+                handleRemoveAnexo={handleRemoveAnexo}
+                handleAddAnexo={handleAddAnexo}
+                anexosErrors={anexosErrors}
+                anexoRefs={anexoRefs}
+                isPreviewDemanda={isPreviewDemanda}
+              />
+
+            </Grid>
+          </Grid>
+
+        </form>
+      </>
+    </Grid>
+  }
+
+
 
   return (
     <>
@@ -362,12 +509,13 @@ export default function FormDemanda({
 
       <ConfirmationModal
         open={modalOpen && !isEditAnexos}
-        onClose={() => setModalOpen(false)}
+        onClose={() => { setModalOpen(false); setIsPreviewDemanda(false);  }}
         onConfirm={handleConfirm}
         title="¿Generar demanda?"
         message="Se generará una nueva demanda en el sistema."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
+        formulario= { formulario }
       />
 
       <ConfirmationModal
@@ -380,144 +528,7 @@ export default function FormDemanda({
         closeButton="No, cancelar"
       />
 
-      <Grid className="box-sombra">
-
-        {  /* <Breadcrumbs istitulo="true" className="title2" /> */}
-
-        {selectCambioDemanda()}
-        <>
-          <form onSubmit={handleSubmit}>
-            <Grid sx={{ mt: 4 }}>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={1}>
-                  <Typography>Actor: </Typography>
-                </Grid>
-
-                <Grid item xs={4} mb={2} ml={7}>
-                  <ToggleButtonGroup
-                    value={actorTab}
-                    color="primary"
-                    exclusive
-                    onChange={handleActorToggleChange}
-                    fullWidth
-                  >
-                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                  </ToggleButtonGroup>
-                </Grid>
-              </Grid>
-
-              {/* FORM ACTOR */}
-              <Actor
-                actorTab={actorTab}
-                actorFisica={actorFisica}
-                actorMoral={actorMoral}
-                handleInputChange={handleInputChange}
-                setActorFisica={setActorFisica}
-                setActorMoral={setActorMoral}
-                errors={errors}
-                isEditable={isEditable}
-              />
-              {/* FORM DEMANDADO */}
-              <Divider sx={{ my: 5 }} />
-
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={1}>
-                  <Typography>Demandado: </Typography>
-                </Grid>
-
-                <Grid item xs={4} mb={2} ml={7}>
-                  <ToggleButtonGroup
-                    value={demandadoTab}
-                    color="primary"
-                    exclusive
-                    onChange={handleDemandadoTabChange}
-                    fullWidth
-                  >
-                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                  </ToggleButtonGroup>
-                </Grid>
-              </Grid>
-
-              <Demandado
-                demandadoTab={demandadoTab}
-                demandadoFisica={demandadoFisica}
-                demandadoMoral={demandadoMoral}
-                handleInputChange={handleInputChange}
-                setDemandadoFisica={setDemandadoFisica}
-                setDemandadoMoral={setDemandadoMoral}
-                errors={errors}
-                isEditable={isEditable}
-              />
-
-              {/* MOTIVO EDICIÓN */}
-
-              {isEditRoute && isDemandaDataComplete && (
-                <Grid item xs={12}>
-                  <Divider sx={{ my: 5 }} />
-                  <Grid container spacing={2}>
-                    <Grid item xs={12} sm={1}>
-                      <Typography>Motivo edición: </Typography>
-                    </Grid>
-
-                    <Grid item xs={10} mb={2} ml={7}>
-                      <TextField
-                        multiline
-                        placeholder="Motivo edición"
-                        fullWidth
-                        variant="outlined"
-                        value={razonEdicion}
-                        onChange={(e) => {
-                          setRazonEdicion(e.target.value);
-
-                          if (errors.razonEdicion) {
-                            setErrors((prevErrors) => ({
-                              ...prevErrors,
-                              razonEdicion: "",
-                            }));
-                          }
-                        }}
-                        error={!!errors.razonEdicion}
-                        helperText={
-                          <Box display="flex" justifyContent="space-between">
-                            <span>{errors.razonEdicion}</span>
-                            <span>{`${razonEdicion.length}/150 caracteres`}</span>
-                          </Box>
-                        }
-                        inputProps={{ maxLength: 150 }}
-                        required={isEditRoute}
-                      />
-                    </Grid>
-                  </Grid>
-                </Grid>
-              )}
-
-              <Divider sx={{ my: 5 }} />
-              {/*  */}
-
-              {/* ANEXOS */}
-              <Grid container spacing={12}>
-                <Grid item xs={12} sm={1} mt={2}>
-                  <Typography>Anexos: </Typography>
-                </Grid>
-
-
-                <Anexo
-                  anexos={anexos}
-                  handleAnexoChange={handleAnexoChange}
-                  handleRemoveAnexo={handleRemoveAnexo}
-                  handleAddAnexo={handleAddAnexo}
-                  anexosErrors={anexosErrors}
-                  anexoRefs={anexoRefs}
-                />
-
-              </Grid>
-            </Grid>
-
-          </form>
-        </>
-      </Grid>
+      { formulario() }
     </>
   );
 }
