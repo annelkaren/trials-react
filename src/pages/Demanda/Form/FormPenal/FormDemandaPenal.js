@@ -17,6 +17,7 @@ export default function FormDemandaPenal({
   nombreJuicio, 
   materia,
   juicioPadreId,
+  setCerrarFuncion,
   materiaId
 }) {
   const { getToken } = useContext(keycloakConf);
@@ -56,6 +57,8 @@ export default function FormDemandaPenal({
   useEffect(() => {
     obtenerParticipantes();
     obtenerTipoAudiencias();
+    onSave(() => handleValidateFields );
+    setCerrarFuncion(() => handleClose);
   }, [])
 
 
@@ -117,7 +120,8 @@ export default function FormDemandaPenal({
       "general.juez": { required: formData.general.tipoJuzgado === "2" },
       "general.tipoAudiencia": { required: true }
     }
-
+ 
+    
     let errores = validateFields(formData, rulesFields, showAlertValidate);
 
 
@@ -141,6 +145,7 @@ export default function FormDemandaPenal({
   }
 
   function validarParticipantes() {
+    
     const mensajes = {
       "Victimas": "No es posible registrar la demanda sin victimas.",
       "Imputados": "No es posible registrar la demanda sin imputados.",
@@ -183,6 +188,7 @@ export default function FormDemandaPenal({
       ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio Publico"]),
       terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
     }
+    console.log(data);
     
     const response = await crearDemandaPenal(token, data);
 

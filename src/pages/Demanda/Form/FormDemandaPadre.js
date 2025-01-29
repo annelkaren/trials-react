@@ -76,9 +76,7 @@ export default function FormDemandaPadre() {
             return null; // No renderiza nada si no hay un tipo de demanda seleccionado
         }
 
-        console.log(tipoDemandaSeleccionada);
-        
-
+    
         const demandaGeneral = <FormDemanda
             onSave={setGuardarFuncion}
             juicioId={juicioId}
