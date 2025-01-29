@@ -98,13 +98,17 @@ export default function FormDemanda({
   }, [demandaData]);
 
   useEffect(() => {
-    onSave(() => handleButtonClick);
-    setSaveLocalStorage(() => saveInStorage);
-    setCerrarFuncion(() => handleClose);
+    if (!isEditable) {
+      onSave(() => handleButtonClick);
+      setSaveLocalStorage(() => saveInStorage);
+      setCerrarFuncion(() => handleClose);
+    }
+
   }, [onSave, setSaveLocalStorage, anexos, actorTab, demandadoTab, actorFisica, actorMoral, demandadoFisica, demandadoMoral])
 
 
   useEffect(() => {
+
     const demandaRecuperada = JSON.parse(localStorage.getItem('formDemanda'));
     if (demandaRecuperada) {
       const {
@@ -283,17 +287,21 @@ export default function FormDemanda({
     }
 
     setIsEditAnexos(false);
+    setIsPreviewDemanda(true);
     setModalOpen(true);
+
   };
 
   const handleSubmitEdicion = () => {
     if (!validateForm()) return;
 
+    setIsPreviewDemanda(true);
     setIsEditAnexos(true);
     setModalOpen(true);
   };
 
   const handleConfirmEditAnexos = () => {
+   
     setModalOpen(false);
     handleEditDemanda(anexos, razonEdicion);
 
@@ -301,7 +309,7 @@ export default function FormDemanda({
   };
 
   const handleButtonClick = (e) => {
-    setIsPreviewDemanda(true);
+
     if (isEditRoute) {
       handleSubmitEdicion();
     } else {
@@ -312,12 +320,14 @@ export default function FormDemanda({
   const handleConfirm = async () => {
     const token = await getToken();
 
+    console.log(tipoDemandaSeleccionada);
+
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
       anexos: anexos,
-      tipoJuicioId: juicioId,
+      tipoJuicioId: tipoDemandaSeleccionada.juicioId,
     };
 
     try {
@@ -331,6 +341,7 @@ export default function FormDemanda({
       link.href = window.URL.createObjectURL(blob);
       link.target = "sello.pdf";
       link.click();
+      localStorage.removeItem("formDemanda");
     } catch (error) {
       if (error.response && error.response.data[0]) {
         showSnackbar(error.response.data[0].message, "error");
@@ -358,12 +369,16 @@ export default function FormDemanda({
   };
 
   const formulario = () => {
-    return <Grid className="box-sombra">
+    return <>
 
-      {  /* <Breadcrumbs istitulo="true" className="title2" /> */}
 
-      {selectCambioDemanda()}
-      <>
+      <Grid className="box-sombra">
+
+        {isEditable && (<Breadcrumbs istitulo="true" className="title2" />)}
+
+
+        {!isEditable && (selectCambioDemanda?.())}
+
         <form onSubmit={handleSubmit} disabled>
           <Grid sx={{ mt: 4 }}>
             <Grid container spacing={2}>
@@ -446,6 +461,7 @@ export default function FormDemanda({
                       multiline
                       placeholder="Motivo edición"
                       fullWidth
+                      disabled={isPreviewDemanda}
                       variant="outlined"
                       value={razonEdicion}
                       onChange={(e) => {
@@ -496,8 +512,9 @@ export default function FormDemanda({
           </Grid>
 
         </form>
-      </>
-    </Grid>
+
+      </Grid>
+    </>
   }
 
 
@@ -505,17 +522,17 @@ export default function FormDemanda({
   return (
     <>
 
-      { /* <Acciones accion1={ handleButtonClick } accion2={ handleClose } /> */}
+      {isEditable && (<Acciones accion1={handleButtonClick} accion2={handleClose}></Acciones>)}
 
       <ConfirmationModal
         open={modalOpen && !isEditAnexos}
-        onClose={() => { setModalOpen(false); setIsPreviewDemanda(false);  }}
+        onClose={() => { setModalOpen(false); setIsPreviewDemanda(false); }}
         onConfirm={handleConfirm}
         title="¿Generar demanda?"
         message="Se generará una nueva demanda en el sistema."
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
-        formulario= { formulario }
+        formulario={formulario}
       />
 
       <ConfirmationModal
@@ -526,9 +543,10 @@ export default function FormDemanda({
         message="Se actualizarán los anexos con el motivo de la edición en el sistema."
         confirmationButton="Sí, actualizar"
         closeButton="No, cancelar"
+        formulario={formulario}
       />
 
-      { formulario() }
+      {formulario()}
     </>
   );
 }
