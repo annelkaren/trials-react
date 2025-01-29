@@ -319,9 +319,7 @@ export default function FormDemanda({
 
   const handleConfirm = async () => {
     const token = await getToken();
-
-    console.log(tipoDemandaSeleccionada);
-
+    
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
@@ -533,7 +531,7 @@ export default function FormDemanda({
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
         formulario={formulario}
-      />
+      /> 
 
       <ConfirmationModal
         open={modalOpen && isEditAnexos}

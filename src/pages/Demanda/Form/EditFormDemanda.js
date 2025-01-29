@@ -20,11 +20,14 @@ export default function EditFormDemanda() {
   const isEditable = location.pathname === "/api/workflow/demanda/add";
 
   useEffect(() => {
+    
     const fetchDemanda = async () => {
       const token = getToken();
       if (documentoId && token) {
         try {
           const data = await getDemandaById(token, documentoId);
+          console.log(data);
+          
           setDemandaData(data);
         } catch (error) {
           console.error("Error al obtener la demanda:", error);
