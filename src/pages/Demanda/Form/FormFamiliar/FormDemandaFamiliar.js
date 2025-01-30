@@ -834,6 +834,9 @@ export default function FormDemandaFamiliar({
             )}
           </Grid>
         </form>
+        <Grid item sm={12} mt={2}>
+          <Typography> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
+        </Grid>
       </Grid>
     </>)
   }

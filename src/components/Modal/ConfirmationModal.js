@@ -16,11 +16,12 @@ const ConfirmationModal = ({ open, onClose, onConfirm, message, title, confirmat
       onClose={onClose}
       PaperProps={{
         style: {
-          width: '90%',
-          maxWidth: '90%',
-          height: '90%',
+          width: formulario ? '90%' : '700px' ,
+          maxWidth: formulario ? '90%' : '90vw',
+          height: formulario ? '90%' : 'auto',
           padding: '5px',
           position: 'fixed',
+         
           top: '20px',
         },
       }}

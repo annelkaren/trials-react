@@ -301,7 +301,7 @@ export default function FormDemanda({
   };
 
   const handleConfirmEditAnexos = () => {
-   
+
     setModalOpen(false);
     handleEditDemanda(anexos, razonEdicion);
 
@@ -319,7 +319,7 @@ export default function FormDemanda({
 
   const handleConfirm = async () => {
     const token = await getToken();
-    
+
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
@@ -506,6 +506,7 @@ export default function FormDemanda({
                 isPreviewDemanda={isPreviewDemanda}
               />
 
+
             </Grid>
           </Grid>
 
@@ -531,7 +532,7 @@ export default function FormDemanda({
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
         formulario={formulario}
-      /> 
+      />
 
       <ConfirmationModal
         open={modalOpen && isEditAnexos}
