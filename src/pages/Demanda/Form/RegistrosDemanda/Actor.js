@@ -1,6 +1,6 @@
 import React from 'react';
 import { Grid, TextField } from '@mui/material';
-import { onlyText } from '../../../../components/Caracteres/caracteresEspeciales';
+import { onlyText, allowSpecialCharacters } from '../../../../components/Caracteres/caracteresEspeciales';
 
 const Actor = ({
   actorTab,
@@ -14,11 +14,13 @@ const Actor = ({
   materia
 }) => {
 
-  const handleFilteredInputChange = (event, setActorState, fieldName) => {
-    const { value } = event.target;
-    const filteredValue = onlyText(value); 
+  const handleFilteredInputChange = (event, setActorState, fieldName, isPersonaMoral=false) => {
+
+    const { value } = event.target;    
+    const filteredValue = isPersonaMoral ? allowSpecialCharacters(value) : onlyText(value); 
     handleInputChange({ target: { name: fieldName, value: filteredValue } }, setActorState, fieldName);
   };
+
   return (
     <Grid container spacing={2} mt={1}>
       <Grid sm={1}></Grid>
@@ -62,18 +64,6 @@ const Actor = ({
               />
             </Grid>
 
-            {materia === "Penal" && (
-              <Grid item xs={4}>
-                <TextField
-                  label="Pseudónimo"
-                  name="pseudonimoActor"
-                  fullWidth
-                  value={actorFisica.pseudonimoActor}
-                  onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'pseudonimoActor')}
-                  disabled={isEditable}
-                />
-              </Grid>
-            )}
           </Grid>
         )}
 
@@ -84,7 +74,7 @@ const Actor = ({
               name="nombreActorMoral"
               fullWidth
               value={actorMoral.nombreActorMoral}
-              onChange={(e) => handleFilteredInputChange(e, setActorMoral, 'nombreActorMoral')}
+              onChange={(e) => handleFilteredInputChange(e, setActorMoral, 'nombreActorMoral', true)}
               error={!!errors.nombreActorMoral}
               helperText={errors.nombreActorMoral}
               disabled={isEditable}

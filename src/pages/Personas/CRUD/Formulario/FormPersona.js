@@ -20,7 +20,8 @@ import {
   ListItemIcon,
   ListItemText,
   Paper,
-  Autocomplete
+  Autocomplete,
+  Typography
 } from '@mui/material';
 import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
@@ -953,6 +954,9 @@ const FormPersona = ({ token, onEdit }) => {
             </Grid>
           </>
         )}
+        </Grid>
+        <Grid item sm={12} mt={2}>
+          <Typography> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
         </Grid>
       </Grid>
     </form>

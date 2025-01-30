@@ -99,9 +99,10 @@ const CarpetaTable = ({
                                     hover
                                 >
                                     <TableCell>{item.folio}</TableCell>
-                                    <TableCell>{item.expediente}</TableCell>
+                                    <TableCell>{item.expediente }</TableCell>
                                     <TableCell>
-                                        {item.estatus === "EDICION" ? 'Edición' :
+                                        { item.estaEnJuzgado ? item.estaEnJuzgado :
+                                        item.estatus === "EDICION" ? 'Edición' :
                                             item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}
                                     </TableCell>
                                     <TableCell>{item.materia}</TableCell>
