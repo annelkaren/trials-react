@@ -57,9 +57,13 @@ export default function FormDemandaPenal({
   useEffect(() => {
     obtenerParticipantes();
     obtenerTipoAudiencias();
+    
+  }, []);
+
+  useEffect(() => {
     onSave(() => handleValidateFields );
     setCerrarFuncion(() => handleClose);
-  }, [])
+  }, [formData])
 
 
   const fieldsMap = {
@@ -123,8 +127,7 @@ export default function FormDemandaPenal({
  
     
     let errores = validateFields(formData, rulesFields, showAlertValidate);
-
-
+    
     if (Object.keys(errores).length > 0) {
       let inputName = Object.keys(errores)[0];
       let [tab, campo] = inputName.split(".");
