@@ -72,6 +72,7 @@ import FormDemandaPenal from '../../pages/Demanda/Form/FormPenal/FormDemandaPena
 import Concepto from '../../pages/Conceptos/Concepto';
 import FormConcepto from '../../pages/Conceptos/Form/FormConcepto';
 import EditConcepto from '../../pages/Conceptos/Form/EditConcepto';
+import ReasignacionExpediente from '../../pages/Registro/ReasignacionExpedientes/ReasignacionExpediente';
 
 const router = createBrowserRouter([
   {
@@ -646,6 +647,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <FormDemandaPadre />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/reasignacionExpediente',
+        element: (
+          <ProtectedRoute>
+            <ReasignacionExpediente />
           </ProtectedRoute>
         )
       }
