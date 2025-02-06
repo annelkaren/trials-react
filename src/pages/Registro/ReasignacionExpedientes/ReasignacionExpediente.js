@@ -72,7 +72,7 @@ const ReasignacionExpediente = () => {
     return <>
         <Grid className="box-sombra">
             <Breadcrumbs istitulo="true" className="title2"></Breadcrumbs>
-            <Grid container spacing={2} sx={{ marginTop: 1 }}>
+            <Grid container spacing={1} sx={{ marginTop: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
@@ -132,22 +132,22 @@ const ReasignacionExpediente = () => {
                     />
 
                 </Grid>
+            </Grid>
 
-                <Grid container spacing={2} sx={{ marginTop: 2, marginBottom: 6, marginLeft: 1 }} >
-                    <Grid item xs={12}>
-                        <Button
-                            className='button-validation'
-                            variant="contained"
-                            color="primary"
-                            onClick={handleValidate}
-                        >
-                            Validar
-                        </Button>
-                    </Grid>
+            <Grid container spacing={1} sx={{ marginTop: 2, marginBottom: 6 }} >
+                <Grid item xs={12}>
+                    <Button
+                        className='button-validation'
+                        variant="contained"
+                        color="primary"
+                        onClick={handleValidate}
+                    >
+                        Validar
+                    </Button>
                 </Grid>
             </Grid>
 
-            {Object.keys(carpeta).length > 0 && (
+            {Object.keys(carpeta).length > 0 && (<>
                 <Grid container spacing={1} sx={{ marginTop: 2 }}>
                     <Grid item xs={12} sm={6} md={2}>
                         <Typography>Actor: </Typography>
@@ -166,60 +166,41 @@ const ReasignacionExpediente = () => {
                         </Typography>
                     </Grid>
 
-                    <Box sx={{ marginTop: 2, marginBottom: 2 }}>
-                        <Divider />
-                    </Box>
+
                     <Grid item xs={12} sm={6} md={6}>
-                        <Alert severity="error">
+                        <Alert severity={ carpeta.estadoJuzgado === 'ACTIVE' ? "info" : "error" }>
                             <AlertTitle>Estatus del juzgado</AlertTitle>
-                            {datosValidacion.juzgado.nombre + ' ' + carpeta.estadoJuzgado === 'ACTIVE' ? datosValidacion.juzgado.nombre + "Activo" : "Inactivo"}
+                            { carpeta.estadoJuzgado === 'ACTIVE' ? datosValidacion.juzgado.nombre + " activo" : datosValidacion.juzgado.nombre + " inactivo"}
                         </Alert>
-
                     </Grid>
 
+                </Grid>
 
-                    <Grid container spacing={2} sx={{ marginTop: 2, marginBottom: 6, marginLeft: 1 }} >
-                        <Grid item xs={12}>
-                            <Button
-                                className='button-validation'
-                                variant="contained"
-                                color="primary"
-                                onClick={handleValidate}
-                            >
-                                Reactivar
-                            </Button>
-                        </Grid>
-
-                        <Grid item xs={12}>
-                            <Button
-
-                                className='button-validation'
-                                variant="contained"
-                                color="primary"
-                                onClick={handleValidate}
-                            >
-                                Reasignar
-                            </Button>
-                        </Grid>
-                    </Grid>
-
-
-                    <Stack direction="row" spacing={2} sx={{ marginTop: 2, marginBottom: 6, marginLeft: 1 }} >
-                        <Button className='button-validation'
+                <Grid container spacing={2} sx={{ marginTop: 2}} >
+                    <Grid item xs={12}>
+                        <Button
+                            className='button-validation'
                             variant="contained"
-                            color="primary" onClick={handleValidate}>
+                            color="primary"
+                            onClick={handleValidate}
+                            sx={{ marginRight: 1 }}
+                        >
                             Reactivar
                         </Button>
-                        <Button className='button-validation'
+  
+                        <Button
+                            className='button-validation'
                             variant="contained"
-                            color="primary" onClick={handleValidate}>
+                            color="primary"
+                            onClick={handleValidate}
+                        >
                             Reasignar
                         </Button>
-                    </Stack>
+                    </Grid>
 
 
                 </Grid>
-            )}
+            </>)}
 
 
         </Grid>
