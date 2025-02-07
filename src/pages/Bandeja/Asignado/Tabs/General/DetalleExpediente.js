@@ -76,6 +76,7 @@ const DetalleExpediente = ({  }) => {
   const renderFields = () => {
     switch (tipoMateria) {
       case 'penal':
+      case 'justicia para adolescentes':
         if (tipoSistema === 'oral') 
           return <DetallePenalOralidad formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
         return <DetallePenal formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;

@@ -25,7 +25,7 @@ export default function General({
     useEffect(() => { obtenerJueces(); }, []);
 
     const handleAddAnexo = () => {
-
+        console.log(formData);
         setFormData(prevState => ({
             ...prevState,
             general: {
