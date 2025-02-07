@@ -7,6 +7,7 @@ import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaServ
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { fetchReasignarExpediente } from "./ReasignacionExpedienteService";
 
 const ReasignacionExpediente = () => {
     const [errorMessages, setErrorMessages] = useState([]);
@@ -59,6 +60,17 @@ const ReasignacionExpediente = () => {
 
     const handleConfirmReasignarExpediente = async () => {
         setModalOpen(true);
+    }
+
+    const handleReasignarExpediente = async () => {
+        const token = getToken();
+        console.log(carpeta)
+        const data = { carpetaParentId: carpeta.idCarpeta };
+        
+        const response = await fetchReasignarExpediente(token, data);
+
+        console.log(response);
+        
     }
 
     const loadJuzgados = async () => {
@@ -234,7 +246,7 @@ const ReasignacionExpediente = () => {
         <ConfirmationModal
             open={modalOpen}
             onClose={() => setModalOpen(false)}
-            onConfirm={handleConfirmReasignarExpediente}
+            onConfirm={handleReasignarExpediente}
             title={"Reasignación de expediente " + datosValidacion.expediente}
             message={"¿Realmente desea reasignar este expediente?"}
             confirmationButton={"Sí, reasignar"}
