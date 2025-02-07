@@ -1,16 +1,18 @@
-import { Alert, AlertTitle, Autocomplete, Box, Button, Divider, FormControl, Grid, Stack, TextField, Typography } from "@mui/material";
+import { Alert, AlertTitle, Autocomplete,  Button,  FormControl, Grid, TextField, Typography } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
+import { fetchJuzgadoAllByEstatusInactiveOrActive } from "../../../shared/services/JuzgadosService";
 import keycloakConf from "../../../api/keycloakConf";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from "../../../shared/services/CarpetaService";
+import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 
 const ReasignacionExpediente = () => {
     const [errorMessages, setErrorMessages] = useState([]);
     const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
     const { getToken } = useContext(keycloakConf);
     const [datosValidacion, setDatosValidacion] = useState({
@@ -55,14 +57,15 @@ const ReasignacionExpediente = () => {
         }
     }
 
+    const handleConfirmReasignarExpediente = async () => {
+        setModalOpen(true);
+    }
+
     const loadJuzgados = async () => {
         try {
             const token = getToken();
-            const juzgados = await fetchJuzgadosAutocomplete(token, 0, 20);
+            const juzgados = await fetchJuzgadoAllByEstatusInactiveOrActive(token);
             setJuzgados(juzgados)
-
-            return
-
 
         } catch (error) {
             console.log("Error al obtener los Juzgados");
@@ -166,44 +169,77 @@ const ReasignacionExpediente = () => {
                         </Typography>
                     </Grid>
 
+                    <Grid item xs={12} sm={6} md={6}>
+                        <Alert severity={carpeta.estadoJuzgado === 'ACTIVE' ? "success" : "warning"}>
+                            <AlertTitle>Estatus del juzgado</AlertTitle>
+                            {carpeta.estadoJuzgado === 'ACTIVE' ? datosValidacion.juzgado.nombre + " activo" : datosValidacion.juzgado.nombre + " inactivo"}
+                        </Alert>
+                    </Grid>
 
                     <Grid item xs={12} sm={6} md={6}>
-                        <Alert severity={ carpeta.estadoJuzgado === 'ACTIVE' ? "info" : "error" }>
-                            <AlertTitle>Estatus del juzgado</AlertTitle>
-                            { carpeta.estadoJuzgado === 'ACTIVE' ? datosValidacion.juzgado.nombre + " activo" : datosValidacion.juzgado.nombre + " inactivo"}
+                        <Alert severity={carpeta.estadoCarpeta !== 'Archivo judicial' ? "success" : "warning"}>
+                            <AlertTitle>Estatus del expediente</AlertTitle>
+                            {carpeta.estadoCarpeta}
                         </Alert>
                     </Grid>
 
                 </Grid>
 
-                <Grid container spacing={2} sx={{ marginTop: 2}} >
+                <Grid container spacing={2} sx={{ marginTop: 2 }}>
                     <Grid item xs={12}>
-                        <Button
-                            className='button-validation'
-                            variant="contained"
-                            color="primary"
-                            onClick={handleValidate}
-                            sx={{ marginRight: 1 }}
-                        >
-                            Reactivar
-                        </Button>
-  
-                        <Button
-                            className='button-validation'
-                            variant="contained"
-                            color="primary"
-                            onClick={handleValidate}
-                        >
-                            Reasignar
-                        </Button>
+                        {/* Botón Reactivar */}
+                        {carpeta.estadoJuzgado === "ACTIVE" && carpeta.estadoCarpeta === "Archivo judicial" && (
+                            <Button
+                                className="button-validation"
+                                variant="contained"
+                                color="primary"
+                                onClick={handleValidate}
+                                sx={{ marginRight: 1 }}
+                            >
+                                Reactivar
+                            </Button>
+                        )}
+
+                        {/* Botón Reasignar */}
+                        {carpeta.estadoJuzgado === "INACTIVE" && (
+                            <Button
+                                className="button-validation"
+                                variant="contained"
+                                color="primary"
+                                onClick={handleConfirmReasignarExpediente}
+                            >
+                                Reasignar
+                            </Button>
+                        )}
+
+                        {/* Alerta de estatus */}
+                        {(carpeta.estadoJuzgado === "ACTIVE" || (carpeta.estadoJuzgado === "ACTIVE" && carpeta.estadoCarpeta !== "Archivo judicial")) && (
+                            <Grid item xs={12} >
+                                <Alert severity="warning">
+                                    <AlertTitle>SIn acciones</AlertTitle>
+                                    <Typography variant="body1">
+                                        No es posible relizar ninguna acción de reasignación o reactivación para este expediente.
+                                    </Typography>
+                                </Alert>
+                            </Grid>
+                        )}
                     </Grid>
-
-
                 </Grid>
+
             </>)}
 
 
         </Grid>
+
+        <ConfirmationModal
+            open={modalOpen}
+            onClose={() => setModalOpen(false)}
+            onConfirm={handleConfirmReasignarExpediente}
+            title={"Reasignación de expediente " + datosValidacion.expediente}
+            message={"¿Realmente desea reasignar este expediente?"}
+            confirmationButton={"Sí, reasignar"}
+            closeButton="No, cancelar"
+        />
     </>
 }
 
