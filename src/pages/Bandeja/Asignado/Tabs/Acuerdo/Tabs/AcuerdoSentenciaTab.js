@@ -305,7 +305,7 @@ const AcuerdoSentenciaTab = ({
             <ConfirmationModal
                 open={modalOpenPublicarOficio}
                 onClose={() => setModalOpenPublicarOficio(false)}
-                onConfirm={validacionCampos}
+                onConfirm={ () => { validacionCampos(true) } }
                 title={isSentencia ? "Publicar sentencia" : "Publicar acuerdo"}
                 message={isSentencia ? "Se publicará la sentencia." : "Se publicará el acuerdo."}
                 confirmationButton="Sí, publicar"
