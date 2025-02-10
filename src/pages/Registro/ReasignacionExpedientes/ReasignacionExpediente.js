@@ -7,7 +7,7 @@ import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaServ
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { fetchReasignarExpediente } from "./ReasignacionExpedienteService";
+import { fetchReactivacionExpediente, fetchReasignarExpediente } from "./ReasignacionExpedienteService";
 
 const ReasignacionExpediente = () => {
     const [errorMessages, setErrorMessages] = useState([]);
@@ -16,6 +16,7 @@ const ReasignacionExpediente = () => {
     const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
     const { getToken } = useContext(keycloakConf);
+    const [accion, setAccion] = useState();
     const [datosValidacion, setDatosValidacion] = useState({
         expediente: "",
         year: "",
@@ -58,7 +59,8 @@ const ReasignacionExpediente = () => {
         }
     }
 
-    const handleConfirmReasignarExpediente = async () => {
+    const handleConfirmReasignarExpediente =  (e) => {
+        setAccion(e.target.name)
         setModalOpen(true);
     }
 
@@ -72,12 +74,23 @@ const ReasignacionExpediente = () => {
             }
 
         }catch(e){
-            console.log(e)
             let textError = e.response.data.detail ? e.response.data.detail : "Ha ocurrido un error";
             showSnackbar(textError, "error");
         }
        
-        
+    }
+
+    const handleReactivacionExpediente = async () => {
+        const token = getToken();
+        try {
+            const response = await fetchReactivacionExpediente(token, carpeta.idCarpeta);
+            if(response.carpetaId !== null){
+                showSnackbar("Se ha reasignado el expediente exitosamente", "success");
+            }
+        } catch (e) {
+            let textError = e.response.data.detail ? e.response.data.detail : "Ha ocurrido un error";
+            showSnackbar(textError, "error");
+        }
     }
 
     const loadJuzgados = async () => {
@@ -212,7 +225,8 @@ const ReasignacionExpediente = () => {
                                 className="button-validation"
                                 variant="contained"
                                 color="primary"
-                                onClick={handleValidate}
+                                name="reactivar"
+                                onClick={handleConfirmReasignarExpediente}
                                 sx={{ marginRight: 1 }}
                             >
                                 Reactivar
@@ -225,6 +239,7 @@ const ReasignacionExpediente = () => {
                                 className="button-validation"
                                 variant="contained"
                                 color="primary"
+                                name="reasignar"
                                 onClick={handleConfirmReasignarExpediente}
                             >
                                 Reasignar
@@ -243,10 +258,20 @@ const ReasignacionExpediente = () => {
         <ConfirmationModal
             open={modalOpen}
             onClose={() => setModalOpen(false)}
-            onConfirm={handleReasignarExpediente}
-            title={"Reasignación de expediente " + datosValidacion.expediente}
-            message={"¿Realmente desea reasignar este expediente?"}
-            confirmationButton={"Sí, reasignar"}
+            onConfirm={ 
+                accion === "reasignar" ? handleReasignarExpediente
+                                       : handleReactivacionExpediente
+            }
+            title={
+                accion === "reasignar" ? "Reasignación de expediente " + datosValidacion.expediente
+                                       : "Reactivación de expediente " + datosValidacion.expediente }
+            message={
+                accion === "reasignar" ? "¿Realmente desea reasignar este expediente?"
+                                       : "¿Realmente desea reactivar este expediente?"
+            }
+            confirmationButton={
+                accion === "reasignar" ? "Sí, reasignar" : "Sí, reactivar"
+            }
             closeButton="No, cancelar"
         />
     </>

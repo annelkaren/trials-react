@@ -17,3 +17,18 @@ export const fetchReasignarExpediente = async (token, data) => {
         throw error;
     }
 }
+
+export const fetchReactivacionExpediente = async (token, carpetaId) => {
+    try {
+      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/reactivacionExpediente/${carpetaId}`, null, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      return response;
+    } catch (error) {
+      console.error('Error al cambiar reactivar el expediente:', error);
+      throw error;
+    }
+  };
