@@ -64,12 +64,19 @@ const ReasignacionExpediente = () => {
 
     const handleReasignarExpediente = async () => {
         const token = getToken();
-        console.log(carpeta)
         const data = { carpetaParentId: carpeta.idCarpeta };
-        
-        const response = await fetchReasignarExpediente(token, data);
+        try{
+            const response = await fetchReasignarExpediente(token, data);
+            if(response.carpetaId !== null){
+                showSnackbar("Se ha reasignado el expediente exitosamente", "success");
+            }
 
-        console.log(response);
+        }catch(e){
+            console.log(e)
+            let textError = e.response.data.detail ? e.response.data.detail : "Ha ocurrido un error";
+            showSnackbar(textError, "error");
+        }
+       
         
     }
 
@@ -224,17 +231,7 @@ const ReasignacionExpediente = () => {
                             </Button>
                         )}
 
-                        {/* Alerta de estatus */}
-                        {(carpeta.estadoJuzgado === "ACTIVE" || (carpeta.estadoJuzgado === "ACTIVE" && carpeta.estadoCarpeta !== "Archivo judicial")) && (
-                            <Grid item xs={12} >
-                                <Alert severity="warning">
-                                    <AlertTitle>SIn acciones</AlertTitle>
-                                    <Typography variant="body1">
-                                        No es posible relizar ninguna acción de reasignación o reactivación para este expediente.
-                                    </Typography>
-                                </Alert>
-                            </Grid>
-                        )}
+                       
                     </Grid>
                 </Grid>
 
