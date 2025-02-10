@@ -85,6 +85,10 @@ const ReasignacionExpediente = () => {
         try {
             const response = await fetchReactivacionExpediente(token, carpeta.idCarpeta);
             if(response.carpetaId !== null){
+                setCarpeta((prevState) => ({
+                    ...prevState,
+                    estadoCarpeta: "Recepción"
+                  }));
                 showSnackbar("Se ha reasignado el expediente exitosamente", "success");
             }
         } catch (e) {
