@@ -10,7 +10,7 @@ import { fetchCarpetaActorDemandado } from '../../shared/services/CarpetaService
 import { addPromocion } from '../../shared/services/DocumentoService';
 import { getSello } from '../Demanda/DemandaService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { hasRole } from "../../shared/Util";
+import { convertirExpediente, hasRole } from "../../shared/Util";
 
 
 export default function Promocion() {
@@ -23,7 +23,6 @@ export default function Promocion() {
   const [modalOpen, setModalOpen] = useState(false);
   const [bandValidate, setBandValidate] = useState(false);
   const [anexos, setAnexos] = useState([]);
-  const [displayForm, setDisplayForm] = useState(false);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [file, setFile] = useState(null);
@@ -120,7 +119,7 @@ export default function Promocion() {
   const searchCarpeta = async () => {
     try {
       const data = {
-        "numExpediente": formData.expediente,
+        "numExpediente": convertirExpediente(formData.expediente),
         "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };

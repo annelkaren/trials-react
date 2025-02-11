@@ -10,7 +10,7 @@ import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../shar
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { createApelacion } from "./ApelacionService"; 
 import { getSello } from "../Demanda/DemandaService";
-
+import { convertirExpediente } from "../../shared/Util";
 
 export default function Apelacion() {
   const { getToken } = useContext(keycloakConf);
@@ -72,7 +72,7 @@ export default function Apelacion() {
     let response;
     try {
       const data = {
-        "numExpediente": formData.expediente,
+        "numExpediente": convertirExpediente(formData.expediente),
         "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id,
         "isApelacion": 1

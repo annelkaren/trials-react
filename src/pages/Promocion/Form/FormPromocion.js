@@ -14,7 +14,6 @@ import {
   InputLabel,
 } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import { useLocation } from "react-router-dom";
 import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
 import DeleteIcon from "@mui/icons-material/Delete";
 import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
@@ -30,7 +29,6 @@ export default function FormPromocion({
   isOficialia  
 }) {
   const [isButtonClicked, setIsButtonClicked] = useState(false);
-  const location = useLocation();
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
