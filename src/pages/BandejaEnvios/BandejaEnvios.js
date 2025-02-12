@@ -122,9 +122,11 @@ const BandejaEnvios = () => {
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
-                                <TableCell className="table-header">{Glosario.DestinoFinal}</TableCell>
-                                <TableCell className="table-header">{Glosario.EnviadoA}</TableCell>
+                                <TableCell className="table-header">{Glosario.Salida}</TableCell>
+                                <TableCell className="table-header">{Glosario.Recepcion}</TableCell>
+                                <TableCell className="table-header">{Glosario.Origen}</TableCell>
                                 <TableCell className="table-header">{Glosario.Mensajero}</TableCell>
+                                <TableCell className="table-header">{Glosario.Estatus}</TableCell>
                                 <TableCell className="table-header">{Glosario.Acciones}</TableCell>
                             </TableRow>
                         </TableHead>
@@ -133,15 +135,17 @@ const BandejaEnvios = () => {
                             {oficiosSalida.length > 0 ? (
                                 oficiosSalida.map((oficio) => (
                                     <TableRow key={oficio.id} hover>
-                                        <TableCell>{oficio.destinoFinal}</TableCell>
-                                        <TableCell>{oficio.enviadoA}</TableCell>
+                                        <TableCell>{oficio.salida}</TableCell>
+                                        <TableCell>{oficio.recepcion}</TableCell>
+                                        <TableCell>{oficio.origen}</TableCell>
                                         <TableCell>{oficio.mensajero}</TableCell>
+                                        <TableCell>{oficio.Estatus}</TableCell>
                                         <TableCell>{oficio.acciones}</TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={4} align="center">No hay oficios de salida</TableCell>
+                                    <TableCell colSpan={6} align="center">No hay oficios de salida</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>

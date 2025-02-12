@@ -68,7 +68,10 @@ const Glosario = {
   juicio: "Juicio",
   DestinoFinal: "Destino final",
   EnviadoA: "Enviado a",
-  Mensajero: "Mensajero"
+  Mensajero: "Mensajero",
+  Salida: "Salida",
+  Recepcion: "Recepción"
+  
 };
 
 export default Glosario;
