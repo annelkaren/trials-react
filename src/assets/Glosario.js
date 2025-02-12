@@ -65,7 +65,10 @@ const Glosario = {
   comentarios: "Comentarios",
   concepto: "Concepto",
   dias:"Días de termino",
-  juicio: "Juicio"
+  juicio: "Juicio",
+  DestinoFinal: "Destino final",
+  EnviadoA: "Enviado a",
+  Mensajero: "Mensajero"
 };
 
 export default Glosario;

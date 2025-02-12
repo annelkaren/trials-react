@@ -46,7 +46,8 @@ const breadcrumbConfig = {
     '/api/core/calendarios': 'Calendarios',
     '/api/workflow/archivoJudicial': 'Archivo judicial',
     '/api/core/conceptos': 'Conceptos',
-    '/api/core/conceptos/crear_conceptos': 'Crear concepto'
+    '/api/core/conceptos/crear_conceptos': 'Crear concepto',
+    '/api/workflow/envios': 'Bandeja de envíos'
 
 };
   

@@ -21,6 +21,7 @@ import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/Digitaliza
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
 import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import FormDemandaPadre from '../../pages/Demanda/Form/FormDemandaPadre';
+import BandejaEnvios from '../../pages/BandejaEnvios/BandejaEnvios';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -648,7 +649,16 @@ const router = createBrowserRouter([
             <FormDemandaPadre />
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/workflow/envios',
+        element: (
+          <ProtectedRoute>
+            <BandejaEnvios />
+          </ProtectedRoute>
+        )
       }
+
 
     ],
   },

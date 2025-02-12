@@ -1,0 +1,157 @@
+import { Button, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material"
+import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
+import { useContext, useEffect, useState } from "react";
+import SearchInput from "../../components/Search/SearchInput";
+import Glosario from "../../assets/Glosario";
+import { fetchGetMensajeros } from "./BandejaService";
+import keycloakConf from "../../api/keycloakConf";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+
+const BandejaEnvios = () => {
+    const [tabValue, setTabValue] = useState(0);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [mensajeros, setMensajeros] = useState([]);
+    const [oficiosSalida, setOficiosSalida] = useState([]);
+    const [oficiosEntrada, setOficiosEntrada] = useState([]);
+    const [selected, setSelected] = useState([]);
+    const [errorMessages, setErrorMessages] = useState({});
+    const [encargadosCarrito, setEncargadosCarrito] = useState([]);
+    const { getToken } = useContext(keycloakConf);
+    const [formData, setFormData] = useState({
+        respEntrega: null
+    });
+
+    const handleTabChange = (event, newValue) => {
+        setTabValue(newValue);
+
+    }
+
+    useEffect(() => {
+        loadMensajeros();
+    }, []);
+
+
+    const loadMensajeros = async () => {
+        const token = getToken();
+        const response = await fetchGetMensajeros(token);
+        setMensajeros(response);
+
+    }
+
+    const loadData = () => {
+
+    }
+
+    const handleSubmitSalida = () => {
+
+    }
+
+    const handleVerCarrito = () => {
+
+    }
+
+    const handleResponsableChange = (e) => { }
+
+    return <>
+        <Grid container spacing={2} alignItems="center">
+            <Grid item xs={12} sm={12} md={5}>
+                <Button
+                    type="button"
+                    onClick={handleSubmitSalida}
+                    variant="contained"
+                    className="button-save"
+                    style={{ textTransform: "none" }}
+                >
+                    Cambio de estatus
+                </Button>
+                <Button
+                    className='button-validation'
+                    variant="contained"
+                    onClick={handleVerCarrito}
+                    style={{ marginLeft: "10px", textTransform: "none" }}
+                >
+                    <AddShoppingCartIcon sx={{ mr: 1 }} /> Oficios
+                </Button>
+            </Grid>
+
+            <Grid item xs={12} sm={12} md={4} sx={{ paddingRight: { md: 4, xs: 0 } }}>
+                <FormControl
+                    fullWidth
+                    variant="outlined"
+                    error={!!errorMessages.respEntrega}
+                >
+                    <InputLabel id="select-responsable-entrega-label">Responsable de la entrega</InputLabel>
+                    <Select
+                        labelId="select-responsable-entrega-label"
+                        value={formData?.respEntrega?.id || ""}
+                        onChange={handleResponsableChange}
+                        label="Responsable de la entrega"
+                        required
+                    >
+                        {mensajeros.map((mensajero) => (
+                            <MenuItem key={mensajero.id} value={mensajero.id}>
+                                {mensajero.nombre}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                    {errorMessages.respEntrega && (
+                        <FormHelperText>{errorMessages.respEntrega}</FormHelperText>
+                    )}
+                </FormControl>
+            </Grid>
+
+            <Grid item xs={12} sm={12} md={3}>
+                <SearchInput
+                    placeholder="Buscar folio"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    ariaLabel={"Campo de búsqueda para bandeja de envíos"}
+                    tooltipTitle={"Escriba para buscar"}
+                    onKeyDown={(e) => e.key === "Enter" && loadData()}
+                ></SearchInput>
+            </Grid>
+        </Grid>
+
+        <Grid container>
+            <Grid item xs={12}>
+                <Breadcrumbs istitulo={true} ></Breadcrumbs>
+            </Grid>
+
+            <Grid item xs={12}>
+                <TableContainer sx={{ maxHeight: 600, overflowY: "auto", mt: 2 }}>
+                    <Table stickyHeader sx={{ minWidth: 750 }}>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell className="table-header">{Glosario.DestinoFinal}</TableCell>
+                                <TableCell className="table-header">{Glosario.EnviadoA}</TableCell>
+                                <TableCell className="table-header">{Glosario.Mensajero}</TableCell>
+                                <TableCell className="table-header">{Glosario.Acciones}</TableCell>
+                            </TableRow>
+                        </TableHead>
+
+                        <TableBody>
+                            {oficiosSalida.length > 0 ? (
+                                oficiosSalida.map((oficio) => (
+                                    <TableRow key={oficio.id} hover>
+                                        <TableCell>{oficio.destinoFinal}</TableCell>
+                                        <TableCell>{oficio.enviadoA}</TableCell>
+                                        <TableCell>{oficio.mensajero}</TableCell>
+                                        <TableCell>{oficio.acciones}</TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={4} align="center">No hay oficios de salida</TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Grid>
+
+
+        </Grid>
+    </>
+}
+
+export default BandejaEnvios;
