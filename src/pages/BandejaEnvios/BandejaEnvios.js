@@ -1,9 +1,9 @@
-import { Button, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material"
+import { Button, Checkbox, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material"
 import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 import { useContext, useEffect, useState } from "react";
 import SearchInput from "../../components/Search/SearchInput";
 import Glosario from "../../assets/Glosario";
-import { fetchGetMensajeros } from "./BandejaService";
+import { fetchGetBandejaSalida, fetchGetMensajeros } from "./BandejaService";
 import keycloakConf from "../../api/keycloakConf";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 
@@ -11,12 +11,12 @@ const BandejaEnvios = () => {
     const [tabValue, setTabValue] = useState(0);
     const [searchQuery, setSearchQuery] = useState('');
     const [mensajeros, setMensajeros] = useState([]);
-    const [oficiosSalida, setOficiosSalida] = useState([]);
-    const [oficiosEntrada, setOficiosEntrada] = useState([]);
+    const [bandejaEnvios, setBandejaEnvios] = useState([]);
     const [selected, setSelected] = useState([]);
     const [errorMessages, setErrorMessages] = useState({});
     const [encargadosCarrito, setEncargadosCarrito] = useState([]);
     const { getToken } = useContext(keycloakConf);
+    const [selectedAllBandejaEnviados, setSelectedAllBandejaEnviados] = useState(false);
     const [formData, setFormData] = useState({
         respEntrega: null
     });
@@ -28,6 +28,7 @@ const BandejaEnvios = () => {
 
     useEffect(() => {
         loadMensajeros();
+        loadBandejaEnvios();
     }, []);
 
 
@@ -35,7 +36,13 @@ const BandejaEnvios = () => {
         const token = getToken();
         const response = await fetchGetMensajeros(token);
         setMensajeros(response);
+    }
 
+    const loadBandejaEnvios = async () => {
+        const token = getToken();
+        const response = await fetchGetBandejaSalida(token, "");
+        setBandejaEnvios(response.content);
+        
     }
 
     const loadData = () => {
@@ -122,6 +129,7 @@ const BandejaEnvios = () => {
                     <Table stickyHeader sx={{ minWidth: 750 }}>
                         <TableHead>
                             <TableRow>
+                                <TableCell className="table-header"><Checkbox value={selectedAllBandejaEnviados}></Checkbox></TableCell>
                                 <TableCell className="table-header">{Glosario.Salida}</TableCell>
                                 <TableCell className="table-header">{Glosario.Recepcion}</TableCell>
                                 <TableCell className="table-header">{Glosario.Origen}</TableCell>
@@ -132,15 +140,18 @@ const BandejaEnvios = () => {
                         </TableHead>
 
                         <TableBody>
-                            {oficiosSalida.length > 0 ? (
-                                oficiosSalida.map((oficio) => (
-                                    <TableRow key={oficio.id} hover>
+                            {bandejaEnvios.length > 0 ? (
+                                bandejaEnvios.map((oficio) => (
+                                    <TableRow key={oficio.documentoId} hover>
+                                        <TableCell><Checkbox></Checkbox></TableCell>
                                         <TableCell>{oficio.salida}</TableCell>
                                         <TableCell>{oficio.recepcion}</TableCell>
                                         <TableCell>{oficio.origen}</TableCell>
                                         <TableCell>{oficio.mensajero}</TableCell>
-                                        <TableCell>{oficio.Estatus}</TableCell>
-                                        <TableCell>{oficio.acciones}</TableCell>
+                                        <TableCell>{oficio.estatus}</TableCell>
+                                        <TableCell>
+                                            acciones
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             ) : (
