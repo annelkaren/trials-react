@@ -30,7 +30,7 @@ const demandTypeConfig = {
         fields: [
             { key: "tipoCausa", label: "Tipo de causa", editable: false },
             { key: "juezAsignado", label: "Juez asignado", editable: false },
-            { key: "fechaPresentacion", label: "Fecha de presentación x", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de presentación", editable: false },
             { key: "asunto", label: "Asunto", editable: false },
             { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
         ],

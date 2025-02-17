@@ -405,7 +405,7 @@ const DetallePenalOralidad = ({
           label="Lugar del hecho"
           variant="outlined"
           fullWidth
-          value={formData.nombre}
+          value={formData.lugarHecho}
           onChange={handleChange}
         />
       </Grid>
