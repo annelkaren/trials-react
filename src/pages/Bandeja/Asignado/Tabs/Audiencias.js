@@ -81,7 +81,6 @@ const Audiencias = ({  isConsulta }) => {
     };
 
     const handleCrearAudiencia = () => {
-        console.log("Entra aqui ---> ");
         navigate("/api/bandeja/audiencias/crearAudiencias", {
             state: {
                 item: item,

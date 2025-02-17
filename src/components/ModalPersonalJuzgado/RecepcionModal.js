@@ -21,7 +21,6 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
                 setLoading(true);
                 try {
                     const data = await getAllConceptos(token, item.id);
-                    console.log(data);
                     setConceptos(data);
                 } catch (err) {
                     setError('Error al cargar conceptos');
