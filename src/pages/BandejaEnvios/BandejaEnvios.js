@@ -10,6 +10,7 @@ import AddCartButton from "../../components/Button/AddCartButton";
 import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import HeadBandejaEnvios from "./Grid/HeadBandejaEnvios";
 import TableBandejaEnvios from "./Grid/TableBandejaEnvios";
+import { hasRole } from "../../shared/Util";
 
 const BandejaEnvios = () => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -29,7 +30,11 @@ const BandejaEnvios = () => {
     const { showSnackbar } = useToastAlert();
     useEffect(() => {
         loadMensajeros();
-        loadBandejaEnvios();
+
+        if (hasRole("OFICIAL_MAYOR_OFICIALIA")) {
+            loadBandejaEnvios();
+        }
+
     }, []);
 
 
@@ -41,7 +46,7 @@ const BandejaEnvios = () => {
 
     const loadBandejaEnvios = async () => {
         const token = getToken();
-        
+
         const response = await fetchGetBandejaSalida(
             token,
             page,
@@ -94,9 +99,11 @@ const BandejaEnvios = () => {
                 <Breadcrumbs istitulo={true} ></Breadcrumbs>
             </Grid>
             <Box mb={2} display="flex" alignItems="center">
-                <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
-                    <RefreshButton onClick={loadBandejaEnvios} />
-                </Box>
+                {hasRole("OFICIAL_MAYOR_OFICILIA") && (
+                    <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
+                        <RefreshButton onClick={loadBandejaEnvios} />
+                    </Box>
+                )}
 
                 <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
                     <AddCartButton onClick={addToCarrito} />
@@ -105,15 +112,15 @@ const BandejaEnvios = () => {
 
             <TableBandejaEnvios
                 pageable={pageable}
-                page={page} 
-                setPage={setPage}   
-                rowsPerPage={rowsPerPage}   
-                setRowsPerPage={setRowsPerPage} 
-                bandejaEnvios={bandejaEnvios}   
-                cartItems={cartItems}   
-                setCartItems={setCartItems} 
-                selected={selected} 
-                setSelected={setSelected}   
+                page={page}
+                setPage={setPage}
+                rowsPerPage={rowsPerPage}
+                setRowsPerPage={setRowsPerPage}
+                bandejaEnvios={bandejaEnvios}
+                cartItems={cartItems}
+                setCartItems={setCartItems}
+                selected={selected}
+                setSelected={setSelected}
             />
 
         </Grid>

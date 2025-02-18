@@ -83,7 +83,7 @@ const TableBandejaEnvios = ({
                         <Table stickyHeader sx={{ minWidth: 750 }}>
                             <TableHead>
                                 <TableRow>
-                                    <TableCell className="table-header" padding="checkbox">
+                                    <TableCell className="table-header" padding="checkbox"  align="center">
                                         <Checkbox
                                             indeterminate={
                                                 selected.length > 0 &&
@@ -96,12 +96,12 @@ const TableBandejaEnvios = ({
                                             onChange={handleSelectAll}
                                         />
                                     </TableCell>
-                                    <TableCell className="table-header">{Glosario.Folio}</TableCell>
-                                    <TableCell className="table-header">{Glosario.Destino}</TableCell>
-                                    <TableCell className="table-header">{Glosario.Origen}</TableCell>
-                                    <TableCell className="table-header">{Glosario.Mensajero}</TableCell>
-                                    <TableCell className="table-header">{Glosario.Estatus}</TableCell>
-                                    <TableCell className="table-header">{Glosario.Acciones}</TableCell>
+                                    <TableCell className="table-header"  align="center">{Glosario.Folio}</TableCell>
+                                    <TableCell className="table-header"  align="center">{Glosario.Destino}</TableCell>
+                                    <TableCell className="table-header"  align="center">{Glosario.Origen}</TableCell>
+                                    <TableCell className="table-header"  align="center">{Glosario.Mensajero}</TableCell>
+                                    <TableCell className="table-header"  align="center">{Glosario.Estatus}</TableCell>
+                                    <TableCell className="table-header"  align="center">{Glosario.Acciones}</TableCell>
                                 </TableRow>
                             </TableHead>
 
@@ -117,14 +117,14 @@ const TableBandejaEnvios = ({
                                             selected={isItemSelected}
                                             onClick={() => handleSelectRow(item.documentoId)}
                                         >
-                                            <TableCell padding="checkbox">
+                                            <TableCell padding="checkbox" >
                                                 <Checkbox
                                                     checked={isItemSelected}
                                                     onChange={() => handleSelectRow(item.documentoId)}
                                                 />
                                             </TableCell>
                                             <TableCell align="center">
-                                                {item.folio}
+                                                {item.documentoId}
                                             </TableCell>
                                             <TableCell align="center">
                                                 {item.destino}

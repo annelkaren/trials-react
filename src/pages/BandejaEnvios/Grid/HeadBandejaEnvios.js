@@ -31,17 +31,17 @@ const HeadBandejaEnvios = ({
     useEffect(() => {
         const isOficialMayorJuzgado = hasRole("OFICIAL_MAYOR_JUZGADO") || hasRole("AUXILIAR_OFICIAL_MAYOR_JUZGADO");
         if (isOficialMayorJuzgado) {
-            setEstatusDisponibles([{ id: 0, nombre: "Enviado a la OCP" }])
+            setEstatusDisponibles([{ id: "ENVIADO", nombre: "Enviado a la OCP" }])
             return;
         }
 
         const isOficialMayorOficialia = hasRole("OFICIAL_MAYOR_OFICIALIA");
         if (isOficialMayorOficialia) {
             setEstatusDisponibles([
-                { id: 1, nombre: "Recibido en la OCP" },
-                { id: 2, nombre: "Enviado al destino" },
-                { id: 3, nombre: "Recibido en el destino" },
-                { id: 4, nombre: "Digitalizado" }
+                { id: "RECIBIDO", nombre: "Recibido en la OCP" },
+                { id: "ENVIADO_DESTINO", nombre: "Enviado al destino" },
+                { id: "RECIBIDO_DESTINO", nombre: "Recibido en el destino" },
+                { id: "DIGITALIZADO", nombre: "Digitalizado" }
             ])
             return;
         }
@@ -158,10 +158,6 @@ const HeadBandejaEnvios = ({
                 setEstatusSeleccionado(null);
             } }
             onConfirm={  handleConfirmCambioEstatus }
-            message="¿Está seguro que desea cambiar el estatus de los oficios seleccionados?"
-            title="Cambio de estatus"
-            confirmationButton="Actualizar estatus"
-            closeButton="Cancelar"
             mensajeros={mensajeros}
             estatusDisponibles={estatusDisponibles}
             estatusSeleccionado={estatusSeleccionado}

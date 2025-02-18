@@ -46,7 +46,7 @@ import { Box, Modal, IconButton, Table, TableBody, TableCell, TableContainer, Ta
                   <TableBody>
                     {cartItems.map((item) => (
                       <TableRow key={item.documentoId}>
-                        <TableCell align="center">{item.folio}</TableCell>
+                        <TableCell align="center">{item.documentoId}</TableCell>
                         <TableCell align="center">{item.destino}</TableCell>
                         <TableCell align="center">{item.origen}</TableCell>
                         <TableCell align="center">{item.estatus}</TableCell>
