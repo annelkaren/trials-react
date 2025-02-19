@@ -49,7 +49,7 @@ import { Box, Modal, IconButton, Table, TableBody, TableCell, TableContainer, Ta
                         <TableCell align="center">{item.documentoId}</TableCell>
                         <TableCell align="center">{item.destino}</TableCell>
                         <TableCell align="center">{item.origen}</TableCell>
-                        <TableCell align="center">{item.estatus}</TableCell>
+                        <TableCell align="center">{item.estatusEnvio ? item.estatusEnvio : item.estatusOficio}</TableCell>
                         <TableCell align="center">
                           <IconButton
                             onClick={() => handleRemoveFromCart(item.documentoId)}

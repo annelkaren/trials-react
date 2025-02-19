@@ -1,10 +1,8 @@
 import { Box, Grid } from "@mui/material"
 import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 import { useContext, useEffect, useState } from "react";
-
 import { fetchGetBandejaSalida, fetchGetMensajeros } from "./BandejaEnviosService";
 import keycloakConf from "../../api/keycloakConf";
-
 import RefreshButton from "../../components/Button/RefreshButton";
 import AddCartButton from "../../components/Button/AddCartButton";
 import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
@@ -30,11 +28,7 @@ const BandejaEnvios = () => {
     const { showSnackbar } = useToastAlert();
     useEffect(() => {
         loadMensajeros();
-
-        if (hasRole("OFICIAL_MAYOR_OFICIALIA")) {
-            loadBandejaEnvios();
-        }
-
+        loadBandejaEnvios();
     }, []);
 
 
@@ -45,18 +39,33 @@ const BandejaEnvios = () => {
     }
 
     const loadBandejaEnvios = async () => {
-        const token = getToken();
 
-        const response = await fetchGetBandejaSalida(
-            token,
-            page,
-            rowsPerPage,
-            "",
-            searchQuery
-        );
-        setBandejaEnvios(response.content);
-        setPageable(response.page);
-        setCartItems([]);
+        try {
+            const token = getToken();
+            const response = await fetchGetBandejaSalida(
+                token,
+                page,
+                rowsPerPage,
+                "",
+                searchQuery
+            );
+            setBandejaEnvios(response.content);
+            setPageable(response.page);
+            setCartItems([]);
+
+            if (response.content.length === 0) {
+                showSnackbar('Oficio no encontrado', 'error');
+                return
+            }
+            if(searchQuery !== ""){
+                showSnackbar("Oficio encontrado", "success")
+            }
+            
+        } catch (error) {
+            showSnackbar("Ha ocurrido un error al listar los oficios.", "error")
+        }
+
+
 
     }
 
@@ -99,15 +108,16 @@ const BandejaEnvios = () => {
                 <Breadcrumbs istitulo={true} ></Breadcrumbs>
             </Grid>
             <Box mb={2} display="flex" alignItems="center">
-                {hasRole("OFICIAL_MAYOR_OFICILIA") && (
-                    <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
-                        <RefreshButton onClick={loadBandejaEnvios} />
+                <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
+                    <RefreshButton onClick={loadBandejaEnvios} />
+                </Box>
+
+                {hasRole("OFICIAL_MAYOR_OFICIALIA") && (
+
+                    <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
+                        <AddCartButton onClick={addToCarrito} />
                     </Box>
                 )}
-
-                <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-                    <AddCartButton onClick={addToCarrito} />
-                </Box>
             </Box>
 
             <TableBandejaEnvios
@@ -121,6 +131,7 @@ const BandejaEnvios = () => {
                 setCartItems={setCartItems}
                 selected={selected}
                 setSelected={setSelected}
+                loadBandejaEnvios={loadBandejaEnvios}
             />
 
         </Grid>

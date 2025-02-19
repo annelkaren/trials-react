@@ -74,7 +74,7 @@ const HeadBandejaEnvios = ({
     };
 
     const handleConfirmCambioEstatus = async () => {
-        
+
         const data = {
             oficiosIds: cartItems.map(item => item.documentoId),
             estadoEnvio: estatusSeleccionado,
@@ -82,56 +82,64 @@ const HeadBandejaEnvios = ({
         }
 
         const token = getToken();
-        
+
         try {
             const response = await cambioEstatusBandejaEnviados(token, data);
 
-            if(response.estatus === 200){
+            if (response.estatus === 200) {
                 showSnackbar("Se ha cambiado el estatus correctamente", "success");
-            }else{
+                loadBandejaEnvios();
+            } else {
                 showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
             }
         } catch (error) {
             console.log("Ha ocurrido un error al cambiar el estatus");
             showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
-            
+
         }
-       
-        
-        
+
+
+
     }
 
 
     return <>
 
-        <CarritoBandejaEnvios
-            isModalOpen={isModalOpen}
-            setModalOpen={setModalOpen}
-            cartItems={cartItems}
-            handleRemoveFromCart={handleRemoveFromCart}
-        />
+        {hasRole("OFICIAL_MAYOR_OFICIALIA") && (
+            <CarritoBandejaEnvios
+                isModalOpen={isModalOpen}
+                setModalOpen={setModalOpen}
+                cartItems={cartItems}
+                handleRemoveFromCart={handleRemoveFromCart}
+            />
+        )}
+
 
         <Grid container spacing={2} alignItems="center">
             <Grid item xs={12} sm={12} md={9}>
-                <Button
-                    type="button"
-                    onClick={handleSubmitSalida}
-                    variant="contained"
-                    className="button-save"
-                    style={{ textTransform: "none" }}
-                >
-                    Cambio de estatus
-                </Button>
-                <Button
-                    className='button-validation'
-                    variant="contained"
-                    onClick={handleVerCarrito}
-                    style={{ marginLeft: "10px", textTransform: "none" }}
-                >
-                    <AddShoppingCartIcon sx={{ mr: 1 }} /> Oficios
-                </Button>
-            </Grid>
+                {hasRole("OFICIAL_MAYOR_OFICIALIA") && (
+                    <>
+                        <Button
+                            type="button"
+                            onClick={handleSubmitSalida}
+                            variant="contained"
+                            className="button-save"
+                            style={{ textTransform: "none" }}
+                        >
+                            Cambio de estatus
+                        </Button>
+                        <Button
+                            className='button-validation'
+                            variant="contained"
+                            onClick={handleVerCarrito}
+                            style={{ marginLeft: "10px", textTransform: "none" }}
+                        >
+                            <AddShoppingCartIcon sx={{ mr: 1 }} /> Oficios
+                        </Button>
+                    </>
+                )}
 
+            </Grid>
 
             <Grid item xs={12} sm={12} md={3}>
                 <SearchInput
@@ -153,11 +161,11 @@ const HeadBandejaEnvios = ({
 
         <ModalCambioEstatusEnvios
             open={ModalCambioEstatusEnviosOpen}
-            onClose={() => { 
+            onClose={() => {
                 setModalCambioEstatusEnviosOpen(false);
                 setEstatusSeleccionado(null);
-            } }
-            onConfirm={  handleConfirmCambioEstatus }
+            }}
+            onConfirm={handleConfirmCambioEstatus}
             mensajeros={mensajeros}
             estatusDisponibles={estatusDisponibles}
             estatusSeleccionado={estatusSeleccionado}
