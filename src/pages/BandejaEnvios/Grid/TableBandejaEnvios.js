@@ -61,9 +61,12 @@ const TableBandejaEnvios = ({
     }, []);
 
     const handleCambioEstatusOCP = (item) => {
-
+        console.log(item);
+        
         //Obtenemos el estatus del registro seleccionado y basado en eso filtramos solo los estatus posteriores para evitar que camie a un estatus inferior.  
         const estatusRegistro = estatusGenerales.find(estatus => estatus.nombre === item.estatusEnvio);
+        console.log(estatusRegistro);
+        
         const estatusDisponiblesPorRegistro = estatusGenerales.filter(estatus => estatus.id > estatusRegistro.id);
         setEstatusDisponibles(estatusDisponiblesPorRegistro)
 
@@ -104,8 +107,18 @@ const TableBandejaEnvios = ({
         formData.append("documentoId", documentoId);
         formData.append("file", file);
 
-        const response = await digitalizarAcuseOficioOCP(getToken(), formData);
-        console.log(response);
+        try {
+            const response = await digitalizarAcuseOficioOCP(getToken(), formData);
+            if(response.estatus === 200){
+                showSnackbar("Se ha digitalizado el acuse correctamente", "success");
+
+            }else{
+                showSnackbar("Ha ocurrido un error al digitalizar el documento.", "error")
+            }
+        } catch (error) {
+            showSnackbar("Ha ocurrido un error al digitalizar el documento.", "error")
+        }
+        
 
 
     }

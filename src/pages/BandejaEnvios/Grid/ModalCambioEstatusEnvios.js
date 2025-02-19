@@ -1,4 +1,4 @@
-import {  Button,  Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
+import {  Button,  Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Select, Typography } from "@mui/material";
 
 const ModalCambioEstatusEnvios = ({
     open, onClose, onConfirm,
@@ -40,11 +40,12 @@ const ModalCambioEstatusEnvios = ({
                                 onChange={(e) => setEstatusSeleccionado(e.target.value)}
                             >
                                 {estatusDisponibles.map((option) => (
-                                    <MenuItem key={option.id} value={option.id}>
+                                    <MenuItem key={option.value} value={option.value}>
                                         {option.nombre}
                                     </MenuItem>
                                 ))}
                             </Select>
+                            
                         </FormControl>
                     </Grid>
                     {(estatusSeleccionado === "ENVIADO_DESTINO" || estatusSeleccionado === "RECIBIDO_DESTINO") && (
