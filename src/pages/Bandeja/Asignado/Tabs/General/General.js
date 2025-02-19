@@ -266,7 +266,7 @@ const General = ({ isConsulta }) => {
                     {participante.tipo === "Demandado - Representante legal" && (
                         <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado - Representante legal"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
                     )}
-                    {participante.tipo === "Ministerio Público" && (
+                    {participante.tipo === "Ministerio Publico" && (
                         <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Tercero Involucrado" && (
@@ -278,7 +278,7 @@ const General = ({ isConsulta }) => {
                     {participante.tipo === "Tercero Interesado" && (
                         <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Tercero Interesado"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
-                    {participante.tipo === "Actor - Promovente" && (
+                    {participante.tipo === "Promovente" && (
                         <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Promovente"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Actor - Abogado autorizado, pero no patrono" && (
@@ -294,7 +294,7 @@ const General = ({ isConsulta }) => {
                         <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Representante legal"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {/* Campos mostrados para penal */}
-                    {participante.tipo === "Víctimas" && (
+                    {participante.tipo === "Victimas" && (
                         <TablaActores key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Víctimas"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Imputados" && (
