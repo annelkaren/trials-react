@@ -1,14 +1,17 @@
-import { Box, Checkbox, Grid, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Grid, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import Glosario from "../../../assets/Glosario";
-import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import { hasRole } from "../../../shared/Util";
 import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
-import { cambioEstatusBandejaEnviados } from "../BandejaEnviosService";
+import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "../BandejaEnviosService";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import ModalCambioEstatusEnvios from "./ModalCambioEstatusEnvios";
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import ModalDigitalizacionOCP from "./ModalDigitalizacionOCP";
+import DownloadIcon from '@mui/icons-material/Download';
 
 const TableBandejaEnvios = ({
     pageable,
@@ -17,19 +20,20 @@ const TableBandejaEnvios = ({
     rowsPerPage,
     setRowsPerPage,
     bandejaEnvios,
-    cartItems,
-    setCartItems,
-    selected,
-    setSelected,
-    loadBandejaEnvios
-
+    loadBandejaEnvios,
+    mensajeros
 }) => {
 
-    const isSelected = (id) => selected.indexOf(id) !== -1;
     const [documentoId, setDocumentoId] = useState();
     const [modalCambioEstatus, setModalCambioEstatus] = useState(false);
+    const [openModalDigitalizacion, setOpenModalDigitalizacion] = useState(false);
+    const [estatusSeleccionado, setEstatusSeleccionado] = useState(null);
+    const [mensajeroSeleccionado, setMensajeroSeleccionado] = useState(null);
+    const [estatusDisponibles, setEstatusDisponibles] = useState([]);
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useToastAlert();
+    const [modalCambioEstatusEnviosOpen, setModalCambioEstatusEnviosOpen] = useState(false);
+    const [fileDigitalizacion, setFileDigitalizacion] = useState();
 
     const StyledTableRow = styled(TableRow)(({ theme }) => ({
         "&:nth-of-type(odd)": {
@@ -39,49 +43,71 @@ const TableBandejaEnvios = ({
             border: 0,
         },
     }));
+    const estatusGenerales = [
+        { id: 1, value: "ENVIADO", nombre: "Enviado a la OCP" },
+        { id: 2, value: "RECIBIDO", nombre: "Recibido en la OCP" },
+        { id: 3, value: "ENVIADO_DESTINO", nombre: "Enviado al destino" },
+        { id: 4, value: "RECIBIDO_DESTINO", nombre: "Recibido en el destino" }
+    ]
 
-    const remainingItems = bandejaEnvios.filter((item) => !cartItems.includes(item));
+    useEffect(() => {
+        const isOficialMayorJuzgado = hasRole("OFICIAL_MAYOR_JUZGADO") || hasRole("AUXILIAR_OFICIAL_MAYOR_JUZGADO");
 
-    const handleSelectRow = (id) => {
-        const selectedIndex = selected.indexOf(id);
-        let newSelected = [];
-
-        if (selectedIndex === -1) {
-            newSelected = newSelected.concat(selected, id);
-        } else if (selectedIndex === 0) {
-            newSelected = newSelected.concat(selected.slice(1));
-        } else if (selectedIndex === selected.length) {
-            newSelected = newSelected.concat(selected.slice(0, -1));
-        } else if (selectedIndex > 0) {
-            newSelected = newSelected.concat(
-                selected.slice(0, selectedIndex),
-                selected.slice(selectedIndex + 1)
-            );
+        if (isOficialMayorJuzgado) {
+            setEstatusDisponibles([estatusGenerales.find(estatus => estatus.value === "ENVIADO")]);
+            return;
         }
 
-        setSelected(newSelected);
+    }, []);
+
+    const handleCambioEstatusOCP = (item) => {
+
+        //Obtenemos el estatus del registro seleccionado y basado en eso filtramos solo los estatus posteriores para evitar que camie a un estatus inferior.  
+        const estatusRegistro = estatusGenerales.find(estatus => estatus.nombre === item.estatusEnvio);
+        const estatusDisponiblesPorRegistro = estatusGenerales.filter(estatus => estatus.id > estatusRegistro.id);
+        setEstatusDisponibles(estatusDisponiblesPorRegistro)
+
+        setModalCambioEstatusEnviosOpen(true);
+        setDocumentoId(item.documentoId);
     };
 
-    const handleSelectAll = (event) => {
-        if (event.target.checked) {
-            const newSelecteds = bandejaEnvios.map((item) => item.documentoId);
-            setSelected(newSelecteds);
-        } else {
-            setSelected([]);
+    const handleConfirmCambioEstatusOCP = async () => {
+        const token = getToken();
+        const data = {
+            oficiosIds: [documentoId],
+            estadoEnvio: estatusSeleccionado,
+            mensajero: mensajeroSeleccionado ? mensajeroSeleccionado : null
         }
-    };
 
-    const handleSingleAddCarrito = (documentoId) => {
-        const itemToAdd = bandejaEnvios.find((item) => item.documentoId === documentoId);
-        const isItemInCart = cartItems.some((cartItem) => cartItem.documentoId === documentoId);
-        if (!isItemInCart && itemToAdd) {
-            setCartItems([...cartItems, itemToAdd]);
+        try {
+            const response = await cambioEstatusBandejaEnviados(token, data);
+
+            if (response.estatus === 200) {
+                showSnackbar("Se ha cambiado el estatus correctamente", "success");
+                loadBandejaEnvios();
+            } else {
+                showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
+            }
+        } catch (error) {
+            console.log("Ha ocurrido un error al cambiar el estatus");
+            showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
         }
-    };
+    }
 
-    const handleConfirmCambioEstatus = (documentoId) => {
+    const handleConfirmCambioEstatus = (item) => {
         setModalCambioEstatus(true);
-        setDocumentoId(documentoId);
+        setDocumentoId(item.documentoId);
+    }
+
+    const handleDigitalizarOficioOCP = async (file) => {
+        const formData = new FormData();
+        formData.append("documentoId", documentoId);
+        formData.append("file", file);
+
+        const response = await digitalizarAcuseOficioOCP(getToken(), formData);
+        console.log(response);
+
+
     }
 
     const handleCambioEstatusJuzgados = async () => {
@@ -102,9 +128,24 @@ const TableBandejaEnvios = ({
         } catch (error) {
             console.log("Ha ocurrido un error al cambiar el estatus");
             showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
-
         }
+    }
 
+    const handleDescargarAcuseOficioOCP = async (documentoId) => {
+        try {
+            const response = await obtenerAcuseDocumentoOCP(getToken(), documentoId);
+       
+            let blob = new Blob([response], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = "acuseOficioOCP";
+            link.click();
+            showSnackbar("Se ha descargado el documento correctamente", "success");
+        } catch (error) {
+             showSnackbar("Ha ocurrido un error al descargar el documento", "error");
+        }
+        
+        
     }
 
     return <>
@@ -122,22 +163,6 @@ const TableBandejaEnvios = ({
                         <Table stickyHeader sx={{ minWidth: 750 }}>
                             <TableHead>
                                 <TableRow>
-                                    {hasRole("OFICIAL_MAYOR_OFICIALIA") && (
-                                        <TableCell className="table-header" padding="checkbox" align="center">
-                                            <Checkbox
-                                                indeterminate={
-                                                    selected.length > 0 &&
-                                                    selected.length < remainingItems.length
-                                                }
-                                                checked={
-                                                    remainingItems.length > 0 &&
-                                                    selected.length === remainingItems.length
-                                                }
-                                                onChange={handleSelectAll}
-                                            />
-                                        </TableCell>
-                                    )}
-
                                     <TableCell className="table-header" align="center">{Glosario.Folio}</TableCell>
                                     <TableCell className="table-header" align="center">{Glosario.Destino}</TableCell>
                                     <TableCell className="table-header" align="center">{Glosario.Origen}</TableCell>
@@ -149,28 +174,13 @@ const TableBandejaEnvios = ({
 
                             <TableBody>
 
-                                {remainingItems.map((item) => {
-                                    const isItemSelected = isSelected(item.documentoId);
+                                {bandejaEnvios.map((item) => {
+
                                     return (
                                         <StyledTableRow
                                             key={item.documentoId}
                                             hover
-                                            style={{ cursor: "pointer" }}
-                                            selected={isItemSelected}
-                                            onClick={() => handleSelectRow(item.documentoId)}
                                         >
-
-                                            {hasRole("OFICIAL_MAYOR_OFICIALIA") && (
-                                                <TableCell padding="checkbox" >
-                                                    <Checkbox
-                                                        checked={isItemSelected}
-                                                        onChange={() => handleSelectRow(item.documentoId)}
-                                                    />
-
-                                                </TableCell>
-                                            )}
-
-
                                             <TableCell align="center">
                                                 {item.documentoId}
                                             </TableCell>
@@ -187,26 +197,38 @@ const TableBandejaEnvios = ({
                                                 {item.estatusEnvio ? item.estatusEnvio : item.estatusOficio}
                                             </TableCell>
                                             <TableCell align="center">
-                                                {hasRole("OFICIAL_MAYOR_OFICIALIA") && (
-                                                    <Tooltip title="Agregar al carrito">
-                                                        <AddShoppingCartIcon
-                                                            className="icon-color"
-                                                            onClick={() =>
-                                                                handleSingleAddCarrito(item.documentoId)
-                                                            }
-                                                        />
-                                                    </Tooltip>
-                                                )}
+                                                {
+                                                    ((hasRole("OFICIAL_MAYOR_OFICIALIA") && (item.estatusEnvio !== "Recibido en el destino" && item.estatusEnvio !== "Digitalizado"))
+                                                        || ((hasRole("OFICIAL_MAYOR_JUZGADO") || hasRole("AUXILIAR_OFICIAL_MAYOR_JUZGADO")) && item.estatusEnvio === ""))
+                                                    && (
+                                                        <Tooltip title="Cambiar estatus">
+                                                            <ArrowOutwardIcon
+                                                                className="icon-color"
+                                                                onClick={() => {
+                                                                    hasRole("OFICIAL_MAYOR_OFICIALIA") ? handleCambioEstatusOCP(item) : handleConfirmCambioEstatus(item);
+                                                                }
+                                                                }
+                                                            />
+                                                        </Tooltip>
+                                                    )}
 
-                                                {hasRole("OFICIAL_MAYOR_JUZGADO") && item.estatusEnvio === "" && (
-                                                    <Tooltip title="Cambiar estatus">
-                                                        <ArrowOutwardIcon
-                                                            className="icon-color"
-                                                            onClick={() =>
-                                                                handleConfirmCambioEstatus(item.documentoId)
-                                                            }
-                                                        />
-                                                    </Tooltip>
+                                                {item.estatusEnvio === "Recibido en el destino" && hasRole("OFICIAL_MAYOR_OFICIALIA")
+                                                    && (
+                                                        <Tooltip title="Digitalización">
+                                                            <PictureAsPdfIcon
+                                                                className="icon-color"
+                                                                onClick={() => { setOpenModalDigitalizacion(true); setDocumentoId(item.documentoId); }}
+                                                            />
+                                                        </Tooltip>
+                                                    )}
+
+                                                {item.estatusEnvio === "Digitalizado" && (
+                                                    <Tooltip title="Descargar acuse">
+                                                    <DownloadIcon
+                                                        className="icon-color"
+                                                        onClick={() => { handleDescargarAcuseOficioOCP(item.documentoId) }}
+                                                    />
+                                                </Tooltip>
                                                 )}
 
                                             </TableCell>
@@ -214,14 +236,13 @@ const TableBandejaEnvios = ({
                                     )
                                 })}
 
-                                {remainingItems.length === 0 && (
+                                {bandejaEnvios.length === 0 && (
                                     <TableRow>
                                         <TableCell colSpan={8} align="center">
                                             No hay registros disponibles.
                                         </TableCell>
                                     </TableRow>
                                 )}
-
 
                             </TableBody>
                         </Table>
@@ -249,6 +270,29 @@ const TableBandejaEnvios = ({
 
         />
 
+        <ModalCambioEstatusEnvios
+            open={modalCambioEstatusEnviosOpen}
+            onClose={() => {
+                setModalCambioEstatusEnviosOpen(false);
+                setEstatusSeleccionado(null);
+            }}
+            onConfirm={handleConfirmCambioEstatusOCP}
+            mensajeros={mensajeros}
+            estatusDisponibles={estatusDisponibles}
+            estatusSeleccionado={estatusSeleccionado}
+            setEstatusSeleccionado={setEstatusSeleccionado}
+            mensajeroSeleccionado={mensajeroSeleccionado}
+            setMensajeroSeleccionado={setMensajeroSeleccionado}
+        />
+
+        <ModalDigitalizacionOCP
+            open={openModalDigitalizacion}
+            onClose={() => {
+                setOpenModalDigitalizacion(false);
+            }}
+            onConfirm={(file) => { handleDigitalizarOficioOCP(file); }}
+            setFileDigitalizacion={setFileDigitalizacion}
+        />
 
 
     </>

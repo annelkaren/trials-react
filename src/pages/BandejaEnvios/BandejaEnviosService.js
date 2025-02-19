@@ -19,7 +19,7 @@ export const fetchGetBandejaSalida = async (token, page = 0, size = 10, sort= ''
     
     try {
 
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/api/workflow/bandejaEnvios', {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/api/workflow/bandejaEnvios/', {
             headers: {
                 Authorization: `Bearer ${token}`
             },
@@ -40,7 +40,7 @@ export const fetchGetBandejaSalida = async (token, page = 0, size = 10, sort= ''
 
 export const cambioEstatusBandejaEnviados = async (token, body) => {
     try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios`, body, { 
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios/`, body, { 
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -53,3 +53,41 @@ export const cambioEstatusBandejaEnviados = async (token, body) => {
       throw error;
     }
   };
+
+  export const digitalizarAcuseOficioOCP = async (token, data) => {
+
+    try {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios/digitalizacion`, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al digitalizar el documento:', error);
+        throw error;
+    }
+};
+
+export const obtenerAcuseDocumentoOCP = async(token, documentoId) =>{
+ 
+    try {
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios/digitalizacion/${documentoId}`,{
+        responseType: 'arraybuffer',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+  
+      
+      return response.data;
+  
+    } catch (error) {
+      console.log('Error al descargar el documento: ', error);
+      
+      
+    }
+  
+  }
