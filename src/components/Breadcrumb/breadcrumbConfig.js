@@ -47,6 +47,7 @@ const breadcrumbConfig = {
     '/api/workflow/archivoJudicial': 'Archivo judicial',
     '/api/core/conceptos': 'Conceptos',
     '/api/core/conceptos/crear_conceptos': 'Crear concepto',
+    '/api/workflow/reasignacionExpediente': 'Reasignación de expediente',
     '/api/workflow/envios': 'Bandeja de envíos'
 
 };
