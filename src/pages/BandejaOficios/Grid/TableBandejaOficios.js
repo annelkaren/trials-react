@@ -54,7 +54,6 @@ const TableBandejaOficios = ({
 
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
-    console.log(item);
 
     try {
       const token = getToken();

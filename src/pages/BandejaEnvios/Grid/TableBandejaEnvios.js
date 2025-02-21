@@ -2,7 +2,6 @@ import { Box, Grid, Paper, styled, Table, TableBody, TableCell, TableContainer, 
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import Glosario from "../../../assets/Glosario";
 import { hasRole } from "../../../shared/Util";
-import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
@@ -12,7 +11,9 @@ import ModalCambioEstatusEnvios from "./ModalCambioEstatusEnvios";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ModalDigitalizacionOCP from "./ModalDigitalizacionOCP";
 import DownloadIcon from '@mui/icons-material/Download';
-
+import SendIcon from '@mui/icons-material/Send';
+import ApprovalIcon from "@mui/icons-material/Approval";
+import { obtenerOficioCargado } from "../../Oficios/RegistroOficiosService";
 const TableBandejaEnvios = ({
     pageable,
     page,
@@ -62,11 +63,11 @@ const TableBandejaEnvios = ({
 
     const handleCambioEstatusOCP = (item) => {
         console.log(item);
-        
+
         //Obtenemos el estatus del registro seleccionado y basado en eso filtramos solo los estatus posteriores para evitar que camie a un estatus inferior.  
         const estatusRegistro = estatusGenerales.find(estatus => estatus.nombre === item.estatusEnvio);
         console.log(estatusRegistro);
-        
+
         const estatusDisponiblesPorRegistro = estatusGenerales.filter(estatus => estatus.id > estatusRegistro.id);
         setEstatusDisponibles(estatusDisponiblesPorRegistro)
 
@@ -109,16 +110,17 @@ const TableBandejaEnvios = ({
 
         try {
             const response = await digitalizarAcuseOficioOCP(getToken(), formData);
-            if(response.estatus === 200){
+            if (response.estatus === 200) {
                 showSnackbar("Se ha digitalizado el acuse correctamente", "success");
+                loadBandejaEnvios();
 
-            }else{
+            } else {
                 showSnackbar("Ha ocurrido un error al digitalizar el documento.", "error")
             }
         } catch (error) {
             showSnackbar("Ha ocurrido un error al digitalizar el documento.", "error")
         }
-        
+
 
 
     }
@@ -147,7 +149,7 @@ const TableBandejaEnvios = ({
     const handleDescargarAcuseOficioOCP = async (documentoId) => {
         try {
             const response = await obtenerAcuseDocumentoOCP(getToken(), documentoId);
-       
+
             let blob = new Blob([response], { type: "application/pdf" });
             let link = document.createElement("a");
             link.href = window.URL.createObjectURL(blob);
@@ -155,11 +157,30 @@ const TableBandejaEnvios = ({
             link.click();
             showSnackbar("Se ha descargado el documento correctamente", "success");
         } catch (error) {
-             showSnackbar("Ha ocurrido un error al descargar el documento", "error");
+            showSnackbar("Ha ocurrido un error al descargar el documento", "error");
         }
-        
-        
+
+
     }
+
+    const handleShowOficio = async (item) => {
+
+        try {
+            const token = getToken();
+
+            let documento = await obtenerOficioCargado(token, item.documentoId);
+
+            let blob = new Blob([documento], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = "oficio.pdf";
+            link.click();
+
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+            showSnackbar("¡Algo salió mal!", "error");
+        }
+    };
 
     return <>
         <Grid item xs={12}>
@@ -210,12 +231,23 @@ const TableBandejaEnvios = ({
                                                 {item.estatusEnvio ? item.estatusEnvio : item.estatusOficio}
                                             </TableCell>
                                             <TableCell align="center">
+                                                <Tooltip title="Oficio cargado">
+                                                    <ApprovalIcon
+                                                        style={{ marginRight: '10px' }}
+                                                        className="icon-color"
+                                                        onClick={(event) => {
+                                                            event.stopPropagation();
+                                                            handleShowOficio(item);
+
+                                                        }}
+                                                    />
+                                                </Tooltip>
                                                 {
                                                     ((hasRole("OFICIAL_MAYOR_OFICIALIA") && (item.estatusEnvio !== "Recibido en el destino" && item.estatusEnvio !== "Digitalizado"))
                                                         || ((hasRole("OFICIAL_MAYOR_JUZGADO") || hasRole("AUXILIAR_OFICIAL_MAYOR_JUZGADO")) && item.estatusEnvio === ""))
                                                     && (
                                                         <Tooltip title="Cambiar estatus">
-                                                            <ArrowOutwardIcon
+                                                            <SendIcon
                                                                 className="icon-color"
                                                                 onClick={() => {
                                                                     hasRole("OFICIAL_MAYOR_OFICIALIA") ? handleCambioEstatusOCP(item) : handleConfirmCambioEstatus(item);
@@ -237,11 +269,11 @@ const TableBandejaEnvios = ({
 
                                                 {item.estatusEnvio === "Digitalizado" && (
                                                     <Tooltip title="Descargar acuse">
-                                                    <DownloadIcon
-                                                        className="icon-color"
-                                                        onClick={() => { handleDescargarAcuseOficioOCP(item.documentoId) }}
-                                                    />
-                                                </Tooltip>
+                                                        <DownloadIcon
+                                                            className="icon-color"
+                                                            onClick={() => { handleDescargarAcuseOficioOCP(item.documentoId) }}
+                                                        />
+                                                    </Tooltip>
                                                 )}
 
                                             </TableCell>
