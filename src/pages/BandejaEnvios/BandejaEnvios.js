@@ -44,7 +44,7 @@ const BandejaEnvios = () => {
             setBandejaEnvios(response.content);
             setPageable(response.page);
 
-            if (response.content.length === 0) {
+            if (response.content.length === 0 && searchQuery !== "") {
                 showSnackbar('Oficio no encontrado', 'error');
                 return
             }
