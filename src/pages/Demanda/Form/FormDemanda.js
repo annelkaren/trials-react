@@ -1,26 +1,15 @@
 import React, { useState, useContext, useEffect, useRef } from "react";
-import {
-  TextField,
-  Typography,
-  Grid,
-  Box,
-  ToggleButtonGroup,
-  ToggleButton,
-  Divider,
-} from "@mui/material";
+import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { addDocumento, getSello } from "../DemandaService";
 import KeycloakConf from "../../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import {
-  onlyNames,
-  onlyAlphaNumericSpace,
-} from "../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import GenerarDemanda from "./GenerarDemanda";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import EditIcon from '@mui/icons-material/Edit';
 
 // formularios
 import Actor from "./RegistrosDemanda/Actor";
@@ -29,56 +18,40 @@ import Anexo from "./RegistrosDemanda/Anexo";
 // utils
 import { crearActor, crearDemandado } from "./RegistrosDemanda/DemandaUtils/documentoUtils";
 // states
-import { 
-  initialActorFisica,
-  initialActorMoral,
-  initialDemandadoFisica,
-  initialDemandadoMoral,
-} from "./RegistrosDemanda/DemandaUtils/initialStates";
+import { initialActorFisica, initialActorMoral, initialDemandadoFisica, initialDemandadoMoral } from "./RegistrosDemanda/DemandaUtils/initialStates";
+import Acciones from "../../../components/Acciones/Acciones";
 
 export default function FormDemanda({
   isEditable,
   handleEditDemanda,
   demandaData,
+  onSave,
+  juicioId,
+  selectCambioDemanda,
+  setSaveLocalStorage,
+  setCerrarFuncion,
+  tipoDemandaSeleccionada
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { juicioId, nombreJuicio, materia } = location.state || {};
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
   const [modalOpen, setModalOpen] = useState(false);
   const [razonEdicion, setRazonEdicion] = useState("");
   const [isEditAnexos, setIsEditAnexos] = useState(false);
-  const [fechaHoraActual, setFechaHoraActual] = useState({
-    fecha: "",
-    hora: "",
-  });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      setFechaHoraActual({
-        fecha: now.toLocaleDateString(),
-        hora: now.toLocaleTimeString(),
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
+  const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
 
   const [actorFisica, setActorFisica] = useState(initialActorFisica);
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
   const [demandadoFisica, setDemandadoFisica] = useState(initialDemandadoFisica);
   const [demandadoMoral, setDemandadoMoral] = useState(initialDemandadoMoral);
-
 
   const [errors, setErrors] = useState({});
   const handleActorToggleChange = (event, newValue) => {
@@ -86,6 +59,7 @@ export default function FormDemanda({
       setActorTab(newValue);
     }
   };
+
   useEffect(() => {
     if (demandaData) {
       // Si la demandaData tiene información, actualiza los estados , este solo es para editar ya que solo trae los valores al form
@@ -122,15 +96,62 @@ export default function FormDemanda({
       setAnexos(demandaData.anexos || []);
     }
   }, [demandaData]);
+
+  useEffect(() => {
+    if (!isEditable) {
+      onSave(() => handleButtonClick);
+      setSaveLocalStorage(() => saveInStorage);
+      setCerrarFuncion(() => handleClose);
+    }
+
+  }, [onSave, setSaveLocalStorage, anexos, actorTab, demandadoTab, actorFisica, actorMoral, demandadoFisica, demandadoMoral])
+
+
+  useEffect(() => {
+
+    const demandaRecuperada = JSON.parse(localStorage.getItem('formDemanda'));
+    if (demandaRecuperada) {
+      const {
+        anexos,
+        demandadoTab,
+        actorTab,
+        actorFisica,
+        actorMoral,
+        demandadoFisica,
+        demandadoMoral,
+      } = demandaRecuperada;
+
+      setAnexos(anexos);
+      setDemandadoTab(demandadoTab);
+      setActorTab(actorTab);
+
+      setActorFisica(actorTab === 0 ? actorFisica : initialActorFisica);
+      setActorMoral(actorTab === 1 ? actorMoral : initialActorMoral);
+
+      setDemandadoFisica(demandadoTab === 0 ? demandadoFisica : initialDemandadoFisica);
+      setDemandadoMoral(demandadoTab === 1 ? demandadoMoral : initialDemandadoMoral);
+    }
+  }, [tipoDemandaSeleccionada]);
+
+  //guardar en storage información: 
+  const saveInStorage = () => {
+
+    const data = {
+      anexos: anexos,
+      actorTab: actorTab,
+      demandadoTab: demandadoTab,
+      actorFisica: actorFisica,
+      actorMoral: actorMoral,
+      demandadoFisica: demandadoFisica,
+      demandadoMoral: demandadoMoral
+    }
+    localStorage.setItem('formDemanda', JSON.stringify(data));
+  }
+
   // Verifica si estamos en la ruta para poder editar
   const isEditRoute = location.pathname === "/api/workflow/demanda/edit";
 
-  const isDemandaDataComplete =
-    demandaData && demandaData.actor && demandaData.demandado;
-
-  const handleActorTabChange = (event, newValue) => {
-    setActorTab(newValue);
-  };
+  const isDemandaDataComplete = demandaData && demandaData.actor && demandaData.demandado;
 
   const handleDemandadoTabChange = (event, newValue) => {
     if (newValue !== null) {
@@ -153,10 +174,7 @@ export default function FormDemanda({
     setAnexos(newAnexos);
 
     const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] =
-      value.length >= 3
-        ? ""
-        : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
   };
 
@@ -165,12 +183,12 @@ export default function FormDemanda({
     apellidoPaternoActor: onlyNames,
     apellidoMaternoActor: onlyNames,
     pseudonimoActor: onlyNames,
-    nombreActorMoral: onlyNames,
+    nombreActorMoral: allowSpecialCharacters,
     nombreDemandado: onlyNames,
     apellidoPaternoDemandado: onlyNames,
     apellidoMaternoDemandado: onlyNames,
     pseudonimoDemandado: onlyNames,
-    nombreDemandadoMoral: onlyNames,
+    nombreDemandadoMoral: allowSpecialCharacters,
   };
 
   const handleInputChange = (e, setStateFunction) => {
@@ -244,8 +262,8 @@ export default function FormDemanda({
     );
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+
     if (!validateForm()) return;
 
     const newAnexosErrors = anexos.map((anexo, index) =>
@@ -269,17 +287,21 @@ export default function FormDemanda({
     }
 
     setIsEditAnexos(false);
+    setIsPreviewDemanda(true);
     setModalOpen(true);
+
   };
 
   const handleSubmitEdicion = () => {
     if (!validateForm()) return;
 
+    setIsPreviewDemanda(true);
     setIsEditAnexos(true);
     setModalOpen(true);
   };
 
   const handleConfirmEditAnexos = () => {
+
     setModalOpen(false);
     handleEditDemanda(anexos, razonEdicion);
 
@@ -287,12 +309,11 @@ export default function FormDemanda({
   };
 
   const handleButtonClick = (e) => {
-    e.preventDefault();
 
     if (isEditRoute) {
-      handleSubmitEdicion(); 
+      handleSubmitEdicion();
     } else {
-      handleSubmit(e); 
+      handleSubmit();
     }
   };
 
@@ -304,7 +325,7 @@ export default function FormDemanda({
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
       anexos: anexos,
-      tipoJuicioId: tipoJuicioId,
+      tipoJuicioId: tipoDemandaSeleccionada.juicioId,
     };
 
     try {
@@ -318,6 +339,7 @@ export default function FormDemanda({
       link.href = window.URL.createObjectURL(blob);
       link.target = "sello.pdf";
       link.click();
+      localStorage.removeItem("formDemanda");
     } catch (error) {
       if (error.response && error.response.data[0]) {
         showSnackbar(error.response.data[0].message, "error");
@@ -330,48 +352,32 @@ export default function FormDemanda({
   };
 
   const handleClose = () => {
+
     if (isEditRoute) {
       navigate("/api/bandeja/entrada");
     } else {
       navigate("/api/workflow/demanda");
     }
+    localStorage.removeItem('formDemanda');
   };
 
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
   };
-  return (
-    <>
-      <GenerarDemanda
-        handleButtonClick={handleButtonClick}
-        handleClose={handleClose}
-        fechaHoraActual={fechaHoraActual}
-      />
+
+  const formulario = () => {
+    return <>
 
 
-      <ConfirmationModal
-        open={modalOpen && !isEditAnexos}
-        onClose={() => setModalOpen(false)}
-        onConfirm={handleConfirm}
-        title="¿Generar demanda?"
-        message="Se generará una nueva demanda en el sistema."
-        confirmationButton="Sí, generar"
-        closeButton="No, cancelar"
-      />
-      <ConfirmationModal
-        open={modalOpen && isEditAnexos}
-        onClose={() => setModalOpen(false)}
-        onConfirm={handleConfirmEditAnexos}
-        title="¿Actualizar anexos?"
-        message="Se actualizarán los anexos con el motivo de la edición en el sistema."
-        confirmationButton="Sí, actualizar"
-        closeButton="No, cancelar"
-      />
-    <Grid className="box-sombra">
-      <Breadcrumbs istitulo="true" className="title2"/>
-      <>
-        <form onSubmit={handleSubmit}>
+      <Grid className="box-sombra">
+
+        {isEditable && (<Breadcrumbs istitulo="true" className="title2" />)}
+
+
+        {!isEditable && (selectCambioDemanda?.())}
+
+        <form onSubmit={handleSubmit} disabled>
           <Grid sx={{ mt: 4 }}>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={1}>
@@ -382,6 +388,7 @@ export default function FormDemanda({
                 <ToggleButtonGroup
                   value={actorTab}
                   color="primary"
+                  disabled={isPreviewDemanda}
                   exclusive
                   onChange={handleActorToggleChange}
                   fullWidth
@@ -401,7 +408,7 @@ export default function FormDemanda({
               setActorFisica={setActorFisica}
               setActorMoral={setActorMoral}
               errors={errors}
-              isEditable={isEditable}
+              isEditable={isEditable || isPreviewDemanda}
             />
             {/* FORM DEMANDADO */}
             <Divider sx={{ my: 5 }} />
@@ -417,6 +424,7 @@ export default function FormDemanda({
                   color="primary"
                   exclusive
                   onChange={handleDemandadoTabChange}
+                  disabled={isPreviewDemanda}
                   fullWidth
                 >
                   <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
@@ -433,9 +441,9 @@ export default function FormDemanda({
               setDemandadoFisica={setDemandadoFisica}
               setDemandadoMoral={setDemandadoMoral}
               errors={errors}
-              isEditable={isEditable}
+              isEditable={isEditable || isPreviewDemanda}
             />
- 
+
             {/* MOTIVO EDICIÓN */}
 
             {isEditRoute && isDemandaDataComplete && (
@@ -451,6 +459,7 @@ export default function FormDemanda({
                       multiline
                       placeholder="Motivo edición"
                       fullWidth
+                      disabled={isPreviewDemanda}
                       variant="outlined"
                       value={razonEdicion}
                       onChange={(e) => {
@@ -481,12 +490,11 @@ export default function FormDemanda({
             <Divider sx={{ my: 5 }} />
             {/*  */}
 
-          {/* ANEXOS */}
-            <Grid container spacing={12}>
+            {/* ANEXOS */}
+            <Grid container spacing={2}>
               <Grid item xs={12} sm={1} mt={2}>
                 <Typography>Anexos: </Typography>
               </Grid>
-
 
               <Anexo
                 anexos={anexos}
@@ -495,14 +503,49 @@ export default function FormDemanda({
                 handleAddAnexo={handleAddAnexo}
                 anexosErrors={anexosErrors}
                 anexoRefs={anexoRefs}
+                isPreviewDemanda={isPreviewDemanda}
               />
-         
+
+
             </Grid>
           </Grid>
-          
+
         </form>
-      </>
+
       </Grid>
+    </>
+  }
+
+
+
+  return (
+    <>
+
+      {isEditable && (<Acciones accion1={handleButtonClick} accion2={handleClose}></Acciones>)}
+
+      <ConfirmationModal
+        open={modalOpen && !isEditAnexos}
+        onClose={() => { setModalOpen(false); setIsPreviewDemanda(false); }}
+        onConfirm={handleConfirm}
+        title="¿Generar demanda?"
+        message="Se generará una nueva demanda en el sistema."
+        confirmationButton="Sí, generar"
+        closeButton="No, cancelar"
+        formulario={formulario}
+      />
+
+      <ConfirmationModal
+        open={modalOpen && isEditAnexos}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirmEditAnexos}
+        title="¿Actualizar anexos?"
+        message="Se actualizarán los anexos con el motivo de la edición en el sistema."
+        confirmationButton="Sí, actualizar"
+        closeButton="No, cancelar"
+        formulario={formulario}
+      />
+
+      {formulario()}
     </>
   );
 }

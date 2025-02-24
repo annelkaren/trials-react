@@ -4,7 +4,7 @@ import PersonasTable from './CRUD/PersonasTable';
 import SearchInput from "../../components/Search/SearchInput"
 import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from './PersonasService';
 import KeycloakConf from '../../api/keycloakConf';
-import { Box, Button, Grid, TextField } from '@mui/material';
+import { Box, Button, Grid, TextField, Typography } from '@mui/material';
 import RefreshButton from '../../components/Button/RefreshButton';
 import { useNavigate } from 'react-router-dom';
 import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
@@ -164,7 +164,9 @@ const Personas = () => {
                 value={curp}
                 inputProps={{ style: { textTransform: 'uppercase' } }}
               />
+              <Typography mt={2}> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
             </Grid>
+            
             <Grid item xs={12}>
               <Button
                 className='button-validation'

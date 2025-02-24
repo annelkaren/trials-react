@@ -1,14 +1,12 @@
 import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
 import { useState, useRef } from "react";
-import SweetAlertDelete from "../../../../components/Alert/SweetAlertDelete/SweetAlertDelete";
 import { createDocument } from "./DigitalizacionService";
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import AccionesOnlyButtons from "../../../../components/Acciones/AccionesOnlyButtons";
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
+import Acciones from "../../../../components/Acciones/Acciones";
 
-const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de recibir las props correctamente
+const Digitalizacion = ({ registro, token, onClose }) => { 
   const [formData, setFormData] = useState({
     id: registro?.id || '',
     folio: registro?.folio || '',
@@ -18,7 +16,6 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
   });
 
   const { showSnackbar } = useToastAlert();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -35,7 +32,6 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
     dataSend.append("file", formData.file);
 
     try {
-      console.log(dataSend);
       await createDocument(token, dataSend, formData.id);
       showSnackbar('Registro guardado con éxito', 'success');
       onClose(); // Cierra el componente al guardar
@@ -90,8 +86,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
 
   return (
     <>
-      <AccionesOnlyButtons accion1={handleSubmit} accion2={onClose} />
-
+      <Acciones accion1={handleSubmit} accion2={onClose} hasDateAndTime={false}></Acciones>
       <Grid container spacing={2} sx={{ marginTop: 1 }}>
         <Grid item xs={12} sm={6} md={4}>
           <Typography variant="body1">{`Folio: ${formData.folio}`}</Typography>
@@ -157,7 +152,7 @@ const Digitalizacion = ({ registro, token, onClose }) => { // Asegúrate de reci
                     }}
                     onClick={handleDownloadPdf}
                   >
-                    Digitalizacion.pdf
+                    { formData.file.name }
                   </Typography>
 
                 </CardContent>

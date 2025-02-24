@@ -159,7 +159,8 @@ export default function Promocion() {
     setFile(selectedFile);
   };
   const handleConfirm = async () => {
-    const token = await getToken();
+    
+    const token = getToken();
     const nuevoDocumento = {
       carpetaId: carpeta.idCarpeta,
       tipoPromocion: tipoPromocion.tipoPromocion,
@@ -171,7 +172,10 @@ export default function Promocion() {
       return;
     }
     try {
-      file = (isOficialia) ? null : file;
+      
+      const archivo = (isOficialia) ? null : file;
+      setFile(archivo);
+      
       let  documento = await addPromocion(token, nuevoDocumento, file);
 
       showSnackbar("Promoción generada con éxito", "success");

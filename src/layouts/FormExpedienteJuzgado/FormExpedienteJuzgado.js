@@ -10,19 +10,11 @@ import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado = true, isEditAmparo }) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
-  const [currentDateTime, setCurrentDateTime] = useState('');
   const { getToken } = useContext(keycloakConf);
   const mostrarActual = irAruta ? true : false;
 
   useEffect(() => {
     loadJuzgados();
-
-    const interval = setInterval(() => {
-      const now = new Date();
-      setCurrentDateTime(now.toLocaleString());
-    }, 1000);
-
-    return () => clearInterval(interval);
   }, [getToken]);
 
   const loadJuzgados = async () => {
@@ -30,7 +22,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
       const token = getToken();
       const juzgados = mostrarActual ? await fetchJuzgadoActual(token) : await fetchJuzgadosAutocomplete(token, 0, 20);
       setJuzgados(juzgados || []);
-
+      
       if (mostrarActual) {
         setFormData(prevFormData => ({
           ...prevFormData,
@@ -62,8 +54,6 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
       [name]: value
     }));
   };
-
-  const [date, time] = currentDateTime.split(', ');
 
   useEffect(() => {
     if (isEditAmparo) {
