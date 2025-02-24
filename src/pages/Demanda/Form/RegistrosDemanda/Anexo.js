@@ -10,6 +10,7 @@ const Anexo = ({
   handleAddAnexo,
   anexosErrors,
   anexoRefs,
+  isPreviewDemanda
 }) => {
   return (
     <Grid item xs={10} mb={2} ml={7}>
@@ -19,6 +20,7 @@ const Anexo = ({
             <TextField
               label={`Anexo ${index + 1}`}
               fullWidth
+              disabled={isPreviewDemanda}
               value={anexo}
               onChange={(e) => handleAnexoChange(index, e.target.value)}
               inputRef={(el) => (anexoRefs.current[index] = el)}
@@ -33,26 +35,34 @@ const Anexo = ({
               }}
             />
           </Grid>
-          <Grid item>
-            <IconButton onClick={() => handleRemoveAnexo(index)}>
-              <DeleteIcon className='icon-color' />
-            </IconButton>
-          </Grid>
+
+          {!isPreviewDemanda && (
+            <Grid item>
+              <IconButton onClick={() => handleRemoveAnexo(index)}>
+                <DeleteIcon className='icon-color' />
+              </IconButton>
+            </Grid>
+          )}
+
+
         </Grid>
       ))}
+      {!isPreviewDemanda && (
+        <Grid item xs={12}>
+          <Box display="flex" justifyContent="flex-start" mt={2}>
+            <Button
+              className='button-validation'
+              startIcon={<AddCircleOutlineIcon />}
+              variant="contained"
+              onClick={handleAddAnexo}
+              disabled={isPreviewDemanda}
+            >
+              Agregar Anexo
+            </Button>
+          </Box>
+        </Grid>
+      )}
 
-      <Grid item xs={12}>
-        <Box display="flex" justifyContent="flex-start" mt={2}>
-          <Button
-            className='button-validation'
-            startIcon={<AddCircleOutlineIcon />}
-            variant="contained"
-            onClick={handleAddAnexo}
-          >
-            Agregar Anexo
-          </Button>
-        </Box>
-      </Grid>
     </Grid>
   );
 };

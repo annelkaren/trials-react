@@ -4,21 +4,27 @@ import { Grid, Tab, Tabs, Box } from "@mui/material";
 import Glosario from "../../../../assets/Glosario";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../api/keycloakConf";
 import { onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
-export default function FormDemandaPenal() {
+export default function FormDemandaPenal({
+  onSave,
+  juicioId,
+  nombreJuicio, 
+  materia,
+  juicioPadreId,
+  setCerrarFuncion,
+  materiaId
+}) {
   const { getToken } = useContext(keycloakConf);
   const token = getToken();
-  const location = useLocation();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { nombreJuicio, juicioPadreId, materiaId, juicioId, materia } = location.state || {};
-  
+
   
   const [tabvalue, setTabValue] = useState(0);
   const navigate = useNavigate();
@@ -51,7 +57,13 @@ export default function FormDemandaPenal() {
   useEffect(() => {
     obtenerParticipantes();
     obtenerTipoAudiencias();
-  }, [])
+    
+  }, []);
+
+  useEffect(() => {
+    onSave(() => handleValidateFields );
+    setCerrarFuncion(() => handleClose);
+  }, [formData])
 
 
   const fieldsMap = {
@@ -62,6 +74,7 @@ export default function FormDemandaPenal() {
   };
 
   const obtenerParticipantes = async() => {
+    
     const response = await getTipoParteByTipoJuicio(token, juicioPadreId);
     const participantes = response.filter(item => !item.nombre.includes("-"))
     const roles = response.filter(participante => participante.nombre.includes("-"));
@@ -111,10 +124,10 @@ export default function FormDemandaPenal() {
       "general.juez": { required: formData.general.tipoJuzgado === "2" },
       "general.tipoAudiencia": { required: true }
     }
-
+ 
+    
     let errores = validateFields(formData, rulesFields, showAlertValidate);
-
-
+    
     if (Object.keys(errores).length > 0) {
       let inputName = Object.keys(errores)[0];
       let [tab, campo] = inputName.split(".");
@@ -135,6 +148,7 @@ export default function FormDemandaPenal() {
   }
 
   function validarParticipantes() {
+    
     const mensajes = {
       "Victimas": "No es posible registrar la demanda sin victimas.",
       "Imputados": "No es posible registrar la demanda sin imputados.",
@@ -177,6 +191,7 @@ export default function FormDemandaPenal() {
       ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio Publico"]),
       terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
     }
+    console.log(data);
     
     const response = await crearDemandaPenal(token, data);
 
@@ -287,7 +302,7 @@ export default function FormDemandaPenal() {
 
   return (
     <>
-      <Acciones accion1={handleValidateFields} accion2={handleClose} />
+      { /* <Acciones accion1={handleValidateFields} accion2={handleClose}  />  */ }
 
       <Box className="box-sombra" sx={{ padding: 4 }}>
         <h3 className="title1">{Glosario.oralidadFamiliar}</h3>

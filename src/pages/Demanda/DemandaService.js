@@ -35,7 +35,7 @@ export const getTipoParteByTipoJuicio = async (token, tipoJuicioId) => {
     
     return response.data;
   } catch (error) {
-    console.error('Error al obtener las materias:', error);
+    console.error('Error al obtener tipoPartes by tipo juicio:', error);
     throw error;
   }
 };

@@ -1,29 +1,15 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
-import {
-  TextField,
-  IconButton,
-  Typography,
-  Grid,
-  Button,
-  Box,
-  ToggleButtonGroup,
-  ToggleButton,
-  Divider,
-} from "@mui/material";
-import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
+import React, { useState, useContext,  useRef } from "react";
+import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { getSello } from "../Demanda/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
 import KeycloakConf from "../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import {
-  onlyNames,
-  onlyAlphaNumericSpace,
-} from "../../components/Caracteres/caracteresEspeciales";
+import { onlyNames, onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import GenerarDemanda from "../Demanda/Form/GenerarDemanda";
+
 // Formularios
 import Actor from "../Demanda/Form/RegistrosDemanda/Actor";
 import Demandado from "../Demanda/Form/RegistrosDemanda/Demandado";
@@ -40,26 +26,21 @@ import {
 import DigitalizarDemanda from "./DigitalizarDemanda";
 import { createDemandaAntigua } from "../Demanda/DemandaService";
 import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
+import Acciones from "../../components/Acciones/Acciones";
 
 
-export default function RegistrosAntiguos({
-  isEditable,
-}) {
-  const location = useLocation();
+export default function RegistrosAntiguos({  isEditable }) {
   const navigate = useNavigate();
   const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { juicioId, nombreJuicio, materia } = location.state || {};
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const [tipoJuicioId, setTipoJuicioId] = useState(juicioId);
   const { getToken } = useContext(KeycloakConf);
   const [modalOpen, setModalOpen] = useState(false);
-  const [razonEdicion, setRazonEdicion] = useState("");
   const [isEditAnexos, setIsEditAnexos] = useState(false);
 
   const [isError, setIsError] = useState(true);
@@ -72,23 +53,6 @@ export default function RegistrosAntiguos({
   const handleFileSelect = (selectedFile) => {
     setFile(selectedFile);  // Guardamos el archivo en el estado
   }
-
-  const [fechaHoraActual, setFechaHoraActual] = useState({
-    fecha: "",
-    hora: "",
-  });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      setFechaHoraActual({
-        fecha: now.toLocaleDateString(),
-        hora: now.toLocaleTimeString(),
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const [actorFisica, setActorFisica] = useState(initialActorFisica);
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
@@ -105,10 +69,6 @@ export default function RegistrosAntiguos({
 
   const handleFormSubmit = (data) => {
     setFormData(data);
-  };
-
-  const handleActorTabChange = (event, newValue) => {
-    setActorTab(newValue);
   };
 
   const handleDemandadoTabChange = (event, newValue) => {
@@ -245,15 +205,6 @@ export default function RegistrosAntiguos({
     setModalOpen(true);
   };
 
-  const handleSubmitEdicion = () => {
-    if (!validateForm()) return;
-
-    setIsEditAnexos(true);
-    setModalOpen(true);
-  };
-
-
-
   const handleButtonClick = (e) => {
     e.preventDefault();
     if (!isError) {
@@ -321,11 +272,8 @@ export default function RegistrosAntiguos({
  
   return (
     <>
-      <GenerarDemanda
-        handleButtonClick={handleButtonClick}
-        handleClose={handleClose}
-        fechaHoraActual={fechaHoraActual}
-      />
+      
+      <Acciones accion1={handleButtonClick} accion2={handleClose} />
       <Box className="box-sombra">
         <Breadcrumbs istitulo="true" className="title2"/>
         <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />

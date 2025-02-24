@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
  * - `textoAccion2`: Texto que se muestra en el segundo botón (por defecto, "Cerrar").
  * - `isVisibleBtn2`: Booleano que determina si el segundo botón es visible.
  * - `toolTip`: Función que devuelve un componente de tooltip adicional (opcional).
+ * -  hasDateAndTime: Booleano que determina si se muestra la fecha y hora.
  */
 const Acciones = ({
     accion1,
@@ -22,23 +23,27 @@ const Acciones = ({
     textoAccion2 = "Cerrar",
     isVisibleBtn2 = true,
     toolTip = false,
-    isDisabled = false
+    isDisabled = false,
+    hasDateAndTime = true
 }) => {
     // Estado para almacenar la fecha y hora actual
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
 
     // useEffect para actualizar la fecha y hora actual cada segundo
     useEffect(() => {
-        const interval = setInterval(() => {
-            const now = new Date(); // Obtiene la fecha y hora actual
-            setFechaHoraActual({
-                fecha: now.toLocaleDateString(), // Formato de fecha local
-                hora: now.toLocaleTimeString(), // Formato de hora local
-            });
-        }, 1000); // Actualiza cada 1000 ms (1 segundo)
+        if (hasDateAndTime) {
+            const interval = setInterval(() => {
+                const now = new Date(); // Obtiene la fecha y hora actual
+                setFechaHoraActual({
+                    fecha: now.toLocaleDateString(), // Formato de fecha local
+                    hora: now.toLocaleTimeString(), // Formato de hora local
+                });
+            }, 1000); // Actualiza cada 1000 ms (1 segundo)
 
-        // Limpia el intervalo al desmontar el componente
-        return () => clearInterval(interval);
+            // Limpia el intervalo al desmontar el componente
+            return () => clearInterval(interval);
+        }
+
     }, []);
 
     return (
@@ -82,23 +87,26 @@ const Acciones = ({
                 </Box>
 
                 {/* Sección de fecha y hora */}
-                <Grid
-                    item
-                    xs={12}
-                    sm={6}
-                    md={6}
-                    container
-                    justifyContent="flex-end" // Alinea a la derecha
-                    alignItems="center" // Centra verticalmente
-                >
-                    {/* Muestra la fecha y hora actual */}
-                    <Typography variant="body1" sx={{ mr: 2 }}    style={{ border: '2px solid #636569', padding: '10px', borderRadius: '4px' }} >
-                        Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-                    </Typography>
+                {hasDateAndTime && (
+                    <Grid
+                        item
+                        xs={12}
+                        sm={6}
+                        md={6}
+                        container
+                        justifyContent="flex-end" // Alinea a la derecha
+                        alignItems="center" // Centra verticalmente
+                    >
+                        {/* Muestra la fecha y hora actual */}
+                        <Typography variant="body1" sx={{ mr: 2 }} style={{ border: '2px solid #636569', padding: '10px', borderRadius: '4px' }} >
+                            Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
+                        </Typography>
 
-                    {/* Renderiza el tooltip si está definido */}
-                    {toolTip && toolTip()}
-                </Grid>
+                        {/* Renderiza el tooltip si está definido */}
+                        {toolTip && toolTip()}
+                    </Grid>
+                )}
+
             </Box>
         </Grid>
     );

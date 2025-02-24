@@ -15,10 +15,6 @@ export default function Demanda() {
   const { getToken } = useContext(keycloakConf);
   const [openMaterias, setOpenMaterias] = useState({});
 
-  const handleCancel = () => {
-    navigate('/api/bandeja/entrada');
-  };
-
   useEffect(() => {
     const obtenerDatos = async () => {
       try {
@@ -87,7 +83,7 @@ export default function Demanda() {
           variant="contained"
           className="button-close"
           style={{ marginLeft: '10px' }}
-          onClick={handleCancel}
+          onClick={ () => navigate('/api/bandeja/entrada') }
         >
           Cerrar
         </Button>
