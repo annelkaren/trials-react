@@ -234,7 +234,7 @@ const FormPersona = ({ token, onEdit }) => {
         setRight(personaData.permisos);
         setPersona(personaData);
 
-        loadRolesByCentroTrabajo(personaData.usuario, JSON.parse(personaData.centroTrabajo).tipo, 'TRUE');
+        loadRolesByCentroTrabajo(personaData.usuario, JSON.parse(personaData.centroTrabajo).tipo, 'TRUE', JSON.parse(personaData.centroTrabajo).id);
         try {
           const estadosData = await fetchEstados(token);
           setEstados(estadosData);
@@ -341,7 +341,7 @@ const FormPersona = ({ token, onEdit }) => {
           if (data.tipo === 'OFICIALIA_COMUN') {
             oficialiaId = data.id;
           }
-          loadRolesByCentroTrabajo(persona.usuario, data.tipo, 'FALSE');
+          loadRolesByCentroTrabajo(persona.usuario, data.tipo, 'FALSE', data.id);
           setRight([]);
 
         } catch (error) {
@@ -362,9 +362,9 @@ const FormPersona = ({ token, onEdit }) => {
     });
   };
 
-  const loadRolesByCentroTrabajo = async (usuario, tipoCentroTrabajo, isEdicion) => {
+  const loadRolesByCentroTrabajo = async (usuario, tipoCentroTrabajo, isEdicion, id) => {
     try {
-      const roles = await fetchRolesByUserId(token, usuario, tipoCentroTrabajo, isEdicion);
+      const roles = await fetchRolesByUserId(token, usuario, tipoCentroTrabajo, isEdicion, id);
       setLeft(roles);
 
     } catch (error) {
