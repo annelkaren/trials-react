@@ -5,7 +5,7 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
-import { borderBottom, styled } from '@mui/system';
+import {  styled } from '@mui/system';
 
 const StyledSnackbarContent = styled(SnackbarContent)(({ type }) => ({
   backgroundColor: 'white',

@@ -1,5 +1,3 @@
-import Concepto from "../pages/Conceptos/Concepto";
-
 const Glosario = {
   Nombre: "Nombre",
   Mate: "Materia",
@@ -9,7 +7,6 @@ const Glosario = {
   NoExpediente: "No. Expediente",
   TipoEntrada: "Tipo de entrada",
   Origen: "Origen",  
-  Concepto: "Concepto",
   FechaHoraEnvio: "Fecha y hora de envío", 
   FechaHora: "Fecha y hora",
   FechaTurnado: "Fecha turnado",
@@ -65,7 +62,8 @@ const Glosario = {
   comentarios: "Comentarios",
   concepto: "Concepto",
   dias:"Días de termino",
-  juicio: "Juicio"
+  juicio: "Juicio",
+  motivoTurnado: "Motivo de turnado"
 };
 
 export default Glosario;

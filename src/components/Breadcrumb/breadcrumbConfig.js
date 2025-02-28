@@ -45,8 +45,8 @@ const breadcrumbConfig = {
     '/api/bandeja/audiencias/crearAudiencias': 'Crear',
     '/api/core/calendarios': 'Calendarios',
     '/api/workflow/archivoJudicial': 'Archivo judicial',
-    '/api/core/conceptos': 'Conceptos',
-    '/api/core/conceptos/crear_conceptos': 'Crear concepto'
+    '/api/core/conceptos': 'Motivos de turnado',
+    '/api/core/conceptos/crear_conceptos': 'Crear motivo de turnado'
 
 };
   

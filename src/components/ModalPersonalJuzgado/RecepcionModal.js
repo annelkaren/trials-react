@@ -11,7 +11,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
     const [error, setError] = useState(null);
     const [selectedConcepto, setSelectedConcepto] = useState("");
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
+    const { showSnackbar } = useToastAlert();
 
     const token = getToken();
 
