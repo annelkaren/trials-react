@@ -14,7 +14,6 @@ import GenericModal from '../../components/Modal/Modal';
 import { validateCurp } from '../../components/CURP/validationCurp'
 import ConfirmationModal from '../../components/Modal/ConfirmationModal';
 import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import Glosario from '../../assets/Glosario';
 import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
 const Personas = () => {
@@ -34,7 +33,6 @@ const Personas = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState('');
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const [modalOpen, setModalOpen] = useState(false);
   const [curpData, setCurpData] = useState();
 

@@ -1,27 +1,10 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  TextField,
-  Button,
-  Box,
-  Grid,
-  FormHelperText,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  FormControlLabel,
-  Divider,
-  Tab,
-  Tabs,
-  ListItemButton,
-  List,
-  Checkbox,
-  ListItemIcon,
-  ListItemText,
-  Paper,
-  Autocomplete,
-  Typography
+  TextField,Button,Grid,FormHelperText,MenuItem,Select,
+  InputLabel,FormControl,FormControlLabel,Divider,Tab,
+  Tabs,ListItemButton,List,Checkbox,ListItemIcon,
+  ListItemText,Paper,Autocomplete,Typography
 } from '@mui/material';
 import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
@@ -410,19 +393,10 @@ const FormPersona = ({ token, onEdit }) => {
       nombre: { required: true },
       apellidoPaterno: { required: true },
       curp: { required: true },
-      fechaNacimiento: { required: true },
-      sexo: { required: true },
-      ocupacion: { required: true },
-      estado: { required: true },
       correoElectronico: { required: true },
       celular: { required: true, pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
-      escolaridadId: { required: true },
-      estadoCivilId: { required: true },
       telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
-      'domicilio.calle': { required: true },
-      'domicilio.exterior': { required: true },
-      'domicilio.estadoRepublica': { required: true },
-      'domicilio.municipio': { required: true }
+      centroTrabajo: { required: true }
     };
     const errors = validateFields(persona, rules, showAlertValidate);
 
