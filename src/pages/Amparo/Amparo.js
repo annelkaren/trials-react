@@ -11,10 +11,9 @@ import { fetchSalas } from '../../shared/services/JuzgadosService';
 import { fetchTribunales } from '../../pages/Instituciones/institucionService';
 import { fetchCatalogos } from "../../shared/services/CarpetaService";
 import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
-import { fetchPersonaById } from "../Personas/PersonasService";
 import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import {  useLocation, useNavigate } from "react-router-dom";
 import { getAmparoById } from "../../shared/services/DocumentoService";
 import { updateAmparo } from "../../shared/services/DocumentoService";
 
@@ -32,7 +31,6 @@ export default function Amparo() {
   const [sentidoImpugnacion, setSentidoImpugnacion] = useState([]);
   const location = useLocation();
   const { item } = location.state || {};
-  const formDisabled = item && item.expediente ? true:false;
 
   const irAruta = '/api/bandeja/asignados';
   const navigate = useNavigate();
@@ -127,6 +125,7 @@ export default function Amparo() {
 
     try {
       let tribunales = await fetchTribunales(token);
+      
       setTribunales(tribunales);
     } catch (error) {
       console.log(error);
@@ -138,6 +137,7 @@ export default function Amparo() {
 
     try {
       let salas = await fetchSalas(token);
+      
       setSalas(salas);
     } catch (error) {
       console.log(error);
