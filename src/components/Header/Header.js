@@ -22,8 +22,7 @@ const Header = (props) => {
 
   const drawerWidth = 240;
   const token = getToken();
-  console.log(token);
-  
+
   const userPayload = token ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), c => c.charCodeAt(0)))) : null;
   const firstName = userPayload ? userPayload.given_name : 'Nombre no disponible';
   const lastName = userPayload ? userPayload.family_name : 'Apellido no disponible';
@@ -32,7 +31,7 @@ const Header = (props) => {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [isClosing, setIsClosing] = React.useState(false);
 
-  console.log(userPayload);
+
   
   const handleDrawerClose = () => {
     setIsClosing(true);
