@@ -234,7 +234,7 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     filteredBreadcrumbs.push({ path: '/api/bandeja/audiencias', label: 'Audiencias' });
     if(!bandTooltip) setBandTooltip(true);
   }
-  
+
   if (type) {
     const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
   }
@@ -258,6 +258,8 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
           );
 
           if (breadcrumb.path === 'menuItem') {
+            
+            
             return (<Typography key={breadcrumb.path}>{breadcrumb.label}</Typography>);
           }
 

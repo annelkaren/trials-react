@@ -63,6 +63,11 @@ const Glosario = {
   concepto: "Concepto",
   dias:"Días de termino",
   juicio: "Juicio",
+  DestinoFinal: "Destino final",
+  EnviadoA: "Enviado a",
+  Mensajero: "Mensajero",
+  Salida: "Salida",
+  Recepcion: "Recepción"
   motivoTurnado: "Motivo de turnado"
 };
 

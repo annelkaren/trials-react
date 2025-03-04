@@ -21,6 +21,7 @@ import DigitalizacionOficios from '../../pages/Oficios/Digitalizacion/Digitaliza
 import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/AcuerdoNotificacion';
 import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import FormDemandaPadre from '../../pages/Demanda/Form/FormDemandaPadre';
+import BandejaEnvios from '../../pages/BandejaEnvios/BandejaEnvios';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -72,6 +73,7 @@ import FormDemandaPenal from '../../pages/Demanda/Form/FormPenal/FormDemandaPena
 import Concepto from '../../pages/Conceptos/Concepto';
 import FormConcepto from '../../pages/Conceptos/Form/FormConcepto';
 import EditConcepto from '../../pages/Conceptos/Form/EditConcepto';
+import ReasignacionExpediente from '../../pages/Registro/ReasignacionExpedientes/ReasignacionExpediente';
 
 const router = createBrowserRouter([
   {
@@ -648,7 +650,24 @@ const router = createBrowserRouter([
             <FormDemandaPadre />
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/workflow/reasignacionExpediente',
+        element: (
+          <ProtectedRoute>
+            <ReasignacionExpediente />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/envios',
+        element: (
+          <ProtectedRoute>
+            <BandejaEnvios />
+          </ProtectedRoute>
+        )
       }
+
 
     ],
   },
