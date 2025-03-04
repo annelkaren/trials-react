@@ -67,7 +67,7 @@ const Glosario = {
   EnviadoA: "Enviado a",
   Mensajero: "Mensajero",
   Salida: "Salida",
-  Recepcion: "Recepción"
+  Recepcion: "Recepción",
   motivoTurnado: "Motivo de turnado"
 };
 
