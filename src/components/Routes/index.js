@@ -22,6 +22,7 @@ import AcuerdoNotificacion from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/Acuer
 import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import FormDemandaPadre from '../../pages/Demanda/Form/FormDemandaPadre';
 import BandejaEnvios from '../../pages/BandejaEnvios/BandejaEnvios';
+import GeneradorEtiquetas from '../../pages/Etiquetas/GeneradorEtiquetas';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -664,6 +665,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <BandejaEnvios />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/generacionEtiquetas',
+        element:(
+          <ProtectedRoute>
+            <GeneradorEtiquetas/>
           </ProtectedRoute>
         )
       }

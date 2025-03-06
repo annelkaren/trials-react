@@ -25,6 +25,8 @@ export const getAllMaterias = async (token) => {
   }
 };
 
+
+
 export const getTipoParteByTipoJuicio = async (token, tipoJuicioId) => {
   try {
     const response = await axios.get(urlPartes + `/tipojuicio/${tipoJuicioId}`, {
