@@ -34,12 +34,13 @@ const FormGeneradorEtiquetas = () => {
             let link = document.createElement("a");
         
             link.href = window.URL.createObjectURL(blob);
-            link.target = "digitalizacion.pdf";
+            link.target = "etiquetas.pdf";
             link.click();
             showSnackbar("Documento generado con éxito", "success");
         } catch (error) {
             console.log("error al generar documento", error);
-            showSnackbar("Ha ocurrido un error", "error");
+            const razonError = error.response.status = 404 ? "No existen expedientes con los criterios de búsqueda." : "Ha ocurrido un error";
+            showSnackbar(razonError, "error");
         }
        
     }
