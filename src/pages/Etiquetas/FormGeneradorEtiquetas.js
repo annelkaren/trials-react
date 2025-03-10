@@ -72,7 +72,7 @@ const FormGeneradorEtiquetas = () => {
                             onChange={(e) => handleChangeField(e)}
                             placeholder="Ingrese el número de expediente de inicio"
                             margin="normal"
-                            inputProps={{ maxLength: 5 }}
+                            inputProps={{ maxLength: 6 }}
                             error={!!errors["expMin"]}
                             helperText={errors["expMin"] || ''}
                         />
@@ -89,7 +89,7 @@ const FormGeneradorEtiquetas = () => {
                             placeholder="Ingrese el número de expediente del final"
                             margin="normal"
                             error={!!errors["expMax"]}
-                            inputProps={{ maxLength: 5 }}
+                            inputProps={{ maxLength: 6 }}
                             helperText={errors["expMax"] || ''}
                         />
                     </FormControl>
