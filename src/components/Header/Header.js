@@ -1,4 +1,5 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import axios from 'axios';
 import { AppBar, Toolbar, Typography, IconButton, Box, Menu, MenuItem, Button } from '@mui/material';
 import { styled } from '@mui/system';
 import AccountCircle from '@mui/icons-material/AccountCircle';
@@ -27,12 +28,35 @@ const Header = (props) => {
   const firstName = userPayload ? userPayload.given_name : 'Nombre no disponible';
   const lastName = userPayload ? userPayload.family_name : 'Apellido no disponible';
   const userEmail = userPayload ? userPayload.email : 'Correo no disponible';
+  const [centroTrabajo, setCentroTrabajo] = useState("");  
   const { window } = props;
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [isClosing, setIsClosing] = React.useState(false);
 
+  useEffect(() => {
+    if (sessionStorage.getItem("centroTrabajo") == null) {
+      getCentrosDeTrabajo();
+    }
+  }, [])
 
-  
+  const getCentrosDeTrabajo = async () => {
+    try {
+      const token = getToken();
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centroTrabajo/login`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      })
+      
+      const centroTrabajoTemp = response.data[0].nombre;
+      sessionStorage.setItem("centroTrabajo", JSON.stringify(centroTrabajoTemp));
+      setCentroTrabajo(centroTrabajoTemp);
+    } catch (error) {
+      console.log("Error al obtener el centro de trabajo");
+    }
+  }
+
   const handleDrawerClose = () => {
     setIsClosing(true);
     setMobileOpen(false);
@@ -125,6 +149,7 @@ const Header = (props) => {
           onClose={handleClose}
         >
           <MenuItem disabled>{userEmail}</MenuItem>
+          <MenuItem disabled>{centroTrabajo}</MenuItem>
           <MenuItem>
             <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc' }} className="button-save" onClick={() => {
               logout();

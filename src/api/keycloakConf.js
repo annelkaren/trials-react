@@ -45,6 +45,7 @@ export const KeycloakProvider = ({ children }) => {
     if (keycloak) {
       sessionStorage.removeItem("menu");
       sessionStorage.removeItem("policies");
+      sessionStorage.removeItem("centroTrabajo");
       keycloak.logout({ redirectUri: window.location.origin });
     }
   }, [keycloak]);

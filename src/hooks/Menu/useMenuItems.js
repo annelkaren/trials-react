@@ -41,6 +41,8 @@ export default function useMenuItems() {
         if (sessionStorage.getItem("policies") == null) {
             getPolicies();
         }
+
+        
     }, [getToken]);
 
     const getPolicies = async () => {
@@ -57,6 +59,8 @@ export default function useMenuItems() {
             console.error('Error al obtener permisos:', error);
         }
     };
+
+
 
     return { items, cargando };
 }
