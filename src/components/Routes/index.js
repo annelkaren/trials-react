@@ -23,6 +23,7 @@ import CrearAcuerdo from '../../pages/Bandeja/Asignado/Tabs/Acuerdo/CrearAcuerdo
 import FormDemandaPadre from '../../pages/Demanda/Form/FormDemandaPadre';
 import BandejaEnvios from '../../pages/BandejaEnvios/BandejaEnvios';
 import GeneradorEtiquetas from '../../pages/Etiquetas/GeneradorEtiquetas';
+import BandejaDevueltos from '../../pages/BandejaDevueltos/BandejaDevueltos';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -675,7 +676,16 @@ const router = createBrowserRouter([
             <GeneradorEtiquetas/>
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/bandeja/devueltos',
+        element:(
+          <ProtectedRoute>
+            <BandejaDevueltos/>
+          </ProtectedRoute>
+        )
       }
+
 
 
     ],
