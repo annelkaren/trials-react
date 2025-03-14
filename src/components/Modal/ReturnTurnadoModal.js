@@ -29,6 +29,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
 
   const documentoId = expediente?.documentoId;
   const expedienteNombre = expediente?.expediente || 'N/A'; 
+  const isInterno = expediente?.isInterno; 
 
   useEffect(() => {
     if (isOpen) {
@@ -57,7 +58,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
     try {
       const token = getToken();
       const motivoFinal = motivo === 'Otro' ? motivoPersonalizado : motivo;
-      await createMotivoDevolucion(token, motivoFinal, documentoId);
+      await createMotivoDevolucion(token, motivoFinal, documentoId, isInterno);
       handleSave(motivoFinal);
       handleSaveSuccess(); 
       handleRefresh();
@@ -80,7 +81,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
       <Box sx={style}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
-            Devolver turnado
+            { isInterno ? 'Devolver turnado' :  'Devolver a oficialia' } 
           </Typography>
           <IconButton onClick={() => {
               handleClose();

@@ -14,18 +14,12 @@ const Recepcion = () => {
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-    const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
     const location = useLocation();
     const { item } = location.state || {};
     const navigate = useNavigate();
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            const now = new Date();
-            setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
-        }, 1000);
         loadData()
-        return () => clearInterval(interval);
     }, []);
 
 

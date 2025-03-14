@@ -60,7 +60,7 @@ const Glosario = {
   nombreDestinatario: "Nombre del destinatario",
   metodoNotificacion: "Metódo de notificación",
   comentarios: "Comentarios",
-  concepto: "Concepto",
+  Concepto: "Motivo turnado",
   dias:"Días de termino",
   juicio: "Juicio",
   DestinoFinal: "Destino final",
@@ -68,7 +68,8 @@ const Glosario = {
   Mensajero: "Mensajero",
   Salida: "Salida",
   Recepcion: "Recepción",
-  motivoTurnado: "Motivo de turnado"
+  motivoTurnado: "Motivo de turnado",
+  Devolucion: "Motivo devolución"
 };
 
 export default Glosario;
