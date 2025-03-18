@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 import PaginationGeneric from "../../components/Pagination/PaginationGeneric";
 import Glosario from "../../assets/Glosario";
+import SendIcon from '@mui/icons-material/Send';
+import ReturnBandejasModal from "../../components/Modal/ReturnBandejasModal";
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
     '&:nth-of-type(odd)': {
@@ -13,6 +15,10 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
         border: 0,
     },
 }));
+
+const areasTurnado = [
+    { value: 'digitalizacion', label: "Digitalización" },
+    { value: 'salida', label: "Bandeja de salida" }]
 
 const BandejaDevueltosTable = ({
     bandejaDevueltos,
@@ -29,6 +35,20 @@ const BandejaDevueltosTable = ({
     const [selectedExpediente, setSelectedExpediente] = useState(null);
     const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
     const [recepcionItem, setRecepcionItem] = useState(null);
+
+    const handleOpenModal = (expediente, documentoId, carpetaId) => {
+        setIsModalOpen(true);
+        setSelectedExpediente({ expediente: expediente, documentoId:documentoId, carpetaId:carpetaId });
+    }
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setSelectedExpediente(null);
+    };
+
+    const handleSave = (data) => {
+        handleCloseModal();
+    };
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -47,28 +67,37 @@ const BandejaDevueltosTable = ({
                         <Table stickyHeader sx={{ minWidth: 750 }}>
                             <TableHead>
                                 <TableRow>
-                                    <TableCell className='table-header'>{Glosario.Folio}</TableCell>
-                                    <TableCell className='table-header'>{Glosario.NoExpediente}</TableCell>
-                                    <TableCell className='table-header'>{Glosario.TipoEntrada}</TableCell>
-                                    <TableCell className='table-header'>{Glosario.Origen}</TableCell>
-                                    <TableCell className='table-header'>{Glosario.Devolucion}</TableCell>
-                                    <TableCell className='table-header'>{Glosario.FechaHoraEnvio}</TableCell>
-                                    <TableCell className='table-header'>{Glosario.Acciones}</TableCell>
+                                    <TableCell className='table-header'>{Glosario.Folio} </TableCell>
+                                    <TableCell className='table-header'>{Glosario.NoExpediente} </TableCell>
+                                    <TableCell className='table-header'>{Glosario.TipoEntrada} </TableCell>
+                                    <TableCell className='table-header'>{Glosario.Origen} </TableCell>
+                                    <TableCell className='table-header'>{Glosario.Devolucion} </TableCell>
+                                    <TableCell className='table-header'>{Glosario.FechaHoraEnvio} </TableCell>
+                                    <TableCell className='table-header'>{Glosario.Acciones} </TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
-                            {bandejaDevueltos.map((item) => (
+                                {bandejaDevueltos.map((item) => (
                                     <StyledTableRow
-                                        key={item.id}
+                                        key={item.carpetaId}
                                         hover>
                                         <TableCell>{item.folio}</TableCell>
                                         <TableCell>{item.expediente}</TableCell>
                                         <TableCell>{item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}</TableCell>
                                         <TableCell>{item.origen}</TableCell>
-                                        <TableCell>{item.concepto}</TableCell>
+                                        <TableCell>{item.motivoDevolucion}</TableCell>
                                         <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
                                         <TableCell>
-                                            
+                                            <Tooltip title="Asignar">
+                                                <SendIcon
+                                                    style={{ marginRight: '10px' }}
+                                                    className="icon-color"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleOpenModal(item.expediente, item.documentoId, item.carpetaId)
+                                                    }}
+                                                />
+                                            </Tooltip>
                                         </TableCell>
                                     </StyledTableRow>
                                 ))}
@@ -94,7 +123,17 @@ const BandejaDevueltosTable = ({
                     />
                 </Paper>
             </Grid>
+
+
+            <ReturnBandejasModal
+                isOpen={isModalOpen}
+                handleClose={handleCloseModal}
+                expediente={selectedExpediente}
+                handleSave={handleSave}
+                handleRefresh={handleRefresh}
+            />
         </Box>
+
     )
 }
 

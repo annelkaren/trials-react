@@ -49,8 +49,8 @@ const breadcrumbConfig = {
     '/api/core/conceptos/crear_conceptos': 'Crear motivo de turnado',
     '/api/workflow/reasignacionExpediente': 'Reasignación de expediente',
     '/api/workflow/envios': 'Bandeja de envíos',
-    '/api/workflow/generacionEtiquetas': 'Generación de etiquetas'
-
+    '/api/workflow/generacionEtiquetas': 'Generación de etiquetas',
+    '/api/bandeja/devueltos': 'Bandeja devueltos'
 };
   
 export default breadcrumbConfig;
