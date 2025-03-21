@@ -2,7 +2,7 @@ import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButto
 import CloseIcon from '@mui/icons-material/Close';
 import { useState } from 'react';
 
-const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, handleSave, handleRemoveFromCart }) => {
+const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items, handleSave, onRemove }) => {
     const style = {
         position: 'absolute',
         top: '50%',
@@ -20,6 +20,15 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, hand
     const [recomendaciones, setRecomendaciones] = useState("");
 
 
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        if (name === "observaciones") {
+            setObservaciones(value);
+        } else if (name === "recomendaciones") {
+            setRecomendaciones(value);
+        }
+    };
+
     const handleConfirm = () => {
         alert("Hola");
     }
@@ -28,10 +37,6 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, hand
         return (<>
             es intenro
         </>)
-    }
-
-    const handleInputChange = () => {
-
     }
 
     const notIsInternoRender = () => {
@@ -94,26 +99,33 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, hand
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {carItems.map(item => (
+                        {items.map(item => (
                             <TableRow key={item.id}>
                                 <TableCell align="center">{item.expediente}</TableCell>
                                 <TableCell align="center">{item.tipoEntrada}</TableCell>
                                 <TableCell align="center">{item.origen}</TableCell>
                                 <TableCell align="center">
                                     <IconButton
-                                        onClick={() => handleRemoveFromCart(item.id)}
+                                        onClick={() => onRemove(item.id)}
                                     >
                                         <CloseIcon />
                                     </IconButton>
                                 </TableCell>
                             </TableRow>
                         ))}
+
+                        {items.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={8} align="center">
+                                    No hay registros disponibles.
+                                </TableCell>
+                            </TableRow>
+                        )}
                     </TableBody>
                 </Table>
             </TableContainer>
         )
     }
-
 
 
     return (

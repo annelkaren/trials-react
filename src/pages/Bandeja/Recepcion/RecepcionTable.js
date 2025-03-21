@@ -21,6 +21,15 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
     },
 }));
 
+const StyledButton = styled(IconButton)(({ theme }) => ({
+    backgroundColor: '#8c92bc', // Color de fondo del botón
+    color: 'white', // Color del ícono
+    borderRadius: '50%', // Hace que sea circular
+    '&:hover': {
+        backgroundColor: '#afb3d0', // Color al pasar el mouse
+    },
+}));
+
 const RecepcionTable = ({
     bandejas,
     pageable,
@@ -28,262 +37,186 @@ const RecepcionTable = ({
     setPage,
     rowsPerPage,
     setRowsPerPage,
-    handleRefresh
-}) => {
+    handleRefresh,
+  }) => {
     const navigate = useNavigate();
     const { showSnackbar } = useToastAlert();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
     const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
     const [recepcionItem, setRecepcionItem] = useState(null);
-    const [isInterno, setIsInterno] = useState(null);
     const [isRecepcionMultiOpen, setIsRecepcionMultiOpen] = useState(false);
-    const [selected, setSelected] = useState([]);
-    const [cartItems, setCartItems] = useState([]);
-    const StyledButton = styled(IconButton)(({ theme }) => ({
-        backgroundColor: '#8c92bc', // Color de fondo del botón
-        color: 'white', // Color del ícono
-        borderRadius: '50%', // Hace que sea circular
-        '&:hover': {
-            backgroundColor: '#afb3d0', // Color al pasar el mouse
-        },
-    }));
-
-    const handleOpenModal = (expediente, documentoId, isInterno = true) => {
-
-        setSelectedExpediente({ expediente, documentoId, isInterno });
-        setIsModalOpen(true);
-    };
-
-    const handleCloseModal = () => {
-        setIsModalOpen(false);
-        setSelectedExpediente(null);
-    };
-
-    const handleSave = (data) => {
-        handleCloseModal();
-    };
-
-    const handleRecepcionAnexos = (item) => {
-        navigate('/api/bandeja/recepcion/anexos', { state: { item } });
-    };
-
-    const handleRecepcion = (item) => {
-        setRecepcionItem(item);
-        setIsRecepcionModalOpen(true);
-    };
-
-    const handleCloseRecepcionModal = () => {
-        setIsRecepcionModalOpen(false);
-    };
-
+    const [selectedItems, setSelectedItems] = useState([]);
+  
     const handleSelectAll = (event) => {
-        if (event.target.checked) {
-            const newSelecteds = bandejas
-                .map((item) => `${item.carpetaId}-${item.tipoEntrada}`)
-                .filter((itemId) => itemId !== null);
-            setSelected(newSelecteds);
-        } else {
-            setSelected([]);
-        }
+      if (event.target.checked) {
+        setSelectedItems([...bandejas]);
+      } else {
+        setSelectedItems([]);
+      }
     };
-
-    const isSelected = (carpetaId, tipoEntrada) => {
-        const uniqueId = `${carpetaId}-${tipoEntrada}`;
-        return selected.indexOf(uniqueId) !== -1;
+  
+    const isItemSelected = (item) =>
+      selectedItems.some((s) => s.id === item.id && s.tipoEntrada === item.tipoEntrada);
+  
+    const handleSelectRow = (item) => {
+      const isSelected = isItemSelected(item);
+      setSelectedItems((prev) =>
+        isSelected
+          ? prev.filter((s) => !(s.id === item.id && s.tipoEntrada === item.tipoEntrada))
+          : [...prev, item]
+      );
     };
-
-    const handleSelectRow = (carpetaId, id, tipoEntrada) => {
-        const uniqueId = `${carpetaId}-${tipoEntrada}`;
-        setSelected((prevSelected) =>
-            prevSelected.includes(uniqueId)
-                ? prevSelected.filter((selectedId) => selectedId !== uniqueId)
-                : [...prevSelected, uniqueId]
-        );
-    };
-
+  
     const addToRecepcion = () => {
-
-        const selectedItems = bandejas.filter((item) =>
-            selected.includes(`${item.carpetaId}-${item.tipoEntrada}`)
-        );  
-
-        
-        const newItemsToAdd = selectedItems.filter(
-            (item) => !cartItems.some((cartItem) => cartItem.id === item.id)
-        );
-        
-        setCartItems([...cartItems, ...newItemsToAdd]);
-        setSelected([]);
-        if (newItemsToAdd.length > 0) {
-            setIsRecepcionMultiOpen(true);
-        } else {
-            showSnackbar('Seleccione al menos un registro', 'error');
-        }
+      if (selectedItems.length === 0) {
+        showSnackbar('Seleccione al menos un registro', 'error');
+        return;
+      }
+      setIsRecepcionMultiOpen(true);
     };
-
-    //funciones para recepción multiple:
-    const handleCloseModalRecepcionMulti = () => {
-        
-        setIsRecepcionMultiOpen(false);
-    }
-
-    const handleSaveRecepcionMulti = () => {
-
-    }
-
-
-
-
+  
+    const handleRemoveFromCart = (id) => {
+      const updated = selectedItems.filter((item) => item.id !== id);
+      setSelectedItems(updated);
+    };
+  
     return (
-        <Box sx={{ width: '100%' }}>
-            <Grid className="box-sombra">
-                <Box mb={2} display="flex" alignItems="center">
-                    <Breadcrumbs istitulo="true" className="title2" />
-                    <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
-                        <RefreshButton onClick={handleRefresh} />
-                    </Box>
-
-                    <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-                        <Tooltip title="Turnar">
-                            <StyledButton onClick={addToRecepcion}>
-                                <AddTaskIcon />
-                            </StyledButton>
+      <Box sx={{ width: '100%' }}>
+        <Grid className="box-sombra">
+          <Box mb={2} display="flex" alignItems="center">
+            <Breadcrumbs istitulo="true" className="title2" />
+            <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
+              <RefreshButton onClick={handleRefresh} />
+            </Box>
+            <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
+              <Tooltip title="Turnar">
+                <StyledButton onClick={addToRecepcion}>
+                  <AddTaskIcon />
+                </StyledButton>
+              </Tooltip>
+            </Box>
+          </Box>
+  
+          <Paper sx={{ width: '100%', mb: 2 }}>
+            <PaginationGeneric
+              pageable={pageable}
+              page={page}
+              setPage={setPage}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+            />
+            <TableContainer sx={{ maxHeight: 600 }}>
+              <Table stickyHeader>
+                <TableHead>
+                  <TableRow>
+                    <TableCell className="table-header" padding="checkbox">
+                      <Checkbox
+                        indeterminate={
+                          selectedItems.length > 0 && selectedItems.length < bandejas.length
+                        }
+                        checked={bandejas.length > 0 && selectedItems.length === bandejas.length}
+                        onChange={handleSelectAll}
+                      />
+                    </TableCell>
+                    <TableCell className="table-header">{text.Folio}</TableCell>
+                    <TableCell className="table-header">{text.NoExpediente}</TableCell>
+                    <TableCell className="table-header">{text.TipoEntrada}</TableCell>
+                    <TableCell className="table-header">{text.Origen}</TableCell>
+                    <TableCell className="table-header">{text.Concepto}</TableCell>
+                    <TableCell className="table-header">{text.FechaHoraEnvio}</TableCell>
+                    <TableCell className="table-header">{text.Acciones}</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {bandejas.map((item) => (
+                    <StyledTableRow
+                      key={item.id}
+                      hover
+                      selected={isItemSelected(item)}
+                    >
+                      <TableCell padding="checkbox">
+                        <Checkbox
+                          checked={isItemSelected(item)}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={() => handleSelectRow(item)}
+                        />
+                      </TableCell>
+                      <TableCell>{item.folio}</TableCell>
+                      <TableCell>{item.expediente}</TableCell>
+                      <TableCell>{item.tipoEntrada === 'Promocion' ? 'Promoción' : item.tipoEntrada}</TableCell>
+                      <TableCell>{item.origen}</TableCell>
+                      <TableCell>{item.concepto}</TableCell>
+                      <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
+                      <TableCell>
+                        <Tooltip title="Devolver">
+                          <UndoIcon
+                            style={{ marginRight: '10px' }}
+                            className="icon-color"
+                            onClick={() =>
+                              item.isInterno
+                                ? setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: true }) || setIsModalOpen(true)
+                                : setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: false }) || setIsModalOpen(true)
+                            }
+                          />
                         </Tooltip>
-                    </Box>
-                </Box>
+                        <Tooltip title="Recepción">
+                          <AddTaskIcon
+                            style={{ marginRight: '10px' }}
+                            className="icon-color"
+                            onClick={() =>
+                              item.isInterno ? setRecepcionItem(item) || setIsRecepcionModalOpen(true) : navigate('/api/bandeja/recepcion/anexos', { state: { item } })
+                            }
+                          />
+                        </Tooltip>
+                      </TableCell>
+                    </StyledTableRow>
+                  ))}
+                  {bandejas.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={8} align="center">
+                        No hay registros disponibles.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            <PaginationGeneric
+              pageable={pageable}
+              page={page}
+              setPage={setPage}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+            />
+          </Paper>
+  
+          {/* Modales */}
+          <ReturnTurnadoModal
+            isOpen={isModalOpen}
+            handleClose={() => setIsModalOpen(false)}
+            expediente={selectedExpediente}
+            handleSave={() => setIsModalOpen(false)}
+            handleRefresh={handleRefresh}
+          />
+          <RecepcionModal
+            isOpen={isRecepcionModalOpen}
+            handleClose={() => setIsRecepcionModalOpen(false)}
+            item={recepcionItem}
+            handleRefresh={handleRefresh}
+          />
 
-                <Paper sx={{ width: '100%', mb: 2 }}>
-                    <PaginationGeneric
-                        pageable={pageable}
-                        page={page}
-                        setPage={setPage}
-                        rowsPerPage={rowsPerPage}
-                        setRowsPerPage={setRowsPerPage}
-                    />
-                    <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-                        <Table stickyHeader sx={{ minWidth: 750 }}>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell className="table-header" padding="checkbox">
-                                        <Checkbox
-                                            indeterminate={
-                                                selected.length > 0 &&
-                                                selected.length < bandejas.length
-                                            }
-                                            checked={
-                                                bandejas.length > 0 &&
-                                                selected.length === bandejas.length
-                                            }
-                                            onChange={handleSelectAll}
-                                        />
-                                    </TableCell>
-                                    <TableCell className='table-header'>{text.Folio}</TableCell>
-                                    <TableCell className='table-header'>{text.NoExpediente}</TableCell>
-                                    <TableCell className='table-header'>{text.TipoEntrada}</TableCell>
-                                    <TableCell className='table-header'>{text.Origen}</TableCell>
-                                    <TableCell className='table-header'>{text.Concepto}</TableCell>
-                                    <TableCell className='table-header'>{text.FechaHoraEnvio}</TableCell>
-                                    <TableCell className='table-header'>{text.Acciones}</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {bandejas.map((item) => {
-                                    isSelected(item.carpetaId);
-                                    return (
-                                        <StyledTableRow
-                                            key={item.id}
-                                            hover
-                                            style={{ cursor: "pointer" }}
-                                            selected={isSelected(item.carpetaId, item.tipoEntrada)}>
-                                            <TableCell padding="checkbox">
-                                                <Checkbox
-                                                    checked={isSelected(item.carpetaId, item.tipoEntrada)}
-                                                    disabled={item.estatus === "Turnado"}
-                                                    onClick={(e) => e.stopPropagation()}
-                                                    onChange={() => handleSelectRow(item.carpetaId, item.id, item.tipoEntrada)}
-                                                />
-                                            </TableCell>
-                                            <TableCell>{item.folio}</TableCell>
-                                            <TableCell>{item.expediente}</TableCell>
-                                            <TableCell>{item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}</TableCell>
-                                            <TableCell>{item.origen}</TableCell>
-                                            <TableCell>{item.concepto}</TableCell>
-                                            <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
-                                            <TableCell>
-                                                {item.isInterno ? (
-                                                    <Tooltip title="Devolver">
-                                                        <UndoIcon
-                                                            style={{ marginRight: '10px' }}
-                                                            className='icon-color'
-                                                            onClick={() => handleOpenModal(item.expediente, item.id)}
-                                                        />
-                                                    </Tooltip>
-                                                ) : <Tooltip title="Devolver a oficialia">
-                                                    <UndoIcon
-                                                        style={{ marginRight: '10px' }}
-                                                        className='icon-color'
-                                                        onClick={() => handleOpenModal(item.expediente, item.id, false)}
-                                                    />
-                                                </Tooltip>
-                                                }
-                                                <Tooltip title="Recepción">
-                                                    <AddTaskIcon
-                                                        style={{ marginRight: '10px' }}
-                                                        className='icon-color'
-                                                        onClick={() => item.isInterno ? handleRecepcion(item) : handleRecepcionAnexos(item)}
-                                                    />
-                                                </Tooltip>
+          <RecepcionMultipleModal
+            isOpen={isRecepcionMultiOpen}
+            items={selectedItems}
+            isInterno={false}
 
-                                            </TableCell>
-                                        </StyledTableRow>
-                                    )
-
-                                })}
-                                {bandejas.length === 0 && (
-                                    <TableRow>
-                                        <TableCell colSpan={6} align="center">
-                                            No hay registros disponibles.
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
-                    <PaginationGeneric
-                        pageable={pageable}
-                        page={page}
-                        setPage={setPage}
-                        rowsPerPage={rowsPerPage}
-                        setRowsPerPage={setRowsPerPage}
-                    />
-                </Paper>
-
-                <ReturnTurnadoModal
-                    isOpen={isModalOpen}
-                    handleClose={handleCloseModal}
-                    expediente={selectedExpediente}
-                    handleSave={handleSave}
-                    handleRefresh={handleRefresh}
-                />
-
-                <RecepcionModal
-                    open={isRecepcionModalOpen}
-                    onClose={handleCloseRecepcionModal}
-                    item={recepcionItem}
-                    handleRefresh={handleRefresh}
-                />
-
-                <RecepcionMultipleModal
-                    isInterno={isInterno}
-                    isOpen={isRecepcionMultiOpen}
-                    handleClose={handleCloseModalRecepcionMulti}
-                    carItems={cartItems}
-                    handleSave={handleSaveRecepcionMulti}
-                />
-            </Grid>
-        </Box>
-    )
-};
-
-export default RecepcionTable;
+            handleClose={() => {  setIsRecepcionMultiOpen(false); }}
+            onRemove={handleRemoveFromCart}
+          />
+        </Grid>
+      </Box>
+    );
+  };
+  
+  export default RecepcionTable;
