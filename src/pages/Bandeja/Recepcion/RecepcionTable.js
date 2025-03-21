@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Box, Checkbox, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
@@ -11,212 +11,259 @@ import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import RecepcionMultipleModal from '../../../components/Modal/RecepcionMultipleModal';
+import Recepcion from './Recepcion';
+import { fetchItemById } from './BandejaService';
+import keycloakConf from '../../../api/keycloakConf';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    '&:nth-of-type(odd)': {
-        backgroundColor: theme.palette.action.hover,
-    },
-    '&:last-child td, &:last-child th': {
-        border: 0,
-    },
+  '&:nth-of-type(odd)': {
+    backgroundColor: theme.palette.action.hover,
+  },
+  '&:last-child td, &:last-child th': {
+    border: 0,
+  },
 }));
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
-    backgroundColor: '#8c92bc', // Color de fondo del botón
-    color: 'white', // Color del ícono
-    borderRadius: '50%', // Hace que sea circular
-    '&:hover': {
-        backgroundColor: '#afb3d0', // Color al pasar el mouse
-    },
+  backgroundColor: '#8c92bc', // Color de fondo del botón
+  color: 'white', // Color del ícono
+  borderRadius: '50%', // Hace que sea circular
+  '&:hover': {
+    backgroundColor: '#afb3d0', // Color al pasar el mouse
+  },
 }));
 
 const RecepcionTable = ({
-    bandejas,
-    pageable,
-    page,
-    setPage,
-    rowsPerPage,
-    setRowsPerPage,
-    handleRefresh,
-  }) => {
-    const navigate = useNavigate();
-    const { showSnackbar } = useToastAlert();
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedExpediente, setSelectedExpediente] = useState(null);
-    const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
-    const [recepcionItem, setRecepcionItem] = useState(null);
-    const [isRecepcionMultiOpen, setIsRecepcionMultiOpen] = useState(false);
-    const [selectedItems, setSelectedItems] = useState([]);
-  
-    const handleSelectAll = (event) => {
-      if (event.target.checked) {
-        setSelectedItems([...bandejas]);
-      } else {
-        setSelectedItems([]);
-      }
-    };
-  
-    const isItemSelected = (item) =>
-      selectedItems.some((s) => s.id === item.id && s.tipoEntrada === item.tipoEntrada);
-  
-    const handleSelectRow = (item) => {
-      const isSelected = isItemSelected(item);
-      setSelectedItems((prev) =>
-        isSelected
-          ? prev.filter((s) => !(s.id === item.id && s.tipoEntrada === item.tipoEntrada))
-          : [...prev, item]
-      );
-    };
-  
-    const addToRecepcion = () => {
-      if (selectedItems.length === 0) {
-        showSnackbar('Seleccione al menos un registro', 'error');
-        return;
-      }
-      setIsRecepcionMultiOpen(true);
-    };
-  
-    const handleRemoveFromCart = (id) => {
-      const updated = selectedItems.filter((item) => item.id !== id);
-      setSelectedItems(updated);
-    };
-  
-    return (
-      <Box sx={{ width: '100%' }}>
-        <Grid className="box-sombra">
-          <Box mb={2} display="flex" alignItems="center">
-            <Breadcrumbs istitulo="true" className="title2" />
-            <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
-              <RefreshButton onClick={handleRefresh} />
-            </Box>
-            <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-              <Tooltip title="Turnar">
-                <StyledButton onClick={addToRecepcion}>
-                  <AddTaskIcon />
-                </StyledButton>
-              </Tooltip>
-            </Box>
-          </Box>
-  
-          <Paper sx={{ width: '100%', mb: 2 }}>
-            <PaginationGeneric
-              pageable={pageable}
-              page={page}
-              setPage={setPage}
-              rowsPerPage={rowsPerPage}
-              setRowsPerPage={setRowsPerPage}
-            />
-            <TableContainer sx={{ maxHeight: 600 }}>
-              <Table stickyHeader>
-                <TableHead>
-                  <TableRow>
-                    <TableCell className="table-header" padding="checkbox">
-                      <Checkbox
-                        indeterminate={
-                          selectedItems.length > 0 && selectedItems.length < bandejas.length
-                        }
-                        checked={bandejas.length > 0 && selectedItems.length === bandejas.length}
-                        onChange={handleSelectAll}
-                      />
-                    </TableCell>
-                    <TableCell className="table-header">{text.Folio}</TableCell>
-                    <TableCell className="table-header">{text.NoExpediente}</TableCell>
-                    <TableCell className="table-header">{text.TipoEntrada}</TableCell>
-                    <TableCell className="table-header">{text.Origen}</TableCell>
-                    <TableCell className="table-header">{text.Concepto}</TableCell>
-                    <TableCell className="table-header">{text.FechaHoraEnvio}</TableCell>
-                    <TableCell className="table-header">{text.Acciones}</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {bandejas.map((item) => (
-                    <StyledTableRow
-                      key={item.id}
-                      hover
-                      selected={isItemSelected(item)}
-                    >
-                      <TableCell padding="checkbox">
-                        <Checkbox
-                          checked={isItemSelected(item)}
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={() => handleSelectRow(item)}
-                        />
-                      </TableCell>
-                      <TableCell>{item.folio}</TableCell>
-                      <TableCell>{item.expediente}</TableCell>
-                      <TableCell>{item.tipoEntrada === 'Promocion' ? 'Promoción' : item.tipoEntrada}</TableCell>
-                      <TableCell>{item.origen}</TableCell>
-                      <TableCell>{item.concepto}</TableCell>
-                      <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
-                      <TableCell>
-                        <Tooltip title="Devolver">
-                          <UndoIcon
-                            style={{ marginRight: '10px' }}
-                            className="icon-color"
-                            onClick={() =>
-                              item.isInterno
-                                ? setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: true }) || setIsModalOpen(true)
-                                : setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: false }) || setIsModalOpen(true)
-                            }
-                          />
-                        </Tooltip>
-                        <Tooltip title="Recepción">
-                          <AddTaskIcon
-                            style={{ marginRight: '10px' }}
-                            className="icon-color"
-                            onClick={() =>
-                              item.isInterno ? setRecepcionItem(item) || setIsRecepcionModalOpen(true) : navigate('/api/bandeja/recepcion/anexos', { state: { item } })
-                            }
-                          />
-                        </Tooltip>
-                      </TableCell>
-                    </StyledTableRow>
-                  ))}
-                  {bandejas.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={8} align="center">
-                        No hay registros disponibles.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <PaginationGeneric
-              pageable={pageable}
-              page={page}
-              setPage={setPage}
-              rowsPerPage={rowsPerPage}
-              setRowsPerPage={setRowsPerPage}
-            />
-          </Paper>
-  
-          {/* Modales */}
-          <ReturnTurnadoModal
-            isOpen={isModalOpen}
-            handleClose={() => setIsModalOpen(false)}
-            expediente={selectedExpediente}
-            handleSave={() => setIsModalOpen(false)}
-            handleRefresh={handleRefresh}
-          />
-          <RecepcionModal
-            isOpen={isRecepcionModalOpen}
-            handleClose={() => setIsRecepcionModalOpen(false)}
-            item={recepcionItem}
-            handleRefresh={handleRefresh}
-          />
+  bandejas,
+  pageable,
+  page,
+  setPage,
+  rowsPerPage,
+  setRowsPerPage,
+  handleRefresh,
+  setBandejas
+}) => {
+  const { showSnackbar } = useToastAlert();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedExpediente, setSelectedExpediente] = useState(null);
+  const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
+  const [recepcionItem, setRecepcionItem] = useState(null);
+  const [isRecepcionMultiOpen, setIsRecepcionMultiOpen] = useState(false);
+  const [selectedItems, setSelectedItems] = useState([]);
+  const { getToken } = useContext(keycloakConf);
+  const [modalAnotaciones, setModalAnotaciones] = useState(false);
+  const [dataRecepcion, setDataRecepcion] = useState();
 
-          <RecepcionMultipleModal
-            isOpen={isRecepcionMultiOpen}
-            items={selectedItems}
-            isInterno={false}
 
-            handleClose={() => {  setIsRecepcionMultiOpen(false); }}
-            onRemove={handleRemoveFromCart}
-          />
-        </Grid>
-      </Box>
+  const handleSelectAll = (event) => {
+    if (event.target.checked) {
+      setSelectedItems([...bandejas]);
+    } else {
+      setSelectedItems([]);
+    }
+  };
+
+  const isItemSelected = (item) =>
+    selectedItems.some((s) => s.id === item.id && s.tipoEntrada === item.tipoEntrada);
+
+  const handleSelectRow = (item) => {
+    const isSelected = isItemSelected(item);
+    setSelectedItems((prev) =>
+      isSelected
+        ? prev.filter((s) => !(s.id === item.id && s.tipoEntrada === item.tipoEntrada))
+        : [...prev, item]
     );
   };
-  
-  export default RecepcionTable;
+
+  const addToRecepcion = () => {
+    if (selectedItems.length === 0) {
+      showSnackbar('Seleccione al menos un registro', 'error');
+      return;
+    }
+    setIsRecepcionMultiOpen(true);
+  };
+
+  const handleRemoveFromCart = (id) => {
+    const updated = selectedItems.filter((item) => item.id !== id);
+    setSelectedItems(updated);
+  };
+
+  const handleShowModalAnotaciones = async (item) => {
+    console.log("ITEM SELECCIONADO: ", item);
+    try {
+      let data = await fetchItemById(getToken(), item.id);
+      data.id = item.id;
+      
+      setModalAnotaciones(true);
+      setDataRecepcion(data);
+    } catch (error) {
+      console.error("Error al cargar los datos:", error);
+    }
+
+
+  }
+
+  const handleSaveObservacionesAndRecomendaciones = (data) => {
+    const bandejasNew =    bandejas.map(item => {
+      if(item.id === data.id){
+        item['anexos'] = data.anexos;
+        item['observaciones'] = data.observaciones;
+        item['recomendaciones'] = data.recomendaciones;
+      }
+      return item;
+    })
+
+    setBandejas(bandejasNew);
+    setIsRecepcionModalOpen(false);
+    
+  }
+
+  return (
+    <Box sx={{ width: '100%' }}>
+      <Grid className="box-sombra">
+        <Box mb={2} display="flex" alignItems="center">
+          <Breadcrumbs istitulo="true" className="title2" />
+          <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
+            <RefreshButton onClick={handleRefresh} />
+          </Box>
+          <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
+            <Tooltip title="Turnar">
+              <StyledButton onClick={addToRecepcion}>
+                <AddTaskIcon />
+              </StyledButton>
+            </Tooltip>
+          </Box>
+        </Box>
+
+        <Paper sx={{ width: '100%', mb: 2 }}>
+          <PaginationGeneric
+            pageable={pageable}
+            page={page}
+            setPage={setPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
+          />
+          <TableContainer sx={{ maxHeight: 600 }}>
+            <Table stickyHeader>
+              <TableHead>
+                <TableRow>
+                  <TableCell className="table-header" padding="checkbox">
+                    <Checkbox
+                      indeterminate={
+                        selectedItems.length > 0 && selectedItems.length < bandejas.length
+                      }
+                      checked={bandejas.length > 0 && selectedItems.length === bandejas.length}
+                      onChange={handleSelectAll}
+                    />
+                  </TableCell>
+                  <TableCell className="table-header">{text.Folio}</TableCell>
+                  <TableCell className="table-header">{text.NoExpediente}</TableCell>
+                  <TableCell className="table-header">{text.TipoEntrada}</TableCell>
+                  <TableCell className="table-header">{text.Origen}</TableCell>
+                  <TableCell className="table-header">{text.Concepto}</TableCell>
+                  <TableCell className="table-header">{text.FechaHoraEnvio}</TableCell>
+                  <TableCell className="table-header">{text.Acciones}</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {bandejas.map((item) => (
+                  <StyledTableRow
+                    key={item.id}
+                    hover
+                    selected={isItemSelected(item)}
+                  >
+                    <TableCell padding="checkbox">
+                      <Checkbox
+                        checked={isItemSelected(item)}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => handleSelectRow(item)}
+                      />
+                    </TableCell>
+                    <TableCell>{item.folio}</TableCell>
+                    <TableCell>{item.expediente}</TableCell>
+                    <TableCell>{item.tipoEntrada === 'Promocion' ? 'Promoción' : item.tipoEntrada}</TableCell>
+                    <TableCell>{item.origen}</TableCell>
+                    <TableCell>{item.concepto}</TableCell>
+                    <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
+                    <TableCell>
+                      <Tooltip title="Devolver">
+                        <UndoIcon
+                          style={{ marginRight: '10px' }}
+                          className="icon-color"
+                          onClick={() =>
+                            item.isInterno
+                              ? setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: true }) || setIsModalOpen(true)
+                              : setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: false }) || setIsModalOpen(true)
+                          }
+                        />
+                      </Tooltip>
+
+                      <Tooltip title="Anotaciones">
+                        <AddTaskIcon
+                          style={{ marginRight: '10px' }}
+                          className="icon-color"
+                          onClick={() =>
+                            item.isInterno ? setRecepcionItem(item) || setIsRecepcionModalOpen(true) : handleShowModalAnotaciones(item)
+                          }
+                        />
+                      </Tooltip>
+                    </TableCell>
+                  </StyledTableRow>
+                ))}
+                {bandejas.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={8} align="center">
+                      No hay registros disponibles.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <PaginationGeneric
+            pageable={pageable}
+            page={page}
+            setPage={setPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
+          />
+        </Paper>
+
+        {/* Modales */}
+        <ReturnTurnadoModal
+          isOpen={isModalOpen}
+          handleClose={() => setIsModalOpen(false)}
+          expediente={selectedExpediente}
+          handleSave={() => setIsModalOpen(false)}
+          handleRefresh={handleRefresh}
+        />
+
+        <RecepcionModal
+          isOpen={isRecepcionModalOpen}
+          handleClose={() => setIsRecepcionModalOpen(false)}
+          item={recepcionItem}
+          handleRefresh={handleRefresh}
+        />
+
+        <Recepcion
+          item={recepcionItem}
+          onOpen={modalAnotaciones}
+          onClose={ () => { setModalAnotaciones(false) } }
+          onSave={  (data) => {  handleSaveObservacionesAndRecomendaciones(data);   } }
+          data={dataRecepcion}
+        />
+
+        <RecepcionMultipleModal
+          isOpen={isRecepcionMultiOpen}
+          items={selectedItems}
+          isInterno={false}
+
+          handleClose={() => { setIsRecepcionMultiOpen(false); }}
+          onRemove={handleRemoveFromCart}
+        />
+      </Grid>
+    </Box>
+  );
+};
+
+export default RecepcionTable;

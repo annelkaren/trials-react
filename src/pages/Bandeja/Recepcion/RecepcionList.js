@@ -16,8 +16,6 @@ const RecepcionList = () => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedExpediente, setSelectedExpediente] = useState(null);
     const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
     const [recepcionItem, setRecepcionItem] = useState(null);
 
@@ -46,14 +44,6 @@ const RecepcionList = () => {
         loadBandejas();
     };
 
-    const handleRecepcion = (item) => {
-        setRecepcionItem(item);
-        setIsRecepcionModalOpen(true);
-    };
-
-    const handleCloseRecepcionModal = () => {
-        setIsRecepcionModalOpen(false);
-    };
 
     return (
         <>
@@ -77,6 +67,7 @@ const RecepcionList = () => {
 
                     <RecepcionTable
                         bandejas={bandejas}
+                        setBandejas={setData}
                         token={getToken()}
                         loadBandejas={loadBandejas}
                         pageable={pageable}
