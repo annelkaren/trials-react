@@ -39,7 +39,7 @@ export default function Concepto() {
             setConceptos(conceptosData.content);
             setPageable(conceptosData.page);
         } catch (error) {
-            console.error('Error cargando conceptos:', error);
+            console.error('Error cargando los motivos de turnado:', error);
         } finally {
             setLoading(false);
         }
@@ -65,7 +65,7 @@ export default function Concepto() {
     };
 
     const handleDelete = (id) => {
-        setDialogMessage(`El concepto seleccionado será permanentemente eliminado.`);
+        setDialogMessage(`El motivo de turnado seleccionado será permanentemente eliminado.`);
         setItemToDelete(id);
         setDialogOpen(true);
     };
@@ -121,7 +121,7 @@ export default function Concepto() {
             <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                 <Box display="flex" alignItems="center">
                     <Link to="/api/core/conceptos/crear_conceptos">
-                        <ButtonAdd ariaLabel="añadir nuevo concepto" />
+                        <ButtonAdd ariaLabel="añadir nuevo motivo de turnado" />
                     </Link>
                     &nbsp;
                     <RefreshButton onClick={handleRefresh} />
@@ -132,7 +132,7 @@ export default function Concepto() {
                         value={searchQuery}
                         onChange={handleSearchChange}
                         placeholder="Buscar..."
-                        ariaLabel="Campo de búsqueda para conceptos"
+                        ariaLabel="Campo de búsqueda para motivos de turnado"
                         tooltipTitle="Escriba para buscar"
                         onKeyDown={handleSearchKeyDown}
                     />

@@ -1,19 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
-  TextField,
-  Divider,
-  Radio,
-  RadioGroup,
-  FormHelperText,
-  FormControl,
-  Typography,
-  Grid,
-  Select,
-  Box,
-  FormControlLabel,
-  FormLabel,
-  MenuItem,
-  InputLabel
+  TextField,Divider,Radio,RadioGroup,
+  FormHelperText,FormControl,Typography,Grid,
+  Select,Box,FormControlLabel,FormLabel,
+  MenuItem,InputLabel
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 
@@ -28,7 +18,6 @@ export default function FormAmparo({
   handleRadioTipoAmparo,
   errorMessages,
 }) {
-  const [isButtonClicked, setIsButtonClicked] = useState(false);
   const location = useLocation();
   const [tipoAmparo, setTipoAmparo] = useState({tipoAmparo: ''});
   const [numeroAmparo, setNumeroAmparo] = useState([]);
@@ -44,20 +33,22 @@ export default function FormAmparo({
     const { name, value } = event.target;
 
     if (name === 'tipoAmparo'){
+      
       setTipoAmparo({ tipoAmparo: event.target.value });
       handleRadioTipoAmparo({carpetaId: carpeta.idCarpeta, clavePieza: value}, setNumeroAmparo);
-
+      
       setListTribunales([]);
       setTribunalSelect('');
-
+      
       if (value==='AD'){
-        setListTribunales(tribunales.content);
+        setListTribunales(tribunales);
       }
 
       if (value==='AM'){
         setListTribunales(salas);
       }
-
+      
+      
       setFormAmparoData((prevData) => ({
         ...prevData,
         tipoAmparo: value,
@@ -166,7 +157,7 @@ export default function FormAmparo({
   useEffect(() => {
    todayDefault();
     if (formAmparoData.tipoAmparo){
-      setListTribunales(tribunales.content);
+      setListTribunales(tribunales);
     }
 
     if (formAmparoData.tipoAmparo){

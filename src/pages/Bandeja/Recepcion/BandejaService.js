@@ -36,13 +36,14 @@ export const fetchMotivosDevolucion = async (token) => {
   }
 };
 
-export const createMotivoDevolucion = async (token, motivo, documentoId) => {
+export const createMotivoDevolucion = async (token, motivo, documentoId, isInterno) => {
   try {
     const response = await axios.post(
       process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/turnado`, 
       {
         motivo: motivo,           
         documentoId: documentoId, 
+        isInterno:isInterno
       },
       {
         headers: {

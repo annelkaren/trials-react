@@ -10,6 +10,7 @@ import {
   TableHead,
   TableRow,
   Tooltip,
+  Typography,
 } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
@@ -20,6 +21,7 @@ import FindInPageIcon from "@mui/icons-material/FindInPage";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import text from "../../../assets/Glosario";
+import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 
 //Modulos acciones rapidas
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
@@ -173,7 +175,7 @@ const BandejaTable = ({
               </TableHead>
               <TableBody>
                 {bandejas.map((item) => (
-                  <StyledTableRow key={item.id}  component="div">
+                  <StyledTableRow key={item.id} component="div">
                     <TableCell>{item.folio}</TableCell>
                     <TableCell>{item.expediente}</TableCell>
                     <TableCell>{item.materia}</TableCell>
@@ -188,9 +190,9 @@ const BandejaTable = ({
                       <Stack direction="row">
                         {hasRole("DIGITALIZADOR,OFICIAL_MAYOR_OFICIALIA") && (
                           <Tooltip title="Digitalización">
-                            {!item.hasFile && (
+                            {(!item.hasFile || item.estatus === "DEVUELTO_A_OFICIALIA") && (
                               <PictureAsPdfIcon
-                                style={{ marginRight: '10px', cursor: 'pointer'  }}
+                                style={{ marginRight: '10px', cursor: 'pointer' }}
                                 className="icon-color"
                                 onClick={(event) => {
                                   event.stopPropagation();
@@ -200,21 +202,42 @@ const BandejaTable = ({
                             )}
                           </Tooltip>
                         )}
-                        <Tooltip title="Vista previa">
-                          {item.hasFile && (
-                            <FindInPageIcon
-                              style={{ marginRight: '10px', cursor: 'pointer'  }}
+
+                        {item.estatus != "DEVUELTO_A_OFICIALIA" && (
+                          <Tooltip title="Vista previa">
+                            {item.hasFile && (
+                              <FindInPageIcon
+                                style={{ marginRight: '10px', cursor: 'pointer' }}
+                                className="icon-color"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  handleDownloadDocumento(item);
+                                }}
+                              />
+                            )}
+                          </Tooltip>
+                        )}
+
+                        {item.estatus === "DEVUELTO_A_OFICIALIA" && (
+                          <Tooltip title={
+                            <>
+                              <Typography color="inherit">{item.tipoEntrada + ' por coregir'}</Typography>
+
+                              {item.motivoDevolucion}
+                            </>
+                          }>
+                            <PriorityHighIcon
+                              style={{ marginRight: '10px', cursor: 'pointer' }}
                               className="icon-color"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleDownloadDocumento(item);
-                              }}
+                              onClick={(event) => { event.stopPropagation(); }}
                             />
-                          )}
-                        </Tooltip>
+                          </Tooltip>
+                        )}
+
+
                         <Tooltip title="Impresión de sello">
                           <ApprovalIcon
-                            style={{ marginRight: '10px', cursor: 'pointer'  }}
+                            style={{ marginRight: '10px', cursor: 'pointer' }}
                             className="icon-color"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -232,22 +255,25 @@ const BandejaTable = ({
                             }}
                           />
                         </Tooltip>
-                        <Tooltip title="Salida">
-                          {item.selloEstatus === "VALIDO" && item.hasFile && (
-                            <SalidaIcon
-                              style={{ marginRight: '10px', cursor: 'pointer'  }}
-                              className="icon-color"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleSalida(item);
-                              }}
-                            />
-                          )}
-                        </Tooltip>
+                        {item.estatus != "DEVUELTO_A_OFICIALIA" && (
+                          <Tooltip title="Salida">
+                            {item.selloEstatus === "VALIDO" && item.hasFile && (
+                              <SalidaIcon
+                                style={{ marginRight: '10px', cursor: 'pointer' }}
+                                className="icon-color"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  handleSalida(item);
+                                }}
+                              />
+                            )}
+                          </Tooltip>
+                        )}
+
                         {hasPermission("workflow-editar-demandas", "PATCH") && (
                           <Tooltip title="Corrección">
                             <EditNoteIcon
-                              style={{ marginRight: '10px', cursor: 'pointer'  }}
+                              style={{ marginRight: '10px', cursor: 'pointer' }}
                               className="icon-color"
                               onClick={() => handleEditDemanda(item.id, item.tipoEntrada)}
                             />

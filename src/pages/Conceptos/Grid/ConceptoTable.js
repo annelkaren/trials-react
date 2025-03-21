@@ -9,8 +9,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Toolbar,
-  Typography,
   Stack,
   Tooltip,
 } from '@mui/material';
@@ -53,7 +51,7 @@ export default function ConceptoTable({
           <Table stickyHeader sx={{ minWidth: 750 }}>
             <TableHead>
               <TableRow>
-                <TableCell className='table-header'>{text.Concepto}</TableCell>
+                <TableCell className='table-header'>{text.motivoTurnado}</TableCell>
                 <TableCell className='table-header'>{text.dias}</TableCell>
                 <TableCell className='table-header'>{text.juicio}</TableCell>
                 <TableCell className='table-header'>{text.Estatus}</TableCell>
@@ -106,7 +104,7 @@ export default function ConceptoTable({
               {conceptos.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={6} align="center">
-                    No hay conceptos disponibles.
+                    No hay motivos de turnado disponibles.
                   </TableCell>
                 </TableRow>
               )}

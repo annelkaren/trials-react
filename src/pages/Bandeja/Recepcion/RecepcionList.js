@@ -4,7 +4,6 @@ import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import { fetchList } from "./BandejaService";
 import RecepcionTable from "./RecepcionTable";
-import RefreshButton from "../../../components/Button/RefreshButton";
 import SearchInput from "../../../components/Search/SearchInput";
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 
@@ -47,7 +46,7 @@ const RecepcionList = () => {
         loadBandejas();
     };
 
-    const handleRecepcion = (item) => {  
+    const handleRecepcion = (item) => {
         setRecepcionItem(item);
         setIsRecepcionModalOpen(true);
     };
@@ -59,12 +58,9 @@ const RecepcionList = () => {
     return (
         <>
             <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-                <Box display="flex" alignItems="center">
-                    <RefreshButton onClick={handleRefresh} />
-                </Box>
 
-                <IndicadoresComponent 
-                isRecepcion={true} 
+                <IndicadoresComponent
+                    isRecepcion={true}
                 />
                 <Box flexBasis="300px" ml={2}>
                     <SearchInput

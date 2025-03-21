@@ -25,3 +25,14 @@ export const hasRole = (roles) => {
     }
     return false;
 };
+
+export const convertirExpediente = (expediente) => {
+    const longitud = 6;
+    const expedienteStr = expediente.toString();
+
+    if(expedienteStr.length >= longitud){
+        return expedienteStr;
+    }
+    
+    return expediente.padStart(longitud, '0');
+};

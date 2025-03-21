@@ -45,11 +45,12 @@ const breadcrumbConfig = {
     '/api/bandeja/audiencias/crearAudiencias': 'Crear',
     '/api/core/calendarios': 'Calendarios',
     '/api/workflow/archivoJudicial': 'Archivo judicial',
-    '/api/core/conceptos': 'Conceptos',
-    '/api/core/conceptos/crear_conceptos': 'Crear concepto',
+    '/api/core/conceptos': 'Motivos de turnado',
+    '/api/core/conceptos/crear_conceptos': 'Crear motivo de turnado',
     '/api/workflow/reasignacionExpediente': 'Reasignación de expediente',
-    '/api/workflow/envios': 'Bandeja de envíos'
-
+    '/api/workflow/envios': 'Bandeja de envíos',
+    '/api/workflow/generacionEtiquetas': 'Generación de etiquetas',
+    '/api/bandeja/devueltos': 'Bandeja devueltos'
 };
   
 export default breadcrumbConfig;

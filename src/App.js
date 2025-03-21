@@ -4,10 +4,9 @@ import { RouterProvider } from 'react-router-dom';
 
 import Spinner from './components/Spinner/Spinner';
 import router from './components/Routes';
-import axiosInstance, { setSpinnerCallback } from './api/axiosConfig';
+import  { setSpinnerCallback } from './api/axiosConfig';
 
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { Button, Box, Checkbox, Tabs, Tab } from '@mui/material';
 
 const theme = createTheme({
   palette: {
