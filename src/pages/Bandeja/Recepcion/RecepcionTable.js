@@ -5,7 +5,6 @@ import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
 import text from '../../../assets/Glosario';
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
-import { useNavigate } from "react-router-dom";
 import RecepcionModal from '../../../components/ModalPersonalJuzgado/RecepcionModal';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
@@ -80,6 +79,14 @@ const RecepcionTable = ({
       showSnackbar('Seleccione al menos un registro', 'error');
       return;
     }
+
+    for (let item of selectedItems) {
+      if (!item.hasOwnProperty("observaciones") && !item.hasOwnProperty("recomendaciones") && !item.hasOwnProperty("anexos")) {
+        showSnackbar(`La entrada con folio ${item.folio} no ha sido validada.`, 'error');
+        return; 
+      }
+    }
+
     setIsRecepcionMultiOpen(true);
   };
 
@@ -89,13 +96,18 @@ const RecepcionTable = ({
   };
 
   const handleShowModalAnotaciones = async (item) => {
-    console.log("ITEM SELECCIONADO: ", item);
+
     try {
       let data = await fetchItemById(getToken(), item.id);
       data.id = item.id;
-      
-      setModalAnotaciones(true);
+      data.observaciones = item.observaciones;
+      data.recomendaciones = item.recomendaciones;
+      data.anexos = item.anexos ? item.anexos : data.anexos;
+
       setDataRecepcion(data);
+      setModalAnotaciones(true);
+
+
     } catch (error) {
       console.error("Error al cargar los datos:", error);
     }
@@ -104,8 +116,8 @@ const RecepcionTable = ({
   }
 
   const handleSaveObservacionesAndRecomendaciones = (data) => {
-    const bandejasNew =    bandejas.map(item => {
-      if(item.id === data.id){
+    const bandejasNew = bandejas.map(item => {
+      if (item.id === data.id) {
         item['anexos'] = data.anexos;
         item['observaciones'] = data.observaciones;
         item['recomendaciones'] = data.recomendaciones;
@@ -114,8 +126,9 @@ const RecepcionTable = ({
     })
 
     setBandejas(bandejasNew);
-    setIsRecepcionModalOpen(false);
-    
+    setModalAnotaciones(false);
+    showSnackbar("Anotaciones actualizadas.", "success");
+
   }
 
   return (
@@ -248,8 +261,8 @@ const RecepcionTable = ({
         <Recepcion
           item={recepcionItem}
           onOpen={modalAnotaciones}
-          onClose={ () => { setModalAnotaciones(false) } }
-          onSave={  (data) => {  handleSaveObservacionesAndRecomendaciones(data);   } }
+          onClose={() => { setModalAnotaciones(false) }}
+          onSave={(data) => { handleSaveObservacionesAndRecomendaciones(data); }}
           data={dataRecepcion}
         />
 
@@ -257,7 +270,6 @@ const RecepcionTable = ({
           isOpen={isRecepcionMultiOpen}
           items={selectedItems}
           isInterno={false}
-
           handleClose={() => { setIsRecepcionMultiOpen(false); }}
           onRemove={handleRemoveFromCart}
         />

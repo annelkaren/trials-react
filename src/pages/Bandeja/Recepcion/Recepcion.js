@@ -23,29 +23,26 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
         boxShadow: 20,
         p: 4,
     };
-    useEffect(() => { loadData(); }, [data]);
 
-    const loadData = () => {
-        
-        setFormData((prevFormData) => ({
-            ...data,
-            anexos: [],
-            observaciones: "",
-            recomendaciones: ""
-        }));
+    useEffect(() => {
+        setFormData({
+            id: data?.id || "",
+            folio: data?.folio || "",
+            expediente: data?.expediente || "",
+            tipoEntrada: data?.tipoEntrada || "",
+            origen: data?.origen || "",
+            digitalizacion: data?.digitalizacion || "",
+            anexos: data?.anexos || [],
+            observaciones: data?.observaciones || "",
+            recomendaciones: data?.recomendaciones || "",
+        })
+    }, [data]);
 
-    };
+    const [formData, setFormData] = useState({});
 
-    const [formData, setFormData] = useState({
-        anexos: [],
-        observaciones: "",
-        recomendaciones: "",
-    });
 
     const handleSubmit = async () => {
 
-
-        
         const token = await getToken();
         const bodyData = {
             id: formData.id,
@@ -155,7 +152,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
 
                         <Grid container spacing={2} sx={{ marginTop: 4 }}>
                             <Grid item sm={6}>
-                                {formData.anexos.length > 0 && (<>
+                                {formData?.anexos?.length > 0 && (<>
                                     <Typography variant="body1">Recepción de anexos</Typography>
                                     <Card variant="outlined">
                                         {formData.anexos.map((anexo) => (
@@ -176,7 +173,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
                                     </Card>
                                 </>)}
 
-                                {formData.anexos.length === 0 && (
+                                {formData?.anexos?.length === 0 && (
                                     <Typography sx={{ textAlign: 'center', my: 2 }} variant="body1">Sin anexos</Typography>
                                 )}
 
@@ -190,7 +187,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
                                     variant="outlined"
                                     value={formData.observaciones}
                                     onChange={handleInputChange}
-                                    helperText={`${formData.observaciones.length}/300 caracteres`}
+                                    helperText={`${formData?.observaciones?.length}/300 caracteres`}
                                     inputProps={{ maxLength: 300 }}
                                     multiline
                                     rows={3}
@@ -206,7 +203,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
                                     variant="outlined"
                                     value={formData.recomendaciones}
                                     onChange={handleInputChange}
-                                    helperText={`${formData.recomendaciones.length}/60 caracteres`}
+                                    helperText={`${formData?.recomendaciones?.length}/60 caracteres`}
                                     inputProps={{ maxLength: 60 }}
                                     multiline
                                     rows={3}

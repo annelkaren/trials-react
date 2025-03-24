@@ -1,8 +1,11 @@
-import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField, Grid, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Paper } from '@mui/material';
+import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Paper } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { useState } from 'react';
+import { UpdateEstatusAnexos } from '../../pages/Bandeja/BandejaService';
+import keycloakConf from '../../api/keycloakConf';
+import { useContext } from 'react';
 
-const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items, handleSave, onRemove }) => {
+
+const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
     const style = {
         position: 'absolute',
         top: '50%',
@@ -12,26 +15,30 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items, handleS
         borderRadius: '8px',
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
         p: 4,
-        maxWidth: '800px',
+        maxWidth: '900px',
         width: '100%',
     };
+    const { getToken } = useContext(keycloakConf);
 
-    const [observaciones, setObservaciones] = useState("");
-    const [recomendaciones, setRecomendaciones] = useState("");
+    const handleConfirm = async() => {
+        
+        const formData = items.map(item => {
+            const newData = {
+                documentoId: item.id,
+                anexos: item.anexos || [],
+                observaciones: item.observaciones || "",
+                recomendaciones: item.recomendaciones || ""
+            }
+            return newData;
+        })
+        const token = getToken();
+        const response = await UpdateEstatusAnexos(token, formData);
+        console.log(response);
+        
 
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        if (name === "observaciones") {
-            setObservaciones(value);
-        } else if (name === "recomendaciones") {
-            setRecomendaciones(value);
-        }
-    };
-
-    const handleConfirm = () => {
-        alert("Hola");
     }
+    console.log(items);
+
 
     const isInternoRender = () => {
         return (<>
@@ -41,49 +48,9 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items, handleS
 
     const notIsInternoRender = () => {
         return (<>
-            <Typography sx={{ mb: 2 }} variant='body1'>Por favor ingrese sus observaciones y recomendaciones para los expedientes seleccionados.</Typography>
+
             {renderTable()}
-            <Grid container spacing={2} sx={{ marginTop: 4 }}>
-                <Grid item sm={6}>
-                    <TextField
-                        label="Observaciones"
-                        name="observaciones"
-                        fullWidth
-                        variant="outlined"
-                        value={observaciones}
-                        onChange={handleInputChange}
-                        helperText={`${observaciones.length}/300 caracteres`}
-                        inputProps={{ maxLength: 300 }}
-                        multiline
-                        rows={3}
-                        maxRows={6}
-                        FormHelperTextProps={{
-                            style: { textAlign: 'right' }
-                        }}
-                    />
-                </Grid>
-
-                <Grid item sm={6}>
-                    <TextField
-                        label="Recomendaciones"
-                        name="recomendaciones"
-                        fullWidth
-                        variant="outlined"
-                        value={recomendaciones}
-                        onChange={handleInputChange}
-                        helperText={`${recomendaciones.length}/60 caracteres`}
-                        inputProps={{ maxLength: 60 }}
-                        multiline
-                        rows={3}
-                        maxRows={6}
-                        FormHelperTextProps={{
-                            style: { textAlign: 'right' }
-                        }}
-                    />
-                </Grid>
-            </Grid>
-
-        </>)
+        </>);
     }
 
     const renderTable = () => {
@@ -95,7 +62,9 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items, handleS
                             <TableCell align="center">No. Expediente</TableCell>
                             <TableCell align="center">Tipo de entrada</TableCell>
                             <TableCell align="center">Origen</TableCell>
-                            <TableCell align="center">Acciones</TableCell>
+                            <TableCell align="center">Observaciones</TableCell>
+                            <TableCell align="center">Recomendaciones</TableCell>
+                            <TableCell align="center">Anexos</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -104,13 +73,9 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items, handleS
                                 <TableCell align="center">{item.expediente}</TableCell>
                                 <TableCell align="center">{item.tipoEntrada}</TableCell>
                                 <TableCell align="center">{item.origen}</TableCell>
-                                <TableCell align="center">
-                                    <IconButton
-                                        onClick={() => onRemove(item.id)}
-                                    >
-                                        <CloseIcon />
-                                    </IconButton>
-                                </TableCell>
+                                <TableCell align="center">{item.observaciones || "N/A"}</TableCell>
+                                <TableCell align="center">{item.recomendaciones || "N/A"}</TableCell>
+                                <TableCell align="center">{item.anexos?.map(anexo => anexo.nombre).join(", ") || "N/A"}</TableCell>
                             </TableRow>
                         ))}
 
