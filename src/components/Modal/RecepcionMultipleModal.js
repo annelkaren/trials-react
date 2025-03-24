@@ -3,6 +3,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import { UpdateEstatusAnexos } from '../../pages/Bandeja/BandejaService';
 import keycloakConf from '../../api/keycloakConf';
 import { useContext } from 'react';
+import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
+import { hasRole } from '../../shared/Util';
 
 
 const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
@@ -19,22 +21,44 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
         width: '100%',
     };
     const { getToken } = useContext(keycloakConf);
+    const { showSnackbar } = useToastAlert();
 
-    const handleConfirm = async() => {
-        
-        const formData = items.map(item => {
-            const newData = {
-                documentoId: item.id,
-                anexos: item.anexos || [],
-                observaciones: item.observaciones || "",
-                recomendaciones: item.recomendaciones || ""
+    const handleConfirm = async () => {
+        const isInterno = items.some(item => item.isInterno == true);
+        let formData;
+
+        if (isInterno) {
+            formData = items.map(item => {
+                const newData = {
+                    
+                }
+            })
+        } else {
+            formData = items.map(item => {
+                const newData = {
+                    documentoId: item.id,
+                    anexos: item.anexos || [],
+                    observaciones: item.observaciones || "",
+                    recomendaciones: item.recomendaciones || ""
+                }
+                return newData;
+            })
+            try {
+                const token = getToken();
+                await UpdateEstatusAnexos(token, formData);
+
+                showSnackbar("Correspondencia recibida correctamente.", "success");
+                handleClose();
+            } catch (error) {
+                console.log("Error al recepcionar la correspondencia: ", error);
+
+                showSnackbar("Ha ocurrido error", "success");
             }
-            return newData;
-        })
-        const token = getToken();
-        const response = await UpdateEstatusAnexos(token, formData);
-        console.log(response);
-        
+        }
+
+
+
+
 
     }
     console.log(items);
@@ -62,9 +86,12 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                             <TableCell align="center">No. Expediente</TableCell>
                             <TableCell align="center">Tipo de entrada</TableCell>
                             <TableCell align="center">Origen</TableCell>
-                            <TableCell align="center">Observaciones</TableCell>
-                            <TableCell align="center">Recomendaciones</TableCell>
-                            <TableCell align="center">Anexos</TableCell>
+                            {hasRole("OFICIAL_MAYOR") && (<>
+                                <TableCell align="center">Observaciones</TableCell>
+                                <TableCell align="center">Recomendaciones</TableCell>
+                                <TableCell align="center">Anexos</TableCell>
+                            </>)}
+
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -73,9 +100,12 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                                 <TableCell align="center">{item.expediente}</TableCell>
                                 <TableCell align="center">{item.tipoEntrada}</TableCell>
                                 <TableCell align="center">{item.origen}</TableCell>
-                                <TableCell align="center">{item.observaciones || "N/A"}</TableCell>
-                                <TableCell align="center">{item.recomendaciones || "N/A"}</TableCell>
-                                <TableCell align="center">{item.anexos?.map(anexo => anexo.nombre).join(", ") || "N/A"}</TableCell>
+                                {hasRole("OFICIAL_MAYOR") && (<>
+                                    <TableCell align="center">{item.observaciones || "N/A"}</TableCell>
+                                    <TableCell align="center">{item.recomendaciones || "N/A"}</TableCell>
+                                    <TableCell align="center">{item.anexos?.map(anexo => anexo.nombre).join(", ") || "N/A"}</TableCell>
+                                </>)}
+
                             </TableRow>
                         ))}
 

@@ -81,7 +81,13 @@ const RecepcionTable = ({
     }
 
     for (let item of selectedItems) {
-      if (!item.hasOwnProperty("observaciones") && !item.hasOwnProperty("recomendaciones") && !item.hasOwnProperty("anexos")) {
+      
+      if (!item.hasOwnProperty("observaciones") && !item.hasOwnProperty("recomendaciones") && !item.hasOwnProperty("anexos") && !item.isInterno) {
+        showSnackbar(`La entrada con folio ${item.folio} no ha sido validada.`, 'error');
+        return; 
+      }
+
+      if(item.isInterno && !item.hasOwnProperty("idConcepto") && !item.hasOwnProperty("idDocumentoRecepcion")){
         showSnackbar(`La entrada con folio ${item.folio} no ha sido validada.`, 'error');
         return; 
       }
@@ -115,20 +121,34 @@ const RecepcionTable = ({
 
   }
 
-  const handleSaveObservacionesAndRecomendaciones = (data) => {
+  const handleSaveTemporal = (data) => {
+   
     const bandejasNew = bandejas.map(item => {
-      if (item.id === data.id) {
+     
+      
+      if (item.id === data.id && !item.isInterno) {
         item['anexos'] = data.anexos;
         item['observaciones'] = data.observaciones;
         item['recomendaciones'] = data.recomendaciones;
+      }else{
+        item['idDocumentoRecepcion'] = data.idDocumentoRecepcion;
+        item['idConcepto'] = data.idConcepto;
       }
       return item;
-    })
+    });
 
     setBandejas(bandejasNew);
+    
+    setIsRecepcionModalOpen(false);
     setModalAnotaciones(false);
     showSnackbar("Anotaciones actualizadas.", "success");
 
+  }
+
+  //funcion handle concepto:
+  const handleShowModalWithConcepto = (item) => {
+    setRecepcionItem(item);
+    setIsRecepcionModalOpen(true); 
   }
 
   return (
@@ -215,9 +235,12 @@ const RecepcionTable = ({
                         <AddTaskIcon
                           style={{ marginRight: '10px' }}
                           className="icon-color"
-                          onClick={() =>
-                            item.isInterno ? setRecepcionItem(item) || setIsRecepcionModalOpen(true) : handleShowModalAnotaciones(item)
+                          onClick={() => 
+                            item.isInterno 
+                              ? handleShowModalWithConcepto(item) 
+                              : handleShowModalAnotaciones(item)
                           }
+                          
                         />
                       </Tooltip>
                     </TableCell>
@@ -243,6 +266,8 @@ const RecepcionTable = ({
         </Paper>
 
         {/* Modales */}
+
+        {  /*  MODAL PARA REGRESAR YA SEA A OFICIALIA O A RL ORIGEN.  */ }
         <ReturnTurnadoModal
           isOpen={isModalOpen}
           handleClose={() => setIsModalOpen(false)}
@@ -251,26 +276,30 @@ const RecepcionTable = ({
           handleRefresh={handleRefresh}
         />
 
+        {  /* MODAL DE RECEPCIÓN CUANDO ES INTERNO: */ }  
         <RecepcionModal
-          isOpen={isRecepcionModalOpen}
-          handleClose={() => setIsRecepcionModalOpen(false)}
+          open={isRecepcionModalOpen}
+          onClose={() => setIsRecepcionModalOpen(false)}
+          onSave={ (data) => { handleSaveTemporal(data); } }
           item={recepcionItem}
           handleRefresh={handleRefresh}
         />
 
+        {  /* MODAL DE RECEPCIÓN CUANDO NO ES INTERNO */ }
         <Recepcion
           item={recepcionItem}
           onOpen={modalAnotaciones}
           onClose={() => { setModalAnotaciones(false) }}
-          onSave={(data) => { handleSaveObservacionesAndRecomendaciones(data); }}
+          onSave={(data) => { handleSaveTemporal(data); }}
           data={dataRecepcion}
         />
 
+        { /*  MODAL PARA CONFIRMAR LOS REGISTROS SELECCIONADOS Y A ENVIAR. */ }
         <RecepcionMultipleModal
           isOpen={isRecepcionMultiOpen}
           items={selectedItems}
           isInterno={false}
-          handleClose={() => { setIsRecepcionMultiOpen(false); }}
+          handleClose={() => { setIsRecepcionMultiOpen(false); handleRefresh();  }}
           onRemove={handleRemoveFromCart}
         />
       </Grid>

@@ -5,7 +5,7 @@ import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoServic
 import keycloakConf from '../../api/keycloakConf';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
-const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
+const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     const [conceptos, setConceptos] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -44,6 +44,10 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
             idDocumentoRecepcion: item.id,
             idConcepto: selectedConcepto,
         };
+
+        onSave(record);
+
+        return;
 
         try {
             const result = await movimientoPersonalJuzgado(token, record);
