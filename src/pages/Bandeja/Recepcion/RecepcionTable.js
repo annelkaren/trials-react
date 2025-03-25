@@ -122,17 +122,19 @@ const RecepcionTable = ({
   }
 
   const handleSaveTemporal = (data) => {
-   
+    
     const bandejasNew = bandejas.map(item => {
-     
       
       if (item.id === data.id && !item.isInterno) {
         item['anexos'] = data.anexos;
         item['observaciones'] = data.observaciones;
         item['recomendaciones'] = data.recomendaciones;
-      }else{
+      }
+      
+      if(item.id === data.idDocumentoRecepcion && item.isInterno){
         item['idDocumentoRecepcion'] = data.idDocumentoRecepcion;
         item['idConcepto'] = data.idConcepto;
+        item['conceptoSelected'] = data.conceptoSelected;
       }
       return item;
     });
@@ -299,7 +301,7 @@ const RecepcionTable = ({
           isOpen={isRecepcionMultiOpen}
           items={selectedItems}
           isInterno={false}
-          handleClose={() => { setIsRecepcionMultiOpen(false); handleRefresh();  }}
+          handleClose={() => { setIsRecepcionMultiOpen(false);  handleRefresh();  }}
           onRemove={handleRemoveFromCart}
         />
       </Grid>

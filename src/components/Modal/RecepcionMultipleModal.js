@@ -5,6 +5,7 @@ import keycloakConf from '../../api/keycloakConf';
 import { useContext } from 'react';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
 import { hasRole } from '../../shared/Util';
+import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
 
 
 const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
@@ -25,14 +26,25 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
 
     const handleConfirm = async () => {
         const isInterno = items.some(item => item.isInterno == true);
+        const token = getToken();
         let formData;
 
         if (isInterno) {
             formData = items.map(item => {
-                const newData = {
-                    
+                return {
+                    idDocumentoRecepcion: item.idDocumentoRecepcion,
+                    idConcepto: item.idConcepto
                 }
             })
+            try {
+                const result = await movimientoPersonalJuzgado(token, formData);
+                console.log(result);
+                
+                showSnackbar('Documento asignado con éxito', 'success');
+                handleClose();
+            } catch (error) {
+                showSnackbar('Hubo un error al asignar el documento', 'error');
+            }
         } else {
             formData = items.map(item => {
                 const newData = {
@@ -44,7 +56,6 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                 return newData;
             })
             try {
-                const token = getToken();
                 await UpdateEstatusAnexos(token, formData);
 
                 showSnackbar("Correspondencia recibida correctamente.", "success");
@@ -55,27 +66,9 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                 showSnackbar("Ha ocurrido error", "success");
             }
         }
-
-
-
-
-
-    }
-    console.log(items);
-
-
-    const isInternoRender = () => {
-        return (<>
-            es intenro
-        </>)
     }
 
-    const notIsInternoRender = () => {
-        return (<>
 
-            {renderTable()}
-        </>);
-    }
 
     const renderTable = () => {
         return (
@@ -86,24 +79,29 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                             <TableCell align="center">No. Expediente</TableCell>
                             <TableCell align="center">Tipo de entrada</TableCell>
                             <TableCell align="center">Origen</TableCell>
-                            {hasRole("OFICIAL_MAYOR") && (<>
+                            {hasRole("OFICIAL_MAYOR") ? (<>
                                 <TableCell align="center">Observaciones</TableCell>
                                 <TableCell align="center">Recomendaciones</TableCell>
                                 <TableCell align="center">Anexos</TableCell>
+                            </>) : (<>
+                                <TableCell align="center">Motivo de turnado</TableCell>
                             </>)}
 
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {items.map(item => (
+
                             <TableRow key={item.id}>
                                 <TableCell align="center">{item.expediente}</TableCell>
                                 <TableCell align="center">{item.tipoEntrada}</TableCell>
                                 <TableCell align="center">{item.origen}</TableCell>
-                                {hasRole("OFICIAL_MAYOR") && (<>
+                                {hasRole("OFICIAL_MAYOR") ? (<>
                                     <TableCell align="center">{item.observaciones || "N/A"}</TableCell>
                                     <TableCell align="center">{item.recomendaciones || "N/A"}</TableCell>
                                     <TableCell align="center">{item.anexos?.map(anexo => anexo.nombre).join(", ") || "N/A"}</TableCell>
+                                </>) : (<>
+                                    <TableCell align="center">{item.conceptoSelected}</TableCell>
                                 </>)}
 
                             </TableRow>
@@ -133,7 +131,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
             <Box sx={style}>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
-                        Recepción de expedientes
+                        Recepción de correspondencia
                     </Typography>
                     <IconButton onClick={() => {
                         handleClose();
@@ -144,7 +142,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
 
                 <Divider sx={{ my: 1 }} />
 
-                {isInterno ? isInternoRender() : notIsInternoRender()}
+                {renderTable()}
 
                 <Box display="flex" justifyContent="flex-end" sx={{ mt: 2 }} >
                     <Button

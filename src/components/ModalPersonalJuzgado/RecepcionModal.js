@@ -40,23 +40,15 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     };
 
     const handleReceive = async () => {
+        
         const record = {
             idDocumentoRecepcion: item.id,
             idConcepto: selectedConcepto,
+            conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre
         };
-
+        
         onSave(record);
-
-        return;
-
-        try {
-            const result = await movimientoPersonalJuzgado(token, record);
-            showSnackbar('Documento asignado con éxito', 'success');
-            onClose();
-            handleRefresh();
-        } catch (error) {
-            showSnackbar('Hubo un error al asignar el documento', 'error');
-        }
+       
     };
 
     if (!item) {
@@ -100,7 +92,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                     </Grid>
 
                     <Grid item xs={3}>
-                        <Typography variant="body1">Concepto:</Typography>
+                        <Typography variant="body1">Motivo turnado:</Typography>
                     </Grid>
                     <Grid item xs={9}>
                         <FormControl fullWidth variant="outlined" error={!!error}>
@@ -156,7 +148,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                         className="button-save"
                         onClick={handleReceive}
                     >
-                        Recibir
+                        Guardar
                     </Button>
                 </Box>
             </Box>
