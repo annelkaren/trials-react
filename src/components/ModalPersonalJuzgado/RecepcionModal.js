@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Button, FormControl, Select, MenuItem, Typography, Grid, FormHelperText } from '@mui/material';
+import { Modal, Box, Button, FormControl, Select, MenuItem, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
 import { getAllConceptos } from '../../shared/services/ConceptosService';
-import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService'; 
+import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
@@ -35,20 +35,20 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
         }
     }, [open, token]);
 
-    const handleChange = (event) => {
-        setSelectedConcepto(event.target.value);
+    const handleChange = (newValue) => {
+        setSelectedConcepto(newValue);
     };
 
     const handleReceive = async () => {
-        
+
         const record = {
             idDocumentoRecepcion: item.id,
             idConcepto: selectedConcepto,
             conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre
         };
-        
+
         onSave(record);
-       
+
     };
 
     if (!item) {
@@ -96,30 +96,35 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                     </Grid>
                     <Grid item xs={9}>
                         <FormControl fullWidth variant="outlined" error={!!error}>
-                            <Select
-                                value={selectedConcepto || item.concepto}
-                                onChange={handleChange}
-                                displayEmpty
-                                size="small"
-                                sx={{ minWidth: 120 }}
-                                renderValue={(selected) => {
-                                    if (!selected) {
-                                        return <span style={{ color: 'gray' }}>Selecciona uno</span>;
-                                    }
-                                    const conceptoSeleccionado = conceptos.find(concepto => concepto.id === selected);
-                                    return conceptoSeleccionado ? conceptoSeleccionado.nombre : item.concepto;
-                                }}
-                            >
-                                {loading ? (
-                                    <MenuItem disabled>Cargando...</MenuItem>
-                                ) : (
-                                    conceptos.map(concepto => (
-                                        <MenuItem key={concepto.id} value={concepto.id}>
-                                            {concepto.nombre}
-                                        </MenuItem>
-                                    ))
+                            <Autocomplete
+                                value={conceptos.find(concepto => concepto.id === (selectedConcepto || item.concepto))}
+                                onChange={(event, newValue) => handleChange(newValue ? newValue.id : null)}
+                                options={conceptos}
+                                getOptionLabel={(option) => option.nombre || ''}
+                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Selecciona uno"
+                                        variant="outlined"
+                                        size="small"
+                                        error={!!error}
+                                        helperText={error}
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: loading ? <CircularProgress size={20} /> : null,
+                                        }}
+                                    />
                                 )}
-                            </Select>
+                                renderOption={(props, option) => (
+                                    <li {...props} key={option.id}>
+                                        {option.nombre}
+                                    </li>
+                                )}
+                                disableClearable
+                                loading={loading}
+                                noOptionsText="No hay opciones"
+                            />
                             {error && <FormHelperText>{error}</FormHelperText>}
                         </FormControl>
                     </Grid>
@@ -135,7 +140,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                     )}
                 </Grid>
 
-                <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2}}>
+                <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
                     <Button
                         variant="outlined"
                         onClick={onClose}
