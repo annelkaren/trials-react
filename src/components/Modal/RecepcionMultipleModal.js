@@ -1,8 +1,14 @@
-import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField, Grid, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Paper } from '@mui/material';
+import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Paper } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { useState } from 'react';
+import { UpdateEstatusAnexos } from '../../pages/Bandeja/BandejaService';
+import keycloakConf from '../../api/keycloakConf';
+import { useContext } from 'react';
+import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
+import { hasRole } from '../../shared/Util';
+import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
 
-const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, handleSave, handleRemoveFromCart }) => {
+
+const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
     const style = {
         position: 'absolute',
         top: '50%',
@@ -12,74 +18,57 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, hand
         borderRadius: '8px',
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
         p: 4,
-        maxWidth: '800px',
+        maxWidth: '900px',
         width: '100%',
     };
+    const { getToken } = useContext(keycloakConf);
+    const { showSnackbar } = useToastAlert();
 
-    const [observaciones, setObservaciones] = useState("");
-    const [recomendaciones, setRecomendaciones] = useState("");
+    const handleConfirm = async () => {
+        const isInterno = items.some(item => item.isInterno == true);
+        const token = getToken();
+        let formData;
 
+        if (isInterno) {
+            formData = items.map(item => {
+                return {
+                    idDocumentoRecepcion: item.idDocumentoRecepcion,
+                    idConcepto: item.idConcepto
+                }
+            })
+            try {
+                const result = await movimientoPersonalJuzgado(token, formData);
+                console.log(result);
+                
+                showSnackbar('Documento asignado con éxito', 'success');
+                handleClose();
+            } catch (error) {
+                showSnackbar('Hubo un error al asignar el documento', 'error');
+            }
+        } else {
+            formData = items.map(item => {
+                const newData = {
+                    documentoId: item.id,
+                    anexos: item.anexos || [],
+                    observaciones: item.observaciones || "",
+                    recomendaciones: item.recomendaciones || ""
+                }
+                return newData;
+            })
+            try {
+                await UpdateEstatusAnexos(token, formData);
 
-    const handleConfirm = () => {
-        alert("Hola");
+                showSnackbar("Correspondencia recibida correctamente.", "success");
+                handleClose();
+            } catch (error) {
+                console.log("Error al recepcionar la correspondencia: ", error);
+
+                showSnackbar("Ha ocurrido error", "success");
+            }
+        }
     }
 
-    const isInternoRender = () => {
-        return (<>
-            es intenro
-        </>)
-    }
 
-    const handleInputChange = () => {
-
-    }
-
-    const notIsInternoRender = () => {
-        return (<>
-            <Typography sx={{ mb: 2 }} variant='body1'>Por favor ingrese sus observaciones y recomendaciones para los expedientes seleccionados.</Typography>
-            {renderTable()}
-            <Grid container spacing={2} sx={{ marginTop: 4 }}>
-                <Grid item sm={6}>
-                    <TextField
-                        label="Observaciones"
-                        name="observaciones"
-                        fullWidth
-                        variant="outlined"
-                        value={observaciones}
-                        onChange={handleInputChange}
-                        helperText={`${observaciones.length}/300 caracteres`}
-                        inputProps={{ maxLength: 300 }}
-                        multiline
-                        rows={3}
-                        maxRows={6}
-                        FormHelperTextProps={{
-                            style: { textAlign: 'right' }
-                        }}
-                    />
-                </Grid>
-
-                <Grid item sm={6}>
-                    <TextField
-                        label="Recomendaciones"
-                        name="recomendaciones"
-                        fullWidth
-                        variant="outlined"
-                        value={recomendaciones}
-                        onChange={handleInputChange}
-                        helperText={`${recomendaciones.length}/60 caracteres`}
-                        inputProps={{ maxLength: 60 }}
-                        multiline
-                        rows={3}
-                        maxRows={6}
-                        FormHelperTextProps={{
-                            style: { textAlign: 'right' }
-                        }}
-                    />
-                </Grid>
-            </Grid>
-
-        </>)
-    }
 
     const renderTable = () => {
         return (
@@ -90,30 +79,46 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, hand
                             <TableCell align="center">No. Expediente</TableCell>
                             <TableCell align="center">Tipo de entrada</TableCell>
                             <TableCell align="center">Origen</TableCell>
-                            <TableCell align="center">Acciones</TableCell>
+                            {hasRole("OFICIAL_MAYOR") ? (<>
+                                <TableCell align="center">Observaciones</TableCell>
+                                <TableCell align="center">Recomendaciones</TableCell>
+                                <TableCell align="center">Anexos</TableCell>
+                            </>) : (<>
+                                <TableCell align="center">Motivo de turnado</TableCell>
+                            </>)}
+
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {carItems.map(item => (
+                        {items.map(item => (
+
                             <TableRow key={item.id}>
                                 <TableCell align="center">{item.expediente}</TableCell>
                                 <TableCell align="center">{item.tipoEntrada}</TableCell>
                                 <TableCell align="center">{item.origen}</TableCell>
-                                <TableCell align="center">
-                                    <IconButton
-                                        onClick={() => handleRemoveFromCart(item.id)}
-                                    >
-                                        <CloseIcon />
-                                    </IconButton>
-                                </TableCell>
+                                {hasRole("OFICIAL_MAYOR") ? (<>
+                                    <TableCell align="center">{item.observaciones || "N/A"}</TableCell>
+                                    <TableCell align="center">{item.recomendaciones || "N/A"}</TableCell>
+                                    <TableCell align="center">{item.anexos?.map(anexo => anexo.nombre).join(", ") || "N/A"}</TableCell>
+                                </>) : (<>
+                                    <TableCell align="center">{item.conceptoSelected}</TableCell>
+                                </>)}
+
                             </TableRow>
                         ))}
+
+                        {items.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={8} align="center">
+                                    No hay registros disponibles.
+                                </TableCell>
+                            </TableRow>
+                        )}
                     </TableBody>
                 </Table>
             </TableContainer>
         )
     }
-
 
 
     return (
@@ -126,7 +131,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, hand
             <Box sx={style}>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
-                        Recepción de expedientes
+                        Recepción de correspondencia
                     </Typography>
                     <IconButton onClick={() => {
                         handleClose();
@@ -137,7 +142,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, carItems, hand
 
                 <Divider sx={{ my: 1 }} />
 
-                {isInterno ? isInternoRender() : notIsInternoRender()}
+                {renderTable()}
 
                 <Box display="flex" justifyContent="flex-end" sx={{ mt: 2 }} >
                     <Button

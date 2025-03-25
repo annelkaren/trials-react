@@ -1,84 +1,79 @@
-import { Box, Button, Card, Checkbox, Divider, FormControlLabel, Grid, Typography, TextField } from "@mui/material";
+import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { UpdateEstatusAnexos, getDocumento } from "../BandejaService";
-import { useLocation, useNavigate, Link } from "react-router-dom";
-import { fetchItemById } from "./BandejaService";
-import Acciones from "../../../components/Acciones/Acciones";
+import { useNavigate, Link } from "react-router-dom";
+import CloseIcon from '@mui/icons-material/Close';
 
-const Recepcion = () => {
-    const [modalOpen, setModalOpen] = useState(false);
+const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-    const location = useLocation();
-    const { item } = location.state || {};
     const navigate = useNavigate();
+    const style = {
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: "80%",
+        bgcolor: 'white',
+        borderRadius: '8px',
+        boxShadow: 20,
+        p: 4,
+    };
 
     useEffect(() => {
-        loadData()
-    }, []);
+        setFormData({
+            id: data?.id || "",
+            folio: data?.folio || "",
+            expediente: data?.expediente || "",
+            tipoEntrada: data?.tipoEntrada || "",
+            origen: data?.origen || "",
+            digitalizacion: data?.digitalizacion || "",
+            anexos: data?.anexos || [],
+            observaciones: data?.observaciones || "",
+            recomendaciones: data?.recomendaciones || "",
+        })
+    }, [data]);
 
+    const [formData, setFormData] = useState({});
 
-    const loadData = async () => {
-        try {
-            const data = await fetchItemById(getToken(), item.id);
-            setFormData((prevFormData) => ({
-                ...prevFormData,
-                ...data,
-            }));
-        } catch (error) {
-
-        }
-    }
-
-    const [formData, setFormData] = useState({
-        folio: "",
-        expediente: "",
-        tipoEntrada: "",
-        digitalizacion: "",
-        anexos: [],
-        observaciones: "",
-        recomendaciones: ""
-    })
 
     const handleSubmit = async () => {
+
         const token = await getToken();
-        const bodyData= {
-            "anexos": formData.anexos,
-            "observaciones": formData.observaciones,
-            "recomendaciones": formData.recomendaciones
+        const bodyData = {
+            id: formData.id,
+            anexos: formData.anexos,
+            observaciones: formData.observaciones,
+            recomendaciones: formData.recomendaciones,
         };
 
+        onSave(bodyData);
+
+        //ignora esta parte ya que la reutilkizare despues
+        return;
         try {
-            await UpdateEstatusAnexos(token, item.id, bodyData );
-
-            showSnackbar('Registro recibido. Revise su bandeja de asignados.', 'success');
-            navigate('/api/bandeja/recepcion');
-
+            await UpdateEstatusAnexos(token, item.id, bodyData);
+            showSnackbar("Registro recibido. Revise su bandeja de asignados.", "success");
+            navigate("/api/bandeja/recepcion");
         } catch (error) {
-            console.error('Error al actualizar el estatus de los anexos :', error);
-            showSnackbar('¡Algo salió mal!', 'error');
+            console.error("Error al actualizar el estatus de los anexos:", error);
+            showSnackbar("¡Algo salió mal!", "error");
         }
+    };
 
-    }
-
-
-    const onCancel = () => {
-        navigate('/api/bandeja/recepcion');
-    }
 
     const setAnexoEstado = (e, anexoId) => {
         const estado = e.target.checked ? 1 : 0;
 
-        setFormData(prevState => ({
+        setFormData((prevState) => ({
             ...prevState,
-            anexos: prevState.anexos.map(anexo =>
+            anexos: prevState.anexos.map((anexo) =>
                 anexo.id === anexoId ? { ...anexo, estado } : anexo
-            )
+            ),
         }));
     };
 
@@ -93,127 +88,153 @@ const Recepcion = () => {
     const handleDownloadDocumento = async () => {
         try {
             const documento = await getDocumento(getToken(), item.id);
-            let blob = new Blob([documento], { type: 'application/pdf' });
-            let link = document.createElement('a');
+            let blob = new Blob([documento], { type: "application/pdf" });
+            let link = document.createElement("a");
             link.href = window.URL.createObjectURL(blob);
-            link.target = '_blank';
+            link.target = "_blank";
             link.click();
         } catch (error) {
-            console.error('Error al generar el documento:', error);
-            showSnackbar('¡Algo salió mal!', 'error');
+            console.error("Error al generar el documento:", error);
+            showSnackbar("¡Algo salió mal!", "error");
         }
     };
 
-    return <>
-        <Acciones accion1={() => setModalOpen(true)} accion2={onCancel} textoBoton1="Recibir"/>
+    return (
+        <>
+            {/* Modal que contiene el contenido principal */}
+            <Modal open={onOpen} onClose={onClose} >
+                <Box sx={style}>
+                    <Box display="flex" justifyContent="space-between" alignItems="center">
+                        <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
+                            Anotaciones
+                        </Typography>
+                        <IconButton onClick={() => {
+                            onClose();
+                        }}>
+                            <CloseIcon />
+                        </IconButton>
+                    </Box>
 
-        <ConfirmationModal
-            open={modalOpen}
-            onClose={() => setModalOpen(false)}
-            onConfirm={handleSubmit}
-            title="¿Desea continuar?"
-            message="Se actualizará el registro en el sistema"
-            confirmationButton="Sí, continuar"
-            closeButton="No, cancelar"
-        />
+                    <Divider sx={{ my: 1 }} />
 
-        <Grid container spacing={2} sx={{ marginTop: 1 }}>
-            <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Folio: ${formData.folio}`}</Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Tipo: ${formData.tipoEntrada === "Promocion" ? 'Promoción' : formData.tipoEntrada}`}</Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1">{`Origen: ${formData.origen}`}</Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-                <Typography variant="body1" component="span">{`Digitalización: `}</Typography>
-                {item.tipoEntrada !== 'APELACION' && (
-                    <Link
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleDownloadDocumento();
-                        }}
-                        sx={{ textDecoration: 'none', color: 'blue', cursor: 'pointer' }}
-                    >
-                        {formData.digitalizacion}
-                    </Link>
-                )}
-            </Grid>
-        </Grid>
-
-        <Box sx={{ marginTop: 2 }}>
-            <Divider />
-        </Box>
-
-        <Grid container spacing={2} sx={{ marginTop: 4 }}>
-
-            <Grid item sm={4}>
-                <Card variant="outlined">
-                    {formData.anexos.map((anexo) => (
-                        <Grid item xs={12} key={anexo.id} sx={{ margin: '10px' }}>
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        checked={anexo.estado === 1}
-                                        onChange={(e) => setAnexoEstado(e, anexo.id)}
-                                        color="primary"
-                                    />
-                                }
-                                label={anexo.nombre}
-                            />
+                    <Box>
+                        {/* Información del formulario */}
+                        <Grid container spacing={2} sx={{ marginTop: 1 }}>
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Typography variant="body1">{`Folio: ${formData.folio}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Typography variant="body1">{`Tipo: ${formData.tipoEntrada === "Promocion" ? "Promoción" : formData.tipoEntrada}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Typography variant="body1">{`Origen: ${formData.origen}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Typography variant="body1" component="span">{`Digitalización: `}</Typography>
+                                {item?.tipoEntrada !== "APELACION" && (
+                                    <Link
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            handleDownloadDocumento();
+                                        }}
+                                        sx={{ textDecoration: "none", color: "blue", cursor: "pointer" }}
+                                    >
+                                        {formData.digitalizacion}
+                                    </Link>
+                                )}
+                            </Grid>
                         </Grid>
-                    ))}
-                </Card>
-            </Grid>
 
-            <Grid item sm={4}>
-                <TextField
-                    label="Observaciones"
-                    name="observaciones"
-                    fullWidth
-                    variant="outlined"
-                    value={formData.observaciones}
-                    onChange={handleInputChange}
-                    helperText={`${formData.observaciones.length}/300 caracteres`}
-                    inputProps={{ maxLength: 300 }}
-                    multiline
-                    rows={8}
-                    maxRows={4}
-                    FormHelperTextProps={{
-                        style: { textAlign: 'right' }
-                    }}
-                />
-            </Grid>
+                        <Divider sx={{ my: 1 }} />
 
-            <Grid item sm={4}>
-                <TextField
-                    label="Recomendaciones"
-                    name="recomendaciones"
-                    fullWidth
-                    variant="outlined"
-                    value={formData.recomendaciones}
-                    onChange={handleInputChange}
-                    helperText={`${formData.recomendaciones.length}/60 caracteres`}
-                    inputProps={{ maxLength: 60 }}
-                    multiline
-                    rows={8}
-                    maxRows={2}
-                    FormHelperTextProps={{
-                        style: { textAlign: 'right' }
-                    }}
-                />
-            </Grid>
+                        <Grid container spacing={2} sx={{ marginTop: 4 }}>
+                            <Grid item sm={6}>
+                                {formData?.anexos?.length > 0 && (<>
+                                    <Typography variant="body1">Recepción de anexos</Typography>
+                                    <Card variant="outlined">
+                                        {formData.anexos.map((anexo) => (
+                                            <Grid item xs={12} key={anexo.id} sx={{ margin: "10px" }}>
+                                                <FormControlLabel
+                                                    control={
+                                                        <Checkbox
+                                                            checked={anexo.estado === 1}
+                                                            onChange={(e) => setAnexoEstado(e, anexo.id)}
+                                                            color="primary"
+                                                        />
+                                                    }
+                                                    label={anexo.nombre}
+                                                />
+                                            </Grid>
+                                        ))}
 
-        </Grid>
+                                    </Card>
+                                </>)}
+
+                                {formData?.anexos?.length === 0 && (
+                                    <Typography sx={{ textAlign: 'center', my: 2 }} variant="body1">Sin anexos</Typography>
+                                )}
+
+                            </Grid>
+
+                            <Grid item sm={6}>
+                                <TextField
+                                    label="Observaciones"
+                                    name="observaciones"
+                                    fullWidth
+                                    variant="outlined"
+                                    value={formData.observaciones}
+                                    onChange={handleInputChange}
+                                    helperText={`${formData?.observaciones?.length}/300 caracteres`}
+                                    inputProps={{ maxLength: 300 }}
+                                    multiline
+                                    rows={3}
+                                    maxRows={3}
+                                    FormHelperTextProps={{
+                                        style: { textAlign: "right" },
+                                    }}
+                                />
+                                <TextField
+                                    label="Recomendaciones"
+                                    name="recomendaciones"
+                                    fullWidth
+                                    variant="outlined"
+                                    value={formData.recomendaciones}
+                                    onChange={handleInputChange}
+                                    helperText={`${formData?.recomendaciones?.length}/60 caracteres`}
+                                    inputProps={{ maxLength: 60 }}
+                                    multiline
+                                    rows={3}
+                                    maxRows={3}
+                                    FormHelperTextProps={{
+                                        style: { textAlign: "right" },
+                                    }}
+                                />
+                            </Grid>
+
+                        </Grid>
+
+                    </Box>
 
 
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 5 }}>
+                        <Button variant="outlined" className="button-close" onClick={() => { onClose() }} >
+                            Cancelar
+                        </Button>
+                        <Button variant="contained" className="button-save" style={{ marginLeft: '10px' }} onClick={() => {
+                            handleSubmit();
+                        }}>
+                            Guardar
+                        </Button>
+                    </Box>
+                </Box>
 
-    </>
-}
+
+            </Modal>
+        </>
+    );
+};
 
 export default Recepcion;
