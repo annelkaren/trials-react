@@ -75,8 +75,6 @@ const TableBandejaAsignados = ({
   };
 
   const handleOpenModal = (items, modal = "") => {
-    console.log(item);
-    
 
     if (modal && modal === "pieza") {
       setModalDataPieza(items);

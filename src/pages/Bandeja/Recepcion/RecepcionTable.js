@@ -81,15 +81,15 @@ const RecepcionTable = ({
     }
 
     for (let item of selectedItems) {
-      
+
       if (!item.hasOwnProperty("observaciones") && !item.hasOwnProperty("recomendaciones") && !item.hasOwnProperty("anexos") && !item.isInterno) {
         showSnackbar(`La entrada con folio ${item.folio} no ha sido validada.`, 'error');
-        return; 
+        return;
       }
 
-      if(item.isInterno && !item.hasOwnProperty("idConcepto") && !item.hasOwnProperty("idDocumentoRecepcion")){
+      if (item.isInterno && !item.hasOwnProperty("idConcepto") && !item.hasOwnProperty("idDocumentoRecepcion")) {
         showSnackbar(`La entrada con folio ${item.folio} no ha sido validada.`, 'error');
-        return; 
+        return;
       }
     }
 
@@ -122,16 +122,16 @@ const RecepcionTable = ({
   }
 
   const handleSaveTemporal = (data) => {
-    
+
     const bandejasNew = bandejas.map(item => {
-      
+
       if (item.id === data.id && !item.isInterno) {
         item['anexos'] = data.anexos;
         item['observaciones'] = data.observaciones;
         item['recomendaciones'] = data.recomendaciones;
       }
-      
-      if(item.id === data.idDocumentoRecepcion && item.isInterno){
+
+      if (item.id === data.idDocumentoRecepcion && item.isInterno) {
         item['idDocumentoRecepcion'] = data.idDocumentoRecepcion;
         item['idConcepto'] = data.idConcepto;
         item['conceptoSelected'] = data.conceptoSelected;
@@ -140,7 +140,7 @@ const RecepcionTable = ({
     });
 
     setBandejas(bandejasNew);
-    
+
     setIsRecepcionModalOpen(false);
     setModalAnotaciones(false);
     showSnackbar("Anotaciones actualizadas.", "success");
@@ -150,7 +150,7 @@ const RecepcionTable = ({
   //funcion handle concepto:
   const handleShowModalWithConcepto = (item) => {
     setRecepcionItem(item);
-    setIsRecepcionModalOpen(true); 
+    setIsRecepcionModalOpen(true);
   }
 
   return (
@@ -225,10 +225,12 @@ const RecepcionTable = ({
                         <UndoIcon
                           style={{ marginRight: '10px' }}
                           className="icon-color"
-                          onClick={() =>
-                            item.isInterno
-                              ? setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: true }) || setIsModalOpen(true)
-                              : setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: false }) || setIsModalOpen(true)
+                          onClick={
+                            () => {
+                              setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: item.isInterno });
+                              setIsModalOpen(true)
+                            }
+
                           }
                         />
                       </Tooltip>
@@ -237,12 +239,12 @@ const RecepcionTable = ({
                         <AddTaskIcon
                           style={{ marginRight: '10px' }}
                           className="icon-color"
-                          onClick={() => 
-                            item.isInterno 
-                              ? handleShowModalWithConcepto(item) 
+                          onClick={() =>
+                            item.isInterno
+                              ? handleShowModalWithConcepto(item)
                               : handleShowModalAnotaciones(item)
                           }
-                          
+
                         />
                       </Tooltip>
                     </TableCell>
@@ -269,7 +271,7 @@ const RecepcionTable = ({
 
         {/* Modales */}
 
-        {  /*  MODAL PARA REGRESAR YA SEA A OFICIALIA O A RL ORIGEN.  */ }
+        {  /*  MODAL PARA REGRESAR YA SEA A OFICIALIA O A RL ORIGEN.  */}
         <ReturnTurnadoModal
           isOpen={isModalOpen}
           handleClose={() => setIsModalOpen(false)}
@@ -278,16 +280,16 @@ const RecepcionTable = ({
           handleRefresh={handleRefresh}
         />
 
-        {  /* MODAL DE RECEPCIÓN CUANDO ES INTERNO: */ }  
+        {  /* MODAL DE RECEPCIÓN CUANDO ES INTERNO: */}
         <RecepcionModal
           open={isRecepcionModalOpen}
           onClose={() => setIsRecepcionModalOpen(false)}
-          onSave={ (data) => { handleSaveTemporal(data); } }
+          onSave={(data) => { handleSaveTemporal(data); }}
           item={recepcionItem}
           handleRefresh={handleRefresh}
         />
 
-        {  /* MODAL DE RECEPCIÓN CUANDO NO ES INTERNO */ }
+        {  /* MODAL DE RECEPCIÓN CUANDO NO ES INTERNO */}
         <Recepcion
           item={recepcionItem}
           onOpen={modalAnotaciones}
@@ -296,12 +298,12 @@ const RecepcionTable = ({
           data={dataRecepcion}
         />
 
-        { /*  MODAL PARA CONFIRMAR LOS REGISTROS SELECCIONADOS Y A ENVIAR. */ }
+        { /*  MODAL PARA CONFIRMAR LOS REGISTROS SELECCIONADOS Y A ENVIAR. */}
         <RecepcionMultipleModal
           isOpen={isRecepcionMultiOpen}
           items={selectedItems}
           isInterno={false}
-          handleClose={() => { setIsRecepcionMultiOpen(false);  handleRefresh();  }}
+          handleClose={() => { setIsRecepcionMultiOpen(false); handleRefresh(); }}
           onRemove={handleRemoveFromCart}
         />
       </Grid>

@@ -3,6 +3,7 @@ import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButto
 import CloseIcon from '@mui/icons-material/Close';
 import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandeja/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
+import { hasRole } from '../../shared/Util';
 import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
 const style = {
   position: 'absolute',
@@ -31,6 +32,8 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
   const expedienteNombre = expediente?.expediente || 'N/A'; 
   const isInterno = expediente?.isInterno; 
 
+  console.log(expediente);
+  
   useEffect(() => {
     if (isOpen) {
       const obtenerMotivos = async () => {
@@ -58,7 +61,8 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
     try {
       const token = getToken();
       const motivoFinal = motivo === 'Otro' ? motivoPersonalizado : motivo;
-      await createMotivoDevolucion(token, motivoFinal, documentoId, isInterno);
+      const devueltoOficialia = hasRole("OFICIAL_MAYOR") && isInterno == false;
+      await createMotivoDevolucion(token, motivoFinal, documentoId, devueltoOficialia);
       handleSave(motivoFinal);
       handleSaveSuccess(); 
       handleRefresh();
@@ -81,7 +85,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
       <Box sx={style}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
-            { isInterno ? 'Devolver turnado' :  'Devolver a oficialia' } 
+            { hasRole("OFICIAL_MAYOR") && isInterno == false ? 'Devolver a oficialia'  : 'Devolver turnado' } 
           </Typography>
           <IconButton onClick={() => {
               handleClose();
