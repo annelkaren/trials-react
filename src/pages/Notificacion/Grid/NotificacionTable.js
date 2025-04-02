@@ -96,16 +96,16 @@ const NotificacionTable = ({
     };
 
     const handleFile = async (item) => {
-    try {
-      const doc = await fetchDocumentoActa(token, item.id);
-      let blob = new Blob([doc], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = item.ruta;
-      link.click();
-    } catch (error) {
-      console.error("Error al generar el documento:", error);
-    }
+        try {
+            const doc = await fetchDocumentoActa(token, item.id);
+            let blob = new Blob([doc], { type: "application/pdf" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = item.ruta;
+            link.click();
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+        }
     };
 
 
@@ -162,7 +162,7 @@ const NotificacionTable = ({
 
         let isSentencia = registro.tipoDocumento === "SENTENCIA";
         let data = await fetchGetAcuerdo(getToken(), registro.documentoId);
-        let item = { carpetaId: data.carpetaId, routeNotificaciones:true, tipo:tipo, estado:estado  }
+        let item = { carpetaId: data.carpetaId, routeNotificaciones: true, tipo: tipo, estado: estado }
 
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, data: data, isSentencia: isSentencia, isDisabled: true }
@@ -237,28 +237,40 @@ const NotificacionTable = ({
                                                         e.stopPropagation();
                                                         handleOpenModal(item.id, item.expediente, item.concepto)
                                                     }}
-                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
                                             <Tooltip title="Ver resumen">
                                                 <LibraryBooksIcon
                                                     className="icon-color"
-                                                    onClick={() => handleOpenModalDetalle(item)}
-                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleOpenModalDetalle(item)
+                                                    }}
+
+                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
                                             <Tooltip title="Crear acta">
                                                 <NoteAddIcon
                                                     className="icon-color"
-                                                    onClick={() => handleOpenModalActa(item)}
-                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleOpenModalActa(item)
+                                                    }}
+
+                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
                                             <Tooltip title="Notificar">
                                                 <PictureAsPdfIcon
                                                     className="icon-color"
-                                                    onClick={() => handleFile(item)}
-                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleFile(item)
+                                                    }}
+
+                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
                                         </TableCell>
@@ -298,7 +310,7 @@ const NotificacionTable = ({
                                                 <DescriptionIcon
                                                     className="icon-color"
                                                     onClick={null}
-                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
                                         </TableCell>
@@ -345,7 +357,7 @@ const NotificacionTable = ({
                                                 <DescriptionIcon
                                                     className="icon-color"
                                                     onClick={null}
-                                                    style={{ cursor: 'pointer', marginRight: '10px'}}
+                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
                                         </TableCell>
@@ -362,90 +374,98 @@ const NotificacionTable = ({
                         </Table>
                     )}
                     {estado !== "POR_NOTIFICAR" && estado !== "EN_RUTA" && estado !== "NOTIFICADOS" && (
-                    <Table stickyHeader sx={{ minWidth: 750 }}>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell className='table-header' padding="checkbox">
-                                    <Checkbox
-                                        indeterminate={selected.length > 0 && selected.length < data.length}
-                                        checked={data.length > 0 && selected.length === data.length}
-                                        onChange={handleSelectAll}
-                                    />
-                                </TableCell>
-                                <TableCell className='table-header'>{text.NoExpediente}</TableCell>
-                                <TableCell className='table-header'>{text.Concepto}</TableCell>
-                                {tipo !== "CORREO_ELECTRONICO" && (<>
-                                    <TableCell className='table-header'>{text.Notas}</TableCell>
-                                    <TableCell className='table-header'>{text.Tipo}</TableCell>
-                                </>)}
-
-                                <TableCell className='table-header'>{text.FechaPublicacion}</TableCell>
-                                <TableCell className='table-header'>{text.FechaResolucion}</TableCell>
-                                {tipo !== "CORREO_ELECTRONICO" && (<>
-                                    <TableCell className='table-header'>{text.Acciones}</TableCell>
-                                </>)}
-
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {sortedData.map((item, index) => (
-                                <StyledTableRow
-                                    key={item.id}
-                                    hover
-                                    onClick={ () => { handleShowRegister(item) } }
-                                >
-                                    <TableCell padding="checkbox">
+                        <Table stickyHeader sx={{ minWidth: 750 }}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className='table-header' padding="checkbox">
                                         <Checkbox
-                                            checked={selected.includes(item.id)}
-                                            onChange={() => handleSelect(item.id)}
-                                            onClick={(e) => e.stopPropagation()}
+                                            indeterminate={selected.length > 0 && selected.length < data.length}
+                                            checked={data.length > 0 && selected.length === data.length}
+                                            onChange={handleSelectAll}
                                         />
                                     </TableCell>
-                                    <TableCell>{item.expediente}</TableCell>
-                                    <TableCell align="center">{item.concepto && item.concepto.length > 0 ? item.concepto : '-'}</TableCell>
+                                    <TableCell className='table-header'>{text.NoExpediente}</TableCell>
+                                    <TableCell className='table-header'>{text.Concepto}</TableCell>
                                     {tipo !== "CORREO_ELECTRONICO" && (<>
-                                        <TableCell>{item.notas}</TableCell>
-                                        <TableCell>
-                                            {item.tipo
-                                                .charAt(0)
-                                                .toUpperCase() + item.tipo.slice(1).toLowerCase()
-                                                    .replace(/_/g, ' ')}
-                                        </TableCell>
+                                        <TableCell className='table-header'>{text.Notas}</TableCell>
+                                        <TableCell className='table-header'>{text.Tipo}</TableCell>
                                     </>)}
 
-                                    <TableCell align="center">
-                                        {item.documentoDetalleRecord?.fechaPublicacion
-                                            ? formatDate(item.documentoDetalleRecord.fechaPublicacion)
-                                            : '-'}
-                                    </TableCell>
-                                    <TableCell align="center">
-                                        {item.documentoDetalleRecord?.fechaResolucion
-                                            ? formatDate(item.documentoDetalleRecord.fechaResolucion)
-                                            : '-'}
-                                    </TableCell>
+                                    <TableCell className='table-header'>{text.FechaPublicacion}</TableCell>
+                                    <TableCell className='table-header'>{text.FechaResolucion}</TableCell>
                                     {tipo !== "CORREO_ELECTRONICO" && (<>
-                                        <TableCell align="left">
-                                            <Tooltip title="Agregar nota">
-                                                <NoteIcon
-                                                    className="icon-color"
-                                                    onClick={() => handleOpenModal(item.id, item.expediente, item.concepto)}
-                                                    style={{ cursor: 'pointer', marginRight: '10px' }}
-                                                />
-                                            </Tooltip>
-                                        </TableCell>
+                                        <TableCell className='table-header'>{text.Acciones}</TableCell>
                                     </>)}
 
-                                </StyledTableRow>
-                            ))}
-                            {sortedData.length === 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={7} align="center">
-                                        No hay registros disponibles.
-                                    </TableCell>
                                 </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
+                            </TableHead>
+                            <TableBody>
+                                {sortedData.map((item, index) => (
+                                    <StyledTableRow
+                                        key={item.id}
+                                        hover
+                                        onClick={() => { handleShowRegister(item) }}
+                                    >
+                                        <TableCell padding="checkbox">
+                                            <Checkbox
+                                                checked={selected.includes(item.id)}
+                                                onChange={() => handleSelect(item.id)}
+                                                onClick={(e) => e.stopPropagation()} // Evita la propagación
+                                            />
+                                        </TableCell>
+                                        <TableCell>{item.expediente}</TableCell>
+                                        <TableCell align="center">{item.concepto && item.concepto.length > 0 ? item.concepto : '-'}</TableCell>
+                                        {tipo !== "CORREO_ELECTRONICO" && (
+                                            <>
+                                                <TableCell>{item.notas}</TableCell>
+                                                <TableCell>
+                                                    {item.tipo
+                                                        .charAt(0)
+                                                        .toUpperCase() + item.tipo.slice(1).toLowerCase()
+                                                            .replace(/_/g, ' ')}
+                                                </TableCell>
+                                            </>
+                                        )}
+
+                                        <TableCell align="center">
+                                            {item.documentoDetalleRecord?.fechaPublicacion
+                                                ? formatDate(item.documentoDetalleRecord.fechaPublicacion)
+                                                : '-'}
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            {item.documentoDetalleRecord?.fechaResolucion
+                                                ? formatDate(item.documentoDetalleRecord.fechaResolucion)
+                                                : '-'}
+                                        </TableCell>
+                                        {tipo !== "CORREO_ELECTRONICO" && (
+                                            <>
+                                                <TableCell align="left">
+                                                    <Tooltip title="Agregar nota">
+                                                        <NoteIcon
+                                                            className="icon-color"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation(); // Evita que el clic en el ícono dispare el onClick del row
+                                                                handleOpenModal(item.id, item.expediente, item.concepto);
+                                                            }}
+                                                            style={{ cursor: 'pointer', marginRight: '10px' }}
+                                                        />
+                                                    </Tooltip>
+                                                </TableCell>
+                                            </>
+                                        )}
+
+                                    </StyledTableRow>
+                                ))}
+                                {sortedData.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={7} align="center">
+                                            No hay registros disponibles.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+
+                        </Table>
                     )}
                 </TableContainer>
                 <PaginationGeneric
@@ -468,10 +488,10 @@ const NotificacionTable = ({
             )}
             {isSummaryOpen && (
                 <ResumenNotificacionModal
-                    isModalOpen = {isSummaryOpen}
-                    setModalOpen = {setIsSummaryOpen}
-                    expedienteData = {selectedItem}
-                    formatDate= {formatDate}
+                    isModalOpen={isSummaryOpen}
+                    setModalOpen={setIsSummaryOpen}
+                    expedienteData={selectedItem}
+                    formatDate={formatDate}
                 />
             )}
             <ConfirmationModal
@@ -479,17 +499,17 @@ const NotificacionTable = ({
                 onClose={() => setSendRutaModal(false)}
                 onConfirm={handleConfirmEnRuta}
                 title={"En ruta"}
-                message={"Se marcarán "+ selected.length +" expedientes en ruta"}
+                message={"Se marcarán " + selected.length + " expedientes en ruta"}
                 confirmationButton={"Sí, continuar"}
                 closeButton="No, cancelar"
             />
-        <ModalCrearActa
-            isModalOpen={ModalActaOpen}
-            setModalOpen={setIsModalActaOpen} // Control modal open state
-            onClose={closeModal} // Control modal close state
-            item={selectedItem}
-            token={token}
-          />
+            <ModalCrearActa
+                isModalOpen={ModalActaOpen}
+                setModalOpen={setIsModalActaOpen} // Control modal open state
+                onClose={closeModal} // Control modal close state
+                item={selectedItem}
+                token={token}
+            />
         </Box>
     );
 };

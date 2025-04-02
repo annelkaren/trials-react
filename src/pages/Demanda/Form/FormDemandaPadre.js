@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import Acciones from "../../../components/Acciones/Acciones";
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
 import EditIcon from '@mui/icons-material/Edit';
@@ -9,7 +9,6 @@ import FormDemandaPenal from "./FormPenal/FormDemandaPenal";
 
 export default function FormDemandaPadre() {
     const location = useLocation();
-    const navigate = useNavigate();
     const { datos, nombreJuicio, materia, juicioId } = location.state || {};
     const [tipoDemandaSeleccionada, setTipoDemandaSeleccionada] = useState();
     const [tiposDemandas, setTiposDemandas] = useState([]);

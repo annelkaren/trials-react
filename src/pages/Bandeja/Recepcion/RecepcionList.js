@@ -52,6 +52,7 @@ const RecepcionList = () => {
                 <IndicadoresComponent
                     isRecepcion={true}
                 />
+                
                 <Box flexBasis="300px" ml={2}>
                     <SearchInput
                         value={searchQuery}

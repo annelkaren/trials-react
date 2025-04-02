@@ -9,7 +9,6 @@ import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import EditIcon from '@mui/icons-material/Edit';
 
 // formularios
 import Actor from "./RegistrosDemanda/Actor";

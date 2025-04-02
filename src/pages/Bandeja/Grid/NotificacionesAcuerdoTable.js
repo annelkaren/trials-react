@@ -9,6 +9,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { fetchNotificacionesAcuerdo } from "../Asignado/Tabs/Acuerdo/AcuerdoService";
 import { obtenerAcuerdoCargado } from "../BandejaService";
 import RefreshButton from "../../../components/Button/RefreshButton";
+import { fetchGetAcuerdo } from "../Asignado/Tabs/Acuerdo/AcuerdoService";
 
 const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const [pageable, setPageable] = useState([]);
@@ -59,8 +60,18 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
     if (idNotificacion) {
       try {
         const data = await fetchNotificacionesAcuerdo(token, idNotificacion, page, rowsPerPage);
+        if (data.content.length === 0) {
+          let isSentencia = acuerdo.tipoDocumento === "SENTENCIA";
+          let data = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);
+          data.id = item.id;
+          navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
+            state: { item: item, data: data, isSentencia: isSentencia }
+          });
+
+        }
         setPageable(data);
       } catch (error) {
+
         console.error("Error al obtener las notificaciones:", error);
       }
     }

@@ -82,7 +82,8 @@ const Acuerdos = ({ general, isConsulta }) => {
         let isSentencia = elemento.tipoDocumento === "SENTENCIA";
 
         let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
-
+        item.id = data.id;
+        
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
         });
@@ -240,6 +241,8 @@ const Acuerdos = ({ general, isConsulta }) => {
                                                 }}>
                                                     <NotificationsNoneIcon />
                                                 </IconButton>
+
+                                                
                                                 <IconButton className="icon-color" onClick={(e) => {
                                                     e.stopPropagation();
                                                     handleOpen("promociones", acuerdo)
