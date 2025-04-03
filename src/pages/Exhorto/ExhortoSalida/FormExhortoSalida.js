@@ -5,11 +5,10 @@ import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAle
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
 import SweetAlertSave from "../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
 import KeycloakConf from "../../../api/keycloakConf.js";
-import { getSello } from "../../Demanda/DemandaService.js";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal.js";
 import Acciones from "../../../components/Acciones/Acciones.js";
 import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
-import { fetchInstitucionesAutoComplete } from "../../Instituciones/institucionService";
+import { fetchInstitucionesAutoComplete } from "../../Catalogos/Instituciones/institucionService.js";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 import { createExhortoSalida } from "../../../shared/services/DocumentoService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";

@@ -1,6 +1,6 @@
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
-import { fetchInstitucionesAutoComplete } from "../../../Instituciones/institucionService"; 
-import FormInstitucion from "../../../Instituciones/Form/FormInstitucion"; 
+import { fetchInstitucionesAutoComplete } from "../../../Catalogos/Instituciones/institucionService"; 
+import FormInstitucion from "../../../Catalogos/Instituciones/Form/FormInstitucion";
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useContext, useEffect, useRef, useState } from "react";
 import keycloakConf from "../../../../api/keycloakConf";

@@ -5,7 +5,7 @@
   import validCombinations from './validCombinations';
   import { useLocation } from 'react-router-dom';
   import fetchListTipoPartes from '../../../TipoPartes/TipoPartesService';
-  import { fetchPersonasDocumento } from '../../../Personas/PersonasService';
+  import { fetchPersonasDocumento } from '../../../Catalogos/Personas/PersonasService';
  
   const DatosGenerales = ({
     participante, 

@@ -8,7 +8,7 @@ import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertS
 import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchCarpetaActorDemandado } from '../../shared/services/CarpetaService';
 import { fetchSalas } from '../../shared/services/JuzgadosService';
-import { fetchTribunales } from '../../pages/Instituciones/institucionService';
+import { fetchTribunales } from '../../pages/Catalogos/Instituciones/institucionService';
 import { fetchCatalogos } from "../../shared/services/CarpetaService";
 import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
 import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';

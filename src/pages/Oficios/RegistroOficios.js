@@ -6,11 +6,11 @@ import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertS
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
 import {  onlyAlphaNumericSpace, onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
-import { fetchInstitucionesAutoComplete } from "../Instituciones/institucionService";
+import { fetchInstitucionesAutoComplete } from "../Catalogos/Instituciones/institucionService";
 import keycloakConf from "../../api/keycloakConf";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import FormInstitucion from "../Instituciones/Form/FormInstitucion";
+import FormInstitucion from "../Catalogos/Instituciones/Form/FormInstitucion";
 import { generarFolio } from "./RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchJuzgadosAutocomplete } from "../../shared/services/JuzgadosService";
