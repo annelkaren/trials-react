@@ -4,12 +4,12 @@ import { findAll, remove } from './SedeService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import SedeTable from './Grid/SedeTable';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const Sede = () => {
   const [sedes, setData] = useState([]);
@@ -20,10 +20,8 @@ const Sede = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const navigate = useNavigate();
   const loadList = async () => {
@@ -56,29 +54,18 @@ const Sede = () => {
     try {
       await remove(token, itemToDelete);
       setData(sedes.filter(sede => sede.id !== itemToDelete));
-      setToastMessage('Registro eliminado con éxito');
-      setToastType('success');
+      showAlertValidate("Registro eliminado con éxito", 'success', '¡Éxito!');
+
     } catch (error) {
       console.error('Error eliminando registro:', error);
       const errorMessage = error.response?.data[0]?.message || 'El registro no fue eliminado';
-      setToastMessage(errorMessage);
-      setToastType('error');
+      showAlertValidate(errorMessage, 'error', '¡Error!');
     }
-    setToastOpen(true);
-    setDialogOpen(false);
+
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
-
-  const handleRefresh = () => {
-    loadList();
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
+  const handleRefresh = () => loadList();
 
   const handleEdit = (item) => {
     navigate('/api/core/sedes/edit', { state: { item } });
@@ -95,35 +82,33 @@ const Sede = () => {
       </Box>
       <Box>
         <Grid className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2"/>
-        {loading ? <p>Cargando...</p> : (
-          <SedeTable
-            sedes={sedes}
-            onDelete={handleDelete}
-            onEdit={handleEdit}
-            pageable={pageable}
-            page={page}
-            setPage={setPage}
-            rowsPerPage={rowsPerPage}
-            setRowsPerPage={setRowsPerPage}
-          />
-        )}
+          <Breadcrumbs istitulo="true" className="title2" />
+          {loading ? <p>Cargando...</p> : (
+            <SedeTable
+              sedes={sedes}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+              pageable={pageable}
+              page={page}
+              setPage={setPage}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+            />
+          )}
         </Grid>
       </Box>
 
+      { /* MODAL PARA CONFIRMAR ELIMINACIÓN */}
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
+        title={"¿Eliminar el registro?"}
         message={dialogMessage}
+        btnLeft={"No, cancelar"}
+        btnRight={"Si, eliminar"}
       />
 
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
-      />
     </div>
   );
 };

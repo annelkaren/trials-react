@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
+import { formatPhoneCelNumbers } from '../../../../shared/Util';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
@@ -32,20 +33,6 @@ const PersonasTable = ({
   rowsPerPage,
   setRowsPerPage
 }) => {
-
-  const formatPhoneCelNumbers = (value) => {
-    const numericValue = value.replace(/\D/g, '');
-    
-    if (numericValue.length === 0) {
-      return '';
-    } else if (numericValue.length <= 3) {
-      return `(${numericValue}`;
-    } else if (numericValue.length <= 6) {
-      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
-    } else {
-      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
-    }
-  };
 
   return (
     <Box sx={{ width: '100%' }}>

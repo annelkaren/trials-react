@@ -1,30 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import {
-    FormControl,
-    FormControlLabel,
-    FormHelperText,
-    Grid,
-    InputLabel,
-    MenuItem,
-    Select,
-    TextField,
-    Checkbox
+    FormControl, FormControlLabel,FormHelperText, Grid, InputLabel,
+    MenuItem, Select, TextField, Checkbox
 } from '@mui/material';
 import { create, fetchById, update } from '../SedeService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
 import { fetchDistritos } from '../../../../shared/services/DistritosService';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
+import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-
+import { formatPhoneCelNumbers } from '../../../../shared/Util';
 const FormSede = ({ token, onAdd, onEdit }) => {
     const navigate = useNavigate();
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
-    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formData, setFormData] = useState({
         id: '',
@@ -156,20 +145,6 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         loadbyId();
     };
 
-    const formatPhoneCelNumbers = (value) => {
-        const numericValue = value.replace(/\D/g, '');
-
-        if (numericValue.length === 0) {
-            return '';
-        } else if (numericValue.length <= 3) {
-            return `(${numericValue}`;
-        } else if (numericValue.length <= 6) {
-            return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
-        } else {
-            return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
-        }
-    };
-
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -236,7 +211,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 ...prevErrors,
                 telefono: 'El número de telefono debe tener 10 dígitos.'
             }));
-            showSnackbar('El número de telefono debe tener 10 dígitos.', 'error');
+            showAlertValidate('El número de telefono debe tener 10 dígitos.', 'error', "¡Error!");
             return;
         }
 
@@ -248,10 +223,10 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         try {
             if (formData.id) {
                 await update(token, formDataToSubmit);
-                showUpdateSnackbar('Registro actualizado con éxito', 'success');
+                showAlertValidate('Registro actualizado con éxito', 'success', "¡Éxito!");
             } else {
                 await create(token, formDataToSubmit);
-                showSnackbar('Registro guardado con éxito', 'success');
+                showAlertValidate('Registro guardado con éxito', 'success', "¡Éxito!");
             }
 
             if (onAdd) {
@@ -262,10 +237,9 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         } catch (error) {
             console.error('Error al guardar el registro:', error);
             if (error.response && error.response.status === 409) {
-                showSnackbar("No pueden existir 2 sedes con el mismo nombre", 'error');
-                setErrorMessages({ ...errorMessages, nombre: 'Nombre de la sede ya existe' });
+                showAlertValidate("No pueden existir 2 sedes con el mismo nombre", 'error', "¡Error!");
             } else {
-                showSnackbar('¡Algo salió mal!', 'error');
+                showAlertValidate('¡Algo salió mal!', 'error', "¡Error!");
             }
         }
     };
@@ -276,8 +250,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
 
     return (
         <form>
-            <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel} />
-
+            <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
             <Grid className='box-sombra'>
                 <Breadcrumbs istitulo="true" className="title2"/>
                 <Grid  container spacing={2} sx={{ marginTop: 1 }}>

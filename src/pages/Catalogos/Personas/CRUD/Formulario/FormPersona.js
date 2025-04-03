@@ -21,6 +21,7 @@ import { validateCurp } from '../../../../../components/CURP/validationCurp'
 import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../../components/Caracteres/caracteresEspeciales';
 import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
+import { formatPhoneCelNumbers } from '../../../../../shared/Util';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -236,20 +237,6 @@ const FormPersona = ({ token, onEdit }) => {
       }
     };
     loadbyId();
-  };
-
-  const formatPhoneCelNumbers = (value) => {
-    const numericValue = value.replace(/\D/g, '');
-
-    if (numericValue.length === 0) {
-      return '';
-    } else if (numericValue.length <= 3) {
-      return `(${numericValue}`;
-    } else if (numericValue.length <= 6) {
-      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
-    } else {
-      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
-    }
   };
 
   const fieldsMap = {

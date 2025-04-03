@@ -10,6 +10,7 @@ import { validateFields } from "../../../../components/Alert/ValidationRequired/
 import { create, fetchById, update } from "../institucionService";
 import AccionesOnlyButtons from "../../../../components/Acciones/AccionesOnlyButtons";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import { formatPhoneCelNumbers } from "../../../../shared/Util";
 
 const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
     const navigate = useNavigate();
@@ -20,6 +21,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
     const [municipios, setMunicipios] = useState([]);
     const [distritos, setDistritos] = useState([]);
     const [errorMessages, setErrorMessages] = useState({});
+
 
     const [formData, setFormData] = useState({
         id: '',
@@ -120,19 +122,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         }
     };
 
-    const formatPhoneCelNumbers = (value) => {
-        const numericValue = value.replace(/\D/g, '');
-
-        if (numericValue.length === 0) {
-            return '';
-        } else if (numericValue.length <= 3) {
-            return `(${numericValue}`;
-        } else if (numericValue.length <= 6) {
-            return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
-        } else {
-            return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
-        }
-    };
 
     const handleSubmit = async (e) => {
 

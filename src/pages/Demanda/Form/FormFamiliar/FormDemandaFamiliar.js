@@ -4,7 +4,7 @@ import ActorDemandadoForm from "./ActorDemandadoForm";
 import keycloakConf from "../../../../api/keycloakConf";
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import { useLocation, useNavigate } from 'react-router-dom';
+import {  useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
@@ -16,6 +16,7 @@ import { getAllTipoJuicioDemandasHijos } from "../../../TipoJuicio/TipoJuicioSer
 import { getSello } from "../../DemandaService";
 import Acciones from "../../../../components/Acciones/Acciones";
 import Glosario from "../../../../assets/Glosario";
+import { formatPhoneCelNumbers } from "../../../../shared/Util";
 
 export default function FormDemandaFamiliar({
   data,
@@ -308,20 +309,6 @@ export default function FormDemandaFamiliar({
     }
 
   }
-
-  const formatPhoneCelNumbers = (value) => {
-    const numericValue = value.replace(/\D/g, '');
-
-    if (numericValue.length === 0) {
-      return '';
-    } else if (numericValue.length <= 3) {
-      return `(${numericValue}`;
-    } else if (numericValue.length <= 6) {
-      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
-    } else {
-      return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
-    }
-  };
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
