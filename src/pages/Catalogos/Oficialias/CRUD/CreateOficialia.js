@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import FormOficialia from './Formulario/FormOficialia';
-import KeycloakConf from '../../../api/keycloakConf';
+import KeycloakConf from '../../../../api/keycloakConf';
 
 const CreateOficialia = () => {
     const { getToken } = useContext(KeycloakConf);

@@ -1,15 +1,15 @@
 import React, { useEffect, useState, useContext } from 'react';
 import SalaTable from './CRUD/SalaTable';
 import { fetchSalas, deleteSalas } from './SalasService';
-import KeycloakConf from '../../api/keycloakConf';
+import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
-import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
-import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
-import ButtonAdd from '../../components/Button/ButtonAdd';
-import RefreshButton from '../../components/Button/RefreshButton';
+import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
+import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
+import ButtonAdd from '../../../components/Button/ButtonAdd';
+import RefreshButton from '../../../components/Button/RefreshButton';
 import { Link, useNavigate } from 'react-router-dom';
-import SearchInput from '../../components/Search/SearchInput';
-import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
+import SearchInput from '../../../components/Search/SearchInput';
+import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 
 const Salas = () => {
   const [salas, setSalas] = useState([]);

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import FormJuzgado from './Formulario/FormJuzgado';
-import KeycloakConf from '../../../api/keycloakConf';
+import KeycloakConf from '../../../../api/keycloakConf';
 
 const CreateJuzgado = () => {
   const { getToken } = useContext(KeycloakConf);

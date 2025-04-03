@@ -3,18 +3,18 @@ import {
     FormControl, TextField, Select, MenuItem, InputLabel, Grid, Checkbox, FormControlLabel, FormHelperText
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import AccionesOnlyButtons from '../../../components/Acciones/AccionesOnlyButtons';
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import SelectAllTransferList from '../../../components/TransferList/TransferListTipoJuicio';
-import { fetchMaterias } from '../../Materias/MateriasService';
-import { fetchTipoJuicioByMateria } from '../../TipoJuicio/TipoJuicioService';
-import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
+import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
+import { fetchMaterias } from '../../../Materias/MateriasService';
+import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
+import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { createConceptos } from '../ConceptoService';
 import { findByConceptoId } from '../ConceptoService';
-import KeycloakConf from '../../../api/keycloakConf';
+import KeycloakConf from '../../../../api/keycloakConf';
 import { updateConceptos } from '../ConceptoService';
 
 export default function FormConcepto({ onAdd, onEdit }) {

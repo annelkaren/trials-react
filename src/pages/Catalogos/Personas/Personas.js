@@ -1,20 +1,19 @@
 
 import React, { useEffect, useState, useContext } from 'react';
 import PersonasTable from './CRUD/PersonasTable';
-import SearchInput from "../../components/Search/SearchInput"
+import SearchInput from "../../../components/Search/SearchInput"
 import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from './PersonasService';
-import KeycloakConf from '../../api/keycloakConf';
+import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Button, Grid, TextField, Typography } from '@mui/material';
-import RefreshButton from '../../components/Button/RefreshButton';
+import RefreshButton from '../../../components/Button/RefreshButton';
 import { useNavigate } from 'react-router-dom';
-import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
-import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
-import ButtonAdd from '../../components/Button/ButtonAdd';
-import GenericModal from '../../components/Modal/Modal';
-import { validateCurp } from '../../components/CURP/validationCurp'
-import ConfirmationModal from '../../components/Modal/ConfirmationModal';
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
+import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
+import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
+import ButtonAdd from '../../../components/Button/ButtonAdd';
+import GenericModal from '../../../components/Modal/Modal';
+import { validateCurp } from '../../../components/CURP/validationCurp'
+import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
+import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 
 const Personas = () => {
   const [personas, setPersonas] = useState([]);

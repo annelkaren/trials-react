@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import FormPersona from './FormPersona';
-import keycloakConf from '../../../../api/keycloakConf';
+import keycloakConf from '../../../../../api/keycloakConf';
 
 const EditPersona = () => {
   const location = useLocation();

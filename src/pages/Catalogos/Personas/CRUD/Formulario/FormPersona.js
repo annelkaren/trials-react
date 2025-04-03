@@ -8,19 +8,19 @@ import {
 } from '@mui/material';
 import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { fetchEscolaridades } from '../../../../shared/services/EscolaridadesService';
-import { fetchEstadoCivil } from '../../../../shared/services/EstadoCivilService';
-import { fetchJuzgados } from '../../../../shared/services/JuzgadosService';
-import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
-import { fetchRoles, fetchRolesByUserId } from '../../../../shared/services/RolesService';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { validateCurp } from '../../../../components/CURP/validationCurp'
-import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../components/Caracteres/caracteresEspeciales';
-import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
+import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
+import { fetchEscolaridades } from '../../../../../shared/services/EscolaridadesService';
+import { fetchEstadoCivil } from '../../../../../shared/services/EstadoCivilService';
+import { fetchJuzgados } from '../../../../../shared/services/JuzgadosService';
+import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../../shared/services/EstadosService';
+import { fetchRoles, fetchRolesByUserId } from '../../../../../shared/services/RolesService';
+import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { validateCurp } from '../../../../../components/CURP/validationCurp'
+import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../../components/Caracteres/caracteresEspeciales';
+import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
+import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);

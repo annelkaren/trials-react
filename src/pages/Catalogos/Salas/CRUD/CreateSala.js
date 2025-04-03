@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import FormSala from './Formulario/FormSala';
-import KeycloakConf from '../../../api/keycloakConf';
+import KeycloakConf from '../../../../api/keycloakConf';
 
 const CreateSala = () => {
   const { getToken } = useContext(KeycloakConf);

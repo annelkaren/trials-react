@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom'; 
 import FormJuzgado from './Formulario/FormJuzgado'; 
-import KeycloakConf from '../../../api/keycloakConf';
+import KeycloakConf from '../../../../api/keycloakConf';
 
 const EditJuzgado = () => {
   const location = useLocation();

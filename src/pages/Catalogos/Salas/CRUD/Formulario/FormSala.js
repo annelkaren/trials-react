@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import {
   FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
-  Select, MenuItem, InputLabel, Grid, Button, Divider,
-  Box, TextField,
+  Select, MenuItem, InputLabel, Grid, TextField,
   FormHelperText,
   Checkbox,
   Autocomplete
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { fetchSalasById, findAllBloques, findAllJueces, findAllJuzgados } from '../../../Salas/SalasService';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+import { fetchSalasById, findAllBloques } from '../../SalasService';
+import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { create, update } from '../../SalasService';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchAllJueces } from '../../../Catalogos/Personas/PersonasService';
-import { fetchJuzgados, fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
-import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import ConfirmationExit from '../../../../components/Alert/ConfirmationExit';
+import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { fetchAllJueces } from '../../../Personas/PersonasService';
+import {  fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
+import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
+import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
+import ConfirmationExit from '../../../../../components/Alert/ConfirmationExit';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();

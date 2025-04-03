@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import KeycloakConf from '../../../api/keycloakConf';
+import keycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import RefreshButton from '../../../components/Button/RefreshButton';
@@ -19,7 +19,7 @@ export default function Concepto() {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [loading, setLoading] = useState(true);
-    const { getToken } = useContext(KeycloakConf);
+    const { getToken } = useContext(keycloakConf);
     const [searchQuery, setSearchQuery] = useState('');
 
     const [dialogOpen, setDialogOpen] = useState(false);

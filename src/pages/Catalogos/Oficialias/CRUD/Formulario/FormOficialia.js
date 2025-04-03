@@ -16,18 +16,18 @@ import {
   FormControlLabel
 } from '@mui/material';
 import { addOficialia, updateOficialia, fetchOficialiasById } from '../../OficialiasService';
-import { fetchSedesDomicilio } from '../../../Catalogos/Sedes/SedeService';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { fetchTipoOficialia } from '../../../../shared/services/TipoOficialiaService';
-import { fetchMaterias } from '../../../Materias/MateriasService';
+import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService';
+import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
+import { fetchTipoOficialia } from '../../../../../shared/services/TipoOficialiaService';
+import { fetchMaterias } from '../../../../Materias/MateriasService';
 import { useNavigate } from 'react-router-dom';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchJuzgadoByOficialiaId } from '../../../../shared/services/JuzgadosService';
-import { fetchJuzgadosAutocomplete } from '../../../../shared/services/JuzgadosService';
-import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
+import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { fetchJuzgadoByOficialiaId } from '../../../../../shared/services/JuzgadosService';
+import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
+import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
+import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();

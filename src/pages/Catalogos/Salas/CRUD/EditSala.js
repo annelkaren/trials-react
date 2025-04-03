@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom'; 
 import FormSala from './Formulario/FormSala'; 
-import KeycloakConf from '../../../api/keycloakConf';
+import KeycloakConf from '../../../../api/keycloakConf';
 
 const EditSala = () => {
   const location = useLocation();

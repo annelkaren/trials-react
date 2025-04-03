@@ -11,8 +11,8 @@ import {
   TableHead,
   TableRow,
 } from '@mui/material';
-import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
-import text from '../../../assets/Glosario';
+import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
+import text from '../../../../assets/Glosario';
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   '&:nth-of-type(odd)': {
