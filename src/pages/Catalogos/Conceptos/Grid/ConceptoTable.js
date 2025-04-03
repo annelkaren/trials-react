@@ -2,7 +2,6 @@ import React from 'react';
 import {
   Box,
   Paper,
-  styled,
   Table,
   TableBody,
   TableCell,
@@ -16,14 +15,7 @@ import PaginationGeneric from '../../../../components/Pagination/PaginationGener
 import text from '../../../../assets/Glosario';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CheckIcon from '@mui/icons-material/Check';
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    '&:nth-of-type(odd)': {
-      backgroundColor: theme.palette.action.hover,
-    },
-    '&:last-child td, &:last-child th': {
-      border: 0,
-    },
-  }));
+import StyledTableRow from '../../../../shared/css/StylesTablesRows';
 
 export default function ConceptoTable({
     conceptos, 

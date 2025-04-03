@@ -1,4 +1,4 @@
-import { Box, Grid, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Grid, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import Glosario from "../../../assets/Glosario";
 import { hasRole } from "../../../shared/Util";
@@ -14,6 +14,8 @@ import DownloadIcon from '@mui/icons-material/Download';
 import SendIcon from '@mui/icons-material/Send';
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { obtenerOficioCargado } from "../../Oficios/RegistroOficiosService";
+import StyledTableRow from "../../../shared/css/StylesTablesRows";
+
 const TableBandejaEnvios = ({
     pageable,
     page,
@@ -36,14 +38,7 @@ const TableBandejaEnvios = ({
     const [modalCambioEstatusEnviosOpen, setModalCambioEstatusEnviosOpen] = useState(false);
     const [fileDigitalizacion, setFileDigitalizacion] = useState();
 
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        "&:nth-of-type(odd)": {
-            backgroundColor: theme.palette.action.hover,
-        },
-        "&:last-child td, &:last-child th": {
-            border: 0,
-        },
-    }));
+
     const estatusGenerales = [
         { id: 1, value: "ENVIADO", nombre: "Enviado a la OCP" },
         { id: 2, value: "RECIBIDO", nombre: "Recibido en la OCP" },

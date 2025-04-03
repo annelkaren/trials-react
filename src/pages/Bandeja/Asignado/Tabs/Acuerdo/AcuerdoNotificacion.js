@@ -1,11 +1,13 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "../../../../../components/Acciones/Acciones";
-import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState, useContext, useEffect } from "react";
 import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "./AcuerdoService";
 import keycloakConf from "../../../../../api/keycloakConf";
 import texto from '../../../../../assets/Glosario';
 import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
+
 
 const AcuerdoNotificacion = () => {
     const location = useLocation();
@@ -110,16 +112,7 @@ const AcuerdoNotificacion = () => {
             }
         });
     };
-
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        '&:nth-of-type(odd)': {
-            backgroundColor: theme.palette.action.hover,
-        },
-        '&:last-child td, &:last-child th': {
-            border: 0,
-        },
-    }));
-
+    
     return <>
         <Acciones accion1={handleEnviarNotificaciones} accion2={accion2} textoAccion2="CERRAR" isVisibleBtn1={btnGuardar} />
 

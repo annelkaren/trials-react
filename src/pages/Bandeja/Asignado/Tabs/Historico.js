@@ -1,9 +1,10 @@
-import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import keycloakConf from "../../../../api/keycloakConf";
 import { getTurnados } from "../../../../shared/services/MovimientoService";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const Historico = () => {
     const { getToken } = useContext(keycloakConf);
@@ -28,14 +29,6 @@ const Historico = () => {
         }
     }
 
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        '&:nth-of-type(odd)': {
-            backgroundColor: theme.palette.action.hover,
-        },
-        '&:last-child td, &:last-child th': {
-            border: 0,
-        },
-    }));
     return (
 
         <Box sx={{ width: '100%' }}>

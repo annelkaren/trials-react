@@ -1,28 +1,16 @@
 import {
     Box,
     Paper,
-    Stack,
-    styled,
     Table,
     TableBody,
     TableCell,
     TableContainer,
     TableHead,
-    TableRow,
-    Tooltip,
+    TableRow
   } from "@mui/material";
   import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-  import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
   import text from "../../../assets/Glosario";
-  
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    "&:nth-of-type(odd)": {
-      backgroundColor: theme.palette.action.hover,
-    },
-    "&:last-child td, &:last-child th": {
-      border: 0,
-    },
-  }));
+  import StyledTableRow from "../../../shared/css/StylesTablesRows";
   
   const TableLibroGobierno = ({
     bandejas,

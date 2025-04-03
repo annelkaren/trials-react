@@ -2,7 +2,6 @@ import React from 'react';
 import {
     Box,
     Paper,
-    styled,
     Table,
     TableBody,
     TableCell,
@@ -17,15 +16,7 @@ import PrintIcon from '@mui/icons-material/Print';
 import { getCaratula, getSello } from '../../Demanda/DemandaService';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import text from '../../../assets/Glosario';
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    '&:nth-of-type(odd)': {
-        backgroundColor: theme.palette.action.hover,
-    },
-    '&:last-child td, &:last-child th': {
-        border: 0,
-    },
-}));
+import StyledTableRow from '../../../shared/css/StylesTablesRows';
 
 const CarpetaTable = ({
     data,

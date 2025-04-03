@@ -2,7 +2,6 @@ import { useState, useContext } from "react";
 import {
   Box,
   Paper,
-  styled,
   Table,
   TableBody,
   TableCell,
@@ -22,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
 import QuizIcon from '@mui/icons-material/Quiz';
 import { ModalRegistroPrueba } from "../../../../../components/ModalPruebas/ModalPruebas";
+import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const [openTipoPrueba, setOpenTipoPrueba] = useState(false);
@@ -95,15 +95,6 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
     isEdit = true;
     navigate(`/api/agregar-participante/`, { state: { participanteId: personaId, isEdit, isDisabled, item } });
   };
-
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    "&:nth-of-type(odd)": {
-      backgroundColor: theme.palette.action.hover,
-    },
-    "&:last-child td, &:last-child th": {
-      border: 0,
-    },
-  }));
 
   return (
     <>

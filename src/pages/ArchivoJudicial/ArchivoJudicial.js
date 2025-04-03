@@ -16,7 +16,6 @@ import {
   Typography,
   Grid,
   Paper,
-  styled,
 } from "@mui/material";
 import SearchInput from "../../components/Search/SearchInput";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
@@ -27,18 +26,9 @@ import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { fetchCarpetaByExpedienteAndEstado } from "../../shared/services/CarpetaService";
 import { devolverArchivoJudicial } from "../../shared/services/CarpetaService";
 import { useNavigate } from "react-router-dom";
+import StyledTableRow from "../../shared/css/StylesTablesRows";
 
 const ArchivoJudicial = () => {
-
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    "&:nth-of-type(odd)": {
-      backgroundColor: theme.palette.action.hover,
-    },
-    "&:last-child td, &:last-child th": {
-      border: 0,
-    },
-    cursor: "pointer", 
-  }));
 
   const [searchData, setSearchData] = useState({ numExpediente: "", year: "" });
   const { getToken } = useContext(keycloakConf);

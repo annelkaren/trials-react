@@ -1,10 +1,11 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { useState } from "react";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ModalCreacionParticipantesPenal from "../../../../../components/Modal/ModalCreacionParticipantesPenal";
 import glosario from "../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
+import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 
 export default function Participantes({ 
     formData,
@@ -20,15 +21,6 @@ export default function Participantes({
         setParticipanteSelected({});
         setOpenModal(true);
     }
-
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        "&:nth-of-type(odd)": {
-            backgroundColor: theme.palette.action.hover,
-        },
-        "&:last-child td, &:last-child th": {
-            border: 0,
-        },
-    }));
 
     const handleShowRegister = (item, indexElement) => {
         let participante = item;

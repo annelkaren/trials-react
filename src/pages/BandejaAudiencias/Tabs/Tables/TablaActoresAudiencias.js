@@ -10,8 +10,7 @@ import {
   TableHead,
   TableRow,
   IconButton,
-  Tooltip,
-  Button
+  Tooltip
 } from "@mui/material";
 import text from "../../../../assets/Glosario";
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeople';
@@ -20,21 +19,13 @@ import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ModalRegistrarAsistencia from "../../../../components/Modal/ModalRegistrarAsistencia";
 import ModalListaParticipaciones from "../../../../components/Modal/ModalListaParticipaciones";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalListaOpen, setModalListaOpen] = useState(false);
   const [selectedParticipante, setSelectedParticipante] = useState(null);
-
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    "&:nth-of-type(odd)": {
-      backgroundColor: theme.palette.action.hover,
-    },
-    "&:last-child td, &:last-child th": {
-      border: 0,
-    },
-  }));
 
   const handleOpenModal = (participante) => {
     setSelectedParticipante(participante);

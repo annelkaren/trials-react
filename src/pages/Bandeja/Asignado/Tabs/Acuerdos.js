@@ -16,6 +16,7 @@ import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
 import { useNumAcuerdoContext } from "../../../../components/Breadcrumb/NumAcuerdoContext";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
@@ -124,15 +125,6 @@ const Acuerdos = ({ general, isConsulta }) => {
             console.error("Error al generar el documento:", error);
         }
     };
-
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        '&:nth-of-type(odd)': {
-            backgroundColor: theme.palette.action.hover,
-        },
-        '&:last-child td, &:last-child th': {
-            border: 0,
-        },
-    }));
 
     //Metodo para mostrar acuerdo digitalizado
     const handleShowAcuerdo = async (item) => {

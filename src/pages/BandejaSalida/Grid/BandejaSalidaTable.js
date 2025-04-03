@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Box,
   Paper,
-  styled,
   Table,
   TableBody,
   TableCell,
@@ -20,15 +19,7 @@ import RefreshButton from "../../../components/Button/RefreshButton";
 import AddCartButton from "../../../components/Button/AddCartButton";
 import text from "../../../assets/Glosario";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  "&:nth-of-type(odd)": {
-    backgroundColor: theme.palette.action.hover,
-  },
-  "&:last-child td, &:last-child th": {
-    border: 0,
-  },
-}));
+import StyledTableRow from "../../../shared/css/StylesTablesRows";
 
 const BandejaSalidaTable = ({
   bandejas,

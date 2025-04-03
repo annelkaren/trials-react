@@ -2,6 +2,7 @@ import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormH
 import { useContext, useState } from "react";
 import { getDocumento } from "../../../../../BandejaOficios/BandejaOficiosService";
 import keycloakConf from "../../../../../../api/keycloakConf";
+import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
 
 const General = ({
     formData,
@@ -18,14 +19,6 @@ const General = ({
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubroAux, setRubroAux] = useState();
     const { getToken } = useContext(keycloakConf);
-    const StyledTableRow = styled(TableRow)(({ theme }) => ({
-        '&:nth-of-type(odd)': {
-            backgroundColor: theme.palette.action.hover,
-        },
-        '&:last-child td, &:last-child th': {
-            border: 0,
-        },
-    }));
 
     const handleAddRubro = (value) => {
 

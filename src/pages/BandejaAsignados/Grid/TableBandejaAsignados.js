@@ -25,14 +25,7 @@ import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/Con
 import { acoplarPieza } from "../../../shared/services/CarpetaService";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  "&:nth-of-type(odd)": {
-    backgroundColor: theme.palette.action.hover,
-  },
-  "&:last-child td, &:last-child th": {
-    border: 0,
-  },
-}));
+import StyledTableRow from "../../../shared/css/StylesTablesRows";
 
 const TableBandejaAsignados = ({
   bandeja,

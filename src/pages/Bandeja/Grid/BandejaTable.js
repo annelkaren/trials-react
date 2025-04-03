@@ -2,7 +2,6 @@ import {
   Box,
   Paper,
   Stack,
-  styled,
   Table,
   TableBody,
   TableCell,
@@ -22,6 +21,7 @@ import ApprovalIcon from "@mui/icons-material/Approval";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import text from "../../../assets/Glosario";
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
+import StyledTableRow from "../../../shared/css/StylesTablesRows";
 
 //Modulos acciones rapidas
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
@@ -34,15 +34,6 @@ import {
 } from "../../Demanda/DemandaService";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { hasPermission, hasRole } from "../../../shared/Util";
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  "&:nth-of-type(odd)": {
-    backgroundColor: theme.palette.action.hover,
-  },
-  "&:last-child td, &:last-child th": {
-    border: 0,
-  },
-}));
 
 const BandejaTable = ({
   bandejas,

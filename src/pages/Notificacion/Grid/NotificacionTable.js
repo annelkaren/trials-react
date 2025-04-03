@@ -27,14 +27,7 @@ import { updateEstadoNotificaciones, fetchDocumentoActa } from '../../../shared/
 import ModalCrearActa from '../../../components/Modal/ActaMinimaModal';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    '&:nth-of-type(odd)': {
-        backgroundColor: theme.palette.action.hover,
-    },
-    '&:last-child td, &:last-child th': {
-        border: 0,
-    },
-}));
+import StyledTableRow from '../../../shared/css/StylesTablesRows';
 
 const formatDate = (dateString) => {
     const date = new Date(dateString);

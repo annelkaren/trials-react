@@ -3,7 +3,6 @@ import React from 'react';
 import {
   Box,
   Paper,
-  styled,
   Table,
   TableBody,
   TableCell,
@@ -15,16 +14,7 @@ import {
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 import text from '../../../assets/Glosario';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  '&:nth-of-type(odd)': {
-    backgroundColor: theme.palette.action.hover,
-  },
-  '&:last-child td, &:last-child th': {
-    border: 0,
-  },
-}));
+import StyledTableRow from '../../../shared/css/StylesTablesRows';
 
 const formatFecha = (fecha) => {
   const opciones = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };

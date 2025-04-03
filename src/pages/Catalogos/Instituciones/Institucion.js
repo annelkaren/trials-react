@@ -5,11 +5,11 @@ import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import { fetchInstituciones, remove } from "./institucionService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
-import ToastAlertDelete from "../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import InstitucionesTable from "./Grid/InstitucionTable";
 import { Link, useNavigate } from 'react-router-dom';
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const Institucion = () => {
 
@@ -22,15 +22,12 @@ const Institucion = () => {
     const [instituciones, setData] = useState([]);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
-    const [toastOpen, setToastOpen] = useState(false);
-    const [toastMessage, setToastMessage] = useState('');
-    const [toastType, setToastType] = useState('success');
     const [itemToDelete, setItemToDelete] = useState(null);
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const navigate = useNavigate();
 
     useEffect(() => {
-
-        loadInstituciones();
+        loadInstituciones(); 
     }, [getToken, page, rowsPerPage]);
 
     const loadInstituciones = async (query = "") => {
@@ -47,28 +44,19 @@ const Institucion = () => {
         }
     };
 
-    const handleCloseDialog = () => {
-        setDialogOpen(false);
-    };
+    const handleCloseDialog = () => setDialogOpen(false);
 
     const handleConfirmDelete = async () => {
         const token = getToken();
         try {
             await remove(token, itemToDelete);
             setData(instituciones.filter(institucion => institucion.id !== itemToDelete));
-            setToastMessage('Registro eliminado con éxito');
-            setToastType('success');
+            showAlertValidate('Registro eliminado con éxito', "success", "¡Exito!");
         } catch (error) {
             console.error('Error eliminando registro:', error);
-            setToastMessage('El registro no fue eliminado');
-            setToastType('error');
+            showAlertValidate('El registro no fue eliminado', "error", "¡Error¡");
         }
-        setToastOpen(true);
         setDialogOpen(false);
-    };
-
-    const handleCloseToast = () => {
-        setToastOpen(false);
     };
 
     const handleEdit = (item) => {
@@ -136,12 +124,6 @@ const Institucion = () => {
             message={dialogMessage}
         />
 
-        <ToastAlertDelete
-            open={toastOpen}
-            onClose={handleCloseToast}
-            message={toastMessage}
-            type={toastType}
-        />
     </>)
 }
 

@@ -6,15 +6,7 @@ import PaginationGeneric from "../../components/Pagination/PaginationGeneric";
 import Glosario from "../../assets/Glosario";
 import SendIcon from '@mui/icons-material/Send';
 import ReturnBandejasModal from "../../components/Modal/ReturnBandejasModal";
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    '&:nth-of-type(odd)': {
-        backgroundColor: theme.palette.action.hover,
-    },
-    '&:last-child td, &:last-child th': {
-        border: 0,
-    },
-}));
+import StyledTableRow from "../../shared/css/StylesTablesRows";
 
 const areasTurnado = [
     { value: 'digitalizacion', label: "Digitalización" },

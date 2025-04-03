@@ -2,7 +2,6 @@ import React from 'react';
 import {
   Box,
   Paper,
-  styled,
   Table,
   TableBody,
   TableCell,
@@ -16,14 +15,7 @@ import {
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
 import CheckIcon from '@mui/icons-material/Check'; 
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  '&:nth-of-type(odd)': {
-    backgroundColor: theme.palette.action.hover,
-  },
-  '&:last-child td, &:last-child th': {
-    border: 0,
-  },
-}));
+import StyledTableRow from '../../../../shared/css/StylesTablesRows';
 
 const OficialiasTable = ({
   oficialias,

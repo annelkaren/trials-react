@@ -1,16 +1,8 @@
-import { Box, Button, Paper, Stack, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box,  Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import DeleteIcon from '@mui/icons-material/Delete';
 import text from "../../../../assets/Glosario";
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    '&:nth-of-type(odd)': {
-        backgroundColor: theme.palette.action.hover,
-    },
-    '&:last-child td, &:last-child th': {
-        border: 0,
-    },
-}));
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const InstitucionesTable = ({
     instituciones,

@@ -2,7 +2,6 @@ import {
   Box,
   Grid,
   Paper,
-  styled,
   Table,
   TableBody,
   TableCell,
@@ -24,15 +23,7 @@ import keycloakConf from "../../../api/keycloakConf";
 import { useContext } from "react";
 import { obtenerAcuseCargado, obtenerOficioCargado } from "../../Oficios/RegistroOficiosService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-
-const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  "&:nth-of-type(odd)": {
-    backgroundColor: theme.palette.action.hover,
-  },
-  "&:last-child td, &:last-child th": {
-    border: 0,
-  },
-}));
+import StyledTableRow from "../../../shared/css/StylesTablesRows";
 
 const TableBandejaOficios = ({
   bandejas,

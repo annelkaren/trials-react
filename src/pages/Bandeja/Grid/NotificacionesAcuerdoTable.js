@@ -9,6 +9,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { fetchNotificacionesAcuerdo } from "../Asignado/Tabs/Acuerdo/AcuerdoService";
 import { obtenerAcuerdoCargado } from "../BandejaService";
 import RefreshButton from "../../../components/Button/RefreshButton";
+import StyledTableRow from "../../../shared/css/StylesTablesRows";
 
 const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const [pageable, setPageable] = useState([]);
@@ -18,15 +19,6 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { item, acuerdo } = location.state || {};
-
-  const StyledTableRow = styled(TableRow)(({ theme }) => ({
-    '&:nth-of-type(odd)': {
-      backgroundColor: theme.palette.action.hover,
-    },
-    '&:last-child td, &:last-child th': {
-      border: 0,
-    },
-  }));
 
   const handleCancel = () => {
     navigate('/api/bandeja/expediente', {
