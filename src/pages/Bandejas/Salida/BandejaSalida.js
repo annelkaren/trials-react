@@ -7,7 +7,7 @@ import Carrito from "./Carrito/Carrito";
 import { fetchSalidas, turnadoDocumento } from "../../../shared/services/DocumentoService";
 import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
 import HeaderBandejaSalida from "./Grid/HeaderBandejaSalida";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Bandeja = () => {
   const [bandejas, setData] = useState([]);
@@ -24,7 +24,7 @@ const Bandeja = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
   const [formData, setFormData] = useState({ respEntrega: null });
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   useEffect(() => {
     loadBandejaSalida();

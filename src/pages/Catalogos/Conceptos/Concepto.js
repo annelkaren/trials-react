@@ -11,7 +11,7 @@ import { getConceptos } from './ConceptoService';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import { updateStatusConcepto } from './ConceptoService';
 import { deleteConcepto } from './ConceptoService';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 export default function Concepto() {
     const [conceptos, setConceptos] = useState([]);
@@ -24,7 +24,7 @@ export default function Concepto() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
     const [itemToDelete, setItemToDelete] = useState(null);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
 
     const loadConceptos = async () => {
@@ -69,9 +69,9 @@ export default function Concepto() {
         try {
             await deleteConcepto(token, itemToDelete);
             setConceptos(conceptos.filter(concepto => concepto.id !== itemToDelete));
-            showAlertValidate('Registro eliminado con éxito', 'success');
+            showSnackbar('Registro eliminado con éxito', 'success');
         } catch (error) {
-            showAlertValidate(error.response?.data?.[0]?.message || 'Error al eliminar el registro', 'error');
+            showSnackbar(error.response?.data?.[0]?.message || 'Error al eliminar el registro', 'error');
         }
 
         setDialogOpen(false);
@@ -85,10 +85,10 @@ export default function Concepto() {
 
         try {
             await updateStatusConcepto(getToken(), item.id, nuevoEstado);
-            showAlertValidate(`Registro ${mensajeAccion} con éxito`, 'success');
+            showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
             loadConceptos();
         } catch (error) {
-            showAlertValidate(`Error al ${mensajeAccion} el registro`);
+            showSnackbar(`Error al ${mensajeAccion} el registro`);
         }
 
     };

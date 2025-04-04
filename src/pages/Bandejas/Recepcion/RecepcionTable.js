@@ -13,7 +13,7 @@ import Recepcion from './Recepcion';
 import { fetchItemById } from './BandejaService';
 import keycloakConf from '../../../api/keycloakConf';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
   backgroundColor: '#8c92bc', // Color de fondo del botón
@@ -34,7 +34,7 @@ const RecepcionTable = ({
   handleRefresh,
   setBandejas
 }) => {
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedExpediente, setSelectedExpediente] = useState(null);
   const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);

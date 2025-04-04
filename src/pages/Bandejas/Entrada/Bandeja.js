@@ -7,7 +7,7 @@ import BandejaTable from "./Grid/BandejaTable";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import { fetchEntradas } from "./BandejaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Bandeja = () => {
     const [bandejas, setData] = useState([]);
@@ -20,7 +20,7 @@ const Bandeja = () => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
 
     useEffect(() => {
         loadBandejas();

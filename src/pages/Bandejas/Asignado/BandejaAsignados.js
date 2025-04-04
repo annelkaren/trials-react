@@ -10,7 +10,7 @@ import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/Con
 import { fetchAsignados } from "./BandejaAsignadosService";
 import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import CloseIcon from "@mui/icons-material/Close";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Bandeja = () => {
   const [bandeja, setData] = useState([]);
@@ -30,7 +30,7 @@ const Bandeja = () => {
   const [errorMessages, setErrorMessages] = useState({});
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const modalStyle = {
     position: "absolute",

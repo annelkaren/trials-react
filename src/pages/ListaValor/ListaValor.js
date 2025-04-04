@@ -6,7 +6,7 @@ import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
-import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const ListaValor = () => {
   const [elementList, setElementList] = useState([]);
@@ -18,7 +18,7 @@ const ListaValor = () => {
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
   const { getToken } = useContext(KeycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
   useEffect(() => {

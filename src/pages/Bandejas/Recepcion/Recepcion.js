@@ -1,14 +1,14 @@
 import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import {  getDocumento } from "../Entrada/BandejaService";
 import {  Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 
 const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
 
     const style = {
         position: 'absolute',

@@ -8,7 +8,7 @@ import { validateFields } from '../../../../../components/Alert/ValidationRequir
 import { fetchTipoOficialia } from '../../../../../shared/services/TipoOficialiaService';
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { useNavigate } from 'react-router-dom';
-import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchJuzgadoByOficialiaId } from '../../../../../shared/services/JuzgadosService';
 import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
 import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
@@ -16,7 +16,7 @@ import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const [formData, setFormData] = useState({
     id: '',
@@ -288,7 +288,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       "sede.id": { required: true }
     };
 
-    const errors = validateFields(formData, rules, showAlertValidate);
+    const errors = validateFields(formData, rules, showSnackbar);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
@@ -317,10 +317,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     try {
       if (formData.id) {
         await updateOficialia(token, formDataToSubmit);
-        showAlertValidate('Registro actualizado con éxito', 'success');
+        showSnackbar('Registro actualizado con éxito', 'success');
       } else {
         await addOficialia(token, formDataToSubmit);
-        showAlertValidate('Registro guardado con éxito', 'success');
+        showSnackbar('Registro guardado con éxito', 'success');
       }
 
       if (onAddOficialia) {
@@ -332,10 +332,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     } catch (error) {
       console.error('Error al guardar oficialia:', error);
       if (error.response && error.response.status === 409) {
-        showAlertValidate("No pueden existir 2 oficialias con el mismo nombre", 'error');
+        showSnackbar("No pueden existir 2 oficialias con el mismo nombre", 'error');
         setErrorMessages({ ...errorMessages, nombre: 'Nombre de oficialia ya existe' });
       } else {
-        showAlertValidate('¡Algo salió mal!', 'error');
+        showSnackbar('¡Algo salió mal!', 'error');
       }
     }
   };
@@ -363,12 +363,12 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
     if (isMayor) {
       if (juzgadosSeleccionados.length !== 1) {
-        showAlertValidate('Las oficialías de tipo Mayor deben tener exactamente un juzgado.', 'error');
+        showSnackbar('Las oficialías de tipo Mayor deben tener exactamente un juzgado.', 'error');
         return false;
       }
     } else {
       if (juzgadosSeleccionados.length < 2) {
-        showAlertValidate('Las oficialías de tipo Común deben tener al menos dos juzgados.', 'error');
+        showSnackbar('Las oficialías de tipo Común deben tener al menos dos juzgados.', 'error');
         return false;
       }
     }

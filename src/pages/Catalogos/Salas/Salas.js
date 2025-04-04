@@ -9,7 +9,7 @@ import RefreshButton from '../../../components/Button/RefreshButton';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchInput from '../../../components/Search/SearchInput';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Salas = () => {
   const [salas, setSalas] = useState([]);
@@ -22,7 +22,7 @@ const Salas = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const navigate = useNavigate();
   const loadSalas = async () => {
@@ -55,11 +55,11 @@ const Salas = () => {
     try {
       await deleteSalas(token, itemToDelete);
       setSalas(salas.filter(sala => sala.id !== itemToDelete));
-      showAlertValidate('Registro eliminado con éxito', 'success');
+      showSnackbar('Registro eliminado con éxito', 'success');
      
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      showAlertValidate('El registro no fue eliminado', 'error');
+      showSnackbar('El registro no fue eliminado', 'error');
     }
     setDialogOpen(false);
   };

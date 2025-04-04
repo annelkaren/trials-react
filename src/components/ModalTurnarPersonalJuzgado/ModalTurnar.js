@@ -4,7 +4,7 @@ import { getAllConceptos } from '../../shared/services/ConceptosService';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [selectedConcept, setSelectedConcept] = useState("");
@@ -19,7 +19,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [errorHoras, setErrorHoras] = useState(null);
   const { getToken } = useContext(keycloakConf);
   const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const token = getToken();
 
@@ -127,12 +127,12 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
 
     try {
       await turnadoPersonalJuzgado(token, payload);
-      showAlertValidate('Documento turnado con éxito', 'success');
+      showSnackbar('Documento turnado con éxito', 'success');
       handleRefresh();
       onClose();
     } catch (err) {
       console.error('Error al enviar el turnado:', err);
-      showAlertValidate('Error al enviar el turnado', 'error');
+      showSnackbar('Error al enviar el turnado', 'error');
     }
   };
 

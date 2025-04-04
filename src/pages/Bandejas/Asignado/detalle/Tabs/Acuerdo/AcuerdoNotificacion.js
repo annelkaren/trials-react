@@ -5,14 +5,14 @@ import { useState, useContext, useEffect } from "react";
 import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "./AcuerdoService";
 import keycloakConf from "../../../../../../api/keycloakConf";
 import texto from '../../../../../../assets/Glosario';
-import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
 
 
 const AcuerdoNotificacion = () => {
     const location = useLocation();
     const { item, data } = location.state || {};
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [notificarA, setNotificarA] = useState("");
     const [especificar, setEspecificar] = useState(false);
     const [partes, setPartes] = useState([]);
@@ -34,7 +34,7 @@ const AcuerdoNotificacion = () => {
         }
 
         if (personasNotificacion.length === 0) {
-            showAlertValidate('Es necesario seleccionar algun registro', 'error', 'Selección no valida');
+            showSnackbar('Es necesario seleccionar algun registro', 'error', 'Selección no valida');
             return;
         }
 
@@ -47,10 +47,10 @@ const AcuerdoNotificacion = () => {
 
         const response = await enviarNotificaciones(getToken(), dataSend);
         if (response.estatus === 200) {
-            showAlertValidate('Se han enviado las notificaciones a las partes seleccionadas.', 'success', 'Notificaciones enviadas');
+            showSnackbar('Se han enviado las notificaciones a las partes seleccionadas.', 'success', 'Notificaciones enviadas');
             accion2();
         } else {
-            showAlertValidate('No ha sido posible enviar las notificaciones.', 'error', 'Ha ocurrido un problema');
+            showSnackbar('No ha sido posible enviar las notificaciones.', 'error', 'Ha ocurrido un problema');
         }
 
     }

@@ -6,7 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 
 // formularios
@@ -31,7 +31,7 @@ export default function FormDemanda({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
@@ -229,19 +229,19 @@ export default function FormDemanda({
     const actorErrors = validateFields(
       actorTab === 0 ? actorFisica : actorMoral,
       actorRules,
-      showAlertValidate
+      showSnackbar
     );
     const demandadoErrors = validateFields(
       demandadoTab === 0 ? demandadoFisica : demandadoMoral,
       demandadoRules,
-      showAlertValidate
+      showSnackbar
     );
 
     const edicionErrors = isEditRoute
       ? validateFields(
         { razonEdicion },
         { razonEdicion: { required: true } },
-        showAlertValidate
+        showSnackbar
       )
       : {};
 
@@ -272,13 +272,13 @@ export default function FormDemanda({
       const errorMessage = `El anexo ${errors.join(
         ", "
       )} debe tener al menos 3 caracteres.`;
-      showAlertValidate(errorMessage, "error");
+      showSnackbar(errorMessage, "error");
       return;
     } else if (errors.length > 0) {
       const errorMessage = `Los anexos ${errors.join(
         ", "
       )} deben tener al menos 3 caracteres.`;
-      showAlertValidate(errorMessage, "error");
+      showSnackbar(errorMessage, "error");
       return;
     }
 
@@ -328,7 +328,7 @@ export default function FormDemanda({
       let documento = await addDocumento(token, nuevoDocumento);
 
       navigate("/api/workflow/demanda");
-      showAlertValidate("Demanda generada con éxito", "success");
+      showSnackbar("Demanda generada con éxito", "success");
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -338,9 +338,9 @@ export default function FormDemanda({
       localStorage.removeItem("formDemanda");
     } catch (error) {
       if (error.response && error.response.data[0]) {
-        showAlertValidate(error.response.data[0].message, "error");
+        showSnackbar(error.response.data[0].message, "error");
       } else {
-        showAlertValidate("¡Algo salió mal!", "error");
+        showSnackbar("¡Algo salió mal!", "error");
       }
     }
 

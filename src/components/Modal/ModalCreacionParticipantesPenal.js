@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Button, MenuItem, Grid, Select, FormControl, InputLabel, FormHelperText } from '@mui/material';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateFields } from '../Alert/ValidationRequired/validationRequired';
 
 const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rolesParticipantes, handleSaveParticipante, participanteSelected, handleUpdateParticipante }) => {
@@ -12,7 +12,7 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
     const [maternalSurname, setMaternalSurname] = useState('');
     const [pseudonym, setPseudonym] = useState('');
     const [errors, setErrors] = useState({});
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     
     useEffect(() => {
         setType(participanteSelected?.tipo || '');
@@ -57,7 +57,7 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
             'pseudonimo': { required: firstName === '' && paternalSurname === '' }
         }
 
-        let validationErrors = validateFields(participante, rules, showAlertValidate);
+        let validationErrors = validateFields(participante, rules, showSnackbar);
         
 
         if (Object.keys(validationErrors).length === 0) {

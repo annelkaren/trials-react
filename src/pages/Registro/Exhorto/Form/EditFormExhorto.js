@@ -7,8 +7,8 @@ import {
 
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-    useToastAlertValidation,
-} from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
+    useSnackbar,
+} from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
 import { getExhortoById } from "../ExhortoService.js";
 import KeycloakConf from "../../../../api/keycloakConf";
@@ -23,9 +23,8 @@ import { validateFields } from "../../../../components/Alert/ValidationRequired/
 function EditFormExhorto() {
 
     const { getToken } = useContext(KeycloakConf);
-    const { showSnackbar } = useToastAlertValidation();
     const [demandaData, setDemandaData] = useState(null);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [razonEdicion, setRazonEdicion] = useState("");
     const [formData, setFormData] = useState({
         tipoExhorto: "",
@@ -107,7 +106,7 @@ function EditFormExhorto() {
             razonEdicion: razonEdicion,
             procedencia: formData.procedencia,
         };
-        const edicionErrors = validateFields(dataToValidate, rules, showAlertValidate);
+        const edicionErrors = validateFields(dataToValidate, rules, showSnackbar);
 
         setErrors({
             ...edicionErrors,

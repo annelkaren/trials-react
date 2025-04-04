@@ -3,7 +3,7 @@ import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TextFi
 import CloseIcon from '@mui/icons-material/Close';
 import { addNota } from '../NotificacionService';
 import keycloakConf from '../../../api/keycloakConf';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const style = {
   position: 'absolute',
@@ -21,7 +21,7 @@ const style = {
 const AgregarNota = ({ isOpen, handleClose, expediente, concepto, handleSave, id }) => {
   const [nota, setNota] = useState('');
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const handleConfirm = async () => {
     if (nota.trim().length > 0) {
       try {

@@ -9,7 +9,7 @@ import InstitucionesTable from "./Grid/InstitucionTable";
 import { Link, useNavigate } from 'react-router-dom';
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Institucion = () => {
 
@@ -23,7 +23,7 @@ const Institucion = () => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
     const [itemToDelete, setItemToDelete] = useState(null);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -51,10 +51,10 @@ const Institucion = () => {
         try {
             await remove(token, itemToDelete);
             setData(instituciones.filter(institucion => institucion.id !== itemToDelete));
-            showAlertValidate('Registro eliminado con éxito', "success", "¡Exito!");
+            showSnackbar('Registro eliminado con éxito', "success", "¡Exito!");
         } catch (error) {
             console.error('Error eliminando registro:', error);
-            showAlertValidate('El registro no fue eliminado', "error", "¡Error¡");
+            showSnackbar('El registro no fue eliminado', "error", "¡Error¡");
         }
         setDialogOpen(false);
     };

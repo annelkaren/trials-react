@@ -12,7 +12,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Calendarios = () => {
   const navigate = useNavigate();
@@ -32,7 +32,7 @@ const Calendarios = () => {
   const [isOficialiaChecked, setIsOficialiaChecked] = useState(false);
   const [editingEvento, setEditingEvento] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [popoverData, setPopoverData] = useState({ description: '', filter: '', date: '' });
@@ -145,7 +145,7 @@ const Calendarios = () => {
       };
 
       await createPeriodos(token, record);
-      showAlertValidate(`Periodo registrado con exito`, 'success');
+      showSnackbar(`Periodo registrado con exito`, 'success');
       setStartDate(null);
       setEndDate(null);
       setSelectedOption('');
@@ -153,7 +153,7 @@ const Calendarios = () => {
       fetchEventosGenerales();
       fetchEventosOficialiaComun();
     } catch (error) {
-      showAlertValidate(`Error al registrar el periodo`, 'error');
+      showSnackbar(`Error al registrar el periodo`, 'error');
     }
   };
 
@@ -180,12 +180,12 @@ const Calendarios = () => {
   const handleDelete = async () => {
     try {
       await deleteEventoById(token, popoverData.id);
-      showAlertValidate(`Periodo eliminado con exito`, 'success');
+      showSnackbar(`Periodo eliminado con exito`, 'success');
       handleClosePopover();
       fetchEventosGenerales();
       fetchEventosOficialiaComun();
     } catch (error) {
-      showAlertValidate(`Error al elimar el periodo`, 'error');
+      showSnackbar(`Error al elimar el periodo`, 'error');
     }
   };
 
@@ -268,12 +268,12 @@ const Calendarios = () => {
       };
 
       await editarEventoPeriodo(token, updatedData);
-      showAlertValidate('Periodo editado con éxito', 'success');
+      showSnackbar('Periodo editado con éxito', 'success');
       fetchEventosGenerales();
       fetchEventosOficialiaComun();
       setIsEditing(false);
     } catch (error) {
-      showAlertValidate('Error al editar el periodo', 'error');
+      showSnackbar('Error al editar el periodo', 'error');
     }
   };
 

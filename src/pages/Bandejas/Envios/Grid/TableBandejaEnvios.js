@@ -14,7 +14,7 @@ import SendIcon from '@mui/icons-material/Send';
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const TableBandejaEnvios = ({
     pageable,
@@ -34,7 +34,7 @@ const TableBandejaEnvios = ({
     const [mensajeroSeleccionado, setMensajeroSeleccionado] = useState(null);
     const [estatusDisponibles, setEstatusDisponibles] = useState([]);
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [modalCambioEstatusEnviosOpen, setModalCambioEstatusEnviosOpen] = useState(false);
     const [fileDigitalizacion, setFileDigitalizacion] = useState();
 

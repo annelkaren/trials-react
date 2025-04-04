@@ -5,7 +5,7 @@ import { createLista } from '../NotificacionService';
 import keycloakConf from '../../../api/keycloakConf';
 import ModalTurnado from '../../../components/ModalTurnarPersonalJuzgado/ModalTurnar';
 import { getNotificacionesTurnado } from '../NotificacionService';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const style = {
   position: 'absolute',
@@ -24,7 +24,7 @@ const style = {
 const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, selectedIds, loadNotificacionData, data }) => {
   const [selectedDate, setSelectedDate] = useState('');
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [openModal, setOpenModal] = useState(false);
   const [modalData, setModalData] = useState([]);
 
@@ -41,7 +41,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
   const handleConfirm = async () => {
 
     if (!selectedDate) {
-      showAlertValidate('Seleccione una fecha de vencimiento.', 'error');
+      showSnackbar('Seleccione una fecha de vencimiento.', 'error');
       return;
     }
 
@@ -58,7 +58,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
       loadNotificacionData();
       handleSave();
       handleClose();
-      showAlertValidate('Lista creada exitosamente.', 'success');
+      showSnackbar('Lista creada exitosamente.', 'success');
 
       const filteredData = data.content.reduce((acc, item) => { 
         if (selectedIds.includes(item.id)) { acc.push(item); } return acc; 
@@ -78,7 +78,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
         }
 
     } catch (error) {
-      showAlertValidate('Error al crear la lista', 'error');
+      showSnackbar('Error al crear la lista', 'error');
     }
   };
 

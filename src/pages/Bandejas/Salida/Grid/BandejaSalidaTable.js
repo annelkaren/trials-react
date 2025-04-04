@@ -10,7 +10,7 @@ import AddCartButton from "../../../../components/Button/AddCartButton";
 import text from "../../../../assets/Glosario";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const BandejaSalidaTable = ({
   bandejas,
@@ -25,7 +25,7 @@ const BandejaSalidaTable = ({
   cartItems,
   setCartItems,
 }) => {
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [selected, setSelected] = useState([]);
 
   const isSelected = (id) => selected.indexOf(id) !== -1;

@@ -9,7 +9,7 @@ import ButtonAdd from '../../../components/Button/ButtonAdd';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import SearchInput from "../../../components/Search/SearchInput";
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Oficialias = () => {
 
@@ -23,7 +23,7 @@ const Oficialias = () => {
   const [itemToDelete, setItemToDelete] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const { getToken } = useContext(KeycloakConf);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
   const loadOficialias = async (searchQuery="") => {
@@ -110,11 +110,11 @@ const Oficialias = () => {
         };
         await updateOficialia(token, formDataToSubmit);
     
-        showAlertValidate(`Registro ${mensajeAccion} con éxito`, 'success');
+        showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
         loadOficialias();
       } catch (error) {
      
-        showAlertValidate(`Error al ${mensajeAccion} el registro`, 'error');
+        showSnackbar(`Error al ${mensajeAccion} el registro`, 'error');
       }
     } else {
       setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -129,10 +129,10 @@ const Oficialias = () => {
     try {
       await deleteOficialia(token, itemToDelete);
       setOficialias(oficialias.filter(oficialia => oficialia.id !== itemToDelete));
-      showAlertValidate('Registro eliminado con éxito', 'sucess');
+      showSnackbar('Registro eliminado con éxito', 'sucess');
       
     } catch (error) {
-      showAlertValidate('El registro no fue eliminado', 'error');
+      showSnackbar('El registro no fue eliminado', 'error');
     }
     setDialogOpen(false);
   };

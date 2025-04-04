@@ -16,7 +16,7 @@ import { useContext } from "react";
 import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const TableBandejaOficios = ({
   bandejas,
@@ -35,7 +35,7 @@ const TableBandejaOficios = ({
 
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
 

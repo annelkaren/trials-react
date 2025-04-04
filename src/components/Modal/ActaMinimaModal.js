@@ -5,7 +5,7 @@ import { Modal, Box, Button, Typography, Grid, Card,
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import ConfirmationDialog from "../Alert/ConfirmationDialog";
 import { updateEstadoDomicilio } from "../../shared/services/NotificacionService";
-import { useToastAlertValidation } from "../Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalCrearActa = ({
   isModalOpen,
@@ -21,7 +21,7 @@ const ModalCrearActa = ({
   const [file, setFile] = useState(null);
   const fileInputRef = useRef(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const reasonsList = [
     { value: "RAZON_1", label: "Razón 1" },
     { value: "RAZON_2", label: "Razón 2" },

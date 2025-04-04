@@ -4,7 +4,7 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import keycloakConf from "../../../api/keycloakConf";
 import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
 import { fetchSalas } from '../../../shared/services/JuzgadosService';
 import { fetchTribunales } from '../../Catalogos/Instituciones/institucionService';
@@ -19,7 +19,7 @@ import { updateAmparo } from "../../../shared/services/DocumentoService";
 export default function Amparo() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
   const [bandValidate, setBandValidate] = useState(false);
@@ -174,7 +174,7 @@ export default function Amparo() {
         quejoso: { required: true },
       };
 
-      const errors = validateFields(formAmparoData, rules, showAlertValidate);
+      const errors = validateFields(formAmparoData, rules, showSnackbar);
       if (Object.keys(errors).length > 0) {
         setErrorMessages(errors);
         return;
@@ -190,13 +190,13 @@ export default function Amparo() {
         year: { required: true },
         juzgado: { required: true },
       };
-      const errors = validateFields(formData, rules, showAlertValidate);
+      const errors = validateFields(formData, rules, showSnackbar);
       if (Object.keys(errors).length > 0) {
         setErrorMessages(errors);
         return;
       }
       setErrorMessages({});
-      showAlertValidate('Falta validar expediente, año y juzgado', 'error');
+      showSnackbar('Falta validar expediente, año y juzgado', 'error');
     }  
 
   };
@@ -207,7 +207,7 @@ export default function Amparo() {
       year: { required: true },
       juzgado: { required: true },
     };
-    const errors = validateFields(formData, rules, showAlertValidate);
+    const errors = validateFields(formData, rules, showSnackbar);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
@@ -239,7 +239,7 @@ export default function Amparo() {
 
     } catch (error) {
       setBandValidate(false);
-      showAlertValidate('No existe expediente relacionado con la información ingresada', 'error');
+      showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
     }
   };
 
@@ -277,13 +277,13 @@ export default function Amparo() {
       if (isEdit && documentoId) {
         
         const updatedAmparo = await updateAmparo(token, documentoId, formAmparoData);
-        showAlertValidate("Amparo actualizado con éxito", "success");
+        showSnackbar("Amparo actualizado con éxito", "success");
         navigate('/api/bandeja/asignados')
        
       } else {
         let documento = await addAmparo(token, formAmparoData);
 
-        showAlertValidate("Amparo generado con éxito", "success");
+        showSnackbar("Amparo generado con éxito", "success");
 
         const caratula = await getCaratulaPieza(token, documento.documentoId);
 
@@ -298,7 +298,7 @@ export default function Amparo() {
       }
     } catch (error) {
       console.error("Error al guardar el Amparo.");
-      showAlertValidate("¡Algo salió mal!", "error");
+      showSnackbar("¡Algo salió mal!", "error");
     }
 
     setModalOpen(false);

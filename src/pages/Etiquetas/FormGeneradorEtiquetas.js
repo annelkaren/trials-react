@@ -2,7 +2,7 @@ import { Button, FormControl, Grid, TextField } from "@mui/material";
 import { useContext, useState } from "react";
 import { onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 import { getQRPrueba } from "./GeneradorEtiquetasService";
 import keycloakConf from "../../api/keycloakConf";
 const FormGeneradorEtiquetas = () => {
@@ -12,7 +12,7 @@ const FormGeneradorEtiquetas = () => {
         year: ""
     });
     const [errors, setErrors] = useState([]);
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
      const { getToken } = useContext(keycloakConf);
     const handleChangeField = (e) => {
         const { name, value } = e.target;

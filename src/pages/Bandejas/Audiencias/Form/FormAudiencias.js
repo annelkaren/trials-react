@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete} from "@mui/material";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
 import keycloakConf from "../../../../api/keycloakConf";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
@@ -14,7 +14,7 @@ import { checkDiaInhabil } from "../BandejaAudienciasService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 
 const FormularioAudiencia = () => {
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [errorMessages, setErrorMessages] = useState({});
     const [juzgados, setJuzgados] = useState([]);
     const [salas, setSalas] = useState([]);

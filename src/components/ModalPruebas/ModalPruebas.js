@@ -6,7 +6,7 @@ import keycloakConf from '../../api/keycloakConf';
 import { fetchMateriaPericial } from '../../shared/services/MateriaPericialService';
 import ConfirmationModal from '../Modal/ConfirmationModal';
 import { createAudienciaPrueba } from '../../shared/services/tipoPruebaService';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, item }) => {
     const [tiposPrueba, setTiposPrueba] = useState([]);
@@ -20,7 +20,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     const [openModal, setOpenModal] = useState(false);
     const [formData, setFormData] = useState([]);
     const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
 
     useEffect(() => {
       if (modalOpen) {
@@ -48,7 +48,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     const handleSave = async () => {
 
       if (!formData.tipoPruebaId) {
-        showAlertValidate('Por favor elija un tipo de prueba', 'error');
+        showSnackbar('Por favor elija un tipo de prueba', 'error');
           return;
       }
   
@@ -72,12 +72,12 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     
       if (selectedFile) {
         if (selectedFile.size > 50 * 1024 * 1024) {
-          showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
+          showSnackbar('El archivo debe ser menor a 50 MB', 'error');
           return;
         }
     
         if (selectedFile.type !== "application/pdf") {
-          showAlertValidate('Solo se permiten archivos PDF.', 'error');
+          showSnackbar('Solo se permiten archivos PDF.', 'error');
           return;
         }
         
@@ -116,12 +116,12 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     const handleConfirmSave = async () => {
       try {
         const response = await createAudienciaPrueba(token, formData, file);
-        showAlertValidate('Prueba registrada correctamente', 'success');
+        showSnackbar('Prueba registrada correctamente', 'success');
         setShowConfirmationModal(false);
         handleClose();
       } catch (error) {
         console.error("Error al guardar la prueba", error);
-        showAlertValidate('Error al registrar la prueba', 'error');
+        showSnackbar('Error al registrar la prueba', 'error');
       }
     };
     

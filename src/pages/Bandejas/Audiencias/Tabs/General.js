@@ -8,7 +8,7 @@ import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferi
 import { fetchDesahogoAudiencias } from "../../../../shared/services/DesahogoAudienciaService";
 import { useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const { getToken } = useContext(keycloakConf);
@@ -29,7 +29,7 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const [selectedValues, setSelectedValues] = useState([]);
   const [selectedMotivoRetraso, setSelectedMotivoRetraso] = useState("");
   const [selectedParteNoPresentada, setSelectedParteNoPresentada] = useState("");
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [selectedItem, setSelectedItem] = useState(null);
   const isTab = false;
   const [isModalOpen, setIsModalOpen] = useState(false);

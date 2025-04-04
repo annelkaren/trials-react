@@ -13,7 +13,7 @@ import GenericModal from '../../../components/Modal/Modal';
 import { validateCurp } from '../../../components/CURP/validationCurp'
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Personas = () => {
   const [personas, setPersonas] = useState([]);
@@ -31,7 +31,7 @@ const Personas = () => {
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [curpData, setCurpData] = useState();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
@@ -67,10 +67,10 @@ const Personas = () => {
     try {
       await deletePersonas(token, itemToDelete);
       setPersonas(personas.filter(persona => persona.id !== itemToDelete));
-      showAlertValidate('Registro eliminado con éxito', 'success');
+      showSnackbar('Registro eliminado con éxito', 'success');
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      showAlertValidate('El registro no fue eliminado', 'error');
+      showSnackbar('El registro no fue eliminado', 'error');
     }
     setDialogOpen(false);
   };
@@ -93,7 +93,7 @@ const Personas = () => {
 
   const findByCurp = () => {
     if (!validateCurp(curp)) {
-      showAlertValidate('CURP con formato incorrecto', 'error');
+      showSnackbar('CURP con formato incorrecto', 'error');
       return;
     }
 

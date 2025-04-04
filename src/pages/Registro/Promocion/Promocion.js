@@ -4,7 +4,7 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import keycloakConf from "../../../api/keycloakConf";
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
 import { addPromocion } from '../../../shared/services/DocumentoService';
 import { getSello } from '../Demanda/DemandaService';
@@ -15,7 +15,7 @@ import { convertirExpediente, hasRole } from "../../../shared/Util";
 export default function Promocion() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [tipoPromocion, setTipoPromocion] = useState({ tipoPromocion: '' });
   const [modalOpen, setModalOpen] = useState(false);
@@ -57,7 +57,7 @@ export default function Promocion() {
       const rules = {
         tipoPromocion: { required: true }
       };
-      const errors = validateFields(tipoPromocion, rules, showAlertValidate);
+      const errors = validateFields(tipoPromocion, rules, showSnackbar);
       if (Object.keys(errors).length > 0) {
         setErrorMessages(errors);
         return;
@@ -69,11 +69,11 @@ export default function Promocion() {
       const errorsAnexos = newAnexosErrors.filter((error) => error !== "");
       if (errorsAnexos.length === 1) {
         const errorMessage = `El anexo ${errorsAnexos.join(", ")} debe tener al menos 3 caracteres.`;
-        showAlertValidate(errorMessage, "error");
+        showSnackbar(errorMessage, "error");
         return;
       } else if (errorsAnexos.length > 0) {
         const errorMessage = `Los anexos ${errorsAnexos.join(", ")} deben tener al menos 3 caracteres.`;
-        showAlertValidate(errorMessage, "error");
+        showSnackbar(errorMessage, "error");
         return;
       }
 
@@ -87,13 +87,13 @@ export default function Promocion() {
         year: { required: true },
         juzgado: { required: true },
       };
-      const errors = validateFields(formData, rules, showAlertValidate);
+      const errors = validateFields(formData, rules, showSnackbar);
       if (Object.keys(errors).length > 0) {
         setErrorMessages(errors);
         return;
       }
       setErrorMessages({});
-      showAlertValidate('Falta validar expediente, año y juzgado', 'error');
+      showSnackbar('Falta validar expediente, año y juzgado', 'error');
     }
 
   };
@@ -104,7 +104,7 @@ export default function Promocion() {
       year: { required: true },
       juzgado: { required: true },
     };
-    const errors = validateFields(formData, rules, showAlertValidate);
+    const errors = validateFields(formData, rules, showSnackbar);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
@@ -132,7 +132,7 @@ export default function Promocion() {
 
     } catch (error) {
       setBandValidate(false);
-      showAlertValidate('No existe expediente relacionado con la información ingresada', 'error');
+      showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
     }
   };
 
@@ -165,7 +165,7 @@ export default function Promocion() {
     };
 
     if (!file && !isOficialia) {
-      showAlertValidate("Por favor, carga el archivo antes de continuar", "error");
+      showSnackbar("Por favor, carga el archivo antes de continuar", "error");
       return;
     }
     try {
@@ -175,7 +175,7 @@ export default function Promocion() {
       
       let  documento = await addPromocion(token, nuevoDocumento, file);
 
-      showAlertValidate("Promoción generada con éxito", "success");
+      showSnackbar("Promoción generada con éxito", "success");
 
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
@@ -187,7 +187,7 @@ export default function Promocion() {
       clearFields();
     } catch (error) {
       console.error("Error al guardar promoción.");
-      showAlertValidate("¡Algo salió mal!", "error");
+      showSnackbar("¡Algo salió mal!", "error");
     }
 
     setModalOpen(false);

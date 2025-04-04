@@ -5,7 +5,7 @@ import keycloakConf from "../../api/keycloakConf";
 import fetchListTipoPartes from "../../pages/Catalogos/TipoPartes/TipoPartesService";
 import fetchIdentificaciones from "../../shared/services/IdentificacionService";
 import { registrarAsistencia } from "../../shared/services/AsistenciaAudienciaService";
-import { useToastAlertValidation } from "../Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
   const { getToken } = useContext(keycloakConf);
@@ -18,19 +18,19 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
   const [file, setFile] = useState(null);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
 
     if (selectedFile.size > 50 * 1024 * 1024) {
-      showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
+      showSnackbar('El archivo debe ser menor a 50 MB', 'error');
       return;
     }
 
     if (selectedFile.type !== "application/pdf") {
-      showAlertValidate('Solo se permiten archivos PDF.', 'error');
+      showSnackbar('Solo se permiten archivos PDF.', 'error');
       return;
     }
 
@@ -70,7 +70,7 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
     if (!validateFields()) return;
 
     if (!file) {
-      showAlertValidate('Por favor, carga un archivo PDF para registrar la asistencia.', 'error');
+      showSnackbar('Por favor, carga un archivo PDF para registrar la asistencia.', 'error');
       return;
     }
 
@@ -83,11 +83,11 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
     try {
       await registrarAsistencia(token, asistenciaAudienciaRecord, file);
       navigate(`/api/bandeja/audiencias`);
-      showAlertValidate(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
+      showSnackbar(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
       onClose();
     } catch (error) {
       console.error('Error al registrar asistencia:', error);
-      showAlertValidate(`Hubo un error al registrar la asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`, 'error');
+      showSnackbar(`Hubo un error al registrar la asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`, 'error');
     }
   };
 

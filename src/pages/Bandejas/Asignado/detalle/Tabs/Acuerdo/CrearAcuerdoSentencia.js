@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../../../../api/keycloakConf";
 import Acciones from "../../../../../../components/Acciones/Acciones";
-import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../../components/Caracteres/caracteresEspeciales";
 import { Box, Grid, Tab, Tabs } from "@mui/material";
@@ -18,7 +18,7 @@ const CrearAcuerdo = () => {
     
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [etapasProcesales, setEtapasProcesales] = useState([]);
     const [tiposAcuerdos, setTiposAcuerdos] = useState([]);
     const [promociones, setPromociones] = useState([]);
@@ -152,7 +152,7 @@ const CrearAcuerdo = () => {
             };
 
             const handleSuccess = (message) => {
-                showAlertValidate(message, 'success', '¡Excelente!');
+                showSnackbar(message, 'success', '¡Excelente!');
             };
 
             let response;
@@ -198,7 +198,7 @@ const CrearAcuerdo = () => {
 
         }
 
-        let validationErrors = validateFields(formdata, rules, showAlertValidate);
+        let validationErrors = validateFields(formdata, rules, showSnackbar);
 
         //valdiaciones de arreglos:
         if (formdata.general.rubros.length === 0 && !isSentencia) {

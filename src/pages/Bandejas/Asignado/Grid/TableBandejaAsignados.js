@@ -17,7 +17,7 @@ import { acoplarPieza } from "../../../../shared/services/CarpetaService";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const TableBandejaAsignados = ({
   bandeja,
@@ -32,7 +32,7 @@ const TableBandejaAsignados = ({
   setCartItems,
   setSearchQuery,
 }) => {
-   const { showSnackbar } = useToastAlertValidation();
+   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const [selected, setSelected] = useState([]);
   const [openModal, setOpenModal] = useState(false);

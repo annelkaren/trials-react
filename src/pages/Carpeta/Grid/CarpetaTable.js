@@ -8,7 +8,7 @@ import PrintIcon from '@mui/icons-material/Print';
 import { getCaratula, getSello } from '../../Registro/Demanda/DemandaService';
 import text from '../../../assets/Glosario';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const CarpetaTable = ({
     data,
@@ -19,7 +19,7 @@ const CarpetaTable = ({
     rowsPerPage,
     setRowsPerPage
 }) => {
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
 
     const handleDownloadSello = async (item) => {
         try {

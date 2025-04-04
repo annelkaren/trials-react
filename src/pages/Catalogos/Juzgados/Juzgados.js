@@ -10,7 +10,7 @@ import { deleteJuzgado, fetchJuzgados, updateStatus } from '../../../shared/serv
 import Progress from '../../../components/Progress/Progress';
 import SearchInput from '../../../components/Search/SearchInput';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 const Juzgados = () => {
 
   const [juzgados, setJuzgados] = useState([]);
@@ -24,7 +24,7 @@ const Juzgados = () => {
   const [itemToDelete, setItemToDelete] = useState(null);
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const loadJuzgados = async () => {
     setLoading(true);
@@ -55,9 +55,9 @@ const Juzgados = () => {
     try {
       await deleteJuzgado(token, itemToDelete);
       setJuzgados(juzgados.filter(juzgado => juzgado.id !== itemToDelete));
-      showAlertValidate('Registro eliminado con éxito', 'success');
+      showSnackbar('Registro eliminado con éxito', 'success');
     } catch (error) {
-      showAlertValidate(error.response.data[0].message, 'success');
+      showSnackbar(error.response.data[0].message, 'success');
     }
     setDialogOpen(false);
   };
@@ -68,10 +68,10 @@ const Juzgados = () => {
 
     try {
       await updateStatus(getToken(), item.id, nuevoEstado);
-      showAlertValidate(`Registro ${mensajeAccion} con éxito`, 'success');
+      showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
       loadJuzgados();
     } catch (error) {
-      showAlertValidate(`Error al ${mensajeAccion} el registro`, "error");
+      showSnackbar(`Error al ${mensajeAccion} el registro`, "error");
     }
 
   };

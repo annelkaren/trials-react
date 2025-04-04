@@ -8,13 +8,13 @@ import { validateFields } from '../../../../components/Alert/ValidationRequired/
 import { useNavigate } from 'react-router-dom';
 import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
 import { fetchDistritos } from '../../../../shared/services/DistritosService';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from '../../../../shared/Util';
 const FormSede = ({ token, onAdd, onEdit }) => {
     const navigate = useNavigate();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [formData, setFormData] = useState({
         id: '',
         nombre: '',
@@ -199,7 +199,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
             'domicilio.municipio': { required: true }
         };
 
-        const errors = validateFields(formData, rules, showAlertValidate)
+        const errors = validateFields(formData, rules, showSnackbar)
 
         if (Object.keys(errors).length > 0) {
             setErrorMessages(errors);
@@ -211,7 +211,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 ...prevErrors,
                 telefono: 'El número de telefono debe tener 10 dígitos.'
             }));
-            showAlertValidate('El número de telefono debe tener 10 dígitos.', 'error', "¡Error!");
+            showSnackbar('El número de telefono debe tener 10 dígitos.', 'error', "¡Error!");
             return;
         }
 
@@ -223,10 +223,10 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         try {
             if (formData.id) {
                 await update(token, formDataToSubmit);
-                showAlertValidate('Registro actualizado con éxito', 'success', "¡Éxito!");
+                showSnackbar('Registro actualizado con éxito', 'success', "¡Éxito!");
             } else {
                 await create(token, formDataToSubmit);
-                showAlertValidate('Registro guardado con éxito', 'success', "¡Éxito!");
+                showSnackbar('Registro guardado con éxito', 'success', "¡Éxito!");
             }
 
             if (onAdd) {
@@ -237,9 +237,9 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         } catch (error) {
             console.error('Error al guardar el registro:', error);
             if (error.response && error.response.status === 409) {
-                showAlertValidate("No pueden existir 2 sedes con el mismo nombre", 'error', "¡Error!");
+                showSnackbar("No pueden existir 2 sedes con el mismo nombre", 'error', "¡Error!");
             } else {
-                showAlertValidate('¡Algo salió mal!', 'error', "¡Error!");
+                showSnackbar('¡Algo salió mal!', 'error', "¡Error!");
             }
         }
     };

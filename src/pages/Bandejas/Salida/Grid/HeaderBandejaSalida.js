@@ -7,7 +7,7 @@ import SearchInput from "../../../../components/Search/SearchInput";
 import keycloakConf from "../../../../api/keycloakConf";
 import { fetchEncargadosCarrito } from "../../../../shared/services/PersonasService";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const HeaderBandejaSalida = ({
   errorMessages,
@@ -24,7 +24,7 @@ const HeaderBandejaSalida = ({
 }) => {
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   useEffect(() => {
     loadEncargadosCarrito();

@@ -2,7 +2,7 @@ import { Box, Button, Grid, TextField } from "@mui/material";
 import { useState } from "react";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
-import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
 import keycloakConf from "../../api/keycloakConf";
 import { useContext } from "react";
@@ -13,7 +13,7 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
         anioExpediente: "",
     });
     const [errors, setErrors] = useState({});
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const { getToken } = useContext(keycloakConf);
 
     const handleInputChange = (e) => {
@@ -33,7 +33,7 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
             numeroExpediente: { required: true },
             anioExpediente: { required: true },
         };
-        const validationErrors = validateFields(formData, rules, showAlertValidate);
+        const validationErrors = validateFields(formData, rules, showSnackbar);
         setErrors(validationErrors);
 
         if (Object.keys(validationErrors).length === 0) {
@@ -44,7 +44,7 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
                     year: formData.anioExpediente,
                 });
 
-                showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                showSnackbar("Expediente encontrado", "success", "Validación exitosa");
                 if (onError) {
                     onError(true);
                 }

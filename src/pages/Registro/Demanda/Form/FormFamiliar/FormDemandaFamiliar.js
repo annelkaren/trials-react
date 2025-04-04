@@ -6,7 +6,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import {  useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateCurp } from "../../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
@@ -37,7 +37,7 @@ export default function FormDemandaFamiliar({
   const [juzgado, setjuzgado] = useState("");
 
   const [errors, setErrors] = useState({});
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
   const [motivoEdicion, setMotivoEdicion] = useState("");
@@ -220,7 +220,7 @@ export default function FormDemandaFamiliar({
     };
 
     // Validar todos los campos con las reglas combinadas
-    let validationErrors = validateFields(nuevoDocumento, allValidationRules, showAlertValidate);
+    let validationErrors = validateFields(nuevoDocumento, allValidationRules, showSnackbar);
     if (nuevoDocumento.general.tiposJuicios.length === 0) {
       validationErrors.tipoJucios = "Es necesario seleccionar al menos un tipo de juicio";
     }
@@ -253,7 +253,7 @@ export default function FormDemandaFamiliar({
     try {
       let documento = await addDocumento(token, nuevoDocumento);
 
-      showAlertValidate('Demanda generada con éxito', 'success');
+      showSnackbar('Demanda generada con éxito', 'success');
 
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
@@ -263,7 +263,7 @@ export default function FormDemandaFamiliar({
       link.click();
       navigate('/api/workflow/demanda');
     } catch (error) {
-      showAlertValidate(error.response.data[0].message, 'error');
+      showSnackbar(error.response.data[0].message, 'error');
     }
     setIsPreviewDemanda(false);
     localStorage.removeItem('formDemanda');
@@ -294,11 +294,11 @@ export default function FormDemandaFamiliar({
       const errors = newAnexosErrors.filter((error) => error !== "");
       if (errors.length === 1) {
         const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
-        showAlertValidate(errorMessage, "error");
+        showSnackbar(errorMessage, "error");
         return;
       } else if (errors.length > 0) {
         const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
-        showAlertValidate(errorMessage, "error");
+        showSnackbar(errorMessage, "error");
         return;
       }
 
@@ -353,7 +353,7 @@ export default function FormDemandaFamiliar({
         current[keys[keys.length - 1]] = caracterValue;
       }
 
-      const updatedErrors = validateFields(updatedState, validationRules, showAlertValidate);
+      const updatedErrors = validateFields(updatedState, validationRules, showSnackbar);
 
       setErrors(updatedErrors);
 
@@ -400,7 +400,7 @@ export default function FormDemandaFamiliar({
 
       if ((contieneUnilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Bilateral)")
         || (contieneBilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Unilateral)")) {
-          showAlertValidate('No puede agregar dos tipos de juicios de divorcio Incausado', 'error');
+          showSnackbar('No puede agregar dos tipos de juicios de divorcio Incausado', 'error');
         return;
       }
 
@@ -482,9 +482,9 @@ export default function FormDemandaFamiliar({
     if (motivoEdicion) {
       handleEditDemanda(nuevoDocumento.anexos, motivoEdicion);
       navigate('/api/bandeja/entrada');
-      showAlertValidate('Anexos actualizados.', 'success');
+      showSnackbar('Anexos actualizados.', 'success');
     } else {
-      showAlertValidate('Por favor ingrese el motivo de edición.', 'error');
+      showSnackbar('Por favor ingrese el motivo de edición.', 'error');
     }
   }
 

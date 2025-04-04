@@ -5,7 +5,7 @@ import keycloakConf from '../../api/keycloakConf';
 import { useContext } from 'react';
 import { hasRole } from '../../shared/Util';
 import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
     const style = {
@@ -21,7 +21,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
         width: '100%',
     };
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
 
     const handleConfirm = async () => {
         const isInterno = items.some(item => item.isInterno == true);
@@ -39,10 +39,10 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                 const result = await movimientoPersonalJuzgado(token, formData);
                 console.log(result);
 
-                showAlertValidate('Documento asignado con éxito', 'success');
+                showSnackbar('Documento asignado con éxito', 'success');
                 handleClose();
             } catch (error) {
-                showAlertValidate('Hubo un error al asignar el documento', 'error');
+                showSnackbar('Hubo un error al asignar el documento', 'error');
             }
         } else {
             formData = items.map(item => {
@@ -57,12 +57,12 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
             try {
                 await UpdateEstatusAnexos(token, formData);
 
-                showAlertValidate("Correspondencia recibida correctamente.", "success");
+                showSnackbar("Correspondencia recibida correctamente.", "success");
                 handleClose();
             } catch (error) {
                 console.log("Error al recepcionar la correspondencia: ", error);
 
-                showAlertValidate("Ha ocurrido error", "success");
+                showSnackbar("Ha ocurrido error", "success");
             }
         }
     }

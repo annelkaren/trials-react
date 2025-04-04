@@ -1,7 +1,7 @@
 import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useContext, useRef } from "react";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { fetchInstitucionesAutoComplete } from "../../Catalogos/Instituciones/institucionService";
@@ -19,7 +19,7 @@ const RegistroOficios = () => {
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [errors, setErrors] = useState({});
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const { getToken } = useContext(keycloakConf);
     const [carpeta, setCarpeta] = useState({});
     const references = useRef(); //refierencias hacia las importaciones

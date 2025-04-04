@@ -8,7 +8,7 @@ import { fetchCatalogos } from '../../shared/services/CarpetaService';
 import { getCaratulaPieza } from '../../shared/services/DocumentoService';
 import { adjuntarPromocion } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [selectedTipoPieza, setSelectedTipoPieza] = useState(null);
@@ -21,7 +21,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const { getToken } = useContext(keycloakConf);
   const [ tipoDocAdjuntar, setTipoDocAdjuntar ] =useState(null);
   const [disableTipoDoc, setDisableTipoDoc] = useState(false);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const token = getToken();
 
@@ -140,12 +140,12 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         const promocionId = data.documentos[0].id;
         const result = await adjuntarPromocion(token, promocionId);
 
-        showAlertValidate(`Promoción ${result.folio} integrada con exito`, 'success');
+        showSnackbar(`Promoción ${result.folio} integrada con exito`, 'success');
         handleRefresh();
         onClose(e, "pieza");
       }catch(error){
         setError(error);
-        showAlertValidate('No se pudo adjuntar la promoción al expediente','error');
+        showSnackbar('No se pudo adjuntar la promoción al expediente','error');
       }
 
       return;
@@ -164,7 +164,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         link.target = "caratulaPieza.pdf";
         link.click();
 
-        showAlertValidate('Pieza creada con éxito', 'success');
+        showSnackbar('Pieza creada con éxito', 'success');
         handleRefresh();
         onClose(e, "pieza");
       } catch (err) {
@@ -175,7 +175,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
     } else {
       try {
         await adjuntarPieza(token, payload);
-        showAlertValidate('Documento adjuntado con éxito a la pieza', 'success');
+        showSnackbar('Documento adjuntado con éxito a la pieza', 'success');
         handleRefresh();
         onClose(e, "pieza");
       } catch (err) {

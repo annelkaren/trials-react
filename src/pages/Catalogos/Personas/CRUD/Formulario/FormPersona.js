@@ -14,7 +14,7 @@ import { fetchEstadoCivil } from '../../../../../shared/services/EstadoCivilServ
 import { fetchJuzgados } from '../../../../../shared/services/JuzgadosService';
 import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../../shared/services/EstadosService';
 import { fetchRoles, fetchRolesByUserId } from '../../../../../shared/services/RolesService';
-import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateCurp } from '../../../../../components/CURP/validationCurp'
 import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../../components/Caracteres/caracteresEspeciales';
 import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
@@ -31,7 +31,7 @@ function intersection(a, b) {
 
 const FormPersona = ({ token, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [escolaridades, setEscolaridades] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
   const [estadoCivilList, setEstadoCivil] = useState([]);

@@ -4,14 +4,14 @@ import { Autocomplete, FormControl, FormControlLabel, FormHelperText,
 import { create, fetchById, update } from '../BloqueService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
 const FormBloque = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
 
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [formData, setFormData] = useState({
         id: '',
         horaInicial: '',

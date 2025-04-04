@@ -5,7 +5,7 @@ import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../../api/keycloakConf";
 import { onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
@@ -20,7 +20,7 @@ export default function FormDemandaPenal({
 }) {
   const { getToken } = useContext(keycloakConf);
   const token = getToken();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   
   const [tabvalue, setTabValue] = useState(0);
@@ -123,7 +123,7 @@ export default function FormDemandaPenal({
     }
  
     
-    let errores = validateFields(formData, rulesFields, showAlertValidate);
+    let errores = validateFields(formData, rulesFields, showSnackbar);
     
     if (Object.keys(errores).length > 0) {
       let inputName = Object.keys(errores)[0];
@@ -154,7 +154,7 @@ export default function FormDemandaPenal({
     const tiposParticipantes = ["Victimas", "Imputados", "Ministerio Publico"];
     for (const tipo of tiposParticipantes) {
       if (formData.participantes[tipo].length === 0 || formData.participantes[tipo] === 0) {
-        showAlertValidate(mensajes[tipo], "error", "error");
+        showSnackbar(mensajes[tipo], "error", "error");
         handleTabChange(this, 1);
         return false;
       }
@@ -193,7 +193,7 @@ export default function FormDemandaPenal({
     const response = await crearDemandaPenal(token, data);
 
     if(response.id){
-      showAlertValidate("Demanda generada con éxito", "success");
+      showSnackbar("Demanda generada con éxito", "success");
       navigate("/api/workflow/demanda");
       try {
             const sello = await getSello(token, response.id);
@@ -204,10 +204,10 @@ export default function FormDemandaPenal({
             link.click();
           } catch (error) {
             console.error("Error al generar el sello:", error);
-            showAlertValidate("¡Algo salió mal al obtener el sello!", "error");
+            showSnackbar("¡Algo salió mal al obtener el sello!", "error");
           }
     }else{
-      showAlertValidate("Ha ocurrido un error al generar la demanda.", "error", "error");
+      showSnackbar("Ha ocurrido un error al generar la demanda.", "error", "error");
     }
     
   };
@@ -215,7 +215,7 @@ export default function FormDemandaPenal({
   const verificarAnexos = () => {
     const errores = formData.general.anexos.some(element =>  element.length < 3  );
     if(errores){
-      showAlertValidate("Anexos incorrectos, favor de validarlos.", "error", "error");
+      showSnackbar("Anexos incorrectos, favor de validarlos.", "error", "error");
       handleTabChange(null, 0);
     }
 

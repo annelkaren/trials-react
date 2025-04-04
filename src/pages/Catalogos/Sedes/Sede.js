@@ -9,7 +9,7 @@ import SedeTable from './Grid/SedeTable';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Sede = () => {
   const [sedes, setData] = useState([]);
@@ -21,7 +21,7 @@ const Sede = () => {
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
   const { getToken } = useContext(KeycloakConf);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const navigate = useNavigate();
   const loadList = async () => {
@@ -54,12 +54,12 @@ const Sede = () => {
     try {
       await remove(token, itemToDelete);
       setData(sedes.filter(sede => sede.id !== itemToDelete));
-      showAlertValidate("Registro eliminado con éxito", 'success', '¡Éxito!');
+      showSnackbar("Registro eliminado con éxito", 'success', '¡Éxito!');
 
     } catch (error) {
       console.error('Error eliminando registro:', error);
       const errorMessage = error.response?.data[0]?.message || 'El registro no fue eliminado';
-      showAlertValidate(errorMessage, 'error', '¡Error!');
+      showSnackbar(errorMessage, 'error', '¡Error!');
     }
 
   };

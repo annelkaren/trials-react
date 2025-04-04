@@ -9,14 +9,14 @@ import { fetchMaterias } from '../../../Materias/MateriasService';
 import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService'; 
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
-import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
 import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const [juzgado, setJuzgado] = useState({
     id: '',

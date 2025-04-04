@@ -4,7 +4,7 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import keycloakConf from "../../../api/keycloakConf";
 import FormApelacion from "./Form/FormApelacion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../../shared/services/CarpetaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { createApelacion } from "./ApelacionService"; 
@@ -14,7 +14,7 @@ import { convertirExpediente } from "../../../shared/Util";
 export default function Apelacion() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
   const [bandValidate, setBandValidate] = useState(false);
@@ -57,7 +57,7 @@ export default function Apelacion() {
       year: { required: true },
       juzgado: { required: true },
     };
-    const errors = validateFields(formData, rules, showAlertValidate);
+    const errors = validateFields(formData, rules, showSnackbar);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
@@ -88,9 +88,9 @@ export default function Apelacion() {
       console.log(error);
       
       if(error.response.data.detail){
-        showAlertValidate(error.response.data.detail, 'error');
+        showSnackbar(error.response.data.detail, 'error');
       }else{
-        showAlertValidate('No existe expediente relacionado con la información ingresada', 'error');
+        showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
       }
       
     }
@@ -157,11 +157,11 @@ export default function Apelacion() {
         link.click();
       }
       
-      showAlertValidate("Apelación generada con éxito", "success");
+      showSnackbar("Apelación generada con éxito", "success");
     } catch (error) {
       console.error("Error al enviar la apelación:", error);
       const errorMessage = error.response?.data[0]?.message;
-      showAlertValidate(`${errorMessage}`, "error");
+      showSnackbar(`${errorMessage}`, "error");
     }
 
     clearFields();
@@ -171,7 +171,7 @@ export default function Apelacion() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (selectedActorCheckboxes.length === 0 && selectedDemandadoCheckboxes.length === 0) {
-      showAlertValidate("Debe seleccionar al menos un actor o demandado.", "error");
+      showSnackbar("Debe seleccionar al menos un actor o demandado.", "error");
       return;
     }
     
@@ -181,11 +181,11 @@ export default function Apelacion() {
     const errors = newAnexosErrors.filter((error) => error !== "");
     if (errors.length === 1) {
       const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
-      showAlertValidate(errorMessage, "error");
+      showSnackbar(errorMessage, "error");
       return;
     } else if (errors.length > 0) {
       const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
-      showAlertValidate(errorMessage, "error");
+      showSnackbar(errorMessage, "error");
       return;
     }
 

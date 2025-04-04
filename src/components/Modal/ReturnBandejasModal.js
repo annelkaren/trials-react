@@ -3,7 +3,7 @@ import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButto
 import CloseIcon from '@mui/icons-material/Close';
 import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchDevolverABandeja } from '../../pages/Bandejas/Devueltos/BandejaDevueltosService';
 const style = {
     position: 'absolute',
@@ -25,7 +25,7 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const destinos = [
     { id: 1, nombre: "Bandeja de entrada", estado:"CAPTURA" },    
     { id: 2, nombre: "Digitalización", estado: "CAPTURA" },

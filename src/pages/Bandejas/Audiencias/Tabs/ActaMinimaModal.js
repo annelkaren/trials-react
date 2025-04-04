@@ -3,11 +3,11 @@ import { Modal, Box, Button, Typography, Grid, Card, CardContent } from "@mui/ma
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, handleCargarArchivos }) => {
   const [formData, setFormData] = useState({ file: null });
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const fileInputRef = useRef(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 

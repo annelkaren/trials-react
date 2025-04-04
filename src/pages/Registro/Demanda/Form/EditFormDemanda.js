@@ -5,7 +5,7 @@ import { getDemandaById, updateAnexos } from "../DemandaService";
 import keycloakConf from "../../../../api/keycloakConf";
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
 import { getSello } from "../DemandaService";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 export default function EditFormDemanda() {
   const location = useLocation();
@@ -13,7 +13,7 @@ export default function EditFormDemanda() {
   const { documentoId } = state || {};
   const { getToken } = useContext(keycloakConf);
   const [demandaData, setDemandaData] = useState(null);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const isEditable = location.pathname === "/api/workflow/demanda/add";
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function EditFormDemanda() {
     if (documentoId && token) {
       try {
         await updateAnexos(token, documentoId, anexos, razonEdicion);
-        showAlertValidate('Registro actualizado con éxito', 'success');
+        showSnackbar('Registro actualizado con éxito', 'success');
         const sello = await getSello(token, documentoId);
         var blob = new Blob([sello], { type: "application/pdf" });
         let link = document.createElement("a");
@@ -50,7 +50,7 @@ export default function EditFormDemanda() {
         link.click();
 
       } catch (error) {
-        showAlertValidate('¡Algo salió mal!', 'error');
+        showSnackbar('¡Algo salió mal!', 'error');
       }
     }
   };

@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import TableBandejaOficios from "./Grid/TableBandejaOficios";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchOficios, cancelOficio } from "../../../shared/services/DocumentoService";
 import { Grid } from "@mui/material";
 
@@ -15,7 +15,7 @@ const Bandeja = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [modalOpen, setModalOpen] = useState(false);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [idDoc, setIdDoc] = useState({id: 0, folio: ''});
 
   useEffect(() => {

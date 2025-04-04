@@ -5,7 +5,7 @@ import keycloakConf from "../../../../api/keycloakConf";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../RegistroOficiosService";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 import DigitalizarAcuseModal from "../../../../components/Modal/ModalDigitalizacionAcuse";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
@@ -24,7 +24,7 @@ const DigitalizacionOficios = () => {
 
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const fileInputRefAcuse = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
@@ -103,7 +103,7 @@ const DigitalizacionOficios = () => {
             'oficio.tamanioPapel': { required: true }
         };
 
-        const errors = validateFields(formData, rules, showAlertValidate);
+        const errors = validateFields(formData, rules, showSnackbar);
 
         if (Object.keys(errors).length > 0) {
             setErrors(errors);
@@ -126,7 +126,7 @@ const DigitalizacionOficios = () => {
         try {
             const token = getToken();
             await actualizarOficio(token, data);
-            showAlertValidate('Información actualizada exitosamente.', 'success', '¡Excelente!');
+            showSnackbar('Información actualizada exitosamente.', 'success', '¡Excelente!');
             return true;
         } catch (error) {
             console.error("Error al actualizar la información:", error);
@@ -190,13 +190,13 @@ const DigitalizacionOficios = () => {
                         oficioPublicado: "S",
                     },
                 }));
-                showAlertValidate('Oficio publicado exitosamente.', 'success');
+                showSnackbar('Oficio publicado exitosamente.', 'success');
             } else {
-                showAlertValidate('Ha ocurrido un error', 'error');
+                showSnackbar('Ha ocurrido un error', 'error');
             }
         } catch (error) {
             console.error("Error en el flujo de publicación del oficio:", error);
-            showAlertValidate("Error inesperado al publicar el oficio.", "error");
+            showSnackbar("Error inesperado al publicar el oficio.", "error");
         }
     };
 
@@ -211,7 +211,7 @@ const DigitalizacionOficios = () => {
         };
 
 
-        let errors = validateFields(formTemp, rules, showAlertValidate);
+        let errors = validateFields(formTemp, rules, showSnackbar);
 
         
         if (formTemp.estatusAcuse === "CREADO") {
@@ -239,13 +239,13 @@ const DigitalizacionOficios = () => {
         try {
             const digitalizacion = await digitalizarAcuse(getToken(), data);
             if (digitalizacion.rutaArchivo) {
-                showAlertValidate('Acuse guardado exitosamente.', 'success', '¡Excelente!');
+                showSnackbar('Acuse guardado exitosamente.', 'success', '¡Excelente!');
                 await loadOficio();
             } else {
-                showAlertValidate("Error al guardar la información", "error", "Error al guardar");
+                showSnackbar("Error al guardar la información", "error", "Error al guardar");
             }
         } catch (error) {
-            showAlertValidate("Error al guardar la información", "error", "Error al guardar");
+            showSnackbar("Error al guardar la información", "error", "Error al guardar");
             console.log(error);
         }
 
@@ -263,7 +263,7 @@ const DigitalizacionOficios = () => {
             const token = getToken();
 
             let response = await cancelarOficio(token, documentoId);
-            showAlertValidate('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
+            showSnackbar('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
         } catch (error) {
 

@@ -20,7 +20,7 @@ import { useState } from "react";
 import { getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
 import { hasPermission, hasRole } from "../../../../shared/Util";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const BandejaTable = ({
   bandejas,
@@ -33,7 +33,7 @@ const BandejaTable = ({
   rowsPerPage,
   setRowsPerPage,
 }) => {
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   //States para cambiar a acciones rapidas.
   const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
 

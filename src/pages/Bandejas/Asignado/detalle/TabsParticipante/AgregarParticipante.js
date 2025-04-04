@@ -7,7 +7,7 @@ import KeycloakConf from '../../../../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom'; 
 import Acciones from '../../../../../components/Acciones/Acciones';
 import ConfirmationModal from '../../../../../components/Modal/ConfirmationModal';
-import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { addNewParticipant } from './Service/ParticipanteService';
 import { useLocation } from 'react-router-dom';
 import { getParticipanteById, updateParticipante} from './Service/ParticipanteService';
@@ -17,7 +17,7 @@ const AgregarParticipante = () => {
     const [activeTab, setActiveTab] = useState(0);
     const navigate = useNavigate();  
 
-    const { showSnackbar } = useToastAlertValidation(); 
+    const { showSnackbar } = useSnackbar(); 
     const [showValidations, setShowValidations] = useState(false);
     
     const initialParticipante = {

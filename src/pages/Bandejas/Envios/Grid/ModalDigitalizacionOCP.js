@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Typography } from "@mui/material";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
     /*  estilos modal */
@@ -10,7 +10,7 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
     const dialogActionsStyle = { justifyContent: 'right' };
     const buttonStyle = { textTransform: 'none' };
 
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [formDataTemp, setFormDataTemp] = useState({
         acuseFile: "",
         estatusAcuse: "",

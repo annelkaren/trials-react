@@ -6,7 +6,7 @@ import RefreshButton from "../../../components/Button/RefreshButton";
 import TableBandejaEnvios from "./Grid/TableBandejaEnvios";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import SearchInput from "../../../components/Search/SearchInput";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const BandejaEnvios = () => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -16,7 +16,7 @@ const BandejaEnvios = () => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
-     const { showSnackbar } = useToastAlertValidation();
+     const { showSnackbar } = useSnackbar();
 
     useEffect(() => {
         loadMensajeros();

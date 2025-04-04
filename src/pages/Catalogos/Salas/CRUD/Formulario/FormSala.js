@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques } from '../../SalasService';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { create, update } from '../../SalasService';
-import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchAllJueces } from '../../../Personas/PersonasService';
 import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
 import Acciones from '../../../../../components/Acciones/Acciones';
@@ -17,7 +17,7 @@ import ConfirmationExit from '../../../../../components/Alert/ConfirmationExit';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [isEdit, setJuzEdit] = useState({
     isEdit: 0,
     idJuez: null,

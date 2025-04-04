@@ -1,7 +1,7 @@
 import { Checkbox, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material"
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchEstados, fetchMunicipiosByEstadoId } from "../../../../shared/services/EstadosService";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { create, fetchById, update } from "../institucionService";
@@ -11,7 +11,7 @@ import { formatPhoneCelNumbers } from "../../../../shared/Util";
 
 const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
     const navigate = useNavigate();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [estados, setEstados] = useState([]);
     const [municipios, setMunicipios] = useState([]);
     const [errorMessages, setErrorMessages] = useState({});
@@ -76,7 +76,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         } catch (error) {
             console.error('Error al cargar los datos:', error);
             // Ejemplo: mostrar un mensaje al usuario o redirigir a una página de error
-            showAlertValidate("Ocurrió un error al cargar los datos.", "error", "¡Error!");
+            showSnackbar("Ocurrió un error al cargar los datos.", "error", "¡Error!");
         }
     };
     
@@ -117,7 +117,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
             'domicilio.municipio': { required: true },
             'tipoInstitucion': { required: true }
         }
-        const errors = validateFields(formData, rules, showAlertValidate);
+        const errors = validateFields(formData, rules, showSnackbar);
 
         if (formData.telefono.replace(/\D/g, '').length !== 10 && formData.telefono.replace(/\D/g, '').length > 0) {
             setErrorMessages((prevErrors) => ({
@@ -140,10 +140,10 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         try {
             if (formData.id) {
                 await update(token, formDataToSubmit);
-                showAlertValidate('Registro actualizado con éxito', 'success');
+                showSnackbar('Registro actualizado con éxito', 'success');
             } else {
                 await create(token, formDataToSubmit);
-                showAlertValidate('Registro guardado con éxito', 'success');
+                showSnackbar('Registro guardado con éxito', 'success');
             }
 
             if (onAdd) {
@@ -160,10 +160,10 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         } catch (error) {
             console.error('Error al guardar el registro:', error);
             if (error.response && error.response.status === 409) {
-                showAlertValidate("No pueden existir 2 instituciones con el mismo nombre", 'error');
+                showSnackbar("No pueden existir 2 instituciones con el mismo nombre", 'error');
                 setErrorMessages({ ...errorMessages, nombre: 'Nombre de institucion ya existe' });
             } else {
-                showAlertValidate('¡Algo salió mal!', 'error');
+                showSnackbar('¡Algo salió mal!', 'error');
             }
         }
 

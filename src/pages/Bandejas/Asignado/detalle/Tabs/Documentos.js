@@ -18,13 +18,13 @@ import keycloakConf from "../../../../../api/keycloakConf";
 import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
-import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Documentos = ({  isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const { item } = useItem();
     
     //variables de documentos

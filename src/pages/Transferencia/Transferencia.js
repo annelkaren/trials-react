@@ -5,7 +5,7 @@ import FormTransferencia from './Form/FormTransferencia';
 import Acciones from '../../components/Acciones/Acciones';
 import ConfirmationModal from '../../components/Modal/ConfirmationModal';
 
-import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateFields } from '../../components/Alert/ValidationRequired/validationRequired';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { fetchTransferencia } from './TransferenciaService';
@@ -19,7 +19,7 @@ const Transferencia = () =>{
     const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
-    const { showSnackbar : showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar : showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState([]);
     const [transferencia, setTransferencia] = useState({
         id:'',
@@ -80,7 +80,7 @@ const Transferencia = () =>{
             link.target = "ListaTransferencia.pdf";
             link.click();
         }catch (error) {
-            showAlertValidate("No se pudo descargar la lista de transferencia", "error");
+            showSnackbar("No se pudo descargar la lista de transferencia", "error");
         }
     }
 
@@ -95,7 +95,7 @@ const Transferencia = () =>{
             observaciones: {required: true}
         }
 
-        const errors = validateFields(transferencia, rules, showAlertValidate);
+        const errors = validateFields(transferencia, rules, showSnackbar);
 
         if (Object.keys(errors).length > 0) {
             setErrors(errors);

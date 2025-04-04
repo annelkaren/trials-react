@@ -17,8 +17,8 @@ import {
 } from "@mui/icons-material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  useToastAlertValidation,
-} from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
+  useSnackbar,
+} from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
 import { sendExhorto } from "../ExhortoService.js";
 import KeycloakConf from "../../../../api/keycloakConf";
@@ -32,7 +32,7 @@ import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs.js";
 
 function FormularioExhortos() {
   const { getToken } = useContext(KeycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
 
   const [formData, setFormData] = useState({

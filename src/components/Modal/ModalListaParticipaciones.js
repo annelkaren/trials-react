@@ -5,7 +5,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import EditIcon from "@mui/icons-material/Edit";
 import { fetchComentariosByPersonaDocumento, createComentario, updateComentario } from "../../shared/services/ComentariosAsistentesService";
-import { useToastAlertValidation } from "../Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalListaParticipaciones = ({ open, onClose, participante }) => {
   const { getToken } = useContext(keycloakConf);
@@ -18,7 +18,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
   const [loadingComentarios, setLoadingComentarios] = useState(false);
   const comentariosRefs = useRef({});
   const [scrollToEnd, setScrollToEnd] = useState(false);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   useEffect(() => {
     if (open && participante) {
@@ -29,14 +29,14 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
           setComentarios(data.content);
           setScrollToEnd(true);
         } catch (error) {
-          showAlertValidate("Error al cargar los comentarios", "error");
+          showSnackbar("Error al cargar los comentarios", "error");
         } finally {
           setLoadingComentarios(false);
         }
       };
       obtenerComentarios();
     }
-  }, [open, participante, token, showAlertValidate]);
+  }, [open, participante, token, showSnackbar]);
 
   useEffect(() => {
     if (comentariosRef.current) {
@@ -58,7 +58,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
 
   const handleEnviarComentario = async () => {
     if (nuevoComentario.trim() === "") {
-      showAlertValidate("El comentario no puede estar vacío", "error");
+      showSnackbar("El comentario no puede estar vacío", "error");
       return;
     }
 
@@ -74,7 +74,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
       setComentarios(data.content);
       setScrollToEnd(true);
     } catch (error) {
-      showAlertValidate("Error al enviar el comentario", "error");
+      showSnackbar("Error al enviar el comentario", "error");
     }
   };
 
@@ -85,7 +85,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
 
   const handleActualizarComentario = async () => {
     if (comentarioEnEdicion.trim() === "") {
-      showAlertValidate("El comentario no puede estar vacío", "error");
+      showSnackbar("El comentario no puede estar vacío", "error");
       return;
     }
 
@@ -101,7 +101,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
       const data = await fetchComentariosByPersonaDocumento(token, participante.id);
       setComentarios(data.content);
     } catch (error) {
-      showAlertValidate("Error al actualizar el comentario", "error");
+      showSnackbar("Error al actualizar el comentario", "error");
     }
   };
 

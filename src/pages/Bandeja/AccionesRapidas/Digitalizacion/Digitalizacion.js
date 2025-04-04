@@ -4,7 +4,7 @@ import { createDocument } from "./DigitalizacionService";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Digitalizacion = ({ registro, token, onClose }) => { 
   const [formData, setFormData] = useState({
@@ -17,13 +17,13 @@ const Digitalizacion = ({ registro, token, onClose }) => {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const fileInputRef = useRef(null);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!formData.file.name) {
-      showAlertValidate('Por favor, cargue un archivo PDF antes de guardar.', 'error');
+      showSnackbar('Por favor, cargue un archivo PDF antes de guardar.', 'error');
       return;
     }
 
@@ -33,11 +33,11 @@ const Digitalizacion = ({ registro, token, onClose }) => {
 
     try {
       await createDocument(token, dataSend, formData.id);
-      showAlertValidate('Registro guardado con éxito', 'success');
+      showSnackbar('Registro guardado con éxito', 'success');
       onClose(); // Cierra el componente al guardar
     } catch (error) {
       console.error("Error al guardar el documento:", error);
-      showAlertValidate('¡Algo salió mal!', 'error');
+      showSnackbar('¡Algo salió mal!', 'error');
     }
   };
 
@@ -57,11 +57,11 @@ const Digitalizacion = ({ registro, token, onClose }) => {
     if (!file) return;
 
     if (file.size > 50 * 1024 * 1024) {
-      showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
+      showSnackbar('El archivo debe ser menor a 50 MB', 'error');
       return;
     }
     if (file.type !== "application/pdf") {
-      showAlertValidate("Solo se permiten archivos PDF.", "error");
+      showSnackbar("Solo se permiten archivos PDF.", "error");
       return;
     }
 

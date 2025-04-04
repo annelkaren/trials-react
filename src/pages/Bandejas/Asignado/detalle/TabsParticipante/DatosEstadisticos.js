@@ -8,7 +8,7 @@ import fetchLenguasIndigenas from '../../../../../shared/services/LenguasIndigen
 import fetchPaises from '../../../../../shared/services/PaisService';
 import fetchIdentificaciones from '../../../../../shared/services/IdentificacionService';
 import validCombinations from './validCombinations';
-import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 
 
 const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tipoPersona, isEdit, isDisabled}) => {
@@ -31,7 +31,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
   const [paisMx, setPaisMx] = useState('');
   const [documento, setDocumento] = useState([]);
   const [paisMxId, setPaisMxId] = useState('');
-  const { showSnackbar } = useToastAlertValidation(); 
+  const { showSnackbar } = useSnackbar(); 
   
   const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];  
   const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);

@@ -4,7 +4,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
 import { hasRole } from '../../shared/Util';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -25,7 +25,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
   const [error, setError] = useState(null);
   const [motivos, setMotivos] = useState([]);
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
 
   const documentoId = expediente?.documentoId;

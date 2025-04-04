@@ -14,7 +14,7 @@ import NotificationModal from "../../../../../../components/Modal/TipoNotificaci
 import QuizIcon from '@mui/icons-material/Quiz';
 import { ModalRegistroPrueba } from "../../../../../../components/ModalPruebas/ModalPruebas";
 import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
-import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
 const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const [openTipoPrueba, setOpenTipoPrueba] = useState(false);
@@ -25,7 +25,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
   const [dialogMessage, setDialogMessage] = useState('');
   const [actorToDelete, setActorToDelete] = useState(null);
   const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   let isEdit = false;
 
   const handleOpen = (personId) => {

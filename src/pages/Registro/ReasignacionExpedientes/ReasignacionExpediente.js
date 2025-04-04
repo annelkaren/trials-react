@@ -4,13 +4,13 @@ import { fetchJuzgadoAllByEstatusInactiveOrActive } from "../../../shared/servic
 import keycloakConf from "../../../api/keycloakConf";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { fetchReactivacionExpediente, fetchReasignarExpediente } from "./ReasignacionExpedienteService";
 
 const ReasignacionExpediente = () => {
     const [errorMessages, setErrorMessages] = useState([]);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
     const { getToken } = useContext(keycloakConf);
@@ -48,11 +48,11 @@ const ReasignacionExpediente = () => {
 
             const carpeta = await fetchCarpetaActorDemandado(token, data);
             setCarpeta(carpeta);
-            showAlertValidate("Carpeta encontrada con éxito", "success");
+            showSnackbar("Carpeta encontrada con éxito", "success");
 
         } catch (error) {
             console.log("Error al obtener la carpeta");
-            showAlertValidate("Error al obtener la carpeta", "error");
+            showSnackbar("Error al obtener la carpeta", "error");
 
         }
     }
@@ -68,12 +68,12 @@ const ReasignacionExpediente = () => {
         try{
             const response = await fetchReasignarExpediente(token, data);
             if(response.carpetaId !== null){
-                showAlertValidate("Se ha reasignado el expediente exitosamente", "success");
+                showSnackbar("Se ha reasignado el expediente exitosamente", "success");
             }
 
         }catch(e){
             let textError = e.response.data.detail ? e.response.data.detail : "Ha ocurrido un error";
-            showAlertValidate(textError, "error");
+            showSnackbar(textError, "error");
         }
        
     }
@@ -87,11 +87,11 @@ const ReasignacionExpediente = () => {
                     ...prevState,
                     estadoCarpeta: "Recepción"
                   }));
-                  showAlertValidate("Se ha reasignado el expediente exitosamente", "success");
+                  showSnackbar("Se ha reasignado el expediente exitosamente", "success");
             }
         } catch (e) {
             let textError = e.response.data.detail ? e.response.data.detail : "Ha ocurrido un error";
-            showAlertValidate(textError, "error");
+            showSnackbar(textError, "error");
         }
     }
 

@@ -5,11 +5,11 @@ import {
 import { create, update } from '../ListaValorService';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const FormListaValor = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const [data, setData] = useState({
     id: '',
     nombre: '',

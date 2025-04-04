@@ -5,7 +5,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { fetchMaterias } from '../../Materias/MateriasService';
 import { fetchTipoJuicioByMateria } from '../../TipoJuicio/TipoJuicioService';
@@ -17,7 +17,7 @@ import { updateConceptos } from '../ConceptoService';
 
 export default function FormConcepto({ onAdd, onEdit }) {
     const navigate = useNavigate();
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
 
     const [formData, setFormData] = useState({
         concepto: '',

@@ -17,7 +17,7 @@ import keycloakConf from '../../api/keycloakConf';
 import { getCorreoByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
 import { getTipoNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
 import { getDomicilioByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchEstados } from '../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService';
 import { createNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
@@ -65,7 +65,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
   const [idDomicilio, setIdDomicilio] = useState('');
 
 
-  const { showSnackbar } = useToastAlertValidation(); 
+  const { showSnackbar } = useSnackbar(); 
   const { getToken } = useContext(keycloakConf);
   const token = getToken(); 
 

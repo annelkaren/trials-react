@@ -10,7 +10,7 @@ import { updateAnexos, fetchInfoPromocion } from '../../../../shared/services/Do
 import { useLocation, useNavigate } from "react-router-dom";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import { getSello } from "../../Demanda/DemandaService";
-import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 export default function EditPromocion() {
   const { getToken } = useContext(keycloakConf);
@@ -25,7 +25,7 @@ export default function EditPromocion() {
   const [loading, setLoading] = useState(true);
   const anexoRefs = useRef([]);
   const irAruta = '/api/bandeja/entrada';
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const [formData, setFormData] = useState({
     expediente: "",
@@ -75,7 +75,7 @@ export default function EditPromocion() {
     if (documentoId && token) {
       try {
         await updateAnexos(token, documentoId, anexos, formData?.razonEdicion);
-        showAlertValidate('Registro actualizado con éxito', 'success');
+        showSnackbar('Registro actualizado con éxito', 'success');
         
         const sello = await getSello(token, documentoId);
         var blob = new Blob([sello], { type: "application/pdf" });
@@ -86,7 +86,7 @@ export default function EditPromocion() {
 
         navigate("/api/bandeja/entrada");
       } catch (error) {
-        showAlertValidate('¡Algo salió mal!', 'error');
+        showSnackbar('¡Algo salió mal!', 'error');
       }
     }
   };

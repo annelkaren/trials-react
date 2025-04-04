@@ -2,7 +2,7 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const style = {
     position: 'absolute',
@@ -23,7 +23,7 @@ const DigitalizarAcuseModal = ({
     handleSaveAcuseFile,
     errors
 }) => {
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [formDataTemp, setFormDataTemp] = useState({
         acuseFile: "",
         estatusAcuse: "",
@@ -35,11 +35,11 @@ const DigitalizarAcuseModal = ({
         const file = event.target.files[0];
         if (!file) return;
         if (file.size > 50 * 1024 * 1024) {
-            showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
+            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
             return;
         }
         if (file.type !== "application/pdf") {
-            showAlertValidate("Solo se permiten archivos PDF.", "error");
+            showSnackbar("Solo se permiten archivos PDF.", "error");
             return;
         }
 

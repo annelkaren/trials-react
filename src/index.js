@@ -4,7 +4,7 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { KeycloakProvider } from './api/keycloakConf';
-import { ToastAlertValidation } from './components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { SnackbarProvider } from './hooks/SnackbarProvider/SnackbarProvider';
 import { JuicioProvider } from './components/Breadcrumb/JuicioContext';
 import { ExpedienteProvider } from './components/Breadcrumb/ExpedienteContext';
 import { TooltipBProvider } from './components/Breadcrumb/TooltipContext';
@@ -14,7 +14,7 @@ import { NumAcuerdoProvider } from './components/Breadcrumb/NumAcuerdoContext';
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <KeycloakProvider>
-    <ToastAlertValidation>
+    <SnackbarProvider>
       <JuicioProvider>
         <ExpedienteProvider>
           <TooltipBProvider>
@@ -26,7 +26,7 @@ root.render(
           </TooltipBProvider>
         </ExpedienteProvider>
       </JuicioProvider>
-    </ToastAlertValidation>
+    </SnackbarProvider>
   </KeycloakProvider>
 );
 

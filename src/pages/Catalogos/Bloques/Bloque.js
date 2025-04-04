@@ -8,7 +8,7 @@ import ButtonAdd from '../../../components/Button/ButtonAdd';
 import BloqueTable from './Grid/BloqueTable';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Bloque = () => {
   const [bloques, setData] = useState([]);
@@ -20,7 +20,7 @@ const Bloque = () => {
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
   const { getToken } = useContext(KeycloakConf);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const navigate = useNavigate();
   const loadList = async () => {
@@ -52,10 +52,10 @@ const Bloque = () => {
     try {
       await remove(token, itemToDelete);
       setData(bloques.filter(bloque => bloque.id !== itemToDelete));
-      showAlertValidate('Registro eliminado con éxito', 'success');
+      showSnackbar('Registro eliminado con éxito', 'success');
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      showAlertValidate('El registro no fue eliminado', 'error');
+      showSnackbar('El registro no fue eliminado', 'error');
     }
     setDialogOpen(false);
   };

@@ -4,7 +4,7 @@ import { getQrPorCasilla } from "./GeneradorEtiquetasService";
 import keycloakConf from "../../api/keycloakConf";
 import { onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const CanvasGeneradorEtiquetas = () => {
     const ROWS = 10;
@@ -13,7 +13,7 @@ const CanvasGeneradorEtiquetas = () => {
     const CELL_HEIGHT = 45;
     const canvasRef = useRef(null);
     const [selectedCell, setSelectedCell] = useState(null);
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [formData, setFormData] = useState({
         expediente: "",
         year: ""

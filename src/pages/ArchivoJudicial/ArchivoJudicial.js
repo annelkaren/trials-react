@@ -11,7 +11,7 @@ import { fetchCarpetaByExpedienteAndEstado } from "../../shared/services/Carpeta
 import { devolverArchivoJudicial } from "../../shared/services/CarpetaService";
 import { useNavigate } from "react-router-dom";
 import StyledTableRow from "../../shared/css/StylesTablesRows";
-import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ArchivoJudicial = () => {
 
@@ -21,7 +21,7 @@ const ArchivoJudicial = () => {
   const [expedientes, setExpedientes] = useState([]);
   const [selectedRadio, setSelectedRadio] = useState("enviar");
   const [selectedIds, setSelectedIds] = useState([]);
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const navigate = useNavigate(); 
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,7 +29,7 @@ const ArchivoJudicial = () => {
 
   const handleSave = () => {
     if (selectedIds.length === 0) {
-      showAlertValidate("Debe seleccionar al menos un expediente.", "error");
+      showSnackbar("Debe seleccionar al menos un expediente.", "error");
       return;
     }
 
@@ -46,18 +46,18 @@ const ArchivoJudicial = () => {
     if (selectedRadio === "enviar") {
       try {
         await changeEstadoCarpeta(token, selectedIds);
-        showAlertValidate("Expedientes enviados.", "success");
+        showSnackbar("Expedientes enviados.", "success");
       } catch (error) {
         console.error("Error al actualizar el estado:", error);
-        showAlertValidate("Error al enviar los expedientes al archivo judicial.", "error");
+        showSnackbar("Error al enviar los expedientes al archivo judicial.", "error");
       }
     } else if (selectedRadio === "devolver") {
       try {
         await devolverArchivoJudicial(token, selectedIds);
-        showAlertValidate("Expedientes devueltos.", "success");
+        showSnackbar("Expedientes devueltos.", "success");
       } catch (error){
         console.error("Error al devolver los expedientes.", error);
-        showAlertValidate("Error al devolver los expedientes.", "error");
+        showSnackbar("Error al devolver los expedientes.", "error");
       }
     }
     
@@ -139,7 +139,7 @@ const ArchivoJudicial = () => {
   
       } catch (error) {
         console.error("Error al obtener la carpeta:", error);
-        showAlertValidate("El expediente no se encuentra en el archivo judicial, por favor verifique el número", "error");
+        showSnackbar("El expediente no se encuentra en el archivo judicial, por favor verifique el número", "error");
       }
     }
   };

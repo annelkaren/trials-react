@@ -3,7 +3,7 @@ import { Button, Box, Grid, Divider, Typography } from "@mui/material";
 import { fetchExpedienteDetalle, updateDetalleExpediente } from "../../../../../../shared/services/CarpetaService";
 import { fetchTipoJuicioByTipoJuicioId } from "../../../../../../shared/services/TipoJuicioService";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import KeycloakConf from '../../../../../../api/keycloakConf';
 import DetalleLaboral from './Detalle/Laboral';
 import DetalleMercantilCivil from './Detalle/MercantilCivil';
@@ -19,7 +19,7 @@ const DetalleExpediente = () => {
   const token = getToken(); 
   const location = useLocation();
   const { item, general, isConsulta } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
   const [formData, setFormData] = useState({
     determinacion: "",

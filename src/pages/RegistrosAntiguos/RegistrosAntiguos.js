@@ -7,7 +7,7 @@ import {  useNavigate } from "react-router-dom";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNames, onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 // Formularios
 import Actor from "../Registro/Demanda/Form/RegistrosDemanda/Actor";
@@ -30,7 +30,7 @@ import Acciones from "../../components/Acciones/Acciones";
 
 export default function RegistrosAntiguos({  isEditable }) {
   const navigate = useNavigate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
 
@@ -156,12 +156,12 @@ export default function RegistrosAntiguos({  isEditable }) {
     const actorErrors = validateFields(
       actorTab === 0 ? actorFisica : actorMoral,
       actorRules,
-      showAlertValidate
+      showSnackbar
     );
     const demandadoErrors = validateFields(
       demandadoTab === 0 ? demandadoFisica : demandadoMoral,
       demandadoRules,
-      showAlertValidate
+      showSnackbar
     );
 
     setErrors({
@@ -189,13 +189,13 @@ export default function RegistrosAntiguos({  isEditable }) {
       const errorMessage = `El anexo ${errors.join(
         ", "
       )} debe tener al menos 3 caracteres.`;
-      showAlertValidate(errorMessage, "error");
+      showSnackbar(errorMessage, "error");
       return;
     } else if (errors.length > 0) {
       const errorMessage = `Los anexos ${errors.join(
         ", "
       )} deben tener al menos 3 caracteres.`;
-      showAlertValidate(errorMessage, "error");
+      showSnackbar(errorMessage, "error");
       return;
     }
 
@@ -208,7 +208,7 @@ export default function RegistrosAntiguos({  isEditable }) {
     if (!isError) {
       handleSubmit(e);
     } else {
-      showAlertValidate("Por favor, carga el archivo antes de continuar", "error");
+      showSnackbar("Por favor, carga el archivo antes de continuar", "error");
     }
   };
 
@@ -226,13 +226,13 @@ export default function RegistrosAntiguos({  isEditable }) {
     };
 
     if (!file) {
-      showAlertValidate("Por favor, carga el archivo antes de continuar", "error");
+      showSnackbar("Por favor, carga el archivo antes de continuar", "error");
       return;
     }
     try {
       let documento = await createDemandaAntigua(token, nuevoDocumento, file);
 
-      showAlertValidate("Demanda generada con éxito", "success");
+      showSnackbar("Demanda generada con éxito", "success");
       setActorFisica(initialActorFisica);
       setActorMoral(initialActorMoral);
       setDemandadoFisica(initialDemandadoFisica);
@@ -250,9 +250,9 @@ export default function RegistrosAntiguos({  isEditable }) {
       link.click();
     } catch (error) {
       if (error.response && error.response.data[0]) {
-        showAlertValidate(error.response.data[0].message, "error");
+        showSnackbar(error.response.data[0].message, "error");
       } else {
-        showAlertValidate("¡Algo salió mal!", "error");
+        showSnackbar("¡Algo salió mal!", "error");
       }
     }
 
