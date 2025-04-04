@@ -1,12 +1,12 @@
 import { useContext, useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
-import keycloakConf from "../../../api/keycloakConf";
-import { fetchTipoAudienciasAutocomplete } from "../../../shared/services/TipoAudienciasService";
-import { fetchSalasbyJuzgado } from "../../Catalogos/Salas/SalasService";
-import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima ,audienciaTabGeneral, getActaMinima } from "../../../shared/AudienciasService";
-import ModalDiferirReprogramar from "../../../components/Acciones/ModalDiferirReprogramar";
-import { fetchDesahogoAudiencias } from "../../../shared/services/DesahogoAudienciaService";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import keycloakConf from "../../../../api/keycloakConf";
+import { fetchTipoAudienciasAutocomplete } from "../../../../shared/services/TipoAudienciasService";
+import { fetchSalasbyJuzgado } from "../../../Catalogos/Salas/SalasService";
+import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima ,audienciaTabGeneral, getActaMinima } from "../../../../shared/AudienciasService";
+import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
+import { fetchDesahogoAudiencias } from "../../../../shared/services/DesahogoAudienciaService";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
 

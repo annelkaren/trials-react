@@ -12,14 +12,14 @@ import {
   IconButton,
   Tooltip
 } from "@mui/material";
-import text from "../../../../assets/Glosario";
+import text from "../../../../../assets/Glosario";
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeople';
 import ContactPageIcon from '@mui/icons-material/ContactPage';
 import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import ModalRegistrarAsistencia from "../../../../components/Modal/ModalRegistrarAsistencia";
-import ModalListaParticipaciones from "../../../../components/Modal/ModalListaParticipaciones";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import ModalRegistrarAsistencia from "../../../../../components/Modal/ModalRegistrarAsistencia";
+import ModalListaParticipaciones from "../../../../../components/Modal/ModalListaParticipaciones";
+import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 
 const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
 

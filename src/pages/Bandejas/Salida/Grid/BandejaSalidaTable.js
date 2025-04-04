@@ -11,15 +11,15 @@ import {
   Tooltip,
   Checkbox,
 } from "@mui/material";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
+import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import AddCartButton from "../../../components/Button/AddCartButton";
-import text from "../../../assets/Glosario";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
+import RefreshButton from "../../../../components/Button/RefreshButton";
+import AddCartButton from "../../../../components/Button/AddCartButton";
+import text from "../../../../assets/Glosario";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const BandejaSalidaTable = ({
   bandejas,

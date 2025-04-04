@@ -1,6 +1,6 @@
 import React, { useState, useContext,  useRef } from "react";
 import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
-import { getSello } from "../Demanda/DemandaService";
+import { getSello } from "../Registro/Demanda/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
 import KeycloakConf from "../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -11,20 +11,20 @@ import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertS
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 // Formularios
-import Actor from "../Demanda/Form/RegistrosDemanda/Actor";
-import Demandado from "../Demanda/Form/RegistrosDemanda/Demandado";
-import Anexo from "../Demanda/Form/RegistrosDemanda/Anexo";
+import Actor from "../Registro/Demanda/Form/RegistrosDemanda/Actor";
+import Demandado from "../Registro/Demanda/Form/RegistrosDemanda/Demandado";
+import Anexo from "../Registro/Demanda/Form/RegistrosDemanda/Anexo";
 // Utils
-import { crearActor, crearDemandado } from "../Demanda/Form/RegistrosDemanda/DemandaUtils/documentoUtils";
+import { crearActor, crearDemandado } from "../Registro/Demanda/Form/RegistrosDemanda/DemandaUtils/documentoUtils";
 // States
 import {
   initialActorFisica,
   initialActorMoral,
   initialDemandadoFisica,
   initialDemandadoMoral,
-} from "../Demanda/Form/RegistrosDemanda/DemandaUtils/initialStates";
+} from "../Registro/Demanda/Form/RegistrosDemanda/DemandaUtils/initialStates";
 import DigitalizarDemanda from "./DigitalizarDemanda";
-import { createDemandaAntigua } from "../Demanda/DemandaService";
+import { createDemandaAntigua } from "../Registro/Demanda/DemandaService";
 import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 import Acciones from "../../components/Acciones/Acciones";
 

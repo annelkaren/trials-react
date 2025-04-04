@@ -22,19 +22,19 @@ import {
 } from "@mui/material";
 import { useEffect, useState, useContext } from "react";
 import { useNavigate } from 'react-router-dom';
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import RefreshButton from "../../../../components/Button/RefreshButton";
+import { useToastAlert } from "../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import RefreshButton from "../../../../../components/Button/RefreshButton";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
-import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import { fetchDocumentosAndPiezas } from "../../../../shared/services/CarpetaService";
-import { getDocumento } from "../../../Bandejas/Entrada/BandejaService";
-import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
-import keycloakConf from "../../../../api/keycloakConf";
-import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
-import { useItem } from "../../../../components/ItemProvider/ItemContext";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
+import { fetchDocumentosAndPiezas } from "../../../../../shared/services/CarpetaService";
+import { getDocumento } from "../../../Entrada/BandejaService";
+import { obtenerOficioCargado } from "../../../../Registro/Oficios/RegistroOficiosService";
+import keycloakConf from "../../../../../api/keycloakConf";
+import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
+import { useItem } from "../../../../../components/ItemProvider/ItemContext";
+import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 
 const Documentos = ({  isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');

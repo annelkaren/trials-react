@@ -59,9 +59,7 @@ const Institucion = () => {
         setDialogOpen(false);
     };
 
-    const handleEdit = (item) => {
-        navigate('/api/core/instituciones/editar_institucion', { state: { item } });
-    };
+    const handleEdit = (item) => navigate('/api/core/instituciones/editar_institucion', { state: { item } });
 
     const handleDelete = (id) => {
         setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);

@@ -1,22 +1,22 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import Acciones from "../../../components/Acciones/Acciones";
+import Acciones from "../../../../components/Acciones/Acciones";
 import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
-import keycloakConf from "../../../api/keycloakConf";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useToastAlertUpdate } from "../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
+import keycloakConf from "../../../../api/keycloakConf";
+import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import { useToastAlertUpdate } from "../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
 
 
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../RegistroOficiosService";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
-import DigitalizarAcuseModal from "../../../components/Modal/ModalDigitalizacionAcuse";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import DigitalizarAcuseModal from "../../../../components/Modal/ModalDigitalizacionAcuse";
+import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import General from "./Tabs/General";
 import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 
 const DigitalizacionOficios = () => {
 

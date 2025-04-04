@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Acciones from "../../../components/Acciones/Acciones";
+import Acciones from "../../../../components/Acciones/Acciones";
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
 import EditIcon from '@mui/icons-material/Edit';
 import FormDemanda from "./FormDemanda";

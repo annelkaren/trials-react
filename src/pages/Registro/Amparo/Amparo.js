@@ -1,21 +1,21 @@
 import React, { useEffect, useState, useContext } from "react";
 import { Grid } from "@mui/material";
-import { validateFields } from '../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../api/keycloakConf";
+import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import keycloakConf from "../../../api/keycloakConf";
 import FormAmparo from "./Form/FormAmparo";
-import FormExpedienteJuzgado from "../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchCarpetaActorDemandado } from '../../shared/services/CarpetaService';
-import { fetchSalas } from '../../shared/services/JuzgadosService';
-import { fetchTribunales } from '../../pages/Catalogos/Instituciones/institucionService';
-import { fetchCatalogos } from "../../shared/services/CarpetaService";
-import { fetchNumeroPieza } from "../../shared/services/CarpetaService";
-import { addAmparo, getCaratulaPieza } from '../../shared/services/DocumentoService';
-import ConfirmationModal from "../../components/Modal/ConfirmationModal";
+import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
+import { fetchSalas } from '../../../shared/services/JuzgadosService';
+import { fetchTribunales } from '../../Catalogos/Instituciones/institucionService';
+import { fetchCatalogos } from "../../../shared/services/CarpetaService";
+import { fetchNumeroPieza } from "../../../shared/services/CarpetaService";
+import { addAmparo, getCaratulaPieza } from '../../../shared/services/DocumentoService';
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import {  useLocation, useNavigate } from "react-router-dom";
-import { getAmparoById } from "../../shared/services/DocumentoService";
-import { updateAmparo } from "../../shared/services/DocumentoService";
+import { getAmparoById } from "../../../shared/services/DocumentoService";
+import { updateAmparo } from "../../../shared/services/DocumentoService";
 
 export default function Amparo() {
   const { getToken } = useContext(keycloakConf);

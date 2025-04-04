@@ -1,10 +1,10 @@
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../api/keycloakConf";
+import keycloakConf from "../../../api/keycloakConf";
 import TableBandejaOficios from "./Grid/TableBandejaOficios";
-import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchOficios, cancelOficio } from "../../shared/services/DocumentoService";
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { fetchOficios, cancelOficio } from "../../../shared/services/DocumentoService";
 import { Grid } from "@mui/material";
 
 const Bandeja = () => {

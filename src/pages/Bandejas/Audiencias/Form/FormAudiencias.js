@@ -1,19 +1,19 @@
 import React, { useContext, useEffect, useState } from "react";
 import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete, InputLabelProps} from "@mui/material";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
-import keycloakConf from "../../../api/keycloakConf";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
-import Acciones from "../../../components/Acciones/Acciones";
+import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
+import keycloakConf from "../../../../api/keycloakConf";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
+import Acciones from "../../../../components/Acciones/Acciones";
 import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateDisponibilidadSala } from "../BandejaAudienciasService";
-import CalendarComponent from "../../../components/Calendario/calendario";
+import CalendarComponent from "../../../../components/Calendario/calendario";
 import { checkDiaInhabil } from "../BandejaAudienciasService";
 import moment from "moment";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useToastAlert();

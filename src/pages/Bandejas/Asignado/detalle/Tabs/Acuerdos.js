@@ -1,22 +1,22 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
-import RefreshButton from "../../../../components/Button/RefreshButton";
-import ButtonAdd from "../../../../components/Button/ButtonAdd";
+import RefreshButton from "../../../../../components/Button/RefreshButton";
+import ButtonAdd from "../../../../../components/Button/ButtonAdd";
 import { useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import { useContext, useEffect, useState } from "react";
-import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
-import keycloakConf from "../../../../api/keycloakConf";
-import texto from '../../../../assets/Glosario';
+import keycloakConf from "../../../../../api/keycloakConf";
+import texto from '../../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
-import { getDocumento, obtenerAcuerdoCargado } from "../../../Bandejas/Entrada/BandejaService";
+import { getDocumento, obtenerAcuerdoCargado } from "../../../Entrada/BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
-import { useItem } from "../../../../components/ItemProvider/ItemContext";
-import { useNumAcuerdoContext } from "../../../../components/Breadcrumb/NumAcuerdoContext";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import { useItem } from "../../../../../components/ItemProvider/ItemContext";
+import { useNumAcuerdoContext } from "../../../../../components/Breadcrumb/NumAcuerdoContext";
+import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 
 const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);

@@ -1,14 +1,14 @@
 import React, { useState, useContext, useEffect, useRef } from "react";
 import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { addDocumento, getSello } from "../DemandaService";
-import KeycloakConf from "../../../api/keycloakConf";
+import KeycloakConf from "../../../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
+import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
+import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import EditIcon from '@mui/icons-material/Edit';
 
 // formularios
@@ -19,7 +19,7 @@ import Anexo from "./RegistrosDemanda/Anexo";
 import { crearActor, crearDemandado } from "./RegistrosDemanda/DemandaUtils/documentoUtils";
 // states
 import { initialActorFisica, initialActorMoral, initialDemandadoFisica, initialDemandadoMoral } from "./RegistrosDemanda/DemandaUtils/initialStates";
-import Acciones from "../../../components/Acciones/Acciones";
+import Acciones from "../../../../components/Acciones/Acciones";
 
 export default function FormDemanda({
   isEditable,

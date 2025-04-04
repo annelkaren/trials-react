@@ -8,8 +8,8 @@ import {
   FormControl,
   Typography,
 } from "@mui/material";
-import { fetchEtapasProcesales } from "../../../../../../shared/services/EtapaProcesalService";
-import KeycloakConf from '../../../../../../api/keycloakConf';
+import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
+import KeycloakConf from '../../../../../../../api/keycloakConf';
 
 const DetalleFamiliar = ({
   formData, 

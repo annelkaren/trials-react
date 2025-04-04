@@ -14,9 +14,9 @@ import {
   InputLabel,
 } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
+import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import DeleteIcon from "@mui/icons-material/Delete";
-import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
+import DigitalizarDemanda from "../../../RegistrosAntiguos/DigitalizarDemanda";
 
 export default function FormPromocion({
   carpeta,

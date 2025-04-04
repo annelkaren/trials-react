@@ -8,9 +8,9 @@ import {
   Paper
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import SearchInput from "../../../components/Search/SearchInput";
-import keycloakConf from "../../../api/keycloakConf";
-import { fetchIndicadores } from '../../../shared/services/DocumentoService';
+import SearchInput from "../../../../components/Search/SearchInput";
+import keycloakConf from "../../../../api/keycloakConf";
+import { fetchIndicadores } from '../../../../shared/services/DocumentoService';
 import { styled } from '@mui/material/styles';
 
 // Estilo personalizado para los indicadores

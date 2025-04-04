@@ -1,19 +1,19 @@
 import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
-import Acciones from "../../components/Acciones/Acciones";
+import Acciones from "../../../components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useContext, useRef } from "react";
-import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import {  onlyAlphaNumericSpace, onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
-import { fetchInstitucionesAutoComplete } from "../Catalogos/Instituciones/institucionService";
-import keycloakConf from "../../api/keycloakConf";
-import { fetchCarpetaActorDemandado } from "../../shared/services/CarpetaService";
-import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import FormInstitucion from "../Catalogos/Instituciones/Form/FormInstitucion";
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
+import { fetchInstitucionesAutoComplete } from "../../Catalogos/Instituciones/institucionService";
+import keycloakConf from "../../../api/keycloakConf";
+import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion";
 import { generarFolio } from "./RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchJuzgadosAutocomplete } from "../../shared/services/JuzgadosService";
+import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);

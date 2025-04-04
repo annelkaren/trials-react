@@ -1,27 +1,20 @@
 import { Checkbox, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material"
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertUpdate } from "../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { fetchEstados, fetchMunicipiosByEstadoId } from "../../../../shared/services/EstadosService";
-import { fetchDistritos } from "../../../../shared/services/DistritosService";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { create, fetchById, update } from "../institucionService";
-import AccionesOnlyButtons from "../../../../components/Acciones/AccionesOnlyButtons";
+import Acciones from "../../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import { formatPhoneCelNumbers } from "../../../../shared/Util";
 
 const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
     const navigate = useNavigate();
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
-    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [estados, setEstados] = useState([]);
     const [municipios, setMunicipios] = useState([]);
-    const [distritos, setDistritos] = useState([]);
     const [errorMessages, setErrorMessages] = useState({});
-
 
     const [formData, setFormData] = useState({
         id: '',
@@ -58,33 +51,35 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         }
     }, [onEdit, token]);
 
-    const getById = function (id) {
-        const loadbyId = async () => {
-            try {
-                const institucion = await fetchById(token, onEdit.id);
-                institucion.domicilio = { ...institucion.domicilio, audit: {} }
-                setFormData(institucion);
-                try {
-                    const estadosData = await fetchEstados(token);
-                    setEstados(estadosData);
-                    try {
-                        const estadoData = estadosData.filter(estado => estado.name === institucion.domicilio.estadoRepublica);
-
-
-                        const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
-                        setMunicipios(municipiosData);
-                    } catch (error) {
-                        console.error('Error al obtener municipios:', error);
-                    }
-                } catch (error) {
-                    console.error('Error al obtener estados:', error);
-                }
-            } catch (error) {
-                console.error('Error al obtener la institucion:', error);
+    const getById = async () => {
+        try {
+            // Obtener institución
+            const institucion = await fetchById(token, onEdit.id);
+            institucion.domicilio = { ...institucion.domicilio, audit: {} };
+            setFormData(institucion);
+            
+            // Obtener estados (en paralelo a la actualización de form data)
+            const estadosData = await fetchEstados(token);
+            setEstados(estadosData);
+    
+            // Buscar el estado correspondiente
+            const estadoEncontrado = estadosData.find(estado => estado.name === institucion.domicilio.estadoRepublica);
+            
+            if (estadoEncontrado) {
+                // Obtener municipios del estado encontrado
+                const municipiosData = await fetchMunicipiosByEstadoId(token, estadoEncontrado.id);
+                setMunicipios(municipiosData);
+            } else {
+                console.warn('No se encontró el estado correspondiente en la lista de estados');
+                setMunicipios([]);
             }
-        };
-        loadbyId();
+        } catch (error) {
+            console.error('Error al cargar los datos:', error);
+            // Ejemplo: mostrar un mensaje al usuario o redirigir a una página de error
+            showAlertValidate("Ocurrió un error al cargar los datos.", "error", "¡Error!");
+        }
     };
+    
 
     const fetchMunicipios = function (event) {
         formData.domicilio.municipio = '';
@@ -92,7 +87,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
             try {
                 const estadoData = estados.filter(estado => estado.name === event.target.value);
                 const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
-
 
                 setMunicipios(municipiosData);
             } catch (error) {
@@ -111,17 +105,6 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
             console.error('Error al obtener estados:', error);
         }
     };
-
-    const loadDistritos = async () => {
-        try {
-            const distritosData = await fetchDistritos(token);
-
-            setDistritos(distritosData);
-        } catch (error) {
-            console.error('Error al obtener distritos:', error);
-        }
-    };
-
 
     const handleSubmit = async (e) => {
 
@@ -157,10 +140,10 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         try {
             if (formData.id) {
                 await update(token, formDataToSubmit);
-                showUpdateSnackbar('Registro actualizado con éxito', 'success');
+                showAlertValidate('Registro actualizado con éxito', 'success');
             } else {
                 await create(token, formDataToSubmit);
-                showSnackbar('Registro guardado con éxito', 'success');
+                showAlertValidate('Registro guardado con éxito', 'success');
             }
 
             if (onAdd) {
@@ -177,10 +160,10 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         } catch (error) {
             console.error('Error al guardar el registro:', error);
             if (error.response && error.response.status === 409) {
-                showSnackbar("No pueden existir 2 instituciones con el mismo nombre", 'error');
+                showAlertValidate("No pueden existir 2 instituciones con el mismo nombre", 'error');
                 setErrorMessages({ ...errorMessages, nombre: 'Nombre de institucion ya existe' });
             } else {
-                showSnackbar('¡Algo salió mal!', 'error');
+                showAlertValidate('¡Algo salió mal!', 'error');
             }
         }
 
@@ -262,7 +245,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
     return (
         <form>
             {onCancel == null  && (
-                <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+                <Acciones accion1={handleSubmit}  accion2={handleCancel} hasDateAndTime={false} />
             )}
 
             <Grid  className="box-sombra">

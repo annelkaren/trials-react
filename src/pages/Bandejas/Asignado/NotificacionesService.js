@@ -1,4 +1,4 @@
-import axios from "../../api/axiosConfig";
+import axios from "../../../api/axiosConfig";
 
 const urlGetCorreo = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personasdocumentos/correo";
 export const getCorreoByPersonaDocumentoId = async (token, id) => {

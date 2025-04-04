@@ -1,11 +1,11 @@
 import { Box, Tab, Paper, Tabs, Button, Card, CardContent, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Typography, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import keycloakConf from "../../../../../../api/keycloakConf";
+import keycloakConf from "../../../../../../../api/keycloakConf";
 import { useState, useEffect, useContext } from "react";
 import { Editor } from "@tinymce/tinymce-react";
-import ConfirmationModal from "../../../../../../components/Modal/ConfirmationModal";
+import ConfirmationModal from "../../../../../../../components/Modal/ConfirmationModal";
 import { fetchTempletes, fetchGuardarTempletes } from "../AcuerdoService";
-import { useToastAlert } from "../../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlert } from "../../../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 
 
 const AcuerdoSentenciaTab = ({

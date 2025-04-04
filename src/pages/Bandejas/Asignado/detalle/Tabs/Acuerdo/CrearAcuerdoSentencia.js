@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../../../api/keycloakConf";
-import Acciones from "../../../../../components/Acciones/Acciones";
-import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { validateFields } from "../../../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
+import keycloakConf from "../../../../../../api/keycloakConf";
+import Acciones from "../../../../../../components/Acciones/Acciones";
+import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { validateFields } from "../../../../../../components/Alert/ValidationRequired/validationRequired";
+import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../../components/Caracteres/caracteresEspeciales";
 import { Box, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoSentenciaTab from "./Tabs/AcuerdoSentenciaTab";

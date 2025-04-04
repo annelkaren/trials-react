@@ -1,11 +1,11 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Box, Grid, Button } from '@mui/material';
-import keycloakConf from '../../api/keycloakConf';
+import keycloakConf from '../../../api/keycloakConf';
 import { getAllTipoJuicio } from './DemandaService';
 import DemandaTable from './Grid/DemandaTable';
-import SearchInput from '../../components/Search/SearchInput';
+import SearchInput from '../../../components/Search/SearchInput';
 import { useNavigate } from 'react-router-dom';
-import { useJuicio } from '../../components/Breadcrumb/JuicioContext';
+import { useJuicio } from '../../../components/Breadcrumb/JuicioContext';
 
 export default function Demanda() {
   const navigate = useNavigate();

@@ -10,20 +10,20 @@ import {
   TableRow,
   Tooltip,
 } from "@mui/material";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import SearchInput from "../../../components/Search/SearchInput";
+import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import RefreshButton from "../../../../components/Button/RefreshButton";
+import SearchInput from "../../../../components/Search/SearchInput";
 import BlockIcon from "@mui/icons-material/Block";
 import PrintIcon from "@mui/icons-material/Print";
-import text from "../../../assets/Glosario";
+import text from "../../../../assets/Glosario";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useNavigate } from "react-router-dom";
-import keycloakConf from "../../../api/keycloakConf";
+import keycloakConf from "../../../../api/keycloakConf";
 import { useContext } from "react";
-import { obtenerAcuseCargado, obtenerOficioCargado } from "../../Oficios/RegistroOficiosService";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
+import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const TableBandejaOficios = ({
   bandejas,

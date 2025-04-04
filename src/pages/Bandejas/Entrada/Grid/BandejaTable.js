@@ -11,7 +11,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
+import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
 import SalidaIcon from "@mui/icons-material/Upload";
 import PrintIcon from "@mui/icons-material/Print";
@@ -19,21 +19,21 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import FindInPageIcon from "@mui/icons-material/FindInPage";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import EditNoteIcon from "@mui/icons-material/EditNote";
-import text from "../../../assets/Glosario";
+import text from "../../../../assets/Glosario";
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 //Modulos acciones rapidas
-import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
+import Digitalizacion from "../../../Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useState } from "react";
 import { getDocumento } from "../BandejaService";
 import {
   getCaratula,
   getSello,
   salidaDocumento,
-} from "../../Demanda/DemandaService";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { hasPermission, hasRole } from "../../../shared/Util";
+} from "../../../Registro/Demanda/DemandaService";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { hasPermission, hasRole } from "../../../../shared/Util";
 
 const BandejaTable = ({
   bandejas,

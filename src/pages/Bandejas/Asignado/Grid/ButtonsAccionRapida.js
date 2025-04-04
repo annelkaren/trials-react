@@ -7,7 +7,7 @@ import SendIcon from '@mui/icons-material/Send';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import { useState } from "react";
-import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
+import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal";
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 
 const ButtonsAccionRapida = ({

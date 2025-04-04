@@ -1,15 +1,15 @@
 import React, { useContext, useEffect, useState } from "react";
 import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
-import keycloakConf from "../../../api/keycloakConf";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
-import Acciones from "../../../components/Acciones/Acciones";
+import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
+import keycloakConf from "../../../../api/keycloakConf";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
+import Acciones from "../../../../components/Acciones/Acciones";
 import { createAudiencia, getSalasAll, getTipoAudiencias, reprogramarAudiencia, getAgendaSala } from "../BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
-import CalendarComponent from "../../../components/Calendario/calendario";
+import CalendarComponent from "../../../../components/Calendario/calendario";
 
 const ReprogramarAudiencia = () => {
   const { showSnackbar } = useToastAlert();

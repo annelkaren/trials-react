@@ -1,6 +1,6 @@
 import React from 'react';
 import { Grid, TextField } from '@mui/material';
-import { onlyText, allowSpecialCharacters } from '../../../../components/Caracteres/caracteresEspeciales';
+import { onlyText, allowSpecialCharacters } from '../../../../../components/Caracteres/caracteresEspeciales';
 
 const Demandado = ({
   demandadoTab,

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandeja/Recepcion/BandejaService';
+import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
 import { hasRole } from '../../shared/Util';
 import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';

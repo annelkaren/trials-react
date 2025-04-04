@@ -1,14 +1,14 @@
 import { Box, Grid } from "@mui/material";
-import RefreshButton from "../../components/Button/RefreshButton";
+import RefreshButton from "../../../components/Button/RefreshButton";
 
-import SearchInput from "../../components/Search/SearchInput";
+import SearchInput from "../../../components/Search/SearchInput";
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../api/keycloakConf";
+import keycloakConf from "../../../api/keycloakConf";
 import BandejaTable from "./Grid/BandejaTable";
-import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
-import ToastAlertDelete from "../../components/Alert/ToastAlertDelete/ToastAlertDelete";
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
+import ToastAlertDelete from "../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import { fetchEntradas } from "./BandejaService";
-import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 
 const Bandeja = () => {
     const [bandejas, setData] = useState([]);
@@ -76,7 +76,7 @@ const Bandeja = () => {
             )}
 
             <Grid className="box-sombra">
-                <p>PRUEBA</p>
+
                 <Breadcrumbs istitulo="true" className="title2"/>
                 
             <Box>

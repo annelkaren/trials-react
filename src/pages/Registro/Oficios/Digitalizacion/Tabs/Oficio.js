@@ -4,7 +4,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Editor } from '@tinymce/tinymce-react';
 import { useContext, useRef } from "react";
 import { obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
-import keycloakConf from "../../../../api/keycloakConf";
+import keycloakConf from "../../../../../api/keycloakConf";
 
 const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse, setModalOpenPublicarOficio, idDocumento, errors }) => {
     const editorRef = useRef(null);

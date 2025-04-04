@@ -1,8 +1,8 @@
 import React, { useState, useRef } from "react";
 import { Modal, Box, Button, Typography, Grid, Card, CardContent } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
+import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 
 const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, handleCargarArchivos }) => {

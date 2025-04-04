@@ -1,4 +1,4 @@
-import axios from "../../../../../api/axiosConfig";
+import axios from "../../../../../../api/axiosConfig";
 
 export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, carpetaId, nombre = '') => {
   

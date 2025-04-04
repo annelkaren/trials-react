@@ -1,6 +1,6 @@
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Paper } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { UpdateEstatusAnexos } from '../../pages/Bandeja/BandejaService';
+import { UpdateEstatusAnexos } from '../../pages/Bandejas/Entrada/BandejaService';
 import keycloakConf from '../../api/keycloakConf';
 import { useContext } from 'react';
 import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';

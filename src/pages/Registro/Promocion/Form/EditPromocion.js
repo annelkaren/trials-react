@@ -3,16 +3,16 @@ import { Grid, Typography, Box, Divider, Select, FormControl, InputLabel, MenuIt
 import IconButton from '@mui/material/IconButton';
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import keycloakConf from "../../../api/keycloakConf";
-import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { updateAnexos, fetchInfoPromocion } from '../../../shared/services/DocumentoService';
+import keycloakConf from "../../../../api/keycloakConf";
+import FormExpedienteJuzgado from "../../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import { updateAnexos, fetchInfoPromocion } from '../../../../shared/services/DocumentoService';
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   onlyAlphaNumericSpace,
-} from "../../../components/Caracteres/caracteresEspeciales";
+} from "../../../../components/Caracteres/caracteresEspeciales";
 import { getSello } from "../../Demanda/DemandaService";
 
 export default function EditPromocion() {

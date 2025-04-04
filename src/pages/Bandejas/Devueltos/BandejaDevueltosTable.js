@@ -1,12 +1,12 @@
 import { Box, Grid, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
-import PaginationGeneric from "../../components/Pagination/PaginationGeneric";
-import Glosario from "../../assets/Glosario";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
+import Glosario from "../../../assets/Glosario";
 import SendIcon from '@mui/icons-material/Send';
-import ReturnBandejasModal from "../../components/Modal/ReturnBandejasModal";
-import StyledTableRow from "../../shared/css/StylesTablesRows";
+import ReturnBandejasModal from "../../../components/Modal/ReturnBandejasModal";
+import StyledTableRow from "../../../shared/css/StylesTablesRows";
 
 const areasTurnado = [
     { value: 'digitalizacion', label: "Digitalización" },

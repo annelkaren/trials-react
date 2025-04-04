@@ -1,12 +1,12 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import Acciones from "../../../../../components/Acciones/Acciones";
+import Acciones from "../../../../../../components/Acciones/Acciones";
 import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState, useContext, useEffect } from "react";
 import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "./AcuerdoService";
-import keycloakConf from "../../../../../api/keycloakConf";
-import texto from '../../../../../assets/Glosario';
-import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
+import keycloakConf from "../../../../../../api/keycloakConf";
+import texto from '../../../../../../assets/Glosario';
+import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
 
 
 const AcuerdoNotificacion = () => {

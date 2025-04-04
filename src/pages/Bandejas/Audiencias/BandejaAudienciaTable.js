@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
-import PaginationGeneric from "../../components/Pagination/PaginationGeneric";
-import text from '../../assets/Glosario';
+import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
+import text from '../../../assets/Glosario';
 import DoDisturbAltIcon from '@mui/icons-material/DoDisturbAlt';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import ModalDiferirReprogramar from '../../components/Acciones/ModalDiferirReprogramar';
-import StyledTableRow from '../../shared/css/StylesTablesRows';
+import ModalDiferirReprogramar from '../../../components/Acciones/ModalDiferirReprogramar';
+import StyledTableRow from '../../../shared/css/StylesTablesRows';
 
 const BandejaAudienciaTable = ({
     bandejas,

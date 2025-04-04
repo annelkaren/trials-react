@@ -13,7 +13,7 @@ import {
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
-import { getCaratula, getSello } from '../../Demanda/DemandaService';
+import { getCaratula, getSello } from '../../Registro/Demanda/DemandaService';
 import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import text from '../../../assets/Glosario';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';

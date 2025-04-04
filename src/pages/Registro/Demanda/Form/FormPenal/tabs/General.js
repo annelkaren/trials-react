@@ -3,7 +3,7 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { useContext, useEffect, useRef, useState } from "react";
 import DeleteIcon from '@mui/icons-material/Delete';
 import { getJuecesByJuzgado } from "../../../DemandaService";
-import keycloakConf from "../../../../../api/keycloakConf";
+import keycloakConf from "../../../../../../api/keycloakConf";
 
 export default function General({
     formData,

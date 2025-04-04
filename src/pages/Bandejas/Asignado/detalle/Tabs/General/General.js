@@ -5,13 +5,13 @@ import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TablaActores from "./TablaActores";
-import KeycloakConf from '../../../../../api/keycloakConf';
-import { fetchInfoExpediente } from '../../../../../shared/services/CarpetaService';
-import { useExpediente } from '../../../../../components/Breadcrumb/ExpedienteContext';
+import KeycloakConf from '../../../../../../api/keycloakConf';
+import { fetchInfoExpediente } from '../../../../../../shared/services/CarpetaService';
+import { useExpediente } from '../../../../../../components/Breadcrumb/ExpedienteContext';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
 import { useNavigate } from 'react-router-dom';
-import { useItem } from '../../../../../components/ItemProvider/ItemContext';
+import { useItem } from '../../../../../../components/ItemProvider/ItemContext';
 
 const demandTypeConfig = {
     laboral: {

@@ -1,16 +1,16 @@
 import { Box, Grid, Button, Typography, Divider, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../api/keycloakConf";
-import { fetchAudienciasGenerales } from "../../shared/AudienciasService";
+import keycloakConf from "../../../api/keycloakConf";
+import { fetchAudienciasGenerales } from "../../../shared/AudienciasService";
 import BandejaAudienciaTable from "./BandejaAudienciaTable";
-import RefreshButton from "../../components/Button/RefreshButton";
-import ButtonAdd from '../../components/Button/ButtonAdd';
+import RefreshButton from "../../../components/Button/RefreshButton";
+import ButtonAdd from '../../../components/Button/ButtonAdd';
 import InfoIcon from '@mui/icons-material/Info';
-import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
-import { removeAudiencia } from "../../shared/AudienciasService";
-import Acciones from "../../components/Acciones/Acciones";
-import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
+import { removeAudiencia } from "../../../shared/AudienciasService";
+import Acciones from "../../../components/Acciones/Acciones";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 const BandejaAudienciasGenerales = () => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);

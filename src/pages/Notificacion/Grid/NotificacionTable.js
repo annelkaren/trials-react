@@ -17,7 +17,7 @@ import text from '../../../assets/Glosario';
 import NoteIcon from '@mui/icons-material/Note';
 import DescriptionIcon from '@mui/icons-material/Description';
 import AgregarNota from '../ModalesGrid/AgregarNota';
-import { fetchGetAcuerdo } from '../../Bandeja/Asignado/Tabs/Acuerdo/AcuerdoService';
+import { fetchGetAcuerdo } from '../../Bandejas/Asignado/detalle/Tabs/Acuerdo/AcuerdoService';
 import keycloakConf from '../../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
 import ResumenNotificacionModal from '../ModalesGrid/ResumenNotificacionModal';

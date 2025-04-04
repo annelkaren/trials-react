@@ -2,7 +2,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import { Box, Button, Grid, TextField } from '@mui/material';
 import GenericModal from '../../../components/Modal/Modal';
 import KeycloakConf from '../../../api/keycloakConf';
-import { fetchListaEstrado } from '../BandejaService';
+import { fetchListaEstrado } from '../../Bandejas/Entrada/BandejaService';
 import ListaEstradoTable from "../ListaEstrados/ListaEstradoTable";
 import SearchInput from "../../../components/Search/SearchInput"
 import { getListaEstrado } from '../../../shared/services/ListaEstradoService';

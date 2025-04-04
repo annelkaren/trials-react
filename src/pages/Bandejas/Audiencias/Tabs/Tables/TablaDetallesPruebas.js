@@ -14,10 +14,10 @@ import {
   FormControlLabel,
   FormControl
 } from '@mui/material';
-import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
+import PaginationGeneric from '../../../../../components/Pagination/PaginationGeneric';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from '../../../../shared/AudienciasService';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from '../../../../../shared/AudienciasService';
+import StyledTableRow from '../../../../../shared/css/StylesTablesRows';
 
 const TablaDetallesPruebas = ({
   onEdit,

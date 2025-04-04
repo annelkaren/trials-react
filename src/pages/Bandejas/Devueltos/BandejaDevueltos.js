@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from "react";
 import { fetchListBandejaDevueltos } from "./BandejaDevueltosService";
-import keycloakConf from "../../api/keycloakConf";
+import keycloakConf from "../../../api/keycloakConf";
 import { Box } from "@mui/material";
-import RefreshButton from "../../components/Button/RefreshButton";
-import SearchInput from "../../components/Search/SearchInput";
+import RefreshButton from "../../../components/Button/RefreshButton";
+import SearchInput from "../../../components/Search/SearchInput";
 import BandejaDevueltosTable from "./BandejaDevueltosTable";
 
 const BandejaDevueltos = () => {

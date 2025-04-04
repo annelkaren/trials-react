@@ -3,15 +3,15 @@ import { Box, Grid, Tabs, Tab } from '@mui/material';
 import DatosGenerales from './DatosGenerales';
 import DatosContacto from './DatosContacto';
 import DatosEstadistica from './DatosEstadisticos';
-import KeycloakConf from '../../../../api/keycloakConf';
+import KeycloakConf from '../../../../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom'; 
-import Acciones from '../../../../components/Acciones/Acciones';
-import ConfirmationModal from '../../../../components/Modal/ConfirmationModal';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import Acciones from '../../../../../components/Acciones/Acciones';
+import ConfirmationModal from '../../../../../components/Modal/ConfirmationModal';
+import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { addNewParticipant } from './Service/ParticipanteService';
 import { useLocation } from 'react-router-dom';
 import { getParticipanteById, updateParticipante} from './Service/ParticipanteService';
-import NotificationModal from '../../../../components/Modal/TipoNotificacion';
+import NotificationModal from '../../../../../components/Modal/TipoNotificacion';
 
 const AgregarParticipante = () => {
     const [activeTab, setActiveTab] = useState(0);

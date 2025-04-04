@@ -11,17 +11,17 @@ import {
   IconButton,
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
-import text from "../../../../../assets/Glosario";
+import text from "../../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import { deleteParticipante } from "../../../../Bandejas/Asignado/BandejaAsignadosService";
-import keycloakConf from "../../../../../api/keycloakConf";
-import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
-import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
+import { deleteParticipante } from "../../../BandejaAsignadosService";
+import keycloakConf from "../../../../../../api/keycloakConf";
+import ConfirmationDialog from "../../../../../../components/Alert/ConfirmationDialog";
+import ToastAlertDelete from "../../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import { useNavigate } from 'react-router-dom';
-import NotificationModal from "../../../../../components/Modal/TipoNotificacion";
+import NotificationModal from "../../../../../../components/Modal/TipoNotificacion";
 import QuizIcon from '@mui/icons-material/Quiz';
-import { ModalRegistroPrueba } from "../../../../../components/ModalPruebas/ModalPruebas";
-import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
+import { ModalRegistroPrueba } from "../../../../../../components/ModalPruebas/ModalPruebas";
+import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
 const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const [openTipoPrueba, setOpenTipoPrueba] = useState(false);

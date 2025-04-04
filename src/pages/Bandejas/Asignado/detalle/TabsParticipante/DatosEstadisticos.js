@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormControlLabel, Checkbox } from '@mui/material';
-import { fetchEscolaridades } from '../../../../shared/services/EscolaridadesService';
-import { fetchCatalogo } from '../../../../shared/services/CatalogoListService';
-import { fetchEstados } from '../../../../shared/services/EstadosService';
-import { fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
-import fetchLenguasIndigenas from '../../../../shared/services/LenguasIndigenasService';
-import fetchPaises from '../../../../shared/services/PaisService';
-import fetchIdentificaciones from '../../../../shared/services/IdentificacionService';
+import { fetchEscolaridades } from '../../../../../shared/services/EscolaridadesService';
+import { fetchCatalogo } from '../../../../../shared/services/CatalogoListService';
+import { fetchEstados } from '../../../../../shared/services/EstadosService';
+import { fetchMunicipiosByEstadoId } from '../../../../../shared/services/EstadosService';
+import fetchLenguasIndigenas from '../../../../../shared/services/LenguasIndigenasService';
+import fetchPaises from '../../../../../shared/services/PaisService';
+import fetchIdentificaciones from '../../../../../shared/services/IdentificacionService';
 import validCombinations from './validCombinations';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 
 const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tipoPersona, isEdit, isDisabled}) => {

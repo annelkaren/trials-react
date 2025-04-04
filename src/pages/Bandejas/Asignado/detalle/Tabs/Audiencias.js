@@ -1,14 +1,14 @@
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../../api/keycloakConf";
-import { fetchAudienciasGenerales } from "../../../../shared/AudienciasService";
-import BandejaAudienciaTable from '../../../BandejaAudiencias/BandejaAudienciaTable'
-import RefreshButton from "../../../../components/Button/RefreshButton";
-import ButtonAdd from '../../../../components/Button/ButtonAdd';
-import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
-import { removeAudiencia } from "../../../../shared/AudienciasService";
-import { useItem } from "../../../../components/ItemProvider/ItemContext";
+import keycloakConf from "../../../../../api/keycloakConf";
+import { fetchAudienciasGenerales } from "../../../../../shared/AudienciasService";
+import BandejaAudienciaTable from '../../../Audiencias/BandejaAudienciaTable'
+import RefreshButton from "../../../../../components/Button/RefreshButton";
+import ButtonAdd from '../../../../../components/Button/ButtonAdd';
+import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
+import { removeAudiencia } from "../../../../../shared/AudienciasService";
+import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 
 const Audiencias = ({  isConsulta }) => {
     const navigate = useNavigate();

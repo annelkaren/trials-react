@@ -1,20 +1,20 @@
 import { Box, Grid, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import Glosario from "../../../assets/Glosario";
-import { hasRole } from "../../../shared/Util";
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import Glosario from "../../../../assets/Glosario";
+import { hasRole } from "../../../../shared/Util";
+import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import keycloakConf from "../../../../api/keycloakConf";
 import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "../BandejaEnviosService";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import ModalCambioEstatusEnvios from "./ModalCambioEstatusEnvios";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ModalDigitalizacionOCP from "./ModalDigitalizacionOCP";
 import DownloadIcon from '@mui/icons-material/Download';
 import SendIcon from '@mui/icons-material/Send';
 import ApprovalIcon from "@mui/icons-material/Approval";
-import { obtenerOficioCargado } from "../../Oficios/RegistroOficiosService";
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
+import { obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const TableBandejaEnvios = ({
     pageable,

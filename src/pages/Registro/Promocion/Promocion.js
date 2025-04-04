@@ -1,16 +1,16 @@
 import React, { useEffect, useState, useContext } from "react";
 import { Grid } from "@mui/material";
-import { validateFields } from '../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../api/keycloakConf";
+import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import keycloakConf from "../../../api/keycloakConf";
 import FormPromocion from "./Form/FormPromocion";
-import FormExpedienteJuzgado from "../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchCarpetaActorDemandado } from '../../shared/services/CarpetaService';
-import { addPromocion } from '../../shared/services/DocumentoService';
+import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
+import { addPromocion } from '../../../shared/services/DocumentoService';
 import { getSello } from '../Demanda/DemandaService';
-import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { convertirExpediente, hasRole } from "../../shared/Util";
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { convertirExpediente, hasRole } from "../../../shared/Util";
 
 
 export default function Promocion() {

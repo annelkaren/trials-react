@@ -1,22 +1,22 @@
 import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, IconButton, imageListClasses, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useContext, useEffect, useState, useRef } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
-import keycloakConf from "../../../../api/keycloakConf";
+import keycloakConf from "../../../../../api/keycloakConf";
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import {  useNavigate } from 'react-router-dom';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { validateCurp } from "../../../../components/CURP/validationCurp";
-import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../components/Caracteres/caracteresEspeciales";
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
+import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { validateCurp } from "../../../../../components/CURP/validationCurp";
+import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
+import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
 import { addDocumento } from "../../DemandaService";
-import { getAllTipoJuicioDemandasHijos } from "../../../TipoJuicio/TipoJuicioService";
+import { getAllTipoJuicioDemandasHijos } from "../../../../TipoJuicio/TipoJuicioService";
 import { getSello } from "../../DemandaService";
-import Acciones from "../../../../components/Acciones/Acciones";
-import Glosario from "../../../../assets/Glosario";
-import { formatPhoneCelNumbers } from "../../../../shared/Util";
+import Acciones from "../../../../../components/Acciones/Acciones";
+import Glosario from "../../../../../assets/Glosario";
+import { formatPhoneCelNumbers } from "../../../../../shared/Util";
 
 export default function FormDemandaFamiliar({
   data,

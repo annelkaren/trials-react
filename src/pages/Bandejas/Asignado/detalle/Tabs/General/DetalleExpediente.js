@@ -6,13 +6,13 @@ import {
   Divider,
   Typography,
 } from "@mui/material";
-import { fetchExpedienteDetalle, updateDetalleExpediente } from "../../../../../shared/services/CarpetaService";
-import { fetchTipoJuicioByTipoJuicioId } from "../../../../../shared/services/TipoJuicioService";
+import { fetchExpedienteDetalle, updateDetalleExpediente } from "../../../../../../shared/services/CarpetaService";
+import { fetchTipoJuicioByTipoJuicioId } from "../../../../../../shared/services/TipoJuicioService";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useToastAlert } from "../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertUpdate } from "../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
-import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import KeycloakConf from '../../../../../api/keycloakConf';
+import { useToastAlert } from "../../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertUpdate } from "../../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
+import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
+import KeycloakConf from '../../../../../../api/keycloakConf';
 import DetalleLaboral from './Detalle/Laboral';
 import DetalleMercantilCivil from './Detalle/MercantilCivil';
 import DetalleFamiliar from './Detalle/Familiar';

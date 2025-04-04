@@ -1,8 +1,8 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { useContext, useState } from "react";
-import { getDocumento } from "../../../../../BandejaOficios/BandejaOficiosService";
-import keycloakConf from "../../../../../../api/keycloakConf";
-import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
+import { getDocumento } from "../../../../../Oficios/BandejaOficiosService";
+import keycloakConf from "../../../../../../../api/keycloakConf";
+import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
 
 const General = ({
     formData,

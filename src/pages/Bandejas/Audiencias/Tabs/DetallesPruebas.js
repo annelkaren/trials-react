@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { fetchAudienciasPruebas } from '../../../shared/AudienciasService';
+import { fetchAudienciasPruebas } from '../../../../shared/AudienciasService';
 import TablaDetallesPruebas from './Tables/TablaDetallesPruebas';
-import keycloakConf from '../../../api/keycloakConf';
+import keycloakConf from '../../../../api/keycloakConf';
 
 const DetallesPruebas = ({ item, isConsulta, rows }) => {
   const [audienciaPrueba, setAudienciaPrueba] = useState([]);

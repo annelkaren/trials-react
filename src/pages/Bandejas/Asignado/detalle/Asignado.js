@@ -1,6 +1,6 @@
 import { Grid, Tab, Tabs, Tooltip } from "@mui/material";
 import InfoIcon from '@mui/icons-material/Info';
-import Acciones from "../../../components/Acciones/Acciones";
+import Acciones from "../../../../components/Acciones/Acciones";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General/General";
@@ -8,7 +8,7 @@ import Historico from "./Tabs/Historico";
 import Documentos from "./Tabs/Documentos";
 import Acuerdos from "./Tabs/Acuerdos";
 import Audiencias from "./Tabs/Audiencias";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 const Asignado = () => {
     const location = useLocation();
     const tabnav = location.state?.tabnav || 0;

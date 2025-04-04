@@ -11,21 +11,21 @@ import {
   TableRow,
   Checkbox,
 } from "@mui/material";
-import keycloakConf from "../../../api/keycloakConf";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
+import keycloakConf from "../../../../api/keycloakConf";
+import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import SendButton from "../../../components/Button/SendButton";
-import text from "../../../assets/Glosario";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import RefreshButton from "../../../../components/Button/RefreshButton";
+import SendButton from "../../../../components/Button/SendButton";
+import text from "../../../../assets/Glosario";
 import ButtonsAccionRapida from "./ButtonsAccionRapida";
-import ModalTurnado from "../../../components/ModalTurnarPersonalJuzgado/ModalTurnar";
-import ModalPieza from "../../../components/ModalPieza/ModalPieza";
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { acoplarPieza } from "../../../shared/services/CarpetaService";
-import { useItem } from "../../../components/ItemProvider/ItemContext";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
+import ModalTurnado from "../../../../components/ModalTurnarPersonalJuzgado/ModalTurnar";
+import ModalPieza from "../../../../components/ModalPieza/ModalPieza";
+import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import { acoplarPieza } from "../../../../shared/services/CarpetaService";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const TableBandejaAsignados = ({
   bandeja,

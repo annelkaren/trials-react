@@ -2,10 +2,10 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, IconButton, Paper, 
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { useState } from "react";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ModalCreacionParticipantesPenal from "../../../../../components/Modal/ModalCreacionParticipantesPenal";
-import glosario from "../../../../../assets/Glosario";
+import ModalCreacionParticipantesPenal from "../../../../../../components/Modal/ModalCreacionParticipantesPenal";
+import glosario from "../../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
+import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
 
 export default function Participantes({ 
     formData,

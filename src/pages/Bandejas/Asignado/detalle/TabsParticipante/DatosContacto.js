@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormHelperText } from '@mui/material';
-import { fetchCatalogo } from '../../../../shared/services/CatalogoListService';
-import fetchPaises from '../../../../shared/services/PaisService';
-import { fetchEstados } from '../../../../shared/services/EstadosService';
-import { fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
+import { fetchCatalogo } from '../../../../../shared/services/CatalogoListService';
+import fetchPaises from '../../../../../shared/services/PaisService';
+import { fetchEstados } from '../../../../../shared/services/EstadosService';
+import { fetchMunicipiosByEstadoId } from '../../../../../shared/services/EstadosService';
 import validCombinations from './validCombinations';
 
 const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona, isEdit, showValidations, isDisabled}) => {

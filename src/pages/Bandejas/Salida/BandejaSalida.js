@@ -5,14 +5,14 @@ import {
 } from "@mui/material";
 
 import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../api/keycloakConf";
+import keycloakConf from "../../../api/keycloakConf";
 import BandejaSalidaTable from "./Grid/BandejaSalidaTable";
 import ConfirmationModal from "./ConfirmationModal/ConfirmationModal";
 import Carrito from "./Carrito/Carrito";
-import ToastAlertInfo from "../../components/Alert/ToastAlertInfo/ToastAlertInfo";
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { fetchSalidas, turnadoDocumento } from "../../shared/services/DocumentoService";
-import { getReporteMovimiento } from "../../shared/services/MovimientoService";
+import ToastAlertInfo from "../../../components/Alert/ToastAlertInfo/ToastAlertInfo";
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { fetchSalidas, turnadoDocumento } from "../../../shared/services/DocumentoService";
+import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
 import { useNavigate } from "react-router-dom";
 import HeaderBandejaSalida from "./Grid/HeaderBandejaSalida";
 

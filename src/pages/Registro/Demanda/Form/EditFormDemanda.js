@@ -2,9 +2,9 @@ import React, { useEffect, useState, useContext } from "react";
 import FormDemanda from "./FormDemanda";
 import { useLocation } from "react-router-dom";
 import { getDemandaById, updateAnexos } from "../DemandaService";
-import keycloakConf from "../../../api/keycloakConf";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import keycloakConf from "../../../../api/keycloakConf";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
 import { getSello } from "../DemandaService";
 

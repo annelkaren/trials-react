@@ -1,12 +1,12 @@
 import { Box, Grid } from "@mui/material"
 import { useContext, useEffect, useState } from "react";
 import { fetchGetBandejaSalida, fetchGetMensajeros } from "./BandejaEnviosService";
-import keycloakConf from "../../api/keycloakConf";
-import RefreshButton from "../../components/Button/RefreshButton";
-import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
+import keycloakConf from "../../../api/keycloakConf";
+import RefreshButton from "../../../components/Button/RefreshButton";
+import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import TableBandejaEnvios from "./Grid/TableBandejaEnvios";
-import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
-import SearchInput from "../../components/Search/SearchInput";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import SearchInput from "../../../components/Search/SearchInput";
 
 const BandejaEnvios = () => {
     const [searchQuery, setSearchQuery] = useState('');

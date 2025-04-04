@@ -9,7 +9,7 @@ import { useToastAlertValidation } from '../../components/Alert/ToastAlertValida
 import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../shared/services/CarpetaService';
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import { createApelacion } from "./ApelacionService"; 
-import { getSello } from "../Demanda/DemandaService";
+import { getSello } from "../Registro/Demanda/DemandaService";
 import { convertirExpediente } from "../../shared/Util";
 
 export default function Apelacion() {

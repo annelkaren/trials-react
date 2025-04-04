@@ -14,10 +14,10 @@ import {
   } from "@mui/material";
   
   import { useContext, useEffect, useState } from "react";
-  import keycloakConf from "../../api/keycloakConf";
+  import keycloakConf from "../../../api/keycloakConf";
   import TableBandejaAsignados from "./Grid/TableBandejaAsignados";
-  import ConfirmationDialog from "../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-  import ToastAlertInfo from "../../components/Alert/ToastAlertInfo/ToastAlertInfo";
+  import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+  import ToastAlertInfo from "../../../components/Alert/ToastAlertInfo/ToastAlertInfo";
   import { fetchAsignados } from "./BandejaAsignadosService";
   import { useNavigate } from "react-router-dom";
   import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";

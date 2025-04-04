@@ -1,5 +1,5 @@
 import { Grid, TextField } from "@mui/material";
-import { validateCurp } from "../../../../components/CURP/validationCurp";
+import { validateCurp } from "../../../../../components/CURP/validationCurp";
 
 
 

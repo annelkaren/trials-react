@@ -11,10 +11,10 @@ import {
   Box,
   Chip
 } from "@mui/material";
-import { fetchProcedimientosByTipoJuicio } from "../../../../../../shared/services/ProcedimientoService";
-import { fetchRubrosByProcedimiento } from "../../../../../../shared/services/RubroService";
-import { fetchEtapasProcesales } from "../../../../../../shared/services/EtapaProcesalService";
-import KeycloakConf from '../../../../../../api/keycloakConf';
+import { fetchProcedimientosByTipoJuicio } from "../../../../../../../shared/services/ProcedimientoService";
+import { fetchRubrosByProcedimiento } from "../../../../../../../shared/services/RubroService";
+import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
+import KeycloakConf from '../../../../../../../api/keycloakConf';
 
 const DetalleLaboral = ({ 
   formData, 
