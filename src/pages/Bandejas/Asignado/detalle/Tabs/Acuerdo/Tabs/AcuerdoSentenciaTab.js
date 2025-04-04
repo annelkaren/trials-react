@@ -5,8 +5,7 @@ import { useState, useEffect, useContext } from "react";
 import { Editor } from "@tinymce/tinymce-react";
 import ConfirmationModal from "../../../../../../../components/Modal/ConfirmationModal";
 import { fetchTempletes, fetchGuardarTempletes } from "../AcuerdoService";
-import { useToastAlert } from "../../../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
-
+import { useToastAlertValidation } from "../../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const AcuerdoSentenciaTab = ({
     formData,
@@ -20,7 +19,7 @@ const AcuerdoSentenciaTab = ({
     const { getToken } = useContext(keycloakConf);
     const [templates, setTemplates] = useState([]);
     const [tabTemplete, setTabTemplete] = useState(0);
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useToastAlertValidation();
     const [modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
     const [modalCreateTemplateOpen, setModalCreateTemplateOpen] = useState(false);
     const [newTemplateData, setNewTemplateData] = useState({

@@ -1,16 +1,8 @@
 import React, { useState, useEffect, useContext } from "react";
-import {
-  Button,
-  Box,
-  Grid,
-  Divider,
-  Typography,
-} from "@mui/material";
+import { Button, Box, Grid, Divider, Typography } from "@mui/material";
 import { fetchExpedienteDetalle, updateDetalleExpediente } from "../../../../../../shared/services/CarpetaService";
 import { fetchTipoJuicioByTipoJuicioId } from "../../../../../../shared/services/TipoJuicioService";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useToastAlert } from "../../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertUpdate } from "../../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
 import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import KeycloakConf from '../../../../../../api/keycloakConf';
 import DetalleLaboral from './Detalle/Laboral';
@@ -21,15 +13,13 @@ import DetallePenal from './Detalle/Penal';
 import DetallePenalOralidad from './Detalle/PenalOralidad';
 import DetalleExhorto from './Detalle/Exhorto';
 
-const DetalleExpediente = ({  }) => {
+const DetalleExpediente = () => {
   const navigate = useNavigate();
   const { getToken } = useContext(KeycloakConf);
   const token = getToken(); 
   const location = useLocation();
   const { item, general, isConsulta } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+  const { showSnackbar } = useToastAlertValidation();
 
   const [formData, setFormData] = useState({
     determinacion: "",
@@ -145,7 +135,7 @@ const DetalleExpediente = ({  }) => {
 
     try {
       await updateDetalleExpediente(token, formData, item.carpetaId);
-      showUpdateSnackbar("Registro actualizado con éxito", "success");
+      showSnackbar("Registro actualizado con éxito", "success");
       navigate("/api/bandeja/expediente/", { state: { item } });
     } catch (error) {
       console.error("Error al guardar detalle:", error);

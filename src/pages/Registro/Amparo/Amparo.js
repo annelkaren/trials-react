@@ -4,7 +4,6 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import keycloakConf from "../../../api/keycloakConf";
 import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
 import { fetchSalas } from '../../../shared/services/JuzgadosService';
@@ -20,7 +19,6 @@ import { updateAmparo } from "../../../shared/services/DocumentoService";
 export default function Amparo() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
-  const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
@@ -198,7 +196,7 @@ export default function Amparo() {
         return;
       }
       setErrorMessages({});
-      showSnackbar('Falta validar expediente, año y juzgado', 'error');
+      showAlertValidate('Falta validar expediente, año y juzgado', 'error');
     }  
 
   };
@@ -241,7 +239,7 @@ export default function Amparo() {
 
     } catch (error) {
       setBandValidate(false);
-      showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
+      showAlertValidate('No existe expediente relacionado con la información ingresada', 'error');
     }
   };
 
@@ -279,13 +277,13 @@ export default function Amparo() {
       if (isEdit && documentoId) {
         
         const updatedAmparo = await updateAmparo(token, documentoId, formAmparoData);
-        showSnackbar("Amparo actualizado con éxito", "success");
+        showAlertValidate("Amparo actualizado con éxito", "success");
         navigate('/api/bandeja/asignados')
        
       } else {
         let documento = await addAmparo(token, formAmparoData);
 
-        showSnackbar("Amparo generado con éxito", "success");
+        showAlertValidate("Amparo generado con éxito", "success");
 
         const caratula = await getCaratulaPieza(token, documento.documentoId);
 
@@ -300,7 +298,7 @@ export default function Amparo() {
       }
     } catch (error) {
       console.error("Error al guardar el Amparo.");
-      showSnackbar("¡Algo salió mal!", "error");
+      showAlertValidate("¡Algo salió mal!", "error");
     }
 
     setModalOpen(false);

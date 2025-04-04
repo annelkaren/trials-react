@@ -1,26 +1,25 @@
 import { Box, Button, Typography, Grid, Card, CardContent } from "@mui/material";
 import { useState, useRef } from "react";
-import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
     const [file, setFile] = useState(null);
-
-    const { showSnackbar } = useToastAlert();
     const fileInputRef = useRef(null);
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
     const handleFileChange = (event) => {
         const selectedFile = event.target.files[0];
         if (!selectedFile) return;
 
         if (selectedFile.size > 50 * 1024 * 1024) {
-            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
+            showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
             return;
         }
 
         // Validación de tipo de archivo (solo PDF)
         if (selectedFile.type !== "application/pdf") {
-            showSnackbar("Solo se permiten archivos PDF.", "error");
+            showAlertValidate("Solo se permiten archivos PDF.", "error");
             return;
         }
 
@@ -48,9 +47,6 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
     return (
 
         <Grid item xs={10} mb={2} ml={7}>
-
-
-
             <Box display="flex" justifyContent="flex-start" mt={2}>
 
                 <Grid>

@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Modal, Box, Typography, RadioGroup, FormControlLabel, Radio, Button } from "@mui/material";
 import { diferirAudiencia } from '../../shared/AudienciasService';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
 
 const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token, isTab, itemAsignado }) => {
     const [selectedOption, setSelectedOption] = useState("");
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const navigate = useNavigate();
 
     const handleOptionChange = (event) => {
@@ -17,11 +17,11 @@ const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token
         if (selectedOption === "diferir") {
             try {
                 await diferirAudiencia(token, id);
-                showSnackbar('Audiencia diferida con éxito', 'success');
+                showAlertValidate('Audiencia diferida con éxito', 'success');
                 handleRefresh();
                 onClose();
             } catch (error) {
-                showSnackbar('Error al diferir la audiencia', 'error');
+                showAlertValidate('Error al diferir la audiencia', 'error');
             }
         } else if (selectedOption === "diferirProgramar") {
             navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado } });

@@ -2,11 +2,11 @@ import React, { useEffect, useState, useContext } from 'react';
 import ListaValorTable from './CRUD/ListaValorTable';
 import { findAll, remove } from './ListaValorService';
 import KeycloakConf from '../../api/keycloakConf';
-import { Box, Button } from '@mui/material';
+import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import ToastAlertDelete from '../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../components/Button/ButtonAdd';
+import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const ListaValor = () => {
   const [elementList, setElementList] = useState([]);
@@ -17,10 +17,8 @@ const ListaValor = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
+  const { showSnackbar } = useToastAlertValidation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -51,28 +49,19 @@ const ListaValor = () => {
     try {
       await remove(token, itemToDelete);
       setElementList(elementList.filter(list => list.id !== itemToDelete));
-      setToastMessage('Registro eliminado con éxito');
-      setToastType('success');
+      showSnackbar('Registro eliminado con éxito', 'success');
+      
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      setToastMessage('El registro no fue eliminado');
-      setToastType('error');
+      showSnackbar('El registro no fue eliminado', 'error');
+     
     }
-    setToastOpen(true);
+    
     setDialogOpen(false);
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
-
-  const handleEdit = (item) => {
-    navigate('/api/core/listavalor/edit', { state: { item } });
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
+  const handleEdit = (item) => navigate('/api/core/listavalor/edit', { state: { item } });
 
   return (
     <div>
@@ -104,12 +93,6 @@ const ListaValor = () => {
         message={dialogMessage}
       />
 
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
-      />
     </div>
   );
 };

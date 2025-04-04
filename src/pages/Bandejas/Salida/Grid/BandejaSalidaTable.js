@@ -1,25 +1,16 @@
 import { useState } from "react";
 import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tooltip,
-  Checkbox,
-} from "@mui/material";
+  Box, Paper, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow,
+  Tooltip, Checkbox } from "@mui/material";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import { useNavigate } from "react-router-dom";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import AddCartButton from "../../../../components/Button/AddCartButton";
 import text from "../../../../assets/Glosario";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const BandejaSalidaTable = ({
   bandejas,
@@ -34,8 +25,7 @@ const BandejaSalidaTable = ({
   cartItems,
   setCartItems,
 }) => {
-  const { showSnackbar } = useToastAlert();
-  const navigate = useNavigate();
+  const { showSnackbar } = useToastAlertValidation();
   const [selected, setSelected] = useState([]);
 
   const isSelected = (id) => selected.indexOf(id) !== -1;

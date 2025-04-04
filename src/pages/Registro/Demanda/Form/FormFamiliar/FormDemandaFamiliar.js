@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, IconButton, imageListClasses, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useContext, useEffect, useState, useRef } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
 import keycloakConf from "../../../../../api/keycloakConf";
@@ -6,7 +6,6 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import {  useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateCurp } from "../../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
@@ -38,7 +37,6 @@ export default function FormDemandaFamiliar({
   const [juzgado, setjuzgado] = useState("");
 
   const [errors, setErrors] = useState({});
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
@@ -255,7 +253,7 @@ export default function FormDemandaFamiliar({
     try {
       let documento = await addDocumento(token, nuevoDocumento);
 
-      showSnackbar('Demanda generada con éxito', 'success');
+      showAlertValidate('Demanda generada con éxito', 'success');
 
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
@@ -265,7 +263,7 @@ export default function FormDemandaFamiliar({
       link.click();
       navigate('/api/workflow/demanda');
     } catch (error) {
-      showSnackbar(error.response.data[0].message, 'error');
+      showAlertValidate(error.response.data[0].message, 'error');
     }
     setIsPreviewDemanda(false);
     localStorage.removeItem('formDemanda');
@@ -296,11 +294,11 @@ export default function FormDemandaFamiliar({
       const errors = newAnexosErrors.filter((error) => error !== "");
       if (errors.length === 1) {
         const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
-        showSnackbar(errorMessage, "error");
+        showAlertValidate(errorMessage, "error");
         return;
       } else if (errors.length > 0) {
         const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
-        showSnackbar(errorMessage, "error");
+        showAlertValidate(errorMessage, "error");
         return;
       }
 
@@ -402,7 +400,7 @@ export default function FormDemandaFamiliar({
 
       if ((contieneUnilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Bilateral)")
         || (contieneBilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Unilateral)")) {
-        showSnackbar('No puede agregar dos tipos de juicios de divorcio Incausado', 'error');
+          showAlertValidate('No puede agregar dos tipos de juicios de divorcio Incausado', 'error');
         return;
       }
 
@@ -484,9 +482,9 @@ export default function FormDemandaFamiliar({
     if (motivoEdicion) {
       handleEditDemanda(nuevoDocumento.anexos, motivoEdicion);
       navigate('/api/bandeja/entrada');
-      showSnackbar('Anexos actualizados.', 'success');
+      showAlertValidate('Anexos actualizados.', 'success');
     } else {
-      showSnackbar('Por favor ingrese el motivo de edición.', 'error');
+      showAlertValidate('Por favor ingrese el motivo de edición.', 'error');
     }
   }
 

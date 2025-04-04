@@ -1,28 +1,11 @@
-import {
-    Box,
-    Button,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    FormControl,
-    Grid,
-    InputLabel,
-    MenuItem,
-    Paper,
-    Select,
-    styled,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Checkbox
+import { Box, Button, Dialog, DialogActions,
+    DialogContent, DialogTitle, FormControl, Grid,
+    InputLabel, MenuItem, Paper, Select,
+    styled, Table, TableBody, TableCell,
+    TableContainer, TableHead, TableRow, Checkbox
 } from "@mui/material";
 import { useEffect, useState, useContext } from "react";
 import { useNavigate } from 'react-router-dom';
-import { useToastAlert } from "../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../../../components/Button/RefreshButton";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
@@ -35,12 +18,13 @@ import keycloakConf from "../../../../../api/keycloakConf";
 import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
+import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const Documentos = ({  isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
     const [open, setOpen] = useState(false);
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useToastAlertValidation();
     const { item } = useItem();
     
     //variables de documentos
@@ -48,7 +32,7 @@ const Documentos = ({  isConsulta }) => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [documentosData, setDocumentos] = useState([]);
-    const [key, setKey] =useState('');
+
     const navigate = useNavigate();
     const [tipoDocumentoData, setTipoDocumentos] = useState([
         { id: "ALL", nombre: "General" },

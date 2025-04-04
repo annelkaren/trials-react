@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useState, useContext } from "react";
 import { Grid } from "@mui/material";
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import keycloakConf from "../../../api/keycloakConf";
 import FormSentenciaPublica from "./Form/FormSentenciaPublica";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchCarpetaSentencia } from '../../../shared/services/CarpetaService';
 import { createSentenciaPublica } from '../../../shared/services/DocumentoService';
@@ -13,7 +12,6 @@ import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 
 export default function SentenciaPublica() {
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
@@ -55,13 +53,13 @@ export default function SentenciaPublica() {
   const handleSubmitFEJ = async () => {
     if(bandValidate){
       if(!isButtonCuestionario){
-        showSnackbar('Falta completar el cuestionario', 'error');
+        showAlertValidate('Falta completar el cuestionario', 'error');
         
         return;
       }
       
       if(!isButtonArchivo){
-        showSnackbar('Falta añadir archivo', 'error');
+        showAlertValidate('Falta añadir archivo', 'error');
 
         return;
       }
@@ -79,7 +77,7 @@ export default function SentenciaPublica() {
         return;
       }
       setErrorMessages({});
-      showSnackbar('Falta validar expediente, año', 'error');
+      showAlertValidate('Falta validar expediente, año', 'error');
     }  
 
   };
@@ -124,7 +122,7 @@ export default function SentenciaPublica() {
 
     } catch (error) {
       setBandValidate(false);
-      showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
+      showAlertValidate('No existe expediente relacionado con la información ingresada', 'error');
     }
   };
 
@@ -135,10 +133,10 @@ export default function SentenciaPublica() {
       await createSentenciaPublica(token, formData.idDocumento, formData.archivo);
 
       clearFields();
-      showSnackbar("Sentencia pública guardada exitosamente.", "success");
+      showAlertValidate("Sentencia pública guardada exitosamente.", "success");
     } catch (error) {
       console.error("Error al guardar Sentencia publica.");
-      showSnackbar("¡Algo salió mal!", "error");
+      showAlertValidate("¡Algo salió mal!", "error");
     }
     setModalOpen(false);
   };

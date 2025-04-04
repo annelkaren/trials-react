@@ -1,14 +1,7 @@
 import { useState, useContext } from "react";
 import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
+  Box, Paper, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow, IconButton
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../../assets/Glosario";
@@ -16,12 +9,12 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { deleteParticipante } from "../../../BandejaAsignadosService";
 import keycloakConf from "../../../../../../api/keycloakConf";
 import ConfirmationDialog from "../../../../../../components/Alert/ConfirmationDialog";
-import ToastAlertDelete from "../../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import { useNavigate } from 'react-router-dom';
 import NotificationModal from "../../../../../../components/Modal/TipoNotificacion";
 import QuizIcon from '@mui/icons-material/Quiz';
 import { ModalRegistroPrueba } from "../../../../../../components/ModalPruebas/ModalPruebas";
 import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
+import { useToastAlertValidation } from "../../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const [openTipoPrueba, setOpenTipoPrueba] = useState(false);
@@ -30,13 +23,9 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState('success');
   const [actorToDelete, setActorToDelete] = useState(null);
   const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
-
-  console.log(isDisabled);
+  const { showSnackbar } = useToastAlertValidation();
   let isEdit = false;
 
   const handleOpen = (personId) => {
@@ -51,14 +40,12 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
 
   const handleClose = () => {
     setOpen(false);
-    setOpenTipoPrueba(false); 
+    setOpenTipoPrueba(false);
   };
 
   const handleDeleteClick = (id, tipo, rol) => {
     if (rol === 'PRINCIPAL') {
-      setToastMessage("No es posible eliminar a este participante");
-      setToastType("error");
-      setToastOpen(true);
+      showSnackbar("No es posible eliminar a este participante", "error");
     } else {
       const message = `El "${tipo}" seleccionado será permanentemente eliminado del sistema.`;
       setDialogMessage(message);
@@ -72,24 +59,16 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
     try {
       await deleteParticipante(token, actorToDelete);
       onDelete(actorToDelete);
-      setToastMessage("Actor eliminado con éxito");
-      setToastType("success");
+      showSnackbar("Actor eliminado con éxito", "success");
+
     } catch (error) {
-      setToastMessage("El actor no fue eliminado");
-      setToastType("error");
+      showSnackbar("El actor no fue eliminado", "error");
     }
-    setToastOpen(true);
     setDialogOpen(false);
   };
 
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
 
   const handleRowEditClick = (personaId, isEdit) => {
     isEdit = true;
@@ -172,7 +151,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
           personId={selectedPersonId}
           isDisabled={isDisabled}
         />
-         <ModalRegistroPrueba
+        <ModalRegistroPrueba
           open={openTipoPrueba}
           handleClose={handleClose}
           personId={selectedPersonId}
@@ -187,16 +166,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
         message={dialogMessage}
       />
 
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
-      />
-
-
     </>
-
 
   );
 };

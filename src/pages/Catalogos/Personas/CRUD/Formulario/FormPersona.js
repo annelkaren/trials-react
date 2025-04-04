@@ -14,8 +14,6 @@ import { fetchEstadoCivil } from '../../../../../shared/services/EstadoCivilServ
 import { fetchJuzgados } from '../../../../../shared/services/JuzgadosService';
 import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../../shared/services/EstadosService';
 import { fetchRoles, fetchRolesByUserId } from '../../../../../shared/services/RolesService';
-import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateCurp } from '../../../../../components/CURP/validationCurp'
 import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../../components/Caracteres/caracteresEspeciales';
@@ -33,9 +31,7 @@ function intersection(a, b) {
 
 const FormPersona = ({ token, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useToastAlertValidation();
   const [escolaridades, setEscolaridades] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
   const [estadoCivilList, setEstadoCivil] = useState([]);
@@ -385,7 +381,7 @@ const FormPersona = ({ token, onEdit }) => {
       telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
       centroTrabajo: { required: true }
     };
-    const errors = validateFields(persona, rules, showAlertValidate);
+    const errors = validateFields(persona, rules, showSnackbar);
 
     const tabFieldsMap = {
 
@@ -463,7 +459,7 @@ const FormPersona = ({ token, onEdit }) => {
       if (persona.id) {
         try {
           const response = await updatePersona(token, formData);
-          showUpdateSnackbar('Registro actualizado con éxito', 'success');
+          showSnackbar('Registro actualizado con éxito', 'success');
           navigate('/api/core/personas');
         } catch (error) {
           if (error.response) {

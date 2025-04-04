@@ -1,10 +1,10 @@
 import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
 import { useState, useRef } from "react";
 import { createDocument } from "./DigitalizacionService";
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 import Acciones from "../../../../components/Acciones/Acciones";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const Digitalizacion = ({ registro, token, onClose }) => { 
   const [formData, setFormData] = useState({
@@ -15,15 +15,15 @@ const Digitalizacion = ({ registro, token, onClose }) => {
     file: "",
   });
 
-  const { showSnackbar } = useToastAlert();
   const [dialogOpen, setDialogOpen] = useState(false);
   const fileInputRef = useRef(null);
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!formData.file.name) {
-      showSnackbar('Por favor, cargue un archivo PDF antes de guardar.', 'error');
+      showAlertValidate('Por favor, cargue un archivo PDF antes de guardar.', 'error');
       return;
     }
 
@@ -33,11 +33,11 @@ const Digitalizacion = ({ registro, token, onClose }) => {
 
     try {
       await createDocument(token, dataSend, formData.id);
-      showSnackbar('Registro guardado con éxito', 'success');
+      showAlertValidate('Registro guardado con éxito', 'success');
       onClose(); // Cierra el componente al guardar
     } catch (error) {
       console.error("Error al guardar el documento:", error);
-      showSnackbar('¡Algo salió mal!', 'error');
+      showAlertValidate('¡Algo salió mal!', 'error');
     }
   };
 
@@ -57,11 +57,11 @@ const Digitalizacion = ({ registro, token, onClose }) => {
     if (!file) return;
 
     if (file.size > 50 * 1024 * 1024) {
-      showSnackbar('El archivo debe ser menor a 50 MB', 'error');
+      showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
       return;
     }
     if (file.type !== "application/pdf") {
-      showSnackbar("Solo se permiten archivos PDF.", "error");
+      showAlertValidate("Solo se permiten archivos PDF.", "error");
       return;
     }
 

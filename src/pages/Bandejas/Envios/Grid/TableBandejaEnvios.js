@@ -6,7 +6,6 @@ import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../../api/keycloakConf";
 import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "../BandejaEnviosService";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import ModalCambioEstatusEnvios from "./ModalCambioEstatusEnvios";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ModalDigitalizacionOCP from "./ModalDigitalizacionOCP";
@@ -15,6 +14,7 @@ import SendIcon from '@mui/icons-material/Send';
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const TableBandejaEnvios = ({
     pageable,
@@ -34,7 +34,7 @@ const TableBandejaEnvios = ({
     const [mensajeroSeleccionado, setMensajeroSeleccionado] = useState(null);
     const [estatusDisponibles, setEstatusDisponibles] = useState([]);
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useToastAlertValidation();
     const [modalCambioEstatusEnviosOpen, setModalCambioEstatusEnviosOpen] = useState(false);
     const [fileDigitalizacion, setFileDigitalizacion] = useState();
 

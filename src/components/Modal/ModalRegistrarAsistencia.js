@@ -5,7 +5,7 @@ import keycloakConf from "../../api/keycloakConf";
 import fetchListTipoPartes from "../../pages/Catalogos/TipoPartes/TipoPartesService";
 import fetchIdentificaciones from "../../shared/services/IdentificacionService";
 import { registrarAsistencia } from "../../shared/services/AsistenciaAudienciaService";
-import { useToastAlert } from "../Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertValidation } from "../Alert/ToastAlertValidation/ToastAlertValidation";
 
 const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
   const { getToken } = useContext(keycloakConf);
@@ -15,25 +15,25 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
   const [documento, setDocumento] = useState([]);
   const [selectedDocumento, setSelectedDocumento] = useState("");
   const [errors, setErrors] = useState({ tipo: false, documento: false });
-  const { showSnackbar } = useToastAlert();
   const [file, setFile] = useState(null);
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
-  
+
     if (selectedFile.size > 50 * 1024 * 1024) {
-      showSnackbar('El archivo debe ser menor a 50 MB', 'error');
+      showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
       return;
     }
-  
+
     if (selectedFile.type !== "application/pdf") {
-      showSnackbar('Solo se permiten archivos PDF.', 'error');
+      showAlertValidate('Solo se permiten archivos PDF.', 'error');
       return;
     }
-  
+
     setFile(selectedFile);
   };
 
@@ -68,34 +68,34 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
 
   const handleRegistrarAsistencia = async () => {
     if (!validateFields()) return;
-  
+
     if (!file) {
-      showSnackbar('Por favor, carga un archivo PDF para registrar la asistencia.', 'error');
+      showAlertValidate('Por favor, carga un archivo PDF para registrar la asistencia.', 'error');
       return;
     }
-  
+
     const asistenciaAudienciaRecord = {
       idPersonaDocumento: participante?.id,
       idAudiencia: item?.id,
       idDocumentoIdentificacion: selectedDocumento,
     };
-  
+
     try {
       await registrarAsistencia(token, asistenciaAudienciaRecord, file);
       navigate(`/api/bandeja/audiencias`);
-      showSnackbar(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
+      showAlertValidate(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
       onClose();
     } catch (error) {
       console.error('Error al registrar asistencia:', error);
-      showSnackbar(`Hubo un error al registrar la asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`, 'error');
+      showAlertValidate(`Hubo un error al registrar la asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`, 'error');
     }
   };
-  
+
 
   useEffect(() => {
     loadTipos();
     loadIdentificaciones();
-  },[item, token]);
+  }, [item, token]);
 
   useEffect(() => {
     if (open) {
@@ -109,17 +109,17 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
   const handleSelectChange = (event) => {
     const value = event.target.value;
     setSelectedTipo(value);
-  
+
     setErrors((prevErrors) => ({
       ...prevErrors,
       tipo: !value,
     }));
   };
-  
+
   const handleSelectDocumentoChange = (event) => {
     const value = event.target.value;
     setSelectedDocumento(value);
-  
+
     setErrors((prevErrors) => ({
       ...prevErrors,
       documento: !value,

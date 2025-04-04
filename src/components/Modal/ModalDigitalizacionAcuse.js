@@ -3,8 +3,6 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
-
 
 const style = {
     position: 'absolute',
@@ -21,12 +19,10 @@ const style = {
 const DigitalizarAcuseModal = ({
     isOpen,
     handleClose,
-    formData,
     fileInputRefAcuse,
     handleSaveAcuseFile,
     errors
 }) => {
-    const { showSnackbar } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const [formDataTemp, setFormDataTemp] = useState({
         acuseFile: "",
@@ -39,11 +35,11 @@ const DigitalizarAcuseModal = ({
         const file = event.target.files[0];
         if (!file) return;
         if (file.size > 50 * 1024 * 1024) {
-            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
+            showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
             return;
         }
         if (file.type !== "application/pdf") {
-            showSnackbar("Solo se permiten archivos PDF.", "error");
+            showAlertValidate("Solo se permiten archivos PDF.", "error");
             return;
         }
 

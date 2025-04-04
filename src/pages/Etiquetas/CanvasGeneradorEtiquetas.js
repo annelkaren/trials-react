@@ -1,7 +1,6 @@
 import { Box, Button, FormControl, Grid, Paper, TextField } from "@mui/material";
 import { useContext, useEffect, useRef, useState } from "react";
 import { getQrPorCasilla } from "./GeneradorEtiquetasService";
-import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import keycloakConf from "../../api/keycloakConf";
 import { onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
@@ -14,8 +13,7 @@ const CanvasGeneradorEtiquetas = () => {
     const CELL_HEIGHT = 45;
     const canvasRef = useRef(null);
     const [selectedCell, setSelectedCell] = useState(null);
-    const { showSnackbar } = useToastAlert();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useToastAlertValidation();
     const [formData, setFormData] = useState({
         expediente: "",
         year: ""
@@ -106,7 +104,7 @@ const CanvasGeneradorEtiquetas = () => {
             'year': { required: true }
         }
 
-        const errores = validateFields(formData, rules, showAlertValidate);
+        const errores = validateFields(formData, rules, showSnackbar);
         setErrors(errores);
 
        

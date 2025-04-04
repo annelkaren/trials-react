@@ -1,11 +1,11 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { createLista } from '../NotificacionService';
 import keycloakConf from '../../../api/keycloakConf';
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import ModalTurnado from '../../../components/ModalTurnarPersonalJuzgado/ModalTurnar';
 import { getNotificacionesTurnado } from '../NotificacionService';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const style = {
   position: 'absolute',
@@ -24,20 +24,14 @@ const style = {
 const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, selectedIds, loadNotificacionData, data }) => {
   const [selectedDate, setSelectedDate] = useState('');
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlert();
-
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [openModal, setOpenModal] = useState(false);
   const [modalData, setModalData] = useState([]);
 
 
-  const handleRefresh = () => {
-    loadNotificacionData();
-  };
+  const handleRefresh = () => loadNotificacionData();
 
-  const handleCloseModal = (event, modal = "") => {
-    setOpenModal(false);
-  };
-
+  const handleCloseModal = () => setOpenModal(false);
 
   const handleOpenModal = (filteredData, modal = ""  ) => {
     setModalData(filteredData);
@@ -47,7 +41,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
   const handleConfirm = async () => {
 
     if (!selectedDate) {
-      showSnackbar('Seleccione una fecha de vencimiento.', 'error');
+      showAlertValidate('Seleccione una fecha de vencimiento.', 'error');
       return;
     }
 
@@ -64,7 +58,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
       loadNotificacionData();
       handleSave();
       handleClose();
-      showSnackbar('Lista creada exitosamente.', 'success');
+      showAlertValidate('Lista creada exitosamente.', 'success');
 
       const filteredData = data.content.reduce((acc, item) => { 
         if (selectedIds.includes(item.id)) { acc.push(item); } return acc; 
@@ -84,7 +78,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
         }
 
     } catch (error) {
-      showSnackbar('Error al crear la lista', 'error');
+      showAlertValidate('Error al crear la lista', 'error');
     }
   };
 

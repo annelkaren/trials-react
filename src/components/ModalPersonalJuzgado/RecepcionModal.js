@@ -1,9 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Button, FormControl, Select, MenuItem, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
+import { Modal, Box, Button, FormControl, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
 import { getAllConceptos } from '../../shared/services/ConceptosService';
-import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
 const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     const [conceptos, setConceptos] = useState([]);
@@ -11,7 +9,6 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     const [error, setError] = useState(null);
     const [selectedConcepto, setSelectedConcepto] = useState("");
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlert();
 
     const token = getToken();
 

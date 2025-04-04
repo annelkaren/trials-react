@@ -19,8 +19,8 @@ import Digitalizacion from "../../../Bandeja/AccionesRapidas/Digitalizacion/Digi
 import { useState } from "react";
 import { getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { hasPermission, hasRole } from "../../../../shared/Util";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const BandejaTable = ({
   bandejas,
@@ -33,7 +33,7 @@ const BandejaTable = ({
   rowsPerPage,
   setRowsPerPage,
 }) => {
-  const { showSnackbar } = useToastAlert();
+  const { showSnackbar } = useToastAlertValidation();
   //States para cambiar a acciones rapidas.
   const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
 

@@ -1,27 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import {
-    Autocomplete,
-    FormControl,
-    FormControlLabel,
-    FormHelperText,
-    Grid,
-    TextField,
-    Checkbox
-} from '@mui/material';
+import { Autocomplete, FormControl, FormControlLabel, FormHelperText,
+    Grid, TextField, Checkbox } from '@mui/material';
 import { create, fetchById, update } from '../BloqueService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
 const FormBloque = ({token, onAdd, onEdit}) => {
     const navigate = useNavigate();
-    const { showSnackbar, showConfirmDialog } = useToastAlert(); 
-    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+
+    const { showSnackbar } = useToastAlertValidation();
     const [formData, setFormData] = useState({
         id: '',
         horaInicial: '',
@@ -115,7 +105,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
             estado: { required: true }
         };
 
-        const errors = validateFields(formData, rules, showAlertValidate);
+        const errors = validateFields(formData, rules, showSnackbar);
 
         // Validar que las horas estén dentro del rango permitido
         const validTimeRange = generateTimeOptions('08:00', '18:00'); // Cambié el rango final a 18:00
@@ -141,7 +131,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
         try {
             if (formData.id) {
                 await update(token, formDataToSubmit);
-                showUpdateSnackbar('Registro actualizado con éxito', 'success');
+                showSnackbar('Registro actualizado con éxito', 'success');
             } else {
                 await create(token, formDataToSubmit);
                 showSnackbar('Registro guardado con éxito', 'success');

@@ -1,8 +1,6 @@
 import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useContext, useRef } from "react";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
@@ -14,14 +12,14 @@ import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion"
 import { generarFolio } from "./RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [errors, setErrors] = useState({});
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useToastAlertValidation();
     const { getToken } = useContext(keycloakConf);
     const [carpeta, setCarpeta] = useState({});
     const references = useRef(); //refierencias hacia las importaciones
@@ -153,7 +151,7 @@ const RegistroOficios = () => {
             }
 
             let response = await generarFolio(getToken(), dataSend);
-            showAlertValidate('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
+            showSnackbar('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
             item ? navigate('/api/bandeja/expediente', {
                 state: {
                     item: item,
@@ -183,7 +181,7 @@ const RegistroOficios = () => {
             juzgado: { required: true }
         }
 
-        const errores = validateFields(formdata, rulesExpediente, showAlertValidate);
+        const errores = validateFields(formdata, rulesExpediente, showSnackbar);
         setErrors(errores);
 
         if (Object.keys(errores).length === 0) {
@@ -201,12 +199,12 @@ const RegistroOficios = () => {
                     demandado: response.demandado
                 });
                 if (imprimirMensaje) {
-                    showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                    showSnackbar("Expediente encontrado", "success", "Validación exitosa");
                     todayDefault();
                 }
             } catch (error) {
                 setCarpeta({});
-                showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
+                showSnackbar('Expediente inexistente.', 'error', 'Error en la validación');
             }
         }
     }
@@ -221,7 +219,7 @@ const RegistroOficios = () => {
             fechaEmision: { required: true }
         }
 
-        let validationErrors = validateFields(formdata, rules, showAlertValidate);
+        let validationErrors = validateFields(formdata, rules, showSnackbar);
 
         if (formdata.institucionId === "otra") {
             validationErrors.institucionId = "Seleccione una opción correcta"

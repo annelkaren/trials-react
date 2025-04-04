@@ -5,8 +5,6 @@ import {
 import { useNavigate } from 'react-router-dom';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { fetchMaterias } from '../../Materias/MateriasService';
@@ -19,9 +17,7 @@ import { updateConceptos } from '../ConceptoService';
 
 export default function FormConcepto({ onAdd, onEdit }) {
     const navigate = useNavigate();
-    const { showSnackbar } = useToastAlert();
-    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useToastAlertValidation();
 
     const [formData, setFormData] = useState({
         concepto: '',
@@ -112,7 +108,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
             materiaId: { required: true }
         };
 
-        const errors = validateFields(formData, rules, showAlertValidate);
+        const errors = validateFields(formData, rules, showSnackbar);
         if (Object.keys(errors).length > 0) {
             setErrorMessages(errors);
             return;

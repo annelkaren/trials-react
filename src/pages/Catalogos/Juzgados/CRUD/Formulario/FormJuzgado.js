@@ -1,22 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
-  TextField,
-  Grid,
-  FormHelperText,
-  FormControlLabel,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  Checkbox
+  TextField, Grid, FormHelperText, FormControlLabel,
+  MenuItem, Select, InputLabel, FormControl, Checkbox
 } from '@mui/material';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
 import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService'; 
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
-import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
 import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
@@ -25,9 +16,7 @@ import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
+  const { showSnackbar } = useToastAlertValidation();
 
   const [juzgado, setJuzgado] = useState({
     id: '',
@@ -184,7 +173,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       instanciaJuzgado: { required: !esExhorto },
     };
 
-    const errors = validateFields(juzgado, rules, showAlertValidate);
+    const errors = validateFields(juzgado, rules, showSnackbar);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
@@ -228,7 +217,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           return;
         }
         await updateJuzgado(token, formData);
-        showUpdateSnackbar('Registro actualizado con éxito', 'success');
+        showSnackbar('Registro actualizado con éxito', 'success');
       } else {
         await addJuzgado(token, formData);
         showSnackbar('Registro guardado con éxito', 'success');

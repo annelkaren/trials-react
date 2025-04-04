@@ -1,22 +1,14 @@
 import React from 'react';
 import {
-    Box,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Tooltip
-} from '@mui/material';
+    Box, Paper, Table, TableBody, TableCell, TableContainer,
+    TableHead, TableRow, Tooltip } from '@mui/material';
 import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
 import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
 import { getCaratula, getSello } from '../../Registro/Demanda/DemandaService';
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import text from '../../../assets/Glosario';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const CarpetaTable = ({
     data,
@@ -27,7 +19,7 @@ const CarpetaTable = ({
     rowsPerPage,
     setRowsPerPage
 }) => {
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useToastAlertValidation();
 
     const handleDownloadSello = async (item) => {
         try {

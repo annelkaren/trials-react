@@ -3,11 +3,10 @@ import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from 
 import { getSello } from "../Registro/Demanda/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
 import KeycloakConf from "../../api/keycloakConf";
-import { useLocation, useNavigate } from "react-router-dom";
+import {  useNavigate } from "react-router-dom";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNames, onlyAlphaNumericSpace } from "../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
-import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 // Formularios
@@ -31,7 +30,6 @@ import Acciones from "../../components/Acciones/Acciones";
 
 export default function RegistrosAntiguos({  isEditable }) {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
@@ -191,13 +189,13 @@ export default function RegistrosAntiguos({  isEditable }) {
       const errorMessage = `El anexo ${errors.join(
         ", "
       )} debe tener al menos 3 caracteres.`;
-      showSnackbar(errorMessage, "error");
+      showAlertValidate(errorMessage, "error");
       return;
     } else if (errors.length > 0) {
       const errorMessage = `Los anexos ${errors.join(
         ", "
       )} deben tener al menos 3 caracteres.`;
-      showSnackbar(errorMessage, "error");
+      showAlertValidate(errorMessage, "error");
       return;
     }
 
@@ -210,7 +208,7 @@ export default function RegistrosAntiguos({  isEditable }) {
     if (!isError) {
       handleSubmit(e);
     } else {
-      showSnackbar("Por favor, carga el archivo antes de continuar", "error");
+      showAlertValidate("Por favor, carga el archivo antes de continuar", "error");
     }
   };
 
@@ -228,13 +226,13 @@ export default function RegistrosAntiguos({  isEditable }) {
     };
 
     if (!file) {
-      showSnackbar("Por favor, carga el archivo antes de continuar", "error");
+      showAlertValidate("Por favor, carga el archivo antes de continuar", "error");
       return;
     }
     try {
       let documento = await createDemandaAntigua(token, nuevoDocumento, file);
 
-      showSnackbar("Demanda generada con éxito", "success");
+      showAlertValidate("Demanda generada con éxito", "success");
       setActorFisica(initialActorFisica);
       setActorMoral(initialActorMoral);
       setDemandadoFisica(initialDemandadoFisica);
@@ -252,9 +250,9 @@ export default function RegistrosAntiguos({  isEditable }) {
       link.click();
     } catch (error) {
       if (error.response && error.response.data[0]) {
-        showSnackbar(error.response.data[0].message, "error");
+        showAlertValidate(error.response.data[0].message, "error");
       } else {
-        showSnackbar("¡Algo salió mal!", "error");
+        showAlertValidate("¡Algo salió mal!", "error");
       }
     }
 

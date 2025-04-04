@@ -4,16 +4,15 @@ import { validateFields } from "../../../../components/Alert/ValidationRequired/
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
 import keycloakConf from "../../../../api/keycloakConf";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { createAudiencia, getSalasAll, getTipoAudiencias, reprogramarAudiencia, getAgendaSala } from "../BandejaAudienciasService";
+import {  getSalasAll, getTipoAudiencias, reprogramarAudiencia, getAgendaSala } from "../BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
 import CalendarComponent from "../../../../components/Calendario/calendario";
 
 const ReprogramarAudiencia = () => {
-  const { showSnackbar } = useToastAlert();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+
+  const { showSnackbar } = useToastAlertValidation();
   const [errorMessages, setErrorMessages] = useState({});
   const [juzgados, setJuzgados] = useState([]);
   const [salas, setSalas] = useState([]);
@@ -175,7 +174,7 @@ const ReprogramarAudiencia = () => {
     const errores = validateFields(
       formData,
       rulesExpediente,
-      showAlertValidate
+      showSnackbar
     );
 
     setErrorMessages(errores);
@@ -196,11 +195,11 @@ const ReprogramarAudiencia = () => {
         });
 
         if (imprimirMensaje) {
-          showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+          showSnackbar("Expediente encontrado", "success", "Validación exitosa");
         }
       } catch (error) {
         setCarpeta({});
-        showAlertValidate("Expediente inexistente.", "error", "Error en la validación");
+        showSnackbar("Expediente inexistente.", "error", "Error en la validación");
       }
     }
   };
@@ -227,7 +226,7 @@ const ReprogramarAudiencia = () => {
       descripcion: { required: true },
     };
 
-    const errores = validateFields(formData, rules, showAlertValidate);
+    const errores = validateFields(formData, rules, showSnackbar);
 
     setErrorMessages(errores);
     if (Object.keys(errores).length === 0) {
@@ -246,11 +245,11 @@ const ReprogramarAudiencia = () => {
         const response = await reprogramarAudiencia(getToken(), dataSend);
 
         if (response.audienciaId) {
-          showAlertValidate("Audiencia reprogramada exitosamente.", "success", "Audiencia reprogramada");
+          showSnackbar("Audiencia reprogramada exitosamente.", "success", "Audiencia reprogramada");
           handleCancel();
         }
       } catch (error) {
-        showAlertValidate("Ocurrio un error.", "error", "Error al reprogramar la audiencia.");
+        showSnackbar("Ocurrio un error.", "error", "Error al reprogramar la audiencia.");
         console.log("Ocurrio un error", error);
       }
     }
@@ -286,7 +285,7 @@ const ReprogramarAudiencia = () => {
 
   const handleSalaClick = () => {
     if (salas.length === 0) {
-        showSnackbar("Debe existir una sala asociada al juzgado de la persona logueada", "error");
+      showSnackbar("Debe existir una sala asociada al juzgado de la persona logueada", "error");
     }
 };
 

@@ -4,7 +4,6 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import keycloakConf from "../../../api/keycloakConf";
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
 import { addPromocion } from '../../../shared/services/DocumentoService';
@@ -16,7 +15,6 @@ import { convertirExpediente, hasRole } from "../../../shared/Util";
 export default function Promocion() {
   const { getToken } = useContext(keycloakConf);
   const [token, setToken] = useState({});
-  const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const [errorMessages, setErrorMessages] = useState({});
   const [tipoPromocion, setTipoPromocion] = useState({ tipoPromocion: '' });
@@ -71,11 +69,11 @@ export default function Promocion() {
       const errorsAnexos = newAnexosErrors.filter((error) => error !== "");
       if (errorsAnexos.length === 1) {
         const errorMessage = `El anexo ${errorsAnexos.join(", ")} debe tener al menos 3 caracteres.`;
-        showSnackbar(errorMessage, "error");
+        showAlertValidate(errorMessage, "error");
         return;
       } else if (errorsAnexos.length > 0) {
         const errorMessage = `Los anexos ${errorsAnexos.join(", ")} deben tener al menos 3 caracteres.`;
-        showSnackbar(errorMessage, "error");
+        showAlertValidate(errorMessage, "error");
         return;
       }
 
@@ -95,7 +93,7 @@ export default function Promocion() {
         return;
       }
       setErrorMessages({});
-      showSnackbar('Falta validar expediente, año y juzgado', 'error');
+      showAlertValidate('Falta validar expediente, año y juzgado', 'error');
     }
 
   };
@@ -134,7 +132,7 @@ export default function Promocion() {
 
     } catch (error) {
       setBandValidate(false);
-      showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
+      showAlertValidate('No existe expediente relacionado con la información ingresada', 'error');
     }
   };
 
@@ -167,7 +165,7 @@ export default function Promocion() {
     };
 
     if (!file && !isOficialia) {
-      showSnackbar("Por favor, carga el archivo antes de continuar", "error");
+      showAlertValidate("Por favor, carga el archivo antes de continuar", "error");
       return;
     }
     try {
@@ -177,7 +175,7 @@ export default function Promocion() {
       
       let  documento = await addPromocion(token, nuevoDocumento, file);
 
-      showSnackbar("Promoción generada con éxito", "success");
+      showAlertValidate("Promoción generada con éxito", "success");
 
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
@@ -189,7 +187,7 @@ export default function Promocion() {
       clearFields();
     } catch (error) {
       console.error("Error al guardar promoción.");
-      showSnackbar("¡Algo salió mal!", "error");
+      showAlertValidate("¡Algo salió mal!", "error");
     }
 
     setModalOpen(false);

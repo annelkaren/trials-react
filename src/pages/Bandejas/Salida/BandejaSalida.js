@@ -1,20 +1,13 @@
-import {
-  Box,
-  Divider,
-  Grid,
-} from "@mui/material";
-
+import { Box, Divider, Grid } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import BandejaSalidaTable from "./Grid/BandejaSalidaTable";
 import ConfirmationModal from "./ConfirmationModal/ConfirmationModal";
 import Carrito from "./Carrito/Carrito";
-import ToastAlertInfo from "../../../components/Alert/ToastAlertInfo/ToastAlertInfo";
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { fetchSalidas, turnadoDocumento } from "../../../shared/services/DocumentoService";
 import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
-import { useNavigate } from "react-router-dom";
 import HeaderBandejaSalida from "./Grid/HeaderBandejaSalida";
+import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const Bandeja = () => {
   const [bandejas, setData] = useState([]);
@@ -26,16 +19,12 @@ const Bandeja = () => {
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState(
-    "Ningun registro seleccionado."
-  );
-  const [toastTitle, setToastTitle] = useState("Seleccione Registros");
   const [errorMessages, setErrorMessages] = useState({});
   const [encargadosCarrito, setEncargadosCarrito] = useState([]);
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
   const [formData, setFormData] = useState({ respEntrega: null });
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
+  const { showSnackbar } = useToastAlertValidation();
 
   useEffect(() => {
     loadBandejaSalida();
@@ -65,35 +54,31 @@ const Bandeja = () => {
   };
 
   const handleConfirmarSalida = async () => {
-      let body = {
-        idList: cartItems.map(obj => obj.movid),
-        personaCarrito: formData.respEntrega.id
-      };
-      const token = getToken();
-      try {
-        let response = await turnadoDocumento(token, body);
-        
-        
-        let pdf = await getReporteMovimiento(token, response);
-        var blob = new Blob([pdf], { type: "application/pdf" });
-        let link = document.createElement("a");
-        link.href = window.URL.createObjectURL(blob);
-        link.target = "ReporteMovimientoSalida.pdf";
-        link.click();
+    let body = {
+      idList: cartItems.map(obj => obj.movid),
+      personaCarrito: formData.respEntrega.id
+    };
+    const token = getToken();
+    try {
+      let response = await turnadoDocumento(token, body);
 
-        setFormData({ respEntrega: null });
-        setCartItems([]);
-        setConfirmationModalOpen(false);
-        loadBandejaSalida();
-        showSnackbar('Envío de carrito exitoso', 'success');
-      } catch (error) {
-        console.error('Error al dar Salida a carrito:', error);
-        showSnackbar('¡Algo salió mal!', 'error');
-      }
-  };
 
-  const handleCloseToast = () => {
-    setToastOpen(false);
+      let pdf = await getReporteMovimiento(token, response);
+      var blob = new Blob([pdf], { type: "application/pdf" });
+      let link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.target = "ReporteMovimientoSalida.pdf";
+      link.click();
+
+      setFormData({ respEntrega: null });
+      setCartItems([]);
+      setConfirmationModalOpen(false);
+      loadBandejaSalida();
+      showSnackbar('Envío de carrito exitoso', 'success');
+    } catch (error) {
+      console.error('Error al dar Salida a carrito:', error);
+      showSnackbar('¡Algo salió mal!', 'error');
+    }
   };
 
   const handleRemoveFromCart = (movid) => {
@@ -135,23 +120,21 @@ const Bandeja = () => {
         <Divider />
       </Box>
 
-    <Grid className="box-sombra"> 
-      <BandejaSalidaTable
-        bandejas={bandejas}
-        pageable={pageable}
-        page={page}
-        setPage={setPage}
-        rowsPerPage={rowsPerPage}
-        setRowsPerPage={setRowsPerPage}
-        loadBandejaSalida={loadBandejaSalida}
-        toastOpen={toastOpen}
-        setToastOpen={setToastOpen}
-        loading={loading}
-        cartItems={cartItems}
-        setCartItems={setCartItems}
-        setToastMessage={setToastMessage}
-        setToastTitle={setToastTitle}
-      />
+      <Grid className="box-sombra">
+        <BandejaSalidaTable
+          bandejas={bandejas}
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
+          loadBandejaSalida={loadBandejaSalida}
+          toastOpen={toastOpen}
+          setToastOpen={setToastOpen}
+          loading={loading}
+          cartItems={cartItems}
+          setCartItems={setCartItems}
+        />
       </Grid>
 
       <ConfirmationModal
@@ -162,13 +145,7 @@ const Bandeja = () => {
         formData={formData}
       />
 
-      <ToastAlertInfo
-        open={toastOpen}
-        onClose={handleCloseToast}
-        title={toastTitle}
-        message={toastMessage}
-        type={"info"}
-      />
+  
     </>
   );
 };

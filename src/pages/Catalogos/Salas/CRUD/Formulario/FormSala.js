@@ -8,8 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques } from '../../SalasService';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { create, update } from '../../SalasService';
-import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchAllJueces } from '../../../Personas/PersonasService';
 import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
@@ -19,9 +17,7 @@ import ConfirmationExit from '../../../../../components/Alert/ConfirmationExit';
 
 const FormSala = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useToastAlertValidation();
   const [isEdit, setJuzEdit] = useState({
     isEdit: 0,
     idJuez: null,
@@ -145,7 +141,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     };
 
     // Validar los campos del formulario
-    const errors = validateFields(formData, rules, showAlertValidate);
+    const errors = validateFields(formData, rules, showSnackbar);
 
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
@@ -165,7 +161,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     try {
       if (formData.id) {
         await update(token, formDataToSubmit);
-        showUpdateSnackbar('Registro actualizado con éxito', 'success');
+        showSnackbar('Registro actualizado con éxito', 'success');
       } else {
         await create(token, formDataToSubmit);
         showSnackbar('Registro guardado con éxito', 'success');

@@ -7,13 +7,13 @@ import text from '../../../assets/Glosario';
 import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
 import RecepcionModal from '../../../components/ModalPersonalJuzgado/RecepcionModal';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import RecepcionMultipleModal from '../../../components/Modal/RecepcionMultipleModal';
 import Recepcion from './Recepcion';
 import { fetchItemById } from './BandejaService';
 import keycloakConf from '../../../api/keycloakConf';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
   backgroundColor: '#8c92bc', // Color de fondo del botón
@@ -34,7 +34,7 @@ const RecepcionTable = ({
   handleRefresh,
   setBandejas
 }) => {
-  const { showSnackbar } = useToastAlert();
+  const { showSnackbar } = useToastAlertValidation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedExpediente, setSelectedExpediente] = useState(null);
   const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);

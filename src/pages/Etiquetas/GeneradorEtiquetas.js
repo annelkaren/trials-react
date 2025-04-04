@@ -1,14 +1,12 @@
-import { Alert, Box, Button, FormControl, Grid, InputLabel, MenuItem, Paper, Select } from "@mui/material";
-import { useEffect, useRef, useState } from "react";
+import { Alert, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
+import {  useState } from "react";
 import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
 import CanvasGeneradorEtiquetas from "./CanvasGeneradorEtiquetas";
 import FormGeneradorEtiquetas from "./FormGeneradorEtiquetas";
 
 
-
 const GeneradorEtiquetas = () => {
     const [tipoGeneracion, setTipoGeneracion] = useState(1);
-
 
     return (
         <>

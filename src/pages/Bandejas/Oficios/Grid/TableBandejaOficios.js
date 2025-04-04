@@ -1,17 +1,9 @@
 import {
-  Box,
-  Grid,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tooltip,
+  Box, Grid, Paper, Table,
+  TableBody, TableCell, TableContainer, TableHead,
+  TableRow, Tooltip
 } from "@mui/material";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import SearchInput from "../../../../components/Search/SearchInput";
 import BlockIcon from "@mui/icons-material/Block";
@@ -24,6 +16,7 @@ import { useContext } from "react";
 import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const TableBandejaOficios = ({
   bandejas,
@@ -39,10 +32,10 @@ const TableBandejaOficios = ({
   searchQuery,
   setSearchQuery,
 }) => {
-  const { showSnackbar } = useToastAlert();
+
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
-
+  const { showSnackbar } = useToastAlertValidation();
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
 
@@ -101,8 +94,8 @@ const TableBandejaOficios = ({
         alignItems="center"
       >
         <Box display="flex" alignItems="center">
-          <Grid sx={{marginRight:2}}>
-          <Breadcrumbs istitulo="true" className="title2" />
+          <Grid sx={{ marginRight: 2 }}>
+            <Breadcrumbs istitulo="true" className="title2" />
           </Grid>
 
           <RefreshButton onClick={loadBandeja} />
@@ -238,7 +231,7 @@ const TableBandejaOficios = ({
                             {item.estatus !== "CANCELADO" && item.bandAcuse ? (
                               <Tooltip title="Acuse cargado">
                                 <PrintIcon
-                                  style={{ marginRight: '10px' }} 
+                                  style={{ marginRight: '10px' }}
                                   className="icon-color"
                                   onClick={(event) => {
                                     event.stopPropagation();
@@ -251,12 +244,12 @@ const TableBandejaOficios = ({
                               item.bandDigitalizado ? (
                               <Tooltip title="Oficio cargado">
                                 <ApprovalIcon
-                                  style={{ marginRight: '10px' }} 
+                                  style={{ marginRight: '10px' }}
                                   className="icon-color"
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     handleShowOficio(item);
-                                    
+
                                   }}
                                 />
                               </Tooltip>
@@ -264,7 +257,7 @@ const TableBandejaOficios = ({
                             {item.estatus !== "CANCELADO" && (
                               <Tooltip title="Cancelar oficio">
                                 <BlockIcon
-                                  style={{ marginRight: '10px' }} 
+                                  style={{ marginRight: '10px' }}
                                   className="icon-color"
                                   onClick={(event) => {
                                     event.stopPropagation();

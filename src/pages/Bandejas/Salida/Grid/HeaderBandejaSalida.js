@@ -1,20 +1,12 @@
-import React, { useState, useEffect, useContext } from "react";
-import {
-  FormControl,
-  Select,
-  MenuItem,
-  InputLabel,
-  Grid,
-  Button,
-  FormHelperText,
-} from "@mui/material";
+import React, {  useEffect, useContext } from "react";
+import { FormControl, Select, MenuItem, InputLabel,
+  Grid, Button, FormHelperText } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import SearchInput from "../../../../components/Search/SearchInput";
 import keycloakConf from "../../../../api/keycloakConf";
 import { fetchEncargadosCarrito } from "../../../../shared/services/PersonasService";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const HeaderBandejaSalida = ({
@@ -32,8 +24,7 @@ const HeaderBandejaSalida = ({
 }) => {
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlert();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useToastAlertValidation();
 
   useEffect(() => {
     loadEncargadosCarrito();
@@ -53,7 +44,7 @@ const HeaderBandejaSalida = ({
     const rules = {
       respEntrega: { required: true },
     };
-    const errors = validateFields(formData, rules, showAlertValidate);
+    const errors = validateFields(formData, rules, showSnackbar);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;

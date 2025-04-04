@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Button, MenuItem, Grid, Select, FormControl, InputLabel, FormHelperText } from '@mui/material';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateFields } from '../Alert/ValidationRequired/validationRequired';
 
-const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipantes, rolesParticipantes, handleSaveParticipante, participanteSelected, handleUpdateParticipante }) => {
+const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rolesParticipantes, handleSaveParticipante, participanteSelected, handleUpdateParticipante }) => {
     const [type, setType] = useState('');
     const [role, setRole] = useState('');
     const [personType, setPersonType] = useState('');
@@ -13,7 +12,6 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, onSave, tipoParticipan
     const [maternalSurname, setMaternalSurname] = useState('');
     const [pseudonym, setPseudonym] = useState('');
     const [errors, setErrors] = useState({});
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     
     useEffect(() => {

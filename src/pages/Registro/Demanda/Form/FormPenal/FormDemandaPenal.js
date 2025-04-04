@@ -1,12 +1,10 @@
 import { useContext, useEffect, useState } from "react";
-import Acciones from "../../../../../components/Acciones/Acciones";
 import { Grid, Tab, Tabs, Box } from "@mui/material";
 import Glosario from "../../../../../assets/Glosario";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { useToastAlert } from "../../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../../api/keycloakConf";
@@ -22,7 +20,6 @@ export default function FormDemandaPenal({
 }) {
   const { getToken } = useContext(keycloakConf);
   const token = getToken();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   
@@ -196,7 +193,7 @@ export default function FormDemandaPenal({
     const response = await crearDemandaPenal(token, data);
 
     if(response.id){
-      showSnackbar("Demanda generada con éxito", "success");
+      showAlertValidate("Demanda generada con éxito", "success");
       navigate("/api/workflow/demanda");
       try {
             const sello = await getSello(token, response.id);
@@ -207,7 +204,7 @@ export default function FormDemandaPenal({
             link.click();
           } catch (error) {
             console.error("Error al generar el sello:", error);
-            showSnackbar("¡Algo salió mal al obtener el sello!", "error");
+            showAlertValidate("¡Algo salió mal al obtener el sello!", "error");
           }
     }else{
       showAlertValidate("Ha ocurrido un error al generar la demanda.", "error", "error");

@@ -6,10 +6,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import EditIcon from '@mui/icons-material/Edit';
 
 // formularios
 import Actor from "./RegistrosDemanda/Actor";
@@ -26,7 +24,6 @@ export default function FormDemanda({
   handleEditDemanda,
   demandaData,
   onSave,
-  juicioId,
   selectCambioDemanda,
   setSaveLocalStorage,
   setCerrarFuncion,
@@ -34,7 +31,6 @@ export default function FormDemanda({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { showSnackbar } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
@@ -276,13 +272,13 @@ export default function FormDemanda({
       const errorMessage = `El anexo ${errors.join(
         ", "
       )} debe tener al menos 3 caracteres.`;
-      showSnackbar(errorMessage, "error");
+      showAlertValidate(errorMessage, "error");
       return;
     } else if (errors.length > 0) {
       const errorMessage = `Los anexos ${errors.join(
         ", "
       )} deben tener al menos 3 caracteres.`;
-      showSnackbar(errorMessage, "error");
+      showAlertValidate(errorMessage, "error");
       return;
     }
 
@@ -332,7 +328,7 @@ export default function FormDemanda({
       let documento = await addDocumento(token, nuevoDocumento);
 
       navigate("/api/workflow/demanda");
-      showSnackbar("Demanda generada con éxito", "success");
+      showAlertValidate("Demanda generada con éxito", "success");
       const sello = await getSello(token, documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -342,9 +338,9 @@ export default function FormDemanda({
       localStorage.removeItem("formDemanda");
     } catch (error) {
       if (error.response && error.response.data[0]) {
-        showSnackbar(error.response.data[0].message, "error");
+        showAlertValidate(error.response.data[0].message, "error");
       } else {
-        showSnackbar("¡Algo salió mal!", "error");
+        showAlertValidate("¡Algo salió mal!", "error");
       }
     }
 

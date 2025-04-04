@@ -1,17 +1,16 @@
 import { useRef, useState } from "react";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Typography } from "@mui/material";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
-const ModalDigitalizacionOCP = ({ open, onClose, onConfirm, setFileDigitalizacion }) => {
+const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
     /*  estilos modal */
     const dialogTitleStyle = { textAlign: 'left', fontWeight: 'bold', fontSize: '22px', color: '#000000B3' };
     const dialogActionsStyle = { justifyContent: 'right' };
     const buttonStyle = { textTransform: 'none' };
 
-
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useToastAlertValidation();
     const [formDataTemp, setFormDataTemp] = useState({
         acuseFile: "",
         estatusAcuse: "",
@@ -22,7 +21,6 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm, setFileDigitalizacio
 
     const handleFileUpload = (event) => {
         const file = event.target.files[0];
-        console.log(file.size);
 
         if (!file) return;
         if (file.size > 50 * 1024 * 1024) {

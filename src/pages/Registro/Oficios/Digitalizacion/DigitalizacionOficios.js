@@ -1,12 +1,8 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
+import { Grid, Tab, Tabs } from "@mui/material";
 import keycloakConf from "../../../../api/keycloakConf";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import { useToastAlertUpdate } from "../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate";
-
-
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../RegistroOficiosService";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
@@ -25,10 +21,9 @@ const DigitalizacionOficios = () => {
     const [tabvalue, setTabValue] = useState(0);
     const { getToken } = useContext(keycloakConf);
     const [errors, setErrors] = useState({});
-    const { showSnackbar } = useToastAlert();
+
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [modalOpenPublicarOficio, setModalOpenPublicarOficio] = useState(false);
-    const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
     const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const fileInputRefAcuse = useRef(null);
     const location = useLocation();
@@ -195,13 +190,13 @@ const DigitalizacionOficios = () => {
                         oficioPublicado: "S",
                     },
                 }));
-                showAlertValidate('Oficio publicado exitosamente.', 'success', '¡Excelente!');
+                showAlertValidate('Oficio publicado exitosamente.', 'success');
             } else {
-                showSnackbar('Ha ocurrido un error', 'error');
+                showAlertValidate('Ha ocurrido un error', 'error');
             }
         } catch (error) {
             console.error("Error en el flujo de publicación del oficio:", error);
-            showSnackbar("Error inesperado al publicar el oficio.", "error");
+            showAlertValidate("Error inesperado al publicar el oficio.", "error");
         }
     };
 

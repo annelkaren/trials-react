@@ -1,13 +1,13 @@
 import React, { useState, useRef } from "react";
 import { Modal, Box, Button, Typography, Grid, Card, CardContent } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, handleCargarArchivos }) => {
   const [formData, setFormData] = useState({ file: null });
-  const { showSnackbar } = useToastAlert();
+  const { showSnackbar } = useToastAlertValidation();
   const fileInputRef = useRef(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -101,7 +101,7 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
         {/* Botón de cargar archivo */}
         <Grid container spacing={3} alignItems="center">
           <Grid item xs={12}>
-            <Button   sx={{ width: '80%' }} variant="contained" component="label" className="button-save"
+            <Button sx={{ width: '80%' }} variant="contained" component="label" className="button-save"
               startIcon={<CloudUploadIcon />}
               fullWidth>
               Cargar acta mínima PDF
@@ -111,44 +111,44 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
 
           {/* Mostrar el archivo cargado */}
           {formData.file && (
-            <Card sx={{ maxWidth: 160, margin: "0 auto", position: "relative" , marginTop: 1}}>
-  <Typography
-    variant="body4"
-    sx={{
-      position: "absolute",
-      top: 5,
-      right: 5,
-      cursor: "pointer",
-      fontWeight: "bold",
-      color: "red",
-      zIndex: 1,
-      fontSize: '16px',
-    }}
-    onClick={() => setDialogOpen(true)}
-  >
-    X
-  </Typography>
-  <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
-    <PictureAsPdfIcon sx={{ fontSize: 60, color: "black" }} />
-  </Box>
-  <CardContent sx={{ padding: 1 }}>
-    <Typography
-      variant="body2"
-      sx={{
-        color: 'blue',
-        textDecoration: 'underline',
-        cursor: 'pointer',
-        maxWidth: '150px',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-      }}
-      onClick={handleDownloadPdf}
-    >
-      {formData.file.name}
-    </Typography>
-  </CardContent>
-</Card>
+            <Card sx={{ maxWidth: 160, margin: "0 auto", position: "relative", marginTop: 1 }}>
+              <Typography
+                variant="body4"
+                sx={{
+                  position: "absolute",
+                  top: 5,
+                  right: 5,
+                  cursor: "pointer",
+                  fontWeight: "bold",
+                  color: "red",
+                  zIndex: 1,
+                  fontSize: '16px',
+                }}
+                onClick={() => setDialogOpen(true)}
+              >
+                X
+              </Typography>
+              <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
+                <PictureAsPdfIcon sx={{ fontSize: 60, color: "black" }} />
+              </Box>
+              <CardContent sx={{ padding: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'blue',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    maxWidth: '150px',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                  onClick={handleDownloadPdf}
+                >
+                  {formData.file.name}
+                </Typography>
+              </CardContent>
+            </Card>
 
           )}
         </Grid>

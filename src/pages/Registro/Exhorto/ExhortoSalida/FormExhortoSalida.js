@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
 import KeycloakConf from "../../../../api/keycloakConf.js";
@@ -18,7 +17,6 @@ function FormularioExhortoSalida() {
   const location = useLocation();
   const { item } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
   const { getToken } = useContext(KeycloakConf);
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const navigate = useNavigate();
   const [destino, setDestino] = useState({});
@@ -151,20 +149,21 @@ function FormularioExhortoSalida() {
 
       const response = await createExhortoSalida(token, nuevoDocumento, formData.archivo);
 
-      showSnackbar("Exhorto de salida generado con éxito", "success");
+      showAlertValidate("Exhorto de salida generado con éxito", "success");
 
       navigate("/api/bandeja/expediente/", { state: { item, tabnav:1 } });
     } catch (error) {
       if (error.response && error.response.data[0]) {
-        showSnackbar(error.response.data[0].message, "error");
+        showAlertValidate(error.response.data[0].message, "error");
       } else {
-        showSnackbar("¡Algo salió mal!", "error");
+        showAlertValidate("¡Algo salió mal!", "error");
       }
     } finally {
       setModalOpen(false);
     }
   };
-
+  
+  //VERIFICAR SI AUN SE USA SWEETALERT:
   const handleSubmit = async () => {
     SweetAlertSave.showSuccess();
   };

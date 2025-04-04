@@ -1,20 +1,11 @@
 import { useState, useEffect, useContext } from "react";
 import {
-  Box,
-  Paper,
-  styled,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Checkbox,
+  Box, Paper, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow, Checkbox
 } from "@mui/material";
 import keycloakConf from "../../../../api/keycloakConf";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import SendButton from "../../../../components/Button/SendButton";
 import text from "../../../../assets/Glosario";
@@ -26,6 +17,7 @@ import { acoplarPieza } from "../../../../shared/services/CarpetaService";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const TableBandejaAsignados = ({
   bandeja,
@@ -40,7 +32,7 @@ const TableBandejaAsignados = ({
   setCartItems,
   setSearchQuery,
 }) => {
-  const { showSnackbar } = useToastAlert();
+   const { showSnackbar } = useToastAlertValidation();
   const navigate = useNavigate();
   const [selected, setSelected] = useState([]);
   const [openModal, setOpenModal] = useState(false);

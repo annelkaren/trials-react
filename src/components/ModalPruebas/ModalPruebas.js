@@ -3,10 +3,10 @@ import { Modal, Box, Typography, TextField, MenuItem, Select, InputLabel, FormCo
 import CloseIcon from '@mui/icons-material/Close';
 import { fetchTipoPruebas } from '../../shared/services/tipoPruebaService';
 import keycloakConf from '../../api/keycloakConf';
-import { useToastAlert } from "../Alert/ToastAlertSave/ToastAlertSave";
 import { fetchMateriaPericial } from '../../shared/services/MateriaPericialService';
 import ConfirmationModal from '../Modal/ConfirmationModal';
 import { createAudienciaPrueba } from '../../shared/services/tipoPruebaService';
+import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
 
 export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, item }) => {
     const [tiposPrueba, setTiposPrueba] = useState([]);
@@ -17,11 +17,11 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
 
     const fileInputRef = useRef(null);
     const [file, setFile] = useState(null);
-    const { showSnackbar } = useToastAlert();
     const [openModal, setOpenModal] = useState(false);
     const [formData, setFormData] = useState([]);
     const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-  
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+
     useEffect(() => {
       if (modalOpen) {
         setFormData({
@@ -48,7 +48,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     const handleSave = async () => {
 
       if (!formData.tipoPruebaId) {
-          showSnackbar('Por favor elija un tipo de prueba', 'error');
+        showAlertValidate('Por favor elija un tipo de prueba', 'error');
           return;
       }
   
@@ -72,12 +72,12 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     
       if (selectedFile) {
         if (selectedFile.size > 50 * 1024 * 1024) {
-          showSnackbar('El archivo debe ser menor a 50 MB', 'error');
+          showAlertValidate('El archivo debe ser menor a 50 MB', 'error');
           return;
         }
     
         if (selectedFile.type !== "application/pdf") {
-          showSnackbar('Solo se permiten archivos PDF.', 'error');
+          showAlertValidate('Solo se permiten archivos PDF.', 'error');
           return;
         }
         
@@ -116,12 +116,12 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     const handleConfirmSave = async () => {
       try {
         const response = await createAudienciaPrueba(token, formData, file);
-        showSnackbar('Prueba registrada correctamente', 'success');
+        showAlertValidate('Prueba registrada correctamente', 'success');
         setShowConfirmationModal(false);
         handleClose();
       } catch (error) {
         console.error("Error al guardar la prueba", error);
-        showSnackbar('Error al registrar la prueba', 'error');
+        showAlertValidate('Error al registrar la prueba', 'error');
       }
     };
     

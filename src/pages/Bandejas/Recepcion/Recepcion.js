@@ -2,16 +2,14 @@ import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, But
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { UpdateEstatusAnexos, getDocumento } from "../Entrada/BandejaService";
-import { useNavigate, Link } from "react-router-dom";
+import {  getDocumento } from "../Entrada/BandejaService";
+import {  Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 
 const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-    const navigate = useNavigate();
+    const { showSnackbar } = useToastAlertValidation();
+
     const style = {
         position: 'absolute',
         top: '50%',
@@ -43,7 +41,6 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
 
     const handleSubmit = async () => {
 
-        const token = await getToken();
         const bodyData = {
             id: formData.id,
             anexos: formData.anexos,
@@ -53,16 +50,6 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
 
         onSave(bodyData);
 
-        //ignora esta parte ya que la reutilkizare despues
-        return;
-        try {
-            await UpdateEstatusAnexos(token, item.id, bodyData);
-            showSnackbar("Registro recibido. Revise su bandeja de asignados.", "success");
-            navigate("/api/bandeja/recepcion");
-        } catch (error) {
-            console.error("Error al actualizar el estatus de los anexos:", error);
-            showSnackbar("¡Algo salió mal!", "error");
-        }
     };
 
 

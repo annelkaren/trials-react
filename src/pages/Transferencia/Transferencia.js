@@ -1,30 +1,24 @@
 import React, { useEffect, useState, useContext } from 'react';
-
-import {
-    Typography
-} from "@mui/material";
+import { Typography } from "@mui/material";
 import KeycloakConf from '../../api/keycloakConf';
 import FormTransferencia from './Form/FormTransferencia';
 import Acciones from '../../components/Acciones/Acciones';
 import ConfirmationModal from '../../components/Modal/ConfirmationModal';
 
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { validateFields } from '../../components/Alert/ValidationRequired/validationRequired';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { fetchTransferencia } from './TransferenciaService';
 import { updateTransferencia } from './TransferenciaService';
 import { downloadTransferencia } from './TransferenciaService';
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 
 const Transferencia = () =>{
     const { getToken } = useContext(KeycloakConf);
-    const [loading, setLoading] = useState(true);
     const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
-    const { showSnackbar } = useToastAlert();
     const { showSnackbar : showAlertValidate } = useToastAlertValidation();
     const [modalOpen, setModalOpen] = useState([]);
     const [transferencia, setTransferencia] = useState({
@@ -86,7 +80,7 @@ const Transferencia = () =>{
             link.target = "ListaTransferencia.pdf";
             link.click();
         }catch (error) {
-            showSnackbar("No se pudo descargar la lista de transferencia", "error");
+            showAlertValidate("No se pudo descargar la lista de transferencia", "error");
         }
     }
 

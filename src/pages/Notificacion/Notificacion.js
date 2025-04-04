@@ -3,7 +3,6 @@ import { Box, Grid } from "@mui/material";
 import NotificacionTable from "./Grid/NotificacionTable";
 import KeycloakConf from '../../api/keycloakConf';
 import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
-import ToastAlertDelete from "../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import RefreshButton from "../../components/Button/RefreshButton";
 import SearchInput from "../../components/Search/SearchInput";
 import { findAll } from './NotificacionService';
@@ -22,9 +21,6 @@ const Notificacion = () => {
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
-    const [toastOpen, setToastOpen] = useState(false);
-    const [toastMessage, setToastMessage] = useState('');
-    const [toastType, setToastType] = useState('success');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
     const [sendRutaModal, setSendRutaModal] = useState(false);
     const [isModalDescargarListaOpen, setIsModalDescargarListaOpen] = useState(false);
@@ -146,13 +142,6 @@ const Notificacion = () => {
                 open={dialogOpen}
                 onClose={() => setDialogOpen(false)}
                 message={dialogMessage}
-            />
-
-            <ToastAlertDelete
-                open={toastOpen}
-                onClose={() => setToastOpen(false)}
-                message={toastMessage}
-                type={toastType}
             />
 
             <ConfirmAndDownloadListaModal

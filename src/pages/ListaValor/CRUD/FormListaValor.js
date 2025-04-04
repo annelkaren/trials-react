@@ -1,27 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
-  TextField,
-  Button,
-  Box,
-  Grid,
-  FormHelperText,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl
-} from '@mui/material';
+  TextField, Button, Box, Grid, FormHelperText,
+  MenuItem, Select, InputLabel, FormControl } from '@mui/material';
 import { create, update } from '../ListaValorService';
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const FormListaValor = ({ token, onAdd, onEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert(); 
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
-  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+  const { showSnackbar } = useToastAlertValidation();
   const [data, setData] = useState({
     id: '',
     nombre: '',
@@ -67,7 +55,7 @@ const FormListaValor = ({ token, onAdd, onEdit }) => {
       estado: { required: true }
     };
 
-    const errors = validateFields(data, rules, showAlertValidate);
+    const errors = validateFields(data, rules, showSnackbar);
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
@@ -81,7 +69,7 @@ const FormListaValor = ({ token, onAdd, onEdit }) => {
     try {
       if (data.id) {
         await update(token, formData);
-        showUpdateSnackbar('Registro actualizado con éxito', 'success');
+        showSnackbar('Registro actualizado con éxito', 'success');
       } else {
         await create(token, formData);
         showSnackbar('Registro guardado con éxito', 'success');

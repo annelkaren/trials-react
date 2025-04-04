@@ -5,23 +5,18 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import keycloakConf from "../../../../api/keycloakConf";
 import FormExpedienteJuzgado from "../../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { updateAnexos, fetchInfoPromocion } from '../../../../shared/services/DocumentoService';
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  onlyAlphaNumericSpace,
-} from "../../../../components/Caracteres/caracteresEspeciales";
+import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import { getSello } from "../../Demanda/DemandaService";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 export default function EditPromocion() {
   const { getToken } = useContext(keycloakConf);
   const location = useLocation();
   const navigate = useNavigate();
   const { documentoId } = location.state || {};
-  const { showSnackbar } = useToastAlert();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
   const [anexos, setAnexos] = useState([]);
@@ -30,6 +25,7 @@ export default function EditPromocion() {
   const [loading, setLoading] = useState(true);
   const anexoRefs = useRef([]);
   const irAruta = '/api/bandeja/entrada';
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const [formData, setFormData] = useState({
     expediente: "",
@@ -79,7 +75,7 @@ export default function EditPromocion() {
     if (documentoId && token) {
       try {
         await updateAnexos(token, documentoId, anexos, formData?.razonEdicion);
-        showUpdateSnackbar('Registro actualizado con éxito', 'success');
+        showAlertValidate('Registro actualizado con éxito', 'success');
         
         const sello = await getSello(token, documentoId);
         var blob = new Blob([sello], { type: "application/pdf" });
@@ -90,7 +86,7 @@ export default function EditPromocion() {
 
         navigate("/api/bandeja/entrada");
       } catch (error) {
-        showSnackbar('¡Algo salió mal!', 'error');
+        showAlertValidate('¡Algo salió mal!', 'error');
       }
     }
   };

@@ -3,7 +3,6 @@ import { useContext, useState } from "react";
 import { onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
 import { useToastAlertValidation } from "../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { useToastAlert } from "../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { getQRPrueba } from "./GeneradorEtiquetasService";
 import keycloakConf from "../../api/keycloakConf";
 const FormGeneradorEtiquetas = () => {
@@ -13,8 +12,7 @@ const FormGeneradorEtiquetas = () => {
         year: ""
     });
     const [errors, setErrors] = useState([]);
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-     const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useToastAlertValidation();
      const { getToken } = useContext(keycloakConf);
     const handleChangeField = (e) => {
         const { name, value } = e.target;
@@ -53,7 +51,7 @@ const FormGeneradorEtiquetas = () => {
             'year': { required:true }
         }
 
-        const errores = validateFields(formData, rules, showAlertValidate);
+        const errores = validateFields(formData, rules, showSnackbar);
         setErrors(errores);
         if(Object.keys(errores).length === 0){
             handleGenerarDocumento();

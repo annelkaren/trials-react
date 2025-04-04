@@ -1,10 +1,9 @@
 import React, { useContext, useEffect, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete, InputLabelProps} from "@mui/material";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete} from "@mui/material";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
 import keycloakConf from "../../../../api/keycloakConf";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import Acciones from "../../../../components/Acciones/Acciones";
 import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
@@ -12,12 +11,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { validateDisponibilidadSala } from "../BandejaAudienciasService";
 import CalendarComponent from "../../../../components/Calendario/calendario";
 import { checkDiaInhabil } from "../BandejaAudienciasService";
-import moment from "moment";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 
 const FormularioAudiencia = () => {
-    const { showSnackbar } = useToastAlert();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useToastAlertValidation();
     const [errorMessages, setErrorMessages] = useState({});
     const [juzgados, setJuzgados] = useState([]);
     const [salas, setSalas] = useState([]);
@@ -142,7 +139,7 @@ const FormularioAudiencia = () => {
             juzgado: { required: true }
         }
 
-        const errores = validateFields(formData, rulesExpediente, showAlertValidate);
+        const errores = validateFields(formData, rulesExpediente, showSnackbar);
 
         setErrorMessages(errores);
 
@@ -162,12 +159,12 @@ const FormularioAudiencia = () => {
                 });
 
                 if (imprimirMensaje) {
-                    showAlertValidate("Expediente encontrado", "success", "Validación exitosa");
+                    showSnackbar("Expediente encontrado", "success", "Validación exitosa");
                 }
 
             } catch (error) {
                 setCarpeta({});
-                showAlertValidate('Expediente inexistente.', 'error', 'Error en la validación');
+                showSnackbar('Expediente inexistente.', 'error', 'Error en la validación');
             }
         }
     }
@@ -231,16 +228,16 @@ const FormularioAudiencia = () => {
             descripcion: { required: true }
         }
 
-        const errores = validateFields(formData, rules, showAlertValidate);
+        const errores = validateFields(formData, rules, showSnackbar);
         const isDiaInhabil = await validarDiaInhabil(formData.fecha, formData.juzgado.id);
         
         if (isDiaInhabil) {
-            showAlertValidate("El día seleccionado es inhabil. Por favor elija otro día.", "error");
+            showSnackbar("El día seleccionado es inhabil. Por favor elija otro día.", "error");
             return;
         }
 
         if (conflict) {
-            showAlertValidate("No se puede guardar la audiencia debido a un conflicto en la fecha y hora. Horarios traslapados.", "error");
+            showSnackbar("No se puede guardar la audiencia debido a un conflicto en la fecha y hora. Horarios traslapados.", "error");
             return;
         }
 
@@ -259,12 +256,12 @@ const FormularioAudiencia = () => {
             try {
                 const response = await createAudiencia(getToken(), dataSend);
                 if (response.audienciaId) {
-                    showAlertValidate("Audiencia creada exitosamente.", "success", "Audiencia creada");
+                    showSnackbar("Audiencia creada exitosamente.", "success", "Audiencia creada");
                     handleCancel();
                 }
 
             } catch (error) {
-                showAlertValidate('Ocurrio un error.', 'error', 'Error en la creación de la audiencia.');
+                showSnackbar('Ocurrio un error.', 'error', 'Error en la creación de la audiencia.');
                 console.log("Ocurrio un error", error);
 
             }

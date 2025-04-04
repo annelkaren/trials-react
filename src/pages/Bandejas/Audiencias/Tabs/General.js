@@ -6,9 +6,9 @@ import { fetchSalasbyJuzgado } from "../../../Catalogos/Salas/SalasService";
 import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima ,audienciaTabGeneral, getActaMinima } from "../../../../shared/AudienciasService";
 import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
 import { fetchDesahogoAudiencias } from "../../../../shared/services/DesahogoAudienciaService";
-import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 
 const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const { getToken } = useContext(keycloakConf);
@@ -29,7 +29,7 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const [selectedValues, setSelectedValues] = useState([]);
   const [selectedMotivoRetraso, setSelectedMotivoRetraso] = useState("");
   const [selectedParteNoPresentada, setSelectedParteNoPresentada] = useState("");
-  const { showSnackbar } = useToastAlert();
+  const { showSnackbar } = useToastAlertValidation();
   const [selectedItem, setSelectedItem] = useState(null);
   const isTab = false;
   const [isModalOpen, setIsModalOpen] = useState(false);

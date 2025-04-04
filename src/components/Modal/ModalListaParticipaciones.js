@@ -1,17 +1,15 @@
 import { useContext, useState, useEffect, useRef } from "react";
 import { Modal, Typography, Box, IconButton, Divider, Card, CardContent, TextField, CircularProgress, Button } from "@mui/material";
 import keycloakConf from "../../api/keycloakConf";
-import { useToastAlert } from "../Alert/ToastAlertSave/ToastAlertSave";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import EditIcon from "@mui/icons-material/Edit";
 import { fetchComentariosByPersonaDocumento, createComentario, updateComentario } from "../../shared/services/ComentariosAsistentesService";
+import { useToastAlertValidation } from "../Alert/ToastAlertValidation/ToastAlertValidation";
 
 const ModalListaParticipaciones = ({ open, onClose, participante }) => {
   const { getToken } = useContext(keycloakConf);
   const token = getToken();
-  const { showSnackbar } = useToastAlert();
-
   const [comentarios, setComentarios] = useState([]);
   const [nuevoComentario, setNuevoComentario] = useState("");
   const [comentarioEditado, setComentarioEditado] = useState(null);
@@ -20,6 +18,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
   const [loadingComentarios, setLoadingComentarios] = useState(false);
   const comentariosRefs = useRef({});
   const [scrollToEnd, setScrollToEnd] = useState(false);
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   useEffect(() => {
     if (open && participante) {
@@ -30,14 +29,14 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
           setComentarios(data.content);
           setScrollToEnd(true);
         } catch (error) {
-          showSnackbar("Error al cargar los comentarios", "error");
+          showAlertValidate("Error al cargar los comentarios", "error");
         } finally {
           setLoadingComentarios(false);
         }
       };
       obtenerComentarios();
     }
-  }, [open, participante, token, showSnackbar]);
+  }, [open, participante, token, showAlertValidate]);
 
   useEffect(() => {
     if (comentariosRef.current) {
@@ -59,7 +58,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
 
   const handleEnviarComentario = async () => {
     if (nuevoComentario.trim() === "") {
-      showSnackbar("El comentario no puede estar vacío", "error");
+      showAlertValidate("El comentario no puede estar vacío", "error");
       return;
     }
 
@@ -75,7 +74,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
       setComentarios(data.content);
       setScrollToEnd(true);
     } catch (error) {
-      showSnackbar("Error al enviar el comentario", "error");
+      showAlertValidate("Error al enviar el comentario", "error");
     }
   };
 
@@ -86,7 +85,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
 
   const handleActualizarComentario = async () => {
     if (comentarioEnEdicion.trim() === "") {
-      showSnackbar("El comentario no puede estar vacío", "error");
+      showAlertValidate("El comentario no puede estar vacío", "error");
       return;
     }
 
@@ -102,7 +101,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
       const data = await fetchComentariosByPersonaDocumento(token, participante.id);
       setComentarios(data.content);
     } catch (error) {
-      showSnackbar("Error al actualizar el comentario", "error");
+      showAlertValidate("Error al actualizar el comentario", "error");
     }
   };
 
@@ -152,7 +151,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
               "&::-webkit-scrollbar-track": { background: "transparent" },
             }}
           >
-             {comentarios.length > 0 ? (
+            {comentarios.length > 0 ? (
               comentarios.map((comentario) => (
                 <Box
                   key={comentario.id}
