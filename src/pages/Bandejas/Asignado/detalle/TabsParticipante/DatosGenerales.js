@@ -4,7 +4,7 @@
   import fetchNacionalidades from '../../../../../shared/services/NacionalidadesService';
   import validCombinations from './validCombinations';
   import { useLocation } from 'react-router-dom';
-  import fetchListTipoPartes from '../../../../TipoPartes/TipoPartesService';
+  import fetchListTipoPartes from '../../../../Catalogos/TipoPartes/TipoPartesService';
   import { fetchPersonasDocumento } from '../../../../Catalogos/Personas/PersonasService';
  
   const DatosGenerales = ({

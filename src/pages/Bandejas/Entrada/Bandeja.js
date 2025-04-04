@@ -1,14 +1,13 @@
 import { Box, Grid } from "@mui/material";
 import RefreshButton from "../../../components/Button/RefreshButton";
-
 import SearchInput from "../../../components/Search/SearchInput";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import BandejaTable from "./Grid/BandejaTable";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
-import ToastAlertDelete from "../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
 import { fetchEntradas } from "./BandejaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const Bandeja = () => {
     const [bandejas, setData] = useState([]);
@@ -20,10 +19,8 @@ const Bandeja = () => {
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
-    const [toastOpen, setToastOpen] = useState(false);
-    const [toastMessage, setToastMessage] = useState('');
-    const [toastType, setToastType] = useState('success');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
     useEffect(() => {
         loadBandejas();
@@ -43,16 +40,10 @@ const Bandeja = () => {
         }
     };
 
-    const handleCloseDialog = () => {
-        setDialogOpen(false);
-    };
+    const handleCloseDialog = () => setDialogOpen(false);
 
     const handleConfirmDelete = async () => {
         const token = getToken();
-    };
-
-    const handleCloseToast = () => {
-        setToastOpen(false);
     };
 
     return (
@@ -106,12 +97,6 @@ const Bandeja = () => {
                 message={dialogMessage}
             />
 
-            <ToastAlertDelete
-                open={toastOpen}
-                onClose={handleCloseToast}
-                message={toastMessage}
-                type={toastType}
-            />
         </>
     )
 };

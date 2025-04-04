@@ -7,13 +7,13 @@ import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Button, Grid, TextField, Typography } from '@mui/material';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import { useNavigate } from 'react-router-dom';
-import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import GenericModal from '../../../components/Modal/Modal';
 import { validateCurp } from '../../../components/CURP/validationCurp'
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const Personas = () => {
   const [personas, setPersonas] = useState([]);
@@ -25,16 +25,13 @@ const Personas = () => {
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState('');
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [curpData, setCurpData] = useState();
-
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
@@ -70,23 +67,16 @@ const Personas = () => {
     try {
       await deletePersonas(token, itemToDelete);
       setPersonas(personas.filter(persona => persona.id !== itemToDelete));
-      setToastMessage('Registro eliminado con éxito');
-      setToastType('success');
+      showAlertValidate('Registro eliminado con éxito', 'success');
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      setToastMessage('El registro no fue eliminado');
-      setToastType('error');
+      showAlertValidate('El registro no fue eliminado', 'error');
     }
-    setToastOpen(true);
     setDialogOpen(false);
   };
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
   };
 
   const handleRefresh = () => {
@@ -103,9 +93,7 @@ const Personas = () => {
 
   const findByCurp = () => {
     if (!validateCurp(curp)) {
-      setToastMessage('CURP con formato incorrecto');
-      setToastType('error');
-      setToastOpen(true);
+      showAlertValidate('CURP con formato incorrecto', 'error');
       return;
     }
 
@@ -211,12 +199,6 @@ const Personas = () => {
         closeButton="No, cancelar"
       />
 
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
-      />
     </div>
   );
 };

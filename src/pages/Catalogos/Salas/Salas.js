@@ -3,13 +3,13 @@ import SalaTable from './CRUD/SalaTable';
 import { fetchSalas, deleteSalas } from './SalasService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
-import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import { Link, useNavigate } from 'react-router-dom';
 import SearchInput from '../../../components/Search/SearchInput';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const Salas = () => {
   const [salas, setSalas] = useState([]);
@@ -22,10 +22,7 @@ const Salas = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState('success');
-
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const navigate = useNavigate();
   const loadSalas = async () => {
@@ -34,13 +31,9 @@ const Salas = () => {
 
     try {
       const salasData = await fetchSalas(token, page, rowsPerPage, '', searchQuery);
-    
-
       setSalas(salasData.content);
       setPageable(salasData.page)
     } catch (error) {
-    
-
       console.error('Error cargando salas:', error);
     } finally {
       setLoading(false);
@@ -62,24 +55,17 @@ const Salas = () => {
     try {
       await deleteSalas(token, itemToDelete);
       setSalas(salas.filter(sala => sala.id !== itemToDelete));
-      setToastMessage('Registro eliminado con éxito');
-      setToastType('success');
+      showAlertValidate('Registro eliminado con éxito', 'success');
+     
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      setToastMessage('El registro no fue eliminado');
-      setToastType('error');
+      showAlertValidate('El registro no fue eliminado', 'error');
     }
-    setToastOpen(true);
     setDialogOpen(false);
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
+  const handleSearchChange = (event) => setSearchQuery(event.target.value);
 
   const handleRefresh = (item) => {
     setSearchQuery("");
@@ -95,10 +81,6 @@ const Salas = () => {
       loadSalas();
     }
   };
-
-  const handleSearchChange = (event) => {
-    setSearchQuery(event.target.value);
-  }
 
   return (
     <>
@@ -122,22 +104,22 @@ const Salas = () => {
           />
         </Box>
       </Box>
-    <Grid className="box-sombra">
-      <Breadcrumbs istitulo="true" className="title2"/>
-      <Box>
-        {loading ? <p>Cargando ...</p> : (
-          <SalaTable
-            salas={salas}
-            onDelete={handleDelete}
-            onEdit={handleEditSalas}
-            pageable={pageable}
-            page={page}
-            setPage={setPage}
-            rowsPerPage={rowsPerPage}
-            setRowsPerPage={setRowsPerPage}
-          />
-        )}
-      </Box>
+      <Grid className="box-sombra">
+        <Breadcrumbs istitulo="true" className="title2" />
+        <Box>
+          {loading ? <p>Cargando ...</p> : (
+            <SalaTable
+              salas={salas}
+              onDelete={handleDelete}
+              onEdit={handleEditSalas}
+              pageable={pageable}
+              page={page}
+              setPage={setPage}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+            />
+          )}
+        </Box>
       </Grid>
 
       <ConfirmationDialog
@@ -147,12 +129,6 @@ const Salas = () => {
         message={dialogMessage}
       />
 
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
-      />
     </>
   );
 };

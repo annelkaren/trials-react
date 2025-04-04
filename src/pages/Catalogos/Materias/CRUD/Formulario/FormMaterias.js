@@ -11,7 +11,7 @@ import {
   InputLabel,
   FormControl,
 } from '@mui/material';
-import GenericModal from '../../../../components/Modal/Modal';
+import GenericModal from '../../../../../components/Modal/Modal';
 import { addMateria, updateMateria } from '../../MateriasService';
 
 const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {

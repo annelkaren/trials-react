@@ -1,15 +1,6 @@
 import {
-  Box,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tooltip,
-  Typography,
+  Box, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
+  TableRow, Tooltip, Typography
 } from "@mui/material";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
@@ -27,11 +18,7 @@ import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 import Digitalizacion from "../../../Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useState } from "react";
 import { getDocumento } from "../BandejaService";
-import {
-  getCaratula,
-  getSello,
-  salidaDocumento,
-} from "../../../Registro/Demanda/DemandaService";
+import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
 import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import { hasPermission, hasRole } from "../../../../shared/Util";
 
@@ -146,27 +133,17 @@ const BandejaTable = ({
               <TableHead>
                 <TableRow>
                   <TableCell className="table-header">{text.Folio}</TableCell>
-                  <TableCell className="table-header">
-                    {text.NoExpediente}
-                  </TableCell>
+                  <TableCell className="table-header">{text.NoExpediente}</TableCell>
                   <TableCell className="table-header">{text.Mate}</TableCell>
-                  <TableCell className="table-header">
-                    {text.TipoEntrada}
-                  </TableCell>
-                  <TableCell className="table-header">
-                    {text.organoJurisdiccional}
-                  </TableCell>
-                  <TableCell className="table-header">
-                    {text.FechaHora}
-                  </TableCell>
-                  <TableCell className="table-header">
-                    {text.Acciones}
-                  </TableCell>
+                  <TableCell className="table-header">{text.TipoEntrada}</TableCell>
+                  <TableCell className="table-header">{text.organoJurisdiccional}</TableCell>
+                  <TableCell className="table-header">{text.FechaHora}</TableCell>
+                  <TableCell className="table-header">{text.Acciones}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {bandejas.map((item) => (
-                  <StyledTableRow key={item.id} component="div">
+                  <StyledTableRow key={item.id}>
                     <TableCell>{item.folio}</TableCell>
                     <TableCell>{item.expediente}</TableCell>
                     <TableCell>{item.materia}</TableCell>
@@ -194,20 +171,23 @@ const BandejaTable = ({
                           </Tooltip>
                         )}
 
-                        {item.estatus != "DEVUELTO_A_OFICIALIA" && (
+                        {item.estatus !== "DEVUELTO_A_OFICIALIA" && (
                           <Tooltip title="Vista previa">
-                            {item.hasFile && (
-                              <FindInPageIcon
-                                style={{ marginRight: '10px', cursor: 'pointer' }}
-                                className="icon-color"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  handleDownloadDocumento(item);
-                                }}
-                              />
-                            )}
+                            <span>
+                              {item.hasFile && (
+                                <FindInPageIcon
+                                  style={{ marginRight: '10px', cursor: 'pointer' }}
+                                  className="icon-color"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleDownloadDocumento(item);
+                                  }}
+                                />
+                              )}
+                            </span>
                           </Tooltip>
                         )}
+
 
                         {item.estatus === "DEVUELTO_A_OFICIALIA" && (
                           <Tooltip title={
@@ -237,27 +217,32 @@ const BandejaTable = ({
                           />
                         </Tooltip>
                         <Tooltip title="Impresión de carátula">
-                          <PrintIcon
-                            style={{ marginRight: '10px', cursor: 'pointer' }}
-                            className="icon-color"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              handleDownloadCaratula(item);
-                            }}
-                          />
+                          <span>
+                            <PrintIcon
+                              style={{ marginRight: '10px', cursor: 'pointer' }}
+                              className="icon-color"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                handleDownloadCaratula(item);
+                              }}
+                            />
+                          </span>
                         </Tooltip>
+
                         {item.estatus != "DEVUELTO_A_OFICIALIA" && (
                           <Tooltip title="Salida">
-                            {item.selloEstatus === "VALIDO" && item.hasFile && (
-                              <SalidaIcon
-                                style={{ marginRight: '10px', cursor: 'pointer' }}
-                                className="icon-color"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  handleSalida(item);
-                                }}
-                              />
-                            )}
+                            <span>
+                              {item.selloEstatus === "VALIDO" && item.hasFile && (
+                                <SalidaIcon
+                                  style={{ marginRight: '10px', cursor: 'pointer' }}
+                                  className="icon-color"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleSalida(item);
+                                  }}
+                                />
+                              )}
+                            </span>
                           </Tooltip>
                         )}
 

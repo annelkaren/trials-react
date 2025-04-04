@@ -2,7 +2,7 @@ import { useContext, useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Typography, Box, Button, TextField, Select, MenuItem, InputLabel, FormControl, FormHelperText } from "@mui/material";
 import keycloakConf from "../../api/keycloakConf";
-import fetchListTipoPartes from "../../pages/TipoPartes/TipoPartesService";
+import fetchListTipoPartes from "../../pages/Catalogos/TipoPartes/TipoPartesService";
 import fetchIdentificaciones from "../../shared/services/IdentificacionService";
 import { registrarAsistencia } from "../../shared/services/AsistenciaAudienciaService";
 import { useToastAlert } from "../Alert/ToastAlertSave/ToastAlertSave";

@@ -12,14 +12,14 @@ import {
 } from '@mui/material';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { fetchMaterias } from '../../../../Materias/MateriasService';
+import { fetchMaterias } from '../../../Materias/MateriasService';
 import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService'; 
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
 import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
 import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
 import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchTipoJuicioByMateria } from '../../../../TipoJuicio/TipoJuicioService';
+import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
 import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 

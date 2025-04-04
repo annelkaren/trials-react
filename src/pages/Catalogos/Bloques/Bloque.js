@@ -3,12 +3,12 @@ import { findAll, remove } from './BloqueService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import BloqueTable from './Grid/BloqueTable';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const Bloque = () => {
   const [bloques, setData] = useState([]);
@@ -19,10 +19,8 @@ const Bloque = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const navigate = useNavigate();
   const loadList = async () => {
@@ -43,7 +41,6 @@ const Bloque = () => {
     loadList();
   }, [getToken, page, rowsPerPage]);
 
-
   const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
     setItemToDelete(id);
@@ -55,32 +52,17 @@ const Bloque = () => {
     try {
       await remove(token, itemToDelete);
       setData(bloques.filter(bloque => bloque.id !== itemToDelete));
-      setToastMessage('Registro eliminado con éxito');
-      setToastType('success');
+      showAlertValidate('Registro eliminado con éxito', 'success');
     } catch (error) {
       console.error('Error eliminando registro:', error);
-      setToastMessage('El registro no fue eliminado');
-      setToastType('error');
+      showAlertValidate('El registro no fue eliminado', 'error');
     }
-    setToastOpen(true);
     setDialogOpen(false);
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
-
-  const handleRefresh = () => {
-    loadList();
-  };
-
-  const handleEdit = (item) => {
-    navigate('/api/core/bloques/edit', { state: { item } });
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
+  const handleRefresh = () => loadList();
+  const handleEdit = (item) => navigate('/api/core/bloques/edit', { state: { item } });
 
   return (
     <div>
@@ -93,21 +75,21 @@ const Bloque = () => {
       </Box>
 
       <Grid className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2"/>
-      <Box>
-        {loading ? <p>Cargando...</p> : (
-          <BloqueTable
-            bloques={bloques}
-            onDelete={handleDelete}
-            onEdit={handleEdit}
-            pageable={pageable}
-            page={page}
-            setPage={setPage}
-            rowsPerPage={rowsPerPage}
-            setRowsPerPage={setRowsPerPage}
-          />
-        )}
-      </Box>
+        <Breadcrumbs istitulo="true" className="title2" />
+        <Box>
+          {loading ? <p>Cargando...</p> : (
+            <BloqueTable
+              bloques={bloques}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+              pageable={pageable}
+              page={page}
+              setPage={setPage}
+              rowsPerPage={rowsPerPage}
+              setRowsPerPage={setRowsPerPage}
+            />
+          )}
+        </Box>
       </Grid>
       <ConfirmationDialog
         open={dialogOpen}
@@ -116,12 +98,6 @@ const Bloque = () => {
         message={dialogMessage}
       />
 
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
-      />
     </div>
   );
 };

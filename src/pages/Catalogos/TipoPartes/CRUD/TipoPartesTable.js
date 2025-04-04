@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { alpha } from '@mui/material/styles';
-import text from '../../../assets/Glosario';
+import text from '../../../../assets/Glosario';
 
 const TipoPartesTable = ({ tipoPartes, onDelete }) => {
   const [page, setPage] = React.useState(0);

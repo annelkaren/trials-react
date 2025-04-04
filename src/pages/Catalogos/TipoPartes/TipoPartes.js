@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import TipoPartesTable from './CRUD/TipoPartesTable';
 import { fetchTipoPartes, deleteTipoPartes  } from './TipoPartesService';
-import KeycloakConf from '../../api/keycloakConf'; 
+import KeycloakConf from '../../../api/keycloakConf';
 
 const TipoPartes = () => {
     const [tipoPartes, setTipoPartes] = useState([]);

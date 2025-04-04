@@ -3,7 +3,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import { Box } from '@mui/material';
 import MateriasTable from './CRUD/MateriasTable'; 
 import { fetchMaterias, deleteMateria } from './MateriasService'; 
-import KeycloakConf from '../../api/keycloakConf'; 
+import KeycloakConf from '../../../api/keycloakConf';
 import FormMateria from './CRUD/Formulario/FormMaterias'; 
 
 const Materias = () => {

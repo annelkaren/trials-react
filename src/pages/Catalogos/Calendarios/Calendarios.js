@@ -1,6 +1,5 @@
 import React, { useState, useContext, useEffect } from 'react';
-import {
-  Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
+import { Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
   TableHead, TableRow, IconButton, TextField, Divider, Chip, FormControl, Popover, Modal, InputLabel
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -9,11 +8,11 @@ import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import AccionesOnlyButtons from '../../../components/Acciones/AccionesOnlyButtons';
 import keycloakConf from "../../../api/keycloakConf";
 import { createPeriodos, getEventosGenerales, getEventosOficialiaComun, deleteEventoById, editarEventoPeriodo } from '../../../shared/services/EventoService';
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const Calendarios = () => {
   const navigate = useNavigate();
@@ -27,13 +26,13 @@ const Calendarios = () => {
   const [open, setOpen] = useState(false);
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
-  const { showSnackbar } = useToastAlert();
   const [eventosGenerales, setEventosGenerales] = useState([]);
   const [eventosOficialiaComun, setEventosOficialiaComun] = useState([]);
   const [isGeneralChecked, setIsGeneralChecked] = useState(false);
   const [isOficialiaChecked, setIsOficialiaChecked] = useState(false);
   const [editingEvento, setEditingEvento] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [popoverData, setPopoverData] = useState({ description: '', filter: '', date: '' });
@@ -58,13 +57,9 @@ const Calendarios = () => {
 
   const daysOfWeek = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'];
 
-  const handleViewChange = (event) => {
-    setSelectedView(event.target.value);
-  };
+  const handleViewChange = (event) => setSelectedView(event.target.value);
 
-  const handleOptionChange = (event) => {
-    setSelectedOption(event.target.value);
-  };
+  const handleOptionChange = (event) => setSelectedOption(event.target.value);
 
   const handleOptionCalendarioChange = (event) => {
     const value = event.target.value;
@@ -78,13 +73,8 @@ const Calendarios = () => {
     );
   };
 
-  const handleGeneralCheckboxChange = (event) => {
-    setIsGeneralChecked(event.target.checked);
-  };
-
-  const handleOficialiaCheckboxChange = (event) => {
-    setIsOficialiaChecked(event.target.checked);
-  };
+  const handleGeneralCheckboxChange = (event) => setIsGeneralChecked(event.target.checked);
+  const handleOficialiaCheckboxChange = (event) => setIsOficialiaChecked(event.target.checked);
 
   const handlePrev = () => {
     const newDate = new Date(currentDate);
@@ -142,9 +132,8 @@ const Calendarios = () => {
     setEndDate(newEndDate);
   };
 
-  const handleCancel = () => { navigate('/home'); };
-
-  const handleClose = () => { setOpen(false); };
+  const handleCancel = () =>  navigate('/home');
+  const handleClose = () => setOpen(false);
 
   const handleSubmit = async () => {
     try {
@@ -156,7 +145,7 @@ const Calendarios = () => {
       };
 
       await createPeriodos(token, record);
-      showSnackbar(`Periodo registrado con exito`, 'success');
+      showAlertValidate(`Periodo registrado con exito`, 'success');
       setStartDate(null);
       setEndDate(null);
       setSelectedOption('');
@@ -164,7 +153,7 @@ const Calendarios = () => {
       fetchEventosGenerales();
       fetchEventosOficialiaComun();
     } catch (error) {
-      showSnackbar(`Error al registrar el periodo`, 'error');
+      showAlertValidate(`Error al registrar el periodo`, 'error');
     }
   };
 
@@ -191,12 +180,12 @@ const Calendarios = () => {
   const handleDelete = async () => {
     try {
       await deleteEventoById(token, popoverData.id);
-      showSnackbar(`Periodo eliminado con exito`, 'success');
+      showAlertValidate(`Periodo eliminado con exito`, 'success');
       handleClosePopover();
       fetchEventosGenerales();
       fetchEventosOficialiaComun();
     } catch (error) {
-      showSnackbar(`Error al elimar el periodo`, 'error');
+      showAlertValidate(`Error al elimar el periodo`, 'error');
     }
   };
 
@@ -279,12 +268,12 @@ const Calendarios = () => {
       };
 
       await editarEventoPeriodo(token, updatedData);
-      showSnackbar('Periodo editado con éxito', 'success');
+      showAlertValidate('Periodo editado con éxito', 'success');
       fetchEventosGenerales();
       fetchEventosOficialiaComun();
       setIsEditing(false);
     } catch (error) {
-      showSnackbar('Error al editar el periodo', 'error');
+      showAlertValidate('Error al editar el periodo', 'error');
     }
   };
 

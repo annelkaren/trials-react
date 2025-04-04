@@ -9,9 +9,9 @@ import ConceptoTable from './Grid/ConceptoTable';
 import SearchInput from '../../../components/Search/SearchInput';
 import { getConceptos } from './ConceptoService';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
-import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import { updateStatusConcepto } from './ConceptoService';
 import { deleteConcepto } from './ConceptoService';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 export default function Concepto() {
     const [conceptos, setConceptos] = useState([]);
@@ -21,21 +21,17 @@ export default function Concepto() {
     const [loading, setLoading] = useState(true);
     const { getToken } = useContext(keycloakConf);
     const [searchQuery, setSearchQuery] = useState('');
-
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
     const [itemToDelete, setItemToDelete] = useState(null);
-    const [toastOpen, setToastOpen] = useState(false);
-    const [toastMessage, setToastMessage] = useState('');
-    const [toastType, setToastType] = useState('success');
-
+    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
     const navigate = useNavigate();
 
     const loadConceptos = async () => {
         setLoading(true);
         const token = getToken();
         try {
-            const conceptosData = await getConceptos(token, page, rowsPerPage, '', searchQuery); 
+            const conceptosData = await getConceptos(token, page, rowsPerPage, '', searchQuery);
             setConceptos(conceptosData.content);
             setPageable(conceptosData.page);
         } catch (error) {
@@ -60,9 +56,7 @@ export default function Concepto() {
         }
     };
 
-    const handleSearchChange = (event) => {
-        setSearchQuery(event.target.value);
-    };
+    const handleSearchChange = (event) => setSearchQuery(event.target.value);
 
     const handleDelete = (id) => {
         setDialogMessage(`El motivo de turnado seleccionado será permanentemente eliminado.`);
@@ -75,46 +69,33 @@ export default function Concepto() {
         try {
             await deleteConcepto(token, itemToDelete);
             setConceptos(conceptos.filter(concepto => concepto.id !== itemToDelete));
-            setToastMessage('Registro eliminado con éxito');
-            setToastType('success');
-          } catch (error) {
-            const errorMessage = error.response?.data?.[0]?.message || 'Error al eliminar el registro'; 
-            setToastMessage(errorMessage);
-            setToastType('error');
-          }
-          setToastOpen(true);
-          setDialogOpen(false);
-    };
+            showAlertValidate('Registro eliminado con éxito', 'success');
+        } catch (error) {
+            showAlertValidate(error.response?.data?.[0]?.message || 'Error al eliminar el registro', 'error');
+        }
 
-    const handleCloseDialog = () => {
         setDialogOpen(false);
     };
 
-    const handleCloseToast = () => {
-        setToastOpen(false);
-    };
+    const handleCloseDialog = () => setDialogOpen(false);
 
     const handleUpdateStatus = async (item) => {
         const nuevoEstado = item.estado === 'ACTIVE' ? 1 : 0;
         const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
-    
-        try {
-          await updateStatusConcepto(getToken(), item.id, nuevoEstado);
-    
-          const toastMessage = `Registro ${mensajeAccion} con éxito`;
-          setToastMessage(toastMessage, 'success');
-          loadConceptos();
-        } catch (error) {
-          setToastMessage(`Error al ${mensajeAccion} el registro`);
-          setToastType('error');
-          setToastOpen(true);
-        }
-    
-      };
 
-      const handleEditConcepto = (concepto) => {
+        try {
+            await updateStatusConcepto(getToken(), item.id, nuevoEstado);
+            showAlertValidate(`Registro ${mensajeAccion} con éxito`, 'success');
+            loadConceptos();
+        } catch (error) {
+            showAlertValidate(`Error al ${mensajeAccion} el registro`);
+        }
+
+    };
+
+    const handleEditConcepto = (concepto) => {
         navigate('/api/core/conceptos/editar_concepto', { state: { concepto } });
-      };
+    };
 
     return (
         <>
@@ -139,7 +120,7 @@ export default function Concepto() {
                 </Box>
             </Box>
             <Grid className="box-sombra">
-            <Breadcrumbs istitulo="true" className="title2" />
+                <Breadcrumbs istitulo="true" className="title2" />
                 <Box>
                     {loading ? (
                         <p>Cargando ...</p>
@@ -165,13 +146,6 @@ export default function Concepto() {
                 onClose={handleCloseDialog}
                 onConfirm={handleConfirmDelete}
                 message={dialogMessage}
-            />
-
-            <ToastAlertDelete
-                open={toastOpen}
-                onClose={handleCloseToast}
-                message={toastMessage}
-                type={toastType}
             />
         </>
     );

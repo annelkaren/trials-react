@@ -1,7 +1,7 @@
 import { createBrowserRouter, redirect } from 'react-router-dom';
 import Layout from '../../layouts/Layout';
 import Juzgados from '../../pages/Catalogos/Juzgados/Juzgados';
-import Materias from '../../pages/Materias/Materias';
+import Materias from '../../pages/Catalogos/Materias/Materias';
 import ListaValor from '../../pages/ListaValor/ListaValor';
 import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Catalogos/Personas/Personas';

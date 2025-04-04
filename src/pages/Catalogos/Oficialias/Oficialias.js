@@ -1,16 +1,15 @@
 import React, { useEffect, useState, useContext } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
-import { fetchOficialias, deleteOficialia, fetchOficialiasMaterias, updateOficialia } from './OficialiasService';
-import { useToastAlertUpdate } from '../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
+import { fetchOficialias, deleteOficialia, updateOficialia } from './OficialiasService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import SearchInput from "../../../components/Search/SearchInput";
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 
 const Oficialias = () => {
 
@@ -22,13 +21,10 @@ const Oficialias = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
   const navigate = useNavigate();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const loadOficialias = async (searchQuery="") => {
     setLoading(true);
@@ -114,14 +110,11 @@ const Oficialias = () => {
         };
         await updateOficialia(token, formDataToSubmit);
     
-        const toastMessage = `Registro ${mensajeAccion} con éxito`;
-        showUpdateSnackbar(toastMessage, 'success');
+        showAlertValidate(`Registro ${mensajeAccion} con éxito`, 'success');
         loadOficialias();
       } catch (error) {
      
-        setToastMessage(`Error al ${mensajeAccion} el registro`);
-        setToastType('error');
-        setToastOpen(true);
+        showAlertValidate(`Error al ${mensajeAccion} el registro`, 'error');
       }
     } else {
       setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -136,27 +129,16 @@ const Oficialias = () => {
     try {
       await deleteOficialia(token, itemToDelete);
       setOficialias(oficialias.filter(oficialia => oficialia.id !== itemToDelete));
-      setToastMessage('Registro eliminado con éxito');
-      setToastType('success');
+      showAlertValidate('Registro eliminado con éxito', 'sucess');
+      
     } catch (error) {
-      setToastMessage('El registro no fue eliminado');
-      setToastType('error');
+      showAlertValidate('El registro no fue eliminado', 'error');
     }
-    setToastOpen(true);
     setDialogOpen(false);
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
-
-  const handleRefresh = (item) => {
-    loadOficialias();
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
+  const handleRefresh = () => loadOficialias();
 
   const handleEditOficialia = (oficialia) => {
     navigate('/api/core/oficialias/editar_oficialia', { state: { oficialia } });
@@ -212,12 +194,6 @@ const Oficialias = () => {
         message={dialogMessage}
       />
 
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
-      />
     </div>
   );
 };

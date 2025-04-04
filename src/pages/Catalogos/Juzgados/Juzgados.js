@@ -3,14 +3,14 @@ import JuzgadosTable from './CRUD/JuzgadosTable';
 import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import ToastAlertDelete from '../../../components/Alert/ToastAlertDelete/ToastAlertDelete';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import RefreshButton from '../../../components/Button/RefreshButton';
-import { deleteJuzgado, fetchJuzgados, updateJuzgado, updateStatus } from '../../../shared/services/JuzgadosService';
+import { deleteJuzgado, fetchJuzgados, updateStatus } from '../../../shared/services/JuzgadosService';
 import Progress from '../../../components/Progress/Progress';
 import SearchInput from '../../../components/Search/SearchInput';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 const Juzgados = () => {
 
   const [juzgados, setJuzgados] = useState([]);
@@ -22,11 +22,9 @@ const Juzgados = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState('success');
   const { getToken } = useContext(KeycloakConf);
   const navigate = useNavigate();
+  const { showSnackbar: showAlertValidate } = useToastAlertValidation();
 
   const loadJuzgados = async () => {
     setLoading(true);
@@ -57,13 +55,10 @@ const Juzgados = () => {
     try {
       await deleteJuzgado(token, itemToDelete);
       setJuzgados(juzgados.filter(juzgado => juzgado.id !== itemToDelete));
-      setToastMessage('Registro eliminado con éxito');
-      setToastType('success');
+      showAlertValidate('Registro eliminado con éxito', 'success');
     } catch (error) {
-      setToastMessage(error.response.data[0].message);
-      setToastType('error');
+      showAlertValidate(error.response.data[0].message, 'success');
     }
-    setToastOpen(true);
     setDialogOpen(false);
   };
 
@@ -73,24 +68,14 @@ const Juzgados = () => {
 
     try {
       await updateStatus(getToken(), item.id, nuevoEstado);
-
-      const toastMessage = `Registro ${mensajeAccion} con éxito`;
-      setToastMessage(toastMessage, 'success');
+      showAlertValidate(`Registro ${mensajeAccion} con éxito`, 'success');
       loadJuzgados();
     } catch (error) {
-      setToastMessage(`Error al ${mensajeAccion} el registro`);
-      setToastType('error');
-      setToastOpen(true);
+      showAlertValidate(`Error al ${mensajeAccion} el registro`, "error");
     }
 
   };
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
+  const handleCloseDialog = () =>  setDialogOpen(false);
 
   const handleRefresh = (item) => {
     setSearchQuery("");
@@ -101,9 +86,7 @@ const Juzgados = () => {
     navigate('/api/core/juzgados/editar_juzgado', { state: { juzgado } });
   };
 
-  const handleSearchChange = (event) => {
-    setSearchQuery(event.target.value);
-  }
+  const handleSearchChange = (event) => setSearchQuery(event.target.value);
 
   const handleSearchKeyDown = (event) => {
     if (event.key === 'Enter') {
@@ -164,13 +147,6 @@ const Juzgados = () => {
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
         message={dialogMessage}
-      />
-
-      <ToastAlertDelete
-        open={toastOpen}
-        onClose={handleCloseToast}
-        message={toastMessage}
-        type={toastType}
       />
     </div>
   );

@@ -12,7 +12,7 @@ import { validateCurp } from "../../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
 import { addDocumento } from "../../DemandaService";
-import { getAllTipoJuicioDemandasHijos } from "../../../../TipoJuicio/TipoJuicioService";
+import { getAllTipoJuicioDemandasHijos } from "../../../../Catalogos/TipoJuicio/TipoJuicioService";
 import { getSello } from "../../DemandaService";
 import Acciones from "../../../../../components/Acciones/Acciones";
 import Glosario from "../../../../../assets/Glosario";

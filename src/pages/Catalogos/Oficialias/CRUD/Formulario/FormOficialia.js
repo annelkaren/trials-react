@@ -1,28 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import {
-  TextField,
-  Chip,
-  Box,
-  Grid,
-  FormHelperText,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  Autocomplete,
-  FormLabel,
-  Typography,
-  Checkbox,
-  FormControlLabel
-} from '@mui/material';
+import { TextField, Chip, Box, Grid, FormHelperText, MenuItem,
+  Select, InputLabel, FormControl, Autocomplete, FormLabel,
+  Typography, Checkbox, FormControlLabel } from '@mui/material';
 import { addOficialia, updateOficialia, fetchOficialiasById } from '../../OficialiasService';
 import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { fetchTipoOficialia } from '../../../../../shared/services/TipoOficialiaService';
-import { fetchMaterias } from '../../../../Materias/MateriasService';
+import { fetchMaterias } from '../../../Materias/MateriasService';
 import { useNavigate } from 'react-router-dom';
-import { useToastAlert } from '../../../../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertUpdate } from '../../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import { fetchJuzgadoByOficialiaId } from '../../../../../shared/services/JuzgadosService';
 import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
@@ -31,9 +16,7 @@ import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const { showSnackbar: showAlertValidate } = useToastAlertValidation();
-  const { showSnackbar: showUpdateSnackbar } = useToastAlertUpdate();
 
   const [formData, setFormData] = useState({
     id: '',
@@ -54,21 +37,11 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const [materias, setMaterias] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
-  const [materiaId, setMateriaId] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
   const [sedes, setSedes] = useState([]);
   const [tipos, setTipoOficialias] = useState([]);
-  const [tipoOfi, setTipoNombre] = useState("");
-
-
   const [materiaToAdd, setMateriaToAdd] = useState('');
-  const [singleSelect, setSingleSelect] = useState(false);
-
-
-  const [juzgadoToAdd, setJuzgadoToAdd] = useState('');
   const [juzgadosSeleccionados, setJuzgadosSeleccionados] = useState([]);
-
-
 
   useEffect(() => {
     loadMaterias();
@@ -166,7 +139,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         materiaNombres: [selectedValue.nombre],
         materiaId: [selectedValue.id],
       }));
-      setMateriaId([selectedValue.id]);
+   
     } else {
       if (selectedValue.id) {
         const isMateriaExist = formData.materiaNombres.includes(selectedValue.nombre);
@@ -183,7 +156,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
               selectedValue.id
             ]
           }));
-          setMateriaId(prevMateriaId => [...prevMateriaId, selectedValue.id]);
+        
         }
       }
     }
@@ -251,7 +224,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   };
 
   const resetForm = () => {
-    setMateriaId([]);
     setFormData({
       id: '',
       nombre: '',
@@ -276,8 +248,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     if (name === 'tipo.id') {
       const selectedTipoOficialia = tipos.find(tipo => tipo.id === value);
       const isMayor = selectedTipoOficialia && selectedTipoOficialia.nombre === 'Mayor';
-      setTipoNombre(selectedTipoOficialia ? selectedTipoOficialia.nombre : "");
-      setSingleSelect(isMayor);
       setFormData(prevData => ({
         ...prevData,
         tipo: {
@@ -347,10 +317,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     try {
       if (formData.id) {
         await updateOficialia(token, formDataToSubmit);
-        showUpdateSnackbar('Registro actualizado con éxito', 'success');
+        showAlertValidate('Registro actualizado con éxito', 'success');
       } else {
         await addOficialia(token, formDataToSubmit);
-        showSnackbar('Registro guardado con éxito', 'success');
+        showAlertValidate('Registro guardado con éxito', 'success');
       }
 
       if (onAddOficialia) {
@@ -362,10 +332,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     } catch (error) {
       console.error('Error al guardar oficialia:', error);
       if (error.response && error.response.status === 409) {
-        showSnackbar("No pueden existir 2 oficialias con el mismo nombre", 'error');
+        showAlertValidate("No pueden existir 2 oficialias con el mismo nombre", 'error');
         setErrorMessages({ ...errorMessages, nombre: 'Nombre de oficialia ya existe' });
       } else {
-      showSnackbar('¡Algo salió mal!', 'error');
+        showAlertValidate('¡Algo salió mal!', 'error');
       }
     }
   };
@@ -386,8 +356,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         setJuzgadosSeleccionados((prevJuzgados) => [...prevJuzgados, selectedJuzgado]);
       }
     }
-
-    setJuzgadoToAdd('');
   };
 
   const validateJuzgados = () => {
@@ -395,12 +363,12 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
     if (isMayor) {
       if (juzgadosSeleccionados.length !== 1) {
-        showSnackbar('Las oficialías de tipo Mayor deben tener exactamente un juzgado.', 'error');
+        showAlertValidate('Las oficialías de tipo Mayor deben tener exactamente un juzgado.', 'error');
         return false;
       }
     } else {
       if (juzgadosSeleccionados.length < 2) {
-        showSnackbar('Las oficialías de tipo Común deben tener al menos dos juzgados.', 'error');
+        showAlertValidate('Las oficialías de tipo Común deben tener al menos dos juzgados.', 'error');
         return false;
       }
     }

@@ -9,8 +9,8 @@ import { useToastAlert } from '../../../../components/Alert/ToastAlertSave/Toast
 import { useToastAlertUpdate } from '../../../../components/Alert/ToastAlertUpdate/ToastAlertUpdate';
 import { useToastAlertValidation } from '../../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
-import { fetchMaterias } from '../../../Materias/MateriasService';
-import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
+import { fetchMaterias } from '../../Materias/MateriasService';
+import { fetchTipoJuicioByMateria } from '../../TipoJuicio/TipoJuicioService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { createConceptos } from '../ConceptoService';
 import { findByConceptoId } from '../ConceptoService';
