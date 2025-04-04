@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { onlyAlphaNumericSpace, onlyNames } from "../../../components/Caracteres/caracteresEspeciales";
+import { onlyAlphaNumericSpace, onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
 
 export default function FormApelacion({
   carpeta,

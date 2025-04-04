@@ -1,16 +1,16 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Grid } from "@mui/material";
-import { validateFields } from '../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../api/keycloakConf";
+import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import keycloakConf from "../../../api/keycloakConf";
 import FormApelacion from "./Form/FormApelacion";
-import FormExpedienteJuzgado from "../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useToastAlert } from '../../components/Alert/ToastAlertSave/ToastAlertSave';
-import { useToastAlertValidation } from '../../components/Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../shared/services/CarpetaService';
-import ConfirmationModal from "../../components/Modal/ConfirmationModal";
+import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useToastAlert } from '../../../components/Alert/ToastAlertSave/ToastAlertSave';
+import { useToastAlertValidation } from '../../../components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../../shared/services/CarpetaService';
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { createApelacion } from "./ApelacionService"; 
-import { getSello } from "../Registro/Demanda/DemandaService";
-import { convertirExpediente } from "../../shared/Util";
+import { getSello } from "../Demanda/DemandaService";
+import { convertirExpediente } from "../../../shared/Util";
 
 export default function Apelacion() {
   const { getToken } = useContext(keycloakConf);

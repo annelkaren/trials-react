@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useContext } from "react";
 import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
-import SweetAlertSave from "../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
-import KeycloakConf from "../../../api/keycloakConf.js";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal.js";
-import Acciones from "../../../components/Acciones/Acciones.js";
-import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
-import { fetchInstitucionesAutoComplete } from "../../Catalogos/Instituciones/institucionService.js";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
-import { createExhortoSalida } from "../../../shared/services/DocumentoService";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import { useToastAlert } from "../../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useToastAlertValidation } from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
+import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
+import KeycloakConf from "../../../../api/keycloakConf.js";
+import ConfirmationModal from "../../../../components/Modal/ConfirmationModal.js";
+import Acciones from "../../../../components/Acciones/Acciones.js";
+import DigitalizarDemanda from "../../../RegistrosAntiguos/DigitalizarDemanda";
+import { fetchInstitucionesAutoComplete } from "../../../Catalogos/Instituciones/institucionService.js";
+import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
+import { createExhortoSalida } from "../../../../shared/services/DocumentoService";
+import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 
 
 function FormularioExhortoSalida() {

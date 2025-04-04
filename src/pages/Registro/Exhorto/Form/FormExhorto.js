@@ -18,16 +18,16 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useToastAlertValidation,
-} from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
-import SweetAlertSave from "../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
+} from "../../../../components/Alert/ToastAlertValidation/ToastAlertValidation.js";
+import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
 import { sendExhorto } from "../ExhortoService.js";
-import KeycloakConf from "../../../api/keycloakConf";
-import { getSello } from "../../Registro/Demanda/DemandaService.js";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import Acciones from "../../../components/Acciones/Acciones.js";
+import KeycloakConf from "../../../../api/keycloakConf";
+import { getSello } from "../../Demanda/DemandaService.js";
+import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import Acciones from "../../../../components/Acciones/Acciones.js";
 import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
 import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs.js";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs.js";
 
 
 function FormularioExhortos() {
