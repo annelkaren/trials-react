@@ -76,6 +76,7 @@ const Bandeja = () => {
             )}
 
             <Grid className="box-sombra">
+                <p>PRUEBA</p>
                 <Breadcrumbs istitulo="true" className="title2"/>
                 
             <Box>

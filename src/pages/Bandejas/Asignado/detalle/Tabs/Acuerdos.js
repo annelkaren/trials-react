@@ -12,7 +12,7 @@ import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
 import keycloakConf from "../../../../api/keycloakConf";
 import texto from '../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
-import { getDocumento, obtenerAcuerdoCargado } from "../../BandejaService";
+import { getDocumento, obtenerAcuerdoCargado } from "../../../Bandejas/Entrada/BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "../../../../components/ItemProvider/ItemContext";
 import { useNumAcuerdoContext } from "../../../../components/Breadcrumb/NumAcuerdoContext";

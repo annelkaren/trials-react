@@ -1,15 +1,15 @@
 import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton } from "@mui/material";
 import { useContext, useState, useEffect } from "react";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import keycloakConf from "../../../api/keycloakConf";
-import texto from '../../../assets/Glosario';
-import Acciones from "../../../components/Acciones/Acciones";
+import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import keycloakConf from "../../../../api/keycloakConf";
+import texto from '../../../../assets/Glosario';
+import Acciones from "../../../../components/Acciones/Acciones";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchNotificacionesAcuerdo } from "../Asignado/Tabs/Acuerdo/AcuerdoService";
+import { fetchNotificacionesAcuerdo } from "../../../Bandeja/Asignado/Tabs/Acuerdo/AcuerdoService";
 import { obtenerAcuerdoCargado } from "../BandejaService";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
+import RefreshButton from "../../../../components/Button/RefreshButton";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const [pageable, setPageable] = useState([]);

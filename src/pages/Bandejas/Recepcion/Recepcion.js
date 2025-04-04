@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
 import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
-import { UpdateEstatusAnexos, getDocumento } from "../BandejaService";
+import { UpdateEstatusAnexos, getDocumento } from "../../Bandejas/Entrada/BandejaService";
 import { useNavigate, Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 

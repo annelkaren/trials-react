@@ -29,7 +29,7 @@ import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { fetchDocumentosAndPiezas } from "../../../../shared/services/CarpetaService";
-import { getDocumento } from "../../BandejaService";
+import { getDocumento } from "../../../Bandejas/Entrada/BandejaService";
 import { obtenerOficioCargado } from "../../../Oficios/RegistroOficiosService";
 import keycloakConf from "../../../../api/keycloakConf";
 import ModalPieza from "../../../../components/ModalPieza/ModalPieza";

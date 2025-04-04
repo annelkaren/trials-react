@@ -13,7 +13,7 @@ import {
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import { deleteParticipante } from "../../../../BandejaAsignados/BandejaAsignadosService";
+import { deleteParticipante } from "../../../../Bandejas/Asignado/BandejaAsignadosService";
 import keycloakConf from "../../../../../api/keycloakConf";
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import ToastAlertDelete from "../../../../../components/Alert/ToastAlertDelete/ToastAlertDelete";
