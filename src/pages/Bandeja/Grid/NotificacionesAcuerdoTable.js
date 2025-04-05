@@ -10,6 +10,7 @@ import { fetchNotificacionesAcuerdo } from "../../Bandejas/Asignado/detalle/Tabs
 import { obtenerAcuerdoCargado } from "../../Bandejas/Entrada/BandejaService";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import StyledTableRow from "../../../shared/css/StylesTablesRows";
+import { downloadPdf } from "../../../shared/Util";
 
 const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const [pageable, setPageable] = useState([]);
@@ -33,12 +34,7 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
     try {
       const token = getToken();
       let documento = await obtenerAcuerdoCargado(token, item, item.tamanioPapel);
-
-      let blob = new Blob([documento], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "acuerdo.pdf";
-      link.click();
+      downloadPdf(documento);
 
     } catch (error) {
       console.error("Error al generar el documento:", error);

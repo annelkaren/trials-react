@@ -9,6 +9,7 @@ import { getCaratula, getSello } from '../../Registro/Demanda/DemandaService';
 import text from '../../../assets/Glosario';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import { downloadPdf } from '../../../shared/Util';
 
 const CarpetaTable = ({
     data,
@@ -24,11 +25,7 @@ const CarpetaTable = ({
     const handleDownloadSello = async (item) => {
         try {
             const sello = await getSello(token, item.id);
-            let blob = new Blob([sello], { type: 'application/pdf' });
-            let link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob)
-            link.target = item.ruta
-            link.click()
+            downloadPdf(sello);
         } catch (error) {
             console.error('Error al generar el documento:', error);
             showSnackbar('¡Algo salió mal!', 'error');
@@ -38,11 +35,7 @@ const CarpetaTable = ({
     const handleDownloadCaratula = async (item) => {
         try {
             const sello = await getCaratula(token, item.id);
-            let blob = new Blob([sello], { type: 'application/pdf' });
-            let link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob)
-            link.target = item.ruta
-            link.click()
+            downloadPdf(sello);
         } catch (error) {
             console.error('Error al generar el documento:', error);
             showSnackbar('¡Algo salió mal!', 'error');

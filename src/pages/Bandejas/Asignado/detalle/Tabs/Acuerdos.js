@@ -17,6 +17,7 @@ import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import { useNumAcuerdoContext } from "../../../../../components/Breadcrumb/NumAcuerdoContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
+import { downloadPdf } from "../../../../../shared/Util";
 
 const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
@@ -116,11 +117,7 @@ const Acuerdos = ({ general, isConsulta }) => {
         try {
             const documento = await (tipoDocumento === "SENTENCIA" ? obtenerAcuerdoCargado(token, data.id)
                                                                    : getDocumento(token, data.id));
-            let blob = new Blob([documento], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = item.ruta;
-            link.click();
+           downloadPdf(documento);
         } catch (error) {
             console.error("Error al generar el documento:", error);
         }
@@ -131,12 +128,7 @@ const Acuerdos = ({ general, isConsulta }) => {
         try {
             const token = getToken();
             let documento = await obtenerAcuerdoCargado(token, item, item.tamanioPapel);
-
-            let blob = new Blob([documento], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = "acuerdo.pdf";
-            link.click();
+            downloadPdf(documento);
 
         } catch (error) {
             console.error("Error al generar el documento:", error);

@@ -19,7 +19,7 @@ import Digitalizacion from "../../../Bandeja/AccionesRapidas/Digitalizacion/Digi
 import { useState } from "react";
 import { getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
-import { hasPermission, hasRole } from "../../../../shared/Util";
+import { downloadPdf, hasPermission, hasRole } from "../../../../shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const BandejaTable = ({
@@ -65,11 +65,7 @@ const BandejaTable = ({
   const handleDownloadDocumento = async (item) => {
     try {
       const documento = await getDocumento(token, item.id);
-      let blob = new Blob([documento], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = item.ruta;
-      link.click();
+      downloadPdf(documento, 'documento.pdf');
     } catch (error) {
       console.error("Error al generar el documento:", error);
       showSnackbar("¡Algo salió mal!", "error");
@@ -80,11 +76,7 @@ const BandejaTable = ({
   const handleDownloadSello = async (item) => {
     try {
       const sello = await getSello(token, item.id);
-      let blob = new Blob([sello], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = item.ruta;
-      link.click();
+      downloadPdf(sello, 'sello.pdf');
     } catch (error) {
       console.error("Error al generar el documento:", error);
       showSnackbar("¡Algo salió mal!", "error");
@@ -94,12 +86,8 @@ const BandejaTable = ({
   //Metodo para descargar caratula
   const handleDownloadCaratula = async (item) => {
     try {
-      const sello = await getCaratula(token, item.id);
-      let blob = new Blob([sello], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = item.ruta;
-      link.click();
+      const caratula = await getCaratula(token, item.id);
+      downloadPdf(caratula, "caratula.pdf");
     } catch (error) {
       console.error("Error al generar el documento:", error);
       showSnackbar("¡Algo salió mal!", "error");

@@ -5,7 +5,7 @@ import { create, fetchById, update } from '../BloqueService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
+import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
 const FormBloque = ({token, onAdd, onEdit}) => {
@@ -154,7 +154,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
 
     return (
         <form>
-            <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel} />
+            <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
             <Grid className="box-sombra">
                 <Breadcrumbs istitulo="true" className="box-sombra" />
                 <Grid container spacing={2} sx={{ marginTop: 1 }}>

@@ -11,7 +11,7 @@ import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shar
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
-import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
+import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
@@ -246,7 +246,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   return (
     <form onSubmit={handleSubmit}>
-      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+      <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
       <Grid className='box-sombra'>
         <Breadcrumbs istitulo="true" className="title2"/>
         <Grid container spacing={2} sx={{ marginTop: 1 }}>

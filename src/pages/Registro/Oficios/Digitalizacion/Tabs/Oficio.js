@@ -5,6 +5,7 @@ import { Editor } from '@tinymce/tinymce-react';
 import { useContext, useRef } from "react";
 import { obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
 import keycloakConf from "../../../../../api/keycloakConf";
+import { downloadPdf } from "../../../../../shared/Util";
 
 const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse, setModalOpenPublicarOficio, idDocumento, errors }) => {
     const editorRef = useRef(null);
@@ -17,12 +18,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
         try {
             const token = getToken();
             let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
-
-            let blob = new Blob([documento], { type: 'application/pdf' });
-            let link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob)
-            link.target = "oficio.pdf"
-            link.click()
+           downloadPdf(documento);
 
         } catch (error) {
             console.log("Error al obtener el oficio");
@@ -35,11 +31,7 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
             const token = getToken();
             let documento = await obtenerAcuseCargado(token, documentoId);
 
-            let blob = new Blob([documento], { type: 'application/pdf' });
-            let link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob)
-            link.target = "acuse.pdf"
-            link.click()
+           downloadPdf(documento);
 
         } catch (error) {
             console.log("Error al obtener el oficio");

@@ -3,14 +3,15 @@ import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlL
 import keycloakConf from "../../../../api/keycloakConf";
 import { fetchTipoAudienciasAutocomplete } from "../../../../shared/services/TipoAudienciasService";
 import { fetchSalasbyJuzgado } from "../../../Catalogos/Salas/SalasService";
-import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima ,audienciaTabGeneral, getActaMinima } from "../../../../shared/AudienciasService";
+import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "../../../../shared/AudienciasService";
 import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
 import { fetchDesahogoAudiencias } from "../../../../shared/services/DesahogoAudienciaService";
 import { useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "../../../../shared/Util";
 
-const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
+const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const { getToken } = useContext(keycloakConf);
   const [tiposAudiencia, setTiposAudiencia] = useState([]);
   const [salas, setSalas] = useState([]);
@@ -34,7 +35,7 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const isTab = false;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
-  file: "", 
+    file: "",
   });
 
   const openModal = () => setIsModalOpen(true);
@@ -61,19 +62,14 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
     const token = getToken();
     try {
       const documento = await getActaMinima(token, item.id);
-      let blob = new Blob([documento], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "_blank"; 
-      
-      link.click();
+      downloadPdf(documento);
     } catch (error) {
       console.error("Error al generar el documento:", error);
       showSnackbar("¡Algo salió mal!", "error");
     }
   };
-  
-  
+
+
   const handleActualizarAudiencia = async () => {
     const token = getToken();
 
@@ -94,18 +90,18 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
     };
 
     let dataSend = new FormData();
-    
+
     dataSend.append("file", formData.file);
     try {
-      if(formData.file !== ""){
+      if (formData.file !== "") {
         await createActaMinima(token, dataSend, audienciaData.idAudiencia);
       }
       await audienciaTabGeneral(token, audienciaData);
       showSnackbar('Audiencia actualizada con éxito', 'success');
       isTabF ? navigate('/api/bandeja/expediente', {
         state: {
-            item: itemToUse,
-            tabnav: 3
+          item: itemToUse,
+          tabnav: 3
         }
       }) : navigate('/api/bandeja/audiencias');;
     } catch (error) {
@@ -120,25 +116,25 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const handleIniciar = async () => {
     const now = new Date();
     setHoraInicio(now);
-  
+
     const token = getToken();
     try {
       await setHoraAudiencia(token, item.id, now.toISOString(), true);
     } catch (error) {
     }
   };
-  
+
   const handleTerminar = async () => {
     const now = new Date();
     setHoraFin(now);
-  
+
     const token = getToken();
     try {
       await setHoraAudiencia(token, item.id, now.toISOString(), false);
     } catch (error) {
     }
   };
-  
+
 
   useEffect(() => {
     const loadTiposAudiencia = async () => {
@@ -222,7 +218,7 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
       );
     }
   }, [item, tiposAudiencia]);
-  
+
   useEffect(() => {
     if (item && Array.isArray(salas)) {
       setSelectedSala(
@@ -249,7 +245,7 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
   const handleMotivoRetrasoChange = (event) => {
     setSelectedMotivoRetraso(event.target.value);
   };
-  
+
   const handleParteNoPresentadaChange = (event) => {
     setSelectedParteNoPresentada(event.target.value);
   };
@@ -269,7 +265,7 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
                 setSelectedTipoAudiencia(newValue);
               }}
               renderInput={(params) => <TextField {...params}
-              disabled={isConsulta} />}
+                disabled={isConsulta} />}
             />
           </Grid>
           <Grid item xs={4}>
@@ -282,8 +278,8 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
               onChange={(event, newValue) => {
                 setSelectedSala(newValue);
               }}
-              renderInput={(params) => <TextField {...params} 
-              disabled={isConsulta} />}
+              renderInput={(params) => <TextField {...params}
+                disabled={isConsulta} />}
             />
           </Grid>
           <Grid item xs={4}>
@@ -363,11 +359,11 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
               Generar Acta Mínima
             </Button>
             <ActaMinimaModal
-            isModalOpen={isModalOpen}
-            setModalOpen={setIsModalOpen} // Control modal open state
-            onClose={closeModal} // Control modal close state
-            handleAceptar={handleFileUploaded} // Handle file upload
-          />
+              isModalOpen={isModalOpen}
+              setModalOpen={setIsModalOpen} // Control modal open state
+              onClose={closeModal} // Control modal close state
+              handleAceptar={handleFileUploaded} // Handle file upload
+            />
           </Grid>
           <Grid item xs={4}>
             <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
@@ -422,8 +418,8 @@ const General = forwardRef(({ item, isConsulta, isTabF , itemToUse }, ref) => {
         </Grid>
 
         <Typography variant="subtitle1" sx={{ marginBottom: 1 }}>
-            Estatus de la audiencia
-          </Typography>
+          Estatus de la audiencia
+        </Typography>
         <Grid container spacing={2} sx={{ marginBottom: 5 }}>
           <Grid item xs={8} sx={{ display: "flex", flexDirection: "center" }}>
             <Select

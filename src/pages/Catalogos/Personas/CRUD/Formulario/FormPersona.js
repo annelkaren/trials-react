@@ -17,7 +17,7 @@ import { fetchRoles, fetchRolesByUserId } from '../../../../../shared/services/R
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateCurp } from '../../../../../components/CURP/validationCurp'
 import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../../components/Caracteres/caracteresEspeciales';
-import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
+import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from '../../../../../shared/Util';
 
@@ -511,7 +511,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   return (
     <form>
-      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+      <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false}/>
       
       <Grid className='box-sombra'>
         <Breadcrumbs istitulo="true" className="title2"/>

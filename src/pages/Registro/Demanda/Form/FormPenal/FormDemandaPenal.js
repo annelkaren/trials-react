@@ -9,6 +9,7 @@ import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvi
 import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
 import keycloakConf from "../../../../../api/keycloakConf";
 import { onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
+import { downloadPdf } from "../../../../../shared/Util";
 export default function FormDemandaPenal({
   onSave,
   juicioId,
@@ -197,11 +198,7 @@ export default function FormDemandaPenal({
       navigate("/api/workflow/demanda");
       try {
             const sello = await getSello(token, response.id);
-            let blob = new Blob([sello], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = "sello.pdf";
-            link.click();
+            downloadPdf(sello);
           } catch (error) {
             console.error("Error al generar el sello:", error);
             showSnackbar("¡Algo salió mal al obtener el sello!", "error");

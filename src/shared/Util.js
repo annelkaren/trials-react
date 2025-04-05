@@ -50,3 +50,11 @@ export const formatPhoneCelNumbers = (value) => {
         return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
     }
 };
+
+export const downloadPdf = (file) => {
+    const blob = new Blob([file], { type: "application/pdf" });
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.target = "_blank";
+    link.click();
+}

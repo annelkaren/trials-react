@@ -28,6 +28,7 @@ import ModalCrearActa from '../../../components/Modal/ActaMinimaModal';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
+import { downloadPdf } from '../../../shared/Util';
 
 const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -91,11 +92,7 @@ const NotificacionTable = ({
     const handleFile = async (item) => {
     try {
       const doc = await fetchDocumentoActa(token, item.id);
-      let blob = new Blob([doc], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = item.ruta;
-      link.click();
+      downloadPdf(doc);
     } catch (error) {
       console.error("Error al generar el documento:", error);
     }

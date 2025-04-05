@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchJuzgadoByOficialiaId } from '../../../../../shared/services/JuzgadosService';
 import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
-import AccionesOnlyButtons from '../../../../../components/Acciones/AccionesOnlyButtons';
+import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
 const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
@@ -390,7 +390,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   return (
     <form onSubmit={handleSubmit}>
-      <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel}/>
+      <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
       
       <Grid className='box-sombra'>
         <Breadcrumbs istitulo="true" className="title2"/>

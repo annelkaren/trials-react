@@ -17,6 +17,7 @@ import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Ofi
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "../../../../shared/Util";
 
 const TableBandejaOficios = ({
   bandejas,
@@ -42,12 +43,7 @@ const TableBandejaOficios = ({
     try {
       const token = getToken();
       let documento = await obtenerOficioCargado(token, item.docId, item.tamanioPapel);
-
-      let blob = new Blob([documento], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "oficio.pdf";
-      link.click();
+      downloadPdf(documento);
 
     } catch (error) {
       console.error("Error al generar el documento:", error);
@@ -60,12 +56,8 @@ const TableBandejaOficios = ({
     try {
       const token = getToken();
       let documento = await obtenerAcuseCargado(token, item.docId);
-
-      let blob = new Blob([documento], { type: 'application/pdf' });
-      let link = document.createElement('a');
-      link.href = window.URL.createObjectURL(blob)
-      link.target = "acuse.pdf"
-      link.click()
+     downloadPdf(documento);
+     
     } catch (error) {
       console.error("Error al generar el documento:", error);
       showSnackbar("¡Algo salió mal!", "error");

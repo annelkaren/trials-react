@@ -5,7 +5,7 @@ import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import {  getDocumento } from "../Entrada/BandejaService";
 import {  Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
-
+import { downloadPdf } from "../../../shared/Util";
 const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
@@ -75,11 +75,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     const handleDownloadDocumento = async () => {
         try {
             const documento = await getDocumento(getToken(), item.id);
-            let blob = new Blob([documento], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = "_blank";
-            link.click();
+            downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");

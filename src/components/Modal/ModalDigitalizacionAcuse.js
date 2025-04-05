@@ -3,6 +3,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { downloadPdf } from '../../shared/Util';
 
 const style = {
     position: 'absolute',
@@ -52,11 +53,7 @@ const DigitalizarAcuseModal = ({
 
     const handlePreviewFile = (event) => {
         const file = formDataTemp.acuseFile;
-        let blob = new Blob([file], { type: 'application/pdf' });
-        let link = document.createElement('a');
-        link.href = window.URL.createObjectURL(blob)
-        link.target = "acuse.pdf"
-        link.click()
+        downloadPdf(file, 'acuse.pdf');
     }
 
     return (

@@ -5,7 +5,7 @@ import { Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlL
 import { useNavigate } from 'react-router-dom';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import AccionesOnlyButtons from '../../../components/Acciones/AccionesOnlyButtons';
+import Acciones from '../../../components/Acciones/Acciones';
 import keycloakConf from "../../../api/keycloakConf";
 import { createPeriodos, getEventosGenerales, getEventosOficialiaComun, deleteEventoById, editarEventoPeriodo } from '../../../shared/services/EventoService';
 import CloseIcon from '@mui/icons-material/Close';
@@ -472,7 +472,7 @@ const Calendarios = () => {
   return (
     <Box>
       <Box mb={3}>
-        <AccionesOnlyButtons accion1={handleSubmit} accion2={handleCancel} />
+        <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
       </Box>
 
       <Grid container spacing={2}>

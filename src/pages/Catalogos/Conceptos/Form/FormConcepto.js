@@ -4,7 +4,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import AccionesOnlyButtons from '../../../../components/Acciones/AccionesOnlyButtons';
+import Acciones from '../../../../components/Acciones/Acciones';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { fetchMaterias } from '../../Materias/MateriasService';
@@ -170,7 +170,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
 
     return (
         <form onSubmit={handleSubmit}>
-            <AccionesOnlyButtons accion1={handleSubmit} accion2={() => navigate('/api/core/conceptos')} />
+            <Acciones accion1={handleSubmit} accion2={() => navigate('/api/core/conceptos')} hasDateAndTime={false}  />
 
             <Grid className='box-sombra'>
                 <Breadcrumbs istitulo="true" className="title2" />

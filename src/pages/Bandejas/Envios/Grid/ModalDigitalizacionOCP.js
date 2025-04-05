@@ -3,6 +3,7 @@ import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, D
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "../../../../shared/Util";
 
 const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
     /*  estilos modal */
@@ -41,11 +42,7 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
 
     const handlePreviewFile = (event) => {
         const file = formDataTemp.acuseFile;
-        let blob = new Blob([file], { type: 'application/pdf' });
-        let link = document.createElement('a');
-        link.href = window.URL.createObjectURL(blob)
-        link.target = "acuse.pdf"
-        link.click()
+        downloadPdf(file);
     }
 
     return (

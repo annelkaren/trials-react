@@ -1,7 +1,7 @@
 import { Box, Grid, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import Glosario from "../../../../assets/Glosario";
-import { hasRole } from "../../../../shared/Util";
+import { downloadPdf, hasRole } from "../../../../shared/Util";
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../../api/keycloakConf";
@@ -145,11 +145,7 @@ const TableBandejaEnvios = ({
         try {
             const response = await obtenerAcuseDocumentoOCP(getToken(), documentoId);
 
-            let blob = new Blob([response], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = "acuseOficioOCP";
-            link.click();
+            downloadPdf(response);
             showSnackbar("Se ha descargado el documento correctamente", "success");
         } catch (error) {
             showSnackbar("Ha ocurrido un error al descargar el documento", "error");
@@ -164,12 +160,7 @@ const TableBandejaEnvios = ({
             const token = getToken();
 
             let documento = await obtenerOficioCargado(token, item.documentoId);
-
-            let blob = new Blob([documento], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = "oficio.pdf";
-            link.click();
+            downloadPdf(documento);
 
         } catch (error) {
             console.error("Error al generar el documento:", error);

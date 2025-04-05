@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import { getDocumento } from "../../../../../Oficios/BandejaOficiosService";
 import keycloakConf from "../../../../../../../api/keycloakConf";
 import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
+import { downloadPdf } from "../../../../../../../shared/Util";
 
 const General = ({
     formData,
@@ -95,11 +96,7 @@ const General = ({
         try {
       
             let documento = await getDocumento(getToken(), documentoId)
-            let blob = new Blob([documento], { type: 'application/pdf' });
-            let link = document.createElement('a');
-            link.href = window.URL.createObjectURL(blob)
-            link.target = "promocion.pdf"
-            link.click()
+            downloadPdf(documento);
 
         } catch (error) {
             console.log("Error al obtener el oficio");

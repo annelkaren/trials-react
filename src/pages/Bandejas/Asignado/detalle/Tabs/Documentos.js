@@ -19,6 +19,7 @@ import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "../../../../../shared/Util";
 
 const Documentos = ({  isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
@@ -153,11 +154,7 @@ const Documentos = ({  isConsulta }) => {
                 documento = await getDocumento(token, data.id);
             }
 
-            let blob = new Blob([documento], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = data.ruta;
-            link.click();
+            downloadPdf(documento)
         } catch (error) {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");

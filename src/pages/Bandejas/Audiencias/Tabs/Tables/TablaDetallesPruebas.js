@@ -18,6 +18,7 @@ import PaginationGeneric from '../../../../../components/Pagination/PaginationGe
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from '../../../../../shared/AudienciasService';
 import StyledTableRow from '../../../../../shared/css/StylesTablesRows';
+import { downloadPdf } from '../../../../../shared/Util';
 
 const TablaDetallesPruebas = ({
   onEdit,
@@ -49,11 +50,7 @@ const TablaDetallesPruebas = ({
   const handleDownload = async (item) => {
     try {
       const doc = await fetchDocumentoPrueba(token, item.idAudienciaPruebas);
-      let blob = new Blob([doc], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = item.ruta;
-      link.click();
+      downloadPdf(doc);
     } catch (error) {
       console.error("Error al generar el documento:", error);
     }
