@@ -1,12 +1,10 @@
 import { Box } from "@mui/material";
-
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import { fetchList } from "./BandejaService";
 import RecepcionTable from "./RecepcionTable";
 import SearchInput from "../../../components/Search/SearchInput";
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
-
 
 const RecepcionList = () => {
     const [bandejas, setData] = useState([]);
@@ -16,9 +14,7 @@ const RecepcionList = () => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
-    const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
-    const [recepcionItem, setRecepcionItem] = useState(null);
-
+    const indicadoresRef = useRef(); // Crear referencia para el componente hijo
 
     useEffect(() => {
         loadBandejas();
@@ -42,6 +38,7 @@ const RecepcionList = () => {
         setSearchQuery('');
         setPage(0);
         loadBandejas();
+        indicadoresRef.current.loadIndicadores();
     };
 
 
@@ -50,6 +47,7 @@ const RecepcionList = () => {
             <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
 
                 <IndicadoresComponent
+                    ref={indicadoresRef}
                     isRecepcion={true}
                 />
                 <Box flexBasis="300px" ml={2}>

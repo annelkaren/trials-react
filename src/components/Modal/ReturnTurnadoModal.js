@@ -31,8 +31,6 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
   const documentoId = expediente?.documentoId;
   const expedienteNombre = expediente?.expediente || 'N/A'; 
   const isInterno = expediente?.isInterno; 
-
-  console.log(expediente);
   
   useEffect(() => {
     if (isOpen) {

@@ -37,7 +37,6 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
             })
             try {
                 const result = await movimientoPersonalJuzgado(token, formData);
-                console.log(result);
 
                 showSnackbar('Documento asignado con éxito', 'success');
                 handleClose();
