@@ -7,7 +7,7 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Catalogos/Personas/Personas';
 import Oficialias from '../../pages/Catalogos/Oficialias/Oficialias';
 import Salas from '../../pages/Catalogos/Salas/Salas';
-import Digitalizacion from '../../pages/Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion'
+import Digitalizacion from '../../pages/Bandejas/Entrada/AccionesRapidas/Digitalizacion/Digitalizacion'
 import Bandeja from '../../pages/Bandejas/Entrada/Bandeja';
 import BandejaSalida from '../../pages/Bandejas/Salida/BandejaSalida';
 import BandejaOficios from '../../pages/Bandejas/Oficios/BandejaOficios';

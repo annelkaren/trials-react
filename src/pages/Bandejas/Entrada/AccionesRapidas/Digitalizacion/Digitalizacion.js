@@ -2,9 +2,9 @@ import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/
 import { useState, useRef } from "react";
 import { createDocument } from "./DigitalizacionService";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
-import Acciones from "../../../../components/Acciones/Acciones";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
+import Acciones from "../../../../../components/Acciones/Acciones";
+import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Digitalizacion = ({ registro, token, onClose }) => { 
   const [formData, setFormData] = useState({

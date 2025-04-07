@@ -15,7 +15,7 @@ import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 //Modulos acciones rapidas
-import Digitalizacion from "../../../Bandeja/AccionesRapidas/Digitalizacion/Digitalizacion";
+import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useState } from "react";
 import { getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
@@ -217,7 +217,7 @@ const BandejaTable = ({
                           </span>
                         </Tooltip>
 
-                        {item.estatus != "DEVUELTO_A_OFICIALIA" && (
+                        {item.estatus !== "DEVUELTO_A_OFICIALIA" && (
                           <Tooltip title="Salida">
                             <span>
                               {item.selloEstatus === "VALIDO" && item.hasFile && (
