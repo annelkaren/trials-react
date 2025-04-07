@@ -1,10 +1,10 @@
 import { Button, FormControl, Grid, TextField } from "@mui/material";
 import { useContext, useState } from "react";
-import { onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
-import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
+import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
+import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { getQRPrueba } from "./GeneradorEtiquetasService";
-import keycloakConf from "../../api/keycloakConf";
+import keycloakConf from "../../../api/keycloakConf";
 const FormGeneradorEtiquetas = () => {
     const [formData, setFormData] = useState({
         expMin: "",

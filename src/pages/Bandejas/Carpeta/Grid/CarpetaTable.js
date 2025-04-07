@@ -2,14 +2,14 @@ import React from 'react';
 import {
     Box, Paper, Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, Tooltip } from '@mui/material';
-import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
-import { getCaratula, getSello } from '../../Registro/Demanda/DemandaService';
-import text from '../../../assets/Glosario';
-import StyledTableRow from '../../../shared/css/StylesTablesRows';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { downloadPdf } from '../../../shared/Util';
+import { getCaratula, getSello } from '../../../Registro/Demanda/DemandaService';
+import text from '../../../../assets/Glosario';
+import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { downloadPdf } from '../../../../shared/Util';
 
 const CarpetaTable = ({
     data,

@@ -1,10 +1,10 @@
 import { Box, Button, FormControl, Grid, Paper, TextField } from "@mui/material";
 import { useContext, useEffect, useRef, useState } from "react";
 import { getQrPorCasilla } from "./GeneradorEtiquetasService";
-import keycloakConf from "../../api/keycloakConf";
-import { onlyNumbers } from "../../components/Caracteres/caracteresEspeciales";
-import { validateFields } from "../../components/Alert/ValidationRequired/validationRequired";
-import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
+import keycloakConf from "../../../api/keycloakConf";
+import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
+import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const CanvasGeneradorEtiquetas = () => {
     const ROWS = 10;

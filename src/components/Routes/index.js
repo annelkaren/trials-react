@@ -22,7 +22,7 @@ import AcuerdoNotificacion from '../../pages/Bandejas/Asignado/detalle/Tabs/Acue
 import CrearAcuerdo from '../../pages/Bandejas/Asignado/detalle/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import FormDemandaPadre from '../../pages/Registro/Demanda/Form/FormDemandaPadre';
 import BandejaEnvios from '../../pages/Bandejas/Envios/BandejaEnvios';
-import GeneradorEtiquetas from '../../pages/Etiquetas/GeneradorEtiquetas';
+import GeneradorEtiquetas from '../../pages/Bandejas/Etiquetas/GeneradorEtiquetas';
 import BandejaDevueltos from '../../pages/Bandejas/Devueltos/BandejaDevueltos';
 
 //Formularios
@@ -51,7 +51,7 @@ import EditInstitucion from '../../pages/Catalogos/Instituciones/Form/EditInstit
 import CreateBloque from '../../pages/Catalogos/Bloques/Form/CreateBloque';
 import EditBloque from '../../pages/Catalogos/Bloques/Form/EditBloque';
 import FormularioExhortos from '../../pages/Registro/Exhorto/Form/FormExhorto';
-import Carpeta from '../../pages/Carpeta/Carpeta';
+import Carpeta from '../../pages/Bandejas/Carpeta/Carpeta';
 import Apelacion from '../../pages/Registro/Apelacion/Apeleacion';
 import Recepcion from '../../pages/Bandejas/Recepcion/Recepcion';
 import RecepcionList from '../../pages/Bandejas/Recepcion/RecepcionList';

@@ -1,6 +1,6 @@
 import { Alert, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
 import {  useState } from "react";
-import Breadcrumbs from "../../components/Breadcrumb/breadcrumbs";
+import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import CanvasGeneradorEtiquetas from "./CanvasGeneradorEtiquetas";
 import FormGeneradorEtiquetas from "./FormGeneradorEtiquetas";
 

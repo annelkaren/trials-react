@@ -1,12 +1,12 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Box, Grid } from "@mui/material";
 import CarpetaTable from "./Grid/CarpetaTable";
-import KeycloakConf from '../../api/keycloakConf';
-import ConfirmationDialog from "../../components/Alert/ConfirmationDialog";
-import RefreshButton from "../../components/Button/RefreshButton";
-import SearchInput from "../../components/Search/SearchInput";
+import KeycloakConf from '../../../api/keycloakConf';
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
+import RefreshButton from "../../../components/Button/RefreshButton";
+import SearchInput from "../../../components/Search/SearchInput";
 import { findAllHistorialRegistroOficialias } from './CarpetaService';
-import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
+import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 
 const Carpeta = () => {
   const [carpetaData, setCarpetaData] = useState([]);
