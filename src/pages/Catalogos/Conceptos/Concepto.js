@@ -1,0 +1,152 @@
+import React, { useEffect, useState, useContext } from 'react';
+import keycloakConf from '../../../api/keycloakConf';
+import { Box, Grid } from '@mui/material';
+import ButtonAdd from '../../../components/Button/ButtonAdd';
+import RefreshButton from '../../../components/Button/RefreshButton';
+import { Link, useNavigate } from 'react-router-dom';
+import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import ConceptoTable from './Grid/ConceptoTable';
+import SearchInput from '../../../components/Search/SearchInput';
+import { getConceptos } from './ConceptoService';
+import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
+import { updateStatusConcepto } from './ConceptoService';
+import { deleteConcepto } from './ConceptoService';
+import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+
+export default function Concepto() {
+    const [conceptos, setConceptos] = useState([]);
+    const [pageable, setPageable] = useState([]);
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [loading, setLoading] = useState(true);
+    const { getToken } = useContext(keycloakConf);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [dialogMessage, setDialogMessage] = useState('');
+    const [itemToDelete, setItemToDelete] = useState(null);
+    const { showSnackbar } = useSnackbar();
+    const navigate = useNavigate();
+
+    const loadConceptos = async () => {
+        setLoading(true);
+        const token = getToken();
+        try {
+            const conceptosData = await getConceptos(token, page, rowsPerPage, '', searchQuery);
+            setConceptos(conceptosData.content);
+            setPageable(conceptosData.page);
+        } catch (error) {
+            console.error('Error cargando los motivos de turnado:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadConceptos();
+    }, [getToken, page, rowsPerPage]);
+
+    const handleRefresh = () => {
+        setSearchQuery('');
+        loadConceptos();
+    };
+
+    const handleSearchKeyDown = (event) => {
+        if (event.key === 'Enter') {
+            loadConceptos();
+        }
+    };
+
+    const handleSearchChange = (event) => setSearchQuery(event.target.value);
+
+    const handleDelete = (id) => {
+        setDialogMessage(`El motivo de turnado seleccionado será permanentemente eliminado.`);
+        setItemToDelete(id);
+        setDialogOpen(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        const token = getToken();
+        try {
+            await deleteConcepto(token, itemToDelete);
+            setConceptos(conceptos.filter(concepto => concepto.id !== itemToDelete));
+            showSnackbar('Registro eliminado con éxito', 'success');
+        } catch (error) {
+            showSnackbar(error.response?.data?.[0]?.message || 'Error al eliminar el registro', 'error');
+        }
+
+        setDialogOpen(false);
+    };
+
+    const handleCloseDialog = () => setDialogOpen(false);
+
+    const handleUpdateStatus = async (item) => {
+        const nuevoEstado = item.estado === 'ACTIVE' ? 1 : 0;
+        const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
+
+        try {
+            await updateStatusConcepto(getToken(), item.id, nuevoEstado);
+            showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
+            loadConceptos();
+        } catch (error) {
+            showSnackbar(`Error al ${mensajeAccion} el registro`);
+        }
+
+    };
+
+    const handleEditConcepto = (concepto) => {
+        navigate('/api/core/conceptos/editar_concepto', { state: { concepto } });
+    };
+
+    return (
+        <>
+            <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+                <Box display="flex" alignItems="center">
+                    <Link to="/api/core/conceptos/crear_conceptos">
+                        <ButtonAdd ariaLabel="añadir nuevo motivo de turnado" />
+                    </Link>
+                    &nbsp;
+                    <RefreshButton onClick={handleRefresh} />
+                </Box>
+
+                <Box flexBasis="300px" ml={2}>
+                    <SearchInput
+                        value={searchQuery}
+                        onChange={handleSearchChange}
+                        placeholder="Buscar..."
+                        ariaLabel="Campo de búsqueda para motivos de turnado"
+                        tooltipTitle="Escriba para buscar"
+                        onKeyDown={handleSearchKeyDown}
+                    />
+                </Box>
+            </Box>
+            <Grid className="box-sombra">
+                <Breadcrumbs istitulo="true" className="title2" />
+                <Box>
+                    {loading ? (
+                        <p>Cargando ...</p>
+                    ) : (
+                        <ConceptoTable
+                            conceptos={conceptos}
+                            onDelete={handleDelete}
+                            pageable={pageable}
+                            page={page}
+                            setPage={setPage}
+                            rowsPerPage={rowsPerPage}
+                            setRowsPerPage={setRowsPerPage}
+                            onUpdateStatus={handleUpdateStatus}
+                            onEdit={handleEditConcepto}
+
+                        />
+                    )}
+                </Box>
+            </Grid>
+
+            <ConfirmationDialog
+                open={dialogOpen}
+                onClose={handleCloseDialog}
+                onConfirm={handleConfirmDelete}
+                message={dialogMessage}
+            />
+        </>
+    );
+}

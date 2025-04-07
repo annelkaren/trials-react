@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandeja/Recepcion/BandejaService';
+import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
-import { fetchDevolverABandeja } from '../../pages/BandejaDevueltos/BandejaDevueltosService';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { fetchDevolverABandeja } from '../../pages/Bandejas/Devueltos/BandejaDevueltosService';
 const style = {
     position: 'absolute',
     top: '50%',
@@ -25,7 +25,7 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const destinos = [
     { id: 1, nombre: "Bandeja de entrada", estado:"CAPTURA" },    
     { id: 2, nombre: "Digitalización", estado: "CAPTURA" },

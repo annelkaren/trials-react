@@ -1,17 +1,15 @@
 import { useContext, useState, useEffect, useRef } from "react";
 import { Modal, Typography, Box, IconButton, Divider, Card, CardContent, TextField, CircularProgress, Button } from "@mui/material";
 import keycloakConf from "../../api/keycloakConf";
-import { useToastAlert } from "../Alert/ToastAlertSave/ToastAlertSave";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import EditIcon from "@mui/icons-material/Edit";
 import { fetchComentariosByPersonaDocumento, createComentario, updateComentario } from "../../shared/services/ComentariosAsistentesService";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalListaParticipaciones = ({ open, onClose, participante }) => {
   const { getToken } = useContext(keycloakConf);
   const token = getToken();
-  const { showSnackbar } = useToastAlert();
-
   const [comentarios, setComentarios] = useState([]);
   const [nuevoComentario, setNuevoComentario] = useState("");
   const [comentarioEditado, setComentarioEditado] = useState(null);
@@ -20,6 +18,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
   const [loadingComentarios, setLoadingComentarios] = useState(false);
   const comentariosRefs = useRef({});
   const [scrollToEnd, setScrollToEnd] = useState(false);
+  const { showSnackbar } = useSnackbar();
 
   useEffect(() => {
     if (open && participante) {
@@ -152,7 +151,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
               "&::-webkit-scrollbar-track": { background: "transparent" },
             }}
           >
-             {comentarios.length > 0 ? (
+            {comentarios.length > 0 ? (
               comentarios.map((comentario) => (
                 <Box
                   key={comentario.id}
