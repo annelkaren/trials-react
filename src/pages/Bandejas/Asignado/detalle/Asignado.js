@@ -1,7 +1,7 @@
 import { Grid, Tab, Tabs, Tooltip } from "@mui/material";
 import InfoIcon from '@mui/icons-material/Info';
 import Acciones from "../../../../components/Acciones/Acciones";
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General/General";
 import Historico from "./Tabs/Historico";
@@ -17,14 +17,10 @@ const Asignado = () => {
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
 
-    const accion2 = () => {
-        navigate('/api/bandeja/asignados');
-    };
+    const accion2 = () => navigate('/api/bandeja/asignados');
 
     // Cambio de tab
-    const handleTabChange = (event, newValue) => {
-        setTabValue(newValue);
-    };
+    const handleTabChange = (event, newValue) => setTabValue(newValue);
 
     // Tooltips específicos para el tab
     const toolTips = () => {

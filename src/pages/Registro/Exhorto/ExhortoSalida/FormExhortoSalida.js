@@ -6,7 +6,7 @@ import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAle
 import KeycloakConf from "../../../../api/keycloakConf.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal.js";
 import Acciones from "../../../../components/Acciones/Acciones.js";
-import DigitalizarDemanda from "../../../RegistrosAntiguos/DigitalizarDemanda";
+import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
 import { fetchInstitucionesAutoComplete } from "../../../Catalogos/Instituciones/institucionService.js";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import { createExhortoSalida } from "../../../../shared/services/DocumentoService";

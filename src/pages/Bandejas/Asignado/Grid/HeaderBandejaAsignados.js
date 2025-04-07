@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
-import {
-  Box,
-  CircularProgress,
-  Grid,
-  Button,
-  Stack,
-  Paper
-} from "@mui/material";
+import { Box, CircularProgress, Grid,
+  Button, Stack, Paper } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import SearchInput from "../../../../components/Search/SearchInput";
 import keycloakConf from "../../../../api/keycloakConf";
