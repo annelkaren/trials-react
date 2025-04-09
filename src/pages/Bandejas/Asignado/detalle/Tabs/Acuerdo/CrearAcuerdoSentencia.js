@@ -157,9 +157,13 @@ const CrearAcuerdo = () => {
 
             let response;
             if (publicar) {
+               
                 response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(getToken(), dataSend);
-                navigate('/api/workflow/acuerdo/acuerdoNotificacion', { state: { item: item, data:response } });
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} publicada con éxito`);
+                navigate('/api/bandeja/expediente', {
+                    state: { item: item, tabnav: 2 }
+                })
+
             } else if (isAcuerdo ? formdata.acuerdo.acuerdoId : formdata.acuerdo.sentenciaId) {
                 response = await (isAcuerdo ? fetchActualizarAcuerdo : fetchActualizarSentencia)(getToken(), dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} actualizada con éxito`);

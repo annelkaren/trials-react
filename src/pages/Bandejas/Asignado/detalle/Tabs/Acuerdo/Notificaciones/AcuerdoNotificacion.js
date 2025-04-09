@@ -24,7 +24,7 @@ const AcuerdoNotificacion = () => {
     
     const handleEnviarNotificaciones = async () => {
         let personasNotificacion = [];
-        console.log(data);
+        
         
         if (especificar && notificados.length > 0) {
             personasNotificacion = notificados;

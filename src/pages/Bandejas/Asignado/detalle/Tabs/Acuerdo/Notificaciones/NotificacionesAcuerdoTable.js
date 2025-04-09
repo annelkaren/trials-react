@@ -6,7 +6,7 @@ import texto from '../../../../../../../assets/Glosario';
 import Acciones from "../../../../../../../components/Acciones/Acciones";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchNotificacionesAcuerdo } from "../AcuerdoService";
+import { fetchGetAcuerdo, fetchNotificacionesAcuerdo } from "../AcuerdoService";
 import { obtenerAcuerdoCargado } from "../../../../../Entrada/BandejaService";
 import RefreshButton from "../../../../../../../components/Button/RefreshButton";
 import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
@@ -47,8 +47,18 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
     if (idNotificacion) {
       try {
         const data = await fetchNotificacionesAcuerdo(token, idNotificacion, page, rowsPerPage);
+        if (data.content.length === 0) {
+          let isSentencia = acuerdo.tipoDocumento === "SENTENCIA";
+          let data = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);
+          data.id = item.id;
+          navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
+            state: { item: item, data: data, isSentencia: isSentencia }
+          });
+
+        }
         setPageable(data);
       } catch (error) {
+
         console.error("Error al obtener las notificaciones:", error);
       }
     }

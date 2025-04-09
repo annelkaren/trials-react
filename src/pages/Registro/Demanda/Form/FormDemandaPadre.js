@@ -9,7 +9,6 @@ import FormDemandaPenal from "./FormPenal/FormDemandaPenal";
 
 export default function FormDemandaPadre() {
     const location = useLocation();
-    const navigate = useNavigate();
     const { datos, nombreJuicio, materia, juicioId } = location.state || {};
     const [tipoDemandaSeleccionada, setTipoDemandaSeleccionada] = useState();
     const [tiposDemandas, setTiposDemandas] = useState([]);
