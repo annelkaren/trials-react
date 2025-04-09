@@ -14,13 +14,13 @@ import {Modal as MuiModal, Box, Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import keycloakConf from '../../api/keycloakConf';
-import { getCorreoByPersonaDocumentoId } from '../../pages/BandejaAsignados/NotificacionesService';
-import { getTipoNotificacion } from '../../pages/BandejaAsignados/NotificacionesService';
-import { getDomicilioByPersonaDocumentoId } from '../../pages/BandejaAsignados/NotificacionesService';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { getCorreoByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
+import { getTipoNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
+import { getDomicilioByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchEstados } from '../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService';
-import { createNotificacion } from '../../pages/BandejaAsignados/NotificacionesService';
+import { createNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
 import { useNavigate } from 'react-router-dom'; 
 
 const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => {
@@ -65,7 +65,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
   const [idDomicilio, setIdDomicilio] = useState('');
 
 
-  const { showSnackbar } = useToastAlertValidation(); 
+  const { showSnackbar } = useSnackbar(); 
   const { getToken } = useContext(keycloakConf);
   const token = getToken(); 
 

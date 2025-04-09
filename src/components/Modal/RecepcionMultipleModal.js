@@ -1,12 +1,11 @@
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Paper } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { UpdateEstatusAnexos } from '../../pages/Bandeja/BandejaService';
+import { UpdateEstatusAnexos } from '../../pages/Bandejas/Entrada/BandejaService';
 import keycloakConf from '../../api/keycloakConf';
 import { useContext } from 'react';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
 import { hasRole } from '../../shared/Util';
 import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
-
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
     const style = {
@@ -22,7 +21,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
         width: '100%',
     };
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useSnackbar();
 
     const handleConfirm = async () => {
         const isInterno = items.some(item => item.isInterno == true);
@@ -38,8 +37,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
             })
             try {
                 const result = await movimientoPersonalJuzgado(token, formData);
-                console.log(result);
-                
+
                 showSnackbar('Documento asignado con éxito', 'success');
                 handleClose();
             } catch (error) {

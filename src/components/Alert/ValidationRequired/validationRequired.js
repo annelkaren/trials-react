@@ -1,4 +1,4 @@
-export const validateFields = (data, rules, showAlertValidate) => {
+export const validateFields = (data, rules, showSnackbar) => {
   let errors = {};
 
   for (const field in rules) {
@@ -16,7 +16,7 @@ export const validateFields = (data, rules, showAlertValidate) => {
     }
     if (rules[field].required && !value) {
       errors[field] = 'Este campo es obligatorio';
-      showAlertValidate('Complete la información faltante', 'error', 'Información incompleta');
+      showSnackbar('Complete la información faltante', 'error', 'Información incompleta');
     }
 
 
@@ -25,7 +25,7 @@ export const validateFields = (data, rules, showAlertValidate) => {
       const isValid = rules[field].validate(value);
       if (value && !isValid) { 
         errors[field] = 'El valor del campo no es válido';
-        showAlertValidate('Formato incorrecto en algún campo', 'error', 'Error de formato');
+        showSnackbar('Formato incorrecto en algún campo', 'error', 'Error de formato');
       }
     }
 

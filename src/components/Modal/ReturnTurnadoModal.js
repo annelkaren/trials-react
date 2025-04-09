@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandeja/Recepcion/BandejaService';
+import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
 import { hasRole } from '../../shared/Util';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -25,14 +25,12 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
   const [error, setError] = useState(null);
   const [motivos, setMotivos] = useState([]);
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
 
   const documentoId = expediente?.documentoId;
   const expedienteNombre = expediente?.expediente || 'N/A'; 
   const isInterno = expediente?.isInterno; 
-
-  console.log(expediente);
   
   useEffect(() => {
     if (isOpen) {

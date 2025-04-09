@@ -1,0 +1,84 @@
+import React, { createContext, useContext, useState } from 'react';
+import { Snackbar, SnackbarContent, Button } from '@mui/material';
+import { Close as CloseIcon, CheckCircle as CheckCircleIcon, Error as ErrorIcon, Info as InfoIcon } from '@mui/icons-material';
+
+const SnackbarContext = createContext();
+
+const severityConfig = {
+  success: {
+    color: 'green',
+    borderColor: '#66bb6a',
+    icon: <CheckCircleIcon style={{ color: 'green' }} />,
+    defaultTitle: '¡Éxito!',
+  },
+  error: {
+    color: 'red',
+    borderColor: '#db5858',
+    icon: <ErrorIcon style={{ color: 'red' }} />,
+    defaultTitle: 'Error',
+  },
+  info: {
+    color: '#1976d2',
+    borderColor: '#2196f3',
+    icon: <InfoIcon style={{ color: '#1976d2' }} />,
+    defaultTitle: 'Información',
+  },
+};
+
+export const SnackbarProvider = ({ children }) => {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState('');
+  const [severity, setSeverity] = useState('success');
+  const [title, setTitle] = useState('');
+
+  const showSnackbar = (msg, sev = 'success', customTitle = '') => {
+    setMessage(msg);
+    setSeverity(sev);
+    setTitle(customTitle || severityConfig[sev]?.defaultTitle || '');
+    setOpen(true);
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  };
+
+  const { color, borderColor, icon } = severityConfig[severity] || {};
+
+  return (
+      <SnackbarContext.Provider value={{ showSnackbar }}>
+        {children}
+        <Snackbar
+            open={open}
+            autoHideDuration={6000}
+            onClose={handleClose}
+            anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+            action={
+              <Button color="inherit" onClick={handleClose}>
+                <CloseIcon />
+              </Button>
+            }
+        >
+          <SnackbarContent
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                bgcolor: 'white',
+                color,
+                borderBottom: `3px solid ${borderColor}`,
+              }}
+              message={
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <div style={{ marginRight: 12 }}>{icon}</div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ fontWeight: 'bold' }}>{title}</div>
+                    <div style={{ color: 'black' }}>{message}</div>
+                  </div>
+                </div>
+              }
+          />
+        </Snackbar>
+      </SnackbarContext.Provider>
+  );
+};
+
+export const useSnackbar = () => useContext(SnackbarContext);
