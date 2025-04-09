@@ -3,7 +3,7 @@ import {
   TableContainer, TableHead, TableRow, Paper, Grid
 } from "@mui/material";
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import TableBandejaAsignados from "./Grid/TableBandejaAsignados";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -31,6 +31,7 @@ const Bandeja = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
+  const indicadoresRef = useRef();
 
   const modalStyle = {
     position: "absolute",
@@ -50,6 +51,7 @@ const Bandeja = () => {
   }, [getToken, page, rowsPerPage]);
 
   const loadBandejaAsignados = async () => {
+    
     setLoading(true);
     const token = getToken();
     try {
@@ -60,6 +62,7 @@ const Bandeja = () => {
         "",
         searchQuery
       );
+      indicadoresRef.current.loadIndicadores();
       setData(bandejaData.content);
       setPageable(bandejaData.page);
     } catch (error) {
@@ -157,6 +160,7 @@ const Bandeja = () => {
         setSearchQuery={setSearchQuery}
         setDrawerOpen={setModalOpen}
         setDialogOpen={setDialogOpen}
+        ref={indicadoresRef}
       />
 
       <Box sx={{ marginTop: 2, marginBottom: 3 }}>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, forwardRef, useImperativeHandle } from "react";
 import { Box, CircularProgress, Grid,
   Button, Stack, Paper } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -36,11 +36,11 @@ const Item = styled(Paper)(({ theme }) => ({
   },
 }));
 
-const HeaderBandejaAsignados = ({
+const HeaderBandejaAsignados = forwardRef(({
   loadBandejas,
   searchQuery,
   setSearchQuery
-}) => {
+}, ref) => {
   const navigate = useNavigate();
   const { getToken } = useContext(keycloakConf);
   const [indicadores, setIndicadores] = useState(null);
@@ -54,6 +54,11 @@ const HeaderBandejaAsignados = ({
       console.error('Error al cargar indicadores:', error);
     }
   };
+
+   // Exponer la función loadIndicadores al componente padre
+  useImperativeHandle(ref, () => ({
+      loadIndicadores
+  }));
 
   useEffect(() => {
     loadIndicadores();
@@ -121,6 +126,6 @@ const HeaderBandejaAsignados = ({
       </Grid>
     </Grid>
   );
-};
+});
 
 export default HeaderBandejaAsignados;

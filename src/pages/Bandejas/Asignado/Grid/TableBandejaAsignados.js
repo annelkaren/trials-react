@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useRef } from "react";
 import {
   Box, Paper, Table, TableBody,
   TableCell, TableContainer, TableHead, TableRow, Checkbox
@@ -49,6 +49,7 @@ const TableBandejaAsignados = ({
   const [confirmDataPieza, setConfirmDataPieza] = useState([]);
   const [token, setToken] = useState({});
   const { item, setItem } = useItem();
+
 
   useEffect(() => {
     setToken(getToken());
@@ -128,6 +129,10 @@ const TableBandejaAsignados = ({
     setSearchQuery('');
     setPage(0);
     loadBandejaAsignados();
+   
+    
+    
+    
   };
 
   const addToTurnado = () => {
