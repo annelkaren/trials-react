@@ -145,6 +145,8 @@ const RecepcionTable = ({
     setIsRecepcionModalOpen(true);
   }
 
+
+
   return (
     <Box sx={{ width: '100%' }}>
       <Grid className="box-sombra">
@@ -160,6 +162,8 @@ const RecepcionTable = ({
               </StyledButton>
             </Tooltip>
           </Box>
+
+          
         </Box>
 
         <Paper sx={{ width: '100%', mb: 2 }}>

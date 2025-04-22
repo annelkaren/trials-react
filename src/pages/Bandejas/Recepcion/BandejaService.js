@@ -82,3 +82,20 @@ export const fetchItemById = async (token, id) => {
       throw new Error('No se pudo obtener la información. Por favor, verifica la conexión e intenta de nuevo.');
   }
 };
+
+export const getReporteTurnado = async (token) => {
+  try {
+
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/reporteCarga`, {
+      responseType: 'arraybuffer',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.data;
+
+  } catch (error) {
+    console.error('Error al generar el sello:', error);
+    throw error;
+  }
+};
