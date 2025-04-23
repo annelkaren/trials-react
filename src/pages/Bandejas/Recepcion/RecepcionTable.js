@@ -55,13 +55,13 @@ const RecepcionTable = ({
   };
 
   const isItemSelected = (item) =>
-    selectedItems.some((s) => s.id === item.id && s.tipoEntrada === item.tipoEntrada);
+    selectedItems.some((s) => s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada);
 
   const handleSelectRow = (item) => {
     const isSelected = isItemSelected(item);
     setSelectedItems((prev) =>
       isSelected
-        ? prev.filter((s) => !(s.id === item.id && s.tipoEntrada === item.tipoEntrada))
+        ? prev.filter((s) => !(s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada))
         : [...prev, item]
     );
   };
@@ -195,7 +195,7 @@ const RecepcionTable = ({
               <TableBody>
                 {bandejas.map((item) => (
                   <StyledTableRow
-                    key={item.id}
+                    key={item.documentoId }
                     hover
                     selected={isItemSelected(item)}
                   >
