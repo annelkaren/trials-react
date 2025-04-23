@@ -27,17 +27,18 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
         const isInterno = items.some(item => item.isInterno == true);
         const token = getToken();
         let formData;
-        console.log(isInterno);
         
-        return;
+      
         if (isInterno) {
             formData = items.map(item => {
                 return {
                     idDocumentoRecepcion: item.idDocumentoRecepcion,
-                    idConcepto: item.idConcepto
+                    idConcepto: item.idConcepto,
+                    idCarpetaRecepcion: item.carpetaId,
+                    tipoEntrada: item.tipoEntrada,
                 }
             })
-
+            
             try {
                 const result = await movimientoPersonalJuzgado(token, formData);
 
@@ -60,7 +61,6 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
 
             try {
                 await UpdateEstatusAnexos(token, formData);
-                console.log(formData);
                 
                 showSnackbar("Correspondencia recibida correctamente.", "success");
                 handleClose();

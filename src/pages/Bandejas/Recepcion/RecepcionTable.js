@@ -94,7 +94,6 @@ const RecepcionTable = ({
   };
 
   const handleShowModalAnotaciones = async (item) => {
-
     try {
       let data = await fetchItemById(getToken(), item.documentoId);
       data.id = item.documentoId;
@@ -114,7 +113,7 @@ const RecepcionTable = ({
   }
 
   const handleSaveTemporal = (data) => {
-
+    
     const bandejasNew = bandejas.map(item => {
 
       if (item.documentoId === data.id && !item.isInterno) {
