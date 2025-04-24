@@ -27,14 +27,18 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
         const isInterno = items.some(item => item.isInterno == true);
         const token = getToken();
         let formData;
-
+        
+      
         if (isInterno) {
             formData = items.map(item => {
                 return {
                     idDocumentoRecepcion: item.idDocumentoRecepcion,
-                    idConcepto: item.idConcepto
+                    idConcepto: item.idConcepto,
+                    idCarpetaRecepcion: item.carpetaId,
+                    tipoEntrada: item.tipoEntrada,
                 }
             })
+            
             try {
                 const result = await movimientoPersonalJuzgado(token, formData);
 
@@ -44,24 +48,26 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                 showSnackbar('Hubo un error al asignar el documento', 'error');
             }
         } else {
+
             formData = items.map(item => {
                 const newData = {
-                    documentoId: item.id,
+                    documentoId: item.documentoId,
                     anexos: item.anexos || [],
                     observaciones: item.observaciones || "",
                     recomendaciones: item.recomendaciones || ""
                 }
                 return newData;
             })
+
             try {
                 await UpdateEstatusAnexos(token, formData);
-
+                
                 showSnackbar("Correspondencia recibida correctamente.", "success");
                 handleClose();
             } catch (error) {
                 console.log("Error al recepcionar la correspondencia: ", error);
 
-                showSnackbar("Ha ocurrido error", "success");
+                showSnackbar("Ha ocurrido error", "error");
             }
         }
     }

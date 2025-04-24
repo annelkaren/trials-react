@@ -55,13 +55,13 @@ const RecepcionTable = ({
   };
 
   const isItemSelected = (item) =>
-    selectedItems.some((s) => s.id === item.id && s.tipoEntrada === item.tipoEntrada);
+    selectedItems.some((s) => s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada);
 
   const handleSelectRow = (item) => {
     const isSelected = isItemSelected(item);
     setSelectedItems((prev) =>
       isSelected
-        ? prev.filter((s) => !(s.id === item.id && s.tipoEntrada === item.tipoEntrada))
+        ? prev.filter((s) => !(s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada))
         : [...prev, item]
     );
   };
@@ -94,10 +94,9 @@ const RecepcionTable = ({
   };
 
   const handleShowModalAnotaciones = async (item) => {
-
     try {
-      let data = await fetchItemById(getToken(), item.id);
-      data.id = item.id;
+      let data = await fetchItemById(getToken(), item.documentoId);
+      data.id = item.documentoId;
       data.observaciones = item.observaciones;
       data.recomendaciones = item.recomendaciones;
       data.anexos = item.anexos ? item.anexos : data.anexos;
@@ -114,16 +113,16 @@ const RecepcionTable = ({
   }
 
   const handleSaveTemporal = (data) => {
-
+    
     const bandejasNew = bandejas.map(item => {
 
-      if (item.id === data.id && !item.isInterno) {
+      if (item.documentoId === data.id && !item.isInterno) {
         item['anexos'] = data.anexos;
         item['observaciones'] = data.observaciones;
         item['recomendaciones'] = data.recomendaciones;
       }
 
-      if (item.id === data.idDocumentoRecepcion && item.isInterno) {
+      if (item.documentoId === data.idDocumentoRecepcion && item.isInterno) {
         item['idDocumentoRecepcion'] = data.idDocumentoRecepcion;
         item['idConcepto'] = data.idConcepto;
         item['conceptoSelected'] = data.conceptoSelected;
@@ -131,6 +130,7 @@ const RecepcionTable = ({
       return item;
     });
 
+  
     setBandejas(bandejasNew);
 
     setIsRecepcionModalOpen(false);
@@ -199,7 +199,7 @@ const RecepcionTable = ({
               <TableBody>
                 {bandejas.map((item) => (
                   <StyledTableRow
-                    key={item.id}
+                    key={item.documentoId }
                     hover
                     selected={isItemSelected(item)}
                   >
