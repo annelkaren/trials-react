@@ -1,7 +1,10 @@
 import { useState, useEffect, useContext, useRef } from "react";
 import {
   Box, Paper, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, Checkbox
+  TableCell, TableContainer, TableHead, TableRow, Checkbox,
+  Tooltip,
+  styled,
+  IconButton
 } from "@mui/material";
 import keycloakConf from "../../../../api/keycloakConf";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
@@ -18,7 +21,9 @@ import { useItem } from "../../../../components/ItemProvider/ItemContext";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-
+import DownloadIcon from '@mui/icons-material/Download';
+import { downloadPdf } from "../../../../shared/Util";
+import { getReporteTurnado } from "../../Recepcion/BandejaService";
 const TableBandejaAsignados = ({
   bandeja,
   pageable,
@@ -32,7 +37,7 @@ const TableBandejaAsignados = ({
   setCartItems,
   setSearchQuery,
 }) => {
-   const { showSnackbar } = useSnackbar();
+  const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const [selected, setSelected] = useState([]);
   const [openModal, setOpenModal] = useState(false);
@@ -50,6 +55,15 @@ const TableBandejaAsignados = ({
   const [token, setToken] = useState({});
   const { item, setItem } = useItem();
 
+
+  const StyledButton = styled(IconButton)(({ theme }) => ({
+    backgroundColor: '#8c92bc', // Color de fondo del botón
+    color: 'white', // Color del ícono
+    borderRadius: '50%', // Hace que sea circular
+    '&:hover': {
+      backgroundColor: '#afb3d0', // Color al pasar el mouse
+    },
+  }));
 
   useEffect(() => {
     setToken(getToken());
@@ -129,10 +143,10 @@ const TableBandejaAsignados = ({
     setSearchQuery('');
     setPage(0);
     loadBandejaAsignados();
-   
-    
-    
-    
+
+
+
+
   };
 
   const addToTurnado = () => {
@@ -142,7 +156,7 @@ const TableBandejaAsignados = ({
     const newItemsToAdd = selectedItems.filter(
       (item) => !cartItems.some((cartItem) => cartItem.id === item.id)
     );
-  
+
     setCartItems([...cartItems, ...newItemsToAdd]);
     setSelected([]);
     if (newItemsToAdd.length > 0) {
@@ -186,11 +200,24 @@ const TableBandejaAsignados = ({
     return result !== undefined;
   }
 
+    const handleDescargarReporte = async () => {
+      try {
+        const response = await getReporteTurnado(getToken());
+        downloadPdf(response);
+        showSnackbar('Reporte descargado con exito', 'success');
+      } catch (error) {
+        console.log(error);
+        showSnackbar('Ha ocurrido un error', 'error');
+        
+      }
+     
+    }
+
   return (
     <>
       <Box mb={2} display="flex" alignItems="center">
-      <Breadcrumbs istitulo="true" className="title2"/>
-        <Box display="flex" alignItems="center" sx={{marginLeft:2}}>
+        <Breadcrumbs istitulo="true" className="title2" />
+        <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
           <RefreshButton onClick={handleRefresh} />
         </Box>
 
@@ -209,8 +236,19 @@ const TableBandejaAsignados = ({
             handleRefresh={handleRefresh}
           />
         </Box>
-      </Box>
 
+       {/* boton para el reporte.
+        <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
+          <Tooltip title="descargar reporte">
+            <StyledButton onClick={handleDescargarReporte}>
+              <DownloadIcon />
+            </StyledButton>
+          </Tooltip>
+        </Box>
+       */}
+       
+      </Box>
+      
       <Box>
         {loading ? (
           <p>Cargando ... </p>

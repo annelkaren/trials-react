@@ -39,7 +39,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     const handleReceive = async () => {
 
         const record = {
-            idDocumentoRecepcion: item.carpetaId,
+            idDocumentoRecepcion: item.documentoId,
             idConcepto: selectedConcepto,
             conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre
         };

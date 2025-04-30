@@ -145,6 +145,8 @@ const RecepcionTable = ({
     setIsRecepcionModalOpen(true);
   }
 
+
+
   return (
     <Box sx={{ width: '100%' }}>
       <Grid className="box-sombra">
@@ -160,6 +162,8 @@ const RecepcionTable = ({
               </StyledButton>
             </Tooltip>
           </Box>
+
+          
         </Box>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
@@ -219,7 +223,7 @@ const RecepcionTable = ({
                           className="icon-color"
                           onClick={
                             () => {
-                              setSelectedExpediente({ expediente: item.expediente, documentoId: item.id, isInterno: item.isInterno });
+                              setSelectedExpediente({ expediente: item.expediente, documentoId: item.documentoId, isInterno: item.isInterno });
                               setIsModalOpen(true)
                             }
 
