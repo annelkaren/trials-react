@@ -223,7 +223,7 @@ const RecepcionTable = ({
                           className="icon-color"
                           onClick={
                             () => {
-                              setSelectedExpediente({ expediente: item.expediente, documentoId: item.documentoId, isInterno: item.isInterno });
+                              setSelectedExpediente({ expediente: item.expediente, documentoId: item.carpetaId, isInterno: item.isInterno }); { /*  corregir nombre de documentoID a carpetaId para tener semantica */ }
                               setIsModalOpen(true)
                             }
 
