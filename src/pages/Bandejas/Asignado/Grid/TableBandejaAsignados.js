@@ -237,6 +237,7 @@ const TableBandejaAsignados = ({
           />
         </Box>
 
+       {/* boton para el reporte.
         <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
           <Tooltip title="descargar reporte">
             <StyledButton onClick={handleDescargarReporte}>
@@ -244,8 +245,10 @@ const TableBandejaAsignados = ({
             </StyledButton>
           </Tooltip>
         </Box>
+       */}
+       
       </Box>
-
+      
       <Box>
         {loading ? (
           <p>Cargando ... </p>
