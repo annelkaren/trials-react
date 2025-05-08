@@ -66,9 +66,9 @@ const FormSede = ({ token, onAdd, onEdit }) => {
             return;
         }
 
+        const allowedExtensions = ["image/jpg", "image/jpeg", "image/png"];
         // Validación de tipo de imagen
-        if (!selectedFile.type !== "image/png" || selectedFile.type !== "image/jpg" ||
-            selectedFile.type !== "image/jpeg"
+        if (!allowedExtensions.includes(selectedFile.type)
         ) {
             showSnackbar("Solo se permiten imagenes png, jpeg y jpg.", "error");
             return;
