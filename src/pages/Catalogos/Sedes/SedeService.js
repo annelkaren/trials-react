@@ -20,11 +20,16 @@ export const findAll = async (token, page = 0, size = 25, sort = 'estado,nombre'
     }
 };
 
-export const create = async (token, data) => {
+export const create = async (token, data, photo) => {
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, data, {
+        const formData = new FormData();
+        formData.append('sede', JSON.stringify(data));
+        formData.append('photo', photo);
+
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
             headers: {
                 Authorization: `Bearer ${token}`,
+                'Content-Type': 'multipart/form-data'
             },
         });
 
@@ -36,12 +41,16 @@ export const create = async (token, data) => {
 };
 
 
-export const update = async (token, data) => {
+export const update = async (token, data, photo) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, data, {
+        const formData = new FormData();
+        formData.append('sede', JSON.stringify(data));
+        formData.append('photo', photo);
+
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
             headers: {
                 Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'multipart/form-data'
             },
 
         });
@@ -91,7 +100,7 @@ export const fetchSedesDomicilio = async (token, page = 0, size = 25, sort = '')
             params: {
                 page,
                 size,
-                sort, 
+                sort,
             },
         });
 
