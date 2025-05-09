@@ -1,17 +1,14 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Button, FormControl, Select, MenuItem, Typography, Grid, FormHelperText } from '@mui/material';
+import { Modal, Box, Button, FormControl, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
 import { getAllConceptos } from '../../shared/services/ConceptosService';
-import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService'; 
 import keycloakConf from '../../api/keycloakConf';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
 
-const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
+const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     const [conceptos, setConceptos] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [selectedConcepto, setSelectedConcepto] = useState("");
     const { getToken } = useContext(keycloakConf);
-    const { showSnackbar, showConfirmDialog } = useToastAlert();
 
     const token = getToken();
 
@@ -20,7 +17,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
             const fetchConceptos = async () => {
                 setLoading(true);
                 try {
-                    const data = await getAllConceptos(token, item.id);
+                    const data = await getAllConceptos(token, item.carpetaId);
                     setConceptos(data);
                 } catch (err) {
                     setError('Error al cargar conceptos');
@@ -35,24 +32,21 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
         }
     }, [open, token]);
 
-    const handleChange = (event) => {
-        setSelectedConcepto(event.target.value);
+    const handleChange = (newValue) => {
+        setSelectedConcepto(newValue);
     };
 
     const handleReceive = async () => {
-        const record = {
-            idDocumentoRecepcion: item.id,
-            idConcepto: selectedConcepto,
-        };
 
-        try {
-            const result = await movimientoPersonalJuzgado(token, record);
-            showSnackbar('Documento asignado con éxito', 'success');
-            onClose();
-            handleRefresh();
-        } catch (error) {
-            showSnackbar('Hubo un error al asignar el documento', 'error');
-        }
+        const record = {
+            idDocumentoRecepcion: item.documentoId,
+            idConcepto: selectedConcepto,
+            conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre
+        };
+        console.log(record);
+        
+        onSave(record);
+
     };
 
     if (!item) {
@@ -96,34 +90,39 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
                     </Grid>
 
                     <Grid item xs={3}>
-                        <Typography variant="body1">Concepto:</Typography>
+                        <Typography variant="body1">Motivo turnado:</Typography>
                     </Grid>
                     <Grid item xs={9}>
                         <FormControl fullWidth variant="outlined" error={!!error}>
-                            <Select
-                                value={selectedConcepto || item.concepto}
-                                onChange={handleChange}
-                                displayEmpty
-                                size="small"
-                                sx={{ minWidth: 120 }}
-                                renderValue={(selected) => {
-                                    if (!selected) {
-                                        return <span style={{ color: 'gray' }}>Selecciona uno</span>;
-                                    }
-                                    const conceptoSeleccionado = conceptos.find(concepto => concepto.id === selected);
-                                    return conceptoSeleccionado ? conceptoSeleccionado.nombre : item.concepto;
-                                }}
-                            >
-                                {loading ? (
-                                    <MenuItem disabled>Cargando...</MenuItem>
-                                ) : (
-                                    conceptos.map(concepto => (
-                                        <MenuItem key={concepto.id} value={concepto.id}>
-                                            {concepto.nombre}
-                                        </MenuItem>
-                                    ))
+                            <Autocomplete
+                                value={conceptos.find(concepto => concepto.id === (selectedConcepto || item.concepto))}
+                                onChange={(event, newValue) => handleChange(newValue ? newValue.id : null)}
+                                options={conceptos}
+                                getOptionLabel={(option) => option.nombre || ''}
+                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Selecciona uno"
+                                        variant="outlined"
+                                        size="small"
+                                        error={!!error}
+                                        helperText={error}
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: loading ? <CircularProgress size={20} /> : null,
+                                        }}
+                                    />
                                 )}
-                            </Select>
+                                renderOption={(props, option) => (
+                                    <li {...props} key={option.id}>
+                                        {option.nombre}
+                                    </li>
+                                )}
+                                disableClearable
+                                loading={loading}
+                                noOptionsText="No hay opciones"
+                            />
                             {error && <FormHelperText>{error}</FormHelperText>}
                         </FormControl>
                     </Grid>
@@ -139,7 +138,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
                     )}
                 </Grid>
 
-                <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2}}>
+                <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
                     <Button
                         variant="outlined"
                         onClick={onClose}
@@ -152,7 +151,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh }) => {
                         className="button-save"
                         onClick={handleReceive}
                     >
-                        Recibir
+                        Guardar
                     </Button>
                 </Box>
             </Box>

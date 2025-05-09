@@ -2,9 +2,8 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
-
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { downloadPdf } from '../../shared/Util';
 
 const style = {
     position: 'absolute',
@@ -21,13 +20,11 @@ const style = {
 const DigitalizarAcuseModal = ({
     isOpen,
     handleClose,
-    formData,
     fileInputRefAcuse,
     handleSaveAcuseFile,
     errors
 }) => {
-    const { showSnackbar } = useToastAlert();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [formDataTemp, setFormDataTemp] = useState({
         acuseFile: "",
         estatusAcuse: "",
@@ -56,11 +53,7 @@ const DigitalizarAcuseModal = ({
 
     const handlePreviewFile = (event) => {
         const file = formDataTemp.acuseFile;
-        let blob = new Blob([file], { type: 'application/pdf' });
-        let link = document.createElement('a');
-        link.href = window.URL.createObjectURL(blob)
-        link.target = "acuse.pdf"
-        link.click()
+        downloadPdf(file, 'acuse.pdf');
     }
 
     return (

@@ -4,15 +4,13 @@ import { fetchJuzgadoAllByEstatusInactiveOrActive } from "../../../shared/servic
 import keycloakConf from "../../../api/keycloakConf";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
-import { useToastAlertValidation } from "../../../components/Alert/ToastAlertValidation/ToastAlertValidation";
-import { useToastAlert } from "../../../components/Alert/ToastAlertSave/ToastAlertSave";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { fetchReactivacionExpediente, fetchReasignarExpediente } from "./ReasignacionExpedienteService";
 
 const ReasignacionExpediente = () => {
     const [errorMessages, setErrorMessages] = useState([]);
-    const { showSnackbar } = useToastAlert();
-    const { showSnackbar: showAlertValidate } = useToastAlertValidation();
+    const { showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
     const { getToken } = useContext(keycloakConf);
@@ -89,7 +87,7 @@ const ReasignacionExpediente = () => {
                     ...prevState,
                     estadoCarpeta: "Recepción"
                   }));
-                showSnackbar("Se ha reasignado el expediente exitosamente", "success");
+                  showSnackbar("Se ha reasignado el expediente exitosamente", "success");
             }
         } catch (e) {
             let textError = e.response.data.detail ? e.response.data.detail : "Ha ocurrido un error";

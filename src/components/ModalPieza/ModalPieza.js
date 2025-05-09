@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Typography, TextField, Select, MenuItem, Autocomplete, FormControlLabel, Button, FormControl, FormHelperText, RadioGroup, Radio, FormLabel, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
+import { Modal, Box, Typography, TextField, Select, MenuItem, Autocomplete, Button, FormControl, FormHelperText, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { fetchPiezas } from '../../shared/services/CarpetaService';
 import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
 import { createPiezas } from '../../shared/services/CarpetaService';
@@ -8,7 +8,7 @@ import { fetchCatalogos } from '../../shared/services/CarpetaService';
 import { getCaratulaPieza } from '../../shared/services/DocumentoService';
 import { adjuntarPromocion } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave'
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [selectedTipoPieza, setSelectedTipoPieza] = useState(null);
@@ -19,9 +19,9 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState({});
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar, showConfirmDialog } = useToastAlert();
   const [ tipoDocAdjuntar, setTipoDocAdjuntar ] =useState(null);
   const [disableTipoDoc, setDisableTipoDoc] = useState(false);
+  const { showSnackbar } = useSnackbar();
 
   const token = getToken();
 

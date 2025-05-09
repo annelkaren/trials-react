@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandeja/Recepcion/BandejaService';
+import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
-import { useToastAlertValidation } from '../Alert/ToastAlertValidation/ToastAlertValidation';
+import { hasRole } from '../../shared/Util';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -24,12 +25,13 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
   const [error, setError] = useState(null);
   const [motivos, setMotivos] = useState([]);
   const { getToken } = useContext(keycloakConf);
-  const { showSnackbar } = useToastAlertValidation();
+  const { showSnackbar } = useSnackbar();
 
 
   const documentoId = expediente?.documentoId;
   const expedienteNombre = expediente?.expediente || 'N/A'; 
-
+  const isInterno = expediente?.isInterno; 
+  
   useEffect(() => {
     if (isOpen) {
       const obtenerMotivos = async () => {
@@ -57,7 +59,8 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
     try {
       const token = getToken();
       const motivoFinal = motivo === 'Otro' ? motivoPersonalizado : motivo;
-      await createMotivoDevolucion(token, motivoFinal, documentoId);
+      const devueltoOficialia = hasRole("OFICIAL_MAYOR") && isInterno == false;
+      await createMotivoDevolucion(token, motivoFinal, documentoId, devueltoOficialia);
       handleSave(motivoFinal);
       handleSaveSuccess(); 
       handleRefresh();
@@ -80,7 +83,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
       <Box sx={style}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
-            Devolver turnado
+            { hasRole("OFICIAL_MAYOR") && isInterno == false ? 'Devolver a oficialia'  : 'Devolver turnado' } 
           </Typography>
           <IconButton onClick={() => {
               handleClose();

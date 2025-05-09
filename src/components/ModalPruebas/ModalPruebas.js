@@ -3,10 +3,10 @@ import { Modal, Box, Typography, TextField, MenuItem, Select, InputLabel, FormCo
 import CloseIcon from '@mui/icons-material/Close';
 import { fetchTipoPruebas } from '../../shared/services/tipoPruebaService';
 import keycloakConf from '../../api/keycloakConf';
-import { useToastAlert } from "../Alert/ToastAlertSave/ToastAlertSave";
 import { fetchMateriaPericial } from '../../shared/services/MateriaPericialService';
 import ConfirmationModal from '../Modal/ConfirmationModal';
 import { createAudienciaPrueba } from '../../shared/services/tipoPruebaService';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, item }) => {
     const [tiposPrueba, setTiposPrueba] = useState([]);
@@ -17,11 +17,11 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
 
     const fileInputRef = useRef(null);
     const [file, setFile] = useState(null);
-    const { showSnackbar } = useToastAlert();
     const [openModal, setOpenModal] = useState(false);
     const [formData, setFormData] = useState([]);
     const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-  
+    const { showSnackbar } = useSnackbar();
+
     useEffect(() => {
       if (modalOpen) {
         setFormData({
@@ -48,7 +48,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
     const handleSave = async () => {
 
       if (!formData.tipoPruebaId) {
-          showSnackbar('Por favor elija un tipo de prueba', 'error');
+        showSnackbar('Por favor elija un tipo de prueba', 'error');
           return;
       }
   
