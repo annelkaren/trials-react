@@ -25,3 +25,36 @@ export const hasRole = (roles) => {
     }
     return false;
 };
+
+export const convertirExpediente = (expediente) => {
+    const longitud = 6;
+    const expedienteStr = expediente.toString();
+
+    if(expedienteStr.length >= longitud){
+        return expedienteStr;
+    }
+    
+    return expediente.padStart(longitud, '0');
+};
+
+export const formatPhoneCelNumbers = (value) => {
+    const numericValue = value.replace(/\D/g, '');
+
+    if (numericValue.length === 0) {
+        return '';
+    } else if (numericValue.length <= 3) {
+        return `(${numericValue}`;
+    } else if (numericValue.length <= 6) {
+        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
+    } else {
+        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
+    }
+};
+
+export const downloadPdf = (file) => {
+    const blob = new Blob([file], { type: "application/pdf" });
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.target = "_blank";
+    link.click();
+}

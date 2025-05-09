@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Modal, Box, Typography, RadioGroup, FormControlLabel, Radio, Button } from "@mui/material";
 import { diferirAudiencia } from '../../shared/AudienciasService';
-import { useToastAlert } from '../Alert/ToastAlertSave/ToastAlertSave';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token, isTab, itemAsignado }) => {
     const [selectedOption, setSelectedOption] = useState("");
-    const { showSnackbar } = useToastAlert();
+    const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
 
     const handleOptionChange = (event) => {

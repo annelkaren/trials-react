@@ -1,26 +1,11 @@
-import React, { useState, useRef, useEffect } from "react";
-import {
-  Modal,
-  Box,
-  Button,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Tooltip,
-  Radio,
-  RadioGroup,
-  FormControlLabel,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  TextField,
-} from "@mui/material";
+import React, { useState, useRef } from "react";
+import { Modal, Box, Button, Typography, Grid, Card,
+  CardContent, Tooltip, Radio, RadioGroup, FormControlLabel,
+  FormControl, InputLabel, Select, MenuItem, TextField } from "@mui/material";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import { useToastAlert } from "../Alert/ToastAlertSave/ToastAlertSave";
 import ConfirmationDialog from "../Alert/ConfirmationDialog";
 import { updateEstadoDomicilio } from "../../shared/services/NotificacionService";
+import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalCrearActa = ({
   isModalOpen,
@@ -34,10 +19,9 @@ const ModalCrearActa = ({
   const [note, setNote] = useState("");
   const [notificationStatus, setNotificationStatus] = useState("");
   const [file, setFile] = useState(null);
-  const { showSnackbar } = useToastAlert();
   const fileInputRef = useRef(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-
+  const { showSnackbar } = useSnackbar();
   const reasonsList = [
     { value: "RAZON_1", label: "Razón 1" },
     { value: "RAZON_2", label: "Razón 2" },
@@ -60,9 +44,7 @@ const ModalCrearActa = ({
     setFile(selectedFile);
   };
 
-  const handleRadioChange = (event) => {
-    setNotificationStatus(event.target.value);
-  };
+  const handleRadioChange = (event) => setNotificationStatus(event.target.value);
 
   const handleConfirmSave = async () => {
     if (!file) {
