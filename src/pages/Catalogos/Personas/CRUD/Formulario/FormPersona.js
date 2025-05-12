@@ -130,6 +130,23 @@ const FormPersona = ({ token, onEdit }) => {
 
   }, [onEdit]);
 
+  const resetDomicilio = () => {
+    setPersona((prevData) => ({
+      ...prevData,
+      domicilio: {
+        calle: '',
+        interior: '',
+        exterior: '',
+        colonia: '',
+        localidad: '',
+        codigoPostal: '',
+        municipio: '',
+        estadoRepublica: '',
+        referencia: ''
+      }
+    }));
+  }
+
   const loadEstados = async () => {
     try {
       const estadosData = await fetchEstados(token);
@@ -262,6 +279,10 @@ const FormPersona = ({ token, onEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    
+    if(name === 'estadoDomicilio') {
+      resetDomicilio();
+    }
 
     const formattedValue = name === 'curp' ? value.toUpperCase() : value;
 
