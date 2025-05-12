@@ -1,10 +1,10 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  TextField,Button,Grid,FormHelperText,MenuItem,Select,
-  InputLabel,FormControl,FormControlLabel,Divider,Tab,
-  Tabs,ListItemButton,List,Checkbox,ListItemIcon,
-  ListItemText,Paper,Autocomplete,Typography
+  TextField, Button, Grid, FormHelperText, MenuItem, Select,
+  InputLabel, FormControl, FormControlLabel, Divider, Tab,
+  Tabs, ListItemButton, List, Checkbox, ListItemIcon,
+  ListItemText, Paper, Autocomplete, Typography
 } from '@mui/material';
 import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
@@ -85,13 +85,14 @@ const FormPersona = ({ token, onEdit }) => {
     curp: '',
     rfc: '',
     fechaNacimiento: '',
-    sexo: '',
+    estadoDomicilio: 'INACTIVE',
+    sexo: "NO_ESPECIFICADO",
     ocupacion: '',
     correoElectronico: '',
     telefono: '',
     celular: '',
     estado: '',
-    estadoCivilId: '',
+    estadoCivilId: null,
     escolaridadId: '',
     juzgadoId: '',
     oficialiaId: '',
@@ -115,6 +116,7 @@ const FormPersona = ({ token, onEdit }) => {
     loadEstadoCivil();
     loadJuzgados();
     loadCentrosTrabajo();
+
     if (onEdit.id) {
       loadbyId();
     } else {
@@ -125,7 +127,25 @@ const FormPersona = ({ token, onEdit }) => {
         estado: 'ACTIVE',
       }))
     }
+
   }, [onEdit]);
+
+  const resetDomicilio = () => {
+    setPersona((prevData) => ({
+      ...prevData,
+      domicilio: {
+        calle: '',
+        interior: '',
+        exterior: '',
+        colonia: '',
+        localidad: '',
+        codigoPostal: '',
+        municipio: '',
+        estadoRepublica: '',
+        referencia: ''
+      }
+    }));
+  }
 
   const loadEstados = async () => {
     try {
@@ -158,6 +178,12 @@ const FormPersona = ({ token, onEdit }) => {
     try {
       const escolaridadesData = await fetchEscolaridades(token);
       setEscolaridades(escolaridadesData);
+
+      let escolaridadId = escolaridadesData.find(escolaridad => escolaridad.nombre === "No especificado").id;
+
+
+      setPersona((prevData) => ({ ...prevData, escolaridadId: escolaridadId }));
+
     } catch (error) {
       console.error('Error al obtener registros:', error);
     }
@@ -253,6 +279,10 @@ const FormPersona = ({ token, onEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    
+    if(name === 'estadoDomicilio') {
+      resetDomicilio();
+    }
 
     const formattedValue = name === 'curp' ? value.toUpperCase() : value;
 
@@ -372,14 +402,21 @@ const FormPersona = ({ token, onEdit }) => {
   };
 
   const handleSubmit = async (e) => {
+    let domicilioActivo = persona.estadoDomicilio == 'ACTIVE';
+
     const rules = {
       nombre: { required: true },
       apellidoPaterno: { required: true },
       curp: { required: true },
+      fechaNacimiento: { required: true },
       correoElectronico: { required: true },
       celular: { required: true, pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
       telefono: { pattern: /^\(\d{3}\) \d{3} \d{4}$/ },
-      centroTrabajo: { required: true }
+      centroTrabajo: { required: true },
+      "domicilio.calle": { required: domicilioActivo },
+      "domicilio.exterior": { required: domicilioActivo },
+      "domicilio.estadoRepublica": { required: domicilioActivo },
+      "domicilio.municipio": { required: domicilioActivo },
     };
     const errors = validateFields(persona, rules, showSnackbar);
 
@@ -391,6 +428,7 @@ const FormPersona = ({ token, onEdit }) => {
       ],
       1: ['domicilio.calle', 'domicilio.exterior', 'domicilio.estadoRepublica', 'domicilio.municipio', 'correoElectronico', 'celular',]
     };
+    console.log(errors);
 
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
@@ -463,9 +501,9 @@ const FormPersona = ({ token, onEdit }) => {
           navigate('/api/core/personas');
         } catch (error) {
           if (error.response) {
-            if(error.response.data[0])
-            showSnackbar(error.response.data[0].message, "error");
-            if(error.response.data.detail)
+            if (error.response.data[0])
+              showSnackbar(error.response.data[0].message, "error");
+            if (error.response.data.detail)
               showSnackbar(error.response.data.detail, "error");
           } else {
             showSnackbar("¡Algo salió mal!", "error");
@@ -473,14 +511,16 @@ const FormPersona = ({ token, onEdit }) => {
         }
       } else {
         try {
+
           const response = await addPersona(token, formData);
+
           showSnackbar('Registro guardado con éxito', 'success');
           navigate('/api/core/personas');
         } catch (error) {
           if (error.response) {
-            if(error.response.data[0])
-            showSnackbar(error.response.data[0].message, "error");
-            if(error.response.data.detail)
+            if (error.response.data[0])
+              showSnackbar(error.response.data[0].message, "error");
+            if (error.response.data.detail)
               showSnackbar(error.response.data.detail, "error");
           } else {
             showSnackbar("¡Algo salió mal!", "error");
@@ -511,406 +551,439 @@ const FormPersona = ({ token, onEdit }) => {
 
   return (
     <form>
-      <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false}/>
-      
+      <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
+
       <Grid className='box-sombra'>
-        <Breadcrumbs istitulo="true" className="title2"/>
+        <Breadcrumbs istitulo="true" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
-        <Grid item xs={12}>
-          <Tabs value={infoTab} onChange={handleTabChange} >
-            <Tab className='tab-lowercase' label="Datos generales" />
-            <Tab className='tab-lowercase' label="Datos de contacto" />
-            <Tab className='tab-lowercase' label="Permisos" />
-          </Tabs>
-        </Grid>
+          <Grid item xs={12}>
+            <Tabs value={infoTab} onChange={handleTabChange} >
+              <Tab className='tab-lowercase' label="Datos generales" />
+              <Tab className='tab-lowercase' label="Datos de contacto" />
+              <Tab className='tab-lowercase' label="Permisos" />
+            </Tabs>
+          </Grid>
 
-        {infoTab === 0 && (
-          <>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="nombre"
-                label="Nombre(s)"
-                variant="outlined"
-                fullWidth
-                value={persona.nombre}
-                onChange={handleChange}
-                error={!!errorMessages.nombre}
-              />
-              {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="apellidoPaterno"
-                label="Apellido paterno"
-                variant="outlined"
-                fullWidth
-                value={persona.apellidoPaterno}
-                onChange={handleChange}
-                error={!!errorMessages.apellidoPaterno}
-              />
-              {errorMessages.apellidoPaterno && <FormHelperText error>{errorMessages.apellidoPaterno}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="apellidoMaterno"
-                label="Apellido materno (Opcional)"
-                variant="outlined"
-                fullWidth
-                value={persona.apellidoMaterno}
-                onChange={handleChange}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="curp"
-                label="CURP"
-                variant="outlined"
-                fullWidth
-                value={persona.curp}
-                onChange={handleChange}
-                error={!!errorMessages.curp}
-                inputProps={{ style: { textTransform: 'uppercase' } }}
-              />
-              {errorMessages.curp && <FormHelperText error>{errorMessages.curp}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="rfc"
-                label="RFC (Opcional)"
-                variant="outlined"
-                fullWidth
-                value={persona.rfc}
-                onChange={handleChange}
-                inputProps={{ maxLength: 13 }} // Limita la entrada a 13 caracteres
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="fechaNacimiento"
-                label="Fecha de nacimiento"
-                type="date"
-                variant="outlined"
-                fullWidth
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                value={persona.fechaNacimiento}
-                onChange={handleChange}
-                error={!!errorMessages.fechaNacimiento}
-              />
-              {errorMessages.fechaNacimiento && <FormHelperText error>{errorMessages.fechaNacimiento}</FormHelperText>}
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.sexo}>
-                <InputLabel id="sexo-label">Sexo</InputLabel>
-                <Select
-                  labelId="sexo-label"
-                  name="sexo"
-                  label="Sexo"
-                  value={persona.sexo}
+          {infoTab === 0 && (
+            <>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="nombre"
+                  label="Nombre(s)"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.nombre}
                   onChange={handleChange}
-                  error={!!errorMessages.sexo}
-                >
-                  <MenuItem value="FEMENINO">Femenino</MenuItem>
-                  <MenuItem value="MASCULINO">Masculino</MenuItem>
-                </Select>
-                {errorMessages.sexo && <FormHelperText error>{errorMessages.sexo}</FormHelperText>}
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.estadoCivilId}>
-                <InputLabel id="estado-civil-label">Estado civil</InputLabel>
-                <Select
-                  labelId="estado-civil-label"
-                  name="estadoCivilId"
-                  value={persona.estadoCivilId}
-                  onChange={handleChange}
-                  label="Estado civil"
-                  error={!!errorMessages.estadoCivilId}
-                >
-                  {estadoCivilList.map((estadoCivil) => (
-                    <MenuItem key={estadoCivil.id} value={estadoCivil.id}>{estadoCivil.nombre}</MenuItem>
-                  ))}
-                </Select>
-                {errorMessages.estadoCivilId && <FormHelperText>{errorMessages.estadoCivilId}</FormHelperText>}
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.escolaridadId}>
-                <InputLabel id="escolaridad-label">Escolaridad</InputLabel>
-                <Select
-                  labelId="escolaridad-label"
-                  name="escolaridadId"
-                  value={persona.escolaridadId}
-                  onChange={handleChange}
-                  label="Escolaridad"
-                  error={!!errorMessages.escolaridadId}
-                >
-                  {escolaridades.map((escolaridad) => (
-                    <MenuItem key={escolaridad.id} value={escolaridad.id}>{escolaridad.nombre}</MenuItem>
-                  ))}
-                </Select>
-                {errorMessages.escolaridadId && <FormHelperText>{errorMessages.escolaridadId}</FormHelperText>}
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="ocupacion"
-                label="Ocupación"
-                variant="outlined"
-                fullWidth
-                value={persona.ocupacion}
-                onChange={handleChange}
-                error={!!errorMessages.ocupacion}
-              />
-              {errorMessages.ocupacion && <FormHelperText error>{errorMessages.ocupacion}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined">
-                <Autocomplete
-                  options={centrosTrabajo}
-                  getOptionLabel={(option) => option.nombre}
-                  onChange={(event, newValue) => {
-                    handleChange({
-                      target: {
-                        name: 'centroTrabajo',
-                        value: newValue ? JSON.stringify({ id: newValue.id, tipo: newValue.tipo }) : '',
-                      },
-                    });
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label="Centro de trabajo"
-                      variant="outlined"
-                    />
-                  )}
-                  value={centrosTrabajo.find((centro) =>
-                    JSON.stringify({ id: centro.id, tipo: centro.tipo }) === persona.centroTrabajo) || null}
+                  error={!!errorMessages.nombre}
                 />
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined">
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={persona.estado === "ACTIVE"}
-                      onChange={(event) => handleChange({
-                        target: {
-                          name: 'estado',
-                          value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
-                        }
-                      })}
-                      color="primary"
-                    />
-                  }
-                  label="Activar persona"
-                />
-                {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-              </FormControl>
-            </Grid>
-          </>
-        )}
-
-        {infoTab === 1 && (
-          <>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="domicilio.calle"
-                inputProps={{ minLength: 3, maxLength: 100 }}
-                label="Calle"
-                variant="outlined"
-                fullWidth
-                value={persona.domicilio.calle}
-                onChange={handleChange}
-                error={!!errorMessages['domicilio.calle']}
-              />
-              {errorMessages['domicilio.calle'] && <FormHelperText error>{errorMessages['domicilio.calle']}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="domicilio.exterior"
-                inputProps={{ minLength: 1, maxLength: 20 }}
-                label="Número exterior"
-                variant="outlined"
-                fullWidth
-                value={persona.domicilio.exterior}
-                onChange={handleChange}
-                error={!!errorMessages['domicilio.exterior']}
-              />
-              {errorMessages['domicilio.exterior'] && <FormHelperText error>{errorMessages['domicilio.exterior']}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="domicilio.interior"
-                inputProps={{ minLength: 1, maxLength: 20 }}
-                label="Número interior (Opcional)"
-                variant="outlined"
-                fullWidth
-                value={persona.domicilio.interior}
-                onChange={handleChange}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.estadoRepublica']}>
-                <InputLabel id="estado-label">Estado</InputLabel>
-                <Select
-                  labelId="estado-label"
-                  name="domicilio.estadoRepublica"
-                  value={persona.domicilio.estadoRepublica}
-                  onChange={fetchMunicipios}
-                  label="Estado"
-                  error={!!errorMessages['domicilio.estadoRepublica']}
-                >
-                  {estados.map((estado) => (
-                    <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
-                  ))}
-                </Select>
-                {errorMessages['domicilio.estadoRepublica'] && <FormHelperText>{errorMessages['domicilio.estadoRepublica']}</FormHelperText>}
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.municipio']}>
-                <InputLabel id="municipio-label">Delegación o municipio</InputLabel>
-                <Select
-                  labelId="municipio-label"
-                  name="domicilio.municipio"
-                  value={persona.domicilio.municipio}
-                  onChange={handleChange}
-                  label="Delegación o municipio"
-                  error={!!errorMessages['domicilio.municipio']}
-                >
-                  {municipios.map((municipio) => (
-                    <MenuItem key={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
-                  ))}
-                </Select>
-                {errorMessages['domicilio.municipio'] && <FormHelperText>{errorMessages['domicilio.municipio']}</FormHelperText>}
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="domicilio.localidad"
-                inputProps={{ maxLength: 100 }}
-                label="Localidad (Opcional)"
-                variant="outlined"
-                fullWidth
-                value={persona.domicilio.localidad}
-                onChange={handleChange}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="domicilio.colonia"
-                inputProps={{ maxLength: 100 }}
-                label="Colonia (Opcional)"
-                variant="outlined"
-                fullWidth
-                value={persona.domicilio.colonia}
-                onChange={handleChange}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="domicilio.codigoPostal"
-                inputProps={{ maxLength: 5 }}
-                label="Código postal (Opcional) "
-                variant="outlined"
-                fullWidth
-                value={persona.domicilio.codigoPostal}
-                onChange={handleChange}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="domicilio.referencia"
-                inputProps={{ maxLength: 100 }}
-                label="Referencia (Opcional)"
-                variant="outlined"
-                fullWidth
-                value={persona.domicilio.referencia}
-                onChange={handleChange}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="correoElectronico"
-                label="Correo electrónico"
-                variant="outlined"
-                fullWidth
-                value={persona.correoElectronico}
-                onChange={handleChange}
-                error={!!errorMessages.correoElectronico}
-              />
-              {errorMessages.correoElectronico && <FormHelperText error>{errorMessages.correoElectronico}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="telefono"
-                inputProps={{ maxLength: 14 }}
-                label="Teléfono (Opcional)"
-                variant="outlined"
-                fullWidth
-                value={formatPhoneCelNumbers(persona.telefono)}
-                onChange={handleChange}
-                error={!!errorMessages.telefono}
-              />
-              {errorMessages.telefono && <FormHelperText error>{errorMessages.telefono}</FormHelperText>}
-            </Grid>
-            <Grid item xs={12} sm={6} md={4}>
-              <TextField
-                name="celular"
-                inputProps={{ maxLength: 14 }}
-                label="Celular"
-                variant="outlined"
-                fullWidth
-                value={formatPhoneCelNumbers(persona.celular)}
-                onChange={handleChange}
-                error={!!errorMessages.celular}
-              />
-              {errorMessages.celular && <FormHelperText error>{errorMessages.celular}</FormHelperText>}
-            </Grid>
-          </>
-        )}
-
-        {infoTab === 2 && (
-          <>
-            <Grid
-              container
-              spacing={2}
-              sx={{ justifyContent: 'center', alignItems: 'center' }}
-            >
-              <Grid item>{customList(left, "Permisos disponibles")}</Grid>
-              <Grid item>
-                <Grid container direction="column" sx={{ alignItems: 'center' }}>
-                  <Button
-                    sx={{ my: 0.5 }}
-                    variant="outlined"
-                    size="small"
-                    onClick={handleCheckedRight}
-                    disabled={leftChecked.length === 0}
-                    aria-label="move selected right"
-                  >
-                    &gt;
-                  </Button>
-                  <Button
-                    sx={{ my: 0.5 }}
-                    variant="outlined"
-                    size="small"
-                    onClick={handleCheckedLeft}
-                    disabled={rightChecked.length === 0}
-                    aria-label="move selected left"
-                  >
-                    &lt;
-                  </Button>
-
-                </Grid>
+                {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
               </Grid>
-              <Grid item>{customList(right, "Permisos del usuario")}</Grid>
-            </Grid>
-          </>
-        )}
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="apellidoPaterno"
+                  label="Apellido paterno"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.apellidoPaterno}
+                  onChange={handleChange}
+                  error={!!errorMessages.apellidoPaterno}
+                />
+                {errorMessages.apellidoPaterno && <FormHelperText error>{errorMessages.apellidoPaterno}</FormHelperText>}
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="apellidoMaterno"
+                  label="Apellido materno (Opcional)"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.apellidoMaterno}
+                  onChange={handleChange}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="curp"
+                  label="CURP"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.curp}
+                  onChange={handleChange}
+                  error={!!errorMessages.curp}
+                  inputProps={{ style: { textTransform: 'uppercase' } }}
+                />
+                {errorMessages.curp && <FormHelperText error>{errorMessages.curp}</FormHelperText>}
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="rfc"
+                  label="RFC (Opcional)"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.rfc}
+                  onChange={handleChange}
+                  inputProps={{ maxLength: 13 }} // Limita la entrada a 13 caracteres
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="fechaNacimiento"
+                  label="Fecha de nacimiento"
+                  type="date"
+                  variant="outlined"
+                  fullWidth
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  value={persona.fechaNacimiento}
+                  onChange={handleChange}
+                  error={!!errorMessages.fechaNacimiento}
+                />
+                {errorMessages.fechaNacimiento && <FormHelperText error>{errorMessages.fechaNacimiento}</FormHelperText>}
+              </Grid>
+
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined" error={!!errorMessages.sexo}>
+                  <InputLabel id="sexo-label">Sexo</InputLabel>
+                  <Select
+                    labelId="sexo-label"
+                    name="sexo"
+                    label="Sexo"
+                    value={persona.sexo}
+                    onChange={handleChange}
+                    error={!!errorMessages.sexo}
+                  >
+                    <MenuItem value="FEMENINO">Femenino</MenuItem>
+                    <MenuItem value="MASCULINO">Masculino</MenuItem>
+                    <MenuItem value="NO_ESPECIFICADO">No especificado</MenuItem>
+                  </Select>
+                  {errorMessages.sexo && <FormHelperText error>{errorMessages.sexo}</FormHelperText>}
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined" error={!!errorMessages.estadoCivilId}>
+                  <InputLabel id="estado-civil-label">Estado civil</InputLabel>
+                  <Select
+                    labelId="estado-civil-label"
+                    name="estadoCivilId"
+                    value={persona.estadoCivilId}
+                    onChange={handleChange}
+                    label="Estado civil"
+                    error={!!errorMessages.estadoCivilId}
+                  >
+                    {estadoCivilList.map((estadoCivil) => (
+                      <MenuItem key={estadoCivil.id} value={estadoCivil.id}>{estadoCivil.nombre}</MenuItem>
+                    ))}
+                  </Select>
+                  {errorMessages.estadoCivilId && <FormHelperText>{errorMessages.estadoCivilId}</FormHelperText>}
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined" error={!!errorMessages.escolaridadId}>
+                  <InputLabel id="escolaridad-label">Escolaridad</InputLabel>
+                  <Select
+                    labelId="escolaridad-label"
+                    name="escolaridadId"
+                    value={persona.escolaridadId}
+                    onChange={handleChange}
+                    label="Escolaridad"
+                    error={!!errorMessages.escolaridadId}
+                  >
+                    {escolaridades.map((escolaridad) => (
+                      <MenuItem key={escolaridad.id} value={escolaridad.id}>{escolaridad.nombre}</MenuItem>
+                    ))}
+                  </Select>
+                  {errorMessages.escolaridadId && <FormHelperText>{errorMessages.escolaridadId}</FormHelperText>}
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="ocupacion"
+                  label="Ocupación"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.ocupacion}
+                  onChange={handleChange}
+                  error={!!errorMessages.ocupacion}
+                />
+                {errorMessages.ocupacion && <FormHelperText error>{errorMessages.ocupacion}</FormHelperText>}
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined">
+                  <Autocomplete
+                    options={centrosTrabajo}
+                    getOptionLabel={(option) => option.nombre}
+                    onChange={(event, newValue) => {
+                      handleChange({
+                        target: {
+                          name: 'centroTrabajo',
+                          value: newValue ? JSON.stringify({ id: newValue.id, tipo: newValue.tipo }) : '',
+                        },
+                      });
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Centro de trabajo"
+                        variant="outlined"
+                        error={!!errorMessages.centroTrabajo}
+                      />
+                    )}
+                    value={centrosTrabajo.find((centro) =>
+                      JSON.stringify({ id: centro.id, tipo: centro.tipo }) === persona.centroTrabajo) || null}
+                  />
+                  {errorMessages.centroTrabajo && <FormHelperText error>{errorMessages.centroTrabajo}</FormHelperText>}
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined">
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={persona.estado === "ACTIVE"}
+                        onChange={(event) => handleChange({
+                          target: {
+                            name: 'estado',
+                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                          }
+                        })}
+                        color="primary"
+                      />
+                    }
+                    label="Activar persona"
+                  />
+                  {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+                </FormControl>
+              </Grid>
+            </>
+          )}
+
+          {infoTab === 1 && (
+            <>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="domicilio.calle"
+                  inputProps={{ minLength: 3, maxLength: 100 }}
+                  label="Calle"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.domicilio.calle}
+                  onChange={handleChange}
+                  error={!!errorMessages['domicilio.calle']}
+                  disabled={persona.estadoDomicilio === "INACTIVE"}
+                />
+                {errorMessages['domicilio.calle'] && <FormHelperText error>{errorMessages['domicilio.calle']}</FormHelperText>}
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="domicilio.exterior"
+                  inputProps={{ minLength: 1, maxLength: 20 }}
+                  label="Número exterior"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.domicilio.exterior}
+                  onChange={handleChange}
+                  error={!!errorMessages['domicilio.exterior']}
+                  disabled={persona.estadoDomicilio === "INACTIVE"}
+                />
+                {errorMessages['domicilio.exterior'] && <FormHelperText error>{errorMessages['domicilio.exterior']}</FormHelperText>}
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="domicilio.interior"
+                  inputProps={{ minLength: 1, maxLength: 20 }}
+                  label="Número interior (Opcional)"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.domicilio.interior}
+                  onChange={handleChange}
+                  disabled={persona.estadoDomicilio === "INACTIVE"}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.estadoRepublica']}>
+                  <InputLabel id="estado-label">Estado</InputLabel>
+                  <Select
+                    labelId="estado-label"
+                    name="domicilio.estadoRepublica"
+                    value={persona.domicilio.estadoRepublica}
+                    onChange={fetchMunicipios}
+                    label="Estado"
+                    error={!!errorMessages['domicilio.estadoRepublica']}
+                    disabled={persona.estadoDomicilio === "INACTIVE"}
+                  >
+                    {estados.map((estado) => (
+                      <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
+                    ))}
+                  </Select>
+                  {errorMessages['domicilio.estadoRepublica'] && <FormHelperText>{errorMessages['domicilio.estadoRepublica']}</FormHelperText>}
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.municipio']}>
+                  <InputLabel id="municipio-label">Delegación o municipio</InputLabel>
+                  <Select
+                    labelId="municipio-label"
+                    name="domicilio.municipio"
+                    value={persona.domicilio.municipio}
+                    onChange={handleChange}
+                    label="Delegación o municipio"
+                    error={!!errorMessages['domicilio.municipio']}
+                    disabled={persona.estadoDomicilio === "INACTIVE"}
+                  >
+                    {municipios.map((municipio) => (
+                      <MenuItem key={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
+                    ))}
+                  </Select>
+                  {errorMessages['domicilio.municipio'] && <FormHelperText>{errorMessages['domicilio.municipio']}</FormHelperText>}
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="domicilio.localidad"
+                  inputProps={{ maxLength: 100 }}
+                  label="Localidad (Opcional)"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.domicilio.localidad}
+                  onChange={handleChange}
+                  disabled={persona.estadoDomicilio === "INACTIVE"}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="domicilio.colonia"
+                  inputProps={{ maxLength: 100 }}
+                  label="Colonia (Opcional)"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.domicilio.colonia}
+                  onChange={handleChange}
+                  disabled={persona.estadoDomicilio === "INACTIVE"}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="domicilio.codigoPostal"
+                  inputProps={{ maxLength: 5 }}
+                  label="Código postal (Opcional) "
+                  variant="outlined"
+                  fullWidth
+                  value={persona.domicilio.codigoPostal}
+                  onChange={handleChange}
+                  disabled={persona.estadoDomicilio === "INACTIVE"}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="domicilio.referencia"
+                  inputProps={{ maxLength: 100 }}
+                  label="Referencia (Opcional)"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.domicilio.referencia}
+                  onChange={handleChange}
+                  disabled={persona.estadoDomicilio === "INACTIVE"}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <FormControl fullWidth variant="outlined">
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={persona.estadoDomicilio === "ACTIVE"}
+                        onChange={(event) => handleChange({
+                          target: {
+                            name: 'estadoDomicilio',
+                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                          }
+                        })}
+                        color="primary"
+                      />
+                    }
+                    label="Introducir domicilio"
+                  />
+                </FormControl>
+              </Grid>
+              <Divider sx={{ width: '100%', margin: '20px 0' }} />
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="correoElectronico"
+                  label="Correo electrónico"
+                  variant="outlined"
+                  fullWidth
+                  value={persona.correoElectronico}
+                  onChange={handleChange}
+                  error={!!errorMessages.correoElectronico}
+                />
+                {errorMessages.correoElectronico && <FormHelperText error>{errorMessages.correoElectronico}</FormHelperText>}
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="telefono"
+                  inputProps={{ maxLength: 14 }}
+                  label="Teléfono (Opcional)"
+                  variant="outlined"
+                  fullWidth
+                  value={formatPhoneCelNumbers(persona.telefono)}
+                  onChange={handleChange}
+                  error={!!errorMessages.telefono}
+                />
+                {errorMessages.telefono && <FormHelperText error>{errorMessages.telefono}</FormHelperText>}
+              </Grid>
+              <Grid item xs={12} sm={6} md={4}>
+                <TextField
+                  name="celular"
+                  inputProps={{ maxLength: 14 }}
+                  label="Celular"
+                  variant="outlined"
+                  fullWidth
+                  value={formatPhoneCelNumbers(persona.celular)}
+                  onChange={handleChange}
+                  error={!!errorMessages.celular}
+                />
+                {errorMessages.celular && <FormHelperText error>{errorMessages.celular}</FormHelperText>}
+              </Grid>
+            </>
+          )}
+
+          {infoTab === 2 && (
+            <>
+              <Grid
+                container
+                spacing={2}
+                sx={{ justifyContent: 'center', alignItems: 'center' }}
+              >
+                <Grid item>{customList(left, "Permisos disponibles")}</Grid>
+                <Grid item>
+                  <Grid container direction="column" sx={{ alignItems: 'center' }}>
+                    <Button
+                      sx={{ my: 0.5 }}
+                      variant="outlined"
+                      size="small"
+                      onClick={handleCheckedRight}
+                      disabled={leftChecked.length === 0}
+                      aria-label="move selected right"
+                    >
+                      &gt;
+                    </Button>
+                    <Button
+                      sx={{ my: 0.5 }}
+                      variant="outlined"
+                      size="small"
+                      onClick={handleCheckedLeft}
+                      disabled={rightChecked.length === 0}
+                      aria-label="move selected left"
+                    >
+                      &lt;
+                    </Button>
+
+                  </Grid>
+                </Grid>
+                <Grid item>{customList(right, "Permisos del usuario")}</Grid>
+              </Grid>
+            </>
+          )}
+
         </Grid>
         <Grid item sm={12} mt={2}>
           <Typography> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
