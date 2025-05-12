@@ -1,7 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-    FormControl, FormControlLabel,FormHelperText, Grid, InputLabel,
-    MenuItem, Select, TextField, Checkbox
+    FormControl, FormControlLabel, FormHelperText, Grid, InputLabel,
+    MenuItem, Select, TextField, Checkbox,
+    CardContent,
+    Typography,
+    Box,
+    Button,
+    Card
 } from '@mui/material';
 import { create, fetchById, update } from '../SedeService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
@@ -12,9 +17,13 @@ import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider
 import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from '../../../../shared/Util';
+import LaunchIcon from '@mui/icons-material/Launch';
 const FormSede = ({ token, onAdd, onEdit }) => {
+    const fileInputRef = useRef(null);
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
+    const [file, setFile] = useState(null);
+    const [image, setImage] = useState(null);
     const [formData, setFormData] = useState({
         id: '',
         nombre: '',
@@ -22,6 +31,9 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         telefono: '',
         extension: '',
         tipo: '',
+        latitude: '',
+        longitude: '',
+        photo: '',
         domicilio: {
             id: '',
             calle: '',
@@ -44,6 +56,71 @@ const FormSede = ({ token, onAdd, onEdit }) => {
     const [municipios, setMunicipios] = useState([]);
     const [distritos, setDistritos] = useState([]);
     const [errorMessages, setErrorMessages] = useState({});
+
+    const handleFileChange = (event) => {
+        const selectedFile = event.target.files[0];
+        if (!selectedFile) return;
+
+        if (selectedFile.size > 50 * 1024 * 1024) {
+            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
+            return;
+        }
+
+        const allowedExtensions = ["image/jpg", "image/jpeg", "image/png"];
+        // Validación de tipo de imagen
+        if (!allowedExtensions.includes(selectedFile.type)
+        ) {
+            showSnackbar("Solo se permiten imagenes png, jpeg y jpg.", "error");
+            return;
+        }
+
+        setFile(selectedFile);
+        var blob = new Blob([selectedFile], { type: selectedFile.type });
+        blobToBase64(blob)
+            .then((base64String) => {
+                setImage(base64String);
+            })
+            .catch((error) => {
+                console.error("Error converting Blob to Base64:", error);
+            });
+    };
+
+
+    const handleRemoveFile = () => {
+        setFile(null);
+        setImage(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = null;
+        }
+    };
+
+    function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                resolve(reader.result);
+            };
+            reader.onerror = (error) => {
+                reject(error);
+            };
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    const handleDownloadImage = (event) => {
+        if (file) {
+            var blob = new Blob([file], { type: file.type });
+            let link = document.createElement("a");
+            let extension = file.type.split("/");
+            link.href = window.URL.createObjectURL(blob);
+            link.target = "digitalizacion." + extension[1];
+            link.click();
+        } else {
+            var image = new Image();
+            image.src = formData.photo;
+            window.open("").document.write(image.outerHTML);
+        }
+    }
 
     useEffect(() => {
         loadDistritos();
@@ -96,6 +173,8 @@ const FormSede = ({ token, onAdd, onEdit }) => {
             id: '',
             nombre: '',
             estado: 'ACTIVE',
+            latitude: '',
+            longitude: '',
             domicilio: {
                 calle: '',
                 interior: '',
@@ -114,6 +193,8 @@ const FormSede = ({ token, onAdd, onEdit }) => {
             extension: ''
         });
         setErrorMessages({});
+        setFile(null);
+        setImage(null);
     };
 
     const getById = function (id) {
@@ -122,6 +203,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 const sede = await fetchById(token, onEdit.id);
                 sede.domicilio = { ...sede.domicilio, audit: {} }
                 setFormData(sede);
+                setImage(sede.photo);
                 try {
                     const estadosData = await fetchEstados(token);
                     setEstados(estadosData);
@@ -222,10 +304,10 @@ const FormSede = ({ token, onAdd, onEdit }) => {
 
         try {
             if (formData.id) {
-                await update(token, formDataToSubmit);
+                await update(token, formDataToSubmit, file);
                 showSnackbar('Registro actualizado con éxito', 'success', "¡Éxito!");
             } else {
-                await create(token, formDataToSubmit);
+                await create(token, formDataToSubmit, file);
                 showSnackbar('Registro guardado con éxito', 'success', "¡Éxito!");
             }
 
@@ -252,221 +334,308 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         <form>
             <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
             <Grid className='box-sombra'>
-                <Breadcrumbs istitulo="true" className="title2"/>
-                <Grid  container spacing={2} sx={{ marginTop: 1 }}>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="nombre"
-                        inputProps={{ minLength: 3, maxLength: 100 }}
-                        label="Nombre de la sede"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.nombre}
-                        onChange={handleChange}
-                        error={!!errorMessages.nombre}
-                    />
-                    {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.calle"
-                        inputProps={{ minLength: 3, maxLength: 100 }}
-                        label="Calle"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.calle}
-                        onChange={handleChange}
-                        error={!!errorMessages['domicilio.calle']}
-                    />
-                    {errorMessages['domicilio.calle'] &&
-                        <FormHelperText error>{errorMessages['domicilio.calle']}</FormHelperText>}
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.exterior"
-                        inputProps={{ maxLength: 20 }}
-                        label="Número exterior"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.exterior}
-                        onChange={handleChange}
-                        error={!!errorMessages.exterior}
-                    />
-                    {errorMessages.exterior && <FormHelperText error>{errorMessages.exterior}</FormHelperText>}
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.interior"
-                        inputProps={{ maxLength: 20 }}
-                        label="Número interior (Opcional)"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.interior}
-                        onChange={handleChange}
-                    />
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.estadoRepublica']}>
-                        <InputLabel id="estado-label">Estado</InputLabel>
-                        <Select
-                            labelId="estado-label"
-                            name="domicilio.estadoRepublica"
-                            value={formData.domicilio.estadoRepublica || 'Puebla'}
-                            label="Estado"
-                            error={!!errorMessages['domicilio.estadoRepublica']}
-                            disabled
-                        >
-                            {estados.map((estado) => (
-                                <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                </Grid>
-
-
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.municipio']}>
-                        <InputLabel id="municipio-label">Delegación o municipio</InputLabel>
-                        <Select
-                            labelId="municipio-label"
-                            name="domicilio.municipio"
-                            value={formData.domicilio.municipio}
+                <Breadcrumbs istitulo="true" className="title2" />
+                <Grid container spacing={2} sx={{ marginTop: 1 }}>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="nombre"
+                            inputProps={{ minLength: 3, maxLength: 100 }}
+                            label="Nombre de la sede"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.nombre}
                             onChange={handleChange}
-                            label="Delegación o municipio"
-                            error={!!errorMessages['domicilio.municipio']}
-                        >
-                            {municipios.map((municipio) => (
-                                <MenuItem key={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
-                            ))}
-                        </Select>
-                        {errorMessages['domicilio.municipio'] &&
-                            <FormHelperText>{errorMessages['domicilio.municipio']}</FormHelperText>}
-                    </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.localidad"
-                        inputProps={{ maxLength: 100 }}
-                        label="Localidad (Opcional)"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.localidad}
-                        onChange={handleChange}
-                    />
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.colonia"
-                        inputProps={{ maxLength: 100 }}
-                        label="Colonia (Opcional)"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.colonia}
-                        onChange={handleChange}
-                    />
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.codigoPostal"
-                        inputProps={{ maxLength: 5 }}
-                        label="Código postal (Opcional) "
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.codigoPostal}
-                        onChange={handleChange}
-                    />
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages['distrito.id']}>
-                        <InputLabel id="distrito-label">Distrito</InputLabel>
-                        <Select
-                            labelId="distrito-label"
-                            name="distrito.id"
-                            value={formData.distrito.id}
-                            onChange={handleChange}
-                            label="Distrito"
-                            error={!!errorMessages['distrito.id']}
-                        >
-                            {distritos.map((distrito) => (
-                                <MenuItem key={distrito.id} value={distrito.id}>{distrito.nombre}</MenuItem>
-                            ))}
-                        </Select>
-                        {errorMessages['distrito.id'] &&
-                            <FormHelperText>{errorMessages['distrito.id']}</FormHelperText>}
-
-                    </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined" error={!!errorMessages.tipo}>
-                        <InputLabel id="estado-label">Tipo</InputLabel>
-                        <Select
-                            labelId="estado-label"
-                            name="tipo"
-                            value={formData.tipo}
-                            onChange={handleChange}
-                            label="Tipo"
-                        >
-                            <MenuItem value="EXTERNO" defaultChecked={true}>Externo</MenuItem>
-                            <MenuItem value="INTERNO">Interno</MenuItem>
-                        </Select>
-                        {errorMessages.tipo && <FormHelperText>{errorMessages.tipo}</FormHelperText>}
-                    </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="telefono"
-                        inputProps={{ maxLength: 14 }}
-                        label="Teléfono (Opcional)"
-                        variant="outlined"
-                        fullWidth
-                        value={formatPhoneCelNumbers(formData.telefono)}
-                        onChange={handleChange}
-                        error={!!errorMessages.telefono}
-                    />
-                    {errorMessages.telefono && <FormHelperText error>{errorMessages.telefono}</FormHelperText>}
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="extension"
-                        inputProps={{ maxLength: 6 }}
-                        label="Extensión (Opcional)"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.extension}
-                        onChange={handleChange}
-                    />
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <TextField
-                        name="domicilio.referencia"
-                        inputProps={{ maxLength: 100 }}
-                        label="Referencia (Opcional)"
-                        variant="outlined"
-                        fullWidth
-                        value={formData.domicilio.referencia}
-                        onChange={handleChange}
-                    />
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined">
-                        <FormControlLabel
-                            control={
-                                <Checkbox
-                                    checked={formData.estado === "ACTIVE"}
-                                    onChange={(event) => handleChange({
-                                        target: {
-                                            name: 'estado',
-                                            value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
-                                        }
-                                    })}
-                                    color="primary"
-                                />
-                            }
-                            label="Activar sede"
+                            error={!!errorMessages.nombre}
                         />
-                        {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-                    </FormControl>
+                        {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="domicilio.calle"
+                            inputProps={{ minLength: 3, maxLength: 100 }}
+                            label="Calle"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.domicilio.calle}
+                            onChange={handleChange}
+                            error={!!errorMessages['domicilio.calle']}
+                        />
+                        {errorMessages['domicilio.calle'] &&
+                            <FormHelperText error>{errorMessages['domicilio.calle']}</FormHelperText>}
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="domicilio.exterior"
+                            inputProps={{ maxLength: 20 }}
+                            label="Número exterior"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.domicilio.exterior}
+                            onChange={handleChange}
+                            error={!!errorMessages.exterior}
+                        />
+                        {errorMessages.exterior && <FormHelperText error>{errorMessages.exterior}</FormHelperText>}
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="domicilio.interior"
+                            inputProps={{ maxLength: 20 }}
+                            label="Número interior (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.domicilio.interior}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.estadoRepublica']}>
+                            <InputLabel id="estado-label">Estado</InputLabel>
+                            <Select
+                                labelId="estado-label"
+                                name="domicilio.estadoRepublica"
+                                value={formData.domicilio.estadoRepublica || 'Puebla'}
+                                label="Estado"
+                                error={!!errorMessages['domicilio.estadoRepublica']}
+                                disabled
+                            >
+                                {estados.map((estado) => (
+                                    <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Grid>
+
+
+                    <Grid item xs={12} sm={6} md={4}>
+                        <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.municipio']}>
+                            <InputLabel id="municipio-label">Delegación o municipio</InputLabel>
+                            <Select
+                                labelId="municipio-label"
+                                name="domicilio.municipio"
+                                value={formData.domicilio.municipio}
+                                onChange={handleChange}
+                                label="Delegación o municipio"
+                                error={!!errorMessages['domicilio.municipio']}
+                            >
+                                {municipios.map((municipio) => (
+                                    <MenuItem key={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
+                                ))}
+                            </Select>
+                            {errorMessages['domicilio.municipio'] &&
+                                <FormHelperText>{errorMessages['domicilio.municipio']}</FormHelperText>}
+                        </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="domicilio.localidad"
+                            inputProps={{ maxLength: 100 }}
+                            label="Localidad (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.domicilio.localidad}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="domicilio.colonia"
+                            inputProps={{ maxLength: 100 }}
+                            label="Colonia (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.domicilio.colonia}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="domicilio.codigoPostal"
+                            inputProps={{ maxLength: 5 }}
+                            label="Código postal (Opcional) "
+                            variant="outlined"
+                            fullWidth
+                            value={formData.domicilio.codigoPostal}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <FormControl fullWidth variant="outlined" error={!!errorMessages['distrito.id']}>
+                            <InputLabel id="distrito-label">Distrito</InputLabel>
+                            <Select
+                                labelId="distrito-label"
+                                name="distrito.id"
+                                value={formData.distrito.id}
+                                onChange={handleChange}
+                                label="Distrito"
+                                error={!!errorMessages['distrito.id']}
+                            >
+                                {distritos.map((distrito) => (
+                                    <MenuItem key={distrito.id} value={distrito.id}>{distrito.nombre}</MenuItem>
+                                ))}
+                            </Select>
+                            {errorMessages['distrito.id'] &&
+                                <FormHelperText>{errorMessages['distrito.id']}</FormHelperText>}
+
+                        </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <FormControl fullWidth variant="outlined" error={!!errorMessages.tipo}>
+                            <InputLabel id="estado-label">Tipo</InputLabel>
+                            <Select
+                                labelId="estado-label"
+                                name="tipo"
+                                value={formData.tipo}
+                                onChange={handleChange}
+                                label="Tipo"
+                            >
+                                <MenuItem value="EXTERNO" defaultChecked={true}>Externo</MenuItem>
+                                <MenuItem value="INTERNO">Interno</MenuItem>
+                            </Select>
+                            {errorMessages.tipo && <FormHelperText>{errorMessages.tipo}</FormHelperText>}
+                        </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="telefono"
+                            inputProps={{ maxLength: 14 }}
+                            label="Teléfono (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formatPhoneCelNumbers(formData.telefono)}
+                            onChange={handleChange}
+                            error={!!errorMessages.telefono}
+                        />
+                        {errorMessages.telefono && <FormHelperText error>{errorMessages.telefono}</FormHelperText>}
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="extension"
+                            inputProps={{ maxLength: 6 }}
+                            label="Extensión (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.extension}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="domicilio.referencia"
+                            inputProps={{ maxLength: 100 }}
+                            label="Referencia (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.domicilio.referencia}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="latitude"
+                            inputProps={{ maxLength: 50 }}
+                            label="Latitud (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.latitude}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <TextField
+                            name="longitude"
+                            inputProps={{ maxLength: 50 }}
+                            label="Longitud (Opcional)"
+                            variant="outlined"
+                            fullWidth
+                            value={formData.longitude}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6} md={4}>
+                        <FormControl fullWidth variant="outlined">
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={formData.estado === "ACTIVE"}
+                                        onChange={(event) => handleChange({
+                                            target: {
+                                                name: 'estado',
+                                                value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                                            }
+                                        })}
+                                        color="primary"
+                                    />
+                                }
+                                label="Activar sede"
+                            />
+                            {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+                        </FormControl>
+
+                    </Grid>
                 </Grid>
+
+                <Grid container spacing={12}>
+                    <Grid item xs={12} sm={1} mt={2}>Fotografía: </Grid>
+                    <Grid item xs={10} mb={2} ml={7}>
+                        <Box display="flex" justifyContent="flex-start" mt={2}>
+                            <Grid>
+                                <Typography variant="body2" sx={{ fontWeight: "bold" }}>
+                                    De clic en el botón "Cargar imagen" para seleccionar una fotografía de la sede.
+                                </Typography>
+                            </Grid>
+                            <Grid ml={2}>
+                                <Button className='button-validation' variant="contained" component="label">
+                                    Cargar imagen
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        hidden
+                                        onChange={handleFileChange}
+                                        ref={fileInputRef}
+                                    />
+                                </Button>
+                            </Grid>
+                        </Box>
+
+                        {image && (
+                            <Card sx={{ maxWidth: 300, position: "relative" }}>
+                                <Typography
+                                    variant="body4"
+                                    sx={{
+                                        position: "absolute",
+                                        top: 10,
+                                        right: 10,
+                                        cursor: "pointer",
+                                        fontWeight: "bold",
+                                        color: "red",
+                                        zIndex: 1,
+                                    }}
+                                    onClick={handleRemoveFile}
+                                >
+                                    X
+                                </Typography>
+
+                                <Box sx={{ paddingTop: "20px", display: "flex", justifyContent: "center", alignItems: "center" }}>
+                                    <img src={image} width='260px' />
+                                </Box>
+
+                                <CardContent>
+                                    <Typography
+                                        variant="body1"
+                                        sx={{
+                                            color: 'blue',
+                                            textDecoration: 'underline',
+                                            cursor: 'pointer'
+                                        }}
+                                        onClick={handleDownloadImage}
+                                    >
+                                        Ver en pantalla completa &nbsp;
+                                        <LaunchIcon sx={{ fontSize: 15 }} />
+                                    </Typography>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </Grid>
                 </Grid>
             </Grid>
         </form>
