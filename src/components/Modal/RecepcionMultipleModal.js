@@ -2,12 +2,12 @@ import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TableC
 import CloseIcon from '@mui/icons-material/Close';
 import { UpdateEstatusAnexos } from '../../pages/Bandejas/Entrada/BandejaService';
 import keycloakConf from '../../api/keycloakConf';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { hasRole } from '../../shared/Util';
 import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
-const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
+const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage }) => {
     const style = {
         position: 'absolute',
         top: '50%',
@@ -22,13 +22,22 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
     };
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
+    const [ items, setItems ] = useState([]);
+
+    useEffect(() => {
+        const storedItems = getItemsInLocalStorage() || [];
+        setItems(storedItems);
+        console.log("items guardados", storedItems);
+        
+    }, [isOpen]);
+
 
     const handleConfirm = async () => {
         const isInterno = items.some(item => item.isInterno == true);
         const token = getToken();
         let formData;
-        
-      
+
+
         if (isInterno) {
             formData = items.map(item => {
                 return {
@@ -38,7 +47,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                     tipoEntrada: item.tipoEntrada,
                 }
             })
-            
+
             try {
                 const result = await movimientoPersonalJuzgado(token, formData);
 
@@ -61,7 +70,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
 
             try {
                 await UpdateEstatusAnexos(token, formData);
-                
+
                 showSnackbar("Correspondencia recibida correctamente.", "success");
                 handleClose();
             } catch (error) {
