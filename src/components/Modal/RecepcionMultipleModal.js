@@ -2,12 +2,12 @@ import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TableC
 import CloseIcon from '@mui/icons-material/Close';
 import { UpdateEstatusAnexos } from '../../pages/Bandejas/Entrada/BandejaService';
 import keycloakConf from '../../api/keycloakConf';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { hasRole } from '../../shared/Util';
 import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
-const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
+const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage, removeItemInLocalStorage, handleRefresh  }) => {
     const style = {
         position: 'absolute',
         top: '50%',
@@ -22,13 +22,24 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
     };
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
+    const [items, setItems] = useState([]);
+
+    useEffect(() => {
+        getItems();
+    }, [isOpen]);
+
+
+    const getItems = () => {
+        const storedItems = getItemsInLocalStorage() || [];
+        setItems(storedItems);
+    }
 
     const handleConfirm = async () => {
         const isInterno = items.some(item => item.isInterno == true);
         const token = getToken();
         let formData;
-        
-      
+
+
         if (isInterno) {
             formData = items.map(item => {
                 return {
@@ -38,10 +49,10 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                     tipoEntrada: item.tipoEntrada,
                 }
             })
-            
+
             try {
                 const result = await movimientoPersonalJuzgado(token, formData);
-
+                handleRefresh();
                 showSnackbar('Documento asignado con éxito', 'success');
                 handleClose();
             } catch (error) {
@@ -61,7 +72,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
 
             try {
                 await UpdateEstatusAnexos(token, formData);
-                
+                handleRefresh();
                 showSnackbar("Correspondencia recibida correctamente.", "success");
                 handleClose();
             } catch (error) {
@@ -83,13 +94,16 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                             <TableCell align="center">No. Expediente</TableCell>
                             <TableCell align="center">Tipo de entrada</TableCell>
                             <TableCell align="center">Origen</TableCell>
+
                             {hasRole("OFICIAL_MAYOR") ? (<>
                                 <TableCell align="center">Observaciones</TableCell>
                                 <TableCell align="center">Recomendaciones</TableCell>
                                 <TableCell align="center">Anexos</TableCell>
                             </>) : (<>
                                 <TableCell align="center">Motivo de turnado</TableCell>
+
                             </>)}
+                            <TableCell align="center">Acciones</TableCell>
 
                         </TableRow>
                     </TableHead>
@@ -108,6 +122,9 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                                     <TableCell align="center">{item.conceptoSelected}</TableCell>
                                 </>)}
 
+                                <TableCell align="center">     
+                                    <CloseIcon onClick={ () => { removeItemInLocalStorage(item); getItems(); }} />
+                                </TableCell>
                             </TableRow>
                         ))}
 
@@ -162,6 +179,7 @@ const RecepcionMultipleModal = ({ isInterno, isOpen, handleClose, items }) => {
                         className="button-save"
                         onClick={handleConfirm}
                         sx={{ mr: 2 }}
+                        disabled={items.length === 0}
                     >
                         Recibir
                     </Button>

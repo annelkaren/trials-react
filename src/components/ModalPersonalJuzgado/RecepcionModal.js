@@ -19,12 +19,15 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                 try {
                     const data = await getAllConceptos(token, item.carpetaId);
                     setConceptos(data);
+                  
                 } catch (err) {
                     setError('Error al cargar conceptos');
                 } finally {
+                    
                     setLoading(false);
                 }
             };
+
 
             fetchConceptos();
         } else {
@@ -37,13 +40,17 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     };
 
     const handleReceive = async () => {
-
+        console.log(item);
+        
         const record = {
+            expediente: item.expediente,
+            tipoEntrada: item.tipoEntrada,
+            origen: item.origen,
             idDocumentoRecepcion: item.documentoId,
+            documentoId: item.documentoId,
             idConcepto: selectedConcepto,
             conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre
         };
-        console.log(record);
         
         onSave(record);
 

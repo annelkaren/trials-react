@@ -66,7 +66,6 @@ const RecepcionList = () => {
 
                     <RecepcionTable
                         bandejas={bandejas}
-                        setBandejas={setData}
                         token={getToken()}
                         loadBandejas={loadBandejas}
                         pageable={pageable}
@@ -75,6 +74,7 @@ const RecepcionList = () => {
                         rowsPerPage={rowsPerPage}
                         setRowsPerPage={setRowsPerPage}
                         handleRefresh={handleRefresh}
+                        searchQuery={searchQuery}
                     />
 
                 )}

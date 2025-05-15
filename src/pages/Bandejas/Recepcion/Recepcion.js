@@ -2,11 +2,11 @@ import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, But
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import {  getDocumento } from "../Entrada/BandejaService";
-import {  Link } from "react-router-dom";
+import { getDocumento } from "../Entrada/BandejaService";
+import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 import { downloadPdf } from "../../../shared/Util";
-const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
+const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondencia, recibirCorrespondenciaIndividual }) => {
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
 
@@ -24,7 +24,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
 
     useEffect(() => {
         setFormData({
-            id: data?.id || "",
+            documentoId: data?.documentoId || "",
             folio: data?.folio || "",
             expediente: data?.expediente || "",
             tipoEntrada: data?.tipoEntrada || "",
@@ -42,15 +42,32 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     const handleSubmit = async () => {
 
         const bodyData = {
-            id: formData.id,
+            expediente: formData.expediente,
+            origen: formData.origen,
+            documentoId: formData.documentoId,
             anexos: formData.anexos,
             observaciones: formData.observaciones,
             recomendaciones: formData.recomendaciones,
+            tipoEntrada: formData.tipoEntrada
         };
 
         onSave(bodyData);
 
     };
+
+    const handleRecepcionIndividual = () => {
+        const bodyData = {
+            expediente: formData.expediente,
+            origen: formData.origen,
+            documentoId: formData.documentoId,
+            anexos: formData.anexos,
+            observaciones: formData.observaciones,
+            recomendaciones: formData.recomendaciones,
+            tipoEntrada: formData.tipoEntrada
+        };
+
+        recibirCorrespondenciaIndividual(bodyData);
+    }
 
 
     const setAnexoEstado = (e, anexoId) => {
@@ -206,11 +223,26 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
                         <Button variant="outlined" className="button-close" onClick={() => { onClose() }} >
                             Cancelar
                         </Button>
+
+                        <Button variant="outlined" className="button-close" sx={{ ml: 2 }} onClick={() => devolverCorrespondencia()}
+                        >
+                            Devolver
+                        </Button>
+
+                        <Button variant="outlined" className="button-close" sx={{ ml: 2 }} onClick={() => handleRecepcionIndividual()}
+                        >
+                            Recibir
+                        </Button>
+
+
                         <Button variant="contained" className="button-save" style={{ marginLeft: '10px' }} onClick={() => {
                             handleSubmit();
                         }}>
                             Guardar
+
                         </Button>
+
+
                     </Box>
                 </Box>
 

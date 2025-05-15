@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Box, Checkbox, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
@@ -14,6 +14,7 @@ import { fetchItemById } from './BandejaService';
 import keycloakConf from '../../../api/keycloakConf';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import { UpdateEstatusAnexos } from '../Entrada/BandejaService';
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
   backgroundColor: '#8c92bc', // Color de fondo del botón
@@ -32,7 +33,7 @@ const RecepcionTable = ({
   rowsPerPage,
   setRowsPerPage,
   handleRefresh,
-  setBandejas
+  searchQuery
 }) => {
   const { showSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -46,13 +47,61 @@ const RecepcionTable = ({
   const [dataRecepcion, setDataRecepcion] = useState();
 
 
-  const handleSelectAll = (event) => {
-    if (event.target.checked) {
-      setSelectedItems([...bandejas]);
+  const saveItemInLocalStorage = (item) => {
+    const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
+    const existingItem = tempData.find((i) => i.documentoId === item.documentoId);
+    if (!existingItem) {
+      tempData.push(item);
+      localStorage.setItem('bandejaRecepcion', JSON.stringify(tempData));
     } else {
-      setSelectedItems([]);
+      updateItemInLocalStorage(item);
     }
-  };
+  }
+
+  const updateItemInLocalStorage = (item) => {
+    const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
+    const existingItem = tempData.find((i) => i.documentoId === item.documentoId);
+    if (existingItem) {
+      existingItem.observaciones = item.observaciones;
+      existingItem.recomendaciones = item.recomendaciones;
+      existingItem.anexos = item.anexos;
+      existingItem.idConcepto = item.idConcepto;
+      existingItem.idDocumentoRecepcion = item.idDocumentoRecepcion;
+      existingItem.conceptoSelected = item.conceptoSelected;
+      localStorage.setItem('bandejaRecepcion', JSON.stringify(tempData));
+    }
+  }
+
+  const removeItemInLocalStorage = (item) => {
+    const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
+    const updatedData = tempData.filter((i) => i.documentoId !== item.documentoId);
+    localStorage.setItem('bandejaRecepcion', JSON.stringify(updatedData));
+  }
+
+  const getItemsInLocalStorage = () => {
+    return JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
+  }
+
+  const getItemInLocalStorage = (item) => {
+    console.log(item);
+
+    const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
+    console.log(tempData);
+
+    const existingItem = tempData.find((i) => i.documentoId === item.documentoId);
+    return existingItem;
+  }
+
+  useEffect(() => {
+    const expresionQR = /^[A-Z]-\d+$/;
+
+
+    if (bandejas.length === 1 && expresionQR.test(searchQuery)) {
+      const item = bandejas[0];
+
+      item.isInterno ? handleShowModalWithConcepto(item) : handleShowModalAnotaciones(item)
+    }
+  }, [searchQuery, bandejas]);
 
   const isItemSelected = (item) =>
     selectedItems.some((s) => s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada);
@@ -67,25 +116,15 @@ const RecepcionTable = ({
   };
 
   const addToRecepcion = () => {
-    if (selectedItems.length === 0) {
-      showSnackbar('Seleccione al menos un registro', 'error');
-      return;
+
+    const items = localStorage.getItem('bandejaRecepcion');
+    if (items) {
+      setIsRecepcionMultiOpen(true);
+    } else {
+      showSnackbar("No hay registros validados.", "error");
     }
 
-    for (let item of selectedItems) {
 
-      if (!item.hasOwnProperty("observaciones") && !item.hasOwnProperty("recomendaciones") && !item.hasOwnProperty("anexos") && !item.isInterno) {
-        showSnackbar(`La entrada con folio ${item.folio} no ha sido validada.`, 'error');
-        return;
-      }
-
-      if (item.isInterno && !item.hasOwnProperty("idConcepto") && !item.hasOwnProperty("idDocumentoRecepcion")) {
-        showSnackbar(`La entrada con folio ${item.folio} no ha sido validada.`, 'error');
-        return;
-      }
-    }
-
-    setIsRecepcionMultiOpen(true);
   };
 
   const handleRemoveFromCart = (id) => {
@@ -96,10 +135,13 @@ const RecepcionTable = ({
   const handleShowModalAnotaciones = async (item) => {
     try {
       let data = await fetchItemById(getToken(), item.documentoId);
-      data.id = item.documentoId;
-      data.observaciones = item.observaciones;
-      data.recomendaciones = item.recomendaciones;
-      data.anexos = item.anexos ? item.anexos : data.anexos;
+      let tempData = getItemInLocalStorage(item);
+      console.log(tempData);
+
+      data.documentoId = item.documentoId;
+      data.observaciones = tempData ? tempData.observaciones : "";
+      data.recomendaciones = tempData ? tempData.recomendaciones : "";
+      data.anexos = tempData ? tempData.anexos : "";
 
       setDataRecepcion(data);
       setModalAnotaciones(true);
@@ -113,28 +155,12 @@ const RecepcionTable = ({
   }
 
   const handleSaveTemporal = (data) => {
-    
-    const bandejasNew = bandejas.map(item => {
 
-      if (item.documentoId === data.id && !item.isInterno) {
-        item['anexos'] = data.anexos;
-        item['observaciones'] = data.observaciones;
-        item['recomendaciones'] = data.recomendaciones;
-      }
-
-      if (item.documentoId === data.idDocumentoRecepcion && item.isInterno) {
-        item['idDocumentoRecepcion'] = data.idDocumentoRecepcion;
-        item['idConcepto'] = data.idConcepto;
-        item['conceptoSelected'] = data.conceptoSelected;
-      }
-      return item;
-    });
-
-  
-    setBandejas(bandejasNew);
+    saveItemInLocalStorage(data);
 
     setIsRecepcionModalOpen(false);
     setModalAnotaciones(false);
+
     showSnackbar("Anotaciones actualizadas.", "success");
 
   }
@@ -143,6 +169,29 @@ const RecepcionTable = ({
   const handleShowModalWithConcepto = (item) => {
     setRecepcionItem(item);
     setIsRecepcionModalOpen(true);
+  }
+
+  const recibirCorrespondenciaIndividual = async (item) => {
+
+    const token = getToken();
+    const formData = [{
+      documentoId: item.documentoId,
+      anexos: item.anexos || [],
+      observaciones: item.observaciones || "",
+      recomendaciones: item.recomendaciones || ""
+    }];
+    try {
+      await UpdateEstatusAnexos(token, formData);
+
+      showSnackbar("Correspondencia recibida correctamente.", "success");
+      handleRefresh();
+      removeItemInLocalStorage(item);
+    } catch (error) {
+      console.log("Error al recepcionar la correspondencia: ", error);
+
+      showSnackbar("Ha ocurrido error", "error");
+    }
+
   }
 
 
@@ -163,7 +212,7 @@ const RecepcionTable = ({
             </Tooltip>
           </Box>
 
-          
+
         </Box>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
@@ -178,15 +227,6 @@ const RecepcionTable = ({
             <Table stickyHeader>
               <TableHead>
                 <TableRow>
-                  <TableCell className="table-header" padding="checkbox">
-                    <Checkbox
-                      indeterminate={
-                        selectedItems.length > 0 && selectedItems.length < bandejas.length
-                      }
-                      checked={bandejas.length > 0 && selectedItems.length === bandejas.length}
-                      onChange={handleSelectAll}
-                    />
-                  </TableCell>
                   <TableCell className="table-header">{text.Folio}</TableCell>
                   <TableCell className="table-header">{text.NoExpediente}</TableCell>
                   <TableCell className="table-header">{text.TipoEntrada}</TableCell>
@@ -199,17 +239,10 @@ const RecepcionTable = ({
               <TableBody>
                 {bandejas.map((item) => (
                   <StyledTableRow
-                    key={item.documentoId }
+                    key={item.documentoId}
                     hover
                     selected={isItemSelected(item)}
                   >
-                    <TableCell padding="checkbox">
-                      <Checkbox
-                        checked={isItemSelected(item)}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={() => handleSelectRow(item)}
-                      />
-                    </TableCell>
                     <TableCell>{item.folio}</TableCell>
                     <TableCell>{item.expediente}</TableCell>
                     <TableCell>{item.tipoEntrada === 'Promocion' ? 'Promoción' : item.tipoEntrada}</TableCell>
@@ -292,15 +325,24 @@ const RecepcionTable = ({
           onClose={() => { setModalAnotaciones(false) }}
           onSave={(data) => { handleSaveTemporal(data); }}
           data={dataRecepcion}
+          devolverCorrespondencia={() => {
+            setModalAnotaciones(false);
+            setSelectedExpediente({ expediente: dataRecepcion.expediente, documentoId: dataRecepcion.carpetaId, isInterno: dataRecepcion.isInterno }); { /*  corregir nombre de documentoID a carpetaId para tener semantica */ }
+            setIsModalOpen(true)
+          }}
+          recibirCorrespondenciaIndividual={(data) => {
+            console.log(data);
+            recibirCorrespondenciaIndividual(data)
+          }}
         />
 
         { /*  MODAL PARA CONFIRMAR LOS REGISTROS SELECCIONADOS Y A ENVIAR. */}
         <RecepcionMultipleModal
           isOpen={isRecepcionMultiOpen}
-          items={selectedItems}
-          isInterno={false}
-          handleClose={() => { setIsRecepcionMultiOpen(false); handleRefresh(); }}
-          onRemove={handleRemoveFromCart}
+          handleClose={() => { setIsRecepcionMultiOpen(false); }}
+          removeItemInLocalStorage={removeItemInLocalStorage}
+          getItemsInLocalStorage={getItemsInLocalStorage}
+          handleRefresh={handleRefresh}
         />
       </Grid>
     </Box>
