@@ -157,26 +157,7 @@ const RecepcionTable = ({
   const handleSaveTemporal = (data) => {
 
     saveItemInLocalStorage(data);
-    /*
-    const bandejasNew = bandejas.map(item => {
 
-      if (item.documentoId === data.id && !item.isInterno) {
-        item['anexos'] = data.anexos;
-        item['observaciones'] = data.observaciones;
-        item['recomendaciones'] = data.recomendaciones;
-      }
-
-      if (item.documentoId === data.idDocumentoRecepcion && item.isInterno) {
-        item['idDocumentoRecepcion'] = data.idDocumentoRecepcion;
-        item['idConcepto'] = data.idConcepto;
-        item['conceptoSelected'] = data.conceptoSelected;
-      }
-      return item;
-    });
-
-
-    setBandejas(bandejasNew);
-    */
     setIsRecepcionModalOpen(false);
     setModalAnotaciones(false);
 
