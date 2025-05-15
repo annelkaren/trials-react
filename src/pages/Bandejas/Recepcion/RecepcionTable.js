@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Box, Checkbox, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
@@ -32,7 +32,8 @@ const RecepcionTable = ({
   rowsPerPage,
   setRowsPerPage,
   handleRefresh,
-  setBandejas
+  setBandejas,
+  searchQuery
 }) => {
   const { showSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -53,6 +54,17 @@ const RecepcionTable = ({
       setSelectedItems([]);
     }
   };
+
+  useEffect(() => {
+    const expresionQR = /^[A-Z]-\d+$/;
+
+    
+    if (bandejas.length === 1 && expresionQR.test(searchQuery)) {
+      const item = bandejas[0];
+      
+      item.isInterno ? handleShowModalWithConcepto(item) : handleShowModalAnotaciones(item)
+    }
+  }, [searchQuery, bandejas]);
 
   const isItemSelected = (item) =>
     selectedItems.some((s) => s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada);
@@ -113,7 +125,7 @@ const RecepcionTable = ({
   }
 
   const handleSaveTemporal = (data) => {
-    
+
     const bandejasNew = bandejas.map(item => {
 
       if (item.documentoId === data.id && !item.isInterno) {
@@ -130,7 +142,7 @@ const RecepcionTable = ({
       return item;
     });
 
-  
+
     setBandejas(bandejasNew);
 
     setIsRecepcionModalOpen(false);
@@ -163,7 +175,7 @@ const RecepcionTable = ({
             </Tooltip>
           </Box>
 
-          
+
         </Box>
 
         <Paper sx={{ width: '100%', mb: 2 }}>
@@ -199,7 +211,7 @@ const RecepcionTable = ({
               <TableBody>
                 {bandejas.map((item) => (
                   <StyledTableRow
-                    key={item.documentoId }
+                    key={item.documentoId}
                     hover
                     selected={isItemSelected(item)}
                   >

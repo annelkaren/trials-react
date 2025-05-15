@@ -75,6 +75,7 @@ const RecepcionList = () => {
                         rowsPerPage={rowsPerPage}
                         setRowsPerPage={setRowsPerPage}
                         handleRefresh={handleRefresh}
+                        searchQuery={searchQuery}
                     />
 
                 )}
