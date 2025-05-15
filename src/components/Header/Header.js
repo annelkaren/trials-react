@@ -154,6 +154,7 @@ const Header = (props) => {
             <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc' }} className="button-save" onClick={() => {
               logout();
               handleClose();
+              localStorage.clear();
             }}>
               Cerrar sesión
             </Button>
