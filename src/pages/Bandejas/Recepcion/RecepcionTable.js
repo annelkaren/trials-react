@@ -358,9 +358,10 @@ const RecepcionTable = ({
         { /*  MODAL PARA CONFIRMAR LOS REGISTROS SELECCIONADOS Y A ENVIAR. */}
         <RecepcionMultipleModal
           isOpen={isRecepcionMultiOpen}
-          handleClose={() => { setIsRecepcionMultiOpen(false); handleRefresh(); }}
-          onRemove={handleRemoveFromCart}
+          handleClose={() => { setIsRecepcionMultiOpen(false); }}
+          removeItemInLocalStorage={removeItemInLocalStorage}
           getItemsInLocalStorage={getItemsInLocalStorage}
+          handleRefresh={handleRefresh}
         />
       </Grid>
     </Box>

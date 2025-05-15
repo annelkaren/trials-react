@@ -7,7 +7,7 @@ import { hasRole } from '../../shared/Util';
 import { movimientoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
-const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage }) => {
+const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage, removeItemInLocalStorage, handleRefresh  }) => {
     const style = {
         position: 'absolute',
         top: '50%',
@@ -22,15 +22,17 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage })
     };
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
-    const [ items, setItems ] = useState([]);
+    const [items, setItems] = useState([]);
 
     useEffect(() => {
-        const storedItems = getItemsInLocalStorage() || [];
-        setItems(storedItems);
-        console.log("items guardados", storedItems);
-        
+        getItems();
     }, [isOpen]);
 
+
+    const getItems = () => {
+        const storedItems = getItemsInLocalStorage() || [];
+        setItems(storedItems);
+    }
 
     const handleConfirm = async () => {
         const isInterno = items.some(item => item.isInterno == true);
@@ -50,7 +52,7 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage })
 
             try {
                 const result = await movimientoPersonalJuzgado(token, formData);
-
+                handleRefresh();
                 showSnackbar('Documento asignado con éxito', 'success');
                 handleClose();
             } catch (error) {
@@ -70,7 +72,7 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage })
 
             try {
                 await UpdateEstatusAnexos(token, formData);
-
+                handleRefresh();
                 showSnackbar("Correspondencia recibida correctamente.", "success");
                 handleClose();
             } catch (error) {
@@ -92,13 +94,16 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage })
                             <TableCell align="center">No. Expediente</TableCell>
                             <TableCell align="center">Tipo de entrada</TableCell>
                             <TableCell align="center">Origen</TableCell>
+
                             {hasRole("OFICIAL_MAYOR") ? (<>
                                 <TableCell align="center">Observaciones</TableCell>
                                 <TableCell align="center">Recomendaciones</TableCell>
                                 <TableCell align="center">Anexos</TableCell>
                             </>) : (<>
                                 <TableCell align="center">Motivo de turnado</TableCell>
+
                             </>)}
+                            <TableCell align="center">Acciones</TableCell>
 
                         </TableRow>
                     </TableHead>
@@ -117,6 +122,9 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage })
                                     <TableCell align="center">{item.conceptoSelected}</TableCell>
                                 </>)}
 
+                                <TableCell align="center">     
+                                    <CloseIcon onClick={ () => { removeItemInLocalStorage(item); getItems(); }} />
+                                </TableCell>
                             </TableRow>
                         ))}
 
@@ -171,6 +179,7 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage })
                         className="button-save"
                         onClick={handleConfirm}
                         sx={{ mr: 2 }}
+                        disabled={items.length === 0}
                     >
                         Recibir
                     </Button>
