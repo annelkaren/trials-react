@@ -91,7 +91,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
 
     const handleDownloadDocumento = async () => {
         try {
-            const documento = await getDocumento(getToken(), data.id);
+            const documento = await getDocumento(getToken(), data.documentoId);
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);

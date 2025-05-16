@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Box, Checkbox, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box,  Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
@@ -33,7 +33,8 @@ const RecepcionTable = ({
   rowsPerPage,
   setRowsPerPage,
   handleRefresh,
-  searchQuery
+  searchQuery,
+  triggerSearch
 }) => {
   const { showSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -83,11 +84,7 @@ const RecepcionTable = ({
   }
 
   const getItemInLocalStorage = (item) => {
-    console.log(item);
-
     const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
-    console.log(tempData);
-
     const existingItem = tempData.find((i) => i.documentoId === item.documentoId);
     return existingItem;
   }
@@ -101,19 +98,11 @@ const RecepcionTable = ({
 
       item.isInterno ? handleShowModalWithConcepto(item) : handleShowModalAnotaciones(item)
     }
-  }, [searchQuery, bandejas]);
+  }, [triggerSearch, bandejas]);
 
   const isItemSelected = (item) =>
     selectedItems.some((s) => s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada);
 
-  const handleSelectRow = (item) => {
-    const isSelected = isItemSelected(item);
-    setSelectedItems((prev) =>
-      isSelected
-        ? prev.filter((s) => !(s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada))
-        : [...prev, item]
-    );
-  };
 
   const addToRecepcion = () => {
 
@@ -125,11 +114,6 @@ const RecepcionTable = ({
     }
 
 
-  };
-
-  const handleRemoveFromCart = (id) => {
-    const updated = selectedItems.filter((item) => item.id !== id);
-    setSelectedItems(updated);
   };
 
   const handleShowModalAnotaciones = async (item) => {

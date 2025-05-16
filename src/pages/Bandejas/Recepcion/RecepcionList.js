@@ -15,6 +15,7 @@ const RecepcionList = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const indicadoresRef = useRef(); // Crear referencia para el componente hijo
+    const [enterPressed, setEnterPressed] = useState(false);
 
     useEffect(() => {
         loadBandejas();
@@ -41,7 +42,6 @@ const RecepcionList = () => {
         indicadoresRef.current.loadIndicadores();
     };
 
-
     return (
         <>
             <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
@@ -57,7 +57,7 @@ const RecepcionList = () => {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Buscar..."
                         tooltipTitle="Escriba para buscar"
-                        onKeyDown={(e) => e.key === 'Enter' && loadBandejas()}
+                        onKeyDown={(e) => e.key === 'Enter' && loadBandejas() && setEnterPressed(prev => !prev) }
                     />
                 </Box>
             </Box>
@@ -75,6 +75,7 @@ const RecepcionList = () => {
                         setRowsPerPage={setRowsPerPage}
                         handleRefresh={handleRefresh}
                         searchQuery={searchQuery}
+                        triggerSearch={enterPressed}
                     />
 
                 )}
