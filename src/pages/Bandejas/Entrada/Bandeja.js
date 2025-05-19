@@ -7,7 +7,6 @@ import BandejaTable from "./Grid/BandejaTable";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import { fetchEntradas } from "./BandejaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Bandeja = () => {
     const [bandejas, setData] = useState([]);
@@ -20,7 +19,7 @@ const Bandeja = () => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
-    const { showSnackbar } = useSnackbar();
+
 
     useEffect(() => {
         loadBandejas();
