@@ -48,6 +48,7 @@ export default function FormDemanda({
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
   const [demandadoFisica, setDemandadoFisica] = useState(initialDemandadoFisica);
   const [demandadoMoral, setDemandadoMoral] = useState(initialDemandadoMoral);
+  const [previewAnexos, setPreviewAnexos] = useState([]);
 
   const [errors, setErrors] = useState({});
   const handleActorToggleChange = (event, newValue) => {
@@ -155,16 +156,19 @@ export default function FormDemanda({
     }
   };
   const handleAddAnexo = () => {
-    setAnexos([...anexos, ""]);
+    if (anexos.length === 0 || isEditable) {
+      setAnexos([...anexos, ""]);
 
-    setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[anexos.length];
-      if (lastAnexoRef) lastAnexoRef.focus();
-    }, 0);
+      setTimeout(() => {
+        const lastAnexoRef = anexoRefs.current[anexos.length];
+        if (lastAnexoRef) lastAnexoRef.focus();
+      }, 0);
+    }
+
   };
 
   const handleAnexoChange = (index, value) => {
-    const newValue = onlyAlphaNumericSpace(value);
+    const newValue = value;
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
@@ -172,7 +176,15 @@ export default function FormDemanda({
     const newAnexosErrors = [...anexosErrors];
     newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
+
+
   };
+
+  const handlePreviewAnexos = () => {
+    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+    setPreviewAnexos(prevAnexos);
+
+  }
 
   const fieldsMap = {
     nombreActor: onlyNames,
@@ -314,13 +326,14 @@ export default function FormDemanda({
   };
 
   const handleConfirm = async () => {
+   
     const token = await getToken();
 
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
-      anexos: anexos,
+      anexos:   previewAnexos,
       tipoJuicioId: tipoDemandaSeleccionada.juicioId,
     };
 
@@ -500,7 +513,25 @@ export default function FormDemanda({
                 anexosErrors={anexosErrors}
                 anexoRefs={anexoRefs}
                 isPreviewDemanda={isPreviewDemanda}
+                handlePreviewAnexos={handlePreviewAnexos}
+                isEditable={ isEditable }
               />
+
+              {!isEditable && (
+                <Grid item xs >
+                  <p>Anexos precargados:</p>
+                  {previewAnexos.map((item, index) => (
+                    <TextField
+                      sx={{ mt: 2 }}
+                      label={`Anexo ${index + 1}`}
+                      fullWidth
+                      disabled={true}
+                      value={item}
+                    />
+                  ))}
+
+                </Grid>
+              )}
 
 
             </Grid>
