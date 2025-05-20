@@ -229,12 +229,12 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
                             Devolver
                         </Button>
 
-                        <Button variant="outlined" className="button-close" sx={{ ml: 2 }} onClick={() => handleRecepcionIndividual()}
+                        <Button variant="outlined" className="button-save"  sx={{ ml: 2 }} onClick={() => handleRecepcionIndividual()}
                         >
                             Recibir
                         </Button>
 
-
+                        {  /*
                         <Button variant="contained" className="button-save" style={{ marginLeft: '10px' }} onClick={() => {
                             handleSubmit();
                         }}>
@@ -242,7 +242,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
 
                         </Button>
 
-
+                    */}
                     </Box>
                 </Box>
 
