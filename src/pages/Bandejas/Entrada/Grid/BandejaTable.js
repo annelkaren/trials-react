@@ -34,6 +34,7 @@ const BandejaTable = ({
   setPage,
   rowsPerPage,
   setRowsPerPage,
+  searchQuery
 }) => {
   const { showSnackbar } = useSnackbar();
   //States para cambiar a acciones rapidas.
@@ -235,7 +236,7 @@ const BandejaTable = ({
       : ''; // usa el que tienes por defecto en tu función
 
     try {
-      const data = await fetchEntradasPrueba(token, page, size, sort);
+      const data = await fetchEntradasPrueba(token, page, size, sort, searchQuery);
 
       setRows(data.content);
       setRowCount(data.totalElements);
