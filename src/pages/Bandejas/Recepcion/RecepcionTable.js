@@ -90,7 +90,7 @@ const RecepcionTable = ({
   }
 
   useEffect(() => {
-    const expresionQR = /^[A-Z]-\d+$/;
+    const expresionQR = /^[A-Z].\d+$/;
 
 
     if (bandejas.length === 1 && expresionQR.test(searchQuery)) {
