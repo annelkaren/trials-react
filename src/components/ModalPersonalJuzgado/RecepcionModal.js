@@ -40,7 +40,6 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     };
 
     const handleReceive = async () => {
-        console.log(item);
         
         const record = {
             expediente: item.expediente,
