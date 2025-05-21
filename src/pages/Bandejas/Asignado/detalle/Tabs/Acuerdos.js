@@ -17,7 +17,7 @@ import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import { useNumAcuerdoContext } from "../../../../../components/Breadcrumb/NumAcuerdoContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
-import { downloadPdf } from "../../../../../shared/Util";
+import { downloadPdf, hasRole } from "../../../../../shared/Util";
 
 const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
@@ -169,7 +169,7 @@ const Acuerdos = ({ general, isConsulta }) => {
             </Box>
 
             <Box display="flex" alignItems="end">
-                {item.etapaProcesal && (
+                {item.etapaProcesal && hasRole("PROYECTISTA") (
                     <Button
                         type="button"
                         variant="contained"
