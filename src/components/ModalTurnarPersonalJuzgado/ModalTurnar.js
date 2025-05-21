@@ -234,12 +234,14 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
             sx={{ width: 100, mx: 1 }}
           />
           {errorHoras && <FormHelperText>{errorHoras}</FormHelperText>}
-          <Typography sx={{ ml: 1 }}>hrs.</Typography>
+          <Typography sx={{ ml: 1 }}>dias.</Typography>
+          { /* 
           <FormControlLabel
             control={<Checkbox checked={specifyTime} onChange={(e) => handleSpecifyTimeChange(e.target.checked)} />}
             label="Especificar tiempo"
             sx={{ ml: 'auto' }}
           />
+         */  }
         </Box>
 
         <FormControlLabel
