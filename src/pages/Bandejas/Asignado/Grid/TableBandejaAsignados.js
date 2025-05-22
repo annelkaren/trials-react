@@ -195,23 +195,35 @@ const TableBandejaAsignados = ({
 
   const isCarpetaAsignadaPromocion = (carpetaId) => {
     const result = bandeja.find((element) => element.carpetaId === carpetaId && element.tipoEntrada === 'Demanda' && element.estatus === 'Asignado');
-
-    console.log(result);
     return result !== undefined;
   }
 
-    const handleDescargarReporte = async () => {
-      try {
-        const response = await getReporteTurnado(getToken());
-        downloadPdf(response);
-        showSnackbar('Reporte descargado con exito', 'success');
-      } catch (error) {
-        console.log(error);
-        showSnackbar('Ha ocurrido un error', 'error');
-        
-      }
-     
+  const turnadoVencido = (item) => {
+    if (item.turnadoVencido) {
+      return {
+        color: "red",
+        fontWeight: "bold",
+      };
     }
+    return {
+      color: "black",
+      fontWeight: "normal",
+    };
+  };
+
+
+  const handleDescargarReporte = async () => {
+    try {
+      const response = await getReporteTurnado(getToken());
+      downloadPdf(response);
+      showSnackbar('Reporte descargado con exito', 'success');
+    } catch (error) {
+      console.log(error);
+      showSnackbar('Ha ocurrido un error', 'error');
+
+    }
+
+  }
 
   return (
     <>
@@ -237,7 +249,7 @@ const TableBandejaAsignados = ({
           />
         </Box>
 
-       {/* boton para el reporte.
+        {/* boton para el reporte.
         <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
           <Tooltip title="descargar reporte">
             <StyledButton onClick={handleDescargarReporte}>
@@ -246,9 +258,9 @@ const TableBandejaAsignados = ({
           </Tooltip>
         </Box>
        */}
-       
+
       </Box>
-      
+
       <Box>
         {loading ? (
           <p>Cargando ... </p>
@@ -323,21 +335,21 @@ const TableBandejaAsignados = ({
                               onChange={() => handleSelectRow(item.carpetaId, item.id, item.tipoEntrada)}
                             />
                           </TableCell>
-                          <TableCell align="center">
+                          <TableCell align="center" style={turnadoVencido(item)}>
                             {item.expediente}
                           </TableCell>
-                          <TableCell align="center">
+                          <TableCell align="center" style={turnadoVencido(item)}>
                             {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
                           </TableCell>
-                          <TableCell align="center">{item.concepto}</TableCell>
-                          <TableCell align="center">
+                          <TableCell align="center" style={turnadoVencido(item)}>{item.concepto}</TableCell>
+                          <TableCell align="center" style={turnadoVencido(item)}>
                             {new Date(item.fechaTurnado).toLocaleString()}
                           </TableCell>
-                          <TableCell align="center">
+                          <TableCell align="center" style={turnadoVencido(item)}>
                             {item.fechaTermino != null && (new Date(item.fechaTermino).toLocaleString())}
                             {item.fechaTermino == null && ("-")}
                           </TableCell>
-                          <TableCell align="center">
+                          <TableCell align="center" style={turnadoVencido(item)}>
                             {item.estatus}
                           </TableCell>
                           <TableCell align="center">
@@ -368,6 +380,7 @@ const TableBandejaAsignados = ({
                   </TableBody>
                 </Table>
               </TableContainer>
+              
               <PaginationGeneric
                 pageable={pageable}
                 page={page}
