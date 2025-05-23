@@ -25,19 +25,20 @@ const style = {
 
 const ModalProrrogaAtencion = ({ isOpen, handleClose, expediente, handleSave }) => {
   const [motivoProrroga, setMotivoProrroga] = useState('');
-  const [fechaLimite, setFechaLimite] = useState('');
+  const [fechaProrroga, setFechaProrroga] = useState('');
   const [error, setError] = useState('');
 
   const handleConfirm = () => {
-    if (!motivoProrroga || !fechaLimite) {
+    if (!motivoProrroga || !fechaProrroga) {
       setError('Por favor completa todos los campos.');
       return;
     }
 
-    handleSave({ motivoProrroga, fechaLimite, expediente });
+    handleSave({ motivoProrroga, fechaProrroga, expediente });
+
 
     setMotivoProrroga('');
-    setFechaLimite('');
+    setFechaProrroga('');
     setError('');
     handleClose();
   };
@@ -79,8 +80,8 @@ const ModalProrrogaAtencion = ({ isOpen, handleClose, expediente, handleSave }) 
         </Typography>
         <TextField
           type="date"
-          value={fechaLimite}
-          onChange={(e) => setFechaLimite(e.target.value)}
+          value={fechaProrroga}
+          onChange={(e) => setFechaProrroga(e.target.value)}
           fullWidth
           InputLabelProps={{ shrink: true }}
           sx={{ mt: 1 }}
@@ -99,7 +100,7 @@ const ModalProrrogaAtencion = ({ isOpen, handleClose, expediente, handleSave }) 
             onClick={() => {
               handleClose();
               setMotivoProrroga('');
-              setFechaLimite('');
+              setFechaProrroga('');
               setError('');
             }}
             sx={{ mr: 2 }}
@@ -110,7 +111,7 @@ const ModalProrrogaAtencion = ({ isOpen, handleClose, expediente, handleSave }) 
             className="button-save"
             variant="contained"
             onClick={handleConfirm}
-            disabled={!motivoProrroga || !fechaLimite}
+            disabled={!motivoProrroga || !fechaProrroga}
           >
             Aceptar
           </Button>

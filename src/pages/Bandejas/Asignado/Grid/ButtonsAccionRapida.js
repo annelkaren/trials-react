@@ -6,11 +6,14 @@ import DevolverIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
-import { useState } from "react";
+import { useContext, useState } from "react";
 import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal";
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
+import { fetchSolicitarProrroga } from "../BandejaAsignadosService";
+import { Token } from "@mui/icons-material";
+import keycloakConf from "../../../../api/keycloakConf";
 
 const ButtonsAccionRapida = ({
     item,
@@ -28,6 +31,7 @@ const ButtonsAccionRapida = ({
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isModalOpenProrroga, setIsModalOpenProrroga] = useState(false);
     const [correspondenciaProrroga, setCorrespondenciaProrroga] = useState(null);
+    const { getToken } = useContext(keycloakConf);
 
     const devolverExpediente = (id, expediente) => {
         setSelectedExpediente({ expediente, documentoId: id });
@@ -85,7 +89,7 @@ const ButtonsAccionRapida = ({
         <>
             <div
                 onClick={(e) => {
-                    e.stopPropagation(); 
+                    e.stopPropagation();
                 }}
                 style={{ display: "flex", justifyContent: "center", gap: "10px" }}
             >
@@ -223,9 +227,30 @@ const ButtonsAccionRapida = ({
                     isOpen={isModalOpenProrroga}
                     handleClose={() => setIsModalOpenProrroga(false)}
                     expediente={correspondenciaProrroga}
-                    handleSave={(data) => {
-                        console.log("Datos a guardar:", data);
-                        // Aquí puedes hacer una llamada a tu API
+                    handleSave={async (data) => {
+                        console.log(data);
+                        
+                        let dataSend = {
+                            movimientoId: data.movimientoId,
+                            motivoProrroga: data.motivoProrroga,
+                            fechaProrroga: data.fechaProrroga
+                        }
+
+                        console.log("dataSend", dataSend);
+
+                        try {
+                     
+                            const response = await fetchSolicitarProrroga(getToken(), dataSend);
+                            if (response) {
+                                setIsModalOpenProrroga(false);
+                                handleRefresh();
+                            } 
+                        } catch (error) {
+                            console.log(error);
+
+                        }
+
+
                     }}
                 />
             </div>
