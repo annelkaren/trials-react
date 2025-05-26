@@ -82,7 +82,7 @@ export const deleteParticipante = async (token, id) => {
 
 export const fetchSolicitarProrroga = async (token, data) => {
   try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/solicitudProrroga`, data, {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/solicitudesProrrogas/crear`, data, {
           headers: {
               Authorization: `Bearer ${token}`,
               'Content-Type': 'application/json'

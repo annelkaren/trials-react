@@ -14,7 +14,7 @@ import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAte
 import { fetchSolicitarProrroga } from "../BandejaAsignadosService";
 import { Token } from "@mui/icons-material";
 import keycloakConf from "../../../../api/keycloakConf";
-
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 const ButtonsAccionRapida = ({
     item,
     handleSingleTurnar,
@@ -32,6 +32,7 @@ const ButtonsAccionRapida = ({
     const [isModalOpenProrroga, setIsModalOpenProrroga] = useState(false);
     const [correspondenciaProrroga, setCorrespondenciaProrroga] = useState(null);
     const { getToken } = useContext(keycloakConf);
+    const { showSnackbar } = useSnackbar();
 
     const devolverExpediente = (id, expediente) => {
         setSelectedExpediente({ expediente, documentoId: id });
@@ -206,6 +207,10 @@ const ButtonsAccionRapida = ({
                             style={{ marginRight: '10px', color: 'red' }}
                             onClick={(e) => {
                                 e.stopPropagation();
+                                if(item.estadoProrroga === "SOLICITADA"){
+                                    showSnackbar("Ya ha mandado solicitud de prorroga.", "error")
+                                    return;
+                                }
                                 setCorrespondenciaProrroga(item);
                                 setIsModalOpenProrroga(true);
                             }}
@@ -228,25 +233,26 @@ const ButtonsAccionRapida = ({
                     handleClose={() => setIsModalOpenProrroga(false)}
                     expediente={correspondenciaProrroga}
                     handleSave={async (data) => {
-                        console.log(data);
+                      
                         
                         let dataSend = {
-                            movimientoId: data.movimientoId,
+                            movimientoId: data.expediente.movimientoId,
                             motivoProrroga: data.motivoProrroga,
                             fechaProrroga: data.fechaProrroga
                         }
 
-                        console.log("dataSend", dataSend);
-
                         try {
                      
                             const response = await fetchSolicitarProrroga(getToken(), dataSend);
-                            if (response) {
+                            if (response.status === 200) {
                                 setIsModalOpenProrroga(false);
                                 handleRefresh();
-                            } 
+                                showSnackbar(response.message);
+                            }
                         } catch (error) {
-                            console.log(error);
+                            let response = error.response.data;
+                            
+                            showSnackbar(response.message, "error", "Error");
 
                         }
 
