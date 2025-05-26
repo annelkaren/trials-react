@@ -94,7 +94,7 @@ const Acuerdos = ({ general, isConsulta }) => {
 
     };
 
-    const handleShowNotificacioines = async (elemento) => {
+    const handleShowNotificaciones = async (elemento) => {
 
         if (elemento.estatus === "PUBLICADO") {
             let isSentencia = elemento.tipoDocumento === "SENTENCIA";
@@ -169,7 +169,7 @@ const Acuerdos = ({ general, isConsulta }) => {
             </Box>
 
             <Box display="flex" alignItems="end">
-                {item.etapaProcesal && hasRole("PROYECTISTA") (
+                {item.etapaProcesal && hasRole("PROYECTISTA") && (
                     <Button
                         type="button"
                         variant="contained"
