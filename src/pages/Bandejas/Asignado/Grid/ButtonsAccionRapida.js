@@ -9,12 +9,13 @@ import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import { useContext, useState } from "react";
 import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal";
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
 import { fetchSolicitarProrroga } from "../BandejaAsignadosService";
 import { Token } from "@mui/icons-material";
 import keycloakConf from "../../../../api/keycloakConf";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+
 const ButtonsAccionRapida = ({
     item,
     handleSingleTurnar,
@@ -86,6 +87,41 @@ const ButtonsAccionRapida = ({
 
     };
 
+    const handleGetObservaciones = (item) => {
+        let mensaje = item.observaciones === "" ? "Normal" : item.observaciones;
+        let turnadoVencido = item.turnadoVencido;
+
+        if (turnadoVencido) {
+            mensaje = "Fecha termino vencida.";
+        }
+
+        return mensaje;
+    }
+
+    const handleSubmit = async (data) => {
+
+        let dataSend = {
+            movimientoId: data.expediente.movimientoId,
+            motivoProrroga: data.motivoProrroga,
+            fechaProrroga: data.fechaProrroga
+        }
+
+        try {
+
+            const response = await fetchSolicitarProrroga(getToken(), dataSend);
+            if (response.status === 200) {
+                setIsModalOpenProrroga(false);
+                handleRefresh();
+                showSnackbar(response.message);
+            }
+        } catch (error) {
+            let response = error.response.data;
+
+            showSnackbar(response.message, "error", "Error");
+
+        }
+    }
+
     return (
         <>
             <div
@@ -108,10 +144,10 @@ const ButtonsAccionRapida = ({
                 }
                 {item.observaciones === ''}
                 {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' &&
-                    <Tooltip title={item.observaciones == "" ? "Normal" : item.observaciones}>
+                    <Tooltip title={handleGetObservaciones(item)}>
                         <FeedbackOutlinedIcon
                             style={{ marginRight: '10px', color: 'red' }}
-                            className={item.observaciones == 'Urgente' ? '' : 'icon-color'}
+                            className={item.observaciones == 'Urgente' || item.turnadoVencido ? '' : 'icon-color'}
                             onClick={(e) => {
                                 e.stopPropagation();
                             }}
@@ -203,11 +239,11 @@ const ButtonsAccionRapida = ({
                 {item.turnadoVencido &&
                     <Tooltip title="Solicitar prórroga">
 
-                        <AccessTimeIcon
+                        <AccessTimeFilledIcon
                             style={{ marginRight: '10px', color: 'red' }}
                             onClick={(e) => {
                                 e.stopPropagation();
-                                if(item.estadoProrroga === "SOLICITADA"){
+                                if (item.estadoProrroga === "SOLICITADA") {
                                     showSnackbar("Ya ha mandado solicitud de prorroga.", "error")
                                     return;
                                 }
@@ -232,32 +268,7 @@ const ButtonsAccionRapida = ({
                     isOpen={isModalOpenProrroga}
                     handleClose={() => setIsModalOpenProrroga(false)}
                     expediente={correspondenciaProrroga}
-                    handleSave={async (data) => {
-                      
-                        
-                        let dataSend = {
-                            movimientoId: data.expediente.movimientoId,
-                            motivoProrroga: data.motivoProrroga,
-                            fechaProrroga: data.fechaProrroga
-                        }
-
-                        try {
-                     
-                            const response = await fetchSolicitarProrroga(getToken(), dataSend);
-                            if (response.status === 200) {
-                                setIsModalOpenProrroga(false);
-                                handleRefresh();
-                                showSnackbar(response.message);
-                            }
-                        } catch (error) {
-                            let response = error.response.data;
-                            
-                            showSnackbar(response.message, "error", "Error");
-
-                        }
-
-
-                    }}
+                    handleSave={(data) => {  handleSubmit(data)  }}
                 />
             </div>
         </>

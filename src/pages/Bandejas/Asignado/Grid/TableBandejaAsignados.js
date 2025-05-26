@@ -335,21 +335,21 @@ const TableBandejaAsignados = ({
                               onChange={() => handleSelectRow(item.carpetaId, item.id, item.tipoEntrada)}
                             />
                           </TableCell>
-                          <TableCell align="center" style={turnadoVencido(item)}>
+                          <TableCell align="center" >
                             {item.expediente}
                           </TableCell>
-                          <TableCell align="center" style={turnadoVencido(item)}>
+                          <TableCell align="center" >
                             {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
                           </TableCell>
-                          <TableCell align="center" style={turnadoVencido(item)}>{item.concepto}</TableCell>
-                          <TableCell align="center" style={turnadoVencido(item)}>
+                          <TableCell align="center" >{item.concepto}</TableCell>
+                          <TableCell align="center" >
                             {new Date(item.fechaTurnado).toLocaleString()}
                           </TableCell>
-                          <TableCell align="center" style={turnadoVencido(item)}>
+                          <TableCell align="center" >
                             {item.fechaTermino != null && (new Date(item.fechaTermino).toLocaleString())}
                             {item.fechaTermino == null && ("-")}
                           </TableCell>
-                          <TableCell align="center" style={turnadoVencido(item)}>
+                          <TableCell align="center" >
                             {item.estatus}
                           </TableCell>
                           <TableCell align="center">
