@@ -1,175 +1,269 @@
-import { Box, Checkbox, Grid, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Checkbox, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import StyledTableRow from "../../../shared/css/StylesTablesRows";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import text from "../../../assets/Glosario";
-import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import InfoIcon from '@mui/icons-material/Info';
-import PrintIcon from '@mui/icons-material/Print';
-import { DataGrid, esES } from '@mui/x-data-grid';
-import { fetchProrrogasAll } from "./ProrrogasService";
-import { Button, Alert, Snackbar } from '@mui/material';
+
 import keycloakConf from "../../../api/keycloakConf";
 import ProrrogaModal from "./ProrrogaModal";
-
+import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const ProrrogasTable = ({
-    bandeja,
+    data,
     pageable,
-    pagee,
-    setPagee,
+    page,
+    setPage,
     rowsPerPage,
     setRowsPerPage,
     loadBandejaProrrogas,
-    loadingg,
-    cartItems,
-    setCartItems,
+    loading,
     setSearchQuery,
+
 
 }) => {
 
-    //variables:
-    const [data, setData] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [totalRows, setTotalRows] = useState(0);
-    const [page, setPage] = useState(0); // Página actual (0-indexed)
-    const [pageSize, setPageSize] = useState(10); // Tamaño de la página
-    const [sortModel, setSortModel] = useState([]); // Modelo de ordenación
-    const [filterModel, setFilterModel] = useState({ items: [] }); // Modelo de filtrado
-    const [selectedRows, setSelectedRows] = useState([]); // IDs de filas seleccionadas
-
-    const [snackbarOpen, setSnackbarOpen] = useState(false);
-    const [snackbarMessage, setSnackbarMessage] = useState('');
-    const [snackbarSeverity, setSnackbarSeverity] = useState('success');
-    const { getToken } = useContext(keycloakConf);
     const [openModalProrroga, setOpenModalProrroga] = useState(false);
     const [itemSelected, setItemSelected] = useState("");
-
-    // --- Definición de Columnas ---
-    const columns = [
-        { field: 'expediente', headerName: text.NoExpediente, width: 130,  editable: false },
-        { field: 'tipoEntrada', headerName: text.TipoEntrada, width: 130, editable: false },
-        { field: 'motivo', headerName: text.motivoTurnado, width: 290, editable: false },
-        { field: 'fechaTermino', type: 'date', headerName: 'Cumplimiento de termino', type: 'date', width: 210, editable: false  },
-        { field: 'fechaAltaSolicitud', type: 'date', headerName: 'Alta solicitud de prorroga', width: 210, editable: false },
-        { field: 'fechaProrroga', type: 'date', headerName: 'Nuevo término propuesto', type: 'date', width: 210, editable: false  },
-        { field: 'nombreCompleto', headerName: 'Solicitante', width: 180, editable: false },
-        {
-            field: 'acciones',
-            headerName: 'Acciones',
-            sortable: false,
-            filterable: false,
-            width: 100,
-            renderCell: (params) => (
-                <Box sx={{ display: 'flex', gap: 1 }}>
-                    <IconButton
-                        color="primary"
-                        aria-label="editar"
-                        onClick={() => modalAutorizacion(params.row)}
-                    >
-                        <EditIcon />
-                    </IconButton>
-
-                </Box>
-            ),
+    const [selected, setSelected] = useState([]);
+    const LOCAL_STORAGE_KEY = "bandejaProrrogas";
+    const StyledButton = styled(IconButton)(({ theme }) => ({
+        backgroundColor: '#8c92bc', // Color de fondo del botón
+        color: 'white', // Color del ícono
+        borderRadius: '50%', // Hace que sea circular
+        '&:hover': {
+            backgroundColor: '#afb3d0', // Color al pasar el mouse
         },
-    ];
+    }));
+    const getBandejaFromStorage = () => {
+        try {
+            const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+            return stored ? JSON.parse(stored) : [];
+        } catch (err) {
+            console.error("Error leyendo localStorage:", err);
+            return [];
+        }
+    };
+
+    const saveBandejaToStorage = (data) => {
+        try {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+            console.error("Error guardando en localStorage:", err);
+        }
+    };
 
     const modalAutorizacion = (row) => {
-        console.log(row);
         setOpenModalProrroga(true);
         setItemSelected(row);
-
     }
 
+    const isSelected = (id, tipoEntrada) => {
+        const uniqueId = `${id}-${tipoEntrada}`;
+        return selected.indexOf(uniqueId) !== -1;
+    };
 
-    const fetchData = useCallback(async () => {
-        setLoading(true);
-        try {
-            //obtenemos el token: 
-            const token = getToken();
-            // Aquí se llama a la función `WorkspaceUsers` del servicio
-            // Se le pasan los parámetros necesarios para la paginación, ordenación y filtrado
-            const result = await fetchProrrogasAll(token, page, pageSize, sortModel, filterModel);
-            setData(result.data); // result.data contiene el 'content' de tu Spring Boot
-            setTotalRows(result.total); // result.total contiene el 'totalElements' de tu Spring Boot
-        } catch (error) {
-            console.error("Error al cargar los datos:", error);
 
-        } finally {
-            setLoading(false);
+    const handleSelectAll = (event) => {
+        const currentStorage = getBandejaFromStorage();
+
+        if (event.target.checked) {
+            const newSelecteds = data
+                .map((item) => `${item.id}-${item.tipoEntrada}`)
+                .filter((itemId) => itemId !== null);
+
+            // Filtrar solo los nuevos elementos no existentes en localStorage
+            const itemsToAdd = data.filter((item) => {
+                const uniqueId = `${item.id}-${item.tipoEntrada}`;
+                return !currentStorage.some((storedItem) =>
+                    `${storedItem.id}-${storedItem.tipoEntrada}` === uniqueId
+                );
+            });
+
+            const updatedStorage = [...currentStorage, ...itemsToAdd];
+            saveBandejaToStorage(updatedStorage);
+            setSelected(newSelecteds);
+        } else {
+            // Deseleccionar todo
+            const idsToRemove = data.map((item) => `${item.id}-${item.tipoEntrada}`);
+            const updatedStorage = currentStorage.filter((item) =>
+                !idsToRemove.includes(`${item.id}-${item.tipoEntrada}`)
+            );
+            saveBandejaToStorage(updatedStorage);
+            setSelected([]);
         }
-    }, [page, pageSize, sortModel, filterModel]); // Dependencias de useCallback
+    };
 
     useEffect(() => {
-        fetchData(); // `WorkspaceData` se llama aquí cuando el componente se monta o sus dependencias cambian
-    }, [fetchData]);
+        const stored = getBandejaFromStorage();
+        if (stored.length > 0) {
+            const storedIds = stored.map((item) => `${item.id}-${item.tipoEntrada}`);
+            setSelected(storedIds);
+        }
 
+    }, []);
+
+    const handleSelectRow = (id, tipoEntrada) => {
+        const uniqueId = `${id}-${tipoEntrada}`;
+        const currentStorage = getBandejaFromStorage();
+
+        setSelected((prevSelected) => {
+            const isAlreadySelected = prevSelected.includes(uniqueId);
+
+            let updatedSelected;
+            let updatedStorage;
+
+            if (isAlreadySelected) {
+                // Deseleccionar
+                updatedSelected = prevSelected.filter((item) => item !== uniqueId);
+                updatedStorage = currentStorage.filter((item) => `${item.id}-${item.tipoEntrada}` !== uniqueId);
+            } else {
+                // Seleccionar
+                updatedSelected = [...prevSelected, uniqueId];
+
+                const itemToAdd = data.find((item) => `${item.id}-${item.tipoEntrada}` === uniqueId);
+                if (itemToAdd) {
+                    updatedStorage = [...currentStorage, itemToAdd];
+                } else {
+                    updatedStorage = currentStorage;
+                }
+            }
+
+            saveBandejaToStorage(updatedStorage);
+            return updatedSelected;
+        });
+    };
 
     return (
         <>
-            <Box sx={{ width: '100%' }}>
-                <Box sx={{ width: "100%", position: 'relative' }}>
-                    <Grid className="box-sombra">
-                        <Paper sx={{
-                            width: "100%",
-                           
-                            height: 600,  
-                            overflow: 'hidden',
-                            position: 'relative'
-                        }}>
-                            <DataGrid
-                                rows={data}
-                                columns={columns}
-                                rowCount={totalRows} // Importante para la paginación del lado del servidor
-                                loading={loading}
-                                paginationModel={{ page, pageSize }}
-                                paginationMode="server" // Indica que la paginación la maneja el servidor
-                                onPaginationModelChange={(model) => {
-                                    setPage(model.page);
-                                    setPageSize(model.pageSize);
-                                }}
-                                sortingMode="server" // Indica que la ordenación la maneja el servidor
-                                sortModel={sortModel}
-                                onSortModelChange={setSortModel}
-                                filterMode="server" // Indica que el filtrado lo maneja el servidor
-                                filterModel={filterModel}
-                                onFilterModelChange={setFilterModel}
-                                checkboxSelection // Habilita los checkboxes de selección
-                                onRowSelectionModelChange={(selection) => {
-                                    setSelectedRows(selection);
-                                    console.log("Filas seleccionadas:", selection);
-                                }}
-                                // Configuración de localización a español
-                                localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-                                getRowHeight={({ model }) => {
-                                    const baseHeight = 52;
-                                    const lineHeight = 20;
-                                    const maxContentLength = Math.max(
-                                        model.expediente?.length || 0,
-                                        model.tipoEntrada?.length || 0,
-                                        model.motivo?.length || 0,
-                                        model.fechaTermino?.length || 0,
-                                        model.fechaAltaSolicitud?.length || 0,
-                                        model.fechaProrroga?.length || 0,
-                                        model.nombreCompleto?.length || 0
+
+            <Box sx={{ width: "100%" }}>
+                <Paper sx={{ width: "100%", mb: 2 }}>
+                    <PaginationGeneric
+                        pageable={pageable}
+                        page={page}
+                        setPage={setPage}
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                    />
+                    <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
+                        <Table stickyHeader sx={{ minWidth: 750 }}>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell className="table-header" padding="checkbox">
+                                        <Checkbox
+                                            indeterminate={
+                                                selected.length > 0 &&
+                                                selected.length < data.length
+                                            }
+                                            checked={
+                                                data.length > 0 &&
+                                                selected.length === data.length
+                                            }
+                                            onChange={handleSelectAll}
+                                        />
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        {text.NoExpediente}
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        {text.TipoEntrada}
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        {text.motivoTurnado}
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        Cumplimiento de termino
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        Alta solicitud de prorroga'
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        Nuevo término propuesto
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        Solicitante
+                                    </TableCell>
+                                    <TableCell className="table-header" align="center">
+                                        {text.Acciones}
+                                    </TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {data.map((item) => {
+                                    const isItemSelected = isSelected(item.id);
+                                    return (
+                                        <StyledTableRow
+                                            key={item.id}
+                                            hover
+                                            style={{ cursor: "pointer" }}
+                                            selected={isSelected(item.id, item.tipoEntrada)}
+
+                                        >
+                                            <TableCell padding="checkbox">
+                                                <Checkbox
+                                                    checked={isSelected(item.id, item.tipoEntrada)}
+                                                    disabled={item.estatus === "Turnado"}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    onChange={() => handleSelectRow(item.id, item.tipoEntrada)}
+                                                />
+                                            </TableCell>
+                                            <TableCell align="center" >
+                                                {item.expediente}
+                                            </TableCell>
+                                            <TableCell align="center" >
+                                                {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
+                                            </TableCell>
+                                            <TableCell align="center" >{item.motivo}</TableCell>
+
+                                            <TableCell align="center" >
+                                                {new Date(item.fechaTermino).toLocaleString()}
+                                            </TableCell>
+                                            <TableCell align="center" >
+                                                {(new Date(item.fechaAltaSolicitud).toLocaleString())}
+
+                                            </TableCell>
+                                            <TableCell align="center" >
+                                                {(new Date(item.fechaProrroga).toLocaleString())}
+
+                                            </TableCell>
+                                            <TableCell align="center" >
+                                                {item.nombreCompleto}
+                                            </TableCell>
+                                            <TableCell align="center">
+                                                <StyledButton onClick={() => modalAutorizacion(item)}>
+                                                    <DownloadDoneIcon />
+                                                </StyledButton>
+                                               
+                                            </TableCell>
+                                        </StyledTableRow>
                                     );
-                                    const lines = Math.ceil(maxContentLength / 30);
-                                    return baseHeight + (lines > 1 ? (lines - 1) * lineHeight : 0);
-                                }}
-                            />
-                        </Paper>
+                                })}
+                                {data.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={8} align="center">
+                                            No hay registros disponibles.
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
 
-                    </Grid>
-                </Box>
-
+                    <PaginationGeneric
+                        pageable={pageable}
+                        page={page}
+                        setPage={setPage}
+                        rowsPerPage={rowsPerPage}
+                        setRowsPerPage={setRowsPerPage}
+                    />
+                </Paper>
             </Box>
 
             <ProrrogaModal
-                openModal={ openModalProrroga }
-                onClose={  () =>  setOpenModalProrroga(false)  }
-                selectedCount={ 2 }
-                data={  itemSelected }
+                openModal={openModalProrroga}
+                onClose={() => setOpenModalProrroga(false)}
+
+                data={itemSelected}
             />
 
         </>

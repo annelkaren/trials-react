@@ -4,19 +4,19 @@ import keycloakConf from '../../../api/keycloakConf';
 import { fetchValidarProrroga } from './ProrrogasService';
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
-const ProrrogaModal = ({ openModal, onClose, selectedCount, data }) => {
+const ProrrogaModal = ({ openModal, onClose, data }) => {
     const [fechaAutorizacion, setFechaAutorizacion] = useState("");
     const [autorizacion, setAutorizacion] = useState("");
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
 
     const validarProrroga = async () => {
-        let dataSend = {
+        let dataSend = [{
             solicitudProrrogaId: data.id,
             fechaAutorizacion: fechaAutorizacion,
             observaciones:"",
             estadoProrroga: autorizacion
-        }
+        }]
         
         try {
             const token = getToken();
@@ -40,7 +40,7 @@ const ProrrogaModal = ({ openModal, onClose, selectedCount, data }) => {
         <Dialog open={openModal} onClose={onClose} fullWidth maxWidth="sm">
             <DialogTitle>Autorización de Prórroga</DialogTitle>
             <DialogContent>
-                <p>Elementos seleccionados: {selectedCount}</p>
+           
                 {data && (
                     <>
                         <FormControl fullWidth margin="dense">
@@ -121,7 +121,7 @@ const ProrrogaModal = ({ openModal, onClose, selectedCount, data }) => {
                 <Button onClick={onClose}>Cancelar</Button>
                 <Button onClick={() => {
                     validarProrroga();
-                }}>Aceptar</Button>
+                }}>Guardar</Button>
             </DialogActions>
         </Dialog>
     );
