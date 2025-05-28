@@ -77,9 +77,6 @@ const Prorrogas = () => {
         setOpenValidacionMasiva(true);
     }
 
-    const handleSearchChange = () => {
-
-    }
 
     return (
         <div>
