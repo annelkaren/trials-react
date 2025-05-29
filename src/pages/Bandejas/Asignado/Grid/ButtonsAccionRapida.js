@@ -88,14 +88,9 @@ const ButtonsAccionRapida = ({
     };
 
     const handleGetObservaciones = (item) => {
-        let mensaje = item.observaciones === "" ? "Normal" : item.observaciones;
-        let turnadoVencido = item.turnadoVencido;
+        //let mensaje = item.observaciones === "" ? "Normal" : item.observaciones;
 
-        if (turnadoVencido) {
-            mensaje = "Fecha termino vencida.";
-        }
-
-        return mensaje;
+        return item.textoNotificacion;
     }
 
     const handleSubmit = async (data) => {
@@ -146,8 +141,8 @@ const ButtonsAccionRapida = ({
                 {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' &&
                     <Tooltip title={handleGetObservaciones(item)}>
                         <FeedbackOutlinedIcon
-                            style={{ marginRight: '10px', color: 'red' }}
-                            className={item.observaciones == 'Urgente' || item.turnadoVencido ? '' : 'icon-color'}
+                            style={{ marginRight: '10px', color: item.colorNotificacion }}
+                           
                             onClick={(e) => {
                                 e.stopPropagation();
                             }}
@@ -236,7 +231,7 @@ const ButtonsAccionRapida = ({
                     </Tooltip>
                 }
 
-                {item.turnadoVencido &&
+                {item.turnadoVencido && item.estadoProrroga != "AUTORIZADA" &&
                     <Tooltip title="Solicitar prórroga">
 
                         <AccessTimeFilledIcon
