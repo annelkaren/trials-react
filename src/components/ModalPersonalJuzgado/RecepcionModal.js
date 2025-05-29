@@ -13,27 +13,27 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
     const token = getToken();
 
     useEffect(() => {
+
+        console.log(item);
+
         if (open) {
             const fetchConceptos = async () => {
                 setLoading(true);
                 try {
                     const data = await getAllConceptos(token, item.carpetaId);
                     setConceptos(data);
-                  
                 } catch (err) {
                     setError('Error al cargar conceptos');
                 } finally {
-                    
                     setLoading(false);
                 }
             };
 
-
             fetchConceptos();
-        } else {
-            setSelectedConcepto(1);
         }
-    }, [open, token]);
+
+        setSelectedConcepto(item?.conceptoId || "");
+    }, [open, token, item]);
 
     const handleChange = (newValue) => {
         setSelectedConcepto(newValue);
@@ -97,12 +97,12 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                     </Grid>
 
                     <Grid item xs={3}>
-                        <Typography variant="body1">Motivo turnado:</Typography>
+                        <Typography variant="body1">Motivo de turnado:</Typography>
                     </Grid>
                     <Grid item xs={9}>
                         <FormControl fullWidth variant="outlined" error={!!error}>
                             <Autocomplete
-                                value={conceptos.find(concepto => concepto.id === (selectedConcepto || item.concepto))}
+                                value={conceptos.find(concepto => concepto.id === (selectedConcepto)) || ''}
                                 onChange={(event, newValue) => handleChange(newValue ? newValue.id : null)}
                                 options={conceptos}
                                 getOptionLabel={(option) => option.nombre || ''}

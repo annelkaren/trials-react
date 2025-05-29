@@ -121,6 +121,9 @@ const TableBandejaOficios = ({
                   <TableHead>
                     <TableRow>
                       <TableCell className="table-header">
+                        {text.NoExpediente}
+                      </TableCell>
+                      <TableCell className="table-header">
                         {text.NumeroOficio}
                       </TableCell>
                       <TableCell className="table-header">
@@ -159,6 +162,16 @@ const TableBandejaOficios = ({
                                 : "inherit",
                           }}
                         >
+                          <TableCell
+                              style={{
+                                color:
+                                    item.estatus === "CANCELADO"
+                                        ? "#6e6e6e"
+                                        : "inherit",
+                              }}
+                          >
+                            {item.expediente}
+                          </TableCell>
                           <TableCell
                             style={{
                               color:
