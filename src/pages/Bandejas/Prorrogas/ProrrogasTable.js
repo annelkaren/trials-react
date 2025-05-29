@@ -15,8 +15,8 @@ const ProrrogasTable = ({
     setPage,
     rowsPerPage,
     setRowsPerPage,
-    loadBandejaProrrogas,
     loading,
+    handleRefresh,
     setSearchQuery,
 
 
@@ -261,7 +261,10 @@ const ProrrogasTable = ({
 
             <ProrrogaModal
                 openModal={openModalProrroga}
-                onClose={() => setOpenModalProrroga(false)}
+                onClose={() => {
+                    setOpenModalProrroga(false);
+                    handleRefresh();
+                }}
 
                 data={itemSelected}
             />

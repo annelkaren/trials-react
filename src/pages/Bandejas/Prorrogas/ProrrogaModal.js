@@ -11,28 +11,49 @@ const ProrrogaModal = ({ openModal, onClose, data }) => {
     const { showSnackbar } = useSnackbar();
 
     const validarProrroga = async () => {
+
+        if (autorizacion === "") {
+            showSnackbar("Debes seleccionar un estatus de autorización valido.", "error");
+            return;
+        }
+
+        if (autorizacion === "AUTORIZADA" && fechaAutorizacion === "") {
+            showSnackbar("Debes seleccionar una fecha de autorización", "error");
+            return;
+        }
+
         let dataSend = [{
             solicitudProrrogaId: data.id,
             fechaAutorizacion: fechaAutorizacion,
-            observaciones:"",
+            observaciones: "",
             estadoProrroga: autorizacion
         }]
-        
+
         try {
             const token = getToken();
-            let response = await fetchValidarProrroga (token, dataSend);
-            if(response.status === 200){
+            let response = await fetchValidarProrroga(token, dataSend);
+            if (response.status === 200) {
                 showSnackbar(response.message);
+                const localStorageBandeja = JSON.parse(localStorage.getItem("bandejaProrrogas")) || [];
+
+                const filtered = localStorageBandeja.filter(item => item.id !== dataSend.solicitudProrrogaId);
+
+                localStorage.setItem("bandejaProrrogas", JSON.stringify(filtered));
+
             }
-            
-            
+
+
         } catch (error) {
-            if(error.response.data.code){
+            if (error.response.data.code) {
                 showSnackbar(error.response.data.message, "error");
-            }else{
+            } else {
                 showSnackbar("Ha ocurrido un error", "error");
             }
-            
+
+        } finally {
+            onClose();
+            setFechaAutorizacion("");
+            setAutorizacion("");
         }
     }
 
@@ -40,7 +61,7 @@ const ProrrogaModal = ({ openModal, onClose, data }) => {
         <Dialog open={openModal} onClose={onClose} fullWidth maxWidth="sm">
             <DialogTitle>Autorización de Prórroga</DialogTitle>
             <DialogContent>
-           
+
                 {data && (
                     <>
                         <FormControl fullWidth margin="dense">
@@ -48,9 +69,9 @@ const ProrrogaModal = ({ openModal, onClose, data }) => {
                             <Select
                                 labelId="autorizacion-select-label"
                                 id="autorizacion-select"
-                                value = { autorizacion }
+                                value={autorizacion}
                                 label="Autorización"
-                                onChange={(event) =>  setAutorizacion(event.target.value)  }
+                                onChange={(event) => setAutorizacion(event.target.value)}
                             >
                                 <MenuItem value="AUTORIZADA">Autorizar</MenuItem>
                                 <MenuItem value="RECHAZADA">Rechazar</MenuItem>
@@ -67,7 +88,7 @@ const ProrrogaModal = ({ openModal, onClose, data }) => {
                                 readOnly: true,
                             }}
                         />
-                          <TextField
+                        <TextField
                             label="Nombre del solicitante"
                             defaultValue={data.nombreCompleto}
                             margin="dense"
@@ -103,17 +124,21 @@ const ProrrogaModal = ({ openModal, onClose, data }) => {
                             fullWidth
                             InputProps={{ readOnly: true }}
                         />
-                        <TextField
-                            label="Fecha de Autorización"
-                            type="date"
-                            margin="dense"
-                            fullWidth
-                            value={fechaAutorizacion}
-                            onChange={(event) => {
-                                setFechaAutorizacion(event.target.value);
-                            }}
-                            InputLabelProps={{ shrink: true }}
-                        />
+
+                        {autorizacion === "AUTORIZADA" && (
+                            <TextField
+                                label="Fecha de Autorización"
+                                type="date"
+                                margin="dense"
+                                fullWidth
+                                value={fechaAutorizacion}
+                                onChange={(event) => {
+                                    setFechaAutorizacion(event.target.value);
+                                }}
+                                InputLabelProps={{ shrink: true }}
+                            />
+                        )}
+
                     </>
                 )}
             </DialogContent>

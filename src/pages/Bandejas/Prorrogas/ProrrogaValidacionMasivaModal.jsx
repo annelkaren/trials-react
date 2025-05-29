@@ -16,7 +16,7 @@ const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
 
     const handleGuardar = async () => {
         if (estado === "") {
-            showSnackbar("Debes seleccionar un estatus valido.", "error");
+            showSnackbar("Debes seleccionar un estatus de autorización valido.", "error");
             return;
         }
 
@@ -46,6 +46,11 @@ const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
             } else {
                 showSnackbar("Error al guardar", "error");
             }
+        }
+        finally {
+           onClose();
+           setEstado("");
+           setFechaAutorizacion("");
         }
     };
 

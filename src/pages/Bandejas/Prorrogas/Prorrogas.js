@@ -118,6 +118,7 @@ const Prorrogas = () => {
                         setPage={setPage}
                         rowsPerPage={rowsPerPage}
                         setRowsPerPage={setRowsPerPage}
+                        handleRefresh={handleRefresh}
                         loading={loading}
                         setSearchQuery={setSearchQuery}
                     />
@@ -126,7 +127,11 @@ const Prorrogas = () => {
 
                 <ProrrogaValidacionMasivaModal
                     open={openValidacionMasiva}
-                    onClose={() => { setOpenValidacionMasiva(false); localStorage.removeItem("bandejasprorrogas"); }}
+                    onClose={() => { 
+                        setOpenValidacionMasiva(false); 
+                        localStorage.removeItem("bandejaProrrogas");
+                        handleRefresh();
+                     }}
                     items={selectedItems}
                 />
 
