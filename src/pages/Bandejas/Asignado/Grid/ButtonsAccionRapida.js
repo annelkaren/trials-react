@@ -6,9 +6,15 @@ import DevolverIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
-import { useState } from "react";
+import { useContext, useState } from "react";
 import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal";
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
+import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
+import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
+import { fetchSolicitarProrroga } from "../BandejaAsignadosService";
+import { Token } from "@mui/icons-material";
+import keycloakConf from "../../../../api/keycloakConf";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ButtonsAccionRapida = ({
     item,
@@ -24,9 +30,13 @@ const ButtonsAccionRapida = ({
 
     const [selectedExpediente, setSelectedExpediente] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isModalOpenProrroga, setIsModalOpenProrroga] = useState(false);
+    const [correspondenciaProrroga, setCorrespondenciaProrroga] = useState(null);
+    const { getToken } = useContext(keycloakConf);
+    const { showSnackbar } = useSnackbar();
 
     const devolverExpediente = (id, expediente) => {
-        setSelectedExpediente({ expediente, documentoId: id});
+        setSelectedExpediente({ expediente, documentoId: id });
         setIsModalOpen(true);
     };
 
@@ -77,34 +87,70 @@ const ButtonsAccionRapida = ({
 
     };
 
+    const handleGetObservaciones = (item) => {
+        //let mensaje = item.observaciones === "" ? "Normal" : item.observaciones;
+
+        return item.textoNotificacion;
+    }
+
+    const handleSubmit = async (data) => {
+
+        let dataSend = {
+            movimientoId: data.expediente.movimientoId,
+            motivoProrroga: data.motivoProrroga,
+            fechaProrroga: data.fechaProrroga
+        }
+
+        try {
+
+            const response = await fetchSolicitarProrroga(getToken(), dataSend);
+            if (response.status === 200) {
+                setIsModalOpenProrroga(false);
+                handleRefresh();
+                showSnackbar(response.message);
+            }
+        } catch (error) {
+            let response = error.response.data;
+
+            showSnackbar(response.message, "error", "Error");
+
+        }
+    }
+
     return (
         <>
-            {item.estatus === "Turnado" &&
-                <Tooltip title="Cancelar turnado">
-                    <DevolverIcon
-                      style={{ marginRight: '10px' }}
-                        className="icon-color"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            devolverExpediente(item.carpetaId, item.expediente);
-                        }}
-                    />
-                </Tooltip>
-            }
-            {item.observaciones === ''}
-            {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' && 
-                <Tooltip title={item.observaciones == "" ? "Normal" : item.observaciones}>
-                    <FeedbackOutlinedIcon
-                      style={{ marginRight: '10px', color: 'red'}}
-                        className={item.observaciones == 'Urgente' ? '' : 'icon-color'}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                        }}
-                    />
-                </Tooltip>
-            }
-            
-            {/*
+            <div
+                onClick={(e) => {
+                    e.stopPropagation();
+                }}
+                style={{ display: "flex", justifyContent: "center", gap: "10px" }}
+            >
+                {item.estatus === "Turnado" &&
+                    <Tooltip title="Cancelar turnado">
+                        <DevolverIcon
+                            style={{ marginRight: '10px' }}
+                            className="icon-color"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                devolverExpediente(item.carpetaId, item.expediente);
+                            }}
+                        />
+                    </Tooltip>
+                }
+                {item.observaciones === ''}
+                {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' &&
+                    <Tooltip title={handleGetObservaciones(item)}>
+                        <FeedbackOutlinedIcon
+                            style={{ marginRight: '10px', color: item.colorNotificacion }}
+                           
+                            onClick={(e) => {
+                                e.stopPropagation();
+                            }}
+                        />
+                    </Tooltip>
+                }
+
+                {/*
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
 
                 <Tooltip title="Publicar">
@@ -119,7 +165,7 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
             */}
-            {/*
+                {/*
             {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
                 <Tooltip title="Notificaciones">
                     <NotificationsIcon
@@ -133,65 +179,93 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
             */}
-            {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
-                <Tooltip title="Turnar">
-                    <SendIcon
-                      style={{ marginRight: '10px' }}
-                        className="icon-color"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleSingleTurnar(item.carpetaId)
-                        }}
-                    />
-                </Tooltip>
-            }
+                {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
+                    <Tooltip title="Turnar">
+                        <SendIcon
+                            style={{ marginRight: '10px' }}
+                            className="icon-color"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleSingleTurnar(item.carpetaId)
+                            }}
+                        />
+                    </Tooltip>
+                }
 
-            {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
-                <Tooltip title="Adjuntar">
-                    <DriveFolderUploadIcon
-                      style={{ marginRight: '10px' }}
-                        className="icon-color"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleAdjuntarPieza(item);
-                        }}
-                    />
-                </Tooltip>
-            }
+                {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
+                    <Tooltip title="Adjuntar">
+                        <DriveFolderUploadIcon
+                            style={{ marginRight: '10px' }}
+                            className="icon-color"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleAdjuntarPieza(item);
+                            }}
+                        />
+                    </Tooltip>
+                }
 
-            {item.tipoEntrada === "Pieza" &&
-                <Tooltip title="Integrar pieza">
-                    <DriveFolderUploadIcon
-                    
-                        className="icon-color"
-                        style={{ transform: 'rotate(180deg)', marginRight: '10px' }}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleAcoplarPieza(item, "INTEGRAR");
-                        }}
-                    />
-                </Tooltip>
-            }
-            {item.tipoEntrada === "Pieza" &&
-                <Tooltip title="Cancelar pieza">
-                    <DoNotDisturbAltIcon
-                      style={{ marginRight: '10px' }}
-                        className="icon-color"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleAcoplarPieza(item, "CANCELAR");
-                        }}
-                    />
-                </Tooltip>
-            }
+                {item.tipoEntrada === "Pieza" &&
+                    <Tooltip title="Integrar pieza">
+                        <DriveFolderUploadIcon
 
-            <ReturnTurnadoModal
-                isOpen={isModalOpen}
-                handleClose={handleCloseModalInterno}
-                expediente={selectedExpediente}
-                handleSave={handleSave}
-                handleRefresh={handleRefresh}
-            />
+                            className="icon-color"
+                            style={{ transform: 'rotate(180deg)', marginRight: '10px' }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleAcoplarPieza(item, "INTEGRAR");
+                            }}
+                        />
+                    </Tooltip>
+                }
+                {item.tipoEntrada === "Pieza" &&
+                    <Tooltip title="Cancelar pieza">
+                        <DoNotDisturbAltIcon
+                            style={{ marginRight: '10px' }}
+                            className="icon-color"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleAcoplarPieza(item, "CANCELAR");
+                            }}
+                        />
+                    </Tooltip>
+                }
+
+                {item.turnadoVencido && item.estadoProrroga != "AUTORIZADA" &&
+                    <Tooltip title="Solicitar prórroga">
+
+                        <AccessTimeFilledIcon
+                            style={{ marginRight: '10px', color: 'red' }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (item.estadoProrroga === "SOLICITADA") {
+                                    showSnackbar("Ya ha mandado solicitud de prorroga.", "error")
+                                    return;
+                                }
+                                setCorrespondenciaProrroga(item);
+                                setIsModalOpenProrroga(true);
+                            }}
+                        />
+
+                    </Tooltip>
+
+                }
+
+                <ReturnTurnadoModal
+                    isOpen={isModalOpen}
+                    handleClose={handleCloseModalInterno}
+                    expediente={selectedExpediente}
+                    handleSave={handleSave}
+                    handleRefresh={handleRefresh}
+                />
+
+                <ModalProrrogaAtencion
+                    isOpen={isModalOpenProrroga}
+                    handleClose={() => setIsModalOpenProrroga(false)}
+                    expediente={correspondenciaProrroga}
+                    handleSave={(data) => {  handleSubmit(data)  }}
+                />
+            </div>
         </>
     );
 };

@@ -79,3 +79,19 @@ export const deleteParticipante = async (token, id) => {
       throw error;
   }
 };
+
+export const fetchSolicitarProrroga = async (token, data) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/solicitudesProrrogas/crear`, data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          },
+
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar el registro:', error);
+      throw error;
+  }
+};

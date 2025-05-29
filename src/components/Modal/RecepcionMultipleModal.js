@@ -55,6 +55,8 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage, r
                 handleRefresh();
                 showSnackbar('Documento asignado con éxito', 'success');
                 handleClose();
+               localStorage.removeItem("bandejaRecepcion");
+
             } catch (error) {
                 showSnackbar('Hubo un error al asignar el documento', 'error');
             }
@@ -75,6 +77,8 @@ const RecepcionMultipleModal = ({ isOpen, handleClose, getItemsInLocalStorage, r
                 handleRefresh();
                 showSnackbar("Correspondencia recibida correctamente.", "success");
                 handleClose();
+                localStorage.removeItem("bandejaRecepcion");
+
             } catch (error) {
                 console.log("Error al recepcionar la correspondencia: ", error);
 

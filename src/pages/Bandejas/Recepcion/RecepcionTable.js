@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Box,  Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
@@ -151,6 +151,8 @@ const RecepcionTable = ({
 
   //funcion handle concepto:
   const handleShowModalWithConcepto = (item) => {
+    console.log(item);
+
     setRecepcionItem(item);
     setIsRecepcionModalOpen(true);
   }

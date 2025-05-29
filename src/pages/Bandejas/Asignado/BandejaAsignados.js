@@ -84,6 +84,8 @@ const Bandeja = () => {
     setToastOpen(false);
   };
 
+
+
   const handleRemoveFromCart = (movid) => {
     const updatedCartItems = cartItems.filter((item) => item.movid !== movid);
     setCartItems(updatedCartItems);

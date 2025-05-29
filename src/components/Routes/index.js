@@ -24,6 +24,7 @@ import FormDemandaPadre from '../../pages/Registro/Demanda/Form/FormDemandaPadre
 import BandejaEnvios from '../../pages/Bandejas/Envios/BandejaEnvios';
 import GeneradorEtiquetas from '../../pages/Bandejas/Etiquetas/GeneradorEtiquetas';
 import BandejaDevueltos from '../../pages/Bandejas/Devueltos/BandejaDevueltos';
+import Prorrogas from '../../pages/Bandejas/Prorrogas/Prorrogas';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -682,6 +683,14 @@ const router = createBrowserRouter([
         element:(
           <ProtectedRoute>
             <BandejaDevueltos/>
+          </ProtectedRoute>
+        )
+      },
+            {
+        path: '/api/bandeja/prorrogas',
+        element:(
+          <ProtectedRoute>
+            <Prorrogas/>
           </ProtectedRoute>
         )
       }
