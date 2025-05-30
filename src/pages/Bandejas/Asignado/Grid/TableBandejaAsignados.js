@@ -198,20 +198,6 @@ const TableBandejaAsignados = ({
     return result !== undefined;
   }
 
-  const turnadoVencido = (item) => {
-    if (item.turnadoVencido) {
-      return {
-        color: "red",
-        fontWeight: "bold",
-      };
-    }
-    return {
-      color: "black",
-      fontWeight: "normal",
-    };
-  };
-
-
   const handleDescargarReporte = async () => {
     try {
       const response = await getReporteTurnado(getToken());
@@ -352,7 +338,7 @@ const TableBandejaAsignados = ({
                           <TableCell align="center" >
                             {item.estatus}
                           </TableCell>
-                          <TableCell align="center">
+                          <TableCell >
                             <ButtonsAccionRapida
                               item={item}
                               handleSingleTurnar={handleSingleTurnar}

@@ -151,7 +151,6 @@ const RecepcionTable = ({
 
   //funcion handle concepto:
   const handleShowModalWithConcepto = (item) => {
-    console.log(item);
 
     setRecepcionItem(item);
     setIsRecepcionModalOpen(true);

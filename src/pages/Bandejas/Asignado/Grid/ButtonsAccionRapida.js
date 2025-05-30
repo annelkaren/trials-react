@@ -123,7 +123,7 @@ const ButtonsAccionRapida = ({
                 onClick={(e) => {
                     e.stopPropagation();
                 }}
-                style={{ display: "flex", justifyContent: "center", gap: "10px" }}
+               
             >
                 {item.estatus === "Turnado" &&
                     <Tooltip title="Cancelar turnado">
