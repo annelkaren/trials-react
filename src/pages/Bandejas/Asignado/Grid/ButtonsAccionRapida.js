@@ -25,7 +25,8 @@ const ButtonsAccionRapida = ({
     setButtonCancelLabel,
     setButtonOkLabel,
     handleRefresh,
-    isCarpetaAsignadaPromocion
+    isCarpetaAsignadaPromocion,
+    personaJuzgadoSelected
 }) => {
 
     const [selectedExpediente, setSelectedExpediente] = useState(null);
@@ -125,7 +126,7 @@ const ButtonsAccionRapida = ({
                 }}
                
             >
-                {item.estatus === "Turnado" &&
+                {item.estatus === "Turnado" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Cancelar turnado">
                         <DevolverIcon
                             style={{ marginRight: '10px' }}
@@ -137,8 +138,8 @@ const ButtonsAccionRapida = ({
                         />
                     </Tooltip>
                 }
-                {item.observaciones === ''}
-                {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' &&
+               
+                {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza'  &&
                     <Tooltip title={handleGetObservaciones(item)}>
                         <FeedbackOutlinedIcon
                             style={{ marginRight: '10px', color: item.colorNotificacion }}
@@ -179,7 +180,7 @@ const ButtonsAccionRapida = ({
                 </Tooltip>
             }
             */}
-                {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" &&
+                {item.estatus !== "Turnado" && item.tipoEntrada !== "Promocion" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Turnar">
                         <SendIcon
                             style={{ marginRight: '10px' }}
@@ -192,7 +193,7 @@ const ButtonsAccionRapida = ({
                     </Tooltip>
                 }
 
-                {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" &&
+                {item.estatus !== "Turnado" && item.tipoEntrada === "Promocion" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Adjuntar">
                         <DriveFolderUploadIcon
                             style={{ marginRight: '10px' }}
@@ -205,7 +206,7 @@ const ButtonsAccionRapida = ({
                     </Tooltip>
                 }
 
-                {item.tipoEntrada === "Pieza" &&
+                {item.tipoEntrada === "Pieza" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Integrar pieza">
                         <DriveFolderUploadIcon
 
@@ -218,7 +219,7 @@ const ButtonsAccionRapida = ({
                         />
                     </Tooltip>
                 }
-                {item.tipoEntrada === "Pieza" &&
+                {item.tipoEntrada === "Pieza" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Cancelar pieza">
                         <DoNotDisturbAltIcon
                             style={{ marginRight: '10px' }}
@@ -231,7 +232,7 @@ const ButtonsAccionRapida = ({
                     </Tooltip>
                 }
 
-                {item.turnadoVencido && item.estadoProrroga != "AUTORIZADA" &&
+                {item.turnadoVencido && item.estadoProrroga !== "AUTORIZADA" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Solicitar prórroga">
 
                         <AccessTimeFilledIcon

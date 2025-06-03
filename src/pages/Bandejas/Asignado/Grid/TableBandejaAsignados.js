@@ -395,7 +395,7 @@ const TableBandejaAsignados = ({
                             {item.estatus}
                           </TableCell>
                           <TableCell >
-                            {personaJuzgadoSelected === "" && (
+                           
                               <ButtonsAccionRapida
                                 item={item}
                                 handleSingleTurnar={handleSingleTurnar}
@@ -408,8 +408,9 @@ const TableBandejaAsignados = ({
                                 setButtonOkLabel={setButtonOkLabel}
                                 handleRefresh={handleRefresh}
                                 isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
+                                personaJuzgadoSelected={personaJuzgadoSelected}
                               />
-                            )}
+                           
 
                           </TableCell>
                         </StyledTableRow>
