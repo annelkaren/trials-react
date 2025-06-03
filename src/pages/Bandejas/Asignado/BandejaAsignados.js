@@ -32,7 +32,7 @@ const Bandeja = () => {
   const [isModalOpen, setModalOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
   const indicadoresRef = useRef();
-
+  
   const modalStyle = {
     position: "absolute",
     top: "50%",
@@ -50,12 +50,13 @@ const Bandeja = () => {
     loadBandejaAsignados();
   }, [getToken, page, rowsPerPage]);
 
-  const loadBandejaAsignados = async () => {
+  const loadBandejaAsignados = async (personaId) => {
     
     setLoading(true);
     const token = getToken();
     try {
       const bandejaData = await fetchAsignados(
+        personaId,
         token,
         page,
         rowsPerPage,

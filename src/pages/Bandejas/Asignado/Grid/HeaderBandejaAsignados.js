@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useContext, forwardRef, useImperativeHandle } from "react";
-import { Box, CircularProgress, Grid,
-  Button, Stack, Paper } from "@mui/material";
+import {
+  Box, CircularProgress, Grid,
+  Button, Stack, Paper
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import SearchInput from "../../../../components/Search/SearchInput";
 import keycloakConf from "../../../../api/keycloakConf";
@@ -45,9 +47,10 @@ const HeaderBandejaAsignados = forwardRef(({
   const { getToken } = useContext(keycloakConf);
   const [indicadores, setIndicadores] = useState(null);
 
+
   const loadIndicadores = async () => {
     try {
-      const token = getToken(); 
+      const token = getToken();
       const data = await fetchIndicadores(token, false);
       setIndicadores(data);
     } catch (error) {
@@ -55,18 +58,20 @@ const HeaderBandejaAsignados = forwardRef(({
     }
   };
 
-   // Exponer la función loadIndicadores al componente padre
+  // Exponer la función loadIndicadores al componente padre
   useImperativeHandle(ref, () => ({
-      loadIndicadores
+    loadIndicadores
   }));
 
   useEffect(() => {
     loadIndicadores();
+   
   }, [getToken]);
 
   const handleCancel = () => {
     navigate("/");
   };
+
 
   if (!indicadores) {
     return (
@@ -81,7 +86,7 @@ const HeaderBandejaAsignados = forwardRef(({
       {/* Botón de cerrar */}
       <Grid item xs={12} sm={12} md={2}>
         <Button
-        className="button-close"
+          className="button-close"
           variant="contained"
           color="error"
           onClick={handleCancel}
