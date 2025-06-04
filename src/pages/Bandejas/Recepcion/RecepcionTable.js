@@ -34,7 +34,8 @@ const RecepcionTable = ({
   setRowsPerPage,
   handleRefresh,
   searchQuery,
-  triggerSearch
+  triggerSearch,
+  setSearchQuery
 }) => {
   const { showSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -288,16 +289,17 @@ const RecepcionTable = ({
         {  /*  MODAL PARA REGRESAR YA SEA A OFICIALIA O A RL ORIGEN.  */}
         <ReturnTurnadoModal
           isOpen={isModalOpen}
-          handleClose={() => setIsModalOpen(false)}
+          handleClose={() => {setIsModalOpen(false);  } }
           expediente={selectedExpediente}
           handleSave={() => setIsModalOpen(false)}
           handleRefresh={handleRefresh}
+          
         />
 
         {  /* MODAL DE RECEPCIÓN CUANDO ES INTERNO: */}
         <RecepcionModal
           open={isRecepcionModalOpen}
-          onClose={() => setIsRecepcionModalOpen(false)}
+          onClose={() => { setIsRecepcionModalOpen(false); setSearchQuery(""); } }
           onSave={(data) => { handleSaveTemporal(data); }}
           item={recepcionItem}
           handleRefresh={handleRefresh}
@@ -307,7 +309,7 @@ const RecepcionTable = ({
         <Recepcion
           item={recepcionItem}
           onOpen={modalAnotaciones}
-          onClose={() => { setModalAnotaciones(false) }}
+          onClose={() => { setModalAnotaciones(false); setSearchQuery(""); }}
           onSave={(data) => { handleSaveTemporal(data); }}
           data={dataRecepcion}
           devolverCorrespondencia={() => {
@@ -315,10 +317,8 @@ const RecepcionTable = ({
             setSelectedExpediente({ expediente: dataRecepcion.expediente, documentoId: dataRecepcion.carpetaId, isInterno: dataRecepcion.isInterno }); { /*  corregir nombre de documentoID a carpetaId para tener semantica */ }
             setIsModalOpen(true)
           }}
-          recibirCorrespondenciaIndividual={(data) => {
-            console.log(data);
-            recibirCorrespondenciaIndividual(data)
-          }}
+          recibirCorrespondenciaIndividual={(data) => { recibirCorrespondenciaIndividual(data) }}
+        
         />
 
         { /*  MODAL PARA CONFIRMAR LOS REGISTROS SELECCIONADOS Y A ENVIAR. */}

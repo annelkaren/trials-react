@@ -6,9 +6,12 @@ import { getDocumento } from "../Entrada/BandejaService";
 import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 import { downloadPdf } from "../../../shared/Util";
+import { useRef } from "react";
+
 const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondencia, recibirCorrespondenciaIndividual }) => {
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
+ 
 
     const style = {
         position: 'absolute',
@@ -23,8 +26,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
     };
 
     useEffect(() => {
-        console.log(data);
-        
+
         setFormData({
             documentoId: data?.documentoId || "",
             folio: data?.folio || "",
@@ -104,7 +106,12 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
     return (
         <>
             {/* Modal que contiene el contenido principal */}
-            <Modal open={onOpen} onClose={onClose} >
+            <Modal open={onOpen} onClose={onClose} onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleRecepcionIndividual();
+                }
+            }}>
                 <Box sx={style}>
                     <Box display="flex" justifyContent="space-between" alignItems="center">
                         <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
@@ -231,8 +238,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
                             Devolver
                         </Button>
 
-                        <Button variant="outlined" className="button-save"  sx={{ ml: 2 }} onClick={() => handleRecepcionIndividual()}
-                        >
+                        <Button variant="outlined" className="button-save" sx={{ ml: 2 }} onClick={() => handleRecepcionIndividual()} >
                             Recibir
                         </Button>
 

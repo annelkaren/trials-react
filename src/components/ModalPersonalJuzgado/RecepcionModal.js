@@ -14,8 +14,6 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
 
     useEffect(() => {
 
-        console.log(item);
-
         if (open) {
             const fetchConceptos = async () => {
                 setLoading(true);
@@ -68,6 +66,12 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
             }}
             aria-labelledby="modal-title"
             aria-describedby="modal-description"
+             onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleReceive();
+                }
+            }}
         >
             <Box sx={{
                 position: 'absolute',
