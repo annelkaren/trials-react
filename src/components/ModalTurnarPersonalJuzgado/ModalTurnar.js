@@ -59,7 +59,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   }, [open, token]);
 
   const handleChangeConcept = (event, newValue) => {
-  
+
     const selectedConceptId = newValue ? newValue.id : "";
     setSelectedConcept(selectedConceptId);
     const selectedConceptData = conceptos.find(concepto => concepto.id === selectedConceptId);
@@ -113,6 +113,19 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       } else {
         setErrorHoras(null);
       }
+
+
+      const personaSelected = personalTurnadoOptions.find(element => element.id == selectedPersonal);
+      const conceptoSelected = conceptos.find(element => element.id == selectedConcept);
+
+      if (conceptoSelected.roles != null) {
+        if (personaSelected.puesto !== conceptoSelected.roles && conceptoSelected.nombre === "RESGUARDO"){
+          isValid = false;
+          showSnackbar("Concepto de resguardo solo se puede \n asignar al oficial mayor del juzgado.", "error");
+        }
+      }
+
+
       return isValid;
     };
     if (!validateForm()) return;
@@ -124,6 +137,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       horas: specifyTime || time ? time : null,
       prioridad: urgent,
     }));
+
 
     try {
       await turnadoPersonalJuzgado(token, payload);
@@ -158,7 +172,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
         borderRadius: 2,
       }}>
         <Typography variant="h7" align="left" sx={{ fontWeight: 'bold', mb: 2 }}>Turnado</Typography>
-        {subTitle && ( <Typography variant="h7" align="left" sx={{ mb: 2 }}> {subTitle} </Typography> )}
+        {subTitle && (<Typography variant="h7" align="left" sx={{ mb: 2 }}> {subTitle} </Typography>)}
         <Box display="flex" alignItems="center" gap={2} mt={2}>
           <Typography sx={{ minWidth: 70 }}>Para:</Typography>
           <FormControl fullWidth size="small" error={!!errorPara}>
