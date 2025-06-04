@@ -23,6 +23,8 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
     };
 
     useEffect(() => {
+        console.log(data);
+        
         setFormData({
             documentoId: data?.documentoId || "",
             folio: data?.folio || "",

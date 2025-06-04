@@ -120,12 +120,12 @@ const RecepcionTable = ({
     try {
       let data = await fetchItemById(getToken(), item.documentoId);
       let tempData = getItemInLocalStorage(item);
-      console.log(tempData);
+      
 
       data.documentoId = item.documentoId;
       data.observaciones = tempData ? tempData.observaciones : "";
       data.recomendaciones = tempData ? tempData.recomendaciones : "";
-      data.anexos = tempData ? tempData.anexos : "";
+      data.anexos = tempData ? tempData.anexos : data.anexos;
 
       setDataRecepcion(data);
       setModalAnotaciones(true);
