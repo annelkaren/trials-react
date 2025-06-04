@@ -4,7 +4,11 @@ import {
   TableCell, TableContainer, TableHead, TableRow, Checkbox,
   Tooltip,
   styled,
-  IconButton
+  IconButton,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
 } from "@mui/material";
 import keycloakConf from "../../../../api/keycloakConf";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
@@ -22,8 +26,9 @@ import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import DownloadIcon from '@mui/icons-material/Download';
-import { downloadPdf } from "../../../../shared/Util";
+import { downloadPdf, hasRole } from "../../../../shared/Util";
 import { getReporteTurnado } from "../../Recepcion/BandejaService";
+import { fetchPersonalTurnado } from "../../../../shared/services/PersonasService";
 const TableBandejaAsignados = ({
   bandeja,
   pageable,
@@ -54,7 +59,8 @@ const TableBandejaAsignados = ({
   const [confirmDataPieza, setConfirmDataPieza] = useState([]);
   const [token, setToken] = useState({});
   const { item, setItem } = useItem();
-
+  const [personalJuzgado, setPersonalJuzgado] = useState([]);
+  const [personaJuzgadoSelected, setPersonaJuzgado] = useState("");
 
   const StyledButton = styled(IconButton)(({ theme }) => ({
     backgroundColor: '#8c92bc', // Color de fondo del botón
@@ -67,12 +73,38 @@ const TableBandejaAsignados = ({
 
   useEffect(() => {
     setToken(getToken());
+    if (hasRole("JUEZ")) {
+      handleFetchPersonalJuzgado();
+    }
   }, [getToken,]);
 
   const isSelected = (carpetaId, tipoEntrada) => {
     const uniqueId = `${carpetaId}-${tipoEntrada}`;
     return selected.indexOf(uniqueId) !== -1;
   };
+
+  useEffect(() => {
+    loadBandejaAsignados(personaJuzgadoSelected);
+  }, [personaJuzgadoSelected]);
+
+
+  const handleFetchPersonalJuzgado = async () => {
+
+    try {
+      const token = getToken();
+      let personal = await fetchPersonalTurnado(token);
+      personal.push({ id: "", nombre: "Mis asignaciones" })
+      personal.sort((a, b) =>
+        a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })
+      );
+      setPersonalJuzgado(personal);
+
+
+    } catch (error) {
+      console.log(error);
+
+    }
+  }
 
   const handleOpenModal = (items, modal = "") => {
 
@@ -189,7 +221,12 @@ const TableBandejaAsignados = ({
   const verExpediente = (expediente) => {
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
-      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0 } });
+      let data = { item: expediente, tabnav: 0 };
+      if(personaJuzgadoSelected !== ""){
+        data.isConsulta = true;
+      }
+
+      navigate('/api/bandeja/expediente', { state: data  });
     }
   }
 
@@ -213,39 +250,57 @@ const TableBandejaAsignados = ({
 
   return (
     <>
-      <Box mb={2} display="flex" alignItems="center">
-        <Breadcrumbs istitulo="true" className="title2" />
-        <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
-          <RefreshButton onClick={handleRefresh} />
+      <Box
+        mb={2}
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between" // <- Esto hace la magia
+      >
+        {/* IZQUIERDA */}
+        <Box display="flex" alignItems="center">
+          <Breadcrumbs istitulo="true" className="title2" />
+
+          <Box display="flex" alignItems="center" sx={{ ml: 2 }}>
+            <RefreshButton onClick={handleRefresh} />
+          </Box>
+
+          <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
+            <SendButton onClick={addToTurnado} />
+            <ModalTurnado
+              open={openModal}
+              onClose={handleCloseModal}
+              data={modalData}
+              handleRefresh={handleRefresh}
+            />
+            <ModalPieza
+              open={openModalPieza}
+              onClose={handleCloseModal}
+              data={modalDataPieza}
+              handleRefresh={handleRefresh}
+            />
+          </Box>
         </Box>
 
-        <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-          <SendButton onClick={addToTurnado} />
-          <ModalTurnado
-            open={openModal}
-            onClose={handleCloseModal}
-            data={modalData}
-            handleRefresh={handleRefresh}
-          />
-          <ModalPieza
-            open={openModalPieza}
-            onClose={handleCloseModal}
-            data={modalDataPieza}
-            handleRefresh={handleRefresh}
-          />
-        </Box>
-
-        {/* boton para el reporte.
-        <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-          <Tooltip title="descargar reporte">
-            <StyledButton onClick={handleDescargarReporte}>
-              <DownloadIcon />
-            </StyledButton>
-          </Tooltip>
-        </Box>
-       */}
-
+        {hasRole("JUEZ") && (
+          <Box display="flex" alignItems="center" sx={{ width: "30%" }}>
+            <FormControl fullWidth>
+              <InputLabel id="personal-juzgado-label">Personal del juzgado</InputLabel>
+              <Select
+                labelId="personal-juzgado-label"
+                value={personaJuzgadoSelected}
+                onChange={(e) => setPersonaJuzgado(e.target.value)}
+                label="Personal del juzgado"
+              >
+                {personalJuzgado.map((option) => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.nombre}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>)}
       </Box>
+
 
       <Box>
         {loading ? (
@@ -275,6 +330,7 @@ const TableBandejaAsignados = ({
                             selected.length === bandeja.length
                           }
                           onChange={handleSelectAll}
+                          disabled={personaJuzgadoSelected !== ""}
                         />
                       </TableCell>
                       <TableCell className="table-header" align="center">
@@ -316,7 +372,7 @@ const TableBandejaAsignados = ({
                           <TableCell padding="checkbox">
                             <Checkbox
                               checked={isSelected(item.carpetaId, item.tipoEntrada)}
-                              disabled={item.estatus === "Turnado"}
+                              disabled={item.estatus === "Turnado" || personaJuzgadoSelected !== ""}
                               onClick={(e) => e.stopPropagation()}
                               onChange={() => handleSelectRow(item.carpetaId, item.id, item.tipoEntrada)}
                             />
@@ -339,19 +395,23 @@ const TableBandejaAsignados = ({
                             {item.estatus}
                           </TableCell>
                           <TableCell >
-                            <ButtonsAccionRapida
-                              item={item}
-                              handleSingleTurnar={handleSingleTurnar}
-                              handleOpenModal={handleOpenModal}
-                              handleCloseModal={handleCloseModal}
-                              handleConfirmPieza={handleConfirmPieza}
-                              setMessageDialogPieza={setMessageDialogConfirm}
-                              setTitleDialogConfirm={setTitleDialogConfirm}
-                              setButtonCancelLabel={setButtonCancelLabel}
-                              setButtonOkLabel={setButtonOkLabel}
-                              handleRefresh={handleRefresh}
-                              isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
-                            />
+                           
+                              <ButtonsAccionRapida
+                                item={item}
+                                handleSingleTurnar={handleSingleTurnar}
+                                handleOpenModal={handleOpenModal}
+                                handleCloseModal={handleCloseModal}
+                                handleConfirmPieza={handleConfirmPieza}
+                                setMessageDialogPieza={setMessageDialogConfirm}
+                                setTitleDialogConfirm={setTitleDialogConfirm}
+                                setButtonCancelLabel={setButtonCancelLabel}
+                                setButtonOkLabel={setButtonOkLabel}
+                                handleRefresh={handleRefresh}
+                                isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
+                                personaJuzgadoSelected={personaJuzgadoSelected}
+                              />
+                           
+
                           </TableCell>
                         </StyledTableRow>
                       );
@@ -366,7 +426,7 @@ const TableBandejaAsignados = ({
                   </TableBody>
                 </Table>
               </TableContainer>
-              
+
               <PaginationGeneric
                 pageable={pageable}
                 page={page}
