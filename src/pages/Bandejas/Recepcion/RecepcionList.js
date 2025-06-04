@@ -76,6 +76,7 @@ const RecepcionList = () => {
                         handleRefresh={handleRefresh}
                         searchQuery={searchQuery}
                         triggerSearch={enterPressed}
+                        setSearchQuery={setSearchQuery}
                     />
 
                 )}
