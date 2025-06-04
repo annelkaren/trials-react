@@ -28,6 +28,11 @@ const RecepcionList = () => {
             const bandejaData = await fetchList(token, page, rowsPerPage, '', searchQuery);
             setData(bandejaData.content);
             setPageable(bandejaData.page)
+
+            if(bandejaData.content.length === 0){
+                setSearchQuery("");
+            }
+            
         } catch (error) {
             console.error('Error cargando registros:', error);
         } finally {
