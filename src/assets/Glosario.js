@@ -11,6 +11,7 @@ const Glosario = {
   FechaHora: "Fecha y hora",
   FechaTurnado: "Fecha turnado",
   FechaTermino: "Fecha término", 
+  FechaProrroga: "Fecha prorroga",
   Estatus: "Estado",
   Tipo: "Tipo",
   NumeroOficio: "Número de oficio",

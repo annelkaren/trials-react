@@ -3,7 +3,7 @@ import axios from 'axios';
 /**
  * Función para obtener todos los documentos asignados
  */
-export const fetchAsignados = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const fetchAsignados = async (personaId, token, page = 0, size = 10, sort = '', key = '') => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados`, { 
       headers: {
@@ -13,7 +13,8 @@ export const fetchAsignados = async (token, page = 0, size = 10, sort = '', key 
         page,
         size,
         sort,
-        key
+        key,
+        personaId
       },
     });
 
@@ -76,6 +77,22 @@ export const deleteParticipante = async (token, id) => {
   
       return response.data;
   } catch (error) {
+      throw error;
+  }
+};
+
+export const fetchSolicitarProrroga = async (token, data) => {
+  try {
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/solicitudesProrrogas/crear`, data, {
+          headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+          },
+
+      });
+      return response.data;
+  } catch (error) {
+      console.error('Error al actualizar el registro:', error);
       throw error;
   }
 };
