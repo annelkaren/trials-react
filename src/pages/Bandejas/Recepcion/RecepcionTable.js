@@ -8,23 +8,13 @@ import ReturnTurnadoModal from "../../../components/Modal/ReturnTurnadoModal";
 import RecepcionModal from '../../../components/ModalPersonalJuzgado/RecepcionModal';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import RefreshButton from '../../../components/Button/RefreshButton';
-import RecepcionMultipleModal from '../../../components/Modal/RecepcionMultipleModal';
 import Recepcion from './Recepcion';
 import { fetchItemById } from './BandejaService';
 import keycloakConf from '../../../api/keycloakConf';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { UpdateEstatusAnexos } from '../Entrada/BandejaService';
-
-const StyledButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: '#8c92bc', // Color de fondo del botón
-  color: 'white', // Color del ícono
-  borderRadius: '50%', // Hace que sea circular
-  '&:hover': {
-    backgroundColor: '#afb3d0', // Color al pasar el mouse
-  },
-}));
-
+import { movimientoPersonalJuzgado } from '../../../shared/services/DocumentoService';
 const RecepcionTable = ({
   bandejas,
   pageable,
@@ -48,37 +38,6 @@ const RecepcionTable = ({
   const [modalAnotaciones, setModalAnotaciones] = useState(false);
   const [dataRecepcion, setDataRecepcion] = useState();
 
-
-  const saveItemInLocalStorage = (item) => {
-    const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
-    const existingItem = tempData.find((i) => i.documentoId === item.documentoId);
-    if (!existingItem) {
-      tempData.push(item);
-      localStorage.setItem('bandejaRecepcion', JSON.stringify(tempData));
-    } else {
-      updateItemInLocalStorage(item);
-    }
-  }
-
-  const updateItemInLocalStorage = (item) => {
-    const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
-    const existingItem = tempData.find((i) => i.documentoId === item.documentoId);
-    if (existingItem) {
-      existingItem.observaciones = item.observaciones;
-      existingItem.recomendaciones = item.recomendaciones;
-      existingItem.anexos = item.anexos;
-      existingItem.idConcepto = item.idConcepto;
-      existingItem.idDocumentoRecepcion = item.idDocumentoRecepcion;
-      existingItem.conceptoSelected = item.conceptoSelected;
-      localStorage.setItem('bandejaRecepcion', JSON.stringify(tempData));
-    }
-  }
-
-  const removeItemInLocalStorage = (item) => {
-    const tempData = JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
-    const updatedData = tempData.filter((i) => i.documentoId !== item.documentoId);
-    localStorage.setItem('bandejaRecepcion', JSON.stringify(updatedData));
-  }
 
   const getItemsInLocalStorage = () => {
     return JSON.parse(localStorage.getItem('bandejaRecepcion')) || [];
@@ -105,23 +64,11 @@ const RecepcionTable = ({
     selectedItems.some((s) => s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada);
 
 
-  const addToRecepcion = () => {
-
-    const items = localStorage.getItem('bandejaRecepcion');
-    if (items) {
-      setIsRecepcionMultiOpen(true);
-    } else {
-      showSnackbar("No hay registros validados.", "error");
-    }
-
-
-  };
-
   const handleShowModalAnotaciones = async (item) => {
     try {
       let data = await fetchItemById(getToken(), item.documentoId);
       let tempData = getItemInLocalStorage(item);
-      
+
 
       data.documentoId = item.documentoId;
       data.observaciones = tempData ? tempData.observaciones : "";
@@ -139,16 +86,6 @@ const RecepcionTable = ({
 
   }
 
-  const handleSaveTemporal = (data) => {
-
-    saveItemInLocalStorage(data);
-
-    setIsRecepcionModalOpen(false);
-    setModalAnotaciones(false);
-
-    showSnackbar("Anotaciones actualizadas.", "success");
-
-  }
 
   //funcion handle concepto:
   const handleShowModalWithConcepto = (item) => {
@@ -171,7 +108,6 @@ const RecepcionTable = ({
 
       showSnackbar("Correspondencia recibida correctamente.", "success");
       handleRefresh();
-      removeItemInLocalStorage(item);
     } catch (error) {
       console.log("Error al recepcionar la correspondencia: ", error);
 
@@ -180,7 +116,27 @@ const RecepcionTable = ({
 
   }
 
+  const recibirCorrespondenciaIndividualInterno = async (item) => {
+    
+    try {
+      const token = getToken();
 
+      const formData = [{
+        idDocumentoRecepcion: item.idDocumentoRecepcion,
+        idConcepto: item.idConcepto,
+        idCarpetaRecepcion: item.idCarpetaRecepcion,
+        tipoEntrada: item.tipoEntrada,
+      }];
+
+      const result = await movimientoPersonalJuzgado(token, formData);
+      handleRefresh();
+      showSnackbar('Recepción de correspondencia realizada con éxito', 'success');
+    } catch (error) {
+      console.log("Error al recepcionar la conrrespondencia ", error);
+      showSnackbar("Ha ocurrido un error", "error");
+
+    }
+  }
 
   return (
     <Box sx={{ width: '100%' }}>
@@ -190,14 +146,6 @@ const RecepcionTable = ({
           <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
             <RefreshButton onClick={handleRefresh} />
           </Box>
-          <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-            <Tooltip title="Turnar">
-              <StyledButton onClick={addToRecepcion}>
-                <AddTaskIcon />
-              </StyledButton>
-            </Tooltip>
-          </Box>
-
 
         </Box>
 
@@ -289,18 +237,18 @@ const RecepcionTable = ({
         {  /*  MODAL PARA REGRESAR YA SEA A OFICIALIA O A RL ORIGEN.  */}
         <ReturnTurnadoModal
           isOpen={isModalOpen}
-          handleClose={() => {setIsModalOpen(false);  } }
+          handleClose={() => { setIsModalOpen(false); }}
           expediente={selectedExpediente}
           handleSave={() => setIsModalOpen(false)}
           handleRefresh={handleRefresh}
-          
+
         />
 
         {  /* MODAL DE RECEPCIÓN CUANDO ES INTERNO: */}
         <RecepcionModal
           open={isRecepcionModalOpen}
-          onClose={() => { setIsRecepcionModalOpen(false); setSearchQuery(""); } }
-          onSave={(data) => { handleSaveTemporal(data); }}
+          onClose={() => { setIsRecepcionModalOpen(false); setSearchQuery(""); }}
+          onSave={ (data) => { recibirCorrespondenciaIndividualInterno(data) } }
           item={recepcionItem}
           handleRefresh={handleRefresh}
         />
@@ -310,25 +258,16 @@ const RecepcionTable = ({
           item={recepcionItem}
           onOpen={modalAnotaciones}
           onClose={() => { setModalAnotaciones(false); setSearchQuery(""); }}
-          onSave={(data) => { handleSaveTemporal(data); }}
+          onSave={ (data) => { recibirCorrespondenciaIndividual(data) }}
           data={dataRecepcion}
           devolverCorrespondencia={() => {
             setModalAnotaciones(false);
             setSelectedExpediente({ expediente: dataRecepcion.expediente, documentoId: dataRecepcion.carpetaId, isInterno: dataRecepcion.isInterno }); { /*  corregir nombre de documentoID a carpetaId para tener semantica */ }
             setIsModalOpen(true)
           }}
-          recibirCorrespondenciaIndividual={(data) => { recibirCorrespondenciaIndividual(data) }}
-        
         />
 
-        { /*  MODAL PARA CONFIRMAR LOS REGISTROS SELECCIONADOS Y A ENVIAR. */}
-        <RecepcionMultipleModal
-          isOpen={isRecepcionMultiOpen}
-          handleClose={() => { setIsRecepcionMultiOpen(false); }}
-          removeItemInLocalStorage={removeItemInLocalStorage}
-          getItemsInLocalStorage={getItemsInLocalStorage}
-          handleRefresh={handleRefresh}
-        />
+       
       </Grid>
     </Box>
   );

@@ -6,9 +6,8 @@ import { getDocumento } from "../Entrada/BandejaService";
 import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 import { downloadPdf } from "../../../shared/Util";
-import { useRef } from "react";
 
-const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondencia, recibirCorrespondenciaIndividual }) => {
+const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSave }) => {
     const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
  
@@ -43,22 +42,6 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
     const [formData, setFormData] = useState({});
 
 
-    const handleSubmit = async () => {
-
-        const bodyData = {
-            expediente: formData.expediente,
-            origen: formData.origen,
-            documentoId: formData.documentoId,
-            anexos: formData.anexos,
-            observaciones: formData.observaciones,
-            recomendaciones: formData.recomendaciones,
-            tipoEntrada: formData.tipoEntrada
-        };
-
-        onSave(bodyData);
-
-    };
-
     const handleRecepcionIndividual = () => {
         const bodyData = {
             expediente: formData.expediente,
@@ -70,7 +53,7 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
             tipoEntrada: formData.tipoEntrada
         };
 
-        recibirCorrespondenciaIndividual(bodyData);
+        onSave(bodyData);
     }
 
 
@@ -242,15 +225,6 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave, devolverCorrespondenci
                             Recibir
                         </Button>
 
-                        {  /*
-                        <Button variant="contained" className="button-save" style={{ marginLeft: '10px' }} onClick={() => {
-                            handleSubmit();
-                        }}>
-                            Guardar
-
-                        </Button>
-
-                    */}
                     </Box>
                 </Box>
 

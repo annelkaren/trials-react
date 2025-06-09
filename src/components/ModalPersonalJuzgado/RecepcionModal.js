@@ -3,7 +3,7 @@ import { Modal, Box, Button, FormControl, Typography, Grid, FormHelperText, Auto
 import { getAllConceptos } from '../../shared/services/ConceptosService';
 import keycloakConf from '../../api/keycloakConf';
 
-const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
+const RecepcionModal = ({ open, onClose, item,  onSave }) => {
     const [conceptos, setConceptos] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -46,11 +46,11 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
             idDocumentoRecepcion: item.documentoId,
             documentoId: item.documentoId,
             idConcepto: selectedConcepto,
-            conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre
+            conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre,
+            idCarpetaRecepcion: item.carpetaId
         };
         
         onSave(record);
-
     };
 
     if (!item) {
@@ -161,7 +161,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                         className="button-save"
                         onClick={handleReceive}
                     >
-                        Guardar
+                        Recibir
                     </Button>
                 </Box>
             </Box>
