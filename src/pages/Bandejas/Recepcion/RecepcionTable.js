@@ -179,25 +179,26 @@ const RecepcionTable = ({
                   >
                     <TableCell>{item.folio}</TableCell>
                     <TableCell>{item.expediente}</TableCell>
-                    <TableCell>{item.tipoEntrada === 'Promocion' ? 'Promoción' : item.tipoEntrada}</TableCell>
+                    <TableCell>{item.tipoPromocion === 'CORREO_ELECTRONICO' ? 'Promoción Electrónica' : item.tipoEntrada}</TableCell>
                     <TableCell>{item.origen}</TableCell>
                     <TableCell>{item.concepto}</TableCell>
                     <TableCell>{new Date(item.fechaHoraEnvio).toLocaleString()}</TableCell>
                     <TableCell>
-                      <Tooltip title="Devolver">
-                        <UndoIcon
-                          style={{ marginRight: '10px' }}
-                          className="icon-color"
-                          onClick={
-                            () => {
-                              setSelectedExpediente({ expediente: item.expediente, documentoId: item.carpetaId, isInterno: item.isInterno }); { /*  corregir nombre de documentoID a carpetaId para tener semantica */ }
-                              setIsModalOpen(true)
+                      {item.tipoPromocion != 'CORREO_ELECTRONICO' && (
+                        <Tooltip title="Devolver">
+                          <UndoIcon
+                            style={{ marginRight: '10px' }}
+                            className="icon-color"
+                            onClick={
+                              () => {
+                                setSelectedExpediente({ expediente: item.expediente, documentoId: item.carpetaId, isInterno: item.isInterno }); { /*  corregir nombre de documentoID a carpetaId para tener semantica */ }
+                                setIsModalOpen(true)
+                              }
+
                             }
-
-                          }
-                        />
-                      </Tooltip>
-
+                          />
+                        </Tooltip>
+                      )}
                       <Tooltip title="Anotaciones">
                         <AddTaskIcon
                           style={{ marginRight: '10px' }}
