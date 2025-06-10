@@ -82,7 +82,6 @@ const Bandeja = () => {
                         setPage={setPage}
                         rowsPerPage={rowsPerPage}
                         setRowsPerPage={setRowsPerPage}
-                        searchQuery={searchQuery}
                     />
 
                 )}
