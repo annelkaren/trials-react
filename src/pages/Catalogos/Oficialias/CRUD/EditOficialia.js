@@ -9,7 +9,8 @@ const EditOficialia = () => {
     const { getToken } = useContext(KeycloakConf);
 
     const navigate = useNavigate();
-
+    console.log("oficialia desde edit: ", oficialia);
+    
     return (
         <div>
             {oficialia ? (
