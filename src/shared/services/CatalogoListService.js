@@ -32,8 +32,8 @@ export const fetchCatalogo = async (token, catalogo) => {
             case 'estadoCivil':
                 url = `/api/workflow/carpeta/enums/catalogoEstadoCivil`;
                 break;
-            case 'tipoEntrada':
-                url = `/api/workflow/carpeta/enums/tipoEntradas`;
+            case 'tipoEntradasBandejaEntrada':
+                url = `/api/workflow/carpeta/enums/tipoEntradasBandejaEntrada`;
                 break;
             default:
                 throw new Error(`Catálogo desconocido: ${catalogo}`);

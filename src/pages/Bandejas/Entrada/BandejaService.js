@@ -1,6 +1,6 @@
 import axios from "../../../api/axiosConfig";
 // Función para obtener todas las entradas
-export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key = '', tipoEntrada) => {
   sort = "fechaAsignacion,desc";
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada`, { 
@@ -11,7 +11,8 @@ export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key =
         page,
         size,
         sort,
-        key
+        key, 
+        tipoEntrada
       },
     });
 
