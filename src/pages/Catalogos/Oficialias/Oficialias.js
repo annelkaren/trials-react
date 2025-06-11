@@ -36,7 +36,7 @@ const Oficialias = () => {
 
       // Agrupar materias por oficialía
       const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {
-        const { id, nombre, estado, tipoOficialiaNombre, tipoId, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId } = oficialia;
+        const { id, nombre, estado, tipoOficialiaNombre, tipoId, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId, tipoDocumentos  } = oficialia;
 
         if (!acc[id]) {
           acc[id] = {
@@ -50,7 +50,8 @@ const Oficialias = () => {
             tipoOficialiaNombre,
             tipoId,
             juzgadoNombre,
-            juzgadoId
+            juzgadoId,
+            tipoDocumentos
           };
         }
 
@@ -141,6 +142,8 @@ const Oficialias = () => {
   const handleRefresh = () => loadOficialias();
 
   const handleEditOficialia = (oficialia) => {
+    console.log("oficialia desde archivo oficialia: ", oficialia);
+    
     navigate('/api/core/oficialias/editar_oficialia', { state: { oficialia } });
   };
 

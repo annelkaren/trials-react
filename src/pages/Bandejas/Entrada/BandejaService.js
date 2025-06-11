@@ -23,6 +23,7 @@ export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key =
 };
 
 
+
 export const getDocumento = async(token, documentoId) =>{
  
   try {
