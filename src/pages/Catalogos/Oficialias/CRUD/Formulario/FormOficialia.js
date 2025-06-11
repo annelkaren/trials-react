@@ -95,11 +95,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   useEffect(() => {
     const loadTiposDocumentos = async () => {
       try {
-        // Replace this with your actual API call to fetch tipos de documentos
+        
         const response = await fetchCatalogo(token, 'tipoEntrada');
         if (Array.isArray(response)) {
+
           setTiposDocumentos(response);
         } else {
+          
           console.error('La respuesta no es un array:', response);
         }
       } catch (error) {

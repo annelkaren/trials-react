@@ -32,7 +32,10 @@ export const fetchCatalogo = async (token, catalogo) => {
             case 'estadoCivil':
                 url = `/api/workflow/carpeta/enums/catalogoEstadoCivil`;
                 break;
-            case 'tipoEntrada':
+            case 'tipoEntradasBandejaEntrada':
+                url = `/api/workflow/carpeta/enums/tipoEntradasBandejaEntrada`;
+                break;
+             case 'tipoEntrada':
                 url = `/api/workflow/carpeta/enums/tipoEntradas`;
                 break;
             default:

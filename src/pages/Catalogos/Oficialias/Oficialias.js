@@ -51,7 +51,7 @@ const Oficialias = () => {
             tipoId,
             juzgadoNombre,
             juzgadoId,
-            tipoDocumentos
+            tipoDocumentos: tipoDocumentos || []
           };
         }
 

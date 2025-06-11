@@ -20,7 +20,7 @@ const Bandeja = () => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
-    const [tipoBandeja, setTipoBandeja] = useState('');
+    const [tipoEntrada, setTipoEntrada] = useState('');
     const [tipoBandejaOptions, setTipoBandejaOptions] = useState([]);
 
     useEffect(() => {
@@ -31,11 +31,11 @@ const Bandeja = () => {
         loadTipoEntradas();
     }, []);
 
-    const loadBandejas = async () => {
+    const loadBandejas = async (tipoEntradaOverride = tipoEntrada) => {
         setLoading(true);
         const token = getToken();
         try {
-            const bandejaData = await fetchEntradas(token, page, rowsPerPage, '', searchQuery);
+            const bandejaData = await fetchEntradas(token, page, rowsPerPage, '', searchQuery, tipoEntradaOverride);
             setData(bandejaData.content);
             setPageable(bandejaData.page)
         } catch (error) {
@@ -49,7 +49,8 @@ const Bandeja = () => {
         setLoading();
         const token = getToken();
         try {
-            const response = await fetchCatalogo(token, 'tipoEntrada');
+            let response = await fetchCatalogo(token, 'tipoEntradasBandejaEntrada');
+            response.push({clave:'', etiqueta:"Todas"})
             setTipoBandejaOptions(response);
         } catch (error) {
             console.log(error);
@@ -96,14 +97,18 @@ const Bandeja = () => {
                     <Breadcrumbs istitulo="true" className="title2" />
 
                     <Select
-                        value={tipoBandeja}
-                        onChange={(e) => setTipoBandeja(e.target.value)}
+                        value={tipoEntrada}
+                        onChange={(e) => {
+                             const nuevoValor = e.target.value;
+                            setTipoEntrada(nuevoValor);
+                            loadBandejas(nuevoValor);
+                        }}
                         displayEmpty
                         inputProps={{ 'aria-label': 'Tipo de Bandeja' }}
                         sx={{ minWidth: { xs: '100%', sm: '150px' } }}
                     >
                         <MenuItem disabled value="">
-                            <em>Tipo de Bandeja</em>
+                            <em>Seleccione alguna entrada a visualizar</em>
                         </MenuItem>
                         {tipoBandejaOptions.map((option) => (
                             <MenuItem key={option.clave} value={option.clave}>
