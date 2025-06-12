@@ -92,6 +92,10 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
                 </Typography>
 
                 <Grid container spacing={2} alignItems="center">
+                    <Grid item xs={12}>
+                        <Typography variant="body1">Confirme que va a recibir la siguiente correspondencia:   <b> {item.expediente } </b></Typography>
+                    </Grid>
+
                     <Grid item xs={3}>
                         <Typography variant="body1">De:</Typography>
                     </Grid>
