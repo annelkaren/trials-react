@@ -49,8 +49,9 @@ const Bandeja = () => {
   useEffect(() => {
     loadBandejaAsignados();
   }, [getToken, page, rowsPerPage]);
+  
 
-  const loadBandejaAsignados = async (personaId) => {
+  const loadBandejaAsignados = async (personaId, tipoEntrada) => {
     
     setLoading(true);
     const token = getToken();
@@ -61,7 +62,8 @@ const Bandeja = () => {
         page,
         rowsPerPage,
         "",
-        searchQuery
+        searchQuery,
+        tipoEntrada
       );
       indicadoresRef.current.loadIndicadores();
       setData(bandejaData.content);
