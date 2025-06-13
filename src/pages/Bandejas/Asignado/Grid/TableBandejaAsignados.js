@@ -29,6 +29,8 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { downloadPdf, hasRole } from "../../../../shared/Util";
 import { getReporteTurnado } from "../../Recepcion/BandejaService";
 import { fetchPersonalTurnado } from "../../../../shared/services/PersonasService";
+import { fetchCatalogo } from "../../../../shared/services/CatalogoListService";
+import { fetchFiltros } from "../BandejaAsignadosService";
 const TableBandejaAsignados = ({
   bandeja,
   pageable,
@@ -61,6 +63,8 @@ const TableBandejaAsignados = ({
   const { item, setItem } = useItem();
   const [personalJuzgado, setPersonalJuzgado] = useState([]);
   const [personaJuzgadoSelected, setPersonaJuzgado] = useState("");
+  const [tipoEntrada, setTipoEntrada] = useState('');
+  const [tipoBandejaOptions, setTipoBandejaOptions] = useState([]);
 
   const StyledButton = styled(IconButton)(({ theme }) => ({
     backgroundColor: '#8c92bc', // Color de fondo del botón
@@ -86,6 +90,25 @@ const TableBandejaAsignados = ({
   useEffect(() => {
     loadBandejaAsignados(personaJuzgadoSelected);
   }, [personaJuzgadoSelected]);
+
+  useEffect(() => {
+    loadTipoEntradas();
+  }, []);
+
+  const loadTipoEntradas = async () => {
+
+    const token = getToken();
+    try {
+      let response = await fetchFiltros(token, "ASIGNADOS");
+      console.log(response);
+      
+      response.push({ clave: '', etiqueta: "Todas" })
+      setTipoBandejaOptions(response);
+    } catch (error) {
+      console.log(error);
+
+    }
+  }
 
 
   const handleFetchPersonalJuzgado = async () => {
@@ -171,14 +194,10 @@ const TableBandejaAsignados = ({
     }
   };
 
-  const handleRefresh = () => {
+  const handleRefresh = (tipoEntrada) => {
     setSearchQuery('');
     setPage(0);
-    loadBandejaAsignados();
-
-
-
-
+    loadBandejaAsignados(null, tipoEntrada);
   };
 
   const addToTurnado = () => {
@@ -222,11 +241,11 @@ const TableBandejaAsignados = ({
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
       let data = { item: expediente, tabnav: 0 };
-      if(personaJuzgadoSelected !== ""){
+      if (personaJuzgadoSelected !== "") {
         data.isConsulta = true;
       }
 
-      navigate('/api/bandeja/expediente', { state: data  });
+      navigate('/api/bandeja/expediente', { state: data });
     }
   }
 
@@ -253,36 +272,72 @@ const TableBandejaAsignados = ({
       <Box
         mb={2}
         display="flex"
-        alignItems="center"
-        justifyContent="space-between" // <- Esto hace la magia
+        flexDirection={{ xs: 'column', md: 'row' }}
+        alignItems={{ xs: 'flex-start', md: 'center' }}
+        justifyContent="space-between"
+        gap={2}
       >
-        {/* IZQUIERDA */}
-        <Box display="flex" alignItems="center">
+        {/* Izquierda: Breadcrumbs + Botones */}
+        <Box
+          display="flex"
+          flexWrap="wrap"
+          alignItems="center"
+          gap={1.5}
+          flexGrow={1}
+        >
           <Breadcrumbs istitulo="true" className="title2" />
 
-          <Box display="flex" alignItems="center" sx={{ ml: 2 }}>
-            <RefreshButton onClick={handleRefresh} />
-          </Box>
+          <RefreshButton onClick={handleRefresh} />
 
-          <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-            <SendButton onClick={addToTurnado} />
-            <ModalTurnado
-              open={openModal}
-              onClose={handleCloseModal}
-              data={modalData}
-              handleRefresh={handleRefresh}
-            />
-            <ModalPieza
-              open={openModalPieza}
-              onClose={handleCloseModal}
-              data={modalDataPieza}
-              handleRefresh={handleRefresh}
-            />
-          </Box>
+          <SendButton onClick={addToTurnado} />
+
+          <ModalTurnado
+            open={openModal}
+            onClose={handleCloseModal}
+            data={modalData}
+            handleRefresh={handleRefresh}
+          />
+          <ModalPieza
+            open={openModalPieza}
+            onClose={handleCloseModal}
+            data={modalDataPieza}
+            handleRefresh={handleRefresh}
+          />
+
+          {/* Select de tipo de entrada */}
+          <Select
+            value={tipoEntrada}
+            onChange={(e) => {
+              const nuevoValor = e.target.value;
+              setTipoEntrada(nuevoValor);
+              handleRefresh(nuevoValor);
+            }}
+            displayEmpty
+            inputProps={{ 'aria-label': 'Tipo de Bandeja' }}
+            sx={{
+              minWidth: { xs: '100%', sm: 200 },
+              ml: { md: 'auto' },
+            }}
+          >
+            <MenuItem disabled value="">
+              <em>Seleccione alguna entrada a visualizar</em>
+            </MenuItem>
+            {tipoBandejaOptions.map((option) => (
+              <MenuItem key={option.clave} value={option.clave}>
+                {option.etiqueta}
+              </MenuItem>
+            ))}
+          </Select>
         </Box>
 
+        {/* Derecha: Select del juez (solo si aplica) */}
         {hasRole("JUEZ") && (
-          <Box display="flex" alignItems="center" sx={{ width: "30%" }}>
+          <Box
+            sx={{
+              width: { xs: '100%', md: '30%' },
+              mt: { xs: 1, md: 0 },
+            }}
+          >
             <FormControl fullWidth>
               <InputLabel id="personal-juzgado-label">Personal del juzgado</InputLabel>
               <Select
@@ -298,7 +353,8 @@ const TableBandejaAsignados = ({
                 ))}
               </Select>
             </FormControl>
-          </Box>)}
+          </Box>
+        )}
       </Box>
 
 
@@ -395,22 +451,22 @@ const TableBandejaAsignados = ({
                             {item.estatus}
                           </TableCell>
                           <TableCell >
-                           
-                              <ButtonsAccionRapida
-                                item={item}
-                                handleSingleTurnar={handleSingleTurnar}
-                                handleOpenModal={handleOpenModal}
-                                handleCloseModal={handleCloseModal}
-                                handleConfirmPieza={handleConfirmPieza}
-                                setMessageDialogPieza={setMessageDialogConfirm}
-                                setTitleDialogConfirm={setTitleDialogConfirm}
-                                setButtonCancelLabel={setButtonCancelLabel}
-                                setButtonOkLabel={setButtonOkLabel}
-                                handleRefresh={handleRefresh}
-                                isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
-                                personaJuzgadoSelected={personaJuzgadoSelected}
-                              />
-                           
+
+                            <ButtonsAccionRapida
+                              item={item}
+                              handleSingleTurnar={handleSingleTurnar}
+                              handleOpenModal={handleOpenModal}
+                              handleCloseModal={handleCloseModal}
+                              handleConfirmPieza={handleConfirmPieza}
+                              setMessageDialogPieza={setMessageDialogConfirm}
+                              setTitleDialogConfirm={setTitleDialogConfirm}
+                              setButtonCancelLabel={setButtonCancelLabel}
+                              setButtonOkLabel={setButtonOkLabel}
+                              handleRefresh={handleRefresh}
+                              isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
+                              personaJuzgadoSelected={personaJuzgadoSelected}
+                            />
+
 
                           </TableCell>
                         </StyledTableRow>
