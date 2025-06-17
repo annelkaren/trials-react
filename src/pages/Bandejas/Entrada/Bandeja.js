@@ -8,6 +8,7 @@ import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import { fetchEntradas } from "./BandejaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { fetchCatalogo } from "../../../shared/services/CatalogoListService";
+import { fetchFiltros } from "../Asignado/BandejaAsignadosService";
 
 const Bandeja = () => {
     const [bandejas, setData] = useState([]);
@@ -35,6 +36,7 @@ const Bandeja = () => {
         setLoading(true);
         const token = getToken();
         try {
+            
             const bandejaData = await fetchEntradas(token, page, rowsPerPage, '', searchQuery, tipoEntradaOverride);
             setData(bandejaData.content);
             setPageable(bandejaData.page)
@@ -49,7 +51,9 @@ const Bandeja = () => {
         setLoading();
         const token = getToken();
         try {
-            let response = await fetchCatalogo(token, 'tipoEntradasBandejaEntrada');
+            let response = await fetchFiltros(token, 'ENTRADA');
+            console.log(response);
+            
             response.push({clave:'', etiqueta:"Todas"})
             setTipoBandejaOptions(response);
         } catch (error) {
