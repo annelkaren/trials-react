@@ -5,6 +5,7 @@ import keycloakConf from "../../../api/keycloakConf";
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { convertirExpediente } from "../../../shared/Util";
 
 const CanvasGeneradorEtiquetas = () => {
     const ROWS = 10;
@@ -80,7 +81,7 @@ const CanvasGeneradorEtiquetas = () => {
     const handleGenerarEtiqueta = async () => {
         const casilla = selectedCell.row * COLS + selectedCell.col + 1;
         const year = formData.year;
-        const expediente = formData.expediente;
+        const expediente =convertirExpediente(formData.expediente);
         try {
             const token = getToken();
             const documento = await getQrPorCasilla(token, expediente, year, casilla);
