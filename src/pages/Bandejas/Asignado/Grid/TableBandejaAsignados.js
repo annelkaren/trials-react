@@ -100,7 +100,6 @@ const TableBandejaAsignados = ({
     const token = getToken();
     try {
       let response = await fetchFiltros(token, "ASIGNADOS");
-      console.log(response);
       
       response.push({ clave: '', etiqueta: "Todas" })
       setTipoBandejaOptions(response);

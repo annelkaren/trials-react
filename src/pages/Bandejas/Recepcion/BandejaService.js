@@ -1,6 +1,7 @@
 import axios from "../../../api/axiosConfig";
 
-export const fetchList = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const fetchList = async (token, page = 0, size = 10, sort = '', key = '', tipoEntrada
+) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion`, { 
       headers: {
@@ -10,7 +11,8 @@ export const fetchList = async (token, page = 0, size = 10, sort = '', key = '')
         page,
         size,
         sort,
-        key
+        key,
+        tipoEntrada
       },
     });
 

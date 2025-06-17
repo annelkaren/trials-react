@@ -21,11 +21,11 @@ const RecepcionList = () => {
         loadBandejas();
     }, [getToken, page, rowsPerPage]);
 
-    const loadBandejas = async () => {
+    const loadBandejas = async (filter="") => {
         setLoading(true);
         const token = getToken();
         try {
-            const bandejaData = await fetchList(token, page, rowsPerPage, '', searchQuery);
+            const bandejaData = await fetchList(token, page, rowsPerPage, '', searchQuery, filter);
             setData(bandejaData.content);
             setPageable(bandejaData.page)
 
@@ -67,7 +67,6 @@ const RecepcionList = () => {
                 </Box>
             </Box>
             <Box>
-                {loading ? <p>Cargando ... </p> : (
 
                     <RecepcionTable
                         bandejas={bandejas}
@@ -82,9 +81,9 @@ const RecepcionList = () => {
                         searchQuery={searchQuery}
                         triggerSearch={enterPressed}
                         setSearchQuery={setSearchQuery}
+                       
                     />
 
-                )}
             </Box>
         </>
     )
