@@ -15,7 +15,7 @@ const GeneradorEtiquetas = () => {
 
                 <Grid item sm={12}>
                     <Alert severity="warning">
-                        SI REQUIERE ETIQUETAS AUTOADHERIBLES FAVOR DE SOLICITAR EN EL ALMACEN PARA IMPRESORA LASER MODELO DE JOJAS J-5260
+                        SI REQUIERE ETIQUETAS AUTOADHERIBLES FAVOR DE SOLICITAR EN EL ALMACEN PARA IMPRESORA LASER MODELO DE HOJAS J-5260
                     </Alert>
                 </Grid>
 
