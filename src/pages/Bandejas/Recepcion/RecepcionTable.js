@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Box, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Grid, IconButton, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
@@ -15,9 +15,11 @@ import StyledTableRow from '../../../shared/css/StylesTablesRows';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { UpdateEstatusAnexos } from '../Entrada/BandejaService';
 import { movimientoPersonalJuzgado } from '../../../shared/services/DocumentoService';
+import { fetchFiltros } from '../Asignado/BandejaAsignadosService';
 const RecepcionTable = ({
   bandejas,
   pageable,
+  loadBandejas,
   page,
   setPage,
   rowsPerPage,
@@ -37,6 +39,8 @@ const RecepcionTable = ({
   const { getToken } = useContext(keycloakConf);
   const [modalAnotaciones, setModalAnotaciones] = useState(false);
   const [dataRecepcion, setDataRecepcion] = useState();
+  const [tipoEntrada, setTipoEntrada] = useState('');
+  const [tipoBandejaOptions, setTipoBandejaOptions] = useState([]);
 
 
   const getItemsInLocalStorage = () => {
@@ -59,6 +63,24 @@ const RecepcionTable = ({
       item.isInterno ? handleShowModalWithConcepto(item) : handleShowModalAnotaciones(item)
     }
   }, [triggerSearch, bandejas]);
+
+    useEffect(() => {
+      loadTipoEntradas();
+    }, []);
+  
+    const loadTipoEntradas = async () => {
+  
+      const token = getToken();
+      try {
+        let response = await fetchFiltros(token, "RECEPCION");
+        
+        response.push({ clave: '', etiqueta: "Todas" })
+        setTipoBandejaOptions(response);
+      } catch (error) {
+        console.log(error);
+  
+      }
+    }
 
   const isItemSelected = (item) =>
     selectedItems.some((s) => s.documentoId === item.documentoId && s.tipoEntrada === item.tipoEntrada);
@@ -117,7 +139,7 @@ const RecepcionTable = ({
   }
 
   const recibirCorrespondenciaIndividualInterno = async (item) => {
-    
+
     try {
       const token = getToken();
 
@@ -141,11 +163,53 @@ const RecepcionTable = ({
   return (
     <Box sx={{ width: '100%' }}>
       <Grid className="box-sombra">
-        <Box mb={2} display="flex" alignItems="center">
-          <Breadcrumbs istitulo="true" className="title2" />
-          <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
+
+
+        <Box
+          mb={2}
+          display="flex"
+          flexDirection={{ xs: 'column', md: 'row' }}
+          alignItems={{ xs: 'flex-start', md: 'center' }}
+          justifyContent="space-between"
+          gap={2}
+        >
+          {/* Izquierda: Breadcrumbs + Botones */}
+          <Box
+            display="flex"
+            flexWrap="wrap"
+            alignItems="center"
+            gap={1.5}
+            flexGrow={1}
+          >
+            <Breadcrumbs istitulo="true" className="title2" />
             <RefreshButton onClick={handleRefresh} />
+            {/* Select de tipo de entrada */}
+            <Select
+              value={tipoEntrada}
+              onChange={(e) => {
+                const nuevoValor = e.target.value;
+                setTipoEntrada(nuevoValor);
+                loadBandejas(nuevoValor);
+              }}
+              displayEmpty
+              inputProps={{ 'aria-label': 'Tipo de Bandeja' }}
+              sx={{
+                minWidth: { xs: '100%', sm: 200 },
+                ml: { md: 'auto' },
+              }}
+            >
+              <MenuItem disabled value="">
+                <em>Seleccione alguna entrada a visualizar</em>
+              </MenuItem>
+              {tipoBandejaOptions.map((option) => (
+                <MenuItem key={option.clave} value={option.clave}>
+                  {option.etiqueta}
+                </MenuItem>
+              ))}
+            </Select>
           </Box>
+
+
 
         </Box>
 
@@ -249,7 +313,7 @@ const RecepcionTable = ({
         <RecepcionModal
           open={isRecepcionModalOpen}
           onClose={() => { setIsRecepcionModalOpen(false); setSearchQuery(""); }}
-          onSave={ (data) => { recibirCorrespondenciaIndividualInterno(data) } }
+          onSave={(data) => { recibirCorrespondenciaIndividualInterno(data) }}
           item={recepcionItem}
           handleRefresh={handleRefresh}
         />
@@ -259,7 +323,7 @@ const RecepcionTable = ({
           item={recepcionItem}
           onOpen={modalAnotaciones}
           onClose={() => { setModalAnotaciones(false); setSearchQuery(""); }}
-          onSave={ (data) => { recibirCorrespondenciaIndividual(data) }}
+          onSave={(data) => { recibirCorrespondenciaIndividual(data) }}
           data={dataRecepcion}
           devolverCorrespondencia={() => {
             setModalAnotaciones(false);
@@ -268,7 +332,7 @@ const RecepcionTable = ({
           }}
         />
 
-       
+
       </Grid>
     </Box>
   );
