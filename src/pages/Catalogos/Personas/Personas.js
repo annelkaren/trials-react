@@ -130,7 +130,7 @@ const Personas = () => {
                       setSearchQuery(e.target.value);
                     }}
                     placeholder="Buscar..."
-                    ariaLabel="Campo de busqueda para instituciones"
+                    ariaLabel="Campo de busqueda para personas"
                     tooltipTitle="Escriba para buscar"
                     onKeyDown={(e) => e.key === 'Enter' && loadPersonas(searchQuery)}
                 />

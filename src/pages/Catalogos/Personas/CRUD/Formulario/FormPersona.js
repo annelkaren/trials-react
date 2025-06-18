@@ -4,7 +4,10 @@ import {
   TextField, Button, Grid, FormHelperText, MenuItem, Select,
   InputLabel, FormControl, FormControlLabel, Divider, Tab,
   Tabs, ListItemButton, List, Checkbox, ListItemIcon,
-  ListItemText, Paper, Autocomplete, Typography
+  ListItemText, Paper, Autocomplete, Typography,
+  Box,
+  RadioGroup,
+  Radio
 } from '@mui/material';
 import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
 import { useNavigate } from 'react-router-dom';
@@ -16,10 +19,18 @@ import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../../shared/s
 import { fetchRoles, fetchRolesByUserId } from '../../../../../shared/services/RolesService';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateCurp } from '../../../../../components/CURP/validationCurp'
-import { onlyText, onlyNames, onlyNumbers, onlyAlphaNumeric, onlyEmail, isValidEmail } from '../../../../../components/Caracteres/caracteresEspeciales';
+import {
+  onlyText,
+  onlyNames,
+  onlyNumbers,
+  onlyAlphaNumeric,
+  onlyEmail,
+  isValidEmail
+} from '../../../../../components/Caracteres/caracteresEspeciales';
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from '../../../../../shared/Util';
+import GenericModal from '../../../../../components/Modal/Modal';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -43,9 +54,17 @@ const FormPersona = ({ token, onEdit }) => {
   const [left, setLeft] = useState([]);
   const [right, setRight] = React.useState([]);
   const [centrosTrabajo, setCentrosTrabajo] = useState([]);
-
+  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenModal, setIsOpenModal] = useState(false);
+  const [rolPrincipal, setRolPrincipal] = React.useState("");
   const leftChecked = intersection(checked, left);
   const rightChecked = intersection(checked, right);
+
+  const handleOpen = () => setIsOpen(true);
+  const handleClose = () => setIsOpen(false);
+  const handleOpenModal = () => setIsOpenModal(true);
+  const handleCloseModal = () => setIsOpenModal(false);
+
   const customList = (items, header) => (
 
     <Paper sx={{ width: 300, height: 400, overflow: 'auto', mt: 2 }}>
@@ -147,6 +166,10 @@ const FormPersona = ({ token, onEdit }) => {
     }));
   }
 
+  const handleChangeRadio = (event) => {
+    setRolPrincipal(event.target.value);
+  };
+
   const loadEstados = async () => {
     try {
       const estadosData = await fetchEstados(token);
@@ -178,12 +201,8 @@ const FormPersona = ({ token, onEdit }) => {
     try {
       const escolaridadesData = await fetchEscolaridades(token);
       setEscolaridades(escolaridadesData);
-
       let escolaridadId = escolaridadesData.find(escolaridad => escolaridad.nombre === "No especificado").id;
-
-
       setPersona((prevData) => ({ ...prevData, escolaridadId: escolaridadId }));
-
     } catch (error) {
       console.error('Error al obtener registros:', error);
     }
@@ -279,8 +298,8 @@ const FormPersona = ({ token, onEdit }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
-    if(name === 'estadoDomicilio') {
+
+    if (name === 'estadoDomicilio') {
       resetDomicilio();
     }
 
@@ -480,6 +499,20 @@ const FormPersona = ({ token, onEdit }) => {
       showSnackbar('El número de telefono debe tener 10 dígitos.', 'error');
       return;
     }
+    if (right.length == 0) {
+      handleOpenModal();
+    } else if (right.length > 1) {
+      handleOpen();
+    } else {
+      save();
+    }
+  };
+
+  const save = async () => {
+    if (right.length > 1 && rolPrincipal === "") {
+      showSnackbar('Seleccione un permiso principal', 'error');
+      return;
+    }
 
     let formData = {
       persona: {
@@ -490,7 +523,8 @@ const FormPersona = ({ token, onEdit }) => {
         estadoCivil: { id: persona.estadoCivilId },
         audit: {}
       },
-      roles: right
+      roles: right,
+      rolPrincipal: rolPrincipal
     };
 
     try {
@@ -511,9 +545,7 @@ const FormPersona = ({ token, onEdit }) => {
         }
       } else {
         try {
-
           const response = await addPersona(token, formData);
-
           showSnackbar('Registro guardado con éxito', 'success');
           navigate('/api/core/personas');
         } catch (error) {
@@ -526,7 +558,6 @@ const FormPersona = ({ token, onEdit }) => {
             showSnackbar("¡Algo salió mal!", "error");
           }
         }
-
       }
     } catch (error) {
       console.error('Error al guardar persona:', error);
@@ -989,6 +1020,73 @@ const FormPersona = ({ token, onEdit }) => {
           <Typography> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
         </Grid>
       </Grid>
+      <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Seleccionar permiso principal"} >
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <Typography mt={2}>
+              Al seleccionar más de un permiso, es necesario que seleccione uno como principal, el permiso seleccionado se mostrará en el historial de movimientos de este usuario.
+            </Typography>
+            <br />
+            <RadioGroup
+              aria-labelledby="demo-radio-buttons-group-label"
+              name="radio-buttons-group"
+              value={rolPrincipal}
+              onChange={handleChangeRadio}
+            >
+              {right.map((option) => (
+                <FormControlLabel mt={4} value={option.id} control={<Radio />} label={option.name} />
+              ))}
+            </RadioGroup>
+
+          </Grid>
+
+          <Grid item xs={12}>
+            <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
+              <Button
+                variant="contained"
+                className="button-close"
+                onClick={handleClose}
+              >
+                Cerrar
+              </Button>
+              <Button
+                variant="contained"
+                className="button-save"
+                onClick={save}
+              >
+                Guardar
+              </Button>
+            </Box>
+          </Grid>
+        </Grid>
+      </GenericModal>
+      <GenericModal isOpen={isOpenModal} handleClose={handleCloseModal} title={"Agregar roles"} >
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <Typography mt={2}>
+              Está a punto de guardar este usuario sin permisos asignados. ¿Desea continuar y guardar el registro?
+            </Typography>
+          </Grid>
+          <Grid item xs={12}>
+            <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
+              <Button
+                variant="contained"
+                className="button-close"
+                onClick={handleCloseModal}
+              >
+                Cerrar
+              </Button>
+              <Button
+                variant="contained"
+                className="button-save"
+                onClick={save}
+              >
+                Guardar
+              </Button>
+            </Box>
+          </Grid>
+        </Grid>
+      </GenericModal>
     </form>
   );
 };
