@@ -1023,7 +1023,7 @@ const FormPersona = ({ token, onEdit }) => {
       <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Seleccionar permiso principal"} >
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <Typography mt={2}>
+            <Typography mt={2} sx={{ textAlign: 'justify'}}>
               Al seleccionar más de un permiso, es necesario que seleccione uno como principal, el permiso seleccionado se mostrará en el historial de movimientos de este usuario.
             </Typography>
             <br />
@@ -1060,10 +1060,10 @@ const FormPersona = ({ token, onEdit }) => {
           </Grid>
         </Grid>
       </GenericModal>
-      <GenericModal isOpen={isOpenModal} handleClose={handleCloseModal} title={"Agregar roles"} >
+      <GenericModal isOpen={isOpenModal} handleClose={handleCloseModal} title={"Agregar permisos"} >
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <Typography mt={2}>
+            <Typography mt={2} sx={{ textAlign: "justify"}}>
               Está a punto de guardar este usuario sin permisos asignados. ¿Desea continuar y guardar el registro?
             </Typography>
           </Grid>
