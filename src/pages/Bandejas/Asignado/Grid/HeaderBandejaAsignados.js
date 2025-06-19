@@ -38,7 +38,8 @@ const Item = styled(Paper)(({ theme }) => ({
   },
 }));
 
-const HeaderBandejaAsignados = forwardRef(({
+const HeaderBandejaAsignados = forwardRef((
+  {
   loadBandejas,
   searchQuery,
   setSearchQuery

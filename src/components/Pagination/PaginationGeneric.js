@@ -22,7 +22,7 @@ export default function PaginationGeneric({
         <TablePagination
             rowsPerPageOptions={[25, 50, 100]}
             component="div"
-            count={pageable.totalElements}
+            count={pageable.totalElements || 0 }
             rowsPerPage={rowsPerPage}
             page={page}
             labelRowsPerPage="Filas por página"

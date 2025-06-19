@@ -5,6 +5,7 @@ import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { saveInLocalStorage } from '../../shared/LocalStorageUtils';  
 
 const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [selectedConcept, setSelectedConcept] = useState("");
@@ -143,7 +144,11 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       await turnadoPersonalJuzgado(token, payload);
       showSnackbar('Documento turnado con éxito', 'success');
       handleRefresh();
+      localStorage.clear("bandejaAsignados:cart");
+      localStorage.clear("bandejaAsignados:selected");
       onClose();
+      
+
     } catch (err) {
       console.error('Error al enviar el turnado:', err);
       showSnackbar('Error al enviar el turnado', 'error');

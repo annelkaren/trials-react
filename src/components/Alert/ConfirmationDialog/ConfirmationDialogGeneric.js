@@ -1,4 +1,3 @@
-import React from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -10,8 +9,6 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft,
   const dialogContentStyle = { textAlign: 'left', wordWrap: 'break-word', overflowWrap: 'break-word'};
   const dialogActionsStyle = { justifyContent: 'right' };
   const buttonStyle = { textTransform: 'none' };
-
-  
 
   return (
     <Dialog 
