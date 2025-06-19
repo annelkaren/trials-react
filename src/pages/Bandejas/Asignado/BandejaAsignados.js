@@ -23,6 +23,7 @@ const Bandeja = () => {
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
   const indicadoresRef = useRef();
+  const selecciones = useRef();
   const BASE_KEY = "bandejaAsignados";
 
   const modalStyle = {
@@ -51,8 +52,9 @@ const Bandeja = () => {
   }, [cartItems]);
 
   const loadBandejaAsignados = async (personaId, tipoEntrada) => {
-
+    const regex = /^[a-zA-Z]\.\d+$/;
     const token = getToken();
+
     try {
       const bandejaData = await fetchAsignados(
         personaId,
@@ -63,9 +65,17 @@ const Bandeja = () => {
         searchQuery,
         tipoEntrada
       );
+
+      
+
       indicadoresRef.current.loadIndicadores();
       setData(bandejaData.content);
       setPageable(bandejaData.page);
+     if(regex.test(searchQuery) && bandejaData.content.length === 1){
+       selecciones.current.handleSelectRow(bandejaData.content[0])
+      
+       
+      }
     } catch (error) {
       console.error("Error cargando registros:", error);
     }
@@ -171,6 +181,7 @@ const Bandeja = () => {
           cartItems={cartItems}
           setCartItems={setCartItems}
           setSearchQuery={setSearchQuery}
+          ref={selecciones}
         />
       </Grid>
 

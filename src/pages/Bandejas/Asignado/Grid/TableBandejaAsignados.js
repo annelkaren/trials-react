@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, forwardRef, useImperativeHandle } from "react";
 import {
   Box, Paper, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Checkbox, FormControl, InputLabel, Select, MenuItem
@@ -22,7 +22,7 @@ import { hasRole } from "../../../../shared/Util";
 import { fetchPersonalTurnado } from "../../../../shared/services/PersonasService";
 import { fetchFiltros } from "../BandejaAsignadosService";
 import { loadFromLocalStorage, saveInLocalStorage } from "../../../../shared/LocalStorageUtils";
-const TableBandejaAsignados = ({
+const TableBandejaAsignados = forwardRef(({
   bandeja,
   pageable,
   page,
@@ -33,7 +33,7 @@ const TableBandejaAsignados = ({
   cartItems,
   setCartItems,
   setSearchQuery,
-}) => {
+}, ref) => {
   const BASE_KEY = "bandejaAsignados";
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
@@ -55,8 +55,6 @@ const TableBandejaAsignados = ({
   const [personaJuzgadoSelected, setPersonaJuzgado] = useState("");
   const [tipoEntrada, setTipoEntrada] = useState('');
   const [tipoBandejaOptions, setTipoBandejaOptions] = useState([]);
-
-
 
   useEffect(() => {
     if (hasRole("JUEZ")) {
@@ -80,6 +78,12 @@ const TableBandejaAsignados = ({
   useEffect(() => {
     saveInLocalStorage(BASE_KEY, "selected", selectedIds);
   }, [selectedIds]);
+
+
+  // Exponer la función handle de seleccion al componente padre
+  useImperativeHandle(ref, () => ({
+    handleSelectRow
+  }));
 
   const loadTipoEntradas = async () => {
 
@@ -146,7 +150,7 @@ const TableBandejaAsignados = ({
     }
 
     setOpenModal(false);
-   
+
   };
 
   const handleSelectRow = (item) => {
@@ -166,14 +170,14 @@ const TableBandejaAsignados = ({
         );
 
         if (yaEstaba && yaEnCarrito) {
-          // lo quitaron → sácalo del carrito
+          // lo quitaron → se elimina del carrito
           return prevCart.filter(
             (c) => !(c.carpetaId === carpetaId && c.tipoEntrada === tipoEntrada)
           );
         }
 
         if (!yaEstaba && !yaEnCarrito) {
-          // lo añadieron → mételo
+          // lo añadieron → se agrega al carrito
           return [...prevCart, item];
         }
 
@@ -233,7 +237,7 @@ const TableBandejaAsignados = ({
       showSnackbar("Selecciona al menos un registro", "error");
       return;
     }
-    handleOpenModal(cartItems);   
+    handleOpenModal(cartItems);
   };
 
 
@@ -510,6 +514,6 @@ const TableBandejaAsignados = ({
       />
     </>
   );
-};
+});
 
 export default TableBandejaAsignados;
