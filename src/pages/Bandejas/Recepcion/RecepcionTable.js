@@ -313,7 +313,7 @@ const RecepcionTable = ({
         <RecepcionModal
           open={isRecepcionModalOpen}
           onClose={() => { setIsRecepcionModalOpen(false); setSearchQuery(""); }}
-          onSave={(data) => { recibirCorrespondenciaIndividualInterno(data) }}
+          onSave={(data) => { recibirCorrespondenciaIndividualInterno(data);  }}
           item={recepcionItem}
           handleRefresh={handleRefresh}
         />

@@ -151,6 +151,10 @@ const TableBandejaAsignados = forwardRef(({
 
     setOpenModal(false);
 
+    if(loadFromLocalStorage(BASE_KEY, "selected", []).length === 0){
+      setSelectedIds([]);
+    }
+
   };
 
   const handleSelectRow = (item) => {

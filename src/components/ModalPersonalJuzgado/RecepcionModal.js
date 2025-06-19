@@ -51,6 +51,7 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
         };
         
         onSave(record);
+        onClose();
     };
 
     if (!item) {
