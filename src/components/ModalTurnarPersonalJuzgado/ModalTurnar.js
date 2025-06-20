@@ -5,11 +5,11 @@ import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { saveInLocalStorage } from '../../shared/LocalStorageUtils';  
+import { saveInLocalStorage } from '../../shared/LocalStorageUtils';
 
 const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [selectedConcept, setSelectedConcept] = useState("");
-  const [selectedPersonal, setSelectedPersonal] = useState("");
+  const [selectedPersonal, setSelectedPersonal] = useState(""); // Este es el ID del personal
   const [specifyTime, setSpecifyTime] = useState(false);
   const [urgent, setUrgent] = useState("NORMAL");
   const [time, setTime] = useState('');
@@ -26,7 +26,6 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
 
   useEffect(() => {
     if (open) {
-
       const fetchConceptos = async () => {
         setLoading(true);
         try {
@@ -56,11 +55,11 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       setTime('');
       setSpecifyTime(false);
       setUrgent("NORMAL");
+      clearErrors(); // También limpiamos los errores al cerrar
     }
-  }, [open, token]);
+  }, [open, token, data]); // Añadir 'data' a las dependencias por si cambia el data[0].carpetaId
 
   const handleChangeConcept = (event, newValue) => {
-
     const selectedConceptId = newValue ? newValue.id : "";
     setSelectedConcept(selectedConceptId);
     const selectedConceptData = conceptos.find(concepto => concepto.id === selectedConceptId);
@@ -68,6 +67,12 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       setTime(selectedConceptData.dias);
     }
     setErrorConcepto(null);
+  };
+
+  const handleChangePersonal = (event, newValue) => {
+
+    setSelectedPersonal(newValue ? newValue.id : ""); 
+    setErrorPara(""); 
   };
 
   const handleSpecifyTimeChange = (checked) => {
@@ -115,18 +120,15 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
         setErrorHoras(null);
       }
 
+      const personaSelected = personalTurnadoOptions.find(element => element.id === selectedPersonal); 
+      const conceptoSelected = conceptos.find(element => element.id === selectedConcept); 
 
-      const personaSelected = personalTurnadoOptions.find(element => element.id == selectedPersonal);
-      const conceptoSelected = conceptos.find(element => element.id == selectedConcept);
-
-      if (conceptoSelected.roles != null) {
-        if (personaSelected.puesto !== conceptoSelected.roles && conceptoSelected.nombre === "RESGUARDO"){
+      if (conceptoSelected?.roles != null) { 
+        if (personaSelected?.puesto !== conceptoSelected.roles && conceptoSelected.nombre === "RESGUARDO") {
           isValid = false;
           showSnackbar("Concepto de resguardo solo se puede \n asignar al oficial mayor del juzgado.", "error");
         }
       }
-
-
       return isValid;
     };
     if (!validateForm()) return;
@@ -135,20 +137,32 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       idDocumentoAsignado: item.carpetaId,
       idPersonalJuzgado: selectedPersonal,
       idConcepto: selectedConcept,
-      horas: specifyTime || time ? time : null,
+      horas: (specifyTime || time) ? time : null,
       prioridad: urgent,
     }));
 
-
     try {
+
       await turnadoPersonalJuzgado(token, payload);
       showSnackbar('Documento turnado con éxito', 'success');
       handleRefresh();
-      localStorage.clear("bandejaAsignados:cart");
-      localStorage.clear("bandejaAsignados:selected");
-      onClose();
+     
       
+      if (data.length === 1 && data[0]?.movimientoId) { 
 
+        let cartLocalStorage = JSON.parse(localStorage.getItem("bandejaAsignados:cart") || "[]")
+                                 .filter(element => element.movimientoId !== data[0].movimientoId); 
+        saveInLocalStorage("bandejaAsignados", "cart", cartLocalStorage); 
+
+        let selectedLocalStorage = JSON.parse(localStorage.getItem("bandejaAsignados:selected") || "[]" )
+                                    .filter(element => element !== data[0].carpetaId + "-" + data[0].tipoEntrada);
+        saveInLocalStorage("bandejaAsignados", "selected", selectedLocalStorage);
+
+      } else {
+        localStorage.removeItem("bandejaAsignados:cart");
+        localStorage.removeItem("bandejaAsignados:selected");
+      }
+      onClose();
     } catch (err) {
       console.error('Error al enviar el turnado:', err);
       showSnackbar('Error al enviar el turnado', 'error');
@@ -181,28 +195,34 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
         <Box display="flex" alignItems="center" gap={2} mt={2}>
           <Typography sx={{ minWidth: 70 }}>Para:</Typography>
           <FormControl fullWidth size="small" error={!!errorPara}>
-            <Select
-              value={selectedPersonal}
-              onChange={(event) => {
-                setSelectedPersonal(event.target.value);
-                setErrorPara("");
-              }}
-              displayEmpty
-              sx={{ width: '100%' }}
-              renderValue={(selected) => {
-                return selected ? personalTurnadoOptions.find(persona => persona.id === selected)?.nombre : <span style={{ color: "gray" }}>Selecciona uno</span>;
-              }}
-            >
-              {loading ? (
-                <MenuItem disabled>Cargando...</MenuItem>
-              ) : (
-                personalTurnadoOptions.map(persona => (
-                  <MenuItem key={persona.id} value={persona.id}>
-                    {persona.nombre}
-                  </MenuItem>
-                ))
+            <Autocomplete
+              value={personalTurnadoOptions.find(persona => persona.id === selectedPersonal) || null}
+              onChange={handleChangePersonal}
+              options={personalTurnadoOptions}
+              getOptionLabel={(option) => option.nombre}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              loading={loading}
+              noOptionsText={loading ? "Cargando personal..." : "No hay personal disponible"}
+              renderInput={(params) => (
+                <TextField
+                  {...params} 
+                  label="Selecciona uno" 
+                  error={!!errorPara}
+                  helperText={errorPara} 
+                  size="small"
+                  InputProps={{
+                    ...params.InputProps,
+                    endAdornment: (
+                      <>
+                        {loading ? <CircularProgress size={20} /> : null}
+                        {params.InputProps.endAdornment}
+                      </>
+                    ),
+                  }}
+                />
               )}
-            </Select>
+            />
+            
             {errorPara && <FormHelperText>{errorPara}</FormHelperText>}
           </FormControl>
         </Box>
@@ -254,13 +274,13 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
           />
           {errorHoras && <FormHelperText>{errorHoras}</FormHelperText>}
           <Typography sx={{ ml: 1 }}>dias.</Typography>
-          { /* 
+          { /*
           <FormControlLabel
             control={<Checkbox checked={specifyTime} onChange={(e) => handleSpecifyTimeChange(e.target.checked)} />}
             label="Especificar tiempo"
             sx={{ ml: 'auto' }}
           />
-         */  }
+          */ }
         </Box>
 
         <FormControlLabel

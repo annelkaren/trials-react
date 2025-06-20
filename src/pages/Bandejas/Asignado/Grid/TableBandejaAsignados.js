@@ -193,14 +193,16 @@ const TableBandejaAsignados = forwardRef(({
   };
 
 
-  const handleSingleTurnar = (id) => {
-    const itemToAdd = bandeja.find((item) => item.carpetaId === id);
-    const isItemInCart = cartItems.some((cartItem) => cartItem.carpetaId === id);
+  const handleSingleTurnar = (carpetaId) => {
+    const itemToAdd = bandeja.find((item) => item.carpetaId === carpetaId);
+    const isItemInCart = cartItems.some((cartItem) => cartItem.carpetaId === carpetaId);
+    handleOpenModal([itemToAdd]);
 
-    if (!isItemInCart && itemToAdd) {
-      setCartItems((prevItems) => [...prevItems, itemToAdd]);
-      handleOpenModal([itemToAdd]);
-    }
+    //if (!isItemInCart && itemToAdd) {
+    //  setCartItems((prevItems) => [...prevItems, itemToAdd]);
+    //  handleOpenModal([itemToAdd]);
+    //b}
+
   };
 
   const handleSelectAll = (event) => {
@@ -430,6 +432,7 @@ const TableBandejaAsignados = forwardRef(({
               <TableBody>
                 {bandeja.map((item) => {
                   const isItemSelected = isSelected(item.carpetaId);
+                  
                   return (
                     <StyledTableRow
                       key={item.movimientoId}
