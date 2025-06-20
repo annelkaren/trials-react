@@ -10,6 +10,8 @@ import { fetchAsignados } from "./BandejaAsignadosService";
 import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import CloseIcon from "@mui/icons-material/Close";
 import { loadFromLocalStorage, saveInLocalStorage } from "../../../shared/LocalStorageUtils";
+import { useItem } from "../../../components/ItemProvider/ItemContext";
+import { useNavigate } from "react-router-dom";
 
 const Bandeja = () => {
   const [bandeja, setData] = useState([]);
@@ -25,6 +27,8 @@ const Bandeja = () => {
   const indicadoresRef = useRef();
   const selecciones = useRef();
   const BASE_KEY = "bandejaAsignados";
+  const { item, setItem } = useItem();
+  const navigate = useNavigate();
 
   const modalStyle = {
     position: "absolute",
@@ -38,6 +42,14 @@ const Bandeja = () => {
     maxHeight: "80vh",
     overflowY: "auto",
   };
+
+  useEffect( () =>{
+    if(item && item?.searchPieza){
+      navigate('/api/bandeja/expediente', { state: { item:  item.carpetaId , tabnav: 0, isConsulta: item.isConsulta } });
+    
+    }
+    
+  }, [item]);
 
   useEffect(() => { loadBandejaAsignados(); }, [page, rowsPerPage]);
 

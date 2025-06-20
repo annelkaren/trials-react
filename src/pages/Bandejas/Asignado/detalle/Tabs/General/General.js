@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState, useContext } from 'react';
 import { Box, Button, Divider, Grid, Typography, TextField, Tooltip } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -129,17 +129,12 @@ const General = ({ isConsulta }) => {
         }
     };
 
-    useEffect(() => {
-        loadInfoExpediente();
-    }, []);
+    useEffect(() => { loadInfoExpediente(); }, []);
 
-    const handleNewParticipante = () => {
-        navigate("/api/agregar-participante", { state: { item } });
-    };
-
-    const handleDetalle = () => {
-        navigate('/api/bandeja/expediente/detalle', { state: { item, general, isConsulta: isConsulta } });
-    }
+    const handleNewParticipante = () => navigate("/api/agregar-participante", { state: { item } });
+    
+    const handleDetalle = () => navigate('/api/bandeja/expediente/detalle', { state: { item, general, isConsulta: isConsulta } });
+    
     const handleDeleteParticipante = (id) => {
         setGeneral((prev) => ({
             ...prev,

@@ -1,6 +1,4 @@
-import {
-    Tooltip
-} from "@mui/material";
+import { Tooltip } from "@mui/material";
 
 import DevolverIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
@@ -12,7 +10,6 @@ import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
 import { fetchSolicitarProrroga } from "../BandejaAsignadosService";
-import { Token } from "@mui/icons-material";
 import keycloakConf from "../../../../api/keycloakConf";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
@@ -46,12 +43,7 @@ const ButtonsAccionRapida = ({
         setSelectedExpediente(null);
     };
 
-    const handleSave = (data) => {
-        handleCloseModalInterno();
-    };
-    const publicarAcuerdo = (id) => {
-        console.log(id);
-    };
+    const handleSave = (data) => handleCloseModalInterno();
 
     const handleAdjuntarPieza = (item) => {
         const data = {
@@ -88,11 +80,7 @@ const ButtonsAccionRapida = ({
 
     };
 
-    const handleGetObservaciones = (item) => {
-        //let mensaje = item.observaciones === "" ? "Normal" : item.observaciones;
-
-        return item.textoNotificacion;
-    }
+    const handleGetObservaciones = (item) => item.textoNotificacion;
 
     const handleSubmit = async (data) => {
 
@@ -121,9 +109,7 @@ const ButtonsAccionRapida = ({
     return (
         <>
             <div
-                onClick={(e) => {
-                    e.stopPropagation();
-                }}
+                onClick={(e) => { e.stopPropagation(); } }
                
             >
                 {item.estatus === "Turnado" && personaJuzgadoSelected === "" &&
