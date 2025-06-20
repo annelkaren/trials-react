@@ -78,8 +78,6 @@ const Bandeja = () => {
         tipoEntrada
       );
 
-      
-
       indicadoresRef.current.loadIndicadores();
       setData(bandejaData.content);
       setPageable(bandejaData.page);
@@ -96,13 +94,13 @@ const Bandeja = () => {
   const handleCloseDialog = () => setDialogOpen(false);
 
 
-  const handleRemoveFromCart = (movid) => {
-    const updatedCartItems = cartItems.filter((item) => item.movid !== movid);
+  const handleRemoveFromCart = (movimientoId) => {
+    const updatedCartItems = cartItems.filter((item) => item.movimientoId !== movimientoId);
     setCartItems(updatedCartItems);
-    const removedItem = cartItems.find((item) => item.movid === movid);
+    const removedItem = cartItems.find((item) => item.movimientoId === movimientoId);
     if (
       removedItem &&
-      !bandeja.some((item) => item.movid === removedItem.movid)
+      !bandeja.some((item) => item.movimientoId === removedItem.movimientoId)
     ) {
       setData((prevBandejas) => [...prevBandejas, removedItem]);
     }
@@ -132,19 +130,22 @@ const Bandeja = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {cartItems.map((item) => (
-                    <TableRow key={item.movid}>
+                  {cartItems.map((item) => {
+                    console.log(item);
+                    
+                    (
+                    <TableRow key={item.movimientoId}>
                       <TableCell align="center">{item.folio}</TableCell>
                       <TableCell align="center">{item.expediente}</TableCell>
                       <TableCell align="center">
                         <IconButton
-                          onClick={() => handleRemoveFromCart(item.movid)}
+                          onClick={() => handleRemoveFromCart(item.movimientoId)}
                         >
                           <CloseIcon />
                         </IconButton>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )} )}
                 </TableBody>
               </Table>
             </TableContainer>
