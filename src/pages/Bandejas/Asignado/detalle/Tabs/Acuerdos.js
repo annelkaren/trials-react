@@ -159,7 +159,7 @@ const Acuerdos = ({ general, isConsulta }) => {
             <Box display="flex" alignItems="center">
 
 
-                {item.etapaProcesal || item.tipoEntrada == 'Pieza' && (
+                { (item.etapaProcesal || item.tipoEntrada == 'Pieza') && (
                     <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
                 )}
 

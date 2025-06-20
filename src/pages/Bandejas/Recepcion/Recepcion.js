@@ -54,6 +54,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
         };
 
         onSave(bodyData);
+         onClose();
     }
 
 
