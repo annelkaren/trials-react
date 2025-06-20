@@ -1,7 +1,7 @@
 import { Grid, Tab, Tabs, Tooltip } from "@mui/material";
 import InfoIcon from '@mui/icons-material/Info';
 import Acciones from "../../../../components/Acciones/Acciones";
-import {  useState } from "react";
+import {  useEffect, useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General/General";
 import Historico from "./Tabs/Historico";
@@ -9,15 +9,33 @@ import Documentos from "./Tabs/Documentos";
 import Acuerdos from "./Tabs/Acuerdos";
 import Audiencias from "./Tabs/Audiencias";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import { useItem } from "../../../../components/ItemProvider/ItemContext";
+
 const Asignado = () => {
     const location = useLocation();
     const tabnav = location.state?.tabnav || 0;
     const isConsulta = location.state?.isConsulta || false;
-    
+    const { item, setItem } = useItem();
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
 
     const accion2 = () => navigate('/api/bandeja/asignados');
+
+    useEffect(() => {
+        item.searchPieza = false;
+        
+    return () => {
+      // Esto se ejecuta cuando el componente Asignado se desmonta.
+      // Esto sucede cuando:
+      // 1. El usuario navega a otra ruta.
+      // 2. El usuario recarga la página (el componente se desmonta antes de un remount).
+      if(item.searchPieza){
+        setItem({}); // Establece 'item' a null en el Provider
+      }
+     
+    };
+  }, []); 
+
 
     // Cambio de tab
     const handleTabChange = (event, newValue) => setTabValue(newValue);

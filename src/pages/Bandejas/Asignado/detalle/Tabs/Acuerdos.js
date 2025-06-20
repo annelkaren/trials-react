@@ -1,4 +1,4 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import RefreshButton from "../../../../../components/Button/RefreshButton";
 import ButtonAdd from "../../../../../components/Button/ButtonAdd";
 import { useNavigate } from "react-router-dom";
@@ -72,7 +72,6 @@ const Acuerdos = ({ general, isConsulta }) => {
 
     //funcion para dirigir a crear un acuerdo.
     const handleAddAcuerdos = () => {
-
 
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, isSentencia: false }

@@ -1,21 +1,10 @@
-import {
-    Box,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow
-  } from "@mui/material";
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
   import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
   import text from "../../../../assets/Glosario";
   import StyledTableRow from "../../../../shared/css/StylesTablesRows";
   
   const TableLibroGobierno = ({
     bandejas,
-    token,
-    loadBandejas,
     pageable,
     page,
     setPage,
@@ -23,7 +12,6 @@ import {
     setRowsPerPage,
     verExpediente
   }) => {
-  
   
     return (
       <Box sx={{ width: "100%" }}>

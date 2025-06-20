@@ -266,6 +266,8 @@ const TableBandejaAsignados = forwardRef(({
   }
 
   const verExpediente = (expediente) => {
+
+
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
       let data = { item: expediente, tabnav: 0 };

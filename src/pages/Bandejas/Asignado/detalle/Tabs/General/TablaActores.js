@@ -1,7 +1,5 @@
 import { useState, useContext } from "react";
-import {
-  Box, Paper, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, IconButton
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../../assets/Glosario";
@@ -151,12 +149,14 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
           personId={selectedPersonId}
           isDisabled={isDisabled}
         />
+
         <ModalRegistroPrueba
           open={openTipoPrueba}
           handleClose={handleClose}
           personId={selectedPersonId}
           item={item}
         />
+        
       </Box>
 
       <ConfirmationDialog

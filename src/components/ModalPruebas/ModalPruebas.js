@@ -8,7 +8,7 @@ import ConfirmationModal from '../Modal/ConfirmationModal';
 import { createAudienciaPrueba } from '../../shared/services/tipoPruebaService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
-export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, item }) => {
+export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     const [tiposPrueba, setTiposPrueba] = useState([]);
     const [materiasPericiales, setMateriasPericiales] = useState([]);
     const { getToken } = useContext(keycloakConf);  
@@ -63,9 +63,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
   };
   
     
-    const handleCancelClick = () => {
-      handleClose();
-    };
+    const handleCancelClick = () =>  handleClose();
 
     const handleFileChange = (event) => {
       const selectedFile = event.target.files[0];
@@ -98,7 +96,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
       };
   
       getTipoPruebas();
-    }, [token]);
+    }, []);
 
     useEffect(() => {
       const getMateriasPericiales = async () => {
@@ -111,7 +109,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
       };
   
       getMateriasPericiales();
-    }, [token]);
+    }, []);
 
     const handleConfirmSave = async () => {
       try {
