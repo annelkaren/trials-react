@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableRow, TextField, Tooltip, Typography } from "@mui/material";
+import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableRow, TextField,  Typography } from "@mui/material";
 import { useContext, useState } from "react";
 import { getDocumento } from "../../../../../Oficios/BandejaOficiosService";
 import keycloakConf from "../../../../../../../api/keycloakConf";
@@ -109,25 +109,31 @@ const General = ({
             {!isSentencia && (
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
-                        <InputLabel id="select-tipoAcuerdo-label">Tipos de acuerdo:</InputLabel>
-                        <Select
-                            labelId="select-acuerdo-label"
-                            name="general.tipoAcuerdo"
-                            value={formData?.general.tipoAcuerdo && tiposAcuerdos.length > 0 ? formData.general.tipoAcuerdo : ''}
-                            onChange={handleInputChange}
-                            label="Tipo de acuerdo"
+                        <Autocomplete
                             disabled={isDisabled}
-                            error={!!errors["general.tipoAcuerdo"]}
-
-                            required
-                        >
-                            {tiposAcuerdos.map((tipoAcuerdo) => (
-                                <MenuItem key={tipoAcuerdo.id} value={tipoAcuerdo.nombreAcuerdo}>
-                                    {tipoAcuerdo.nombreAcuerdo}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                        <FormHelperText >{errors["general.tipoAcuerdo"] || ''}</FormHelperText>
+                            options={tiposAcuerdos}
+                            getOptionLabel={(option) => option.nombreAcuerdo}
+                            value={tiposAcuerdos.find(tipoAcuerdo => tipoAcuerdo.nombreAcuerdo === formData?.general.tipoAcuerdo) || null}
+                            onChange={(event, newValue) => {
+                                handleInputChange({
+                                    target: {
+                                        name: "general.tipoAcuerdo",
+                                        value: newValue ? newValue.nombreAcuerdo : null
+                                    }
+                                });
+                            }}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    label="Tipos de acuerdo"
+                                    name="general.tipoAcuerdo"
+                                    variant="outlined"
+                                    error={!!errors["general.tipoAcuerdo"]}
+                                    helperText={errors["general.tipoAcuerdo"]}
+                                    required
+                                />
+                            )}
+                        />
                     </FormControl>
                 </Grid>
             )}
@@ -136,26 +142,35 @@ const General = ({
             {isSentencia && (
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
-                        <InputLabel id="select-tipoAcuerdo-label">Tipos de sentencia:</InputLabel>
-                        <Select
-                            labelId="select-acuerdo-label"
-                            name="general.tipoSentencia"
-                            value={formData?.general.tipoSentencia}
-                            onChange={handleInputChange}
-                            label="Tipo de sentencia"
-                            error={!!errors["general.tipoSentencia"]}
+                        <Autocomplete
                             disabled={isDisabled}
-                            required
-                        >
-
-                            <MenuItem key={1} value="SENTENCIA_DEFINITIVA">
-                                Definitiva
-                            </MenuItem>
-                            <MenuItem key={2} value="SENTENCIA_INTERLOCUTORIA">
-                                Interlocutora
-                            </MenuItem>
-
-                        </Select>
+                            options={[
+                                { value: "SENTENCIA_DEFINITIVA", label: "Definitiva" },
+                                { value: "SENTENCIA_INTERLOCUTORIA", label: "Interlocutora" }
+                            ]}
+                            getOptionLabel={(option) => option.label}
+                            value={[{ value: "SENTENCIA_DEFINITIVA", label: "Definitiva" },
+                            { value: "SENTENCIA_INTERLOCUTORIA", label: "Interlocutora" }].find(tipoSentencia => tipoSentencia.value === formData?.general.tipoSentencia) || null}
+                            onChange={(event, newValue) => {
+                                handleInputChange({
+                                    target: {
+                                        name: "general.tipoSentencia",
+                                        value: newValue ? newValue.value : null
+                                    }
+                                });
+                            }}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    label="Tipos de sentencia"
+                                    name="general.tipoSentencia"
+                                    variant="outlined"
+                                    error={!!errors["general.tipoSentencia"]}
+                                    helperText={errors["general.tipoSentencia"]}
+                                    required
+                                />
+                            )}
+                        />
                         <FormHelperText >{errors["general.tipoSentencia"] || ''}</FormHelperText>
                     </FormControl>
                 </Grid>
@@ -179,23 +194,31 @@ const General = ({
 
             <Grid item sm={4}>
                 <FormControl fullWidth variant="outlined">
-                    <InputLabel id="select-etapa-procesal-label">Etapas procesales:</InputLabel>
-                    <Select
-                        labelId="select-etapa-procesa-label"
-                        name="general.etapaProcesal"
-                        value={formData?.general.etapaProcesal && etapasProcesales.length > 0 ? formData.general.etapaProcesal : ''}
-                        onChange={handleInputChange}
-                        error={!!errors["general.etapaProcesal"]}
-                        label="Etapas procesales:"
-                        required
+                    <Autocomplete
                         disabled={isDisabled}
-                    >
-                        {etapasProcesales.map((etapaProcesal) => (
-                            <MenuItem key={etapaProcesal.id} value={etapaProcesal.etapaProcesal}>
-                                {etapaProcesal.etapaProcesal}
-                            </MenuItem>
-                        ))}
-                    </Select>
+                        options={etapasProcesales}
+                        getOptionLabel={(option) => option.etapaProcesal}
+                        value={etapasProcesales.find(etapaProcesal => etapaProcesal.etapaProcesal === formData?.general.etapaProcesal) || null}
+                        onChange={(event, newValue) => {
+                            handleInputChange({
+                                target: {
+                                    name: "general.etapaProcesal",
+                                    value: newValue ? newValue.etapaProcesal : null
+                                }
+                            });
+                        }}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                label="Etapas procesales"
+                                name="general.etapaProcesal"
+                                variant="outlined"
+                                error={!!errors["general.etapaProcesal"]}
+                                helperText={errors["general.etapaProcesal"]}
+                                required
+                            />
+                        )}
+                    />
                     <FormHelperText >{errors["general.etapaProcesal"] || ''}</FormHelperText>
                 </FormControl>
             </Grid>
@@ -261,32 +284,40 @@ const General = ({
             <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item sm={4}>
                     <FormControl fullWidth variant="outlined">
-                        <InputLabel id="select-tipo-resolucion-label">Tipo de Resolución:</InputLabel>
-                        <Select
-                            labelId="select-tipo-resolucion-label"
-                            name="general.tipoResolucion"
-                            value={formData?.general.tipoResolucion}
+                        <Autocomplete
                             disabled={isDisabled}
-                            onChange={handleInputChange}
-                            error={!!errors["general.tipoResolucion"]}
-                            label="Tipo Resolución:"
-                            required
-                        >
-
-                            <MenuItem key={1} value="CONDENATORIA">
-                                Condenatoria
-                            </MenuItem>
-                            <MenuItem key={2} value="OBSOLUTORIA">
-                                Obsolutoria
-                            </MenuItem>
-                            <MenuItem key={3} value="DECLARATIVA">
-                                Declarativa
-                            </MenuItem>
-                            <MenuItem key={4} value="IMPROCEDENTE">
-                                Improcedente
-                            </MenuItem>
-                        </Select>
-                        <FormHelperText >{errors["general.etapaProcesal"] || ''}</FormHelperText>
+                            options={[
+                                { value: "CONDENATORIA", label: "Condenatoria" },
+                                { value: "OBSOLUTORIA", label: "Obsolutoria" },
+                                { value: "DECLARATIVA", label: "Declarativa" },
+                                { value: "IMPROCEDENTE", label: "Improcedente" }
+                            ]}
+                            getOptionLabel={(option) => option.label}
+                            value={[{ value: "CONDENATORIA", label: "Condenatoria" },
+                            { value: "OBSOLUTORIA", label: "Obsolutoria" },
+                            { value: "DECLARATIVA", label: "Declarativa" },
+                            { value: "IMPROCEDENTE", label: "Improcedente" }].find(tipoResolucion => tipoResolucion.value === formData?.general.tipoResolucion) || null}
+                            onChange={(event, newValue) => {
+                                handleInputChange({
+                                    target: {
+                                        name: "general.tipoResolucion",
+                                        value: newValue ? newValue.value : null
+                                    }
+                                });
+                            }}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    label="Tipo de Resolución"
+                                    name="general.tipoResolucion"
+                                    variant="outlined"
+                                    error={!!errors["general.tipoResolucion"]}
+                                    helperText={errors["general.tipoResolucion"]}
+                                    required
+                                />
+                            )}
+                        />
+                        <FormHelperText >{errors["general.tipoResolucion"] || ''}</FormHelperText>
                     </FormControl>
                 </Grid>
 
