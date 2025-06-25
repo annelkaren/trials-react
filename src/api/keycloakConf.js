@@ -19,9 +19,16 @@ export const KeycloakProvider = ({ children }) => {
       const keycloakInstance = new Keycloak(keycloakConfig);
       try {
         const auth = await keycloakInstance.init({ onLoad: 'login-required' });
+        const isLitigante = keycloakInstance.hasRealmRole('LITIGANTE');
+
+        if (isLitigante) {
+          sessionStorage.clear();
+          keycloakInstance.logout({ redirectUri: window.location.origin });
+        }
+
         setKeycloak(keycloakInstance);
         setAuthenticated(auth);
-        if (auth) {
+        if (auth && !isLitigante) {
           console.log('Autenticado con éxito');
         } else {
           console.log('No autenticado');
