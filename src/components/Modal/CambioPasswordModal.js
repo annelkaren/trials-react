@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -6,18 +6,34 @@ import {
   DialogActions,
   TextField,
   Button,
+  IconButton,
+  InputAdornment,
 } from '@mui/material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
-const CambioPaswwordModal = ({ open, onClose }) => {
+const CambioPasswordModal = ({ open, onClose }) => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const { showSnackbar } = useSnackbar();
+  const buttonStyle = { textTransform: 'none' };
 
   const [errors, setErrors] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
   });
+
+  const [showPassword, setShowPassword] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
+
+  const togglePasswordVisibility = (field) => {
+    setShowPassword((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
 
   const validatePassword = (password) => {
     const hasMinLength = password.length >= 8;
@@ -53,54 +69,111 @@ const CambioPaswwordModal = ({ open, onClose }) => {
     setErrors(newErrors);
 
     if (alertMessages.length > 0) {
-      alert(alertMessages.join('\n'));
+      showSnackbar(alertMessages.join('\n'), "error");
     } else {
       console.log('Contraseña válida. Procediendo con actualización...');
-      // Aquí se colocaría la lógica con axios
-      onClose(); // Cierra el modal
+      handleClose(); // Solo cerramos si todo es válido
     }
   };
 
+  const handleClose = () => {
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setErrors({
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    });
+    setShowPassword({
+      current: false,
+      new: false,
+      confirm: false,
+    });
+    onClose(); // Se lo delegamos al padre
+  };
+
+  const renderPasswordField = (
+    label,
+    value,
+    onChange,
+    error,
+    helperText,
+    show,
+    toggle,
+    fieldId
+  ) => (
+    <TextField
+      fullWidth
+      type={show ? 'text' : 'password'}
+      label={label}
+      margin="normal"
+      value={value}
+      onChange={onChange}
+      error={Boolean(error)}
+      helperText={helperText}
+      InputProps={{
+        endAdornment: (
+          <InputAdornment position="end">
+            <IconButton onClick={() => toggle(fieldId)} edge="end">
+              {show ? <VisibilityOff /> : <Visibility />}
+            </IconButton>
+          </InputAdornment>
+        ),
+      }}
+    />
+  );
+
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+    <Dialog
+      open={open}
+      onClose={(event, reason) => {
+        if (reason !== 'backdropClick' && reason !== 'escapeKeyDown') {
+          handleClose();
+        }
+      }}
+      maxWidth="sm"
+      fullWidth
+    >
       <DialogTitle>Actualización de contraseña</DialogTitle>
       <DialogContent>
-        <TextField
-          fullWidth
-          type="password"
-          label="Contraseña actual"
-          margin="normal"
-          value={currentPassword}
-          onChange={(e) => setCurrentPassword(e.target.value)}
-          error={Boolean(errors.currentPassword)}
-          helperText={errors.currentPassword}
-        />
-        <TextField
-          fullWidth
-          type="password"
-          label="Nueva contraseña"
-          margin="normal"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          error={Boolean(errors.newPassword)}
-          helperText={errors.newPassword}
-        />
-        <TextField
-          fullWidth
-          type="password"
-          label="Repetir nueva contraseña"
-          margin="normal"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          error={Boolean(errors.confirmPassword)}
-          helperText={errors.confirmPassword}
-        />
+        {renderPasswordField(
+          'Contraseña actual',
+          currentPassword,
+          (e) => setCurrentPassword(e.target.value),
+          errors.currentPassword,
+          errors.currentPassword,
+          showPassword.current,
+          togglePasswordVisibility,
+          'current'
+        )}
+        {renderPasswordField(
+          'Nueva contraseña',
+          newPassword,
+          (e) => setNewPassword(e.target.value),
+          errors.newPassword,
+          errors.newPassword,
+          showPassword.new,
+          togglePasswordVisibility,
+          'new'
+        )}
+        {renderPasswordField(
+          'Repetir nueva contraseña',
+          confirmPassword,
+          (e) => setConfirmPassword(e.target.value),
+          errors.confirmPassword,
+          errors.confirmPassword,
+          showPassword.confirm,
+          togglePasswordVisibility,
+          'confirm'
+        )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} color="secondary">
+        <Button onClick={handleClose}  variant="outlined" className="button-close" style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}>
           Cancelar
         </Button>
-        <Button onClick={handleUpdate} color="primary" variant="contained">
+        <Button onClick={handleUpdate}  className="button-save"  variant="outlined" style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+          >
           Actualizar
         </Button>
       </DialogActions>
@@ -108,4 +181,4 @@ const CambioPaswwordModal = ({ open, onClose }) => {
   );
 };
 
-export default CambioPaswwordModal;
+export default CambioPasswordModal;

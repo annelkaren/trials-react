@@ -154,12 +154,11 @@ const Header = (props) => {
         >
           <MenuItem disabled>{userEmail}</MenuItem>
           <MenuItem disabled>{centroTrabajo}</MenuItem>
-          <MenuItem>   <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc' }} className="button-save" onClick={() => {
-              
-             
-            }}>
+          <MenuItem>   
+            <Button variant="text"  onClick={() => setOpenModalPassword(true) }>
               Cambiar contraseña
-            </Button></MenuItem>
+            </Button>
+          </MenuItem>
           <MenuItem>
             <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc' }} className="button-save" onClick={() => {
               logout();
