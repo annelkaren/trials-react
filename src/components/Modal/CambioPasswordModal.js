@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -9,8 +9,10 @@ import {
   IconButton,
   InputAdornment,
 } from '@mui/material';
-import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { Token, Visibility, VisibilityOff } from '@mui/icons-material';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { updatePassword } from '../../shared/services/PersonasService';
+import keycloakConf from '../../api/keycloakConf';
 
 const CambioPasswordModal = ({ open, onClose }) => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -18,6 +20,7 @@ const CambioPasswordModal = ({ open, onClose }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const { showSnackbar } = useSnackbar();
   const buttonStyle = { textTransform: 'none' };
+  const { getToken } = useContext(keycloakConf);
 
   const [errors, setErrors] = useState({
     currentPassword: '',
@@ -42,7 +45,7 @@ const CambioPasswordModal = ({ open, onClose }) => {
     return hasMinLength && hasLetter && hasNumber;
   };
 
-  const handleUpdate = () => {
+  const handleUpdate = async () => {
     const newErrors = {
       currentPassword: '',
       newPassword: '',
@@ -71,9 +74,37 @@ const CambioPasswordModal = ({ open, onClose }) => {
     if (alertMessages.length > 0) {
       showSnackbar(alertMessages.join('\n'), "error");
     } else {
+
+        try {
+            const token = getToken();
+            const data = { currentPassword, newPassword, confirmPassword  };
+            const response = await updatePassword(token, data);
+
+            if(response.status === 200){
+                showSnackbar("Contraseña actualizada correctamente.");
+            }else{
+                console.log(response);
+                
+            }
+            
+        } catch (error) {
+            console.log(error.response.data);
+            
+            if(error.response.data.message){
+                showSnackbar("Ha ocurrido un error", "error");
+            }else{
+                showSnackbar(error.response.data.message, "error");
+            }
+           
+            console.log(error);
+            
+        }
+        
+        
       console.log('Contraseña válida. Procediendo con actualización...');
       handleClose(); // Solo cerramos si todo es válido
     }
+
   };
 
   const handleClose = () => {
@@ -90,7 +121,7 @@ const CambioPasswordModal = ({ open, onClose }) => {
       new: false,
       confirm: false,
     });
-    onClose(); // Se lo delegamos al padre
+    onClose(); 
   };
 
   const renderPasswordField = (

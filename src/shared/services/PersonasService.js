@@ -30,3 +30,19 @@ export const fetchPersonalTurnado = async (token) => {
         throw error;
     }
 };
+
+export const updatePassword = async (token, data) => {
+    try {
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/changePassword`, data, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+
+        });
+        return response;
+    } catch (error) {
+        console.error('Error al actualizar la contraseña:', error);
+        throw error;
+    }
+};
