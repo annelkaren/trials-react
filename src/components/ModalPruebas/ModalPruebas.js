@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext, useRef } from 'react';
+import  { useEffect, useState, useContext, useRef } from 'react';
 import { Modal, Box, Typography, TextField, MenuItem, Select, InputLabel, FormControl, IconButton, Button } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { fetchTipoPruebas } from '../../shared/services/tipoPruebaService';
@@ -12,6 +12,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     const [tiposPrueba, setTiposPrueba] = useState([]);
     const [materiasPericiales, setMateriasPericiales] = useState([]);
     const { getToken } = useContext(keycloakConf);  
+    // eslint-disable-next-line no-unused-vars
     const [error, setError] = useState(null); 
     const token = getToken();
 
@@ -19,6 +20,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     const [file, setFile] = useState(null);
     const [openModal, setOpenModal] = useState(false);
     const [formData, setFormData] = useState([]);
+    // eslint-disable-next-line no-unused-vars
     const [showConfirmationModal, setShowConfirmationModal] = useState(false);
     const { showSnackbar } = useSnackbar();
 
@@ -96,6 +98,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
       };
   
       getTipoPruebas();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
@@ -109,11 +112,12 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
       };
   
       getMateriasPericiales();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const handleConfirmSave = async () => {
       try {
-        const response = await createAudienciaPrueba(token, formData, file);
+        await createAudienciaPrueba(token, formData, file);
         showSnackbar('Prueba registrada correctamente', 'success');
         setShowConfirmationModal(false);
         handleClose();

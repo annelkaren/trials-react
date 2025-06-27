@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import  { useEffect, useState } from 'react';
 import { Autocomplete, FormControl, FormControlLabel, FormHelperText,
     Grid, TextField, Checkbox } from '@mui/material';
 import { create, fetchById, update } from '../BloqueService';
@@ -30,6 +30,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
                 estado: 'ACTIVE',
             }))
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [onEdit, token]);
 
     const resetForm = () => {

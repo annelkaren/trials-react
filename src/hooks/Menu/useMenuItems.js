@@ -43,6 +43,7 @@ export default function useMenuItems() {
         }
 
         
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getToken]);
 
     const getPolicies = async () => {

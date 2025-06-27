@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useContext } from 'react';
-import { Modal, Box, Typography, TextField, Select, MenuItem, Checkbox, FormControlLabel, Button, FormControl, FormHelperText, Autocomplete, CircularProgress } from "@mui/material";
+import  { useEffect, useState, useContext } from 'react';
+import { Modal, Box, Typography, TextField, Checkbox, FormControlLabel, Button, FormControl, FormHelperText, Autocomplete, CircularProgress } from "@mui/material";
 import { getAllConceptos } from '../../shared/services/ConceptosService';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
@@ -75,6 +75,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
     setErrorPara(""); 
   };
 
+  /*
   const handleSpecifyTimeChange = (checked) => {
     setSpecifyTime(checked);
     if (!checked) {
@@ -86,7 +87,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       setTime('');
     }
   };
-
+*/
   const handleTimeChange = (e) => {
     const newValue = e.target.value;
     if (newValue >= 0 || newValue === '') {

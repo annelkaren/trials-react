@@ -1,5 +1,5 @@
 // src/pages/Juzgados/CRUD/AddJuzgado.js
-import React, { useState } from 'react';
+import  { useState } from 'react';
 
 const AddMaterias = ({ onAdd }) => {
   const [sdescription, setSdescription] = useState('');

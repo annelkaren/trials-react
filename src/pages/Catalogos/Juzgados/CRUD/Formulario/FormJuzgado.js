@@ -1,8 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import {
-  TextField, Grid, FormHelperText, FormControlLabel,
-  MenuItem, Select, InputLabel, FormControl, Checkbox
-} from '@mui/material';
+import  { useState, useEffect } from 'react';
+import { TextField, Grid, FormHelperText, FormControlLabel, MenuItem, Select, InputLabel, FormControl, Checkbox } from '@mui/material';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
@@ -52,6 +49,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       
     }
     
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, onAddJuzgado, juzgadoToEdit]);
 
   const getById = async () => {
@@ -106,7 +104,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
       const tiposJuicio = tipoJuiciosResponse
       .filter((tjr) => !tiposJuicios
-      .find((tjs) => (tjs.id == tjr.id)));
+      .find((tjs) => (tjs.id === tjr.id)));
 
       setTipoJuicio(tiposJuicio);
     } catch (error) {

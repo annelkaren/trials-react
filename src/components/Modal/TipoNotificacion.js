@@ -1,17 +1,7 @@
-import React, { useState, useEffect, useContext } from 'react';
+import  { useState, useEffect, useContext } from 'react';
 import {Modal as MuiModal, Box, Typography,
-  Divider,
-  Select,
-  MenuItem,
-  Checkbox,
-  FormControlLabel,
-  TextField,
-  Button,
-  IconButton,
-  Grid,
-  InputLabel,
-  FormControl
-} from '@mui/material';
+  Divider, Select, MenuItem, Checkbox, FormControlLabel, TextField, Button,
+  IconButton, Grid, InputLabel, FormControl } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import keycloakConf from '../../api/keycloakConf';
 import { getCorreoByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
@@ -29,6 +19,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
   const [tiposNotificacion, setTiposNotificacion] = useState([]);
   const [usarCorreoRegistrado, setUsarCorreoRegistrado] = useState(false);
   const [usarMismaDireccion, setUsarMismaDireccion] = useState(false);
+  // eslint-disable-next-line no-unused-vars
   const [domicilio, setDomicilio] = useState({});
   const [estados, setEstados] = useState([]);
   const [municipios, setMunicipios] = useState([]);
@@ -189,6 +180,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
       }
     };
     getCorreo();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usarCorreoRegistrado, personId, token]);
 
   useEffect(() => {
@@ -234,16 +226,8 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
     if (usarMismaDireccion && personId) {
       getDomicilio();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usarMismaDireccion, personId, token]);
-
-  const loadEstados = async () => {
-    try {
-      const estadosData = await fetchEstados(token);
-      setEstados(estadosData); 
-    } catch (error) {
-      console.error('Error al obtener los estados:', error);
-    }
-  };
 
   useEffect(() => {
     if (selectedEstado) {

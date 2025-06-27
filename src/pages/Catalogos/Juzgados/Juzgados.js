@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import JuzgadosTable from './CRUD/JuzgadosTable';
 import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
@@ -42,6 +42,7 @@ const Juzgados = () => {
 
   useEffect(() => {
     loadJuzgados();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken, page, rowsPerPage]);
 
   const handleDelete = (id) => {

@@ -9,7 +9,7 @@ import { useNumAcuerdoContext } from "./NumAcuerdoContext";
 import { useTooltipB } from "./TooltipContext";
 import InfoIcon from '@mui/icons-material/Info';
 
-const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
+const Breadcrumbs = ({ istitulo = false, type = "true" }) => {
   const location = useLocation();
   const pathnames = location.pathname.split("/").filter((x) => x);
   const { items } = useMenuItems();
@@ -18,7 +18,7 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const { numAcuerdo } = useNumAcuerdoContext();
   const { tooltipBTitle } = useTooltipB();
   const [bandTooltip, setBandTooltip] = useState(false);
-  
+
   useEffect(() => {
     setBandTooltip(false);
   }, [location.pathname]);
@@ -30,7 +30,7 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
       label: breadcrumbConfig[path] || path,
     };
   });
-  
+
 
   if (location.pathname !== "/home") {
     breadcrumbs.unshift({
@@ -43,17 +43,15 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     (breadcrumb) => breadcrumbConfig[breadcrumb.path]
   );
 
-  let currentModule = null;
   items.forEach((item) => {
-    
+
     const foundItem = item.items.find(
       (subItem) => subItem.path === location.pathname
     );
 
-    
 
     if (foundItem) {
-      currentModule = item;
+
       filteredBreadcrumbs.splice(1, 0, {
         path: item.path,
         label: item.displayName,
@@ -62,9 +60,9 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
       const basePath = item.items.find((subItem) =>
         location.pathname.includes(subItem.path)
       );
-      
+
       if (basePath) {
-        currentModule = item;
+
         filteredBreadcrumbs.splice(1, 0, {
           path: item.path,
           label: item.displayName,
@@ -77,7 +75,7 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     '/api/workflow/demanda/add',
     '/api/workflow/demanda/familiar'
   ];
-  
+
   if (juicioSeleccionado && validPaths.includes(location.pathname)) {
     filteredBreadcrumbs.push({
       path: `/api/workflow/demanda/${juicioSeleccionado.id}`,
@@ -110,10 +108,10 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
 
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}/${numAcuerdo}`,
-      label: 'Acuerdo' + ' ' + numAcuerdo,
+      label: `Acuerdo ${numAcuerdo}`,
     });
   }
-  
+
   if (location.pathname === '/api/bandeja/expediente/detalle') {
     filteredBreadcrumbs.length = 0;
     filteredBreadcrumbs.push({ path: '/api/bandeja/expediente/detalle', label: 'Detalle' });
@@ -125,21 +123,21 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
 
   if (location.pathname === '/api/agregar-participante') {
     filteredBreadcrumbs.push({
-      path: `/expediente/${expedienteSeleccionado}/api/agregar-participante`, 
-      label: `${expedienteSeleccionado} / Agregar participante`,  
+      path: `/expediente/${expedienteSeleccionado}/api/agregar-participante`,
+      label: `${expedienteSeleccionado} / Agregar participante`,
     });
   }
 
-  if(location.pathname === '/api/bandeja/expediente/agregarAcuerdo'){
+  if (location.pathname === '/api/bandeja/expediente/agregarAcuerdo') {
     let titulo = location?.state?.item?.acuerdoId ? 'Editar acuerdo' : 'Agregar acuerdo'
-    
+
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
       label: expedienteSeleccionado + " / " + titulo,
     });
   }
 
-  if(location.pathname === '/api/workflow/acuerdo/acuerdoNotificacion'){
+  if (location.pathname === '/api/workflow/acuerdo/acuerdoNotificacion') {
     filteredBreadcrumbs.push({
       path: `/api/bandeja/expediente/${expedienteSeleccionado}`,
       label: expedienteSeleccionado + " /  Notificaciones",
@@ -166,7 +164,7 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
 
   if (location.pathname === '/api/workflow/demanda/edit') {
     filteredBreadcrumbs.length = 0; // Esto limpia breadcrumbs previos
-  
+
     //elementos en el orden correcto:
     filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/entrada', label: 'Bandeja' });
@@ -206,13 +204,13 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     filteredBreadcrumbs.push({ path: '/api/workflow/documentoContenido', label: 'Editar oficio' });
   }
 
-  if(location.pathname == "/api/workflow/oficio"){
+  if (location.pathname === "/api/workflow/oficio") {
     const expediente = location?.state?.item?.expediente
-    if(expediente){
+    if (expediente) {
       filteredBreadcrumbs.splice(1, 2);
       filteredBreadcrumbs.push({
         path: `/api/workflow/oficio`,
-        label: expedienteSeleccionado ,
+        label: expedienteSeleccionado,
       });
     }
   }
@@ -220,9 +218,9 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
   const validateFields = (item, breadcrumb) => {
     let validate = item.path === breadcrumb.path;
     //Revisa si es la ruta dada para no agregarle link
-    if(breadcrumb.path === '/api/bandeja/entrada/correccion') return true;
-    if(breadcrumb.path === '/api/bandeja') return true;
-    if(breadcrumb.path === '/api/bandeja/expediente/detalle') return true;
+    if (breadcrumb.path === '/api/bandeja/entrada/correccion') return true;
+    if (breadcrumb.path === '/api/bandeja') return true;
+    if (breadcrumb.path === '/api/bandeja/expediente/detalle') return true;
 
     return validate;
   };
@@ -232,22 +230,18 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
     filteredBreadcrumbs.push({ path: '/', label: 'Inicio' });
     filteredBreadcrumbs.push({ path: '/api/bandeja', label: 'Bandeja' });
     filteredBreadcrumbs.push({ path: '/api/bandeja/audiencias', label: 'Audiencias' });
-    if(!bandTooltip) setBandTooltip(true);
+    if (!bandTooltip) setBandTooltip(true);
   }
 
-  if (type) {
+  // Si istitulo es verdadero, mostramos solo el título de la última sección
+  if (istitulo) {
     const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
+    return (
+      <Box>
+        <h3>{lastBreadcrumbLabel}</h3>
+      </Box>
+    );
   }
-
-      // Si istitulo es verdadero, mostramos solo el título de la última sección
-      if (istitulo) {
-        const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
-        return (
-          <Box>
-            <h3>{lastBreadcrumbLabel}</h3>
-          </Box>
-        );
-      }
 
   return (
     <Box sx={{ mb: 1.5, borderBottom: "1px solid #e0e0e0", pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -258,8 +252,8 @@ const Breadcrumbs = ({ istitulo = false, type ="true" }) => {
           );
 
           if (breadcrumb.path === 'menuItem') {
-            
-            
+
+
             return (<Typography key={breadcrumb.path}>{breadcrumb.label}</Typography>);
           }
 

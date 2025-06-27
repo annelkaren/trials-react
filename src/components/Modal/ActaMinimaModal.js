@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import  { useState, useRef } from "react";
 import { Modal, Box, Button, Typography, Grid, Card,
   CardContent, Tooltip, Radio, RadioGroup, FormControlLabel,
   FormControl, InputLabel, Select, MenuItem, TextField } from "@mui/material";
@@ -68,7 +68,7 @@ const ModalCrearActa = ({
 
     try {
       // Hacer la solicitud con el FormData
-      const response = await updateEstadoDomicilio(token, notificacionActa, file);
+      await updateEstadoDomicilio(token, notificacionActa, file);
       showSnackbar('Datos guardados con éxito', 'success');
       handleAceptar?.(notificacionActa);
       setModalOpen(false);
@@ -84,11 +84,6 @@ const ModalCrearActa = ({
     link.href = window.URL.createObjectURL(blob);
     link.download = file.name || "documento.pdf";
     link.click();
-  };
-
-  const handleConfirmDelete = () => {
-    setFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = null;
   };
 
   const handleCloseDialog = () => setModalOpen(false);;

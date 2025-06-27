@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState, useContext } from 'react';
 import SalaTable from './CRUD/SalaTable';
 import { fetchSalas, deleteSalas } from './SalasService';
 import KeycloakConf from '../../../api/keycloakConf';
@@ -42,6 +42,7 @@ const Salas = () => {
 
   useEffect(() => {
     loadSalas();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken, page, rowsPerPage]);
 
   const handleDelete = (id) => {

@@ -1,4 +1,4 @@
-import * as React from 'react';
+
 import Grid from '@mui/material/Grid';
 import List from '@mui/material/List';
 import Card from '@mui/material/Card';
@@ -9,6 +9,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
+import { useEffect, useState } from 'react';
 
 function not(a, b) {
   return a.filter((value) => b.indexOf(value) === -1);
@@ -25,14 +26,14 @@ function union(a, b) {
 export default function SelectAllTransferList(
   properties
 ) {
-  const [checked, setChecked] = React.useState([]);
-  const [left, setLeft] = React.useState([]);
-  const [right, setRight] = React.useState([]); 
+  const [checked, setChecked] = useState([]);
+  const [left, setLeft] = useState([]);
+  const [right, setRight] = useState([]); 
 
   const leftChecked = intersection(checked, left);
   const rightChecked = intersection(checked, right);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setRight(properties.tipoJuicioSelected);
     if ('materiaId' in properties && properties.materiaId && Object.keys(properties.materiaId).length > 0){
       let arrayLeft = properties.itemList
@@ -42,6 +43,7 @@ export default function SelectAllTransferList(
     }else{
       setLeft(properties.itemList);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [properties.materiaId, properties.itemList]);
 
   const handleToggle = (value) => () => {

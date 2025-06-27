@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
   Select, MenuItem, InputLabel, Grid, TextField,
@@ -64,6 +64,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
         estado: 'ACTIVE',
       }));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onEdit, token]);
 
   const getById = async () => {
@@ -228,12 +229,6 @@ const FormSala = ({ token, onAdd, onEdit }) => {
     }));
   };
 
-  const handleEstadoChange = (event) => {
-    setFormData(prevFormData => ({
-      ...prevFormData,
-      estado: event.target.value
-    }));
-  };
 
   const handleCancel = () => {
     // Verificar si alguno de los campos de juez, juzgado o bloque están modificados

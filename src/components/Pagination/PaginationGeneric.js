@@ -1,17 +1,9 @@
-import React from 'react';
 import {TablePagination} from '@mui/material';
 
-export default function PaginationGeneric({ 
-    pageable,
-    page,
-    setPage,
-    rowsPerPage,
-    setRowsPerPage,
-  }) {
+export default function PaginationGeneric({ pageable, page, setPage,
+    rowsPerPage,  setRowsPerPage }) {
     
-    const handleChangePage = (event, newPage) => {
-        setPage(newPage);
-    };
+    const handleChangePage = (event, newPage) => setPage(newPage);
     
       const handleChangeRowsPerPage = (event) => {
         setRowsPerPage(parseInt(event.target.value, 10));

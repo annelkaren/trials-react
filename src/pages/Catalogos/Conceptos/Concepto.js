@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState, useContext } from 'react';
 import keycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
@@ -43,6 +43,7 @@ export default function Concepto() {
 
     useEffect(() => {
         loadConceptos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getToken, page, rowsPerPage]);
 
     const handleRefresh = () => {

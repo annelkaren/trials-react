@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import  { useState, useContext, useEffect } from 'react';
 import { Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
   TableHead, TableRow, IconButton, TextField, Divider, Chip, FormControl, Popover, Modal, InputLabel
 } from '@mui/material';
@@ -192,6 +192,7 @@ const Calendarios = () => {
   useEffect(() => {
     fetchEventosGenerales();
     fetchEventosOficialiaComun();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const getMarkedDays = () => {

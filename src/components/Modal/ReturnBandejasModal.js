@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useContext } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
 import keycloakConf from "../../api/keycloakConf";
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchDevolverABandeja } from '../../pages/Bandejas/Devueltos/BandejaDevueltosService';
@@ -20,6 +19,7 @@ const style = {
 
 const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, handleRefresh }) => {
     const [motivoPersonalizado, setMotivoPersonalizado] = useState('');
+    // eslint-disable-next-line no-unused-vars
     const [motivo, setMotivo] = useState('');
     const [destino, setDestino] = useState('');
     const [isLoading, setIsLoading] = useState(false);

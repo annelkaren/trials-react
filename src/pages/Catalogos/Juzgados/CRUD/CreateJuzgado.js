@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import  { useContext } from 'react';
 import FormJuzgado from './Formulario/FormJuzgado';
 import KeycloakConf from '../../../../api/keycloakConf';
 

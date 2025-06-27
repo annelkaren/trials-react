@@ -41,6 +41,7 @@ const Header = (props) => {
     if (sessionStorage.getItem("centroTrabajo") == null) {
       getCentrosDeTrabajo();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const getCentrosDeTrabajo = async () => {

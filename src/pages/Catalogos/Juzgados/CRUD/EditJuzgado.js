@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import  { useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom'; 
 import FormJuzgado from './Formulario/FormJuzgado'; 
 import KeycloakConf from '../../../../api/keycloakConf';
