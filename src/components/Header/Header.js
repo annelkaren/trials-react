@@ -7,6 +7,7 @@ import keycloakConf from '../../api/keycloakConf';
 import Drawer from '@mui/material/Drawer';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuPJEP from '../Menu/Menu';
+import CambioPaswwordModal from '../Modal/CambioPasswordModal';
 
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
   backgroundColor: '#f5f5f5',
@@ -15,6 +16,8 @@ const StyledAppBar = styled(AppBar)(({ theme }) => ({
   marginLeft: 240,
   boxShadow: '0 5px 5px rgba(87, 40, 141, 0.1)'
 }));
+
+
 
 const Header = (props) => {
   const { getToken, logout } = useContext(keycloakConf);
@@ -32,7 +35,8 @@ const Header = (props) => {
   const { window } = props;
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [isClosing, setIsClosing] = React.useState(false);
-
+  const [openModalPassword, setOpenModalPassword] = useState(false);
+ 
   useEffect(() => {
     if (sessionStorage.getItem("centroTrabajo") == null) {
       getCentrosDeTrabajo();
@@ -85,7 +89,7 @@ const Header = (props) => {
   );
   // Remove this const when copying and pasting into your project.
   const container = window !== undefined ? () => window().document.body : undefined;
-  return (
+  return (<>
     <StyledAppBar position="fixed">
       <Drawer
         PaperProps={{
@@ -150,6 +154,11 @@ const Header = (props) => {
         >
           <MenuItem disabled>{userEmail}</MenuItem>
           <MenuItem disabled>{centroTrabajo}</MenuItem>
+          <MenuItem>   
+            <Button variant="text"  onClick={() => setOpenModalPassword(true) }>
+              Cambiar contraseña
+            </Button>
+          </MenuItem>
           <MenuItem>
             <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc' }} className="button-save" onClick={() => {
               logout();
@@ -162,6 +171,9 @@ const Header = (props) => {
         </Menu>
       </Toolbar>
     </StyledAppBar>
+        <CambioPaswwordModal open={ openModalPassword } onClose={ () => setOpenModalPassword(false) } />
+    </>
+
   );
 };
 
