@@ -39,7 +39,7 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
         if (Object.keys(validationErrors).length === 0) {
             try {
                 const token = getToken();
-                const response = await fetchCarpetaActorDemandado(token, {
+                await fetchCarpetaActorDemandado(token, {
                     numExpediente: formData.numeroExpediente,
                     year: formData.anioExpediente,
                 });

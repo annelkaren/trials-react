@@ -1,11 +1,10 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import {
   TextField,
   Divider,
   Select,
   Typography,
   Grid,
-  Button,
   Box,
 } from "@mui/material";
 import DigitalizarDemanda from "../../../RegistrosAntiguos/DigitalizarDemanda";
@@ -13,11 +12,10 @@ import DigitalizarDemanda from "../../../RegistrosAntiguos/DigitalizarDemanda";
 export default function FormSentenciaPublica({
   formData,
   setFormData,
-  errors,
   setErrorMessages,
-  setIsButtonCuestionario,
   setIsButtonArchivo,
 }) {
+  // eslint-disable-next-line no-unused-vars
   const [isPenal, setIsPenal] = useState(false); //Usar para mostrar penal
 
   const handleChange = (e) => {
@@ -26,7 +24,7 @@ export default function FormSentenciaPublica({
       ...prevData,
       [name]: value
     }));
-    if(name == "fechaResolucion")
+    if(name === "fechaResolucion")
       setErrorMessages({});
   };
 
