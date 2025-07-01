@@ -1,17 +1,5 @@
-import React from 'react';
-import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tooltip,
-  IconButton,
-  Stack
-} from '@mui/material';
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Tooltip, IconButton, Stack } from '@mui/material';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
 import CheckIcon from '@mui/icons-material/Check'; 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Modal, Box, Typography, RadioGroup, FormControlLabel, Radio, Button } from "@mui/material";
 import { diferirAudiencia } from '../../shared/AudienciasService';

@@ -24,24 +24,18 @@ const iconMapping = {
   Transferencia: <OutboxIcon style={{ color: '#636569' }} />
 };
 
-const drawerWidth = 240;
-
 const Menu = () => {
   const { items, cargando } = useMenuItems();
   const location = useLocation();
   const [expandedSection, setExpandedSection] = useState(null);
   const [selectedItem, setSelectedItem] = useState(location.pathname);
 
-  const handleSectionClick = (sectionName) => {
-    setExpandedSection(sectionName === expandedSection ? null : sectionName);
-  };
+  const handleSectionClick = (sectionName) => setExpandedSection(sectionName === expandedSection ? null : sectionName);
 
-  const handleItemClick = (path) => {
-    setSelectedItem(path);
-  };
+  const handleItemClick = (path) => setSelectedItem(path);
 
   return (
-    <Box >
+    <Box>
       <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
         <img src={logoPJ} alt="Logo" style={{ maxWidth: '80%', height: 'auto' }} />
       </Box>

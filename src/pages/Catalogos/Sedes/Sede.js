@@ -40,6 +40,7 @@ const Sede = () => {
 
   useEffect(() => {
     loadList();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken, page, rowsPerPage]);
 
 

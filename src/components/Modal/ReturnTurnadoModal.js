@@ -46,6 +46,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
 
       obtenerMotivos();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const handleSaveSuccess = () => {
@@ -59,7 +60,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
     try {
       const token = getToken();
       const motivoFinal = motivo === 'Otro' ? motivoPersonalizado : motivo;
-      const devueltoOficialia = hasRole("OFICIAL_MAYOR") && isInterno == false;
+      const devueltoOficialia = hasRole("OFICIAL_MAYOR") && isInterno === false;
       await createMotivoDevolucion(token, motivoFinal, documentoId, devueltoOficialia);
       handleSave(motivoFinal);
       handleSaveSuccess(); 
@@ -83,7 +84,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
       <Box sx={style}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
-            { hasRole("OFICIAL_MAYOR") && isInterno == false ? 'Devolver a oficialia'  : 'Devolver turnado' } 
+            { hasRole("OFICIAL_MAYOR") && isInterno === false ? 'Devolver a oficialia'  : 'Devolver turnado' } 
           </Typography>
           <IconButton onClick={() => {
               handleClose();

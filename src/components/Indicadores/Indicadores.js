@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext, forwardRef, useImperativeHandle  } from 'react';
+import { useEffect, useState, useContext, forwardRef, useImperativeHandle  } from 'react';
 import { fetchIndicadores } from '../../shared/services/DocumentoService';
 import keycloakConf from '../../api/keycloakConf';
 import { Box, Paper, CircularProgress, Grid, Stack } from '@mui/material';
@@ -50,13 +50,10 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
     };
 
     // Exponer la función loadIndicadores al componente padre
-    useImperativeHandle(ref, () => ({
-        loadIndicadores
-    }));
+    useImperativeHandle(ref, () => ({  loadIndicadores }));
 
-    useEffect(() => {
-        loadIndicadores();
-    }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => {  loadIndicadores();}, []);
 
     if (!indicadores) {
         return (

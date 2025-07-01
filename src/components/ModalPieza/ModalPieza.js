@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState, useContext } from 'react';
 import { Modal, Box, Typography, TextField, Select, MenuItem, Autocomplete, Button, FormControl, FormHelperText, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { fetchPiezas } from '../../shared/services/CarpetaService';
 import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
@@ -77,6 +77,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       setSelectedPieza("");
       setNumPieza("");
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, token]); 
 
   const getNumeroPieza = async (clavePieza) => {

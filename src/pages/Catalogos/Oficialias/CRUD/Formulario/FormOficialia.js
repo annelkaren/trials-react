@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import {
   TextField, Chip, Box, Grid, FormHelperText, MenuItem,
   Select, InputLabel, FormControl, Autocomplete, FormLabel,
@@ -45,7 +45,6 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const [tipos, setTipoOficialias] = useState([]);
   const [materiaToAdd, setMateriaToAdd] = useState('');
   const [juzgadosSeleccionados, setJuzgadosSeleccionados] = useState([]);
-  const [tipoDocumentoSeleccionado, setTipoDocumentoSeleccionado] = useState([]);
   const [tiposDocumentosSeleccionados, setTiposDocumentosSeleccionados] = useState([]);
   const [tiposDocumentos, setTiposDocumentos] = useState([]);
 
@@ -90,6 +89,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
         estado: 'ACTIVE',
       }));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, oficialiaToEdit]);
 
   useEffect(() => {

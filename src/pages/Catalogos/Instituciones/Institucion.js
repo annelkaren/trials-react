@@ -28,6 +28,7 @@ const Institucion = () => {
 
     useEffect(() => {
         loadInstituciones(); 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [getToken, page, rowsPerPage]);
 
     const loadInstituciones = async (query = "") => {

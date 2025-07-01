@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { findAll, remove } from './BloqueService';
 import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
@@ -39,6 +39,7 @@ const Bloque = () => {
 
   useEffect(() => {
     loadList();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken, page, rowsPerPage]);
 
   const handleDelete = (id) => {

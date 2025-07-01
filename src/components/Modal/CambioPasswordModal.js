@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import  { useContext, useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -9,7 +9,7 @@ import {
   IconButton,
   InputAdornment,
 } from '@mui/material';
-import { Token, Visibility, VisibilityOff } from '@mui/icons-material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { updatePassword } from '../../shared/services/PersonasService';
 import keycloakConf from '../../api/keycloakConf';
@@ -34,9 +34,7 @@ const CambioPasswordModal = ({ open, onClose }) => {
     confirm: false,
   });
 
-  const togglePasswordVisibility = (field) => {
-    setShowPassword((prev) => ({ ...prev, [field]: !prev[field] }));
-  };
+  const togglePasswordVisibility = (field) => setShowPassword((prev) => ({ ...prev, [field]: !prev[field] }));
 
   const validatePassword = (password) => {
     const hasMinLength = password.length >= 8;
@@ -88,8 +86,7 @@ const CambioPasswordModal = ({ open, onClose }) => {
             }
             
         } catch (error) {
-            console.log(error.response.data);
-            
+           
             if(error.response.data.message){
                 showSnackbar("Ha ocurrido un error", "error");
             }else{

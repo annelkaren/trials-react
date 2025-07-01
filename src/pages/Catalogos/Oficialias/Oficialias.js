@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState, useContext } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
 import { fetchOficialias, deleteOficialia, updateOficialia } from './OficialiasService';
 import KeycloakConf from '../../../api/keycloakConf';
@@ -80,6 +80,7 @@ const Oficialias = () => {
 
   useEffect(() => {
     loadOficialias();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken, page, rowsPerPage]);
 
   const handleDelete = async (oficialia) => {

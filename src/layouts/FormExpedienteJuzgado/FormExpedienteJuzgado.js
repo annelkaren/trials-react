@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import  { useState, useEffect, useContext } from 'react';
 import { FormControl, Grid, Button, TextField, Autocomplete } from '@mui/material';
 import keycloakConf from '../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
@@ -15,6 +15,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
 
   useEffect(() => {
     loadJuzgados();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken]);
 
   const loadJuzgados = async () => {
@@ -66,6 +67,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         handleValidate();
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditAmparo, handleValidate]);
 
   return (

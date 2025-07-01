@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import moment from "moment";
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -63,7 +63,7 @@ const CalendarComponent = ({ events }) => {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px' }}>
           <div>
-            <Button type="button" variant="contained" className="button-save" onClick={filterWithDay} variant="contained" className="button-save">Día</Button>
+            <Button type="button" variant="contained" className="button-save" onClick={filterWithDay} >Día</Button>
           </div>
           <div>
             <Button type="button" variant="contained" className="button-save" onClick={filterWithWeek}>Semana</Button>

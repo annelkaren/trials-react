@@ -1,16 +1,8 @@
-import React, { useState, useEffect, useContext } from 'react';
-import {Modal as MuiModal, Box, Typography,
-  Divider,
-  Select,
-  MenuItem,
-  Checkbox,
-  FormControlLabel,
-  TextField,
-  Button,
-  IconButton,
-  Grid,
-  InputLabel,
-  FormControl
+import { useState, useEffect, useContext } from 'react';
+import {
+  Modal as MuiModal, Box, Typography,
+  Divider, Select, MenuItem, Checkbox, FormControlLabel, TextField, Button,
+  IconButton, Grid, InputLabel, FormControl
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import keycloakConf from '../../api/keycloakConf';
@@ -21,35 +13,36 @@ import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchEstados } from '../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService';
 import { createNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
-import { useNavigate } from 'react-router-dom'; 
-
-const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => {
+import { useNavigate } from 'react-router-dom';
+import MapaGoogle from '../MapaGoogle/MapaGoogle';
+const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) => {
   const [metodo, setMetodo] = useState('');
   const [correo, setCorreo] = useState('');
   const [tiposNotificacion, setTiposNotificacion] = useState([]);
   const [usarCorreoRegistrado, setUsarCorreoRegistrado] = useState(false);
   const [usarMismaDireccion, setUsarMismaDireccion] = useState(false);
+  // eslint-disable-next-line no-unused-vars
   const [domicilio, setDomicilio] = useState({});
   const [estados, setEstados] = useState([]);
   const [municipios, setMunicipios] = useState([]);
   const [selectedEstado, setSelectedEstado] = useState('');
   const [selectedMunicipio, setSelectedMunicipio] = useState('');
   const navigate = useNavigate();
-  
+
   const notificacion = {
     personId,
     metodo: '',
-    correo:'',
+    correo: '',
     estadoRepublica: selectedEstado,
-    ciudad:'',
-    calle:'',
-    latitud:'',
-    longitud:'',
-    codigoPostal:'',
+    ciudad: '',
+    calle: '',
+    latitud: '',
+    longitud: '',
+    codigoPostal: '',
     municipio: selectedMunicipio,
-    colonia:'',
-    exterior:'',
-    interior:'',
+    colonia: '',
+    exterior: '',
+    interior: '',
     idDomicilio: null,
     usarCorreoRegistrado: false,
   }
@@ -65,14 +58,15 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
   const [idDomicilio, setIdDomicilio] = useState('');
 
 
-  const { showSnackbar } = useSnackbar(); 
+  const { showSnackbar } = useSnackbar();
   const { getToken } = useContext(keycloakConf);
-  const token = getToken(); 
+  const token = getToken();
 
   useEffect(() => {
     const loadEstados = async () => {
       try {
         const estadosData = await fetchEstados(token);
+
         setEstados(estadosData);
       } catch (error) {
         console.error('Error al obtener los estados:', error);
@@ -118,31 +112,31 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
     }
   };
 
-  const handleSave = async() => {
-  notificacion.metodo = metodo;
-  notificacion.correo = correo;
-  notificacion.estadoRepublica = selectedEstado;
-  notificacion.ciudad = ciudad;
-  notificacion.calle = calle;
-  notificacion.latitud = latitud;
-  notificacion.longitud = longitud;
-  notificacion.codigoPostal = codigoPostal;
-  notificacion.municipio = selectedMunicipio;
-  notificacion.colonia = colonia;
-  notificacion.exterior = exterior;
-  notificacion.interior = interior;
-  notificacion.idDomicilio = idDomicilio;
-  notificacion.usarCorreoRegistrado = usarCorreoRegistrado;
+  const handleSave = async () => {
+    notificacion.metodo = metodo;
+    notificacion.correo = correo;
+    notificacion.estadoRepublica = selectedEstado;
+    notificacion.ciudad = ciudad;
+    notificacion.calle = calle;
+    notificacion.latitud = latitud;
+    notificacion.longitud = longitud;
+    notificacion.codigoPostal = codigoPostal;
+    notificacion.municipio = selectedMunicipio;
+    notificacion.colonia = colonia;
+    notificacion.exterior = exterior;
+    notificacion.interior = interior;
+    notificacion.idDomicilio = idDomicilio;
+    notificacion.usarCorreoRegistrado = usarCorreoRegistrado;
 
-  try {
-    await createNotificacion(token, notificacion);
-    showSnackbar('Notificación creada exitosamente.', 'success');
-    handleClose();
-    navigate("/api/bandeja/expediente/", { state: { item } });
-  } catch (error) {
-    console.error('Error al guardar la notificación:', error);
-    showSnackbar('Error al crear la notificación.', 'error');
-  }
+    try {
+      await createNotificacion(token, notificacion);
+      showSnackbar('Notificación creada exitosamente.', 'success');
+      handleClose();
+      navigate("/api/bandeja/expediente/", { state: { item } });
+    } catch (error) {
+      console.error('Error al guardar la notificación:', error);
+      showSnackbar('Error al crear la notificación.', 'error');
+    }
     handleClose();
   };
 
@@ -189,6 +183,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
       }
     };
     getCorreo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usarCorreoRegistrado, personId, token]);
 
   useEffect(() => {
@@ -234,16 +229,8 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
     if (usarMismaDireccion && personId) {
       getDomicilio();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usarMismaDireccion, personId, token]);
-
-  const loadEstados = async () => {
-    try {
-      const estadosData = await fetchEstados(token);
-      setEstados(estadosData); 
-    } catch (error) {
-      console.error('Error al obtener los estados:', error);
-    }
-  };
 
   useEffect(() => {
     if (selectedEstado) {
@@ -258,21 +245,21 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item}) => 
           console.error('Error al obtener los municipios:', error);
         }
       };
-  
+
       loadMunicipios();
     } else {
       setMunicipios([]);
     }
   }, [selectedEstado, token, estados]);
 
-useEffect(() => {
-  if (!selectedEstado) {
-    setSelectedEstado('');
-    setSelectedMunicipio('');
-  }
-}, [selectedEstado]);
-  
- 
+  useEffect(() => {
+    if (!selectedEstado) {
+      setSelectedEstado('');
+      setSelectedMunicipio('');
+    }
+  }, [selectedEstado]);
+
+
   return (
     <MuiModal
       open={open}
@@ -280,208 +267,199 @@ useEffect(() => {
       aria-labelledby="modal-title"
       aria-describedby="modal-description"
     >
-      <Box sx={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', bgcolor: 'white', borderRadius: '8px', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-          p: 4,
-          width: metodo === 2 ? '1000px' : '600px',
-          maxWidth: '90%',
-          overflow: 'auto',
-        }}
-      >
-        {/* Encabezado */}
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
-            Notificación
-          </Typography>
-          <IconButton onClick={handleClose}>
-            <CloseIcon />
-          </IconButton>
-        </Box>
-        <Divider sx={{ my: 2 }} />
+      <Box sx={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        bgcolor: 'white',
+        borderRadius: 2,
+        boxShadow: 24,
+        width: metodo === 2 ? '98vw' : 600,
+        maxWidth: metodo === 2 ? '98vw' : '100%',
+        height: metodo === 2 ? '80vh' : 'auto',
+        maxHeight: metodo === 2 ? '80vh' : 600,
+        display: 'flex',
+        flexDirection: 'column',
+      }}>
 
-        {/* Selección de método */}
-        {metodo !== 2 && (
-          <Box sx={{ mt: 2 }}>
-            <Typography variant="body1">Método:</Typography>
-            <Select
-              value={metodo}
-              onChange={handleMethodChange}
-              fullWidth
-              sx={{ mt: 1 }}
-              disabled={isDisabled}
-            >
-            {tiposNotificacion.map((tipo) => (
-              <MenuItem key={tipo.ordinal} value={tipo.ordinal}>{tipo.descripcion}</MenuItem>
-            ))}
-            </Select>
+        {/* Scrollable Content */}
+        <Box sx={{ p: 4, overflowY: 'auto', flex: 1 }}>
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Typography variant="h6" fontWeight="bold">Notificación</Typography>
+            <IconButton onClick={handleClose}><CloseIcon /></IconButton>
           </Box>
-        )}
+          <Divider sx={{ my: 2 }} />
 
-        {/* Contenido específico por método */}
-        {metodo === 1 && (
-          <>
-            <FormControlLabel 
-              control={<Checkbox checked={usarCorreoRegistrado} onChange={handleCheckboxChange} />}
-              label="Utilizar el correo registrado del actor"
-              sx={{marginBottom: 2 }}
-            />
-            
-            <Typography variant="body1" sx={{ mt: 2 }}>
-              Ingresar correo:
-            </Typography>
-            <TextField
-              value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
-              fullWidth
-              sx={{ mt: 1 }}
-            />
-          </>
-        )}
-
-        {/*Solo si se selecciona Domicilio */}
-        {metodo === 2 && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', mt: 2, width: '100%' }}>
-            <Grid container spacing={2}>
-              {/* Columna 1 */}
-              <Grid item xs={12} md={4}>
-                <Typography variant="body1">Método:</Typography>
-                <Select
-                  value={metodo}
-                  onChange={handleMethodChange}
-                  fullWidth
-                  sx={{ mt: 1 }}
-                >
+          {/* Método */}
+          {metodo !== 2 && (
+            <Box sx={{ mt: 2 }}>
+              <Typography variant="body1">Método:</Typography>
+              <Select
+                value={metodo}
+                onChange={handleMethodChange}
+                fullWidth
+                sx={{ mt: 1 }}
+                disabled={isDisabled}
+              >
                 {tiposNotificacion.map((tipo) => (
                   <MenuItem key={tipo.ordinal} value={tipo.ordinal}>{tipo.descripcion}</MenuItem>
-                ))} 
-                </Select>
+                ))}
+              </Select>
+            </Box>
+          )}
 
-                <FormControl fullWidth sx={{ mt:2, mb: 2 }}>
-                  <InputLabel>Estado</InputLabel>
-                  <Select
-                    value={selectedEstado}
-                    onChange={(e) => {
-                      const estadoSeleccionado = e.target.value;
-                      setSelectedEstado(estadoSeleccionado);
-                    }}
-                    label="Estado"
-                  >
-                    {estados.map((estado) => (
-                      <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+          {/* Correo */}
+          {metodo === 1 && (
+            <>
+              <FormControlLabel
+                control={<Checkbox checked={usarCorreoRegistrado} onChange={handleCheckboxChange} />}
+                label="Usar correo registrado"
+              />
+              <TextField
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                label="Correo electrónico"
+                fullWidth
+              />
+            </>
+          )}
 
-                <TextField value={ciudad}
-                onChange={(e) => setCiudad(e.target.value)}
-                label="Ciudad" fullWidth sx={{ mb: 2 }} />
+          {/* Domicilio */}
+          {metodo === 2 && (
+            <>
+              <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth>
+                    <InputLabel>Método</InputLabel>
+                    <Select
+                      value={metodo}
+                      label="Método"
+                      onChange={handleMethodChange}
+                      disabled={isDisabled}
+                    >
+                      {tiposNotificacion.map((tipo) => (
+                        <MenuItem key={tipo.ordinal} value={tipo.ordinal}>{tipo.descripcion}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
 
-                <TextField 
-                value={calle}
-                onChange={(e) => setCalle(e.target.value)}
-                label="Calle" 
-                fullWidth sx={{ mb: 2 }} />
+                <Grid item xs={12} sm={6}>
+                  <FormControlLabel
+                    control={<Checkbox checked={usarMismaDireccion} onChange={handleCheckboxChangeDireccion} />}
+                    label="Misma dirección del participante"
+                  />
+                </Grid>
 
-                <TextField 
-                value={latitud}
-                onChange={(e) => setLatitud(e.target.value)}
-                label="Latitud" 
-                fullWidth sx={{ mb: 2 }} />
+                <Grid item xs={12} sm={6} md={4}>
+                  <FormControl fullWidth>
+                    <InputLabel>Estado</InputLabel>
+                    <Select
+                      value={selectedEstado}
+                      onChange={(e) => setSelectedEstado(e.target.value)}
+                      label="Estado"
+                    >
+                      {estados.map((estado) => (
+                        <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  <FormControl fullWidth sx={{ mt: 2 }}>
+                    <InputLabel>Municipio</InputLabel>
+                    <Select
+                      value={selectedMunicipio}
+                      onChange={(e) => setSelectedMunicipio(e.target.value)}
+                      label="Municipio"
+                    >
+                      {municipios.map((mun) => (
+                        <MenuItem key={mun.id} value={mun.name}>{mun.name}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  <TextField
+                    value={ciudad}
+                    onChange={(e) => setCiudad(e.target.value)}
+                    label="Ciudad"
+                    fullWidth sx={{ mt: 2 }}
+                  />
+                </Grid>
+
+                <Grid item xs={12} sm={6} md={4}>
+
+                  <TextField
+                    value={calle}
+                    onChange={(e) => setCalle(e.target.value)}
+                    label="Calle"
+                    fullWidth sx={{ mb: 2 }}
+                  />
+
+                  <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' }, mb: 2 }}>
+                    <TextField
+                      value={exterior}
+                      onChange={(e) => setExterior(e.target.value)}
+                      label="No. Exterior"
+                      fullWidth
+                    />
+                    <TextField
+                      value={interior}
+                      onChange={(e) => setInterior(e.target.value)}
+                      label="No. Interior"
+                      fullWidth
+                    />
+                  </Box>
+
+                  <TextField
+                    value={colonia}
+                    onChange={(e) => setColonia(e.target.value)}
+                    label="Colonia"
+                    fullWidth sx={{ mb: 2 }}
+                  />
+
+                </Grid>
+
+                <Grid item xs={12}  sm={6} md={4}>
+                  <TextField
+                    value={codigoPostal}
+                    onChange={(e) => setCodigoPostal(e.target.value)}
+                    label="Código Postal"
+                    fullWidth
+                  />
+                </Grid>
+
+                <Grid item xs={12}>
+                  <Box sx={{ height: 300 }}>
+                    <MapaGoogle onDireccionSeleccionada={(direccion) => {
+                      setLatitud(direccion.latitud);
+                      setLongitud(direccion.longitud);
+                      setColonia(direccion.colonia);
+                      setCiudad(direccion.ciudad);
+                      setCalle(direccion.calle);
+                      setExterior(direccion.exterior);
+                      setCodigoPostal(direccion.codigoPostal);
+                      const estado = estados.find(e => e.name === direccion.estado);
+                      if (estado) setSelectedEstado(estado.name);
+                    }} />
+                  </Box>
+                </Grid>
               </Grid>
+            </>
+          )}
+        </Box>
 
-              {/* Columna 2 */}
-              <Grid item xs={12} md={4}>
-                <FormControlLabel
-                  control={<Checkbox checked={usarMismaDireccion} onChange={handleCheckboxChangeDireccion} />}
-                  label="Misma dirección del participante"
-                  sx={{ mb: 2 }}
-                />
-                <TextField 
-                value={codigoPostal}
-                onChange={(e) => setCodigoPostal(e.target.value)}
-                label="Código Postal" 
-                fullWidth sx={{ mb: 2 }} />
-                
-                <FormControl fullWidth sx={{ mt: 2, mb: 2 }}>
-                  <InputLabel>Municipio</InputLabel>
-                  <Select
-                    value={selectedMunicipio || ''}
-                    onChange={(e) => setSelectedMunicipio(e.target.value)}
-                    label="Municipio"
-                  >
-                    {municipios.map((municipio) => (
-                      <MenuItem key={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-
-
-                <TextField 
-                value={colonia}
-                onChange={(e) => setColonia(e.target.value)}
-                label="Colonia" 
-                fullWidth sx={{ mb: 2 }} 
-                />
-                <Box display="flex" justifyContent="space-between" sx={{ mb: 2 }}>
-                  <TextField 
-                  value={exterior}
-                  onChange={(e) => setExterior(e.target.value)}
-                  label="No. Exterior" 
-                  fullWidth sx={{ mr: 1 }} />
-
-                  <TextField 
-                  value={interior}
-                  onChange={(e) => setInterior(e.target.value)}
-                  label="No. Interior" 
-                  fullWidth />
-                </Box>
-                <TextField 
-                value={longitud}
-                onChange={(e) => setLongitud(e.target.value)}
-                label="Longitud" 
-                fullWidth sx={{ mb: 2 }} />
-              </Grid>
-
-              {/* Columna 3 */}
-              <Grid item xs={12} md={4}>
-                <Button variant="contained" sx={{ mb: 2 }}>
-                  Buscar
-                </Button>
-                <Box sx={{ border: '1px solid #ddd', height: '300px', mt: 2 }}>
-                  <Typography align="center" sx={{ pt: 10 }}>Mapa</Typography>
-                </Box>
-              </Grid>
-            </Grid>
-          </Box>
-        )}
-
-        {/* Botones de acción */}
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            mt: 'auto',
-            pt: 3,
-          }}
-        >
-          <Button
-            type="button"
-            variant="contained"
-            className="button-save"
-            onClick={handleSave}
-            sx={{ marginRight: "10px" }}
-            disabled={isDisabled}
-          >
-            Guardar
-          </Button>
-
-          <Button
-            type="button"
-            variant="contained"
-            className="button-close"
-            onClick={handleCancelClick}
-          >
-            Cancelar
-          </Button>
+        {/* Botones Fijos */}
+        <Box sx={{
+          p: 2,
+          borderTop: '1px solid #eee',
+          display: 'flex',
+          justifyContent: 'flex-end',
+          gap: 2,
+          bgcolor: '#fafafa',
+        }}>
+          <Button variant="contained" className="button-save" onClick={handleSave} disabled={isDisabled}>Guardar</Button>
+          <Button variant="outlined" className="button-close" onClick={handleCancelClick}>Cancelar</Button>
         </Box>
       </Box>
     </MuiModal>

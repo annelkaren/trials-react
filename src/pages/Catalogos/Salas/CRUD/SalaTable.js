@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Box,
   Paper,
@@ -59,7 +58,7 @@ const SalasTable = ({
                     <TableCell>{sala.juzgado}</TableCell>
                     <TableCell>{sala.bloque.horaInicial + ' - ' + sala.bloque.horaFinal}</TableCell>
                     <TableCell>
-                      {sala.estado == "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
+                      {sala.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
                    
                   </StyledTableRow>

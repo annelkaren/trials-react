@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState, useContext } from 'react';
 import { Typography } from "@mui/material";
 import KeycloakConf from '../../api/keycloakConf';
 import FormTransferencia from './Form/FormTransferencia';
@@ -19,7 +19,7 @@ const Transferencia = () =>{
     const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
-    const { showSnackbar : showSnackbar } = useSnackbar();
+    const { showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState([]);
     const [transferencia, setTransferencia] = useState({
         id:'',
@@ -36,13 +36,6 @@ const Transferencia = () =>{
         estatus: '',
         observaciones: null
     });
-
-    const [transferenciaData, setTransferenciaData] = useState({
-        personaRecibeId: '',
-        personaEntregaId: '',
-        juzgadoId: '',
-        observaciones: ''
-    })
 
     const loadRegistroTransferencia = async () => {
         const token = getToken();
@@ -138,6 +131,7 @@ const Transferencia = () =>{
 
         loadPersonalJuzgado();
         loadRegistroTransferencia();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     },[getToken])
 
     return(
@@ -164,7 +158,7 @@ const Transferencia = () =>{
                 isDisabled={transferencia.id===null || transferencia.id ===''}
                 />
             }
-            {transferencia.id===null || transferencia.id ==='' &&
+            { (transferencia.id===null || transferencia.id === '') &&
                 <Typography>No hay transferencias pendientes </Typography>
             }
         </div>

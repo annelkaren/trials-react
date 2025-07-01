@@ -23,10 +23,12 @@ const LibroGobierno = () => {
   const [actorDemandado, setActorDemandado] = useState("");
   const [cujus, setCujus] = useState("");
   const navigate = useNavigate();
+  // eslint-disable-next-line no-unused-vars
   const { item, setItem } = useItem();
 
   useEffect(() => {
     loadLibroGobierno();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken, page, rowsPerPage]);
 
 

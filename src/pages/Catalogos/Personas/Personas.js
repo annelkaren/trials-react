@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState, useContext } from 'react';
 import PersonasTable from './CRUD/PersonasTable';
 import SearchInput from "../../../components/Search/SearchInput"
 import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from './PersonasService';
@@ -54,6 +54,7 @@ const Personas = () => {
 
   useEffect(() => {
     loadPersonas();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getToken, page, rowsPerPage]);
 
   const handleDelete = (id) => {
@@ -149,7 +150,7 @@ const Personas = () => {
                 value={curp}
                 inputProps={{ style: { textTransform: 'uppercase' } }}
               />
-              <Typography mt={2}> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
+              <Typography mt={2}> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">www.gob.mx/curp/</a></Typography>
             </Grid>
             
             <Grid item xs={12}>

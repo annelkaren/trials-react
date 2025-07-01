@@ -49,6 +49,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
                 estado: 'ACTIVE',
             }))
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [onEdit, token]);
 
     const getById = async () => {

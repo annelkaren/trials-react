@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import  { useEffect, useRef, useState } from 'react';
 import {
     FormControl, FormControlLabel, FormHelperText, Grid, InputLabel,
     MenuItem, Select, TextField, Checkbox,
@@ -138,6 +138,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 }
             }))
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [onEdit, token]);
 
     const loadEstados = async () => {
