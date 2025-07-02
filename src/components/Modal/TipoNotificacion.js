@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 import {
   Modal as MuiModal, Box, Typography,
   Divider, Select, MenuItem, Checkbox, FormControlLabel, TextField, Button,
@@ -27,6 +27,8 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
   const [municipios, setMunicipios] = useState([]);
   const [selectedEstado, setSelectedEstado] = useState('');
   const [selectedMunicipio, setSelectedMunicipio] = useState('');
+  const [direccionSeleccionada, setDireccionSeleccionada] = useState(false);
+  const [errores, setErrores] = useState({});
   const navigate = useNavigate();
 
   const notificacion = {
@@ -56,7 +58,8 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
   const [latitud, setLatitud] = useState('');
   const [longitud, setLongitud] = useState('');
   const [idDomicilio, setIdDomicilio] = useState('');
-
+  const inputRef = useRef();
+  const [direccion, setDireccion] = useState("");
 
   const { showSnackbar } = useSnackbar();
   const { getToken } = useContext(keycloakConf);
@@ -127,6 +130,25 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     notificacion.interior = interior;
     notificacion.idDomicilio = idDomicilio;
     notificacion.usarCorreoRegistrado = usarCorreoRegistrado;
+    const nuevosErrores = {};
+    if (metodo === 2) {
+      if (!selectedEstado) nuevosErrores.estado = "Estado requerido";
+      if (!selectedMunicipio) nuevosErrores.municipio = "Municipio requerido";
+      if (!ciudad) nuevosErrores.ciudad = "Ciudad requerida";
+      if (!calle) nuevosErrores.calle = "Calle requerida";
+      if (!colonia) nuevosErrores.colonia = "Colonia requerida";
+      if (!codigoPostal) nuevosErrores.codigoPostal = "Código postal requerido";
+      if (!exterior) nuevosErrores.exterior = "Número exterior requerido";
+    }
+
+    if (Object.keys(nuevosErrores).length > 0) {
+      setErrores(nuevosErrores);
+      const primerCampo = Object.values(nuevosErrores)[0];
+      showSnackbar(`Falta capturar: ${primerCampo}`, "error");
+      return;
+    }
+
+    setErrores({});
 
     try {
       await createNotificacion(token, notificacion);
@@ -162,6 +184,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     setCalle('');
     setInterior('');
     setExterior('');
+    setDireccionSeleccionada(false);
   };
 
   useEffect(() => {
@@ -259,6 +282,36 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     }
   }, [selectedEstado]);
 
+  const handleDireccionSeleccionada = (direccion) => {
+    setLatitud(direccion.latitud);
+    setLongitud(direccion.longitud);
+    setColonia(direccion.colonia);
+    setCiudad(direccion.ciudad);
+    setCalle(direccion.calle);
+    setExterior(direccion.exterior);
+    setCodigoPostal(direccion.codigoPostal);
+    const estado = estados.find(e => e.name === direccion.estado);
+    if (estado) setSelectedEstado(estado.name);
+    setDireccionSeleccionada(true);
+  }
+
+  useEffect(() => {
+    if (direccion.trim() === "") {
+      setDireccionSeleccionada(false);
+      setLatitud('');
+      setLongitud('');
+      setColonia('');
+      setCiudad('');
+      setCalle('');
+      setExterior('');
+      setInterior('');
+      setCodigoPostal('');
+      setSelectedEstado('');
+      setSelectedMunicipio('');
+    }
+  }, [direccion]);
+
+
 
   return (
     <MuiModal
@@ -352,49 +405,52 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
                   />
                 </Grid>
 
-                <Grid item xs={12} sm={6} md={4}>
-                  <FormControl fullWidth>
-                    <InputLabel>Estado</InputLabel>
-                    <Select
-                      value={selectedEstado}
-                      onChange={(e) => setSelectedEstado(e.target.value)}
-                      label="Estado"
-                    >
-                      {estados.map((estado) => (
-                        <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-
-                  <FormControl fullWidth sx={{ mt: 2 }}>
-                    <InputLabel>Municipio</InputLabel>
-                    <Select
-                      value={selectedMunicipio}
-                      onChange={(e) => setSelectedMunicipio(e.target.value)}
-                      label="Municipio"
-                    >
-                      {municipios.map((mun) => (
-                        <MenuItem key={mun.id} value={mun.name}>{mun.name}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-
+                <Grid item xs={12} md={8}>
                   <TextField
-                    value={ciudad}
-                    onChange={(e) => setCiudad(e.target.value)}
-                    label="Ciudad"
-                    fullWidth sx={{ mt: 2 }}
+                    inputRef={inputRef}
+                    label="Buscar dirección"
+                    fullWidth
+                    variant="outlined"
+                    value={direccion}
+                    onChange={(e) => setDireccion(e.target.value)}
+                    sx={{ mb: 2 }}
+                  />
+                </Grid>
+
+                <Grid item xs={12} md={4}>
+                  <TextField
+                    value={codigoPostal}
+                    onChange={(e) => setCodigoPostal(e.target.value)}
+                    label="Código Postal"
+                    fullWidth
+                    error={!!errores.codigoPostal}
+                    helperText={errores.codigoPostal}
+                    disabled={!direccionSeleccionada}
                   />
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={4}>
+                  <FormControl fullWidth error={!!errores.estado} disabled={!direccionSeleccionada}>
+                    <InputLabel>Estado</InputLabel>
+                    <Select value={selectedEstado} onChange={(e) => setSelectedEstado(e.target.value)} label="Estado">
+                      {estados.map((estado) => <MenuItem key={estado.id} value={estado.name}>{estado.name}</MenuItem>)}
+                    </Select>
+                    {errores.estado && <Typography color="error">{errores.estado}</Typography>}
+                  </FormControl>
 
-                  <TextField
-                    value={calle}
-                    onChange={(e) => setCalle(e.target.value)}
-                    label="Calle"
-                    fullWidth sx={{ mb: 2 }}
-                  />
+                  <FormControl fullWidth sx={{ mt: 2 }} error={!!errores.municipio} disabled={!direccionSeleccionada}>
+                    <InputLabel>Municipio</InputLabel>
+                    <Select value={selectedMunicipio} onChange={(e) => setSelectedMunicipio(e.target.value)} label="Municipio">
+                      {municipios.map((mun) => <MenuItem key={mun.id} value={mun.name}>{mun.name}</MenuItem>)}
+                    </Select>
+                    {errores.municipio && <Typography color="error">{errores.municipio}</Typography>}
+                  </FormControl>
+
+                  <TextField sx={{ mt: 2 }} value={ciudad} onChange={(e) => setCiudad(e.target.value)} label="Ciudad" fullWidth error={!!errores.ciudad} helperText={errores.ciudad} disabled={!direccionSeleccionada} />
+                </Grid>
+
+                <Grid item xs={12} sm={6} md={4}>
+                  <TextField sx={{ mb: 2 }} value={calle} onChange={(e) => setCalle(e.target.value)} label="Calle" fullWidth error={!!errores.calle} helperText={errores.calle} disabled={!direccionSeleccionada} />
 
                   <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' }, mb: 2 }}>
                     <TextField
@@ -402,49 +458,33 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
                       onChange={(e) => setExterior(e.target.value)}
                       label="No. Exterior"
                       fullWidth
+                      disabled={!direccionSeleccionada}
+                      helperText={errores.exterior}
+                      error={!!errores.exterior}
                     />
                     <TextField
                       value={interior}
                       onChange={(e) => setInterior(e.target.value)}
                       label="No. Interior"
                       fullWidth
+                      disabled={!direccionSeleccionada}
                     />
                   </Box>
 
-                  <TextField
-                    value={colonia}
-                    onChange={(e) => setColonia(e.target.value)}
-                    label="Colonia"
-                    fullWidth sx={{ mb: 2 }}
-                  />
-
-                </Grid>
-
-                <Grid item xs={12}  sm={6} md={4}>
-                  <TextField
-                    value={codigoPostal}
-                    onChange={(e) => setCodigoPostal(e.target.value)}
-                    label="Código Postal"
-                    fullWidth
-                  />
+                  <TextField sx={{ mb: 2 }} value={colonia} onChange={(e) => setColonia(e.target.value)} label="Colonia" fullWidth error={!!errores.colonia} helperText={errores.colonia} disabled={!direccionSeleccionada} />
                 </Grid>
 
                 <Grid item xs={12}>
                   <Box sx={{ height: 300 }}>
-                    <MapaGoogle onDireccionSeleccionada={(direccion) => {
-                      setLatitud(direccion.latitud);
-                      setLongitud(direccion.longitud);
-                      setColonia(direccion.colonia);
-                      setCiudad(direccion.ciudad);
-                      setCalle(direccion.calle);
-                      setExterior(direccion.exterior);
-                      setCodigoPostal(direccion.codigoPostal);
-                      const estado = estados.find(e => e.name === direccion.estado);
-                      if (estado) setSelectedEstado(estado.name);
-                    }} />
+                    <MapaGoogle
+                      inputRef={inputRef}
+                      direccion={direccion}
+                      onDireccionSeleccionada={handleDireccionSeleccionada}
+                    />
                   </Box>
                 </Grid>
               </Grid>
+
             </>
           )}
         </Box>
