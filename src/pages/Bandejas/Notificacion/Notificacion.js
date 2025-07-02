@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { Box, Grid } from "@mui/material";
 import NotificacionTable from "./Grid/NotificacionTable";
 import KeycloakConf from '../../../api/keycloakConf';
@@ -37,13 +37,15 @@ const Notificacion = () => {
     };
 
     useEffect(() => {
+        console.log("prueba");
+        
         loadNotificacionData();
-        if(location.state?.tipo && location.state?.estado){
+        if (location.state?.tipo && location.state?.estado) {
             setTipo(location.state.tipo);
             setEstadoNotificacion(location.state.estado);
             location.state = {};
         }
-    }, [page, rowsPerPage, searchQuery, tipo, estado]);
+    },  [page, rowsPerPage, searchQuery, tipo, estado]);
 
     const loadNotificacionData = async () => {
         setLoading(true);
@@ -60,9 +62,7 @@ const Notificacion = () => {
         }
     };
 
-    const handleSearchChange = (e) => {
-        setSearchQuery(e.target.value);
-    };
+    const handleSearchChange = (e) => setSearchQuery(e.target.value);
 
     const handleRefresh = () => {
         setSearchQuery('');
@@ -81,45 +81,44 @@ const Notificacion = () => {
 
     return (
         <>
-        <Grid className="box-sombra">
-            {!isDigitalizacion && (
-                <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-                    <Box display="flex" alignItems="center">
-                        <Grid sx={{marginRight:1}}>
-                            <Breadcrumbs istitulo="true" className="title2"/>
-                        </Grid>
-                        <RefreshButton onClick={handleRefresh} />
+            <Grid className="box-sombra">
+                {!isDigitalizacion && (
+                    <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+                        <Box display="flex" alignItems="center">
+                            <Grid sx={{ marginRight: 1 }}>
+                                <Breadcrumbs istitulo="true" className="title2" />
+                            </Grid>
+                            <RefreshButton onClick={handleRefresh} />
+                        </Box>
+                        <Box flexBasis="300px" ml={2}>
+                            <SearchInput
+                                value={searchQuery}
+                                onChange={handleSearchChange}
+                                placeholder="Buscar..."
+                                ariaLabel="Campo de búsqueda para notificaciones"
+                                tooltipTitle="Escriba para buscar"
+                            />
+                        </Box>
                     </Box>
-                    <Box flexBasis="300px" ml={2}>
-                        <SearchInput
-                            value={searchQuery}
-                            onChange={handleSearchChange}
-                            placeholder="Buscar..."
-                            ariaLabel="Campo de búsqueda para notificaciones"
-                            tooltipTitle="Escriba para buscar"
-                        />
-                    </Box>
+                )}
+
+                <Box mb={4} mt={4}>
+                    <NotificacionFiltros
+                        tipo={tipo}
+                        setTipo={setTipo}
+                        estado={estado}
+                        setEstadoNotificacion={setEstadoNotificacion}
+                        isButtonEnabled={isButtonEnabled}
+                        cantidadNotificaciones={selectedIds.length}
+                        selectedIds={selectedIds}
+                        loadNotificacionData={loadNotificacionData}
+                        setSendRutaModal={setSendRutaModal}
+                        data={data}
+                    />
                 </Box>
-            )}
 
-            <Box mb={4} mt={4}>
-                <NotificacionFiltros
-                    tipo = {tipo}
-                    setTipo={setTipo}
-                    estado = {estado}
-                    setEstadoNotificacion={setEstadoNotificacion}
-                    isButtonEnabled={isButtonEnabled}
-                    cantidadNotificaciones={selectedIds.length}
-                    selectedIds={selectedIds}
-                    loadNotificacionData={loadNotificacionData}
-                    setSendRutaModal = {setSendRutaModal}
-                    data={data}
-                />
-            </Box>
-
-            {loading ? <p>Cargando...</p> : (
                 <NotificacionTable
-                    estado = {estado}
+                    estado={estado}
                     data={notificacionData}
                     token={getToken()}
                     setIsDigitalizacion={setIsDigitalizacion}
@@ -136,20 +135,19 @@ const Notificacion = () => {
                     setSendRutaModal={setSendRutaModal}
                     setIsModalDescargarListaOpen={setIsModalDescargarListaOpen}
                 />
-            )}
 
-            <ConfirmationDialog
-                open={dialogOpen}
-                onClose={() => setDialogOpen(false)}
-                message={dialogMessage}
-            />
+                <ConfirmationDialog
+                    open={dialogOpen}
+                    onClose={() => setDialogOpen(false)}
+                    message={dialogMessage}
+                />
 
-            <ConfirmAndDownloadListaModal
-                open = {isModalDescargarListaOpen}
-                onClose = {() => setIsModalDescargarListaOpen(false)}
-                onConfirm = {handleDescargarLista}
-                numRegistros = {selectedIds.length}
-            />
+                <ConfirmAndDownloadListaModal
+                    open={isModalDescargarListaOpen}
+                    onClose={() => setIsModalDescargarListaOpen(false)}
+                    onConfirm={handleDescargarLista}
+                    numRegistros={selectedIds.length}
+                />
             </Grid>
         </>
     );
