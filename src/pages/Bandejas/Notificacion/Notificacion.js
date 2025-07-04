@@ -5,11 +5,12 @@ import KeycloakConf from '../../../api/keycloakConf';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SearchInput from "../../../components/Search/SearchInput";
-import { findAll } from './NotificacionService';
+import { findAll, getReporteLista } from './NotificacionService';
 import NotificacionFiltros from './Grid/NotificacionFiltros';
 import ConfirmAndDownloadListaModal from "./ModalesGrid/ConfirmAndDownloadListaModal";
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import { useLocation } from 'react-router-dom';
+import { downloadPdf } from '../../../shared/Util';
 
 const Notificacion = () => {
     const [notificacionData, setNotificacionData] = useState([]);
@@ -37,8 +38,6 @@ const Notificacion = () => {
     };
 
     useEffect(() => {
-        console.log("prueba");
-        
         loadNotificacionData();
         if (location.state?.tipo && location.state?.estado) {
             setTipo(location.state.tipo);
@@ -73,7 +72,9 @@ const Notificacion = () => {
     //Descarga lista
     const handleDescargarLista = async () => {
         try {
-            //TODO Falta funcion para descargar lista
+            let response = await getReporteLista(getToken());
+            downloadPdf(response);
+            
         } catch (error) {
             console.error('Error al Descargar Lista de registros en ruta', error);
         }

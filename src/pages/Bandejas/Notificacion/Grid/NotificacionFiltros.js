@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   Button, MenuItem, Select, FormControl, InputLabel,
   Grid, Typography, Box
 } from '@mui/material';
 import CrearLista from '../ModalesGrid/CrearLista';
+import { getReporteLista } from '../NotificacionService';
+import { downloadPdf } from '../../../../shared/Util';
+import keycloakConf from '../../../../api/keycloakConf';
 
 export default function NotificacionFiltros({
   tipo, setTipo, estado,
@@ -11,7 +14,7 @@ export default function NotificacionFiltros({
   selectedIds, setSendRutaModal, data
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const { getToken } = useContext(keycloakConf);
   // Opciones dinámicas de estado según tipo
   const getEstadoOptions = () => {
     switch (tipo) {
@@ -41,8 +44,15 @@ export default function NotificacionFiltros({
   const handleCreateList = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
   const handleSaveList = () => setIsModalOpen(false);
-  const handleDescargarListaButton = () => {
+  const handleDescargarListaButton = async () => {
     // Acción pendiente
+    try {
+      let response = await getReporteLista(getToken());
+      downloadPdf(response);
+
+    } catch (error) {
+      console.error('Error al Descargar Lista de registros en ruta', error);
+    }
   };
 
   const handleChangeTipo = (e) => {
@@ -123,7 +133,7 @@ export default function NotificacionFiltros({
               variant="contained"
               className="button-save"
               onClick={handleDescargarListaButton}
-              disabled={!isButtonEnabled}
+
             >
               Descargar lista
             </Button>
@@ -151,7 +161,7 @@ export default function NotificacionFiltros({
           cantidadNotificaciones={cantidadNotificaciones}
           handleSave={handleSaveList}
           selectedIds={selectedIds}
-          loadNotificacionData={() => {}} // Ya no se usa aquí
+          loadNotificacionData={() => { }} // Ya no se usa aquí
           data={data}
         />
       </Grid>
