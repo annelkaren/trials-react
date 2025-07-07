@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import { useState, useContext } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { createLista } from '../NotificacionService';
@@ -33,7 +33,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
 
   const handleCloseModal = () => setOpenModal(false);
 
-  const handleOpenModal = (filteredData, modal = ""  ) => {
+  const handleOpenModal = (filteredData, modal = "") => {
     setModalData(filteredData);
     setOpenModal(true);
   };
@@ -60,22 +60,22 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
       handleClose();
       showSnackbar('Lista creada exitosamente.', 'success');
 
-      const filteredData = data.content.reduce((acc, item) => { 
-        if (selectedIds.includes(item.id)) { acc.push(item); } return acc; 
+      const filteredData = data.content.reduce((acc, item) => {
+        if (selectedIds.includes(item.id)) { acc.push(item); } return acc;
       }, []);
-      
+
       try {
-         const notificaciones = await getNotificacionesTurnado(token, filteredData.map(item => item.carpetaId));
-          const filteredByNotificaciones = filteredData.filter(item => notificaciones.includes(item.carpetaId)); 
-        
-          // turnado de notificaciones
-          if (filteredByNotificaciones.length > 0) { 
-            handleOpenModal(filteredByNotificaciones); 
-          }
-  
-        } catch (error) { 
-          console.error('Error al obtener las notificaciones:', error); 
+        const notificaciones = await getNotificacionesTurnado(token, filteredData.map(item => item.carpetaId));
+        const filteredByNotificaciones = filteredData.filter(item => notificaciones.includes(item.carpetaId));
+
+        // turnado de notificaciones
+        if (filteredByNotificaciones.length > 0) {
+          handleOpenModal(filteredByNotificaciones);
         }
+
+      } catch (error) {
+        console.error('Error al obtener las notificaciones:', error);
+      }
 
     } catch (error) {
       showSnackbar('Error al crear la lista', 'error');
@@ -84,71 +84,71 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
 
   return (
     <>
-    <MuiModal
-      open={isOpen}
-      onClose={handleClose}
-      aria-labelledby="modal-title"
-      aria-describedby="modal-description"
-    >
-      <Box sx={style}>
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
-            Crear Lista
+      <MuiModal
+        open={isOpen}
+        onClose={handleClose}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+      >
+        <Box sx={style}>
+          <Box display="flex" justifyContent="space-between" alignItems="center">
+            <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
+              Crear Lista
+            </Typography>
+            <IconButton onClick={handleClose}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+
+          <Divider sx={{ my: 1 }} />
+
+          <Typography sx={{ mt: 2 }}>
+            Se seleccionaron <strong>{cantidadNotificaciones}</strong> notificaciones para crear la lista del estado.
           </Typography>
-          <IconButton onClick={handleClose}>
-            <CloseIcon />
-          </IconButton>
+
+
+          <Box sx={{ mt: 3 }}>
+            <Typography sx={{ mb: 1 }}>Fecha de vencimiento:</Typography>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
+            />
+          </Box>
+
+          <Box display="flex" justifyContent="flex-end" sx={{ mt: 4 }}>
+            <Button
+              variant="outlined"
+              className="button-close"
+              onClick={handleClose}
+              sx={{ mr: 2 }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="contained"
+              className="button-save"
+              onClick={handleConfirm}
+              sx={{ mr: 2 }}
+            >
+              Crear lista oficial
+            </Button>
+          </Box>
         </Box>
+      </MuiModal>
 
-        <Divider sx={{ my: 1 }} />
+      <ModalTurnado
+        open={openModal}
+        onClose={handleCloseModal}
+        data={modalData}
+        handleRefresh={handleRefresh}
+        subTitle="Notificaciones completadas, Turnar ¿Expediente?"
+      />
 
-        <Typography sx={{ mt: 2 }}>
-          Se seleccionaron <strong>{cantidadNotificaciones}</strong> notificaciones para crear la lista del estado.
-        </Typography>
+    </>
 
 
-        <Box sx={{ mt: 3 }}>
-          <Typography sx={{ mb: 1 }}>Fecha de vencimiento:</Typography>
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
-          />
-        </Box>
-
-        <Box display="flex" justifyContent="flex-end" sx={{ mt: 4 }}>
-          <Button
-            variant="outlined"
-            className="button-close"
-            onClick={handleClose}
-            sx={{ mr: 2 }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            className="button-save"
-            onClick={handleConfirm}
-            sx={{ mr: 2 }}
-          >
-            Crear lista oficial
-          </Button>
-        </Box>
-      </Box>
-    </MuiModal>
-
-    <ModalTurnado 
-    open={openModal}
-    onClose={handleCloseModal}
-    data = {modalData}
-    handleRefresh={handleRefresh}
-    subTitle="Notificaciones completadas, Turnar ¿Expediente?"
-    /> 
-
-    </> 
-
-    
   );
 };
 

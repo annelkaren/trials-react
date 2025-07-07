@@ -4,13 +4,11 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   Button,
   Box,
   Typography
 } from "@mui/material";
 import CloseIcon from '@mui/icons-material/Close';
-import { Margin } from '@mui/icons-material';
 
 const ConfirmAndDownloadListaModal = ({ open, onClose, onConfirm, numRegistros }) => {
   const dialogContentStyle = { textAlign: 'left', wordWrap: 'break-word', overflowWrap: 'break-word'};

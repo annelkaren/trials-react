@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { GoogleMap, useLoadScript, Marker } from "@react-google-maps/api";
-import TextField from "@mui/material/TextField";
-import Box from "@mui/material/Box";
 
 const libraries = ["places"];
 const mapContainerStyle = {
@@ -13,7 +11,11 @@ const defaultCenter = {
   lng: -98.2063,
 };
 
-export default function MapaGoogle({ onDireccionSeleccionada }) {
+export default function MapaGoogle({
+  inputRef,
+  direccion,
+  onDireccionSeleccionada,
+}) {
   const { isLoaded } = useLoadScript({
     googleMapsApiKey: process.env.REACT_APP_API_KEY_GOOGLE_MAPS,
     libraries,
@@ -21,13 +23,9 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
 
   const mapRef = useRef();
   const autocompleteRef = useRef();
-  const inputRef = useRef();
-
-  const [inputValue, setInputValue] = useState("");
   const [marker, setMarker] = useState(null);
-  const [direccion, setDireccion] = useState("");
+  const [direccionInterna, setDireccionInterna] = useState("");
 
-  // Extrae cada componente específico
   const extraerDatosDireccion = (place) => {
     const components = place.address_components;
     const get = (type) =>
@@ -58,8 +56,7 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
 
     setMarker(position);
     mapRef.current.panTo(position);
-    setDireccion(place.formatted_address);
-    setInputValue(place.formatted_address);
+    setDireccionInterna(place.formatted_address);
 
     const datos = extraerDatosDireccion(place);
     onDireccionSeleccionada?.(datos);
@@ -70,8 +67,8 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
       isLoaded &&
       window.google &&
       inputRef.current &&
-      inputValue.length >= 4 &&
-      inputValue.length % 3 === 1 
+      direccion.length >= 4 &&
+      direccion.length % 3 === 1
     ) {
       if (!autocompleteRef.current) {
         const autocomplete = new window.google.maps.places.Autocomplete(
@@ -85,8 +82,8 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
         autocompleteRef.current = autocomplete;
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoaded, inputValue]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, direccion]);
 
   const handleMapClick = async (e) => {
     const lat = e.latLng.lat();
@@ -99,10 +96,7 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
     );
     const data = await res.json();
     if (data.results[0]) {
-      console.log(data.results[0]);
-
-      setDireccion(data.results[0].formatted_address);
-      setInputValue(data.results[0].formatted_address);
+      setDireccionInterna(data.results[0].formatted_address);
 
       const fakePlace = {
         address_components: data.results[0].address_components,
@@ -118,7 +112,7 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
       const datos = extraerDatosDireccion(fakePlace);
       onDireccionSeleccionada?.(datos);
     } else {
-      setDireccion("Dirección no encontrada");
+      setDireccionInterna("Dirección no encontrada");
     }
   };
 
@@ -126,16 +120,6 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
 
   return (
     <>
-      <TextField
-        inputRef={inputRef}
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        label="Buscar dirección"
-        fullWidth
-        variant="outlined"
-        sx={{ mb: 2 }}
-      />
-
       <GoogleMap
         mapContainerStyle={mapContainerStyle}
         center={marker || defaultCenter}
@@ -146,9 +130,11 @@ export default function MapaGoogle({ onDireccionSeleccionada }) {
         {marker && <Marker position={marker} />}
       </GoogleMap>
 
-      <Box sx={{ mt: 2 }}>
-        <strong>Dirección:</strong> {direccion}
-      </Box>
+      {direccionInterna && (
+        <div style={{ marginTop: "1rem" }}>
+          <strong>Dirección:</strong> {direccionInterna}
+        </div>
+      )}
     </>
   );
 }
