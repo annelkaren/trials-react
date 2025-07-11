@@ -202,17 +202,20 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
                                         onClick={(e) => {
-                                            if (!item.etapaProcesal) {
+                                       
+                                            if (!item.etapaProcesal && item.tipoEntrada !== 'Pieza') {
                                                 e.preventDefault();
                                                 return;
                                             }
+                                          
+                                            
                                             handleShowRegistro(acuerdo);
                                         }}>
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
                                         <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
                                         <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
-                                        {item.etapaProcesal && (
+                                        { ((item.etapaProcesal) ||  (!item.etapaProcesal && item.tipoEntrada !== "Pieza")) && (
                                             <TableCell>
                                                 <IconButton>
                                                     <TaskIcon />
