@@ -77,6 +77,7 @@ import Concepto from '../../pages/Catalogos/Conceptos/Concepto';
 import FormConcepto from '../../pages/Catalogos/Conceptos/Form/FormConcepto';
 import EditConcepto from '../../pages/Catalogos/Conceptos/Form/EditConcepto';
 import ReasignacionExpediente from '../../pages/Registro/ReasignacionExpedientes/ReasignacionExpediente';
+import FormularioMigracion from '../../pages/Registro/Migracion/FormularioMigracion';
 
 const router = createBrowserRouter([
   {
@@ -691,6 +692,14 @@ const router = createBrowserRouter([
         element:(
           <ProtectedRoute>
             <Prorrogas/>
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/migracion/juzgados',
+        element:(
+          <ProtectedRoute>
+            <FormularioMigracion/>
           </ProtectedRoute>
         )
       }
