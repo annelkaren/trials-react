@@ -6,7 +6,7 @@ import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { Autocomplete, Button, FormControl, Grid, TextField } from "@mui/material";
+import { Autocomplete, Button, Chip, FormControl, Grid, TextField, Typography } from "@mui/material";
 import { getJuzgadosMigracion, searchExpediente } from "./formularioMigracionService";
 
 const FormularioMigracion = () => {
@@ -22,6 +22,10 @@ const FormularioMigracion = () => {
         juzgado: ""
     });
     const [carpeta, setCarpeta] = useState({});
+    const [actores, setActores] = useState({});
+    const [juicios, setJuicios] = useState({});
+    const [ubicacion, setUbicacion] = useState({});
+    const [existeRegistro, setExisteRegistro] = useState(false);
 
     useEffect(() => {
         loadJuzgados();
@@ -30,12 +34,6 @@ const FormularioMigracion = () => {
     const handleChangeFieldsValidation = (e) => {
 
         const { name, value } = e.target;
-
-        console.log(name);
-        console.log(value);
-
-
-
         setDatosValidacion(prevData => ({
             ...prevData,
             [name]: value
@@ -52,13 +50,21 @@ const FormularioMigracion = () => {
                 "juzgado": datosValidacion.juzgado
             }
 
-            console.log(data);
-            
-
             const expediente = await searchExpediente(token, data);
-            console.log(expediente);
 
-            showSnackbar("Carpeta encontrada con éxito", "success");
+            if (expediente.length > 0) {
+                showSnackbar("Carpeta encontrada con éxito", "success");
+
+                setExisteRegistro(true);
+                setActores(expediente[0].actores);
+                setJuicios(expediente[0].juicios);
+                setUbicacion(expediente[0].ubicaciones.find(u => u.status = 'A'))
+
+            } else {
+                showSnackbar("El registro no ha sido encontrado", "error");
+                setExisteRegistro(false);
+            }
+
 
         } catch (error) {
             console.log("Error al obtener la carpeta");
@@ -79,6 +85,10 @@ const FormularioMigracion = () => {
             console.log("Error al obtener los Juzgados");
         }
     };
+
+    const handleValidateMigracion = async () => {
+        showSnackbar("Expediente migrado")
+    }
 
     return <>
         <Grid className="box-sombra">
@@ -160,8 +170,49 @@ const FormularioMigracion = () => {
                     </Button>
                 </Grid>
             </Grid>
+            {existeRegistro && (<>
+                {actores.map((a, index) => (
+                    <div key={index}>
+                        {a.tipo === "A" && (<>
+                            <Typography variant="h5">Actor</Typography>
+                            <Typography variant="body3">Nombre: {a.nombre}</Typography>
+
+                        </>)}
+                        {a.tipo === "D" && (<>
+                            <Typography variant="h5">Demandado</Typography>
+                            <Typography variant="body3">Nombre: {a.nombre}</Typography>
+                        </>)}
+                    </div>
+                ))}
+                <br />
+                <div>
+                    <Typography variant="h5">Juicio</Typography>
+                    <Typography variant="body3">{juicios.descripcion}</Typography>
+                </div>
+
+                <br />
+                <div>
+                    <Typography variant="h5">Ubicación</Typography>
+                    <Typography variant="body3">{ubicacion.estado}</Typography>
+
+                </div>
+                <br />
+
+                <Button
+                    className='button-validation'
+                    variant="contained"
+                    color="primary"
+                    onClick={handleValidateMigracion}
+                >
+                    Migrar expediente
+                </Button>
+            </>)
+            }
+
 
         </Grid>
+
+
     </>
 }
 
