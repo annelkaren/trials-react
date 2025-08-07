@@ -83,7 +83,7 @@ const Bandeja = () => {
       setPageable(bandejaData.page);
      if(regex.test(searchQuery) && bandejaData.content.length === 1){
        selecciones.current.handleSelectRow(bandejaData.content[0])
-      
+      setSearchQuery("");
        
       }
     } catch (error) {
@@ -131,7 +131,7 @@ const Bandeja = () => {
                 </TableHead>
                 <TableBody>
                   {cartItems.map((item) => {
-                    console.log(item);
+                    
                     
                     (
                     <TableRow key={item.movimientoId}>
