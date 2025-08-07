@@ -217,10 +217,11 @@ const Acuerdos = ({ general, isConsulta }) => {
                                         <TableCell>{acuerdo.estatus}</TableCell>
                                         { ((item.etapaProcesal) ||  (!item.etapaProcesal && item.tipoEntrada !== "Pieza")) && (
                                             <TableCell>
-                                                <IconButton>
+                                                <IconButton title="Editar">
                                                     <TaskIcon />
                                                 </IconButton>
-                                                <IconButton onClick={(e) => {
+
+                                                <IconButton title="Notificar" onClick={(e) => {
                                                     e.stopPropagation();
                                                     setNumAcuerdoValue(acuerdo.numeroAcuerdo);
                                                     handleNotificacionesAcuerdos(acuerdo);
@@ -229,13 +230,14 @@ const Acuerdos = ({ general, isConsulta }) => {
                                                 </IconButton>
 
                                                 
-                                                <IconButton className="icon-color" onClick={(e) => {
+                                                <IconButton title="Documentos relacionados" className="icon-color" onClick={(e) => {
                                                     e.stopPropagation();
                                                     handleOpen("promociones", acuerdo)
                                                 }}>
                                                     <LibraryBooksIcon />
                                                 </IconButton>
-                                                <IconButton onClick={(event) => {
+
+                                                <IconButton title="Presentación preliminar acuerdo" onClick={(event) => {
                                                     event.stopPropagation();
                                                     handleShowAcuerdo(acuerdo.numeroAcuerdo);
 
