@@ -457,6 +457,7 @@ const TableBandejaAsignados = forwardRef(({
                       </TableCell>
                       <TableCell align="center" >
                         {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
+                        {item.tipoPromocion === "CORREO_ELECTRONICO" ? ' Electrónica' : ""}
                       </TableCell>
                       <TableCell align="center" >{item.concepto}</TableCell>
                       <TableCell align="center" >
