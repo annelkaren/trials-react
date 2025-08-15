@@ -499,6 +499,7 @@ const NotificacionTable = ({
                 onClose={closeModal} // Control modal close state
                 item={selectedItem}
                 token={token}
+                refreshData={refreshData}
             />
         </Box>
     );

@@ -14,6 +14,7 @@ const ModalCrearActa = ({
   onClose,
   token,
   item,
+  refreshData
 }) => {
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -23,9 +24,8 @@ const ModalCrearActa = ({
   const [dialogOpen, setDialogOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
   const reasonsList = [
-    { value: "RAZON_1", label: "Razón 1" },
-    { value: "RAZON_2", label: "Razón 2" },
-    { value: "RAZON_3", label: "Razón 3" },
+    { value: "No se encontró el domicilio", label: "No se encontró el domicilio" },
+    { value: "No se encontró a la persona", label: "No se encontró a la persona" }
   ];
 
   const handleFileChange = (event) => {
@@ -72,6 +72,7 @@ const ModalCrearActa = ({
       showSnackbar('Datos guardados con éxito', 'success');
       handleAceptar?.(notificacionActa);
       setModalOpen(false);
+      refreshData();
     } catch (error) {
       console.error("Error al guardar:", error);
       showSnackbar("¡Algo salió mal al guardar los datos!", "error");
@@ -124,7 +125,7 @@ const ModalCrearActa = ({
             </Typography>
             <FormControl>
               <RadioGroup row value={notificationStatus} onChange={handleRadioChange}>
-                <FormControlLabel value="NOTIFICADOs" control={<Radio />} label="Sí notificado" />
+                <FormControlLabel value="NOTIFICADOS" control={<Radio />} label="Sí notificado" />
                 <FormControlLabel value="NO_NOTIFICACION" control={<Radio />} label="No notificado" />
               </RadioGroup>
             </FormControl>
