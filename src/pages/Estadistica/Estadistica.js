@@ -8,20 +8,21 @@ import HeartBrokenIcon from '@mui/icons-material/HeartBroken';
 import { useContext, useEffect, useState } from "react";
 import GenericModal from "../../components/Modal/Modal";
 import keycloakConf from "../../api/keycloakConf";
-import { getDatesByReporte } from "../../shared/ReportesService";
+import { getAll, getReporte } from "../../shared/ReportesService";
 import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Estadistica = () => {
 
     const { showSnackbar } = useSnackbar();
-    const [dates, setDates] = useState([]);
+    const [reports, setReports] = useState([]);
     const { getToken } = useContext(keycloakConf);
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
     const day = String(today.getDate()).padStart(2, '0');
-    const maxDate = `${year}-${month}-${day}`;
+    const [maxDate, setMaxDate] = useState(`${year}-${month}-${day}`);
     const [initDate, setInitDate] = useState([]);
+    const [key, setKey] = useState([]);
     const [loading, setLoading] = useState(true);
     const [isModalOpen, setIsOpenModal] = useState(false);
     const handleOpenModal = () => setIsOpenModal(true);
@@ -33,7 +34,8 @@ const Estadistica = () => {
     }, [getToken]);
 
     const openModalAndSetDates = (key) => {
-        let fechaInicio = dates.find(date => date.reporte === key);
+        setKey(key);
+        let fechaInicio = reports.find(report => report.key === key);
         if (fechaInicio && fechaInicio.date) {
             setInitDate(fechaInicio.date);
             handleOpenModal();
@@ -46,8 +48,8 @@ const Estadistica = () => {
         setLoading(true);
         const token = getToken();
         try {
-            const dates = await getDatesByReporte(token);
-            setDates(dates);
+            const data = await getAll(token);
+            setReports(data);
         } catch (error) {
             console.error('Error cargando registros:', error);
         } finally {
@@ -55,156 +57,65 @@ const Estadistica = () => {
         }
     };
 
-    const handleInputChange = (value) => {
-        console.log(value);
+    const updateStartDate = (value) => {
+        setInitDate(value.target.value);
+    }
+
+    const updateEndDate = (value) => {
+        setMaxDate(value.target.value);
+    }
+
+    const handleDownload = async () => {
+        console.log(key);
+        console.log(initDate);
+        console.log(maxDate);
+        if (key && initDate && maxDate) {
+            const success = await getReporte(getToken(), key, initDate, maxDate);
+            if(!success)
+                 showSnackbar('Error al generar el reporte', 'error');
+        }
     }
 
     return (
         <form>
-            <div>
-                <Grid container>
-                    <Grid size={4} sx={{ marginRight: 2, marginLeft: 2 }}>
-                        <Card sx={{ width: 345 }}>
-                            <CardActionArea>
-                                <CardContent>
-                                    <Typography gutterBottom variant="h6" component="div">
-                                        <IconButton aria-label="play/pause">
-                                            <BalanceIcon sx={{ height: 30, width: 30 }} />
-                                        </IconButton>
-                                        Penal
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                                        Impartición De Justicia En Materia Penal <br /><br />
-                                    </Typography>
-                                </CardContent>
-                            </CardActionArea>
-                            <CardActions>
-                                <Button onClick={() => openModalAndSetDates('PENAL')} size="small" color="primary">
-                                    Descargar
-                                </Button>
-                            </CardActions>
-                        </Card>
-                    </Grid>
-                    <Grid size={4} sx={{ marginRight: 2, marginLeft: 2 }}>
-                        <Card sx={{ width: 345 }}>
-                            <CardActionArea>
-                                <CardContent>
-                                    <Typography gutterBottom variant="h6" component="div">
-                                        <IconButton aria-label="play/pause">
-                                            <BoyIcon sx={{ height: 30, width: 30 }} />
-                                        </IconButton>
-                                        Penal adolescentes
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                                        Justicia Para Adolescentes <br /><br />
-                                    </Typography>
-                                </CardContent>
-                            </CardActionArea>
-                            <CardActions>
-                                <Button onClick={() => openModalAndSetDates('ADOLESCENTES')} size="small" color="primary">
-                                    Descargar
-                                </Button>
-                            </CardActions>
-                        </Card>
-                    </Grid>
-                    <Grid size={4} sx={{ marginRight: 2, marginLeft: 2 }}>
-                        <Card sx={{ width: 345 }}>
-                            <CardActionArea>
-                                <CardContent>
-                                    <Typography gutterBottom variant="h6" component="div">
-                                        <IconButton aria-label="play/pause">
-                                            <FamilyRestroomIcon sx={{ height: 30, width: 30 }} />
-                                        </IconButton>
-                                        Civil, Familiar, Mercantil
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                                        Impartición De Justicia En Materia Civil, Familiar Y Mercantil
-                                    </Typography>
-                                </CardContent>
-                            </CardActionArea>
-                            <CardActions>
-                                <Button onClick={() => openModalAndSetDates('CFM')} size="small" color="primary">
-                                    Descargar
-                                </Button>
-                            </CardActions>
-                        </Card>
-                    </Grid>
+            <Grid container>
+                {reports.map((option) => (
                     <Grid size={4} sx={{ marginRight: 2, marginLeft: 2, marginTop: 4 }}>
                         <Card sx={{ width: 345 }}>
                             <CardActionArea>
-                                <CardContent>
+                                <CardContent sx={{ height: '120px;' }}>
                                     <Typography gutterBottom variant="h6" component="div">
                                         <IconButton aria-label="play/pause">
-                                            <WorkIcon sx={{ height: 30, width: 30 }} />
+                                            {option.key === 'PENAL' && <BalanceIcon sx={{ height: 30, width: 30 }} />}
+                                            {option.key === 'ADOLESCENTES' && <BoyIcon sx={{ height: 30, width: 30 }} />}
+                                            {option.key === 'CFM' && <FamilyRestroomIcon sx={{ height: 30, width: 30 }} />}
+                                            {option.key === 'LABORAL' && <WorkIcon sx={{ height: 30, width: 30 }} />}
+                                            {option.key === 'BANAVIM' && <WomanIcon sx={{ height: 30, width: 30 }} />}
+                                            {option.key === 'DIVORCIOS' && <HeartBrokenIcon sx={{ height: 30, width: 30 }} />}
                                         </IconButton>
-                                        Laboral
+                                        {option.name}
                                     </Typography>
                                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                                        Registro Administrativo En Materia Laboral (RALAB) INEGI
+                                        {option.description}
                                     </Typography>
                                 </CardContent>
                             </CardActionArea>
                             <CardActions>
-                                <Button onClick={() => openModalAndSetDates('LABORAL')} size="small" color="primary">
+                                <Button onClick={() => openModalAndSetDates(option.key)} size="small" color="primary">
                                     Descargar
                                 </Button>
                             </CardActions>
                         </Card>
                     </Grid>
-                    <Grid size={4} sx={{ marginRight: 2, marginLeft: 2, marginTop: 4 }}>
-                        <Card sx={{ width: 345 }}>
-                            <CardActionArea>
-                                <CardContent>
-                                    <Typography gutterBottom variant="h6" component="div">
-                                        <IconButton aria-label="play/pause">
-                                            <WomanIcon sx={{ height: 30, width: 30 }} />
-                                        </IconButton>
-                                        BANAVIM
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                                        Órdenes De Protección BANAVIM <br /><br />
-                                    </Typography>
-                                </CardContent>
-                            </CardActionArea>
-                            <CardActions>
-                                <Button onClick={() => openModalAndSetDates('BANAVIM')} size="small" color="primary">
-                                    Descargar
-                                </Button>
-                            </CardActions>
-                        </Card>
-                    </Grid>
-                    <Grid size={4} sx={{ marginRight: 2, marginLeft: 2, marginTop: 4 }}>
-                        <Card sx={{ width: 345 }}>
-                            <CardActionArea>
-                                <CardContent>
-                                    <Typography gutterBottom variant="h6" component="div">
-                                        <IconButton aria-label="play/pause">
-                                            <HeartBrokenIcon sx={{ height: 30, width: 30 }} />
-                                        </IconButton>
-                                        Divorcios
-                                    </Typography>
-                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                                        Registro De Divorcios Incausados <br /><br />
-                                    </Typography>
-                                </CardContent>
-                            </CardActionArea>
-                            <CardActions>
-                                <Button onClick={() => openModalAndSetDates("DIVORCIOS")} size="small" color="primary">
-                                    Descargar
-                                </Button>
-                            </CardActions>
-                        </Card>
-                    </Grid>
-                </Grid>
-            </div>
+                ))}
+            </Grid>
             <GenericModal isOpen={isModalOpen} handleClose={handleCloseModal} title={"Seleccionar rango de fechas"} >
                 <Grid container spacing={2}>
                     <Grid item xs={12}>
                         <br />
                         <TextField
                             label="Desde:"
-                            name="general.fechaResolucion"
-                            onChange={handleInputChange}
+                            onChange={updateStartDate}
                             fullWidth
                             type="date"
                             value={initDate}
@@ -214,8 +125,7 @@ const Estadistica = () => {
                         <br /><br />
                         <TextField
                             label="Hasta:"
-                            name="general.fechaResolucion"
-                            onChange={handleInputChange}
+                            onChange={updateEndDate}
                             fullWidth
                             type="date"
                             value={maxDate}
@@ -235,6 +145,7 @@ const Estadistica = () => {
                             <Button
                                 variant="contained"
                                 className="button-save"
+                                onClick={handleDownload}
                             >
                                 Descargar
                             </Button>

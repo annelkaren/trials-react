@@ -184,6 +184,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 localidad: '',
                 codigoPostal: '',
                 municipio: '',
+                municipioId: 0,
                 estadoRepublica: '',
                 referencia: ''
             },
@@ -230,7 +231,8 @@ const FormSede = ({ token, onAdd, onEdit }) => {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-
+        console.log(e);
+         console.log(e.target);
         if (name === 'telefono') {
             const formattedValue = formatPhoneCelNumbers(value);
             const numericValue = value.replace(/\D/g, '');
