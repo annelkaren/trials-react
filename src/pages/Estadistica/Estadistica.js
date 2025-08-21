@@ -66,14 +66,13 @@ const Estadistica = () => {
     }
 
     const handleDownload = async () => {
-        console.log(key);
-        console.log(initDate);
-        console.log(maxDate);
+        setLoading(true);
         if (key && initDate && maxDate) {
             const success = await getReporte(getToken(), key, initDate, maxDate);
             if(!success)
                  showSnackbar('Error al generar el reporte', 'error');
         }
+        setLoading(false);
     }
 
     return (

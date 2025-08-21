@@ -1,4 +1,4 @@
-import  { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     FormControl, FormControlLabel, FormHelperText, Grid, InputLabel,
     MenuItem, Select, TextField, Checkbox,
@@ -43,6 +43,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
             colonia: '',
             codigoPostal: '',
             municipio: '',
+            municipioId: '',
             idEstado: '',
             estadoRepublica: '',
             referencia: '',
@@ -138,7 +139,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 }
             }))
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [onEdit, token]);
 
     const loadEstados = async () => {
@@ -184,7 +185,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                 localidad: '',
                 codigoPostal: '',
                 municipio: '',
-                municipioId: 0,
+                municipioId: '',
                 estadoRepublica: '',
                 referencia: ''
             },
@@ -229,10 +230,16 @@ const FormSede = ({ token, onAdd, onEdit }) => {
         loadbyId();
     };
 
-    const handleChange = (e) => {
+    const handleChange = (e, child) => {
         const { name, value } = e.target;
-        console.log(e);
-         console.log(e.target);
+        const idMunicipio = child.props['data-id'];
+        setFormData((prevData) => ({
+            ...prevData,
+            domicilio: {
+                ...prevData.domicilio,
+                municipioId: idMunicipio
+            }
+        }));
         if (name === 'telefono') {
             const formattedValue = formatPhoneCelNumbers(value);
             const numericValue = value.replace(/\D/g, '');
@@ -421,7 +428,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
                                 error={!!errorMessages['domicilio.municipio']}
                             >
                                 {municipios.map((municipio) => (
-                                    <MenuItem key={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
+                                    <MenuItem key={municipio.id} data-id={municipio.id} value={municipio.name}>{municipio.name}</MenuItem>
                                 ))}
                             </Select>
                             {errorMessages['domicilio.municipio'] &&
