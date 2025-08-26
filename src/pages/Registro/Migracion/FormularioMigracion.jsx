@@ -1,13 +1,10 @@
 
 import { useContext, useEffect, useState } from "react";
-import { fetchJuzgadoAllByEstatusInactiveOrActive } from "../../../shared/services/JuzgadosService";
 import keycloakConf from "../../../api/keycloakConf";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { Autocomplete, Button, Chip, FormControl, Grid, TextField, Typography } from "@mui/material";
-import { getJuzgadosMigracion, searchExpediente } from "./formularioMigracionService";
+import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "./formularioMigracionService";
 
 const FormularioMigracion = () => {
     const [errorMessages, setErrorMessages] = useState([]);
@@ -87,6 +84,17 @@ const FormularioMigracion = () => {
     };
 
     const handleValidateMigracion = async () => {
+        const payload = {
+            expediente: datosValidacion.expediente,
+            year: datosValidacion.year,
+            juzgado: datosValidacion.juzgado
+        }
+
+        const request = await migrarExpediente(getToken(), payload);
+
+        console.log(request);
+        
+        
         showSnackbar("Expediente migrado")
     }
 
