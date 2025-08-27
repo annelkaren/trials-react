@@ -7,7 +7,7 @@ const SORT_FIELD_MAP = {
   observacionesMigracion: "observaciones",
   asignacionAnterior: "asignacionAnterior",
   puestoAsignacionAnterior: "puestoAsignacionAnterior",
-  carpetaId: "carpeta.id", // si tu JPA no soporta nested sort, elimínalo
+  expediente: "carpeta.expediente"
 };
 
 /**
@@ -39,10 +39,9 @@ export async function fetchBandejaMigracion({
   }
 
   // Filtros soportados por tu back
-  const { estado, juzgadoId, carpetaId, expediente, q } = filters || {};
+  const { estado, juzgadoId,  expediente, q } = filters || {};
   if (estado) params.set("estado", estado);
   if (juzgadoId) params.set("juzgadoId", juzgadoId);
-  if (carpetaId) params.set("carpetaId", carpetaId);
   if (expediente) params.set("expediente", expediente);
   if (q) params.set("q", q);
 
