@@ -697,7 +697,7 @@ const router = createBrowserRouter([
         )
       },
       {
-        path: '/api/migracion/juzgados',
+        path: '/api/migracion/expedientes',
         element:(
           <ProtectedRoute>
             <FormularioMigracion/>

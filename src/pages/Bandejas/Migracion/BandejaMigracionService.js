@@ -1,4 +1,5 @@
 import axios from "axios";
+const END_PONT_TURNAR_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/turnar";
 
 // Mapea columnas del Grid → campos de orden del backend
 const SORT_FIELD_MAP = {
@@ -16,13 +17,13 @@ const SORT_FIELD_MAP = {
  *   `/api/workflow/bandeja/migracion/bandeja?`
  * En tu mensaje anterior estás usando `/api/workflow/bandeja/migracion?`, lo dejo así para respetar tu back.
  */
-export async function fetchBandejaMigracion({
+export const fetchBandejaMigracion = async ({
   token,
   page = 0,
   pageSize = 1,
   sortModel = [],
   filters = {},
-}) {
+}) => {
   const params = new URLSearchParams();
 
   // Paginación
@@ -39,7 +40,7 @@ export async function fetchBandejaMigracion({
   }
 
   // Filtros soportados por tu back
-  const { estado, juzgadoId,  expediente, q } = filters || {};
+  const { estado, juzgadoId, expediente, q } = filters || {};
   if (estado) params.set("estado", estado);
   if (juzgadoId) params.set("juzgadoId", juzgadoId);
   if (expediente) params.set("expediente", expediente);
@@ -65,4 +66,19 @@ export async function fetchBandejaMigracion({
       pageMeta.totalPages ??
       Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
   };
-}
+};
+
+export const turnarExpedienteMigrado = async (token, data) => {
+  try {
+    const response = await axios.post(END_PONT_TURNAR_EXPEDIENTE, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    return response;
+  } catch (error) {
+    console.error('Error actualizar detalle expediente:', error);
+    throw error;
+  }
+};

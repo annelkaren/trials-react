@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import useDebounce from "../../../hooks/useDebounce";
-import { fetchBandejaMigracion } from "./BandejaMigracionService";
+import { fetchBandejaMigracion, turnarExpedienteMigrado } from "./BandejaMigracionService";
 import keycloakConf from "../../../api/keycloakConf";
 import { Box, Button, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
@@ -8,6 +8,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
 import SendIcon from '@mui/icons-material/Send';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
+import ModalTurnadoMigracion from "../../../components/Modal/ModalTurnadoMigracion";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 function WrappedCell({ value }) {
     return (
@@ -84,6 +86,11 @@ export default function BandejaMigracion() {
     const debouncedQ = useDebounce(q, 500);
     const debouncedExpediente = useDebounce(expediente, 500);
 
+    //Modal
+    const [openModal, setOpenModal] = useState(false);
+    const [expedientesSelected, setExpedientesSelected] = useState([]);
+    const { showSnackbar } = useSnackbar();
+
     const columns = useMemo(
         () => [
             { field: "expediente", headerName: "Expediente", width: 150, type: "String", filterable: true },
@@ -106,15 +113,15 @@ export default function BandejaMigracion() {
                                 className="icon-color"
                                 onClick={(e) => {
                                     e.stopPropagation();
-                                    handleAccion(params.row)
+                                    handleSingleTurnar(params.row)
                                 }}
                             />
                         </Tooltip>
 
                         <Tooltip title="Eliminar">
                             <HighlightOffIcon
-                                 style={{ marginRight: '10px', color: 'red' }}
-                                
+                                style={{ marginRight: '10px', color: 'red' }}
+
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     handleAccion(params.row)
@@ -132,6 +139,37 @@ export default function BandejaMigracion() {
 
     const handleAccion = (data) => {
         console.log(data);
+
+    }
+
+    const handleSingleTurnar = (item) => {
+        item.dias = 1;
+        item.concepto = 'prueba';
+        setExpedientesSelected([item]);
+        setOpenModal(true);
+    };
+
+    const turnarExpediente = async (item) => {
+        try {
+            const data = {
+                migracionId: item.idMigracion,
+                personaId: item.personaId
+            }
+
+            const token = getToken();
+
+            const response = await turnarExpedienteMigrado(token, data);
+
+            if (response.status === 200 || response.status === 201) {
+                showSnackbar("Expediente turnado exitosamente");
+                onRefresh();
+            }
+        } catch (error) {
+            console.log(error);
+            const errorResponse = error.response.data[0].message ? error.response.data[0].message : "Ha ocurrido un error";
+            showSnackbar(errorResponse, "error");
+        }
+
 
     }
 
@@ -204,7 +242,7 @@ export default function BandejaMigracion() {
         setPage(0);
     };
 
-    return (
+    return (<>
         <Paper elevation={2} sx={{ p: 2 }}>
             <TopBar title="Bandeja de migración" onRefresh={onRefresh} q={q} setQ={setQ} />
 
@@ -278,5 +316,17 @@ export default function BandejaMigracion() {
                 </Typography>
             )}
         </Paper>
-    );
+
+
+
+        <ModalTurnadoMigracion
+            openModal={openModal}
+            onClose={() => { setOpenModal(false); }}
+            expedientes={expedientesSelected}
+            onSubmit={(data) => { turnarExpediente(data) }}
+
+        />
+
+
+    </>);
 }
