@@ -37,9 +37,6 @@ export const searchExpediente = async (token, data) => {
 }
 
 export const migrarExpediente = async (token, data) => {
-    console.log(token);
-    console.log("data: ", data);
-    
     
     try {
         const response = await axios.post(URL_MIGRAR_EXPEDIENTE, data, {

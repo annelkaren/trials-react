@@ -48,24 +48,19 @@ const FormularioMigracion = () => {
             }
 
             const expediente = await searchExpediente(token, data);
+            console.log(expediente);
 
-            if (expediente.length > 0) {
-                showSnackbar("Carpeta encontrada con éxito", "success");
+            showSnackbar("Carpeta encontrada con éxito", "success");
 
-                setExisteRegistro(true);
-                setActores(expediente[0].actores);
-                setJuicios(expediente[0].juicios);
-                setUbicacion(expediente[0].ubicaciones.find(u => u.status = 'A'))
-
-            } else {
-                showSnackbar("El registro no ha sido encontrado", "error");
-                setExisteRegistro(false);
-            }
-
+            setExisteRegistro(true);
+            setActores(expediente.actores);
+            setJuicios(expediente.juicios);
+            setUbicacion(expediente.ubicaciones);
 
         } catch (error) {
-            console.log("Error al obtener la carpeta");
-            showSnackbar("Error al obtener la carpeta", "error");
+            const errorMessage = error.response.data[0].message;
+
+            showSnackbar(errorMessage ? errorMessage : "Error al obtener la carpeta", "error");
 
         }
     }
@@ -74,28 +69,46 @@ const FormularioMigracion = () => {
         try {
             const token = getToken();
             const juzgados = await getJuzgadosMigracion(token);
-            console.log(juzgados);
-
             setJuzgados(juzgados)
+            
+            setDatosValidacion((prevstate) => ({
+                ...prevstate,
+                juzgado: juzgados[0].codigo
+            }));
 
         } catch (error) {
+            const errorMessage = error.response.data[0].message;
+            if (errorMessage) {
+                showSnackbar(errorMessage ? errorMessage : "No se puede determinar la clave de su juzgado", "error", "Ha ocurrido un error")
+            }
             console.log("Error al obtener los Juzgados");
         }
+       
     };
 
     const handleValidateMigracion = async () => {
-        const payload = {
-            expediente: datosValidacion.expediente,
-            year: datosValidacion.year,
-            juzgado: datosValidacion.juzgado
+
+        try {
+            const payload = {
+                expediente: datosValidacion.expediente,
+                year: datosValidacion.year,
+                juzgado: datosValidacion.juzgado
+            }
+
+            const request = await migrarExpediente(getToken(), payload);
+            showSnackbar("Expediente migrado");
+
+        } catch (error) {
+            const errorMessage = error.response.data[0].message;
+            showSnackbar(errorMessage ? errorMessage : "No fue posible migrar el expediente", "error", "Ha ocurrido un error");
+            console.log(error);
+
         }
 
-        const request = await migrarExpediente(getToken(), payload);
 
-        console.log(request);
-        
-        
-        showSnackbar("Expediente migrado")
+
+
+
     }
 
     return <>
@@ -141,6 +154,7 @@ const FormularioMigracion = () => {
                         getOptionLabel={(option) => option.descripcion || ''}
                         isOptionEqualToValue={(option, value) => option.codigo === value?.codigo}
                         value={juzgados.find(j => j.codigo === datosValidacion?.juzgado) || null}
+                        disabled={ juzgados.length === 1 }
                         onChange={(e, value) => {
                             handleChangeFieldsValidation({
                                 target: {

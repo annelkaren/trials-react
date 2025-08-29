@@ -15,10 +15,10 @@ function WrappedCell({ value }) {
     return (
         <Box
             sx={{
-                whiteSpace: "pre-wrap",     // respeta saltos de línea y permite envolver
-                wordBreak: "break-word",    // corta palabras largas
-                overflow: "visible",        // sin ocultar
-                textOverflow: "unset",      // sin “...”
+                whiteSpace: "pre-wrap",     
+                wordBreak: "break-word",   
+                overflow: "visible",        
+                textOverflow: "unset", 
                 lineHeight: 1.25,
             }}
         >
@@ -163,13 +163,13 @@ export default function BandejaMigracion() {
             if (response.status === 200 || response.status === 201) {
                 showSnackbar("Expediente turnado exitosamente");
                 onRefresh();
+                setOpenModal(false);
             }
         } catch (error) {
             console.log(error);
             const errorResponse = error.response.data[0].message ? error.response.data[0].message : "Ha ocurrido un error";
             showSnackbar(errorResponse, "error");
         }
-
 
     }
 
