@@ -15,10 +15,10 @@ function WrappedCell({ value }) {
     return (
         <Box
             sx={{
-                whiteSpace: "pre-wrap",     
-                wordBreak: "break-word",   
-                overflow: "visible",        
-                textOverflow: "unset", 
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+                overflow: "visible",
+                textOverflow: "unset",
                 lineHeight: 1.25,
             }}
         >
@@ -69,7 +69,7 @@ export default function BandejaMigracion() {
 
     // paginación v5
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(1);
+    const [pageSize, setPageSize] = useState(5);
 
     // orden v5
     const [sortModel, setSortModel] = useState([{ field: 'idMigracion', sort: 'desc' }]);
@@ -107,27 +107,35 @@ export default function BandejaMigracion() {
                 width: 140,
                 renderCell: (params) => (
                     <>
-                        <Tooltip title="Turnar">
-                            <SendIcon
-                                style={{ marginRight: '10px' }}
-                                className="icon-color"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleSingleTurnar(params.row)
-                                }}
-                            />
-                        </Tooltip>
+                        {params.row.estadoMigracion !== "Expediente turnado" && (
+                           
+                                <Tooltip title="Turnar">
+                                    <SendIcon
+                                        style={{ marginRight: '10px' }}
+                                        className="icon-color"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleSingleTurnar(params.row)
+                                        }}
+                                    />
+                                </Tooltip>
+                        )}
 
-                        <Tooltip title="Eliminar">
-                            <HighlightOffIcon
-                                style={{ marginRight: '10px', color: 'red' }}
+                         { params.row.estadoMigracion === "Expediente no migrado"  && (
 
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleAccion(params.row)
-                                }}
-                            />
-                        </Tooltip>
+                                <Tooltip title="Eliminar">
+                                    <HighlightOffIcon
+                                        style={{ marginRight: '10px', color: 'red' }}
+
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleAccion(params.row)
+                                        }}
+                                    />
+                                </Tooltip>
+                         )}
+                       
+
                     </>
 
                 ),
@@ -143,8 +151,6 @@ export default function BandejaMigracion() {
     }
 
     const handleSingleTurnar = (item) => {
-        item.dias = 1;
-        item.concepto = 'prueba';
         setExpedientesSelected([item]);
         setOpenModal(true);
     };
@@ -283,6 +289,7 @@ export default function BandejaMigracion() {
                         setFilterModel(m);
                         setPage(0);
                     }}
+                    showToolbar
                     sx={{
                         borderRadius: 2,
                         boxShadow: "0 3px 20px rgba(0,0,0,0.06)",

@@ -157,17 +157,17 @@ const ModalTurnadoMigracion = ({
                                     <Typography variant="body2">{row.asignacionAnterior}</Typography>
                                 </Box>
 
-                                {row.concepto !== undefined && (
+                                {row.nombreConcepto !== undefined && (
                                     <Box>
                                         <Typography variant="caption" sx={{ opacity: 0.7 }}>Concepto</Typography>
-                                        <Typography variant="body2">{row.concepto}</Typography>
+                                        <Typography variant="body2">{row.nombreConcepto}</Typography>
                                     </Box>
                                 )}
 
-                                {row.dias !== undefined && (
+                                {row.diasTurnado !== undefined && (
                                     <Box>
                                         <Typography variant="caption" sx={{ opacity: 0.7 }}>Días</Typography>
-                                        <Typography variant="body2">{row.dias}</Typography>
+                                        <Typography variant="body2">{row.diasTurnado}</Typography>
                                     </Box>
                                 )}
                             </Box>

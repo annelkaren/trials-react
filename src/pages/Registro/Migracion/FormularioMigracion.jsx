@@ -48,7 +48,7 @@ const FormularioMigracion = () => {
             }
 
             const expediente = await searchExpediente(token, data);
-            console.log(expediente);
+
 
             showSnackbar("Carpeta encontrada con éxito", "success");
 
@@ -58,6 +58,8 @@ const FormularioMigracion = () => {
             setUbicacion(expediente.ubicaciones);
 
         } catch (error) {
+
+
             const errorMessage = error.response.data[0].message;
 
             showSnackbar(errorMessage ? errorMessage : "Error al obtener la carpeta", "error");
@@ -70,7 +72,7 @@ const FormularioMigracion = () => {
             const token = getToken();
             const juzgados = await getJuzgadosMigracion(token);
             setJuzgados(juzgados)
-            
+
             setDatosValidacion((prevstate) => ({
                 ...prevstate,
                 juzgado: juzgados[0].codigo
@@ -83,7 +85,7 @@ const FormularioMigracion = () => {
             }
             console.log("Error al obtener los Juzgados");
         }
-       
+
     };
 
     const handleValidateMigracion = async () => {
@@ -96,6 +98,12 @@ const FormularioMigracion = () => {
             }
 
             const request = await migrarExpediente(getToken(), payload);
+            setExisteRegistro(false);
+            setDatosValidacion((prevState) => ({
+                ...prevState,
+                expediente: "",
+                year: "",
+            }));
             showSnackbar("Expediente migrado");
 
         } catch (error) {
@@ -154,7 +162,7 @@ const FormularioMigracion = () => {
                         getOptionLabel={(option) => option.descripcion || ''}
                         isOptionEqualToValue={(option, value) => option.codigo === value?.codigo}
                         value={juzgados.find(j => j.codigo === datosValidacion?.juzgado) || null}
-                        disabled={ juzgados.length === 1 }
+                        disabled={juzgados.length === 1}
                         onChange={(e, value) => {
                             handleChangeFieldsValidation({
                                 target: {
