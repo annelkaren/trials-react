@@ -95,8 +95,8 @@ export default function BandejaMigracion() {
         () => [
             { field: "expediente", headerName: "Expediente", width: 150, type: "String", filterable: true },
             { field: "migradoPor", headerName: "Migrado por", flex: 1, minWidth: 240 },
-            { field: "estadoMigracion", headerName: "Estado", width: 180, sortable: true },
-            { field: "observacionesMigracion", headerName: "Observaciones", flex: 1, minWidth: 240 },
+            { field: "estadoMigracion", headerName: "Estado", width: 200, sortable: true, renderCell: (params) => <WrappedCell value={params.value} /> },
+            { field: "observacionesMigracion", headerName: "Observaciones", flex: 1, minWidth: 240,  renderCell: (params) => <WrappedCell value={params.value} /> },
             { field: "asignacionAnterior", headerName: "Asignación Anterior", width: 240 },
             { field: "puestoAsignacionAnterior", headerName: "Puesto Asignación", width: 240, renderCell: (params) => <WrappedCell value={params.value} />, },
             {
