@@ -71,12 +71,13 @@ import Transferencia from '../../pages/Transferencia/Transferencia';
 import NotificacionesAcuerdoTable from '../../pages/Bandejas/Asignado/detalle/Tabs/Acuerdo/Notificaciones/NotificacionesAcuerdoTable';
 import FormularioAudiencia from '../../pages/Bandejas/Audiencias/Form/FormAudiencias';
 import Calendarios from '../../pages/Catalogos/Calendarios/Calendarios';
-import ArchivoJudicial  from "../../pages/LibroGobierno/ArchivoJudicial/ArchivoJudicial";
+import ArchivoJudicial from "../../pages/LibroGobierno/ArchivoJudicial/ArchivoJudicial";
 import FormDemandaPenal from '../../pages/Registro/Demanda/Form/FormPenal/FormDemandaPenal';
 import Concepto from '../../pages/Catalogos/Conceptos/Concepto';
 import FormConcepto from '../../pages/Catalogos/Conceptos/Form/FormConcepto';
 import EditConcepto from '../../pages/Catalogos/Conceptos/Form/EditConcepto';
 import ReasignacionExpediente from '../../pages/Registro/ReasignacionExpedientes/ReasignacionExpediente';
+import Estadistica from '../../pages/Estadistica/Estadistica';
 
 const router = createBrowserRouter([
   {
@@ -517,7 +518,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/exhorto/salida',
         element: (
           <ProtectedRoute>
-            <FormularioExhortoSalida/>
+            <FormularioExhortoSalida />
           </ProtectedRoute>
         ),
       },
@@ -615,7 +616,7 @@ const router = createBrowserRouter([
         path: '/api/core/conceptos',
         element: (
           <ProtectedRoute>
-            <Concepto/>
+            <Concepto />
           </ProtectedRoute>
         )
       },
@@ -624,7 +625,7 @@ const router = createBrowserRouter([
         path: '/api/core/conceptos/crear_conceptos',
         element: (
           <ProtectedRoute>
-            <FormConcepto/>
+            <FormConcepto />
           </ProtectedRoute>
         )
       },
@@ -634,7 +635,7 @@ const router = createBrowserRouter([
         path: '/api/core/conceptos/editar_concepto',
         element: (
           <ProtectedRoute>
-            <EditConcepto/>
+            <EditConcepto />
           </ProtectedRoute>
         )
       },
@@ -672,31 +673,36 @@ const router = createBrowserRouter([
       },
       {
         path: '/api/workflow/generacionEtiquetas',
-        element:(
+        element: (
           <ProtectedRoute>
-            <GeneradorEtiquetas/>
+            <GeneradorEtiquetas />
           </ProtectedRoute>
         )
       },
       {
         path: '/api/bandeja/devueltos',
-        element:(
+        element: (
           <ProtectedRoute>
-            <BandejaDevueltos/>
+            <BandejaDevueltos />
           </ProtectedRoute>
         )
       },
-            {
+      {
         path: '/api/bandeja/prorrogas',
-        element:(
+        element: (
           <ProtectedRoute>
-            <Prorrogas/>
+            <Prorrogas />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/reportes/index',
+        element: (
+          <ProtectedRoute>
+            <Estadistica />
           </ProtectedRoute>
         )
       }
-
-
-
     ],
   },
 ]);
