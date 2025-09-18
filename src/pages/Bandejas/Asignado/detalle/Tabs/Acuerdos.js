@@ -88,9 +88,6 @@ const Acuerdos = ({ general, isConsulta }) => {
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
         });
-
-
-
     };
 
     const handleShowNotificaciones = async (elemento) => {
@@ -202,8 +199,13 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
                                         onClick={(e) => {
-                                       
-                                            if (!item.etapaProcesal && item.tipoEntrada !== 'Pieza') {
+                                            
+                                            if(item.migrado === "SI"){
+                                                e.preventDefault();
+                                                return;
+                                            }
+
+                                            if (!item.etapaProcesal && item.tipoEntrada !== 'Pieza' ) {
                                                 e.preventDefault();
                                                 return;
                                             }
