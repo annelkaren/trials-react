@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import useDebounce from "../../../hooks/useDebounce";
 import { fetchBandejaMigracion, turnarExpedienteMigrado } from "./BandejaMigracionService";
 import keycloakConf from "../../../api/keycloakConf";
-import { Box, Button, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
@@ -134,20 +134,14 @@ export default function BandejaMigracion() {
                                     />
                                 </Tooltip>
                          )}
-                       
-
                     </>
-
                 ),
             }
-
         ],
         []
     );
 
     const handleAccion = (data) => {
-        console.log(data);
-
     }
 
     const handleSingleTurnar = (item) => {
@@ -163,7 +157,6 @@ export default function BandejaMigracion() {
             }
 
             const token = getToken();
-
             const response = await turnarExpedienteMigrado(token, data);
 
             if (response.status === 200 || response.status === 201) {

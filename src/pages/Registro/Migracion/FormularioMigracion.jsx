@@ -226,6 +226,20 @@ const FormularioMigracion = () => {
                     <Typography variant="body3">{ubicacion.estado}</Typography>
 
                 </div>
+                 <br/>
+
+                 <div>
+                    <Typography variant="h5">Entrego</Typography>
+                    <Typography variant="body3">{ubicacion.entrego}</Typography>
+
+                </div>
+                <br/>
+                
+                 <div>
+                    <Typography variant="h5">Recibio</Typography>
+                    <Typography variant="body3">{ubicacion.recibio}</Typography>
+
+                </div>
                 <br />
 
                 <Button

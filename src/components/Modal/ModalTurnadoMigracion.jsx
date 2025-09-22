@@ -1,9 +1,8 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import {
     Autocomplete, Button, Dialog, DialogActions, DialogContent,
-    DialogTitle, FormControl, FormHelperText, Grid, TextField,
-    CircularProgress, Table, TableBody, TableCell, TableHead, TableRow, Box, Typography,
-    Paper,
+    DialogTitle,  Grid, TextField,
+    CircularProgress, Box, Typography,
     Divider
 } from "@mui/material";
 import { fetchPersonalTurnado } from "../../shared/services/PersonasService";
@@ -37,7 +36,9 @@ const ModalTurnadoMigracion = ({
         try {
             setPersonasLoading(true);
             setPersonasError(null);
-            const data = await fetchPersonalTurnado(token);
+            let data = await fetchPersonalTurnado(token);
+            data.unshift({ id:0, nombre:"Asignarme expediente",  });
+        
             setPersonas(Array.isArray(data) ? data : []);
         } catch (err) {
             setPersonasError("Error al cargar personal turnado");
@@ -63,13 +64,12 @@ const ModalTurnadoMigracion = ({
     }, [openModal]);
 
     const handleChangePersona = (_event, newValue) => {
-        const id = newValue ? newValue.id : "";
+        const id = newValue.id; 
         setSelectedPersonaId(id);
     };
 
     const handleSubmit = () => {
-        console.log(expedientes);
-
+        
         const payload = {
             personaId: selectedPersonaId,
             idMigracion: expedientes[0].idMigracion,
@@ -179,7 +179,7 @@ const ModalTurnadoMigracion = ({
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose}>Cerrar</Button>
-                <Button variant="contained" onClick={handleSubmit} disabled={!canSubmit}>
+                <Button variant="contained" onClick={handleSubmit} disabled={canSubmit === null || canSubmit === ""}>
                     Turnar
                 </Button>
             </DialogActions>
