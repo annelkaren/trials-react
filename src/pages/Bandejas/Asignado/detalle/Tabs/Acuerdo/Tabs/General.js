@@ -288,13 +288,13 @@ const General = ({
                             disabled={isDisabled}
                             options={[
                                 { value: "CONDENATORIA", label: "Condenatoria" },
-                                { value: "OBSOLUTORIA", label: "Obsolutoria" },
+                                { value: "ABSOLUTORIA", label: "Absolutoria" },
                                 { value: "DECLARATIVA", label: "Declarativa" },
                                 { value: "IMPROCEDENTE", label: "Improcedente" }
                             ]}
                             getOptionLabel={(option) => option.label}
                             value={[{ value: "CONDENATORIA", label: "Condenatoria" },
-                            { value: "OBSOLUTORIA", label: "Obsolutoria" },
+                            { value: "ABSOLUTORIA", label: "Absolutoria" },
                             { value: "DECLARATIVA", label: "Declarativa" },
                             { value: "IMPROCEDENTE", label: "Improcedente" }].find(tipoResolucion => tipoResolucion.value === formData?.general.tipoResolucion) || null}
                             onChange={(event, newValue) => {

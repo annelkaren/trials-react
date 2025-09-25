@@ -78,6 +78,8 @@ import FormConcepto from '../../pages/Catalogos/Conceptos/Form/FormConcepto';
 import EditConcepto from '../../pages/Catalogos/Conceptos/Form/EditConcepto';
 import ReasignacionExpediente from '../../pages/Registro/ReasignacionExpedientes/ReasignacionExpediente';
 import Estadistica from '../../pages/Estadistica/Estadistica';
+import FormularioMigracion from '../../pages/Registro/Migracion/FormularioMigracion';
+import BandejaMigracion from '../../pages/Bandejas/Migracion/BandejaMigracion';
 
 const router = createBrowserRouter([
   {
@@ -700,6 +702,22 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <Estadistica />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/migracion/expedientes',
+        element: (
+          <ProtectedRoute>
+            <FormularioMigracion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/migracion',
+        element: (
+          <ProtectedRoute>
+            <BandejaMigracion />
           </ProtectedRoute>
         )
       }
