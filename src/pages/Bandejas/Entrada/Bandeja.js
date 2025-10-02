@@ -9,6 +9,7 @@ import { fetchEntradas } from "./BandejaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { fetchCatalogo } from "../../../shared/services/CatalogoListService";
 import { fetchFiltros } from "../Asignado/BandejaAsignadosService";
+import BandejaEntrada from "./Grid/BandejaEntrada";
 
 const Bandeja = () => {
     const [bandejas, setData] = useState([]);
@@ -36,7 +37,7 @@ const Bandeja = () => {
         setLoading(true);
         const token = getToken();
         try {
-            
+
             const bandejaData = await fetchEntradas(token, page, rowsPerPage, '', searchQuery, tipoEntradaOverride);
             setData(bandejaData.content);
             setPageable(bandejaData.page)
@@ -53,12 +54,12 @@ const Bandeja = () => {
         try {
             let response = await fetchFiltros(token, 'ENTRADA');
             console.log(response);
-            
-            response.push({clave:'', etiqueta:"Todas"})
+
+            response.push({ clave: '', etiqueta: "Todas" })
             setTipoBandejaOptions(response);
         } catch (error) {
             console.log(error);
-            
+
         }
     }
 
@@ -90,55 +91,16 @@ const Bandeja = () => {
 
             <Grid className="box-sombra">
 
-                <Box sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexDirection: { xs: 'column', sm: 'row' },
-                    gap: { xs: 1, sm: 0 },
-                    mb:1
-                }}>
-                    <Breadcrumbs istitulo="true" className="title2" />
+                <Box>
+                    {loading ? <p>Cargando ... </p> : (
 
-                    <Select
-                        value={tipoEntrada}
-                        onChange={(e) => {
-                             const nuevoValor = e.target.value;
-                            setTipoEntrada(nuevoValor);
-                            loadBandejas(nuevoValor);
-                        }}
-                        displayEmpty
-                        inputProps={{ 'aria-label': 'Tipo de Bandeja' }}
-                        sx={{ minWidth: { xs: '100%', sm: '150px' } }}
-                    >
-                        <MenuItem disabled value="">
-                            <em>Seleccione alguna entrada a visualizar</em>
-                        </MenuItem>
-                        {tipoBandejaOptions.map((option) => (
-                            <MenuItem key={option.clave} value={option.clave}>
-                                {option.etiqueta}
-                            </MenuItem>
-                        ))}
-                    </Select>
+                        <BandejaEntrada
+                            token={getToken()}
+                            setIsDigitalizacion={setIsDigitalizacion}
+                            loadBandejas={loadBandejas}
+                        />
+                    )}
                 </Box>
-                
-            <Box>
-                {loading ? <p>Cargando ... </p> : (
-
-                    <BandejaTable
-                        bandejas={bandejas}
-                        token={getToken()}
-                        setIsDigitalizacion={setIsDigitalizacion}
-                        loadBandejas={loadBandejas}
-                        pageable={pageable}
-                        page={page}
-                        setPage={setPage}
-                        rowsPerPage={rowsPerPage}
-                        setRowsPerPage={setRowsPerPage}
-                    />
-
-                )}
-            </Box>
 
             </Grid>
 
