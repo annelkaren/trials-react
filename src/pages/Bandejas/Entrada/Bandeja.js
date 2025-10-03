@@ -1,13 +1,8 @@
-import { Box, Grid, Select, MenuItem } from "@mui/material";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import SearchInput from "../../../components/Search/SearchInput";
+import { Box } from "@mui/material";
 import { useContext, useEffect, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
-import BandejaTable from "./Grid/BandejaTable";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import { fetchEntradas } from "./BandejaService";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchCatalogo } from "../../../shared/services/CatalogoListService";
 import { fetchFiltros } from "../Asignado/BandejaAsignadosService";
 import BandejaEntrada from "./Grid/BandejaEntrada";
 
@@ -71,39 +66,17 @@ const Bandeja = () => {
 
     return (
         <>
-            {!isDigitalizacion && ( // Condición para mostrar los elementos
-                <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-                    <Box display="flex" alignItems="center">
-                        <RefreshButton onClick={loadBandejas} />
-                    </Box>
-                    <Box flexBasis="300px" ml={2}>
-                        <SearchInput
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Buscar..."
-                            ariaLabel="Campo de búsqueda para bandeja de entrada"
-                            tooltipTitle="Escriba para buscar"
-                            onKeyDown={(e) => e.key === 'Enter' && loadBandejas()}
-                        />
-                    </Box>
-                </Box>
-            )}
 
-            <Grid className="box-sombra">
+            <Box>
+                {loading ? <p>Cargando ... </p> : (
 
-                <Box>
-                    {loading ? <p>Cargando ... </p> : (
-
-                        <BandejaEntrada
-                            token={getToken()}
-                            setIsDigitalizacion={setIsDigitalizacion}
-                            loadBandejas={loadBandejas}
-                        />
-                    )}
-                </Box>
-
-            </Grid>
-
+                    <BandejaEntrada
+                        token={getToken()}
+                        setIsDigitalizacion={setIsDigitalizacion}
+                        loadBandejas={loadBandejas}
+                    />
+                )}
+            </Box>
             <ConfirmationDialog
                 open={dialogOpen}
                 onClose={handleCloseDialog}
