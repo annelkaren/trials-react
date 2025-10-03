@@ -14,7 +14,7 @@ import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { fetchEntradasConFiltros, getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
-import { downloadPdf, hasPermission, hasRole } from "../../../../shared/Util";
+import { downloadPdf, hasPermission, hasRole, WrappedCell } from "../../../../shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
@@ -61,8 +61,8 @@ const BandejaEntrada = ({
             { field: "folio", headerName: "Folio", filterable: true, width: 100 },
             { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
             { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
-            { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, flex: 1 },
-            { field: "organoJurisdiccional", headerName: "Organo jurisdiccional", filterable: true, flex: 1 },
+            { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true },
+            { field: "organoJurisdiccional", headerName: "Organo jurisdiccional", filterable: true, flex: 1,  renderCell: (params) => <WrappedCell value={params.value} /> },
             {
                 field: "fechaRegistro",
                 headerName: "Fecha y hora",
