@@ -7,11 +7,10 @@ import FindInPageIcon from "@mui/icons-material/FindInPage";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
-import keycloakConf from "../../../../api/keycloakConf";
 
 //Modulos acciones rapidas
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchEntradasConFiltros, getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
 import { downloadPdf, hasPermission, hasRole, WrappedCell } from "../../../../shared/Util";
@@ -24,9 +23,6 @@ const BandejaEntrada = ({
     setIsDigitalizacion,
     loadBandejas
 }) => {
-
-    // Token (Keycloak)
-    const { getToken } = useContext(keycloakConf);
 
     // Estado de tabla
     const [rows, setRows] = useState([]);
@@ -44,147 +40,10 @@ const BandejaEntrada = ({
     // filtros del grid v5
     const [filterModel, setFilterModel] = useState({ items: [] });
 
-    // filtros de barra (los que ya tienes)
-    const [folio, setFolio] = useState('');
-    const [materia, setMateria] = useState('');
-    const [tipoEntrada, setTipoEntrada] = useState('');
-    const [organoJurisdiccional, setOrganoJurisdiccional] = useState('');
-    const [expediente, setExpediente] = useState('');
-    const [fechaRegistro, setFechaRegistro] = useState('');
+    // filtros de barra 
     const [q, setQ] = useState('');
-
+    // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
     const debouncedQ = useDebounce(q, 500);
-    const debouncedExpediente = useDebounce(expediente, 500);
-
-    const columns = useMemo(
-        () => [
-            { field: "folio", headerName: "Folio", filterable: true, width: 100 },
-            { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
-            { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
-            { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true },
-            { field: "organoJurisdiccional", headerName: "Organo jurisdiccional", filterable: true, flex: 1,  renderCell: (params) => <WrappedCell value={params.value} /> },
-            {
-                field: "fechaRegistro",
-                headerName: "Fecha y hora",
-                filterable: true,
-                flex: 1,
-                renderCell: (params) => (<> {new Date(params.row.fechaRegistro).toLocaleString()}{" "} </>)
-            },
-            {
-                field: "acciones",
-                headerName: "Acciones",
-                sortable: false,
-                filterable: false,
-                flex: 1,
-                renderCell: (params) => (
-                    <>
-                        <Stack direction="row">
-                            {hasRole("DIGITALIZADOR,OFICIAL_MAYOR_OFICIALIA") && (
-                                <Tooltip title="Digitalización">
-                                    {(!params.row.hasFile || params.row.estatus === "DEVUELTO_A_OFICIALIA") && (
-                                        <PictureAsPdfIcon
-                                            style={{ marginRight: '10px', cursor: 'pointer' }}
-                                            className="icon-color"
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                handleDigitalizacion(params.row);
-                                            }}
-                                        />
-                                    )}
-                                </Tooltip>
-                            )}
-
-                            {params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
-                                <Tooltip title="Vista previa">
-                                    <span>
-                                        {params.row.hasFile && (
-                                            <FindInPageIcon
-                                                style={{ marginRight: '10px', cursor: 'pointer' }}
-                                                className="icon-color"
-                                                onClick={(event) => {
-                                                    event.stopPropagation();
-                                                    handleDownloadDocumento(params.row);
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                </Tooltip>
-                            )}
-
-
-                            {params.row.estatus === "DEVUELTO_A_OFICIALIA" && (
-                                <Tooltip title={
-                                    <>
-                                        <Typography color="inherit">{params.row.tipoEntrada + ' por coregir'}</Typography>
-
-                                        {params.row.motivoDevolucion}
-                                    </>
-                                }>
-                                    <PriorityHighIcon
-                                        style={{ marginRight: '10px', cursor: 'pointer' }}
-                                        className="icon-color"
-                                        onClick={(event) => { event.stopPropagation(); }}
-                                    />
-                                </Tooltip>
-                            )}
-
-
-                            <Tooltip title="Impresión de sello">
-                                <ApprovalIcon
-                                    style={{ marginRight: '10px', cursor: 'pointer' }}
-                                    className="icon-color"
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                        handleDownloadSello(params.row);
-                                    }}
-                                />
-                                
-                            </Tooltip>
-                            <Tooltip title="Impresión de carátula">
-                                <span>
-                                    <PrintIcon
-                                        style={{ marginRight: '10px', cursor: 'pointer' }}
-                                        className="icon-color"
-                                        onClick={(event) => {
-                                            event.stopPropagation();
-                                            handleDownloadCaratula(params.row);
-                                        }}
-                                    />
-                                </span>
-                            </Tooltip>
-
-                            {params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
-                                <Tooltip title="Salida">
-                                    <span>
-                                        {params.row.selloEstatus === "VALIDO" && params.row.hasFile && (
-                                            <SalidaIcon
-                                                style={{ marginRight: '10px', cursor: 'pointer' }}
-                                                className="icon-color"
-                                                onClick={(event) => {
-                                                    event.stopPropagation();
-                                                    handleSalida(params.row);
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                </Tooltip>
-                            )}
-
-                            {hasPermission("workflow-editar-demandas", "PATCH") && (
-                                <Tooltip title="Corrección">
-                                    <EditNoteIcon
-                                        style={{ marginRight: '10px', cursor: 'pointer' }}
-                                        className="icon-color"
-                                        onClick={() => handleEditDemanda(params.row.id, params.row.tipoEntrada)}
-                                    />
-                                </Tooltip>
-                            )}
-                        </Stack>
-                    </>
-                )
-            },
-        ]
-    )
 
     const { showSnackbar } = useSnackbar();
     //States para cambiar a acciones rapidas.
@@ -195,7 +54,7 @@ const BandejaEntrada = ({
     const buildServerFiltersFromGrid = (model) => {
         const parsed = {};
         (model?.items || []).forEach((it) => {
-            const { columnField, operatorValue, value } = it || {};
+            const { columnField, value } = it || {};
             if (value == null || value === '') return;
 
             // mapea columna → parámetro del back
@@ -230,7 +89,6 @@ const BandejaEntrada = ({
         setLoading(true);
         setError('');
         try {
-            const token = getToken();
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
 
             const { rows: r, total } = await fetchEntradasConFiltros({
@@ -239,12 +97,6 @@ const BandejaEntrada = ({
                 pageSize,
                 sortModel,
                 filters: {
-                    folio: folio || undefined,
-                    expediente: debouncedExpediente || undefined,
-                    materia: materia || undefined,
-                    tipoEntrada: tipoEntrada || undefined,
-                    organoJurisdiccional: organoJurisdiccional || undefined,
-                    fechaRegistro: fechaRegistro || undefined,
                     key: debouncedQ || undefined,
                     ...serverFiltersFromGrid,
                 },
@@ -258,13 +110,12 @@ const BandejaEntrada = ({
         } finally {
             setLoading(false);
         }
-    }, [getToken, page, pageSize, sortModel, filterModel, debouncedExpediente, debouncedQ]);
+    }, [token, page, pageSize, sortModel, filterModel, debouncedQ]);
 
     useEffect(() => { loadData(); }, [loadData]);
 
     //Metodos para renderizar componentes de acciones rapidas:
     const handleDigitalizacion = (documento) => {
-
         setSelectedDigitalizacion(documento); // Al hacer clic, actualiza el registro seleccionado
         setIsDigitalizacion(true);
     };
@@ -282,7 +133,6 @@ const BandejaEntrada = ({
 
         // Ejecuta la función correspondiente
         editarRegistros[tipoEntrada]();
-
     }
 
     //Metodo para descargar el documento
@@ -320,7 +170,7 @@ const BandejaEntrada = ({
 
     const handleSalida = async (item) => {
         try {
-            const response = await salidaDocumento(token, item.id, 1);
+            await salidaDocumento(token, item.idDocumento, 1);
             showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
             loadBandejas();
         } catch (error) {
@@ -329,21 +179,135 @@ const BandejaEntrada = ({
         }
     };
 
-    const onRefresh = () => {
-        loadData();
-    };
+    const onRefresh = () => loadData();
+
+      const actionColumn = useMemo(() => ({
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        flex: 1,
+        renderCell: (params) => (
+            <Stack direction="row">
+                {/* Digitalización */}
+                {hasRole("DIGITALIZADOR,OFICIAL_MAYOR_OFICIALIA") && (
+                    <Tooltip title="Digitalización">
+                        {(!params.row.hasFile || params.row.estatus === "DEVUELTO_A_OFICIALIA") && (
+                            <PictureAsPdfIcon
+                                style={{ marginRight: '10px', cursor: 'pointer' }}
+                                className="icon-color"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleDigitalizacion(params.row);
+                                }}
+                            />
+                        )}
+                    </Tooltip>
+                )}
+
+                {/* Vista previa */}
+                {params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
+                    <Tooltip title="Vista previa">
+                        <span>
+                            {params.row.hasFile && (
+                                <FindInPageIcon
+                                    style={{ marginRight: '10px', cursor: 'pointer' }}
+                                    className="icon-color"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleDownloadDocumento(params.row);
+                                    }}
+                                />
+                            )}
+                        </span>
+                    </Tooltip>
+                )}
+
+                {/* Devolución */}
+                {params.row.estatus === "DEVUELTO_A_OFICIALIA" && (
+                    <Tooltip title={
+                        <>
+                            <Typography color="inherit">{params.row.tipoEntrada + ' por corregir'}</Typography>
+                            {params.row.motivoDevolucion}
+                        </>
+                    }>
+                        <PriorityHighIcon
+                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            className="icon-color"
+                            onClick={(event) => { event.stopPropagation(); }}
+                        />
+                    </Tooltip>
+                )}
+
+                {/* Sello */}
+                <Tooltip title="Impresión de sello">
+                    <ApprovalIcon
+                        style={{ marginRight: '10px', cursor: 'pointer' }}
+                        className="icon-color"
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            handleDownloadSello(params.row);
+                        }}
+                    />
+                </Tooltip>
+
+                {/* Carátula */}
+                <Tooltip title="Impresión de carátula">
+                    <span>
+                        <PrintIcon
+                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            className="icon-color"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                handleDownloadCaratula(params.row);
+                            }}
+                        />
+                    </span>
+                </Tooltip>
+
+                {/* Salida */}
+                {params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
+                    <Tooltip title="Salida">
+                        <span>
+                            {params.row.selloEstatus === "VALIDO" && params.row.hasFile && (
+                                <SalidaIcon
+                                    style={{ marginRight: '10px', cursor: 'pointer' }}
+                                    className="icon-color"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleSalida(params.row);
+                                    }}
+                                />
+                            )}
+                        </span>
+                    </Tooltip>
+                )}
+
+                {/* Corrección */}
+                {hasPermission("workflow-editar-demandas", "PATCH") && (
+                    <Tooltip title="Corrección">
+                        <EditNoteIcon
+                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            className="icon-color"
+                            onClick={() => handleEditDemanda(params.row.id, params.row.tipoEntrada)}
+                        />
+                    </Tooltip>
+                )}
+            </Stack>
+        ),
+    }));
 
     return (<>
         {!selectedDigitalizacion ? (
             <TableMovimientos
-                titleTable={"Bandeja de entrada"}
+                titleTable={"📂 Bandeja de entrada"}
                 onRefresh={onRefresh}
                 q={q}
                 setQ={setQ}
                 rows={rows}
-                columns={columns}
                 rowCount={rowCount}
                 loading={loading}
+                getRowId={(row) => row.movimientoId}
                 page={page}
                 setPage={setPage}
                 pageSize={pageSize}
@@ -353,6 +317,11 @@ const BandejaEntrada = ({
                 filterModel={filterModel}
                 setFilterModel={setFilterModel}
                 errorFetch={error}
+                actionColumn={actionColumn}
+
+            // prependColumns={[{ field: 'miExtra', headerName: 'Extra', width: 120 }]}
+            // extraColumns={[{ field: 'otra', headerName: 'Otra', flex: 1 }]}
+            // baseColumnsOptions={{ expediente: { width: 250 } }}
             />
 
         ) : (

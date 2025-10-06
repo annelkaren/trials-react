@@ -16,7 +16,7 @@ const TopBar = ({ title, onRefresh, q, setQ }) => {
     return (
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
             <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="h6" fontWeight={700}>📂 {title}</Typography>
+                <Typography variant="h6" fontWeight={700}>{title}</Typography>
                 <Tooltip title="Recargar">
                     <StyledButton onClick={onRefresh}>
                         <RefreshIcon />

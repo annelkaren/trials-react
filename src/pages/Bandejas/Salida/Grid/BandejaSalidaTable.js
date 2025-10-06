@@ -180,7 +180,7 @@ const BandejaSalidaTable = ({
                             {item.tipoEntrada}
                           </TableCell>
                           <TableCell align="center">{item.materia}</TableCell>
-                          <TableCell align="center">{item.juzgado}</TableCell>
+                          <TableCell align="center">{item.organoJurisdiccional}</TableCell>
                           <TableCell align="center">
                             {new Date(item.fechaRegistro).toLocaleString()}
                           </TableCell>
