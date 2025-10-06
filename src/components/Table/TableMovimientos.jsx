@@ -47,6 +47,9 @@ const TableMovimientos = ({
 
   // si pasa columns, se usan tal cual
   columns: legacyColumns,
+
+  //acciones adicionales del toolbar
+  actionsTopBar = []
 }) => {
   // 1) columnas base comunes
   const baseColumns = useMemo(() => {
@@ -101,7 +104,7 @@ const TableMovimientos = ({
 
   return (
     <Paper elevation={2} sx={{ p: 2 }}>
-      <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} />
+      <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} actions={actionsTopBar} />
       <Divider sx={{ mb: 2 }} />
 
       <Box sx={{ height: 580, width: "100%" }}>

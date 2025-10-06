@@ -42,7 +42,7 @@ const Bandeja = () => {
         searchQuery
       );
       const filteredData = bandejaData.content.filter(
-        (item) => !cartItems.some((cartItem) => cartItem.movid === item.movid)
+        (item) => !cartItems.some((cartItem) => cartItem.movimientoId === item.movid)
       );
       setData(filteredData);
       setPageable(bandejaData.page);
@@ -82,12 +82,12 @@ const Bandeja = () => {
   };
 
   const handleRemoveFromCart = (movid) => {
-    const updatedCartItems = cartItems.filter((item) => item.movid !== movid);
+    const updatedCartItems = cartItems.filter((item) => item.movimientoId !== movid);
     setCartItems(updatedCartItems);
-    const removedItem = cartItems.find((item) => item.movid === movid);
+    const removedItem = cartItems.find((item) => item.movimientoId === movid);
     if (
       removedItem &&
-      !bandejas.some((item) => item.movid === removedItem.movid)
+      !bandejas.some((item) => item.movimientoId === removedItem.movimientoId)
     ) {
       setData((prevBandejas) => [...prevBandejas, removedItem]);
     }
@@ -119,9 +119,8 @@ const Bandeja = () => {
       <Box sx={{ marginTop: 2, marginBottom: 3 }}>
         <Divider />
       </Box>
-
-      <Grid className="box-sombra">
         <BandejaSalidaTable
+          token={getToken()}
           bandejas={bandejas}
           pageable={pageable}
           page={page}
@@ -135,7 +134,6 @@ const Bandeja = () => {
           cartItems={cartItems}
           setCartItems={setCartItems}
         />
-      </Grid>
 
       <ConfirmationModal
         isModalOpen={confirmationModalOpen}

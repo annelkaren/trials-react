@@ -54,12 +54,12 @@ const Carrito = ({
                 </TableHead>
                 <TableBody>
                   {cartItems.map((item) => (
-                    <TableRow key={item.movid}>
+                    <TableRow key={item.movimientoId}>
                       <TableCell align="center">{item.folio}</TableCell>
                       <TableCell align="center">{item.expediente}</TableCell>
                       <TableCell align="center">
                         <IconButton
-                          onClick={() => handleRemoveFromCart(item.movid)}
+                          onClick={() => handleRemoveFromCart(item.movimientoId)}
                         >
                           <CloseIcon />
                         </IconButton>

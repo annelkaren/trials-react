@@ -3,7 +3,6 @@ import { FormControl, Select, MenuItem, InputLabel,
   Grid, Button, FormHelperText } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import SearchInput from "../../../../components/Search/SearchInput";
 import keycloakConf from "../../../../api/keycloakConf";
 import { fetchEncargadosCarrito } from "../../../../shared/services/PersonasService";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
@@ -12,9 +11,7 @@ import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider
 const HeaderBandejaSalida = ({
   errorMessages,
   setErrorMessages,
-  loadBandejas,
-  searchQuery,
-  setSearchQuery,
+
   encargadosCarrito,
   setEncargadosCarrito,
   setDrawerOpen,
@@ -68,7 +65,7 @@ const HeaderBandejaSalida = ({
 
   return (
     <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={12} md={5}>
+        <Grid item xs={12} sm={12} md={6}>
           <Button
             type="button"
             onClick={handleSubmitSalida}
@@ -96,7 +93,7 @@ const HeaderBandejaSalida = ({
           </Button>
         </Grid>
 
-        <Grid item xs={12} sm={12} md={4} sx={{ paddingRight: { md: 4, xs: 0 } }}>
+        <Grid item xs={12} sm={12} md={6} sx={{ paddingRight: { md: 4, xs: 0 } }}>
           <FormControl
             fullWidth
             variant="outlined"
@@ -122,16 +119,7 @@ const HeaderBandejaSalida = ({
           </FormControl>
         </Grid>
         
-        <Grid item xs={12} sm={12} md={3}>
-          <SearchInput
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar..."
-            ariaLabel="Campo de busqueda para bandeja de salida"
-            tooltipTitle="Escriba para buscar"
-            onKeyDown={(e) => e.key === "Enter" && loadBandejas()}
-          />
-        </Grid>
+       
       </Grid>
   );
 };
