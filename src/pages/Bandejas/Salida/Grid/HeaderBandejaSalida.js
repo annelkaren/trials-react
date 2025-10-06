@@ -11,7 +11,6 @@ import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider
 const HeaderBandejaSalida = ({
   errorMessages,
   setErrorMessages,
-
   encargadosCarrito,
   setEncargadosCarrito,
   setDrawerOpen,
@@ -118,8 +117,6 @@ const HeaderBandejaSalida = ({
             )}
           </FormControl>
         </Grid>
-        
-       
       </Grid>
   );
 };

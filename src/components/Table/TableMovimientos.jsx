@@ -49,7 +49,10 @@ const TableMovimientos = ({
   columns: legacyColumns,
 
   //acciones adicionales del toolbar
-  actionsTopBar = []
+  actionsTopBar = [],
+  enableRowSelection = false,
+  selectionModel,
+  setSelectionModel
 }) => {
   // 1) columnas base comunes
   const baseColumns = useMemo(() => {
@@ -137,7 +140,19 @@ const TableMovimientos = ({
             setPage(0);
           }}
 
+          checkboxSelection={enableRowSelection}
+          disableSelectionOnClick={enableRowSelection}
+          selectionModel={enableRowSelection ? selectionModel : []}
+          onSelectionModelChange={
+            enableRowSelection && typeof setSelectionModel === 'function'
+              ? (newModel) => setSelectionModel(newModel)
+              : undefined
+          }
+
           showToolbar
+
+
+
           sx={{
             borderRadius: 2,
             boxShadow: "0 3px 20px rgba(0,0,0,0.06)",

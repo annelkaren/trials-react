@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {Box, Tooltip } from "@mui/material";
+import { Box, Tooltip } from "@mui/material";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import AddCartButton from "../../../../components/Button/AddCartButton";
 
@@ -10,12 +10,12 @@ import { fetchBandejaSalidaConFiltros } from "../../../../shared/services/Docume
 
 const BandejaSalidaTable = ({
   token,
-  bandejas,
-  loadBandejaSalida,
   setToastOpen,
   cartItems,
   setCartItems,
 }) => {
+  const [selectionModel, setSelectionModel] = useState([]);
+
   // Estado de tabla
   const [rows, setRows] = useState([]);
   const [rowCount, setRowCount] = useState(0);
@@ -36,72 +36,36 @@ const BandejaSalidaTable = ({
   const [q, setQ] = useState('');
   // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
   const debouncedQ = useDebounce(q, 500);
-
   const { showSnackbar } = useSnackbar();
-  const [selected, setSelected] = useState([]);
-
-  const isSelected = (id) => selected.indexOf(id) !== -1;
-
-  const handleSelectRow = (id) => {
-    const selectedIndex = selected.indexOf(id);
-    let newSelected = [];
-
-    if (selectedIndex === -1) {
-      newSelected = newSelected.concat(selected, id);
-    } else if (selectedIndex === 0) {
-      newSelected = newSelected.concat(selected.slice(1));
-    } else if (selectedIndex === selected.length) {
-      newSelected = newSelected.concat(selected.slice(0, -1));
-    } else if (selectedIndex > 0) {
-      newSelected = newSelected.concat(
-        selected.slice(0, selectedIndex),
-        selected.slice(selectedIndex + 1)
-      );
-    }
-
-    setSelected(newSelected);
-  };
 
   const handleSingleAddCarrito = (movid) => {
     const itemToAdd = rows.find((item) => item.movimientoId === movid);
-    const isItemInCart = cartItems.some((cartItem) => cartItem.movimientoId === movid);
-    if (!isItemInCart && itemToAdd) {
-      setCartItems([...cartItems, itemToAdd]);
-    }
-  };
-
-  const handleSelectAll = (event) => {
-    if (event.target.checked) {
-      const newSelecteds = bandejas.map((item) => item.movid);
-      setSelected(newSelecteds);
-    } else {
-      setSelected([]);
-    }
+    const exists = cartItems.some((c) => c.movimientoId === movid);
+    if (!exists && itemToAdd) setCartItems([...cartItems, itemToAdd]);
   };
 
   const addToCarrito = () => {
-    const selectedItems = bandejas.filter((item) =>
-      selected.includes(item.movid)
-    );
-
+    const selectedItems = rows.filter((r) => selectionModel.includes(r.movimientoId));
     const newItemsToAdd = selectedItems.filter(
-      (item) => !cartItems.some((cartItem) => cartItem.movid === item.movid)
+      (item) => !cartItems.some((c) => c.movimientoId === item.movimientoId)
     );
 
     setCartItems([...cartItems, ...newItemsToAdd]);
-    setSelected([]);
+    setSelectionModel([]); // limpia selección al terminar
 
     if (newItemsToAdd.length > 0) {
-      showSnackbar("Se agregaron " + newItemsToAdd.length + " registros al carrito.", 'success');
+      showSnackbar(`Se agregaron ${newItemsToAdd.length} registros al carrito.`, 'success');
     } else {
-      showSnackbar("Ningun registro seleccionado.", 'error');
+      showSnackbar("Ningún registro seleccionado.", 'error');
     }
     setToastOpen(true);
   };
 
-  const remainingItems = rows.filter((item) => !cartItems.includes(item));
- 
-  
+  //  filtra por id
+  const remainingItems = rows.filter((item) =>
+    !cartItems.some((c) => c.movimientoId === item.movimientoId)
+  );
+
   const buildServerFiltersFromGrid = (model) => {
     const parsed = {};
     (model?.items || []).forEach((it) => {
@@ -174,53 +138,50 @@ const BandejaSalidaTable = ({
       <Tooltip title="Agregar al carrito">
         <AddShoppingCartIcon
           className="icon-color"
-          onClick={() =>
-            handleSingleAddCarrito(params.row.movimientoId)
-          }
+          onClick={() => handleSingleAddCarrito(params.row.movimientoId)}
         />
       </Tooltip>
     ),
-  }));
+  }), [rows, cartItems]);
 
-  
+
   return (
     <>
       <Box>
-        {loading ? (
-          <p>Cargando ... </p>
-        ) : (
-          <TableMovimientos
-            titleTable={"Bandeja de salida"}
-            onRefresh={onRefresh}
-            q={q}
-            setQ={setQ}
-            rows={remainingItems}
-            rowCount={remainingItems.length}
-            loading={loading}
-            getRowId={(row) => row.movimientoId}
-            page={page}
-            setPage={setPage}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
-            sortModel={sortModel}
-            setSortModel={setSortModel}
-            filterModel={filterModel}
-            setFilterModel={setFilterModel}
-            errorFetch={error}
-            actionColumn={actionColumn}
-            actionsTopBar={[
-              {
-                key: 'custom',
-                label: 'Personalizado',
-                render: () => (
-                  <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-                    <AddCartButton onClick={addToCarrito} />
-                  </Box>
-                ),
-              },
-            ]}
-          />
-        )}
+        <TableMovimientos
+          titleTable={"Bandeja de salida"}
+          onRefresh={onRefresh}
+          q={q}
+          setQ={setQ}
+          rows={remainingItems}
+          rowCount={remainingItems.length}
+          loading={loading}
+          getRowId={(row) => row.movimientoId}
+          page={page}
+          setPage={setPage}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          sortModel={sortModel}
+          setSortModel={setSortModel}
+          filterModel={filterModel}
+          setFilterModel={setFilterModel}
+          errorFetch={error}
+          actionColumn={actionColumn}
+          enableRowSelection={true}
+          selectionModel={selectionModel}
+          setSelectionModel={setSelectionModel}
+          actionsTopBar={[
+            {
+              key: 'custom',
+              label: 'Personalizado',
+              render: () => (
+                <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
+                  <AddCartButton onClick={addToCarrito} />
+                </Box>
+              ),
+            },
+          ]}
+        />
       </Box>
     </>
   );
