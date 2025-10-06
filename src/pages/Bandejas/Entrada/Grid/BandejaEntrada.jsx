@@ -18,11 +18,7 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 
-const BandejaEntrada = ({
-    token,
-    setIsDigitalizacion,
-    loadBandejas
-}) => {
+const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
 
     // Estado de tabla
     const [rows, setRows] = useState([]);
@@ -172,7 +168,7 @@ const BandejaEntrada = ({
         try {
             await salidaDocumento(token, item.idDocumento, 1);
             showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
-            loadBandejas();
+            loadData();
         } catch (error) {
             console.error("Error al cambiar status:", error);
             showSnackbar("¡Algo salió mal!", "error");
@@ -300,7 +296,7 @@ const BandejaEntrada = ({
     return (<>
         {!selectedDigitalizacion ? (
             <TableMovimientos
-                titleTable={"📂 Bandeja de entrada"}
+                titleTable={"Bandeja de entrada"}
                 onRefresh={onRefresh}
                 q={q}
                 setQ={setQ}
@@ -329,7 +325,7 @@ const BandejaEntrada = ({
                 registro={selectedDigitalizacion}
                 token={token}
                 onClose={() => {
-                    loadBandejas();
+                    loadData();
                     setSelectedDigitalizacion(null);
                     setIsDigitalizacion(false);
                 }}

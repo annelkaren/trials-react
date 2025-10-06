@@ -12,6 +12,38 @@ function DefaultWrappedCell({ value }) {
   );
 }
 
+// Utilidades para inserción
+function clamp(n, min, max) {
+  return Math.min(Math.max(n, min), max);
+}
+
+/**
+ * Resuelve una especificación de inserción contra un arreglo "colsRef".
+ * Formatos de spec soportados:
+ *  - { at: number, columns: Column[] }
+ *  - { anchorField: 'folio', position: 'before'|'after', columns: Column[] }
+ * Si no encuentra anchorField, inserta al final del arreglo de referencia.
+ */
+function resolveAddSpec(spec, colsRef) {
+  const columns = spec?.columns ?? (spec?.column ? [spec.column] : []);
+  if (!columns?.length) return null;
+
+  let index;
+  if (typeof spec?.at === "number") {
+    index = spec.at;
+  } else if (spec?.anchorField) {
+    const anchorIdx = colsRef.findIndex((c) => c.field === spec.anchorField);
+    if (anchorIdx === -1) {
+      index = colsRef.length;
+    } else {
+      index = spec.position === "before" ? anchorIdx : anchorIdx + 1;
+    }
+  } else {
+    index = colsRef.length;
+  }
+  return { index, columns };
+}
+
 const TableMovimientos = ({
   // UI / búsqueda
   titleTable,
@@ -38,29 +70,32 @@ const TableMovimientos = ({
   // error
   errorFetch,
 
-  // === COLUMNAS DINAMICAS ===
-
+  // === COLUMNAS DINÁMICAS ===
+  // NOTA: "legacy columns" viven dentro de este componente (baseColumns).
   prependColumns = [],
   extraColumns = [],
+  addColumns = [],          // 👈 NUEVO: inserta dentro de las columnas legacy internas
   actionColumn,
   baseColumnsOptions = {},
 
-  // si pasa columns, se usan tal cual
+  // Si pasa "columns", se usan tal cual (override total)
   columns: legacyColumns,
 
-  //acciones adicionales del toolbar
+  // acciones adicionales del toolbar
   actionsTopBar = [],
+
+  // Selección opcional
   enableRowSelection = false,
   selectionModel,
-  setSelectionModel
+  setSelectionModel,
 }) => {
-  // 1) columnas base comunes
+  // 1) columnas base ("legacy") internas
   const baseColumns = useMemo(() => {
     const c = [
-      { field: "folio", headerName: "Folio", filterable: true, width: 100 },
+      { field: "folio", headerName: "Folio", filterable: true, flex:1 },
       { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
       { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
-      { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true },
+      { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, flex:1 },
       {
         field: "organoJurisdiccional",
         headerName: "Organo jurisdiccional",
@@ -78,32 +113,100 @@ const TableMovimientos = ({
     ];
 
     // overrides puntuales: baseColumnsOptions['folio'] = { width: 120 }
-    return c.map((col) => {
+    const withOverrides = c.map((col) => {
       const override = baseColumnsOptions[col.field];
       return override ? { ...col, ...override } : col;
     });
-  }, [baseColumnsOptions]);
+
+    // 👇 Inserciones DENTRO de las legacy
+    if (Array.isArray(addColumns) && addColumns.length) {
+      // Trabajamos sobre una copia local de las legacy con overrides
+      let legacyWithInsertions = [...withOverrides];
+
+      const specs = addColumns
+        .map((spec) => resolveAddSpec(spec, legacyWithInsertions))
+        .filter(Boolean)
+        .sort((a, b) => a.index - b.index);
+
+      let offset = 0;
+      for (const spec of specs) {
+        const idx = clamp(spec.index + offset, 0, legacyWithInsertions.length);
+        legacyWithInsertions.splice(idx, 0, ...spec.columns);
+        offset += spec.columns.length;
+      }
+      return legacyWithInsertions;
+    }
+
+    return withOverrides;
+  }, [baseColumnsOptions, addColumns]);
 
   // 2) columna de acciones por defecto
-  const defaultActionColumn = useMemo(() => ({
-    field: "acciones",
-    headerName: "Acciones",
-    sortable: false,
-    filterable: false,
-    flex: 1,
-    renderCell: () => null,
-  }), []);
+  const defaultActionColumn = useMemo(
+    () => ({
+      field: "acciones",
+      headerName: "Acciones",
+      sortable: false,
+      filterable: false,
+      flex: 1,
+      renderCell: () => null,
+    }),
+    []
+  );
 
-  // 3) armado final 
+  // 3) armado final
   const builtColumns = useMemo(() => {
+    // Si pasan columns explícitamente, usamos ese set tal cual
     if (legacyColumns && legacyColumns.length) return legacyColumns;
-    return [
+
+    // Orden final:
+    //   [prependColumns] + [baseColumns (+ addColumns aplicadas)] + [extraColumns] + [actionColumn/default]
+    const cols = [
       ...prependColumns,
       ...baseColumns,
       ...extraColumns,
       actionColumn || defaultActionColumn,
     ];
+
+    // Asegurar render por defecto donde falte (evita strings larguísimos sin truncar)
+    return cols.map((c) => {
+      if (!c.renderCell && !c.valueGetter && !c.renderEditCell) {
+        return {
+          ...c,
+          renderCell: (params) => <DefaultWrappedCell value={params.value} />,
+        };
+      }
+      return c;
+    });
   }, [legacyColumns, prependColumns, baseColumns, extraColumns, actionColumn, defaultActionColumn]);
+
+  // Handlers DataGrid
+  const handlePageChange = (newPage) => {
+    if (typeof setPage === "function") setPage(newPage);
+  };
+
+  const handlePageSizeChange = (newSize) => {
+    if (typeof setPageSize === "function") setPageSize(newSize);
+  };
+
+  const handleSortModelChange = (m) => {
+    if (typeof setSortModel === "function") {
+      setSortModel(m);
+      if (typeof setPage === "function") setPage(0);
+    }
+  };
+
+  const handleFilterModelChange = (m) => {
+    if (typeof setFilterModel === "function") {
+      setFilterModel(m);
+      if (typeof setPage === "function") setPage(0);
+    }
+  };
+
+  const handleSelectionChange = (newModel) => {
+    if (enableRowSelection && typeof setSelectionModel === "function") {
+      setSelectionModel(newModel);
+    }
+  };
 
   return (
     <Paper elevation={2} sx={{ p: 2 }}>
@@ -117,42 +220,23 @@ const TableMovimientos = ({
           rowCount={rowCount}
           loading={loading}
           getRowId={getRowId || ((row) => row.movimientoId)}
-
           paginationMode="server"
           sortingMode="server"
           filterMode="server"
-
           page={page}
-          onPageChange={(newPage) => setPage(newPage)}
+          onPageChange={handlePageChange}
           pageSize={pageSize}
-          onPageSizeChange={(newSize) => setPageSize(newSize)}
+          onPageSizeChange={handlePageSizeChange}
           rowsPerPageOptions={[1, 2, 3, 10, 20, 50]}
-
           sortModel={sortModel}
-          onSortModelChange={(m) => {
-            setSortModel(m);
-            setPage(0);
-          }}
-
+          onSortModelChange={handleSortModelChange}
           filterModel={filterModel}
-          onFilterModelChange={(m) => {
-            setFilterModel(m);
-            setPage(0);
-          }}
-
+          onFilterModelChange={handleFilterModelChange}
           checkboxSelection={enableRowSelection}
           disableSelectionOnClick={enableRowSelection}
           selectionModel={enableRowSelection ? selectionModel : []}
-          onSelectionModelChange={
-            enableRowSelection && typeof setSelectionModel === 'function'
-              ? (newModel) => setSelectionModel(newModel)
-              : undefined
-          }
-
+          onSelectionModelChange={enableRowSelection ? handleSelectionChange : undefined}
           showToolbar
-
-
-
           sx={{
             borderRadius: 2,
             boxShadow: "0 3px 20px rgba(0,0,0,0.06)",
