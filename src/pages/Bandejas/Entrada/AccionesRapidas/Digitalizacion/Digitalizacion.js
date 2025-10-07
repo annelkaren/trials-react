@@ -7,8 +7,10 @@ import Acciones from "../../../../../components/Acciones/Acciones";
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Digitalizacion = ({ registro, token, onClose }) => { 
+  console.log(registro);
+  
   const [formData, setFormData] = useState({
-    id: registro?.id || '',
+    id: registro?.idDocumento || '',
     folio: registro?.folio || '',
     expediente: registro?.expediente || '',
     tipo: registro?.tipoEntrada || '',
@@ -30,8 +32,8 @@ const Digitalizacion = ({ registro, token, onClose }) => {
     let dataSend = new FormData();
     
     dataSend.append("file", formData.file);
-
-    try {
+    
+    try {     
       await createDocument(token, dataSend, formData.id);
       showSnackbar('Registro guardado con éxito', 'success');
       onClose(); // Cierra el componente al guardar

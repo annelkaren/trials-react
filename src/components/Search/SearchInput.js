@@ -28,7 +28,7 @@ const SearchInput = ({ value, onChange, placeholder, ariaLabel, tooltipTitle, on
                 onKeyDown={onKeyDown}
                 placeholder={placeholder || "Buscar..."}
                 aria-label={ariaLabel}
-                fullWidth
+                
                 InputProps={{
                     startAdornment: (
                         <InputAdornment position="start">

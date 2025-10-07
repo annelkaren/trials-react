@@ -77,7 +77,7 @@ export default function BandejaMigracion() {
     // filtros del grid v5
     const [filterModel, setFilterModel] = useState({ items: [] });
 
-    // filtros de barra (los que ya tienes)
+    // filtros de barra
     const [estado, setEstado] = useState('');
     const [juzgadoId, setJuzgadoId] = useState('');
     const [expediente, setExpediente] = useState('');

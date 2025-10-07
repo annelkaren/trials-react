@@ -1,16 +1,12 @@
 import { useState } from "react";
-import {
-  Box, Paper, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow,
-  Tooltip, Checkbox } from "@mui/material";
-import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import { Box, Checkbox, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+
 import RefreshButton from "../../../../components/Button/RefreshButton";
 import AddCartButton from "../../../../components/Button/AddCartButton";
-import text from "../../../../assets/Glosario";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
+import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 
 const BandejaSalidaTable = ({
   bandejas,
@@ -103,10 +99,9 @@ const BandejaSalidaTable = ({
       </Box>
 
       <Box>
-        {loading ? (
-          <p>Cargando ... </p>
-        ) : (
-          <Box sx={{ width: "100%" }}>
+        {
+        loading ? (<p>Cargando ... </p>) 
+        : (<Box sx={{ width: "100%" }}>
             <Paper sx={{ width: "100%", mb: 2 }}>
               <PaginationGeneric
                 pageable={pageable}
@@ -180,7 +175,7 @@ const BandejaSalidaTable = ({
                             {item.tipoEntrada}
                           </TableCell>
                           <TableCell align="center">{item.materia}</TableCell>
-                          <TableCell align="center">{item.juzgado}</TableCell>
+                          <TableCell align="center">{item.organoJurisdiccional}</TableCell>
                           <TableCell align="center">
                             {new Date(item.fechaRegistro).toLocaleString()}
                           </TableCell>
@@ -216,7 +211,9 @@ const BandejaSalidaTable = ({
               />
             </Paper>
           </Box>
-        )}
+         
+          )
+        }
       </Box>
     </>
   );

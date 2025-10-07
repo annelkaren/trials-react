@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 
 export const hasPermission = (policyName, scope) => {
     if (sessionStorage.getItem("policies") != null) {
@@ -60,3 +61,20 @@ export const downloadPdf = (file) => {
     link.target = "_blank";
     link.click();
 }
+
+//trasnforma elemento de para mostrarse completo.
+export const WrappedCell = ({value}) => {
+        return (
+            <Box
+                sx={{
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                    overflow: "visible",
+                    textOverflow: "unset",
+                    lineHeight: 1.25,
+                }}
+            >
+                {value ?? ""}
+            </Box>
+        );
+    }

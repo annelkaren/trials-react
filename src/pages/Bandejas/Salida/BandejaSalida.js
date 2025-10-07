@@ -1,22 +1,18 @@
-import { Box, Divider, Grid } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
+import { Box, Divider } from "@mui/material";
+import { useContext, useState } from "react";
 import keycloakConf from "../../../api/keycloakConf";
 import BandejaSalidaTable from "./Grid/BandejaSalidaTable";
 import ConfirmationModal from "./ConfirmationModal/ConfirmationModal";
 import Carrito from "./Carrito/Carrito";
-import { fetchSalidas, turnadoDocumento } from "../../../shared/services/DocumentoService";
+import { turnadoDocumento } from "../../../shared/services/DocumentoService";
 import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
 import HeaderBandejaSalida from "./Grid/HeaderBandejaSalida";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Bandeja = () => {
   const [bandejas, setData] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const { getToken } = useContext(keycloakConf);
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState([]);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
   const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
   const [errorMessages, setErrorMessages] = useState({});
@@ -25,33 +21,6 @@ const Bandeja = () => {
   const [isModalOpen, setModalOpen] = useState(false);
   const [formData, setFormData] = useState({ respEntrega: null });
   const { showSnackbar } = useSnackbar();
-
-  useEffect(() => {
-    loadBandejaSalida();
-  }, [getToken, page, rowsPerPage]);
-
-  const loadBandejaSalida = async () => {
-    setLoading(true);
-    const token = getToken();
-    try {
-      const bandejaData = await fetchSalidas(
-        token,
-        page,
-        rowsPerPage,
-        "",
-        searchQuery
-      );
-      const filteredData = bandejaData.content.filter(
-        (item) => !cartItems.some((cartItem) => cartItem.movid === item.movid)
-      );
-      setData(filteredData);
-      setPageable(bandejaData.page);
-    } catch (error) {
-      console.error("Error cargando registros:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleConfirmarSalida = async () => {
     let body = {
@@ -73,7 +42,6 @@ const Bandeja = () => {
       setFormData({ respEntrega: null });
       setCartItems([]);
       setConfirmationModalOpen(false);
-      loadBandejaSalida();
       showSnackbar('Envío de carrito exitoso', 'success');
     } catch (error) {
       console.error('Error al dar Salida a carrito:', error);
@@ -82,12 +50,12 @@ const Bandeja = () => {
   };
 
   const handleRemoveFromCart = (movid) => {
-    const updatedCartItems = cartItems.filter((item) => item.movid !== movid);
+    const updatedCartItems = cartItems.filter((item) => item.movimientoId !== movid);
     setCartItems(updatedCartItems);
-    const removedItem = cartItems.find((item) => item.movid === movid);
+    const removedItem = cartItems.find((item) => item.movimientoId === movid);
     if (
       removedItem &&
-      !bandejas.some((item) => item.movid === removedItem.movid)
+      !bandejas.some((item) => item.movimientoId === removedItem.movimientoId)
     ) {
       setData((prevBandejas) => [...prevBandejas, removedItem]);
     }
@@ -105,37 +73,24 @@ const Bandeja = () => {
       <HeaderBandejaSalida
         errorMessages={errorMessages}
         setErrorMessages={setErrorMessages}
-        loadBandejas={loadBandejaSalida}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
         encargadosCarrito={encargadosCarrito}
         setEncargadosCarrito={setEncargadosCarrito}
         setDrawerOpen={setModalOpen}
         setDialogOpen={setConfirmationModalOpen}
         formData={formData}
-        setFormData={setFormData}
+        setFormData={setFormData}        
       />
 
       <Box sx={{ marginTop: 2, marginBottom: 3 }}>
         <Divider />
       </Box>
-
-      <Grid className="box-sombra">
         <BandejaSalidaTable
-          bandejas={bandejas}
-          pageable={pageable}
-          page={page}
-          setPage={setPage}
-          rowsPerPage={rowsPerPage}
-          setRowsPerPage={setRowsPerPage}
-          loadBandejaSalida={loadBandejaSalida}
-          toastOpen={toastOpen}
+          token={getToken()}
           setToastOpen={setToastOpen}
           loading={loading}
           cartItems={cartItems}
           setCartItems={setCartItems}
         />
-      </Grid>
 
       <ConfirmationModal
         isModalOpen={confirmationModalOpen}
