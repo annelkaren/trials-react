@@ -139,7 +139,14 @@ const BandejaSalida = () => {
     try {
       const token = getToken();
       const response = await turnadoDocumento(token, body);
-      await getReporteMovimiento(token, response);
+      
+      let pdf = await getReporteMovimiento(token, response);
+      var blob = new Blob([pdf], { type: "application/pdf" });
+      let link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+      link.target = "ReporteMovimientoSalida.pdf";
+      link.click();
+
 
       // Remover definitivamente de la tabla los IDs enviados
       const ids = new Set(idList);
