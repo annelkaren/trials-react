@@ -40,7 +40,7 @@ const ConfirmationModal = ({
   }, {});
 
   const destinosUnicos = Array.from(
-    new Set(cartItems.map((item) => item.juzgado))
+    new Set(cartItems.map((item) => item.organoJurisdiccional))
   );
 
   return (
