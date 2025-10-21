@@ -63,18 +63,34 @@ export const downloadPdf = (file) => {
 }
 
 //trasnforma elemento de para mostrarse completo.
-export const WrappedCell = ({value}) => {
-        return (
-            <Box
-                sx={{
-                    whiteSpace: "pre-wrap",
-                    wordBreak: "break-word",
-                    overflow: "visible",
-                    textOverflow: "unset",
-                    lineHeight: 1.25,
-                }}
-            >
-                {value ?? ""}
-            </Box>
-        );
-    }
+export const WrappedCell = ({ value }) => {
+    return (
+        <Box
+            sx={{
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+                overflow: "visible",
+                textOverflow: "unset",
+                lineHeight: 1.25,
+            }}
+        >
+            {value ?? ""}
+        </Box>
+    );
+}
+
+export const handleChangeInput = (e, setFormData) => {
+    const { name, value } = e.target;    
+    setFormData(prevData => ({
+        ...prevData,
+        [name]: value
+    }));
+}
+
+export const handleChangeSelects = (e, value, name, setFormData) => {
+    setFormData(prevData => ({
+        ...prevData,
+        [name]: value
+    }));
+}
+

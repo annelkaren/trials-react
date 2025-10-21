@@ -80,6 +80,7 @@ import ReasignacionExpediente from '../../pages/Registro/ReasignacionExpedientes
 import Estadistica from '../../pages/Estadistica/Estadistica';
 import FormularioMigracion from '../../pages/Registro/Migracion/FormularioMigracion';
 import BandejaMigracion from '../../pages/Bandejas/Migracion/BandejaMigracion';
+import PromocionSinExpediente from '../../pages/Registro/PromocionSInExpediente/PromocionSinExpediente';
 
 const router = createBrowserRouter([
   {
@@ -718,6 +719,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <BandejaMigracion />
+          </ProtectedRoute>
+        )
+      },
+       {
+        path: '/api/workflow/promocion/sinExpedientes',
+        element: (
+          <ProtectedRoute>
+            <PromocionSinExpediente />
           </ProtectedRoute>
         )
       }

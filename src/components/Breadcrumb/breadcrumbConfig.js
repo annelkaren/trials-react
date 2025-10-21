@@ -51,7 +51,8 @@ const breadcrumbConfig = {
     '/api/workflow/envios': 'Bandeja de envíos',
     '/api/workflow/generacionEtiquetas': 'Generación de etiquetas',
     '/api/bandeja/devueltos': 'Bandeja devueltos',
-    '/api/bandeja/prorrogas': 'Solicitudes de prorroga'
+    '/api/bandeja/prorrogas': 'Solicitudes de prorroga',
+    'api/workflow/promocion/sinExpedientes':'Promociones sin expediente'
 };
   
 export default breadcrumbConfig;
