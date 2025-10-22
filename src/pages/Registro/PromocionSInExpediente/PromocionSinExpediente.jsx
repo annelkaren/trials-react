@@ -11,7 +11,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { addPromocionSinExpediente } from "./PromocionService";
+import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "./PromocionService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 
 const PromocionSinExpediente = () => {
@@ -44,8 +44,8 @@ const PromocionSinExpediente = () => {
             return;
         }
 
-         setErrorMessages({});
-         setModalOpen(true);
+        setErrorMessages({});
+        setModalOpen(true);
     }
 
     const handleAddAnexo = () => {
@@ -99,7 +99,6 @@ const PromocionSinExpediente = () => {
 
         const token = getToken();
 
-
         try {
 
             const data = {
@@ -111,17 +110,18 @@ const PromocionSinExpediente = () => {
             };
 
             let promocionSinExpediente = await addPromocionSinExpediente(token, data);
+             console.log(promocionSinExpediente);
+             
+            if (promocionSinExpediente.status === 200) {
+                const sello = await getSelloPromocionSinExpediente(token, promocionSinExpediente.data.promocionId);
+                var blob = new Blob([sello], { type: "application/pdf" });
+                let link = document.createElement("a");
+                link.href = window.URL.createObjectURL(blob);
+                link.target = "sello.pdf";
+                link.click();
+                showSnackbar("Promoción generada con éxito", "success");
+            }
 
-            showSnackbar("Promoción generada con éxito", "success");
-
-            /*
-            const sello = await getSello(token, documento.id);
-            var blob = new Blob([sello], { type: "application/pdf" });
-            let link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.target = "sello.pdf";
-            link.click();
-            */
 
             clearFields();
         } catch (error) {
@@ -134,9 +134,7 @@ const PromocionSinExpediente = () => {
 
     useEffect(() => {
         loadJuzgados();
-    });
-
-
+    }, []);
 
 
     return <>
