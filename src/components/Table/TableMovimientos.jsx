@@ -219,7 +219,7 @@ const TableMovimientos = ({
           columns={builtColumns}
           rowCount={rowCount}
           loading={loading}
-          getRowId={getRowId || ((row) => row.movimientoId)}
+          getRowId={getRowId || ((row) => row.movimientoId || row.id)}
           paginationMode="server"
           sortingMode="server"
           filterMode="server"

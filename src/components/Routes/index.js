@@ -81,6 +81,7 @@ import Estadistica from '../../pages/Estadistica/Estadistica';
 import FormularioMigracion from '../../pages/Registro/Migracion/FormularioMigracion';
 import BandejaMigracion from '../../pages/Bandejas/Migracion/BandejaMigracion';
 import PromocionSinExpediente from '../../pages/Registro/PromocionSInExpediente/PromocionSinExpediente';
+import PromocionSinExpedienteTable from '../../pages/Bandejas/PromocionSinExpediente/PromocionSinExpedienteTable';
 
 const router = createBrowserRouter([
   {
@@ -727,6 +728,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <PromocionSinExpediente />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/bandeja/promociones/sinExpedientes',
+        element: (
+          <ProtectedRoute>
+            <PromocionSinExpedienteTable />
           </ProtectedRoute>
         )
       }

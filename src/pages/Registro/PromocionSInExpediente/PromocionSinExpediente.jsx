@@ -110,7 +110,6 @@ const PromocionSinExpediente = () => {
             };
 
             let promocionSinExpediente = await addPromocionSinExpediente(token, data);
-             console.log(promocionSinExpediente);
              
             if (promocionSinExpediente.status === 200) {
                 const sello = await getSelloPromocionSinExpediente(token, promocionSinExpediente.data.promocionId);
