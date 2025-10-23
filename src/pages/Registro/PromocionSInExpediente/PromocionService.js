@@ -82,8 +82,6 @@ export const fetchBandejaPromocionesPendientes = async ({
 
   const pageMeta = data.page || {};
   const content = Array.isArray(data.content) ? data.content : [];
-  console.log(data);
-  console.log(content.map((it) => ({ id: it.idPromocion, ...it })));
 
   return {
     rows: content.map((it) => ({ id: it.idPromocion, ...it })),
@@ -95,3 +93,20 @@ export const fetchBandejaPromocionesPendientes = async ({
       Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
   };
 };
+
+
+export const migrarExpedientePromocion = async (token, id) => {
+  try {
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/asociarExpediente/${id}`,id, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data;
+
+  } catch (error) {
+    console.error('Error al migrar el expediente:', error);
+    throw error;
+  }
+}

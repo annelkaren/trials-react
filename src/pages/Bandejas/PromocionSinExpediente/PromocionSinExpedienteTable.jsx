@@ -1,9 +1,10 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
-import { fetchBandejaPromocionesPendientes } from "../../Registro/PromocionSInExpediente/PromocionService";
+import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion } from "../../Registro/PromocionSInExpediente/PromocionService";
 import keycloakConf from "../../../api/keycloakConf";
 import useDebounce from "../../../hooks/useDebounce";
-import { Button, Tooltip } from "@mui/material";
+import { Button, Tooltip, Typography } from "@mui/material";
+import IosShareIcon from '@mui/icons-material/IosShare';
 
 const PromocionSinExpedienteTable = () => {
   // ---- Auth
@@ -23,14 +24,36 @@ const PromocionSinExpedienteTable = () => {
   const [q, setQ] = useState("");
   const debouncedQ = useDebounce(q, 500);
 
-  const [data, setData] = useState([]);
-
   const columns = [
     { field: 'folio', headerName: 'Folio', flex: 1 },
     { field: 'expediente', headerName: 'Expediente', flex: 1 },
-    { field: 'juzgado', headerName: 'Juzgado', flex: 1  },
-    { field: 'tipoJuicio', headerName: 'Tipo de Juicio', flex: 1  },
-    { field: 'estatus', headerName: 'Estatus', flex: 1  },
+    { field: 'juzgado', headerName: 'Juzgado', flex: 1 },
+    { field: 'tipoJuicio', headerName: 'Tipo de Juicio', flex: 1 },
+    { field: 'estatus', headerName: 'Estatus', flex: 1 },
+    {
+    field: "acciones",
+    headerName: "Acciones",
+    sortable: false,
+    filterable: false,
+    width: 140,
+    renderCell: (params) => (
+      <>
+        {params.row.estatus !== "Promoción registrada" && (
+
+          <Tooltip title="Migrar">
+            <IosShareIcon
+              style={{ marginRight: '10px', cursor: 'pointer' }}
+              className="icon-color"
+              onClick={(e) => {
+                e.stopPropagation();
+                migrarExpediente(params.row);
+              }}
+            />
+          </Tooltip>
+        )}
+      </>
+    ),
+  }
 
   ];
 
@@ -75,32 +98,26 @@ const PromocionSinExpedienteTable = () => {
     }
   }, [getToken, page, pageSize, sortModel, serverFiltersFromGrid]);
 
+  const migrarExpediente = async (row) => {
+
+  
+    try {
+        const token = getToken();
+        const response = await migrarExpedientePromocion(token, row.id);
+        if(response.id){
+          alert("Promoción registrada correctamente en bandeja de entrada ");
+        }
+
+        
+      } catch (error) {
+      console.log(error);
+       
+    }
+  };
+
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  const actionColumn = useMemo(() => ({
-    field: "acciones",
-    headerName: "Acciones",
-    sortable: false,
-    filterable: false,
-    flex: 1,
-    renderCell: (params) => (
-      <Tooltip title="Migrar expediente">
-        <Button
-          size="small"
-          variant="contained"
-          color="primary"
-          onClick={() => {
-            // Acción de migrar expediente
-            console.log("Migrar expediente:", params.row.id);
-          }}
-        >
-          Migrar
-        </Button>
-      </Tooltip>
-    ),
-  }), [rows]);
 
   return <>
     <TableMovimientos
@@ -115,7 +132,6 @@ const PromocionSinExpedienteTable = () => {
       rowCount={rowCount}
       loading={loading}
       errorFetch={error}
-      actionColumn={actionColumn}
 
       // server-side params (TableMovimientos espera setters directos)
       page={page}
