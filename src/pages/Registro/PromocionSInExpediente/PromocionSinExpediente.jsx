@@ -1,5 +1,4 @@
 import { Autocomplete, Box, Button, FormControl, FormHelperText, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
-import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useContext, useEffect, useRef, useState } from "react";
 import Acciones from "../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";

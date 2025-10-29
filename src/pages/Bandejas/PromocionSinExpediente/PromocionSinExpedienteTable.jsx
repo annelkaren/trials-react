@@ -3,8 +3,11 @@ import TableMovimientos from "../../../components/Table/TableMovimientos";
 import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion } from "../../Registro/PromocionSInExpediente/PromocionService";
 import keycloakConf from "../../../api/keycloakConf";
 import useDebounce from "../../../hooks/useDebounce";
-import { Button, Tooltip, Typography } from "@mui/material";
+import {  Tooltip } from "@mui/material";
 import IosShareIcon from '@mui/icons-material/IosShare';
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 
 const PromocionSinExpedienteTable = () => {
   // ---- Auth
@@ -23,6 +26,9 @@ const PromocionSinExpedienteTable = () => {
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
   const debouncedQ = useDebounce(q, 500);
+  const { showSnackbar } = useSnackbar();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [expedienteMigrar, setExpedienteMigrar] = useState(null);
 
   const columns = [
     { field: 'folio', headerName: 'Folio', flex: 1 },
@@ -31,29 +37,29 @@ const PromocionSinExpedienteTable = () => {
     { field: 'tipoJuicio', headerName: 'Tipo de Juicio', flex: 1 },
     { field: 'estatus', headerName: 'Estatus', flex: 1 },
     {
-    field: "acciones",
-    headerName: "Acciones",
-    sortable: false,
-    filterable: false,
-    width: 140,
-    renderCell: (params) => (
-      <>
-        {params.row.estatus !== "Promoción registrada" && (
+      field: "acciones",
+      headerName: "Acciones",
+      sortable: false,
+      filterable: false,
+      width: 140,
+      renderCell: (params) => (
+        <>
+          {params.row.estatus !== "Promoción registrada" && (
 
-          <Tooltip title="Migrar">
-            <IosShareIcon
-              style={{ marginRight: '10px', cursor: 'pointer' }}
-              className="icon-color"
-              onClick={(e) => {
-                e.stopPropagation();
-                migrarExpediente(params.row);
-              }}
-            />
-          </Tooltip>
-        )}
-      </>
-    ),
-  }
+            <Tooltip title="Migrar">
+              <IosShareIcon
+                style={{ marginRight: '10px', cursor: 'pointer' }}
+                className="icon-color"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  confirmMigracion(params.row);
+                }}
+              />
+            </Tooltip>
+          )}
+        </>
+      ),
+    }
 
   ];
 
@@ -98,20 +104,25 @@ const PromocionSinExpedienteTable = () => {
     }
   }, [getToken, page, pageSize, sortModel, serverFiltersFromGrid]);
 
-  const migrarExpediente = async (row) => {
+  const confirmMigracion = (row) => {
+    setDialogOpen(true);
+    setExpedienteMigrar(row);
+  };
 
-  
+  const migrarExpediente = async () => {
     try {
-        const token = getToken();
-        const response = await migrarExpedientePromocion(token, row.id);
-        if(response.id){
-          alert("Promoción registrada correctamente en bandeja de entrada ");
-        }
+      const token = getToken();
+      const response = await migrarExpedientePromocion(token, expedienteMigrar.id);
+      if (response.id) {
+        showSnackbar("Promoción registrada correctamente en la bandeja de entrada", "success");
+        loadData();
+      }
 
-        
-      } catch (error) {
+
+    } catch (error) {
       console.log(error);
-       
+      showSnackbar("Ha ocurrido un error al registrar el expediente", "error");
+
     }
   };
 
@@ -147,6 +158,19 @@ const PromocionSinExpedienteTable = () => {
       columns={columns}
 
     />
+
+  
+
+    <ConfirmationModal
+              open={dialogOpen}
+              onClose={() => setDialogOpen(false)}
+              onConfirm={migrarExpediente}
+              title="¿Migrar promoción?"
+              message="Se generará una nueva promoción en el sistema con la información proporcionada."
+              confirmationButton="Sí, generar"
+              closeButton="No, cancelar"
+          />
+
   </>;
 }
 
