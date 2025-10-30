@@ -6,8 +6,9 @@ import useDebounce from "../../../hooks/useDebounce";
 import {  Tooltip } from "@mui/material";
 import IosShareIcon from '@mui/icons-material/IosShare';
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-
+import { useLocation } from 'react-router-dom';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import ImportExportIcon from '@mui/icons-material/ImportExport';
 
 const PromocionSinExpedienteTable = () => {
   // ---- Auth
@@ -46,8 +47,8 @@ const PromocionSinExpedienteTable = () => {
         <>
           {params.row.estatus !== "Promoción registrada" && (
 
-            <Tooltip title="Migrar">
-              <IosShareIcon
+            <Tooltip title="Migrar expediente">
+              <ImportExportIcon
                 style={{ marginRight: '10px', cursor: 'pointer' }}
                 className="icon-color"
                 onClick={(e) => {
@@ -133,7 +134,7 @@ const PromocionSinExpedienteTable = () => {
   return <>
     <TableMovimientos
       // TopBarTables props
-      titleTable={"Bandeja de promociones pendientes"}
+      titleTable={"Bandeja de promociones sin expediente"}
       onRefresh={loadData}
       q={q}
       setQ={setQ}

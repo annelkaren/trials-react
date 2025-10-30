@@ -10,6 +10,7 @@ import { addPromocion } from '../../../shared/services/DocumentoService';
 import { getSello } from '../Demanda/DemandaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { convertirExpediente, hasRole } from "../../../shared/Util";
+import { useNavigate } from 'react-router-dom';
 
 
 export default function Promocion() {
@@ -29,6 +30,8 @@ export default function Promocion() {
   const [messageModal, setMessageModal] = useState("");
   const [titleModal, setTitleModal] = useState("");
   const [handleAction, setHandleAction] = useState(() => () => { });
+  const navigate = useNavigate();
+
 
   const [formData, setFormData] = useState({
     expediente: '',
@@ -85,8 +88,8 @@ export default function Promocion() {
 
       setTitleModal("¿Generar promoción?");
       setMessageModal("Se generará una nueva promoción en el sistema con la información proporcionada.");
-      setHandleAction( async () => {
-        handleConfirm();
+      setHandleAction(() => async () => {
+        await handleConfirm();
       });
       setModalOpen(true);
 
@@ -139,14 +142,16 @@ export default function Promocion() {
         });
 
         setBandValidate(true);
-      }else{
-        setModalOpen(true); 
+      } else {
+        setModalOpen(true);
         setTitleModal("Registrar promoción")
         setMessageModal(response.mensajeSolicitud);
-        
-        setHandleAction(()=> {
-          alert("Redireccionando ...");
-        })
+
+        setHandleAction(() => () => {
+          navigate('/api/workflow/promocion/sinExpedientes', {
+            state: { formData }
+          });
+        });
       }
 
 
@@ -215,32 +220,13 @@ export default function Promocion() {
 
   return (
     <>
-    { /**
-     * 
-     *       <ConfirmationModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onConfirm={  handleConfirm  }
-        title="¿Generar promoción?"
-        message="Se generará una nueva promoción en el sistema con la información proporcionada."
-        confirmationButton="Sí, generar"
-        closeButton="No, cancelar"
-      />
-
-     * 
-     * 
-     * 
-     * 
-     * 
-     * 
-     * / */ }
 
       <ConfirmationModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        onConfirm={  handleAction   }
-        title={ titleModal }
-        message={ messageModal }
+        onConfirm={handleAction}
+        title={titleModal}
+        message={messageModal}
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />

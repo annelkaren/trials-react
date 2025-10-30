@@ -119,7 +119,8 @@ const TableBandejaAsignados = forwardRef(({
   }
 
   const handleOpenModal = (items, modal = "") => {
-
+  
+    
     if (modal && modal === "pieza") {
       setModalDataPieza(items);
       setOpenModalPieza(true);

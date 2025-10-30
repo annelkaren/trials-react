@@ -74,7 +74,7 @@ const TableMovimientos = ({
   // NOTA: "legacy columns" viven dentro de este componente (baseColumns).
   prependColumns = [],
   extraColumns = [],
-  addColumns = [],          // 👈 NUEVO: inserta dentro de las columnas legacy internas
+  addColumns = [],         
   actionColumn,
   baseColumnsOptions = {},
 
@@ -118,7 +118,6 @@ const TableMovimientos = ({
       return override ? { ...col, ...override } : col;
     });
 
-    // 👇 Inserciones DENTRO de las legacy
     if (Array.isArray(addColumns) && addColumns.length) {
       // Trabajamos sobre una copia local de las legacy con overrides
       let legacyWithInsertions = [...withOverrides];
@@ -265,7 +264,7 @@ const TableMovimientos = ({
 
       {errorFetch && (
         <Typography variant="body2" color="error" sx={{ mt: 1 }}>
-          {errorFetch} 😞
+          {errorFetch}
         </Typography>
       )}
     </Paper>

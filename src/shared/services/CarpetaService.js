@@ -129,6 +129,8 @@ export const fetchPiezas = async (token, data) => {
 };
 
 export const createPiezas = async (token, data) => {
+    console.log("Payload a enviwar: ", data);
+    
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?carpetaId=${data.carpetaId}`;
   
     try{

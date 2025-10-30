@@ -12,8 +12,12 @@ import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "./PromocionService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import { useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 const PromocionSinExpediente = () => {
+     const navigate = useNavigate();
+    const location = useLocation();
     const { showSnackbar } = useSnackbar();
     const { getToken } = useContext(keycloakConf);
     const [errorMessages, setErrorMessages] = useState({});
@@ -24,9 +28,9 @@ const PromocionSinExpediente = () => {
     const [modalOpen, setModalOpen] = useState(false);
     const [formData, setFormData] = useState({
         tipoPromocion: '',
-        expediente: '',
-        year: '',
-        juzgado: null
+        expediente: location.state.formData.expediente,
+        year: location.state.formData.year,
+        juzgado: location.state.formData.juzgado
     });
 
     const handleValidate = () => {
@@ -117,6 +121,7 @@ const PromocionSinExpediente = () => {
                 link.href = window.URL.createObjectURL(blob);
                 link.target = "sello.pdf";
                 link.click();
+                navigate('/api/workflow/promocion');
                 showSnackbar("Promoción generada con éxito", "success");
             }
 
@@ -132,11 +137,12 @@ const PromocionSinExpediente = () => {
 
     useEffect(() => {
         loadJuzgados();
+        showSnackbar("Para completar el registro, ingrese el tipo de promoción", "info");
     }, []);
 
 
     return <>
-        <Acciones textoBoton1={"Guardar"} accion1={handleValidate} />
+        <Acciones textoBoton1={"Guardar"} accion1={handleValidate}  />
 
 
         <ConfirmationModal

@@ -10,6 +10,7 @@ import SendIcon from '@mui/icons-material/Send';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import ModalTurnadoMigracion from "../../../components/Modal/ModalTurnadoMigracion";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import ImportExportIcon from '@mui/icons-material/ImportExport';
 
 function WrappedCell({ value }) {
     return (
@@ -31,7 +32,7 @@ function TopBar({ title = "Bandeja de Migración", onRefresh, q, setQ }) {
     return (
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
             <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="h6" fontWeight={700}>📂 {title}</Typography>
+                <Typography variant="h6" fontWeight={700}> {title}</Typography>
                 <Tooltip title="Recargar">
                     <IconButton size="small" onClick={onRefresh}>
                         <RefreshIcon />
@@ -106,8 +107,12 @@ export default function BandejaMigracion() {
                 filterable: false,
                 width: 140,
                 renderCell: (params) => (
+                   
+
                     <>
-                        {params.row.estadoMigracion !== "Expediente turnado" && (
+                    
+                        {params.row.estadoMigracion !== "Expediente turnado" && 
+                         params.row.estadoMigracion !== "Expediente migrado" && (
                            
                                 <Tooltip title="Turnar">
                                     <SendIcon
@@ -120,6 +125,20 @@ export default function BandejaMigracion() {
                                     />
                                 </Tooltip>
                         )}
+
+                        { params.row.estadoMigracion !== "Expediente migrado" && (
+
+                                <Tooltip title="Migrar expediente">
+                                    <ImportExportIcon
+                                        style={{ marginRight: '10px', cursor: 'pointer' }}
+                                        className="icon-color"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleMigrarExpediente(params.row)
+                                        }}
+                                    />
+                                </Tooltip>
+                        ) }
 
                          { params.row.estadoMigracion === "Expediente no migrado"  && (
 
@@ -143,6 +162,12 @@ export default function BandejaMigracion() {
 
     const handleAccion = (data) => {
     }
+
+    const handleMigrarExpediente = async (data) => {
+        const request = await migrarDocumentosExpediente
+        
+    }
+
 
     const handleSingleTurnar = (item) => {
         setExpedientesSelected([item]);
@@ -312,12 +337,10 @@ export default function BandejaMigracion() {
 
             {error && (
                 <Typography variant="body2" color="error" sx={{ mt: 1 }}>
-                    {error} 😞
+                    {error}
                 </Typography>
             )}
         </Paper>
-
-
 
         <ModalTurnadoMigracion
             openModal={openModal}
