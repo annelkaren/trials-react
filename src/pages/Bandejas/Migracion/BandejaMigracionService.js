@@ -1,6 +1,6 @@
 import axios from "axios";
 const END_PONT_TURNAR_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/turnar";
-
+const END_PONT_MIGRAR_DOCS_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/migrarDocumentos";
 // Mapea columnas del Grid → campos de orden del backend
 const SORT_FIELD_MAP = {
   idMigracion: "id",
@@ -82,3 +82,18 @@ export const turnarExpedienteMigrado = async (token, data) => {
     throw error;
   }
 };
+
+export const migrarDocumentosExpediente = async (token, data) => {
+  try {
+    const response = await axios.post(END_PONT_MIGRAR_DOCS_EXPEDIENTE, data, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    return response;
+  } catch (error) {
+    console.error('Error al migrar documetos del expediente:', error);
+    throw error;
+  }
+}

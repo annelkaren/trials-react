@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import useDebounce from "../../../hooks/useDebounce";
-import { fetchBandejaMigracion, turnarExpedienteMigrado } from "./BandejaMigracionService";
+import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado } from "./BandejaMigracionService";
 import keycloakConf from "../../../api/keycloakConf";
 import { Box, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
@@ -10,6 +10,8 @@ import SendIcon from '@mui/icons-material/Send';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import ModalTurnadoMigracion from "../../../components/Modal/ModalTurnadoMigracion";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import ImportExportIcon from '@mui/icons-material/ImportExport';
+import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 
 function WrappedCell({ value }) {
     return (
@@ -31,7 +33,7 @@ function TopBar({ title = "Bandeja de Migración", onRefresh, q, setQ }) {
     return (
         <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
             <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="h6" fontWeight={700}>📂 {title}</Typography>
+                <Typography variant="h6" fontWeight={700}> {title}</Typography>
                 <Tooltip title="Recargar">
                     <IconButton size="small" onClick={onRefresh}>
                         <RefreshIcon />
@@ -90,13 +92,17 @@ export default function BandejaMigracion() {
     const [openModal, setOpenModal] = useState(false);
     const [expedientesSelected, setExpedientesSelected] = useState([]);
     const { showSnackbar } = useSnackbar();
+    const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
+    const [handleAccion, setHandleAccion] = useState(() => () => { });
+    const [messageDialog, setMessageDialog] = useState('');
+    const [titleModal, setTitleModal] = useState('');
 
     const columns = useMemo(
         () => [
             { field: "expediente", headerName: "Expediente", width: 150, type: "String", filterable: true },
             { field: "migradoPor", headerName: "Migrado por", flex: 1, minWidth: 240 },
             { field: "estadoMigracion", headerName: "Estado", width: 200, sortable: true, renderCell: (params) => <WrappedCell value={params.value} /> },
-            { field: "observacionesMigracion", headerName: "Observaciones", flex: 1, minWidth: 240,  renderCell: (params) => <WrappedCell value={params.value} /> },
+            { field: "observacionesMigracion", headerName: "Observaciones", flex: 1, minWidth: 240, renderCell: (params) => <WrappedCell value={params.value} /> },
             { field: "asignacionAnterior", headerName: "Asignación Anterior", width: 240 },
             { field: "puestoAsignacionAnterior", headerName: "Puesto Asignación", width: 240, renderCell: (params) => <WrappedCell value={params.value} />, },
             {
@@ -106,12 +112,13 @@ export default function BandejaMigracion() {
                 filterable: false,
                 width: 140,
                 renderCell: (params) => (
+
                     <>
-                        {params.row.estadoMigracion !== "Expediente turnado" && (
-                           
+                        {params.row.estadoMigracion === "Migración completada" &&
+                            (
                                 <Tooltip title="Turnar">
                                     <SendIcon
-                                        style={{ marginRight: '10px' }}
+                                        style={{ marginRight: '10px', cursor: 'pointer' }}
                                         className="icon-color"
                                         onClick={(e) => {
                                             e.stopPropagation();
@@ -119,21 +126,38 @@ export default function BandejaMigracion() {
                                         }}
                                     />
                                 </Tooltip>
+                            )}
+
+                        {params.row.estadoMigracion === "Expediente migrado" && (
+
+                            <Tooltip title="Migrar expediente completo">
+                                <ImportExportIcon
+                                    style={{ marginRight: '10px', cursor: 'pointer' }}
+                                    className="icon-color"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setOpenConfirmationModal(true);
+                                        setMessageDialog("¿Desea migrar el expediente completo?");
+                                        setTitleModal("Migrar expediente completo");
+                                        setHandleAccion(() => async() => await handleMigrarExpediente(params.row));
+                                    }}
+                                />
+                            </Tooltip>
                         )}
 
-                         { params.row.estadoMigracion === "Expediente no migrado"  && (
+                        {params.row.estadoMigracion === "Expediente no migrado" && (
 
-                                <Tooltip title="Eliminar">
-                                    <HighlightOffIcon
-                                        style={{ marginRight: '10px', color: 'red' }}
+                            <Tooltip title="Eliminar">
+                                <HighlightOffIcon
+                                    style={{ marginRight: '10px', color: 'red' }}
 
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleAccion(params.row)
-                                        }}
-                                    />
-                                </Tooltip>
-                         )}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleEliminar(params.row)
+                                    }}
+                                />
+                            </Tooltip>
+                        )}
                     </>
                 ),
             }
@@ -141,8 +165,31 @@ export default function BandejaMigracion() {
         []
     );
 
-    const handleAccion = (data) => {
+    const handleEliminar = (data) => {
     }
+
+    const handleMigrarExpediente = async (data) => {
+        const payload = { migracionId: data.idMigracion }
+
+        try {
+            const request = await migrarDocumentosExpediente(getToken(), payload);
+            if (request.status === 200 || request.status === 201) {
+                console.log(request);
+
+                showSnackbar(request.data.message);
+                onRefresh();
+            }
+
+        } catch (error) {
+            console.log(error);
+            const errorResponse = error.response.data[0].message ? error.response.data[0].message : "Ha ocurrido un error";
+            showSnackbar(errorResponse, "error");
+
+        }
+
+
+    }
+
 
     const handleSingleTurnar = (item) => {
         setExpedientesSelected([item]);
@@ -312,12 +359,10 @@ export default function BandejaMigracion() {
 
             {error && (
                 <Typography variant="body2" color="error" sx={{ mt: 1 }}>
-                    {error} 😞
+                    {error}
                 </Typography>
             )}
         </Paper>
-
-
 
         <ModalTurnadoMigracion
             openModal={openModal}
@@ -326,6 +371,18 @@ export default function BandejaMigracion() {
             onSubmit={(data) => { turnarExpediente(data) }}
 
         />
+
+        <ConfirmationModal
+            open={openConfirmationModal}
+            onClose={() => { setOpenConfirmationModal(false); }}
+            onConfirm={handleAccion}
+            message={messageDialog}
+            title={titleModal}
+            confirmationButton={"Si, aceptar."}
+            closeButton={"No, cancelar."}
+
+        />
+
 
 
     </>);

@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { Box, Divider } from "@mui/material";
+import {  Divider } from "@mui/material";
 import keycloakConf from "../../../api/keycloakConf";
 import BandejaSalidaTable from "./Grid/BandejaSalidaTable";
 import ConfirmationModal from "./ConfirmationModal/ConfirmationModal";
@@ -40,7 +40,7 @@ const BandejaSalida = () => {
   const [drawerOpen, setDrawerOpen] = useState(false); // Carrito abre como Modal
   const [dialogOpen, setDialogOpen] = useState(false); // ConfirmationModal
 
-  // ---- Form controlado por el padre (evita errores de shape)
+  // ---- Form controlado por el padre 
   const [formData, setFormData] = useState({ respEntrega: {} });
 
   // ---- Snackbar
@@ -135,6 +135,14 @@ const BandejaSalida = () => {
     const personaCarrito = formData?.respEntrega?.id ?? null;
 
     const body = { idList, personaCarrito };
+    
+    if(personaCarrito === null) {
+      setErrorMessages({
+        respEntrega: "El responsable de entrega es requerido",
+      });
+      showSnackbar("El responsable de entrega es requerido", "error");
+      return;
+    }
 
     try {
       const token = getToken();
@@ -181,7 +189,6 @@ const BandejaSalida = () => {
 
       <Divider sx={{ my: 2 }} />
 
-      {/* Tabla presentacional (sin fetch interno) */}
       <BandejaSalidaTable
         // datos (ya filtrados para ocultar lo que está en carrito)
         rows={visibleRows}
@@ -211,7 +218,7 @@ const BandejaSalida = () => {
         onAddSingleToCart={handleAddSingleToCart}
       />
 
-      {/* Carrito como modal (sin tocar su lógica interna) */}
+      {/* Carrito como modal */}
       <Carrito
         isModalOpen={drawerOpen}
         setModalOpen={setDrawerOpen}
@@ -219,7 +226,7 @@ const BandejaSalida = () => {
         handleRemoveFromCart={handleRemoveFromCart}
       />
 
-      {/* Modal de confirmación (Header lo abre con setDialogOpen(true)) */}
+      {/* Modal de confirmación  */}
       <ConfirmationModal
         isModalOpen={dialogOpen}
         setModalOpen={setDialogOpen}

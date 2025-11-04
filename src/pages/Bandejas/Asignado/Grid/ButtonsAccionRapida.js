@@ -51,6 +51,7 @@ const ButtonsAccionRapida = ({
             expediente: item.expediente,
             tipo: item.tipoEntrada,
             carpetaAsignada: isCarpetaAsignadaPromocion(item.carpetaId),
+            promocionId: item.id,
             documentos: [{ id: item.id, expediente: item.expediente },]
         };
         handleOpenModal(data, "pieza");
