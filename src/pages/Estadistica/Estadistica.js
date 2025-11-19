@@ -36,8 +36,13 @@ const Estadistica = () => {
     const openModalAndSetDates = (key) => {
         setKey(key);
         let fechaInicio = reports.find(report => report.key === key);
-        if (fechaInicio && fechaInicio.date) {
-            setInitDate(fechaInicio.date);
+        if (key === 'ADOLESCENTES' || (fechaInicio && fechaInicio.date)) {
+            if (key === 'ADOLESCENTES') {
+                setInitDate(new Date(new Date().getFullYear(), 0, 1).toISOString()
+                    .split('T')[0]);
+            } else {
+                setInitDate(fechaInicio.date);
+            }
             handleOpenModal();
         } else {
             showSnackbar('No hay registros disponibles para generar el reporte seleccionado', 'info');
@@ -69,8 +74,8 @@ const Estadistica = () => {
         setLoading(true);
         if (key && initDate && maxDate) {
             const success = await getReporte(getToken(), key, initDate, maxDate);
-            if(!success)
-                 showSnackbar('Error al generar el reporte', 'error');
+            if (!success)
+                showSnackbar('Error al generar el reporte', 'error');
         }
         setLoading(false);
     }
