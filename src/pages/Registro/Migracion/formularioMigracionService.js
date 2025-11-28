@@ -9,12 +9,16 @@ export const getJuzgadosMigracion = async (token) => {
             headers: {
                 Authorization: `Bearer ${token}`,
             },
+            showSpinner: true
         });
 
         return response.data;
     } catch (error) {
         console.error('Error al listar los conceptos:', error);
         throw error;
+    }
+    finally{
+
     }
 };
 
@@ -26,7 +30,8 @@ export const searchExpediente = async (token, data) => {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
-            params: data
+            params: data,
+            showSpinner: true
         });
 
         return response.data;

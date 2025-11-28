@@ -228,7 +228,7 @@ const General = ({
             <Grid container spacing={2} sx={{ mt: 2 }}>
                 <Grid item sm={4}>
                     <Autocomplete
-                        options={inputValueAutoComplete ? rubros : rubros.slice(0, 20)}
+                        options={inputValueAutoComplete ? rubros : rubros.slice(0, 2000)}
                         getOptionLabel={(option) => option.nombre}
                         value={rubroAux}
                         disabled={isDisabled}

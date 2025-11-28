@@ -1,8 +1,6 @@
-
-import axios from 'axios';
+import axios from "axios";
 
 let spinnerCallback = null;
-
 export const setSpinnerCallback = (callback) => {
   spinnerCallback = callback;
 };
@@ -10,33 +8,36 @@ export const setSpinnerCallback = (callback) => {
 const instance = axios.create();
 
 instance.interceptors.request.use((config) => {
-  if ((config.method === 'put' || config.method === 'post') && spinnerCallback) {
-    spinnerCallback(true); // Iniciar el Spinner
+  const shouldShowSpinner =
+    config.showSpinner ||
+    ["post", "put"].includes(config.method); 
+
+  if (shouldShowSpinner && spinnerCallback) {
+    config._showSpinner = true;
+    spinnerCallback(true);
   }
-  config.metadata = { startTime: new Date() }; //tiempo de inicio
+
+  config.metadata = { startTime: new Date() };
   return config;
 });
 
 instance.interceptors.response.use(
   (response) => {
-    if ((response.config.method === 'put' || response.config.method === 'post') && spinnerCallback) {
-      const endTime = new Date();
-      const elapsedTime = endTime - response.config.metadata.startTime;
-      const totalWaitTime = 1000 + elapsedTime; // 1 segundo + respuesta
+    if (response.config._showSpinner && spinnerCallback) {
+      const elapsed = new Date() - response.config.metadata.startTime;
+      const delay = Math.max(500, 1000 - elapsed); 
 
-      setTimeout(() => spinnerCallback(false), totalWaitTime); // Detener el Spinner
+      setTimeout(() => spinnerCallback(false), delay);
     }
     return response;
   },
   (error) => {
-    if ((error.config.method === 'put' || error.config.method === 'post') && spinnerCallback) {
-      const endTime = new Date();
-      const elapsedTime = endTime - error.config.metadata.startTime;
-      const totalWaitTime = 1000 + elapsedTime;
-      setTimeout(() => spinnerCallback(false), totalWaitTime); // Detener  en caso de error
+    if (error.config?._showSpinner && spinnerCallback) {
+      setTimeout(() => spinnerCallback(false), 500);
     }
     return Promise.reject(error);
   }
 );
 
 export default instance;
+
