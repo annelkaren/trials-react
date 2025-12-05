@@ -63,7 +63,7 @@ const CrearAcuerdo = () => {
         if (!isSentencia) {
             // Cargar rubros
             loadData({
-                fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 200, item.carpetaId, ""),
+                fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 1000, item.carpetaId, ""),
                 setFieldState: setRubros,
                 typeData: "Rubros"
             });
