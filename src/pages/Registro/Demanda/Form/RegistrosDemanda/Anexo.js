@@ -21,7 +21,9 @@ const Anexo = ({
             <TextField
               label={`Anexos`}
               fullWidth
-              disabled={isPreviewDemanda}
+               InputProps={{
+                  readOnly: isPreviewDemanda,
+                }}
               value={anexo}
               onChange={(e) => handleAnexoChange(index, e.target.value)}
               onBlur={handlePreviewAnexos}

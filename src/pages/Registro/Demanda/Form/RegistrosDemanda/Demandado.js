@@ -14,9 +14,9 @@ const Demandado = ({
   materia
 }) => {
 
-  const handleFilteredInputChange = (event, setDemandadoState, fieldName, isPersonaMoral=false) => {
+  const handleFilteredInputChange = (event, setDemandadoState, fieldName, isPersonaMoral = false) => {
     const { value } = event.target;
-    const filteredValue = isPersonaMoral ? allowSpecialCharacters(value) : onlyText(value); 
+    const filteredValue = isPersonaMoral ? allowSpecialCharacters(value) : onlyText(value);
     handleInputChange(
       { target: { name: fieldName, value: filteredValue } },
       setDemandadoState,
@@ -41,7 +41,9 @@ const Demandado = ({
                 }
                 error={!!errors.nombreDemandado}
                 helperText={errors.nombreDemandado}
-                disabled={isEditable}
+                InputProps={{
+                  readOnly: isEditable,
+                }}
               />
             </Grid>
 
@@ -56,7 +58,9 @@ const Demandado = ({
                 }
                 error={!!errors.apellidoPaternoDemandado}
                 helperText={errors.apellidoPaternoDemandado}
-                disabled={isEditable}
+                InputProps={{
+                  readOnly: isEditable,
+                }}
               />
             </Grid>
 
@@ -69,10 +73,12 @@ const Demandado = ({
                 onChange={(e) =>
                   handleFilteredInputChange(e, setDemandadoFisica, 'apellidoMaternoDemandado')
                 }
-                disabled={isEditable}
+                InputProps={{
+                  readOnly: isEditable,
+                }}
               />
             </Grid>
-            
+
           </Grid>
         )}
 
@@ -88,7 +94,9 @@ const Demandado = ({
               }
               error={!!errors.nombreDemandadoMoral}
               helperText={errors.nombreDemandadoMoral}
-              disabled={isEditable}
+               InputProps={{
+                  readOnly: isEditable,
+                }}
             />
           </Grid>
         )}

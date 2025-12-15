@@ -4,7 +4,7 @@ import { addDocumento, getSello } from "../DemandaService";
 import KeycloakConf from "../../../../api/keycloakConf";
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames, allowSpecialCharacters } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
@@ -326,14 +326,14 @@ export default function FormDemanda({
   };
 
   const handleConfirm = async () => {
-   
+
     const token = await getToken();
 
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
-      anexos:   previewAnexos,
+      anexos: previewAnexos,
       tipoJuicioId: tipoDemandaSeleccionada.juicioId,
     };
 
@@ -392,20 +392,22 @@ export default function FormDemanda({
               <Grid item xs={12} sm={1}>
                 <Typography>Actor: </Typography>
               </Grid>
+              {isEditable && (
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    value={actorTab}
+                    color="primary"
+                    disa={isPreviewDemanda}
+                    exclusive
+                    onChange={handleActorToggleChange}
+                    fullWidth
+                  >
+                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
+                </Grid>
+              )}
 
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={actorTab}
-                  color="primary"
-                  disabled={isPreviewDemanda}
-                  exclusive
-                  onChange={handleActorToggleChange}
-                  fullWidth
-                >
-                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
             </Grid>
 
             {/* FORM ACTOR */}
@@ -427,19 +429,24 @@ export default function FormDemanda({
                 <Typography>Demandado: </Typography>
               </Grid>
 
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={demandadoTab}
-                  color="primary"
-                  exclusive
-                  onChange={handleDemandadoTabChange}
-                  disabled={isPreviewDemanda}
-                  fullWidth
-                >
-                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
+              {isEditable && (
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    value={demandadoTab}
+                    color="primary"
+                    exclusive
+                    onChange={handleDemandadoTabChange}
+                    disabled={isPreviewDemanda}
+                    fullWidth
+                  >
+                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
+                </Grid>
+              )}
+
+
+
             </Grid>
 
             <Demandado
@@ -514,7 +521,7 @@ export default function FormDemanda({
                 anexoRefs={anexoRefs}
                 isPreviewDemanda={isPreviewDemanda}
                 handlePreviewAnexos={handlePreviewAnexos}
-                isEditable={ isEditable }
+                isEditable={isEditable}
               />
 
               {!isEditable && (
@@ -525,7 +532,9 @@ export default function FormDemanda({
                       sx={{ mt: 2 }}
                       label={`Anexo ${index + 1}`}
                       fullWidth
-                      disabled={true}
+                      InputProps={{
+                        readOnly: true,
+                      }}
                       value={item}
                     />
                   ))}

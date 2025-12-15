@@ -677,6 +677,7 @@ const FormPersona = ({ token, onEdit }) => {
                   <InputLabel id="sexo-label">Sexo</InputLabel>
                   <Select
                     labelId="sexo-label"
+                    id='sexo-select'
                     name="sexo"
                     label="Sexo"
                     value={persona.sexo}
@@ -695,10 +696,11 @@ const FormPersona = ({ token, onEdit }) => {
                   <InputLabel id="estado-civil-label">Estado civil</InputLabel>
                   <Select
                     labelId="estado-civil-label"
+                    id="estado-civil-select"    
                     name="estadoCivilId"
-                    value={persona.estadoCivilId}
+                    value={persona.estadoCivilId ?? ''}
                     onChange={handleChange}
-                    label="Estado civil"
+                    label="Estado civil" 
                     error={!!errorMessages.estadoCivilId}
                   >
                     {estadoCivilList.map((estadoCivil) => (
@@ -714,6 +716,7 @@ const FormPersona = ({ token, onEdit }) => {
                   <Select
                     labelId="escolaridad-label"
                     name="escolaridadId"
+                    id='escolaridad-select'
                     value={persona.escolaridadId}
                     onChange={handleChange}
                     label="Escolaridad"
@@ -835,6 +838,7 @@ const FormPersona = ({ token, onEdit }) => {
                   <InputLabel id="estado-label">Estado</InputLabel>
                   <Select
                     labelId="estado-label"
+                    id='domicilio-estado-select'
                     name="domicilio.estadoRepublica"
                     value={persona.domicilio.estadoRepublica}
                     onChange={fetchMunicipios}
@@ -854,6 +858,7 @@ const FormPersona = ({ token, onEdit }) => {
                   <InputLabel id="municipio-label">Delegación o municipio</InputLabel>
                   <Select
                     labelId="municipio-label"
+                    id='domicilio-municipio-select'
                     name="domicilio.municipio"
                     value={persona.domicilio.municipio}
                     onChange={handleChange}

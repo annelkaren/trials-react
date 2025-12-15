@@ -76,6 +76,11 @@ export default function Apelacion() {
         "isApelacion": 1
       };
       response = await fetchCarpetaActorDemandado(token, data);
+      if(response.estatusSolicitud === 404 || response.idCarpeta === null){
+        showSnackbar("El expediente no existe", 'error');
+        return
+      }
+
       setCarpeta({
         idCarpeta: response.idCarpeta,
         actor: response.actor,
