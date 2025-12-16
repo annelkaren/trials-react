@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormHelperText } from '@mui/material';
+import { Box, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormHelperText } from '@mui/material';
 import { fetchCatalogo } from '../../../../../../../shared/services/CatalogoListService';
 import fetchPaises from '../../../../../../../shared/services/PaisService';
 import { fetchEstados } from '../../../../../../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../../../../../../shared/services/EstadosService';
 import validCombinations from './validCombinations';
 
-const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSeleccionado, tipoPersona, isEdit, showValidations, isDisabled}) => {
+const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionado, tipoPersona, isEdit, showValidations, isDisabled}) => {
   const [tiposDomicilios, setTipoDomicilio] = useState([]);
   const [paisesResidencia, setPaisesResidencia] = useState([]);
   const [estados, setEstados] = useState([]);
@@ -86,7 +86,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
 
   const loadTiposDomicilio = async () => {
     try {
-      const tipoDomicilioData = await fetchCatalogo(token, 'tipoDomicilio');
+      const tipoDomicilioData = await fetchCatalogo('tipoDomicilio');
       setTipoDomicilio(tipoDomicilioData);
     } catch (error) {
       console.error('Error al obtener registros:', error);
@@ -95,7 +95,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
 
   const loadPaises = async () => {
     try {
-      const paisesResidenciaData = await fetchPaises(token);
+      const paisesResidenciaData = await fetchPaises();
       setPaisesResidencia(paisesResidenciaData);
       const paisMx = paisesResidenciaData.find((pais)=> pais.codeAlpha2 === 'MX');
       
@@ -121,7 +121,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
 
   const loadEstados = async () => {
     try {
-      const estadosData = await fetchEstados(token);
+      const estadosData = await fetchEstados();
       setEstados(estadosData);
     } catch (error) {
       console.error("Error al cargar estados:", error);
@@ -146,7 +146,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
 
   const loadMunicipios = async (estadoId) => {
     try {
-      const municipiosData = await fetchMunicipiosByEstadoId(token, estadoId);
+      const municipiosData = await fetchMunicipiosByEstadoId(estadoId);
       setMunicipios(municipiosData);
     } catch (error) {
       console.error('Error al obtener los municipios:', error);
@@ -161,7 +161,7 @@ const DatosContacto = React.memo(({ participante, onInputChange, token, tipoSele
   
   useEffect(() => {
     loadData();
-  }, [token]);
+  }, []);
   
   return (
     <Box p={4} sx={{ width: '100%' }}>

@@ -1,7 +1,7 @@
 import { Box, Button, FormControl, Grid, Paper, TextField } from "@mui/material";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getQrPorCasilla } from "./GeneradorEtiquetasService";
-import keycloakConf from "../../../api/keycloakConf";
+
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
@@ -21,11 +21,8 @@ const CanvasGeneradorEtiquetas = () => {
     });
     const [errors, setErrors] = useState([]);
 
-    const { getToken } = useContext(keycloakConf);
-
     useEffect(() => {
         drawGrid();
-
     }, [selectedCell]);
 
 
@@ -83,8 +80,7 @@ const CanvasGeneradorEtiquetas = () => {
         const year = formData.year;
         const expediente =convertirExpediente(formData.expediente);
         try {
-            const token = getToken();
-            const documento = await getQrPorCasilla(token, expediente, year, casilla);
+            const documento = await getQrPorCasilla(expediente, year, casilla);
             var blob = new Blob([documento], { type: "application/pdf" });
             let link = document.createElement("a");
 

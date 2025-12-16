@@ -3,12 +3,9 @@ import axios from 'axios';
 /**
  * Función para obtener todos los documentos asignados
  */
-export const fetchAsignados = async (personaId, token, page = 0, size = 10, sort = '', key = '', tipoEntrada) => {
+export const fetchAsignados = async (personaId, page = 0, size = 10, sort = '', key = '', tipoEntrada) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados`, { 
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: {
         page,
         size,
@@ -26,12 +23,9 @@ export const fetchAsignados = async (personaId, token, page = 0, size = 10, sort
   }
 };
 
-export const fetchFiltros = async (token, bandeja) => {
+export const fetchFiltros = async (bandeja) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/filtroBandeja`, { 
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: {
         bandeja
       },
@@ -84,13 +78,10 @@ export const fetchNotificaciones = async (token, page = 0, size = 10, sort = '',
 };
 
 
-export const deleteParticipante = async (token, id) => {
+export const deleteParticipante = async (id) => {
   try {
       const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/${id}`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-          },
+         
       });
   
       return response.data;
@@ -99,15 +90,9 @@ export const deleteParticipante = async (token, id) => {
   }
 };
 
-export const fetchSolicitarProrroga = async (token, data) => {
+export const fetchSolicitarProrroga = async (data) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/solicitudesProrrogas/crear`, data, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          },
-
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/solicitudesProrrogas/crear`, data, { });
       return response.data;
   } catch (error) {
       console.error('Error al actualizar el registro:', error);

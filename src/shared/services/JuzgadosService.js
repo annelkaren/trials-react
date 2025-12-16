@@ -117,7 +117,7 @@ export const fetchJuzgadoById = async (token, id) => {
     }
 };
 
-export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const fetchJuzgadosAutocomplete = async (page = 0, size = 10, sort = '', key = '') => {
     try {
         const params = new URLSearchParams();
         params.append("sort", encodeURI('materia.nombre'));
@@ -126,9 +126,6 @@ export const fetchJuzgadosAutocomplete = async (token, page = 0, size = 10, sort
         params.append("size", size);
         
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/autocomplete`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
             params: params,
         });
     
@@ -205,13 +202,10 @@ export const fetchSalas = async (token) => {
     }
 };
 
-export const fetchJuzgadoActual = async (token) => {
+export const fetchJuzgadoActual = async () => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/actual`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
+           
         });
         if (!response.data) {
             throw new Error('No se puede obtener el juzgado actual');

@@ -11,7 +11,7 @@ import validCombinations from './validCombinations';
 import { useSnackbar } from '../../../../../../../hooks/SnackbarProvider/SnackbarProvider';
 
 
-const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tipoPersona, isEdit, isDisabled }) => {
+const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPersona, isEdit, isDisabled }) => {
   const [hablaLenguaExtranjera, setHablaLenguaExtranjera] = useState(false);
   const [hablaLenguaIndigena, sethablaLenguaIndigena] = useState(false);
   const [tieneReligion, setTieneReligion] = useState(false);
@@ -91,7 +91,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadEscolaridades = async () => {
     try {
-      const escolaridadesData = await fetchEscolaridades(token);
+      const escolaridadesData = await fetchEscolaridades();
       setEscolaridades(escolaridadesData);
     } catch (error) {
       console.error('Error al obtener escolaridades:', error);
@@ -100,7 +100,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadDiscapacidades = async () => {
     try {
-      const discapacidadesData = await fetchCatalogo(token, 'discapacidad');
+      const discapacidadesData = await fetchCatalogo('discapacidad');
       setDiscapacidades(discapacidadesData);
     } catch (error) {
       console.error('Error al obtener discapacidades:', error);
@@ -109,7 +109,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadPosicionTrabajo = async () => {
     try {
-      const posicionTrabajoData = await fetchCatalogo(token, 'posicionTrabajo');
+      const posicionTrabajoData = await fetchCatalogo('posicionTrabajo');
       setPosicionTrabajo(posicionTrabajoData);
     } catch (error) {
       console.error('Error al obtener posición trabajo:', error);
@@ -118,7 +118,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadCondicionMigratoria = async () => {
     try {
-      const condicionMigratoriaData = await fetchCatalogo(token, 'condicionMigratoria');
+      const condicionMigratoriaData = await fetchCatalogo('condicionMigratoria');
       setCondicionMigratoria(condicionMigratoriaData);
     } catch (error) {
       console.error('Error al obtener condición migratoria:', error);
@@ -127,7 +127,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadGruposVulnerables = async () => {
     try {
-      const gruposVulnerablesData = await fetchCatalogo(token, 'grupoVulnerable');
+      const gruposVulnerablesData = await fetchCatalogo('grupoVulnerable');
       setGruposVulnerables(gruposVulnerablesData);
     } catch (error) {
       console.error('Error al obtener grupos vulnerables:', error);
@@ -136,7 +136,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadProfesionUOficio = async () => {
     try {
-      const profesionUOficioData = await fetchCatalogo(token, 'profesionOficio');
+      const profesionUOficioData = await fetchCatalogo('profesionOficio');
       setProfecionesOficios(profesionUOficioData);
     } catch (error) {
       console.error('Error al obtener oficios:', error);
@@ -145,7 +145,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadEstados = async () => {
     try {
-      const estadosData = await fetchEstados(token);
+      const estadosData = await fetchEstados();
       setEstados(estadosData);
     } catch (error) {
       console.error('Error al obtener los estados:', error);
@@ -176,7 +176,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadMunicipios = async (estadoId) => {
     try {
-      const municipiosData = await fetchMunicipiosByEstadoId(token, estadoId);
+      const municipiosData = await fetchMunicipiosByEstadoId(estadoId);
       setMunicipios(municipiosData);
     } catch (error) {
       console.error('Error al obtener los municipios:', error);
@@ -185,7 +185,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadIngresoMensual = async () => {
     try {
-      const ingresosMensualesData = await fetchCatalogo(token, 'catalogoIngresoMensualNeto');
+      const ingresosMensualesData = await fetchCatalogo('catalogoIngresoMensualNeto');
       setIngresosMensuales(ingresosMensualesData);
     } catch (error) {
       console.error('Error al obtener los ingresos mensuales:', error);
@@ -194,7 +194,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadFrecuenciaIngreso = async () => {
     try {
-      const frecuenciaIngresosData = await fetchCatalogo(token, 'catalogoFrecuenciaIngreso');
+      const frecuenciaIngresosData = await fetchCatalogo('catalogoFrecuenciaIngreso');
       setFrecuenciaIngresos(frecuenciaIngresosData);
     } catch (error) {
       console.error('Error al obtener la frecuencia del ingreso:', error);
@@ -203,7 +203,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadLenguasIndigenas = async () => {
     try {
-      const lenguasIndigenasData = await fetchLenguasIndigenas(token);
+      const lenguasIndigenasData = await fetchLenguasIndigenas();
       setLenguasIndigenas(lenguasIndigenasData);
     } catch (error) {
       console.error('Error al obtener las lenguas indigenas:', error);
@@ -212,7 +212,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadPaises = async () => {
     try {
-      const paisesData = await fetchPaises(token);
+      const paisesData = await fetchPaises();
       setPaises(paisesData);
       const paisMx = paisesData.find((pais) => pais.codeAlpha2 == 'MX');
 
@@ -238,7 +238,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   const loadIdentificaciones = async () => {
     try {
-      const documentosData = await fetchIdentificaciones(token);
+      const documentosData = await fetchIdentificaciones();
       setDocumento(documentosData);
     } catch (error) {
       console.error('Error al obtener los documentos de identificación:', error);
@@ -262,7 +262,7 @@ const DatosEstadisticos = ({ participante, onInputChange, token, nombreTipo, tip
 
   useEffect(() => {
     loadData();
-  }, [token]);
+  }, []);
 
   useEffect(() => {
     if (!nombreTipo || !tipoPersona) {

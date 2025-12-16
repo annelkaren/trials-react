@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions,
     Button, TextField, Select, MenuItem, FormControl,
@@ -6,11 +6,10 @@ import {
 } from '@mui/material';
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchValidarProrroga } from './ProrrogasService';
-import keycloakConf from '../../../api/keycloakConf';
+
 
 const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
     const { showSnackbar } = useSnackbar();
-    const { getToken } = useContext(keycloakConf);
     const [estado, setEstado] = useState("");
     const [fechaAutorizacion, setFechaAutorizacion] = useState("");
 
@@ -33,8 +32,8 @@ const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
         }));
 
         try {
-            const token = getToken();
-            const response = await fetchValidarProrroga(token, payload);
+           
+            const response = await fetchValidarProrroga(payload);
 
             if (response.status === 200) {
                 showSnackbar(response.message);

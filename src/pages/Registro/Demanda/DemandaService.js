@@ -117,14 +117,11 @@ export const addDocumento = async (token, nuevoDocumento) => {
   }
 };
 
-export const getSello = async (token, documentoId) => {
+export const getSello = async (documentoId) => {
   try {
 
     const response = await axios.get(urlDocumentos + `/${documentoId}/sello`, {
       responseType: 'arraybuffer',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
     });
     return response.data;
 
@@ -135,13 +132,10 @@ export const getSello = async (token, documentoId) => {
 };
 
 
-export const getCaratula = async (token, documentoId) => {
+export const getCaratula = async (documentoId) => {
   try {
     const response = await axios.get(urlDocumentos + `/${documentoId}/caratula`, {
-      responseType: 'arraybuffer',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      responseType: 'arraybuffer'
     });
     return response.data;
 
@@ -151,13 +145,10 @@ export const getCaratula = async (token, documentoId) => {
   }
 };
 
-export const salidaDocumento = async (token, documentoId, statusId) => {
+export const salidaDocumento = async (documentoId, statusId) => {
   try {
     const response = await axios.patch(urlStatus + `/${documentoId}/status/${statusId}`, null, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+      
     });
     return response;
   } catch (error) {

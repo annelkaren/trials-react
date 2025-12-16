@@ -1,7 +1,6 @@
 import { Box, Grid } from "@mui/material"
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchGetBandejaSalida, fetchGetMensajeros } from "./BandejaEnviosService";
-import keycloakConf from "../../../api/keycloakConf";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import TableBandejaEnvios from "./Grid/TableBandejaEnvios";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
@@ -12,7 +11,7 @@ const BandejaEnvios = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [mensajeros, setMensajeros] = useState([]);
     const [bandejaEnvios, setBandejaEnvios] = useState([]);
-    const { getToken } = useContext(keycloakConf);
+
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -25,17 +24,15 @@ const BandejaEnvios = () => {
 
 
     const loadMensajeros = async () => {
-        const token = getToken();
-        const response = await fetchGetMensajeros(token);
+        const response = await fetchGetMensajeros();
         setMensajeros(response);
     }
 
     const loadBandejaEnvios = async () => {
 
         try {
-            const token = getToken();
+           
             const response = await fetchGetBandejaSalida(
-                token,
                 page,
                 rowsPerPage,
                 "",

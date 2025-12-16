@@ -2,7 +2,7 @@ import {
     Box, Button, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell,
     TableContainer, TableHead, TableRow, Checkbox
 } from "@mui/material";
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import RefreshButton from "../../../../../components/Button/RefreshButton";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
@@ -12,7 +12,7 @@ import PaginationGeneric from "../../../../../components/Pagination/PaginationGe
 import { fetchDocumentosAndPiezas } from "../../../../../shared/services/CarpetaService";
 import { getDocumento } from "../../../Entrada/BandejaService";
 import { obtenerOficioCargado } from "../../../../Registro/Oficios/RegistroOficiosService";
-import keycloakConf from "../../../../../api/keycloakConf";
+
 import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
@@ -21,7 +21,7 @@ import { downloadPdf } from "../../../../../shared/Util";
 
 const Documentos = ({ isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
-    const { getToken } = useContext(keycloakConf);
+   
     const { showSnackbar } = useSnackbar();
     const { item, setItem } = useItem();
 
@@ -51,10 +51,9 @@ const Documentos = ({ isConsulta }) => {
 
     const loadDocumentos = async (key = null) => {
 
-        //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
-        const token = getToken();
+       
         try {
-            const documentosData = await fetchDocumentosAndPiezas(token, item, key);
+            const documentosData = await fetchDocumentosAndPiezas(item, key);
             setDocumentos(documentosData.content);
             setPageable(documentosData.page)
         } catch (error) {
@@ -120,18 +119,18 @@ const Documentos = ({ isConsulta }) => {
     }
 
     const handlePDF = async (data) => {
-        const token = getToken();
+      
         let documento;
 
         try {
 
             if (data.tipo === "OFICIO") {
-                documento = await obtenerOficioCargado(token, data.id, null);
+                documento = await obtenerOficioCargado(data.id);
             } else if (data.tipo === "ACUERDO") {
 
                 return;
             } else {
-                documento = await getDocumento(token, data.id);
+                documento = await getDocumento(data.id);
             }
 
             downloadPdf(documento)

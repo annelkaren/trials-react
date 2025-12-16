@@ -2,7 +2,6 @@ import React, { useState, useContext } from 'react';
 import {
     Box,
     Paper,
-    styled,
     Table,
     TableBody,
     TableCell,
@@ -57,7 +56,6 @@ const NotificacionTable = ({
     tipo
 }) => {
 
-    const { getToken } = useContext(keycloakConf);
     const [selected, setSelected] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSummaryOpen, setIsSummaryOpen] = useState(false);
@@ -67,9 +65,8 @@ const NotificacionTable = ({
     const [selectedId, setSelectedId] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
     const navigate = useNavigate();
-    const openModal = () => setIsModalActaOpen(true);
     const closeModal = () => setIsModalActaOpen(false);
-    const token = getToken();
+   
     const handleSelectAll = (event) => {
         if (event.target.checked) {
             const allIds = data.map((item) => item.id);
@@ -91,7 +88,7 @@ const NotificacionTable = ({
 
     const handleFile = async (item) => {
     try {
-      const doc = await fetchDocumentoActa(token, item.id);
+      const doc = await fetchDocumentoActa(item.id);
       downloadPdf(doc);
     } catch (error) {
       console.error("Error al generar el documento:", error);
@@ -138,8 +135,7 @@ const NotificacionTable = ({
     //Actualiza status a EN_RUTA para los items seleccionados
     const handleConfirmEnRuta = async () => {
         try {
-            const token = getToken();
-            await updateEstadoNotificaciones(token, selected, "EN_RUTA");
+            await updateEstadoNotificaciones(selected, "EN_RUTA");
             refreshData();
 
             setIsModalDescargarListaOpen(true);
@@ -151,7 +147,7 @@ const NotificacionTable = ({
     const handleShowRegister = async (registro) => {
 
         let isSentencia = registro.tipoDocumento === "SENTENCIA";
-        let data = await fetchGetAcuerdo(getToken(), registro.documentoId);
+        let data = await fetchGetAcuerdo(registro.documentoId);
         let item = { carpetaId: data.carpetaId, routeNotificaciones: true, tipo: tipo, estado: estado }
 
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
@@ -498,7 +494,6 @@ const NotificacionTable = ({
                 setModalOpen={setIsModalActaOpen} // Control modal open state
                 onClose={closeModal} // Control modal close state
                 item={selectedItem}
-                token={token}
                 refreshData={refreshData}
             />
         </Box>

@@ -18,7 +18,6 @@ const SORT_FIELD_MAP = {
  * En tu mensaje anterior estás usando `/api/workflow/bandeja/migracion?`, lo dejo así para respetar tu back.
  */
 export const fetchBandejaMigracion = async ({
-  token,
   page = 0,
   pageSize = 1,
   sortModel = [],
@@ -49,9 +48,7 @@ export const fetchBandejaMigracion = async ({
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/bandeja/migracion?${params.toString()}`;
 
-  const { data } = await axios.get(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const { data } = await axios.get(url, { });
 
   // Tu backend devuelve: { content: [...], page: { size, number, totalElements, totalPages } }
   const pageMeta = data.page || {};
@@ -68,14 +65,9 @@ export const fetchBandejaMigracion = async ({
   };
 };
 
-export const turnarExpedienteMigrado = async (token, data) => {
+export const turnarExpedienteMigrado = async (data) => {
   try {
-    const response = await axios.post(END_PONT_TURNAR_EXPEDIENTE, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
-    });
+    const response = await axios.post(END_PONT_TURNAR_EXPEDIENTE, data, {  });
     return response;
   } catch (error) {
     console.error('Error actualizar detalle expediente:', error);
@@ -83,14 +75,9 @@ export const turnarExpedienteMigrado = async (token, data) => {
   }
 };
 
-export const migrarDocumentosExpediente = async (token, data) => {
+export const migrarDocumentosExpediente = async (data) => {
   try {
-    const response = await axios.post(END_PONT_MIGRAR_DOCS_EXPEDIENTE, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
-    });
+    const response = await axios.post(END_PONT_MIGRAR_DOCS_EXPEDIENTE, data, { });
     return response;
   } catch (error) {
     console.error('Error al migrar documetos del expediente:', error);

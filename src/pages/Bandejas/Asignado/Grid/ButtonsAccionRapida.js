@@ -4,13 +4,12 @@ import DevolverIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
-import { useContext, useState } from "react";
+import {  useState } from "react";
 import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal";
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
 import { fetchSolicitarProrroga } from "../BandejaAsignadosService";
-import keycloakConf from "../../../../api/keycloakConf";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ButtonsAccionRapida = ({
@@ -30,7 +29,6 @@ const ButtonsAccionRapida = ({
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isModalOpenProrroga, setIsModalOpenProrroga] = useState(false);
     const [correspondenciaProrroga, setCorrespondenciaProrroga] = useState(null);
-    const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
 
     const devolverExpediente = (id, expediente) => {
@@ -93,7 +91,7 @@ const ButtonsAccionRapida = ({
 
         try {
 
-            const response = await fetchSolicitarProrroga(getToken(), dataSend);
+            const response = await fetchSolicitarProrroga(dataSend);
             if (response.status === 200) {
                 setIsModalOpenProrroga(false);
                 handleRefresh();

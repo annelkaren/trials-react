@@ -12,7 +12,6 @@ const SORT_FIELD_MAP = {
 
 //función de lisrar con filtros:
 export const fetchEntradasConFiltros = async({
-  token,
   page = 0,
   pageSize = 1,
   sortModel = [],
@@ -49,9 +48,7 @@ export const fetchEntradasConFiltros = async({
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/bandeja/entrada?${params.toString()}`;
 
-  const { data } = await axios.get(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const { data } = await axios.get(url, { });
 
   const pageMeta = data.page || {};
   const content = Array.isArray(data.content) ? data.content : [];
@@ -95,14 +92,12 @@ export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key =
 
 
 
-export const getDocumento = async(token, documentoId) =>{
+export const getDocumento = async(documentoId) =>{
  
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`,{
       responseType: 'arraybuffer',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
     });
 
     
@@ -135,14 +130,10 @@ export const UpdateEstatus = async(token, documentoId, status) => {
 }
 
 
-export const UpdateEstatusAnexos = async(token, data) => {
+export const UpdateEstatusAnexos = async( data) => {
   try {
     const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion/`, data,
      {
-       headers: {
-         Authorization: `Bearer ${token}`,
-         'Content-Type': 'application/json',
-       }
      }
     );
 
@@ -153,12 +144,9 @@ export const UpdateEstatusAnexos = async(token, data) => {
   } 
 }
 
-export const fetchListaEstrado = async (token, page = 0, size = 25, sort = '', searchQuery = '') => {
+export const fetchListaEstrado = async ( page = 0, size = 25, sort = '', searchQuery = '') => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: {
         page,           
         size,           
@@ -174,15 +162,13 @@ export const fetchListaEstrado = async (token, page = 0, size = 25, sort = '', s
   }
 };
 
-export const obtenerAcuerdoCargado = async (token, documentoId, tamanio) => {
+export const obtenerAcuerdoCargado = async (documentoId) => {
 
   try {
 
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${documentoId}`, {
           responseType: 'arraybuffer',
-          headers: {
-              Authorization: `Bearer ${token}`,
-          }
+         
       });
 
       return response.data;

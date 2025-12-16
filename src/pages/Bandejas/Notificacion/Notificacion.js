@@ -1,7 +1,6 @@
-import { useEffect, useState, useContext } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Grid } from "@mui/material";
 import NotificacionTable from "./Grid/NotificacionTable";
-import KeycloakConf from '../../../api/keycloakConf';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SearchInput from "../../../components/Search/SearchInput";
@@ -16,7 +15,6 @@ const Notificacion = () => {
     const [notificacionData, setNotificacionData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [loading, setLoading] = useState(true);
-    const { getToken } = useContext(KeycloakConf);
     const [pageable, setPageable] = useState({});
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -48,9 +46,9 @@ const Notificacion = () => {
 
     const loadNotificacionData = async () => {
         setLoading(true);
-        const token = getToken();
+      
         try {
-            const data = await findAll(token, page, rowsPerPage, '', tipo, estado);
+            const data = await findAll(page, rowsPerPage, '', tipo, estado);
             setNotificacionData(data.content || []);
             setPageable(data.page || {});
             setData(data)
@@ -72,7 +70,7 @@ const Notificacion = () => {
     //Descarga lista
     const handleDescargarLista = async () => {
         try {
-            let response = await getReporteLista(getToken());
+            let response = await getReporteLista();
             downloadPdf(response);
             
         } catch (error) {
@@ -121,7 +119,6 @@ const Notificacion = () => {
                 <NotificacionTable
                     estado={estado}
                     data={notificacionData}
-                    token={getToken()}
                     setIsDigitalizacion={setIsDigitalizacion}
                     loadNotificacionData={loadNotificacionData}
                     pageable={pageable}

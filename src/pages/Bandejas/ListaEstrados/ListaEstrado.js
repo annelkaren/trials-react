@@ -1,7 +1,6 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Grid, TextField } from '@mui/material';
 import GenericModal from '../../../components/Modal/Modal';
-import KeycloakConf from '../../../api/keycloakConf';
 import { fetchListaEstrado } from '../Entrada/BandejaService';
 import ListaEstradoTable from "./ListaEstradoTable";
 import SearchInput from "../../../components/Search/SearchInput"
@@ -15,17 +14,15 @@ const ListaEstrado = () => {
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const { getToken } = useContext(KeycloakConf);
 
   useEffect(() => {
     loadListaEstrado();
-  }, [getToken, page, rowsPerPage]);
+  }, [page, rowsPerPage]);
 
   const loadListaEstrado = async (query = "") => {
     setLoading(true);
-    const token = getToken();
     try {
-      const data = await fetchListaEstrado(token, page, rowsPerPage, "", query);  // query es el término de búsqueda
+      const data = await fetchListaEstrado(page, rowsPerPage, "", query);  // query es el término de búsqueda
       setListaEstrado(data.content);
       setPageable(data.page);
     } catch (error) {
@@ -36,8 +33,7 @@ const ListaEstrado = () => {
   };
 
   const handleOnListaEstrado = async (onListaEstrado) => {
-    const token = getToken();
-    let pdf = await getListaEstrado(token, onListaEstrado);
+    let pdf = await getListaEstrado(onListaEstrado);
     var blob = new Blob([pdf], { type: "application/pdf" });
     let link = document.createElement("a");
     link.href = window.URL.createObjectURL(blob);

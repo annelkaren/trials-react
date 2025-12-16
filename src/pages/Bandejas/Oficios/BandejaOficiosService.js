@@ -1,16 +1,12 @@
 import axios from 'axios';
 
-export const getDocumento = async(token, documentoId) =>{
+export const getDocumento = async(documentoId) =>{
  
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`,{
-      responseType: 'arraybuffer',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      responseType: 'arraybuffer'
     });
 
-    
     return response.data;
 
   } catch (error) {

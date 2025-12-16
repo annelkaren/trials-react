@@ -1,12 +1,8 @@
 import axios from 'axios';
 
-export const getAllConceptos = async (token, carpetaId) => {
+export const getAllConceptos = async (carpetaId) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/carpetaId/${carpetaId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-        });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/carpetaId/${carpetaId}`, {});
 
         return response.data;
     } catch (error) {

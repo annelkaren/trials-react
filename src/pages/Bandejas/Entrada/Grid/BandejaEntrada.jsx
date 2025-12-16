@@ -13,12 +13,12 @@ import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchEntradasConFiltros, getDocumento } from "../BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
-import { downloadPdf, hasPermission, hasRole, WrappedCell } from "../../../../shared/Util";
+import { downloadPdf, hasPermission, hasRole } from "../../../../shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 
-const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
+const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
     // Estado de tabla
     const [rows, setRows] = useState([]);
@@ -88,7 +88,6 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
 
             const { rows: r, total } = await fetchEntradasConFiltros({
-                token,
                 page,
                 pageSize,
                 sortModel,
@@ -106,7 +105,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
         } finally {
             setLoading(false);
         }
-    }, [token, page, pageSize, sortModel, filterModel, debouncedQ]);
+    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
 
     useEffect(() => { loadData(); }, [loadData]);
 
@@ -134,7 +133,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
     //Metodo para descargar el documento
     const handleDownloadDocumento = async (item) => {
         try {
-            const documento = await getDocumento(token, item.idDocumento);
+            const documento = await getDocumento(item.idDocumento);
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -145,7 +144,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
     //Metodo para descargar sello
     const handleDownloadSello = async (item) => {
         try {
-            const sello = await getSello(token, item.idDocumento);
+            const sello = await getSello(item.idDocumento);
             downloadPdf(sello, 'sello.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -156,7 +155,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
     //Metodo para descargar caratula
     const handleDownloadCaratula = async (item) => {
         try {
-            const caratula = await getCaratula(token, item.idDocumento);
+            const caratula = await getCaratula(item.idDocumento);
             downloadPdf(caratula, "caratula.pdf");
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -166,7 +165,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
 
     const handleSalida = async (item) => {
         try {
-            await salidaDocumento(token, item.idDocumento, 1);
+            await salidaDocumento(item.idDocumento, 1);
             showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
             loadData();
         } catch (error) {
@@ -323,7 +322,6 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
         ) : (
             < Digitalizacion
                 registro={selectedDigitalizacion}
-                token={token}
                 onClose={() => {
                     loadData();
                     setSelectedDigitalizacion(null);

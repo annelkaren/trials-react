@@ -1,9 +1,8 @@
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Checkbox, FormControlLabel, Button, FormControl, FormHelperText, Autocomplete, CircularProgress } from "@mui/material";
 import { getAllConceptos } from '../../shared/services/ConceptosService';
 import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
 import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
-import keycloakConf from '../../api/keycloakConf';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { saveInLocalStorage } from '../../shared/LocalStorageUtils';
 
@@ -18,18 +17,16 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [errorPara, setErrorPara] = useState(null);
   const [errorConcepto, setErrorConcepto] = useState(null);
   const [errorHoras, setErrorHoras] = useState(null);
-  const { getToken } = useContext(keycloakConf);
+
   const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
   const { showSnackbar } = useSnackbar();
-
-  const token = getToken();
 
   useEffect(() => {
     if (open) {
       const fetchConceptos = async () => {
         setLoading(true);
         try {
-          const response = await getAllConceptos(token, data[0].carpetaId);
+          const response = await getAllConceptos(data[0].carpetaId);
           setConceptos(response);
         } catch (err) {
           setErrorConcepto('Error al cargar conceptos');
@@ -40,7 +37,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
 
       const fetchPersonalTurnadoOptions = async () => {
         try {
-          const data = await fetchPersonalTurnado(token);
+          const data = await fetchPersonalTurnado();
           setPersonalTurnadoOptions(data);
         } catch (err) {
           setErrorPara('Error al cargar personal turnado');
@@ -57,7 +54,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       setUrgent("NORMAL");
       clearErrors(); // También limpiamos los errores al cerrar
     }
-  }, [open, token, data]); // Añadir 'data' a las dependencias por si cambia el data[0].carpetaId
+  }, [open, data]); // Añadir 'data' a las dependencias por si cambia el data[0].carpetaId
 
   const handleChangeConcept = (event, newValue) => {
     const selectedConceptId = newValue ? newValue.id : "";
@@ -144,7 +141,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
 
     try {
 
-      await turnadoPersonalJuzgado(token, payload);
+      await turnadoPersonalJuzgado(payload);
       showSnackbar('Documento turnado con éxito', 'success');
       handleRefresh();
      

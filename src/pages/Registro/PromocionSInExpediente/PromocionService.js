@@ -42,7 +42,6 @@ export const getSelloPromocionSinExpediente = async (token, promocionId) => {
 };
 
 export const fetchBandejaPromocionesPendientes = async ({
-  token,
   page = 0,
   pageSize = 1,
   sortModel = [],
@@ -76,9 +75,7 @@ export const fetchBandejaPromocionesPendientes = async ({
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/promocionesSinExpedientes/?${params.toString()}`;
 
-  const { data } = await axios.get(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const { data } = await axios.get(url, { });
 
   const pageMeta = data.page || {};
   const content = Array.isArray(data.content) ? data.content : [];
@@ -95,13 +92,9 @@ export const fetchBandejaPromocionesPendientes = async ({
 };
 
 
-export const migrarExpedientePromocion = async (token, id) => {
+export const migrarExpedientePromocion = async (id) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/asociarExpediente/${id}`,id, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/asociarExpediente/${id}`,id, {  });
 
     return response.data;
 

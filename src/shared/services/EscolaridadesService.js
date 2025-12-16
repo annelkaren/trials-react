@@ -1,13 +1,9 @@
 
 import axios from 'axios';
 
-export const fetchEscolaridades = async (token) => {
+export const fetchEscolaridades = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/escolaridades`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    });
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/escolaridades`, { });
 
     return response.data.content;
   } catch (error) {

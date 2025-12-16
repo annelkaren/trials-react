@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Box, Grid, IconButton, MenuItem, Paper, Select, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import React, {  useEffect, useState } from 'react';
+import { Box, Grid, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import UndoIcon from '@mui/icons-material/Undo';
@@ -10,7 +10,6 @@ import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import Recepcion from './Recepcion';
 import { fetchItemById } from './BandejaService';
-import keycloakConf from '../../../api/keycloakConf';
 import StyledTableRow from '../../../shared/css/StylesTablesRows';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { UpdateEstatusAnexos } from '../Entrada/BandejaService';
@@ -36,7 +35,6 @@ const RecepcionTable = ({
   const [recepcionItem, setRecepcionItem] = useState(null);
   const [isRecepcionMultiOpen, setIsRecepcionMultiOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
-  const { getToken } = useContext(keycloakConf);
   const [modalAnotaciones, setModalAnotaciones] = useState(false);
   const [dataRecepcion, setDataRecepcion] = useState();
   const [tipoEntrada, setTipoEntrada] = useState('');
@@ -69,10 +67,8 @@ const RecepcionTable = ({
     }, []);
   
     const loadTipoEntradas = async () => {
-  
-      const token = getToken();
       try {
-        let response = await fetchFiltros(token, "RECEPCION");
+        let response = await fetchFiltros("RECEPCION");
         
         response.push({ clave: '', etiqueta: "Todas" })
         setTipoBandejaOptions(response);
@@ -88,7 +84,7 @@ const RecepcionTable = ({
 
   const handleShowModalAnotaciones = async (item) => {
     try {
-      let data = await fetchItemById(getToken(), item.documentoId);
+      let data = await fetchItemById(item.documentoId);
       let tempData = getItemInLocalStorage(item);
 
 
@@ -117,8 +113,6 @@ const RecepcionTable = ({
   }
 
   const recibirCorrespondenciaIndividual = async (item) => {
-
-    const token = getToken();
     const formData = [{
       documentoId: item.documentoId,
       anexos: item.anexos || [],
@@ -126,7 +120,7 @@ const RecepcionTable = ({
       recomendaciones: item.recomendaciones || ""
     }];
     try {
-      await UpdateEstatusAnexos(token, formData);
+      await UpdateEstatusAnexos(formData);
 
       showSnackbar("Correspondencia recibida correctamente.", "success");
       handleRefresh();
@@ -141,8 +135,6 @@ const RecepcionTable = ({
   const recibirCorrespondenciaIndividualInterno = async (item) => {
 
     try {
-      const token = getToken();
-
       const formData = [{
         idDocumentoRecepcion: item.idDocumentoRecepcion,
         idConcepto: item.idConcepto,
@@ -150,7 +142,7 @@ const RecepcionTable = ({
         tipoEntrada: item.tipoEntrada,
       }];
 
-      const result = await movimientoPersonalJuzgado(token, formData);
+      const result = await movimientoPersonalJuzgado(formData);
       handleRefresh();
       showSnackbar('Recepción de correspondencia realizada con éxito', 'success');
     } catch (error) {

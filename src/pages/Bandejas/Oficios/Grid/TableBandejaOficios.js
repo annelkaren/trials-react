@@ -11,8 +11,6 @@ import PrintIcon from "@mui/icons-material/Print";
 import text from "../../../../assets/Glosario";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useNavigate } from "react-router-dom";
-import keycloakConf from "../../../../api/keycloakConf";
-import { useContext } from "react";
 import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
@@ -35,14 +33,12 @@ const TableBandejaOficios = ({
 }) => {
 
   const navigate = useNavigate();
-  const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useSnackbar();
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
 
     try {
-      const token = getToken();
-      let documento = await obtenerOficioCargado(token, item.docId, item.tamanioPapel);
+      let documento = await obtenerOficioCargado(item.docId);
       downloadPdf(documento);
 
     } catch (error) {
@@ -54,8 +50,7 @@ const TableBandejaOficios = ({
   //Metodo para mostrar Acuse
   const handleShowAcuse = async (item) => {
     try {
-      const token = getToken();
-      let documento = await obtenerAcuseCargado(token, item.docId);
+      let documento = await obtenerAcuseCargado(item.docId);
      downloadPdf(documento);
      
     } catch (error) {

@@ -1,7 +1,6 @@
-import React, { useState, useContext } from 'react';
+import React, { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import keycloakConf from "../../api/keycloakConf";
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchDevolverABandeja } from '../../pages/Bandejas/Devueltos/BandejaDevueltosService';
 const style = {
@@ -24,7 +23,6 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
     const [destino, setDestino] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
-    const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
     const destinos = [
     { id: 1, nombre: "Bandeja de entrada", estado:"CAPTURA" },    
@@ -45,7 +43,6 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
         setIsLoading(true);
         setError(null);
         try {
-            const token = getToken();
             const motivoFinal = motivoPersonalizado;
             const estado = destinos.find(d => d.nombre === destino).estado
           
@@ -57,7 +54,7 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
             }
 
          
-            await fetchDevolverABandeja(token, data);
+            await fetchDevolverABandeja(data);
 
             handleSave(motivoFinal);
             handleSaveSuccess();

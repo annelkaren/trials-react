@@ -1,10 +1,10 @@
 import { Button, FormControl, Grid, TextField } from "@mui/material";
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { getQRPrueba } from "./GeneradorEtiquetasService";
-import keycloakConf from "../../../api/keycloakConf";
+
 const FormGeneradorEtiquetas = () => {
     const [formData, setFormData] = useState({
         expMin: "",
@@ -13,7 +13,7 @@ const FormGeneradorEtiquetas = () => {
     });
     const [errors, setErrors] = useState([]);
     const { showSnackbar } = useSnackbar();
-     const { getToken } = useContext(keycloakConf);
+     
     const handleChangeField = (e) => {
         const { name, value } = e.target;
 
@@ -26,8 +26,8 @@ const FormGeneradorEtiquetas = () => {
 
     const handleGenerarDocumento = async () => {
         try {
-            const token = getToken();
-            const documento = await getQRPrueba(token, formData.expMin, formData.expMax, formData.year);
+         
+            const documento = await getQRPrueba(formData.expMin, formData.expMax, formData.year);
             var blob = new Blob([documento], { type: "application/pdf" });
             let link = document.createElement("a");
         

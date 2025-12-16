@@ -16,13 +16,10 @@ export const fetchEncargadosCarrito = async (token) => {
     }
 };
 
-export const fetchPersonalTurnado = async (token) => {
+export const fetchPersonalTurnado = async () => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/turnado`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            }
+            
         });
         return response.data;
     } catch (error) {
@@ -31,15 +28,9 @@ export const fetchPersonalTurnado = async (token) => {
     }
 };
 
-export const updatePassword = async (token, data) => {
+export const updatePassword = async (data) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/changePassword`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-
-        });
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/changePassword`, data, {});
         return response;
     } catch (error) {
         console.error('Error al actualizar la contraseña:', error);

@@ -134,12 +134,9 @@ export const turnadoDocumento = async (token, body) => {
 };
 
 
-export const fetchIndicadores = async (token, isRecepcion) => {
+export const fetchIndicadores = async (isRecepcion) => {
   try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/indicadores`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-          },
           params: {
             isRecepcion,
           },
@@ -153,14 +150,11 @@ export const fetchIndicadores = async (token, isRecepcion) => {
 };
 
 // Cancelar Oficio
-export const cancelOficio = async(token, documentoId) => {
+export const cancelOficio = async(documentoId) => {
   try {
      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficio/${documentoId}`,
       {},
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        }
       }
      );
 
@@ -172,7 +166,7 @@ export const cancelOficio = async(token, documentoId) => {
 }
 
 // Función para obtener todos los oficios
-export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const fetchOficios = async (page = 0, size = 10, sort = '', key = '') => {
   try {
     const params = new URLSearchParams();
         params.append("sort", encodeURI('estatus'));
@@ -182,9 +176,6 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
         params.append("key", key);
 
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficios`, { 
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: params,
     });
 
@@ -195,13 +186,9 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
   }
 };
 
-export const movimientoPersonalJuzgado = async (token, record) => {
+export const movimientoPersonalJuzgado = async (record) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
       });
 
       return response.data;
@@ -211,14 +198,9 @@ export const movimientoPersonalJuzgado = async (token, record) => {
   }
 };
 
-export const turnadoPersonalJuzgado = async (token, records) => {
+export const turnadoPersonalJuzgado = async ( records) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, { });
 
       return response.data;
   } catch (error) {
@@ -242,13 +224,10 @@ export const addAmparo = async (token, data) => {
   }
 };
 
-export const getCaratulaPieza = async (token, documentoId) => {
+export const getCaratulaPieza = async (documentoId) => {
   try {
     const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
       responseType: 'arraybuffer',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
     });
     return response.data;
 
@@ -330,15 +309,11 @@ export const createSentenciaPublica = async (token, idDocumento, file) => {
   }
 };
 
-export const adjuntarPromocion = async (token, promocionId) => {
+export const adjuntarPromocion = async (promocionId) => {
   const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
   
   try{
-      const response = await axios.post(url, {}, {
-          headers:{
-              Authorization: `Bearer ${token}`
-          }
-      });
+      const response = await axios.post(url, {}, { });
 
       return response.data;
   } catch (error) {

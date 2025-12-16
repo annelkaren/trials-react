@@ -1,32 +1,13 @@
-import { Box, Checkbox, Grid, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { Box, Grid, IconButton, Paper } from "@mui/material";
+
+import { useCallback, useEffect, useState } from "react";
 import text from "../../../assets/Glosario";
-import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
-import InfoIcon from '@mui/icons-material/Info';
-import PrintIcon from '@mui/icons-material/Print';
 import { DataGrid, esES } from '@mui/x-data-grid';
 import { fetchProrrogasAll } from "./ProrrogasService";
-import { Button, Alert, Snackbar } from '@mui/material';
-import keycloakConf from "../../../api/keycloakConf";
 import ProrrogaModal from "./ProrrogaModal";
 
-const ProrrogasTable = ({
-    bandeja,
-    pageable,
-    pagee,
-    setPagee,
-    rowsPerPage,
-    setRowsPerPage,
-    loadBandejaProrrogas,
-    loadingg,
-    cartItems,
-    setCartItems,
-    setSearchQuery,
-
-}) => {
+const ProrrogasTable = ({}) => {
 
     //variables:
     const [data, setData] = useState([]);
@@ -36,12 +17,6 @@ const ProrrogasTable = ({
     const [pageSize, setPageSize] = useState(10); // Tamaño de la página
     const [sortModel, setSortModel] = useState([]); // Modelo de ordenación
     const [filterModel, setFilterModel] = useState({ items: [] }); // Modelo de filtrado
-    const [selectedRows, setSelectedRows] = useState([1]); // IDs de filas seleccionadas
-
-    const [snackbarOpen, setSnackbarOpen] = useState(false);
-    const [snackbarMessage, setSnackbarMessage] = useState('');
-    const [snackbarSeverity, setSnackbarSeverity] = useState('success');
-    const { getToken } = useContext(keycloakConf);
     const [openModalProrroga, setOpenModalProrroga] = useState(false);
     const [itemSelected, setItemSelected] = useState("");
     // *** INICIALIZACIÓN CORRECTA DE selectedIds CON LOCALSTORAGE ***
@@ -89,9 +64,7 @@ const ProrrogasTable = ({
     const fetchData = useCallback(async () => {
         setLoading(true);
         try {
-
-            const token = getToken();
-            const result = await fetchProrrogasAll(token, page, pageSize, sortModel, filterModel);
+            const result = await fetchProrrogasAll(page, pageSize, sortModel, filterModel);
 
             setData(result.data)
             setTotalRows(result.total);

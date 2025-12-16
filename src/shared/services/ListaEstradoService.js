@@ -1,13 +1,9 @@
 import axios from 'axios';
 
-export const getListaEstrado = async (token, id) => {
+export const getListaEstrado = async (id) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado/${id}`, {
-          responseType: 'arraybuffer',
-          headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/pdf",
-          },
+          responseType: 'arraybuffer'
         });
         return response.data;
     } catch (error) {

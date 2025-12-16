@@ -1,13 +1,11 @@
 import axios from "../api/axiosConfig"
 
-export const fetchAudienciasGenerales = async (token, page = 0, size = 20, sort = '', key = '') => {
+export const fetchAudienciasGenerales = async (page = 0, size = 20, sort = '', key = '') => {
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales`,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
         params: {
           page,
           size,
@@ -24,12 +22,10 @@ export const fetchAudienciasGenerales = async (token, page = 0, size = 20, sort 
 };
 
 
-export const removeAudiencia = async (token, id) => {
+export const removeAudiencia = async (id) => {
   try {
       const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/${id}`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-          },
+         
       });
 
       return response.data;
@@ -39,14 +35,12 @@ export const removeAudiencia = async (token, id) => {
   }
 };
 
-export const diferirAudiencia = async (token, id) => {
+export const diferirAudiencia = async (id) => {
   try {
     const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/diferir/${id}`, 
       {},
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
     });
       
     return response.data;
@@ -56,14 +50,12 @@ export const diferirAudiencia = async (token, id) => {
   }
 };
 
-export const fetchAudienciasMotivos = async (token) => {
+export const fetchAudienciasMotivos = async () => {
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/motivos`,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
       }
     );
     return response.data;
@@ -73,15 +65,11 @@ export const fetchAudienciasMotivos = async (token) => {
   }
 };
 
-export const fetchEstatusAudiencias = async (token) => {
+export const fetchEstatusAudiencias = async () => {
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/estatus`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
+      {}
     );
     return response.data;
   } catch (error) {
@@ -90,7 +78,7 @@ export const fetchEstatusAudiencias = async (token) => {
   }
 };
 
-export const setHoraAudiencia = async (token, idAudiencia, hora, inicio) => {
+export const setHoraAudiencia = async (idAudiencia, hora, inicio) => {
   try {
     const response = await axios.post(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/horaInicio`,
@@ -100,10 +88,7 @@ export const setHoraAudiencia = async (token, idAudiencia, hora, inicio) => {
         isInicio: inicio,
       },
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+       
       }
     );
     return response.data;
@@ -113,16 +98,13 @@ export const setHoraAudiencia = async (token, idAudiencia, hora, inicio) => {
   }
 };
 
-export const audienciaTabGeneral = async (token, audienciaTabGeneralRecord) => {
+export const audienciaTabGeneral = async (audienciaTabGeneralRecord) => {
   try {
     const response = await axios.patch(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral`,
       audienciaTabGeneralRecord,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+      
       }
     );
     return response.data;
@@ -132,16 +114,12 @@ export const audienciaTabGeneral = async (token, audienciaTabGeneralRecord) => {
   }
 };
 
-export const createActaMinima = async (token, documentoNuevo, audienciaId) => {
+export const createActaMinima = async (documentoNuevo, audienciaId) => {
   try {
     const response = await axios.post(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
       documentoNuevo,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'multipart/form-data'
-        },
       }
     );
     return response.data;
@@ -151,16 +129,14 @@ export const createActaMinima = async (token, documentoNuevo, audienciaId) => {
   }
 };
 
-export const getActaMinima = async(token, audienciaId) =>{
+export const getActaMinima = async(audienciaId) =>{
  
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
       {
         responseType: 'arraybuffer',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
       }
     );
     return response.data;
@@ -173,14 +149,12 @@ export const getActaMinima = async(token, audienciaId) =>{
 
 }
 
-export const fetchAudienciasPruebas = async (token, page = 0, size = 20, id) => {
+export const fetchAudienciasPruebas = async (page = 0, size = 20, id) => {
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
         params: {
           page,
           size,

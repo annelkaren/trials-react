@@ -1,13 +1,8 @@
 import axios from 'axios';
 
-async function fetchNacionalidades(token) {
+async function fetchNacionalidades() {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/api/core/nacionalidades', {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-        });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/api/core/nacionalidades', {    });
         return response.data;
     } catch (error) {
         console.error('Error al obtener nacionalidades:', error);

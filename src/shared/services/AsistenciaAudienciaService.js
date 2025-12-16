@@ -1,6 +1,6 @@
 import axios from "../../api/axiosConfig";
 
-export const registrarAsistencia = async (token, asistenciaAudienciaRecord, file) => {
+export const registrarAsistencia = async (asistenciaAudienciaRecord, file) => {
   try {
     const formData = new FormData();
 
@@ -15,10 +15,6 @@ export const registrarAsistencia = async (token, asistenciaAudienciaRecord, file
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/registrarasistencia`,
       formData,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
       }
     );
 

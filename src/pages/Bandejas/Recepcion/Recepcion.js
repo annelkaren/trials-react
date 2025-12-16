@@ -1,6 +1,5 @@
 import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useEffect, useState } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { getDocumento } from "../Entrada/BandejaService";
 import { Link } from "react-router-dom";
@@ -8,10 +7,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { downloadPdf } from "../../../shared/Util";
 
 const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSave }) => {
-    const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
- 
-
     const style = {
         position: 'absolute',
         top: '50%',
@@ -79,7 +75,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
 
     const handleDownloadDocumento = async () => {
         try {
-            const documento = await getDocumento(getToken(), data.documentoId);
+            const documento = await getDocumento(data.documentoId);
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);

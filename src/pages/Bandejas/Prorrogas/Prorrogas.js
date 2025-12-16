@@ -1,12 +1,10 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { Box, Grid, IconButton, Paper, styled, Tooltip } from '@mui/material';
+import { Box, Grid, IconButton, styled } from '@mui/material';
 import RefreshButton from '../../../components/Button/RefreshButton';
-import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
+
 import ProrrogasTable from './ProrrogasTable';
-import keycloakConf from '../../../api/keycloakConf';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import EditIcon from '@mui/icons-material/Edit';
 import ProrrogaValidacionMasivaModal from './ProrrogaValidacionMasivaModal';
 import { fetchProrrogasAll } from './ProrrogasService';
 import SearchInput from '../../../components/Search/SearchInput';
@@ -14,7 +12,6 @@ import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const Prorrogas = () => {
 
     const [searchQuery, setSearchQuery] = useState("");
-    const { getToken } = useContext(keycloakConf);
     const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -44,9 +41,7 @@ const Prorrogas = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-
-            const token = getToken();
-            const result = await fetchProrrogasAll(token, page, rowsPerPage, '', searchQuery);
+            const result = await fetchProrrogasAll(page, rowsPerPage, '', searchQuery);
             setData(result.content);
             setPageable(result.page);
 

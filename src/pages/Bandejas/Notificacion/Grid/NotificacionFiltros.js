@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import {  useState } from 'react';
 import {
   Button, MenuItem, Select, FormControl, InputLabel,
   Grid, Typography, Box
@@ -6,7 +6,6 @@ import {
 import CrearLista from '../ModalesGrid/CrearLista';
 import { getReporteLista } from '../NotificacionService';
 import { downloadPdf } from '../../../../shared/Util';
-import keycloakConf from '../../../../api/keycloakConf';
 
 export default function NotificacionFiltros({
   tipo, setTipo, estado,
@@ -14,7 +13,7 @@ export default function NotificacionFiltros({
   selectedIds, setSendRutaModal, data
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { getToken } = useContext(keycloakConf);
+
   // Opciones dinámicas de estado según tipo
   const getEstadoOptions = () => {
     switch (tipo) {
@@ -47,7 +46,7 @@ export default function NotificacionFiltros({
   const handleDescargarListaButton = async () => {
     // Acción pendiente
     try {
-      let response = await getReporteLista(getToken());
+      let response = await getReporteLista();
       downloadPdf(response);
 
     } catch (error) {

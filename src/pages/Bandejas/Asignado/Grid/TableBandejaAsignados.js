@@ -1,9 +1,9 @@
-import { useState, useEffect, useContext, forwardRef, useImperativeHandle } from "react";
+import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import {
   Box, Paper, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Checkbox, FormControl, InputLabel, Select, MenuItem
 } from "@mui/material";
-import keycloakConf from "../../../../api/keycloakConf";
+
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
 import RefreshButton from "../../../../components/Button/RefreshButton";
@@ -44,8 +44,7 @@ const TableBandejaAsignados = forwardRef(({
   const [messageDialogConfirm, setMessageDialogConfirm] = useState("");
   const [buttonOkLabel, setButtonOkLabel] = useState("");
   const [buttonCancelLabel, setButtonCancelLabel] = useState("");
-  const { getToken } = useContext(keycloakConf);
-
+ 
   const [openModalPieza, setOpenModalPieza] = useState(false);
   const [modalDataPieza, setModalDataPieza] = useState([]);
   const [openConfirmPieza, setOpenConfirmPieza] = useState(false);
@@ -60,7 +59,7 @@ const TableBandejaAsignados = forwardRef(({
     if (hasRole("JUEZ")) {
       handleFetchPersonalJuzgado();
     }
-  }, [getToken,]);
+  }, []);
 
   /* Asegura que los checks aparezcan marcados en la página actual */
   const isSelected = (carpetaId, tipoEntrada) =>
@@ -87,9 +86,9 @@ const TableBandejaAsignados = forwardRef(({
 
   const loadTipoEntradas = async () => {
 
-    const token = getToken();
+   
     try {
-      let response = await fetchFiltros(token, "ASIGNADOS");
+      let response = await fetchFiltros("ASIGNADOS");
 
       response.push({ clave: '', etiqueta: "Todas" })
       setTipoBandejaOptions(response);
@@ -103,8 +102,7 @@ const TableBandejaAsignados = forwardRef(({
   const handleFetchPersonalJuzgado = async () => {
 
     try {
-      const token = getToken();
-      let personal = await fetchPersonalTurnado(token);
+      let personal = await fetchPersonalTurnado();
       personal.push({ id: "", nombre: "Mis asignaciones" })
       personal.sort((a, b) =>
         a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })
@@ -250,7 +248,7 @@ const TableBandejaAsignados = forwardRef(({
 
   const handleConfirmPieza = async () => {
     try {
-      await acoplarPieza(getToken(), confirmDataPieza);
+      await acoplarPieza(confirmDataPieza);
 
       if (confirmDataPieza.estatus === "CANCELADO")
         showSnackbar('Pieza cancelada', 'success');

@@ -1,9 +1,9 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "../../../../../../../components/Acciones/Acciones";
 import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import { useState, useContext, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "../AcuerdoService";
-import keycloakConf from "../../../../../../../api/keycloakConf";
+
 import texto from '../../../../../../../assets/Glosario';
 import { useSnackbar } from "../../../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
@@ -18,7 +18,7 @@ const AcuerdoNotificacion = () => {
     const [partes, setPartes] = useState([]);
     const [notificados, setNotificados] = useState([]);
     const navigate = useNavigate();
-    const { getToken } = useContext(keycloakConf);
+
     const [btnGuardar, setBtnGuardar] = useState(false);
 
     
@@ -45,7 +45,7 @@ const AcuerdoNotificacion = () => {
         }
 
 
-        const response = await enviarNotificaciones(getToken(), dataSend);
+        const response = await enviarNotificaciones(dataSend);
         if (response.estatus === 200) {
             showSnackbar('Se han enviado las notificaciones a las partes seleccionadas.', 'success', 'Notificaciones enviadas');
             accion2();
@@ -91,7 +91,7 @@ const AcuerdoNotificacion = () => {
 
     const handleNotificarA = async (e) => {
         setNotificarA(e.target.value);
-        const response = await fetchTipoPartesAcuerdo(getToken(), data.carpetaId, e.target.value);
+        const response = await fetchTipoPartesAcuerdo(data.carpetaId, e.target.value);
         setPartes(response);
     }
 

@@ -1,12 +1,9 @@
 import axios from "../../api/axiosConfig";
 
-export const fetchComentariosByPersonaDocumento = async (token, personaDocumentoId, page = 0, size = 20) => {
+export const fetchComentariosByPersonaDocumento = async (personaDocumentoId, page = 0, size = 20) => {
   try {
     const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes/comentariopersona/${personaDocumentoId}`,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         params: {
           page,
           size,
@@ -22,15 +19,10 @@ export const fetchComentariosByPersonaDocumento = async (token, personaDocumento
   }
 };
 
-export const createComentario = async (token, comentarioData) => {
+export const createComentario = async (comentarioData) => {
     try {
       const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes`,
-        comentarioData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        comentarioData, {}
       );
       return response.data;
     } catch (error) {
@@ -39,14 +31,12 @@ export const createComentario = async (token, comentarioData) => {
     }
   };
 
-export const updateComentario = async (token, comentarioId, comentarioData) => {
+export const updateComentario = async (comentarioId, comentarioData) => {
     try {
       const response = await axios.patch(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes/${comentarioId}`,
         comentarioData,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      
         }
       );
       return response.data;

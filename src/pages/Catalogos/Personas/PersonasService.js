@@ -132,13 +132,9 @@ export const fetchAllCentroTrabajo = async (token) => {
 };
 
 
-export const fetchPersonasDocumento = async (token, carpetaId, tipoParte) => {
+export const fetchPersonasDocumento = async (carpetaId, tipoParte) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/personasdocumentos/${carpetaId}/${tipoParte}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    });
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/personasdocumentos/${carpetaId}/${tipoParte}`, {    });
     return response.data;
   } catch (error) {
     console.error('Error al listar a las personas', error);

@@ -1,13 +1,9 @@
 import axios from "../../../api/axiosConfig";
 
 const urlGetCorreo = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personasdocumentos/correo";
-export const getCorreoByPersonaDocumentoId = async (token, id) => {
+export const getCorreoByPersonaDocumentoId = async (id) => {
     try {
-    const response = await axios.get(`${urlGetCorreo}/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`, 
-      },
-    });
+    const response = await axios.get(`${urlGetCorreo}/${id}`, { });
 
     return response.data;
   } catch (error) {
@@ -22,13 +18,9 @@ export const getCorreoByPersonaDocumentoId = async (token, id) => {
 }
 
 const urlGetNotificacion = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle/tipo-notificacion";
-export const getTipoNotificacion = async (token) => {
+export const getTipoNotificacion = async () => {
     try {
-    const response = await axios.get(`${urlGetNotificacion}`, {
-      headers: {
-        Authorization: `Bearer ${token}`, 
-      },
-    });
+    const response = await axios.get(`${urlGetNotificacion}`, { });
 
     return response.data;
   } catch (error) {
@@ -39,13 +31,9 @@ export const getTipoNotificacion = async (token) => {
 
 const urlGetDomicilio = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personasdocumentos/domicilio";
 
-export const getDomicilioByPersonaDocumentoId = async (token, id) => {
+export const getDomicilioByPersonaDocumentoId = async (id) => {
     try {
-      const response = await axios.get(`${urlGetDomicilio}/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await axios.get(`${urlGetDomicilio}/${id}`, {});
       return response.data;
     } catch (error) {
       if (error.response && error.response.status === 404) {
@@ -60,14 +48,9 @@ export const getDomicilioByPersonaDocumentoId = async (token, id) => {
 
 const urlCreateNotificacion = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/notificaciones/create";
 
-export const createNotificacion = async (token, formData) => {
+export const createNotificacion = async (formData) => {
   try {
-    const response = await axios.post(`${urlCreateNotificacion}`, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    const response = await axios.post(`${urlCreateNotificacion}`, formData, {});
     return response.data;
   } catch (error) {
     console.error("Error al crear la notificación: ", error);

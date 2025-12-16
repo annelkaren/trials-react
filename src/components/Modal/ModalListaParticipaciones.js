@@ -1,6 +1,5 @@
-import { useContext, useState, useEffect, useRef } from "react";
+import {  useState, useEffect, useRef } from "react";
 import { Modal, Typography, Box, IconButton, Divider, Card, CardContent, TextField, CircularProgress, Button } from "@mui/material";
-import keycloakConf from "../../api/keycloakConf";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import EditIcon from "@mui/icons-material/Edit";
@@ -8,8 +7,6 @@ import { fetchComentariosByPersonaDocumento, createComentario, updateComentario 
 import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalListaParticipaciones = ({ open, onClose, participante }) => {
-  const { getToken } = useContext(keycloakConf);
-  const token = getToken();
   const [comentarios, setComentarios] = useState([]);
   const [nuevoComentario, setNuevoComentario] = useState("");
   const [comentarioEditado, setComentarioEditado] = useState(null);
@@ -25,7 +22,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
       const obtenerComentarios = async () => {
         setLoadingComentarios(true);
         try {
-          const data = await fetchComentariosByPersonaDocumento(token, participante.id);
+          const data = await fetchComentariosByPersonaDocumento(participante.id);
           setComentarios(data.content);
           setScrollToEnd(true);
         } catch (error) {
@@ -36,7 +33,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
       };
       obtenerComentarios();
     }
-  }, [open, participante, token, showSnackbar]);
+  }, [open, participante, showSnackbar]);
 
   useEffect(() => {
     if (comentariosRef.current) {
@@ -68,9 +65,9 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
     };
 
     try {
-      await createComentario(token, comentarioData);
+      await createComentario(comentarioData);
       setNuevoComentario("");
-      const data = await fetchComentariosByPersonaDocumento(token, participante.id);
+      const data = await fetchComentariosByPersonaDocumento(participante.id);
       setComentarios(data.content);
       setScrollToEnd(true);
     } catch (error) {
@@ -95,10 +92,10 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
     };
 
     try {
-      await updateComentario(token, comentarioEditado.id, comentarioData);
+      await updateComentario(comentarioEditado.id, comentarioData);
       setComentarioEditado(null);
       setComentarioEnEdicion("");
-      const data = await fetchComentariosByPersonaDocumento(token, participante.id);
+      const data = await fetchComentariosByPersonaDocumento(participante.id);
       setComentarios(data.content);
     } catch (error) {
       showSnackbar("Error al actualizar el comentario", "error");

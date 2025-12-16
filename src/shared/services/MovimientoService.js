@@ -17,14 +17,9 @@ export const getReporteMovimiento = async (token, uuid) => {
     }
 };
 
-export const getTurnados = async (token, carpetaId) => {
+export const getTurnados = async (carpetaId) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/turnado/${carpetaId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-        });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/turnado/${carpetaId}`, {         });
         return response.data;
     } catch (error) {
         console.error('Error al obtener movimientos: ', error);

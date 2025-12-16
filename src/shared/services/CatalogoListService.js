@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const fetchCatalogo = async (token, catalogo) => {
+export const fetchCatalogo = async (catalogo) => {
     try {
         let url;
 
@@ -45,11 +45,7 @@ export const fetchCatalogo = async (token, catalogo) => {
                 throw new Error(`Catálogo desconocido: ${catalogo}`);
         }
 
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + url, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
-        });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + url, { });
 
         return response.data;
     } catch (error) {

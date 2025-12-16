@@ -1,12 +1,8 @@
 import axios from 'axios';
 
-export const fetchEstados = async (token) => {
+export const fetchEstados = async () => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/estados`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
-        });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/estados`, {});
 
         return response.data;
     } catch (error) {
@@ -15,13 +11,9 @@ export const fetchEstados = async (token) => {
     }
 };
 
-export const fetchMunicipiosByEstadoId = async (token, id) => {
+export const fetchMunicipiosByEstadoId = async (id) => {
     try {
-        const response = await axios.get( `${process.env.REACT_APP_TRIALS_API_URL}/api/core/estados/${id}/municipios`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
-        });
+        const response = await axios.get( `${process.env.REACT_APP_TRIALS_API_URL}/api/core/estados/${id}/municipios`, { });
 
         return response.data;
     } catch (error) {

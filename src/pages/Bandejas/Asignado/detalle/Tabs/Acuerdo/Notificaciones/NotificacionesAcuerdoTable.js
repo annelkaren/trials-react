@@ -1,7 +1,6 @@
-import { Box, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton } from "@mui/material";
-import { useContext, useState, useEffect } from "react";
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton } from "@mui/material";
+import {  useState, useEffect } from "react";
 import PaginationGeneric from "../../../../../../../components/Pagination/PaginationGeneric";
-import keycloakConf from "../../../../../../../api/keycloakConf";
 import texto from '../../../../../../../assets/Glosario';
 import Acciones from "../../../../../../../components/Acciones/Acciones";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
@@ -15,7 +14,6 @@ import { downloadPdf } from "../../../../../../../shared/Util";
 const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
-  const { getToken } = useContext(keycloakConf);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,8 +30,8 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
 
   const handleShowAcuerdo = async (item) => {
     try {
-      const token = getToken();
-      let documento = await obtenerAcuerdoCargado(token, item, item.tamanioPapel);
+     
+      let documento = await obtenerAcuerdoCargado(item);
       downloadPdf(documento);
 
     } catch (error) {
@@ -42,14 +40,13 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   };
 
   const fetchNotificaciones = async () => {
-    const token = await getToken();
     const idNotificacion = acuerdo ? acuerdo.numeroAcuerdo : null;
     if (idNotificacion) {
       try {
-        const data = await fetchNotificacionesAcuerdo(token, idNotificacion, page, rowsPerPage);
+        const data = await fetchNotificacionesAcuerdo(idNotificacion, page, rowsPerPage);
         if (data.content.length === 0) {
           let isSentencia = acuerdo.tipoDocumento === "SENTENCIA";
-          let data = await fetchGetAcuerdo(getToken(), acuerdo.numeroAcuerdo);
+          let data = await fetchGetAcuerdo(acuerdo.numeroAcuerdo);
           data.id = item.id;
           navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
             state: { item: item, data: data, isSentencia: isSentencia }
@@ -66,7 +63,7 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
 
   useEffect(() => {
     fetchNotificaciones();
-  }, [acuerdo, page, rowsPerPage, getToken]);
+  }, [acuerdo, page, rowsPerPage]);
 
   const capitalize = (str) => {
     return str

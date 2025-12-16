@@ -1,13 +1,9 @@
 import axios from "../../api/axiosConfig";
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
 
-export const fetchCarpetaActorDemandado = async (token, data) => {
+export const fetchCarpetaActorDemandado = async (data) => {
     try {
         const response = await axios.get(urlCarpeta, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
                 params: data
         });
         return response.data;
@@ -31,12 +27,10 @@ export const fetchPersonasByCarpetaId = async (token, carpetaId) => {
     }
 };
 
-export const fetchInfoExpediente = async (token, docId) => {
+export const fetchInfoExpediente = async (docId) => {
     try {
         const response = await axios.get(`${urlCarpeta}/recepcion/${docId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+           
         });
         return response.data;
     } catch (error) {
@@ -45,15 +39,11 @@ export const fetchInfoExpediente = async (token, docId) => {
     }
 };
 
-export const fetchCatalogos = async (token, catalogo) => {
+export const fetchCatalogos = async ( catalogo) => {
     const url = `${urlCarpeta}/enums/${catalogo}`;
 
     try{
-        const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.get(url, { });
 
         return response.data;
     } catch (error) {
@@ -63,15 +53,11 @@ export const fetchCatalogos = async (token, catalogo) => {
 
 };
 
-export const fetchNumeroPieza = async (token, data) => {
+export const fetchNumeroPieza = async (data) => {
     const url = `${urlCarpeta}/piezas/numPieza?clavePieza=${data.clavePieza}&carpetaId=${data.carpetaId}`;
 
     try{
-        const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.get(url, { });
 
         return response.data;
     } catch (error) {
@@ -81,12 +67,9 @@ export const fetchNumeroPieza = async (token, data) => {
 
 };
 
-export const fetchExpedienteDetalle = async (token, docId) => {
+export const fetchExpedienteDetalle = async (docId) => {
     try {
         const response = await axios.get(`${urlCarpeta}/expediente/detalle/${docId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
         });
         return response.data;
     } catch (error) {
@@ -95,13 +78,9 @@ export const fetchExpedienteDetalle = async (token, docId) => {
     }
 };
 
-export const updateDetalleExpediente = async (token, data, docId) => {
+export const updateDetalleExpediente = async (data, docId) => {
     try {
         const response = await axios.post(`${urlCarpeta}/expediente/detalle/${docId}`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
         });
         return response.data;
     } catch (error) {
@@ -110,15 +89,11 @@ export const updateDetalleExpediente = async (token, data, docId) => {
     }
 };
 
-export const fetchPiezas = async (token, data) => {
+export const fetchPiezas = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas?documentoId=${data.documentoId}`;
   
     try{
-        const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.get(url, { });
   
         return response.data;
     } catch (error) {
@@ -128,17 +103,11 @@ export const fetchPiezas = async (token, data) => {
   
 };
 
-export const createPiezas = async (token, data) => {
-    console.log("Payload a enviwar: ", data);
-    
+export const createPiezas = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?carpetaId=${data.carpetaId}`;
   
     try{
-        const response = await axios.post(url, data.pieza, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.post(url, data.pieza, { });
   
         return response.data;
     } catch (error) {
@@ -148,15 +117,11 @@ export const createPiezas = async (token, data) => {
   
 };
 
-export const adjuntarPieza = async (token, data) => {
+export const adjuntarPieza = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?piezaId=${data.piezaId}`;
   
     try{
-        const response = await axios.put(url, data.pieza, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.put(url, data.pieza, { });
   
         return response.data;
     } catch (error) {
@@ -166,14 +131,12 @@ export const adjuntarPieza = async (token, data) => {
   
 };
 
-export const fetchDocumentosAndPiezas = async (token, data, key) => {
+export const fetchDocumentosAndPiezas = async (data, key) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
   
     try{
         const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            },
+          
             params:{
                 key: key
             }
@@ -187,16 +150,11 @@ export const fetchDocumentosAndPiezas = async (token, data, key) => {
   
 };
 
-export const acoplarPieza = async (token, data) => {
+export const acoplarPieza = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
 
     try{
-        const response = await axios.post(url, {}, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
-
+        const response = await axios.post(url, {}, {});
         return response.data;
     } catch (error) {
         console.error('Error al actualizar la pieza:', error);

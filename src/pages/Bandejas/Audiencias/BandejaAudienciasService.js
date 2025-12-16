@@ -1,14 +1,10 @@
 import axios from 'axios';
 
 
-export const getTipoAudiencias = async(token) =>{
+export const getTipoAudiencias = async() =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`,{});
   
       
       return response.data.content;
@@ -20,16 +16,10 @@ export const getTipoAudiencias = async(token) =>{
   
   }
 
-  export const getSalasAll = async(token) =>{
+  export const getSalasAll = async() =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/allByJuzgado`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-  
-      
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/allByJuzgado`,{  });
       return response.data;
   
     } catch (error) {
@@ -40,14 +30,9 @@ export const getTipoAudiencias = async(token) =>{
   
   }
 
-  export const createAudiencia = async(token, data) => {
+  export const createAudiencia = async(data) => {
     try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/audiencias/crearAudiencias", data, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          }
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/audiencias/crearAudiencias", data, { });
       return response.data;
   } catch (error) {
       console.error('Error al crear la audiencia:', error);
@@ -55,14 +40,10 @@ export const getTipoAudiencias = async(token) =>{
   }
   }
 
-  export const reprogramarAudiencia = async (token, data) => {
+  export const reprogramarAudiencia = async (data) => {
     try {
       const response = await axios.patch(
         `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales/reprogramar`, data, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
       });
       return response.data;
     } catch (error) {
@@ -71,16 +52,11 @@ export const getTipoAudiencias = async(token) =>{
     }
   };
 
-  export const getAgendaSala = async (token, salaId) => {
+  export const getAgendaSala = async (salaId) => {
     
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/getAgenda/${salaId}`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-  
-      
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/getAgenda/${salaId}`,{});
+
       return response.data;
   
     } catch (error) {
@@ -90,7 +66,7 @@ export const getTipoAudiencias = async(token) =>{
     }
   };
 
-  export const validateDisponibilidadSala = async (token, salaId, fecha, hora, duracion) => {
+  export const validateDisponibilidadSala = async (salaId, fecha, hora, duracion) => {
     
     try {
       const requestData = {
@@ -103,10 +79,7 @@ export const getTipoAudiencias = async(token) =>{
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/validarDisponibilidad`,
         requestData,
         {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
+
       });
 
       return response.data;
@@ -129,14 +102,11 @@ export const getTipoAudiencias = async(token) =>{
     }
   };
 
-  export const checkDiaInhabil = async (token, fecha, juzgadoId) => {
+  export const checkDiaInhabil = async (fecha, juzgadoId) => {
     try {
       const response = await axios.get(
         `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/getDiaInhabil`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
           params: {
             fecha: fecha,
             juzgadoId : juzgadoId,

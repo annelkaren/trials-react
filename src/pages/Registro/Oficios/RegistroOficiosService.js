@@ -33,17 +33,13 @@ export const obtenerDatosOficio = async (token, documentoId) => {
     }
 }
 
-export const obtenerOficioCargado = async (token, documentoId, tamanio) => {
-
+export const obtenerOficioCargado = async (documentoId) => {
     
-    let formato = tamanio === 'o' ? true : false;
     try {
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/oficio/${documentoId}`, {
             responseType: 'arraybuffer',
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
+           
         });
 
         return response.data;
@@ -53,16 +49,12 @@ export const obtenerOficioCargado = async (token, documentoId, tamanio) => {
     }
 }
 
-export const obtenerAcuseCargado = async (token, documentoId) => {
+export const obtenerAcuseCargado = async (documentoId) => {
    
     try {
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse/${documentoId}`, {
-            responseType: 'arraybuffer',
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
-        });
+            responseType: 'arraybuffer'  });
 
         return response.data;
 

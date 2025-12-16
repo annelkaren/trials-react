@@ -1,11 +1,8 @@
 import axios from "../../../api/axiosConfig";
 
-export const fetchGetMensajeros = async (token) => {
+export const fetchGetMensajeros = async () => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/mensajeros`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
         });
 
         return response.data;
@@ -15,14 +12,10 @@ export const fetchGetMensajeros = async (token) => {
     }
 }
 
-export const fetchGetBandejaSalida = async (token, page = 0, size = 10, sort= '', key='') => {
+export const fetchGetBandejaSalida = async (page = 0, size = 10, sort= '', key='') => {
     
     try {
-
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + '/api/workflow/bandejaEnvios/', {
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
             params: {
                 page,
                 size,
@@ -38,13 +31,9 @@ export const fetchGetBandejaSalida = async (token, page = 0, size = 10, sort= ''
     }
 }
 
-export const cambioEstatusBandejaEnviados = async (token, body) => {
+export const cambioEstatusBandejaEnviados = async (body) => {
     try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios/`, body, { 
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
       });
   
       return response.data;
@@ -54,15 +43,10 @@ export const cambioEstatusBandejaEnviados = async (token, body) => {
     }
   };
 
-  export const digitalizarAcuseOficioOCP = async (token, data) => {
+  export const digitalizarAcuseOficioOCP = async (data) => {
 
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios/digitalizacion`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'multipart/form-data'
-            }
-        });
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios/digitalizacion`, data, { });
 
         return response.data;
     } catch (error) {
@@ -71,14 +55,11 @@ export const cambioEstatusBandejaEnviados = async (token, body) => {
     }
 };
 
-export const obtenerAcuseDocumentoOCP = async(token, documentoId) =>{
+export const obtenerAcuseDocumentoOCP = async(documentoId) =>{
  
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandejaEnvios/digitalizacion/${documentoId}`,{
-        responseType: 'arraybuffer',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        responseType: 'arraybuffer'
       });
   
       

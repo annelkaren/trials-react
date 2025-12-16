@@ -17,7 +17,6 @@ const BandejaAudienciaTable = ({
     rowsPerPage,
     setRowsPerPage,
     handleRefresh,
-    token,
     isTab,
     isPieza = false,
     isConsulta,
@@ -192,7 +191,6 @@ const BandejaAudienciaTable = ({
                 id={selectedId}
                 item={selectedItem}
                 handleRefresh={handleRefresh}
-                token={token}
                 isTab={isTab}
                 itemAsignado={itemAsignado}
             />

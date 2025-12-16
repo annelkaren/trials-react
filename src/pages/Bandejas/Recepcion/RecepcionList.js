@@ -1,6 +1,5 @@
 import { Box } from "@mui/material";
-import { useContext, useEffect, useRef, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import { useEffect, useRef, useState } from "react";
 import { fetchList } from "./BandejaService";
 import RecepcionTable from "./RecepcionTable";
 import SearchInput from "../../../components/Search/SearchInput";
@@ -9,7 +8,7 @@ import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 const RecepcionList = () => {
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
-    const { getToken } = useContext(keycloakConf);
+
     const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -19,20 +18,20 @@ const RecepcionList = () => {
 
     useEffect(() => {
         loadBandejas();
-    }, [getToken, page, rowsPerPage]);
+    }, [page, rowsPerPage]);
 
-    const loadBandejas = async (filter="") => {
+    const loadBandejas = async (filter = "") => {
         setLoading(true);
-        const token = getToken();
+
         try {
-            const bandejaData = await fetchList(token, page, rowsPerPage, '', searchQuery, filter);
+            const bandejaData = await fetchList(page, rowsPerPage, '', searchQuery, filter);
             setData(bandejaData.content);
             setPageable(bandejaData.page)
 
-            if(bandejaData.content.length === 0){
+            if (bandejaData.content.length === 0) {
                 setSearchQuery("");
             }
-            
+
         } catch (error) {
             console.error('Error cargando registros:', error);
         } finally {
@@ -55,34 +54,32 @@ const RecepcionList = () => {
                     ref={indicadoresRef}
                     isRecepcion={true}
                 />
-                
+
                 <Box flexBasis="300px" ml={2}>
                     <SearchInput
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Buscar..."
                         tooltipTitle="Escriba para buscar"
-                        onKeyDown={(e) => e.key === 'Enter' && loadBandejas() && setEnterPressed(prev => !prev) }
+                        onKeyDown={(e) => e.key === 'Enter' && loadBandejas() && setEnterPressed(prev => !prev)}
                     />
                 </Box>
             </Box>
             <Box>
+                <RecepcionTable
+                    bandejas={bandejas}
+                    loadBandejas={loadBandejas}
+                    pageable={pageable}
+                    page={page}
+                    setPage={setPage}
+                    rowsPerPage={rowsPerPage}
+                    setRowsPerPage={setRowsPerPage}
+                    handleRefresh={handleRefresh}
+                    searchQuery={searchQuery}
+                    triggerSearch={enterPressed}
+                    setSearchQuery={setSearchQuery}
 
-                    <RecepcionTable
-                        bandejas={bandejas}
-                        token={getToken()}
-                        loadBandejas={loadBandejas}
-                        pageable={pageable}
-                        page={page}
-                        setPage={setPage}
-                        rowsPerPage={rowsPerPage}
-                        setRowsPerPage={setRowsPerPage}
-                        handleRefresh={handleRefresh}
-                        searchQuery={searchQuery}
-                        triggerSearch={enterPressed}
-                        setSearchQuery={setSearchQuery}
-                       
-                    />
+                />
 
             </Box>
         </>

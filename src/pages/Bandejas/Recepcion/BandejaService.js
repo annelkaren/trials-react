@@ -1,12 +1,9 @@
 import axios from "../../../api/axiosConfig";
 
-export const fetchList = async (token, page = 0, size = 10, sort = '', key = '', tipoEntrada
+export const fetchList = async (page = 0, size = 10, sort = '', key = '', tipoEntrada
 ) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion`, { 
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: {
         page,
         size,
@@ -23,12 +20,10 @@ export const fetchList = async (token, page = 0, size = 10, sort = '', key = '',
   }
 };
 
-export const fetchMotivosDevolucion = async (token) => {
+export const fetchMotivosDevolucion = async () => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
     });
 
     return response.data; 
@@ -38,7 +33,7 @@ export const fetchMotivosDevolucion = async (token) => {
   }
 };
 
-export const createMotivoDevolucion = async (token, motivo, documentoId, devueltoOficialia) => {
+export const createMotivoDevolucion = async (motivo, documentoId, devueltoOficialia) => {
 
   try {
     const response = await axios.post(
@@ -49,9 +44,7 @@ export const createMotivoDevolucion = async (token, motivo, documentoId, devuelt
         devueltoOficialia:devueltoOficialia
       },
       {
-        headers: {
-          Authorization: `Bearer ${token}`, 
-        },
+       
       }
     );
 
@@ -63,13 +56,10 @@ export const createMotivoDevolucion = async (token, motivo, documentoId, devuelt
 };
 
 
-export const fetchItemById = async (token, id) => {
+export const fetchItemById = async (id) => {
   try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/anexos/${id}`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-          },
+    
       });
       if (!response.data) {
           throw new Error('No se encontró la información');

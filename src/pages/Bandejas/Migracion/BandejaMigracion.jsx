@@ -1,7 +1,7 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import useDebounce from "../../../hooks/useDebounce";
 import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado } from "./BandejaMigracionService";
-import keycloakConf from "../../../api/keycloakConf";
+
 import { Box, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -60,8 +60,6 @@ function TopBar({ title = "Bandeja de Migración", onRefresh, q, setQ }) {
 }
 
 export default function BandejaMigracion() {
-    // Token (Keycloak)
-    const { getToken } = useContext(keycloakConf);
 
     // Estado de tabla
     const [rows, setRows] = useState([]);
@@ -172,7 +170,7 @@ export default function BandejaMigracion() {
         const payload = { migracionId: data.idMigracion }
 
         try {
-            const request = await migrarDocumentosExpediente(getToken(), payload);
+            const request = await migrarDocumentosExpediente(payload);
             if (request.status === 200 || request.status === 201) {
                 console.log(request);
 
@@ -203,8 +201,7 @@ export default function BandejaMigracion() {
                 personaId: item.personaId
             }
 
-            const token = getToken();
-            const response = await turnarExpedienteMigrado(token, data);
+            const response = await turnarExpedienteMigrado(data);
 
             if (response.status === 200 || response.status === 201) {
                 showSnackbar("Expediente turnado exitosamente");
@@ -250,11 +247,9 @@ export default function BandejaMigracion() {
         setLoading(true);
         setError('');
         try {
-            const token = getToken();
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
 
             const { rows: r, total } = await fetchBandejaMigracion({
-                token,
                 page,           // v5
                 pageSize,       // v5
                 sortModel,
@@ -275,7 +270,7 @@ export default function BandejaMigracion() {
         } finally {
             setLoading(false);
         }
-    }, [getToken, page, pageSize, sortModel, filterModel, estado, juzgadoId, debouncedExpediente, debouncedQ]);
+    }, [page, pageSize, sortModel, filterModel, estado, juzgadoId, debouncedExpediente, debouncedQ]);
 
     useEffect(() => { loadData(); }, [loadData]);
 

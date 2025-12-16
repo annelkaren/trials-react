@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import {
   TextField,
   Grid,
@@ -9,7 +9,6 @@ import {
   Typography,
 } from "@mui/material";
 import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
-import KeycloakConf from '../../../../../../../api/keycloakConf';
 
 const DetalleFamiliarOralidad = ({
   formData,
@@ -19,19 +18,19 @@ const DetalleFamiliarOralidad = ({
   isConsulta
 }) => {
   const [etapaProcesal, setEtapaProcesal] = useState([]);
-  const { getToken } = useContext(KeycloakConf);
-  const token = getToken();
+
+
   const [etapaFlag, setEtapaFlag] = useState(false);
 
   useEffect(() => {
     if (formData.tipoJuicioId) {
       loadEtapasProcesales();
     }
-  }, [token, formData.tipoJuicioId]);
+  }, [formData.tipoJuicioId]);
 
   const loadEtapasProcesales = async () => {
     try {
-      const response = await fetchEtapasProcesales(token, formData.tipoJuicioId);
+      const response = await fetchEtapasProcesales(formData.tipoJuicioId);
       setEtapaProcesal(response);
       setEtapaFlag(true);
     } catch (error) {

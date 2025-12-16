@@ -1,11 +1,10 @@
-import { useState, useEffect, useContext, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Modal as MuiModal, Box, Typography,
   Divider, Select, MenuItem, Checkbox, FormControlLabel, TextField, Button,
   IconButton, Grid, InputLabel, FormControl
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import keycloakConf from '../../api/keycloakConf';
 import { getCorreoByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
 import { getTipoNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
 import { getDomicilioByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
@@ -62,13 +61,11 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
   const [direccion, setDireccion] = useState("");
 
   const { showSnackbar } = useSnackbar();
-  const { getToken } = useContext(keycloakConf);
-  const token = getToken();
 
   useEffect(() => {
     const loadEstados = async () => {
       try {
-        const estadosData = await fetchEstados(token);
+        const estadosData = await fetchEstados();
 
         setEstados(estadosData);
       } catch (error) {
@@ -80,7 +77,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     if (open) {
       loadEstados();
     }
-  }, [open, token, showSnackbar]);
+  }, [open, showSnackbar]);
 
   const handleMethodChange = (e) => {
     setMetodo(e.target.value);
@@ -151,7 +148,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     setErrores({});
 
     try {
-      await createNotificacion(token, notificacion);
+      await createNotificacion(notificacion);
       showSnackbar('Notificación creada exitosamente.', 'success');
       handleClose();
       navigate("/api/bandeja/expediente/", { state: { item } });
@@ -197,7 +194,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     const getCorreo = async () => {
       if (usarCorreoRegistrado && personId) {
         try {
-          const correo = await getCorreoByPersonaDocumentoId(token, personId);
+          const correo = await getCorreoByPersonaDocumentoId(personId);
           setCorreo(correo);
         } catch (error) {
           console.error("Error al obtener el correo de la persona seleccionada:", error.message || error);
@@ -207,12 +204,12 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     };
     getCorreo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usarCorreoRegistrado, personId, token]);
+  }, [usarCorreoRegistrado, personId]);
 
   useEffect(() => {
     const fetchTipoNotificacion = async () => {
       try {
-        const data = await getTipoNotificacion(token);
+        const data = await getTipoNotificacion();
         setTiposNotificacion(data);
       } catch (error) {
         console.error('Error al obtener los tipos de notificación:', error);
@@ -222,12 +219,12 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     if (open) {
       fetchTipoNotificacion();
     }
-  }, [open, token]);
+  }, [open]);
 
   const getDomicilio = async () => {
     if (personId) {
       try {
-        const domicilio = await getDomicilioByPersonaDocumentoId(token, personId);
+        const domicilio = await getDomicilioByPersonaDocumentoId( personId);
         if (domicilio) {
           setDomicilio(domicilio);
           setSelectedEstado(domicilio.estadoRepublica);
@@ -253,7 +250,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
       getDomicilio();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usarMismaDireccion, personId, token]);
+  }, [usarMismaDireccion, personId]);
 
   useEffect(() => {
     if (selectedEstado) {
@@ -261,7 +258,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
         try {
           const estadoSeleccionado = estados.find((estado) => estado.name === selectedEstado);
           if (estadoSeleccionado) {
-            const municipiosData = await fetchMunicipiosByEstadoId(token, estadoSeleccionado.id);
+            const municipiosData = await fetchMunicipiosByEstadoId(estadoSeleccionado.id);
             setMunicipios(municipiosData);
           }
         } catch (error) {
@@ -273,7 +270,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
     } else {
       setMunicipios([]);
     }
-  }, [selectedEstado, token, estados]);
+  }, [selectedEstado, estados]);
 
   useEffect(() => {
     if (!selectedEstado) {

@@ -1,13 +1,11 @@
-import React, { useContext, useState } from 'react';
+import React, {  useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
-import keycloakConf from '../../../api/keycloakConf';
 import { fetchValidarProrroga } from './ProrrogasService';
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ProrrogaModal = ({ openModal, onClose, data }) => {
     const [fechaAutorizacion, setFechaAutorizacion] = useState("");
     const [autorizacion, setAutorizacion] = useState("");
-    const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
 
     const validarProrroga = async () => {
@@ -30,8 +28,8 @@ const ProrrogaModal = ({ openModal, onClose, data }) => {
         }]
 
         try {
-            const token = getToken();
-            let response = await fetchValidarProrroga(token, dataSend);
+           
+            let response = await fetchValidarProrroga(dataSend);
             if (response.status === 200) {
                 showSnackbar(response.message);
                 const localStorageBandeja = JSON.parse(localStorage.getItem("bandejaProrrogas")) || [];
