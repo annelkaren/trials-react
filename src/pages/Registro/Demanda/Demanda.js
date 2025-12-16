@@ -21,8 +21,9 @@ export default function Demanda() {
         const token = getToken();
         if (token) {
           const dataJuicios = await getAllTipoJuicio(token);
-
-          const agrupados = dataJuicios.content.reduce((acc, juicio) => {
+          console.log(dataJuicios);
+          
+          const agrupados = dataJuicios.reduce((acc, juicio) => {
             const materia = juicio.materiaRecord.nombre;
             if (!acc[materia]) {
               acc[materia] = [];

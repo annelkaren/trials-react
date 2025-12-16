@@ -2,7 +2,7 @@ import axios from "../../../api/axiosConfig";
 
 
 const urlMaterias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`;
-const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
+const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/all`;
 const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
 const urlDemandaPenal = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/crear/demandaPenal`;
 const urlDocumentos = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos`;

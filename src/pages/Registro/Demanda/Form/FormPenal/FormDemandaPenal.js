@@ -165,6 +165,8 @@ export default function FormDemandaPenal({
 
   const handleSave =  async() => {
     // Acción para guardar
+    let anexos = formData.general.anexos.length > 0 ? formData.general.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '') : [];
+
     const data = {
       nombreProvente: formData.general.nombrePromovente,
       apellidoPaternoProvente: formData.general.apellidoPaternoPromovente,
@@ -183,13 +185,12 @@ export default function FormDemandaPenal({
       tipoSolAudiencia: formData.general.tipoSolAudiencia,
       tipoAudiencia: formData.general.tipoAudiencia,
       juezId: formData.general.juez !== "" ? formData.general.juez : null,
-      anexos:formData.general.anexos,
+      anexos: anexos,
       victimas: mapearEstructuraParticipante(formData.participantes["Victimas"]),
       imputados:mapearEstructuraParticipante(formData.participantes["Imputados"]),
       ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio Publico"]),
       terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
     }
-    console.log(data);
     
     const response = await crearDemandaPenal(token, data);
 

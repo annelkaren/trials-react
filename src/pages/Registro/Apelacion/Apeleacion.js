@@ -91,7 +91,11 @@ export default function Apelacion() {
     } catch (error) {
       setBandValidate(false);
       console.log(error);
+      console.log(error.status);
       
+      if(error.status === 401){
+        showSnackbar('Error de autorización actualice la pagina por favor.', 'error');
+      }
       if(error.response.data.detail){
         showSnackbar(error.response.data.detail, 'error');
       }else{

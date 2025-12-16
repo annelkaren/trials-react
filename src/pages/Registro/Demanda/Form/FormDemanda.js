@@ -373,12 +373,11 @@ export default function FormDemanda({
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
+    setPreviewAnexos(newAnexos);
   };
 
   const formulario = () => {
     return <>
-
-
       <Grid className="box-sombra">
 
         {isEditable && (<Breadcrumbs istitulo="true" className="title2" />)}
@@ -524,7 +523,7 @@ export default function FormDemanda({
                 isEditable={isEditable}
               />
 
-              {!isEditable && (
+              {!isEditable && anexos.length > 0 && (
                 <Grid item xs >
                   <p>Anexos precargados:</p>
                   {previewAnexos.map((item, index) => (
