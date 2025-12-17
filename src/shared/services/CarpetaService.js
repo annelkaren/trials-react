@@ -1,4 +1,4 @@
-import axios from "../../api/axiosConfig";
+import axios from "api/axiosConfig";
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
 const urlCarpetaHistorial = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
 

@@ -1,5 +1,5 @@
 
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 export const fetchEscolaridades = async () => {
   try {

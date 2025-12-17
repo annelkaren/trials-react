@@ -20,10 +20,8 @@ export const KeycloakProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
 
-  // ✅ para UI (modal/snackbar)
-  const [sessionExpired, setSessionExpired] = useState(false);
 
-  // ✅ evita refresh simultáneo desde varias requests
+  const [sessionExpired, setSessionExpired] = useState(false);
   const refreshPromiseRef = useRef(null);
 
   useEffect(() => {
@@ -34,7 +32,6 @@ export const KeycloakProvider = ({ children }) => {
         const auth = await keycloakInstance.init({ onLoad: 'login-required' });
         const isLitigante = keycloakInstance.hasRealmRole('LITIGANTE');
 
-        // ❗ Si este client NO es para litigantes, los sacas (tu lógica)
         if (isLitigante) {
           sessionStorage.clear();
           await keycloakInstance.logout({ redirectUri: window.location.origin });
@@ -69,17 +66,20 @@ export const KeycloakProvider = ({ children }) => {
     }
   }, [keycloak]);
 
-  // ✅ compat: token raw (sync) para no romper módulos viejos
+  /**
+ * @deprecated Ya no es necesario usarla ya que se instancia la regeneracion de token con axis
+ * Se deja por compatibilidad.
+ */
   const getToken = useCallback(() => {
     return keycloak?.token ?? null;
   }, [keycloak]);
 
-  // ✅ recomendado: claims parseados para UI (sin decodificar JWT)
+
   const getClaims = useCallback(() => {
     return keycloak?.tokenParsed ?? null;
   }, [keycloak]);
 
-  // ✅ token fresco: para axios/AuthBridge (async)
+
   const getFreshToken = useCallback(async (minValiditySeconds = 30) => {
     if (!keycloak || !keycloak.authenticated) return null;
 

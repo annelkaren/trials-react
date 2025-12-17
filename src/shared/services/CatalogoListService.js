@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 export const fetchCatalogo = async (catalogo) => {
     try {

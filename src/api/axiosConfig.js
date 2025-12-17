@@ -1,10 +1,7 @@
 import axios from "axios";
 
 let spinnerCallback = null;
-export const setSpinnerCallback = (callback) => {
-  spinnerCallback = callback;
-};
-
+export const setSpinnerCallback = (callback) => spinnerCallback = callback;
 
 let getFreshTokenRef = null;
 let onSessionExpiredRef = null;

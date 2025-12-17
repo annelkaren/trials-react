@@ -1,6 +1,6 @@
 // Importa el archivo JSON
 import TipoPartesData from './TipoPartesData.json';
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 
 
