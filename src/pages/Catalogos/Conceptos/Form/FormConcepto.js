@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     FormControl, TextField, Select, MenuItem, InputLabel, Grid, Checkbox, FormControlLabel, FormHelperText
 } from '@mui/material';
@@ -12,7 +12,6 @@ import { fetchTipoJuicioByMateria } from '../../TipoJuicio/TipoJuicioService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { createConceptos } from '../ConceptoService';
 import { findByConceptoId } from '../ConceptoService';
-import KeycloakConf from '../../../../api/keycloakConf';
 import { updateConceptos } from '../ConceptoService';
 
 export default function FormConcepto({ onAdd, onEdit }) {
@@ -25,8 +24,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
         estado: 'ACTIVE',
         materiaId: null
     });
-    const { getToken } = useContext(KeycloakConf);
-    const token = getToken();
+
     const [materias, setMaterias] = useState([]);
     const [tipoJuicio, setTipoJuicio] = useState([]);
     const [tipoJuicioSelected, setTipoJuicioSelected] = useState([]);
@@ -39,13 +37,13 @@ export default function FormConcepto({ onAdd, onEdit }) {
         } else {
             resetForm();
         }
-    }, [onEdit, token]);
+    }, [onEdit]);
 
 
     const loadMaterias = async () => {
         try {
 
-            const materiasResponse = await fetchMaterias(token);
+            const materiasResponse = await fetchMaterias();
             setMaterias(materiasResponse);
         } catch (error) {
             console.error('Error al obtener materias:', error);
@@ -53,7 +51,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
     };
 
     const getById = async () => {
-        const response = await findByConceptoId(token, onEdit.id)
+        const response = await findByConceptoId(onEdit.id)
         setFormData({
             id: response.conceptoId,
             concepto: response.concepto,
@@ -75,7 +73,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
 
     const getTiposJuicioByMateriaId = async (id, tiposJuicios, juicioId) => {
         try {
-            const tipoJuiciosResponse = await fetchTipoJuicioByMateria(token, id);
+            const tipoJuiciosResponse = await fetchTipoJuicioByMateria(id);
             const nuevaLista = tipoJuiciosResponse.filter(tipoJuicio => tipoJuicio.id !== juicioId);
             setTipoJuicio(nuevaLista);
         } catch (error) {
@@ -143,10 +141,10 @@ export default function FormConcepto({ onAdd, onEdit }) {
 
         try {
     
-            if (onEdit) { await updateConceptos(token, formDataToSubmit);
+            if (onEdit) { await updateConceptos(formDataToSubmit);
                  showSnackbar('Registro actualizado con éxito', 'success'); 
                 } else { 
-                    await createConceptos(token, formDataToSubmit);
+                    await createConceptos(formDataToSubmit);
                     showSnackbar('Registro guardado con éxito', 'success'); 
                 } if (onAdd) onAdd(); 
                 resetForm();

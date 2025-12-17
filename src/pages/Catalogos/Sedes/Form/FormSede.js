@@ -18,7 +18,7 @@ import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from '../../../../shared/Util';
 import LaunchIcon from '@mui/icons-material/Launch';
-const FormSede = ({ token, onAdd, onEdit }) => {
+const FormSede = ({  onAdd, onEdit }) => {
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
@@ -140,18 +140,18 @@ const FormSede = ({ token, onAdd, onEdit }) => {
             }))
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [onEdit, token]);
+    }, [onEdit]);
 
     const loadEstados = async () => {
         try {
-            const estadosData = await fetchEstados(token);
+            const estadosData = await fetchEstados();
             setEstados(estadosData);
             try {
                 const estadoData = estadosData.filter(estado =>
                     estado.name.toLowerCase() === 'Puebla'.toLowerCase()
                 );
 
-                const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
                 setMunicipios(municipiosData);
             } catch (error) {
                 console.error('Error al obtener municipios:', error);
@@ -163,7 +163,7 @@ const FormSede = ({ token, onAdd, onEdit }) => {
 
     const loadDistritos = async () => {
         try {
-            const distritosData = await fetchDistritos(token);
+            const distritosData = await fetchDistritos();
             setDistritos(distritosData);
         } catch (error) {
             console.error('Error al obtener distritos:', error);
@@ -203,19 +203,19 @@ const FormSede = ({ token, onAdd, onEdit }) => {
     const getById = function (id) {
         const loadbyId = async () => {
             try {
-                const sede = await fetchById(token, onEdit.id);
+                const sede = await fetchById(onEdit.id);
                 sede.domicilio = { ...sede.domicilio, audit: {} }
                 setFormData(sede);
                 setImage(sede.photo);
                 try {
-                    const estadosData = await fetchEstados(token);
+                    const estadosData = await fetchEstados();
                     setEstados(estadosData);
                     try {
                         const estadoData = estadosData.filter(estado =>
                             estado.name.toLowerCase() === sede.domicilio.estadoRepublica.toLowerCase()
                         );
 
-                        const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
+                        const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
                         setMunicipios(municipiosData);
                     } catch (error) {
                         console.error('Error al obtener municipios:', error);
@@ -314,10 +314,10 @@ const FormSede = ({ token, onAdd, onEdit }) => {
 
         try {
             if (formData.id) {
-                await update(token, formDataToSubmit, file);
+                await update(formDataToSubmit, file);
                 showSnackbar('Registro actualizado con éxito', 'success', "¡Éxito!");
             } else {
-                await create(token, formDataToSubmit, file);
+                await create(formDataToSubmit, file);
                 showSnackbar('Registro guardado con éxito', 'success', "¡Éxito!");
             }
 

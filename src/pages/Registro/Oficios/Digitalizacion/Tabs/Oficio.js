@@ -2,22 +2,20 @@ import { Box, Button, Card, CardContent, FormControl, FormHelperText, Grid, Inpu
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Editor } from '@tinymce/tinymce-react';
-import { useContext, useRef } from "react";
+import { useRef } from "react";
 import { obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
-import keycloakConf from "../../../../../api/keycloakConf";
+
 import { downloadPdf } from "../../../../../shared/Util";
 
 const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAcuse, setModalOpenPublicarOficio, idDocumento, errors }) => {
     const editorRef = useRef(null);
-    const { getToken } = useContext(keycloakConf);
     const documentoId = idDocumento;
 
 
     const handleObtenerOficioCargado = async () => {
 
         try {
-            const token = getToken();
-            let documento = await obtenerOficioCargado(token, documentoId, formData.oficio.tamanioPapel);
+            let documento = await obtenerOficioCargado(documentoId, formData.oficio.tamanioPapel);
            downloadPdf(documento);
 
         } catch (error) {
@@ -28,8 +26,8 @@ const Oficio = ({ formData, setFormData, handleInputChange, setModalOpenUploadAc
     const handleObtenerAcuseCargado = async () => {
 
         try {
-            const token = getToken();
-            let documento = await obtenerAcuseCargado(token, documentoId);
+           
+            let documento = await obtenerAcuseCargado(documentoId);
 
            downloadPdf(documento);
 

@@ -1,11 +1,8 @@
 import axios from "../../../api/axiosConfig";
 // Función para obtener todas las personas desde la API
-export const fetchPersonas = async (token, page = 0, size = 25, sort = '', searchQuery = '') => {
+export const fetchPersonas = async (page = 0, size = 25, sort = '', searchQuery = '') => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: {
         page,           
         size,           
@@ -21,12 +18,10 @@ export const fetchPersonas = async (token, page = 0, size = 25, sort = '', searc
   }
 };
 
-export const addPersona = async (token, nuevaPersona) => {
+export const addPersona = async (nuevaPersona) => {
   try {
     const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, nuevaPersona, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
     });
 
     return response.data;
@@ -36,13 +31,10 @@ export const addPersona = async (token, nuevaPersona) => {
   }
 };
 
-export const updatePersona = async (token, persona) => {
+export const updatePersona = async (persona) => {
   try {
     const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, persona, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
+    
     });
     return response.data; // Devuelve la respuesta de la API
   } catch (error) {
@@ -51,12 +43,9 @@ export const updatePersona = async (token, persona) => {
   }
 };
 
-export const deletePersonas = async (token, psid) => {
+export const deletePersonas = async (psid) => {
   try {
     await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/${psid}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
     });
   } catch (error) {
     console.error('Error al eliminar persona:', error);
@@ -64,13 +53,10 @@ export const deletePersonas = async (token, psid) => {
   }
 }
 
-export const fetchPersonaById = async (token, id) => {
+export const fetchPersonaById = async (id) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+     
     });
     return response.data;
   } catch (error) {
@@ -79,13 +65,9 @@ export const fetchPersonaById = async (token, id) => {
   }
 };
 
-export const fetchPersonaByCurp = async (token, curp) => {
+export const fetchPersonaByCurp = async (curp) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/curp/${curp}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
     });
     return response.data;
   } catch (error) {
@@ -94,13 +76,9 @@ export const fetchPersonaByCurp = async (token, curp) => {
   }
 };
 
-export const fetchAllJueces = async (token, juzgadoId) => {
+export const fetchAllJueces = async (juzgadoId) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/jueces/${juzgadoId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
     });
     return response.data;
   } catch (error) {
@@ -109,12 +87,10 @@ export const fetchAllJueces = async (token, juzgadoId) => {
   }
 };
 
-export const fetchAllCentroTrabajo = async (token) => {
+export const fetchAllCentroTrabajo = async () => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centrostrabajo`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
+     
     });
 
     const data = response.data;

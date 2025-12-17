@@ -1,15 +1,11 @@
-import React, { useState, useEffect, useContext, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Box,
   Button,
   Grid,
   TextField,
   Typography,
-  IconButton,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
+  IconButton
 } from "@mui/material";
 import {
   Delete as DeleteIcon,
@@ -21,17 +17,13 @@ import {
 } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
 import { sendExhorto } from "../ExhortoService.js";
-import KeycloakConf from "../../../../api/keycloakConf";
 import { getSello } from "../../Demanda/DemandaService.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
-import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs.js";
 
-
 function FormularioExhortos() {
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
 
 
@@ -149,12 +141,11 @@ function FormularioExhortos() {
 
   const handleConfirm = async () => {
     try {
-      const token = getToken();
-      const response = await sendExhorto(token, formData);
+      const response = await sendExhorto(formData);
 
       showSnackbar("Exhorto generado con éxito", "success");
 
-      const sello = await getSello(token, response.id);
+      const sello = await getSello(response.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
       link.href = window.URL.createObjectURL(blob);

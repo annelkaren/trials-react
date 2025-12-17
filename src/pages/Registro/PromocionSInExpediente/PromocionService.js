@@ -8,12 +8,10 @@ const SORT_FIELD_MAP = {
   tipoPromocion: "tipoPromocion"
 };
 
-export const addPromocionSinExpediente = async (token, data) => {
+export const addPromocionSinExpediente = async (data) => {
   try {
     const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/`, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
     });
 
     return response.data;
@@ -24,14 +22,12 @@ export const addPromocionSinExpediente = async (token, data) => {
   }
 }
 
-export const getSelloPromocionSinExpediente = async (token, promocionId) => {
+export const getSelloPromocionSinExpediente = async (promocionId) => {
   try {
 
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/sello/${promocionId}`, {
       responseType: 'arraybuffer',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
     });
     return response.data;
 

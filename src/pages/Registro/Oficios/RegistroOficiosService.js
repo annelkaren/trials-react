@@ -1,12 +1,10 @@
 import axios from "../../../api/axiosConfig";
 
 // Función para generar un folio de un oficio y a su vez crearlo
-export const generarFolio = async (token, data) => {
+export const generarFolio = async (data) => {
     try {
         const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/oficio`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
+          
         });
 
         return response.data;
@@ -16,14 +14,11 @@ export const generarFolio = async (token, data) => {
     }
 };
 
-export const obtenerDatosOficio = async (token, documentoId) => {
+export const obtenerDatosOficio = async (documentoId) => {
 
     try {
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido/${documentoId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
         });
 
         return response.data;
@@ -63,14 +58,9 @@ export const obtenerAcuseCargado = async (documentoId) => {
     }
 }
 
-export const actualizarOficio = async (token, data) => {
+export const actualizarOficio = async (data) => {
     try {
         const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-
         });
         return response.data;
     } catch (error) {
@@ -80,14 +70,9 @@ export const actualizarOficio = async (token, data) => {
 };
 
 
-export const publicarOficio = async (token, documentoId, status) => {
+export const publicarOficio = async (documentoId, status) => {
     try {
         const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido/${documentoId}/status/${status}`, {}, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-
         });
         return response.data;
     } catch (error) {
@@ -98,14 +83,12 @@ export const publicarOficio = async (token, documentoId, status) => {
 
 
 
-export const cancelarOficio = async (token, documentoId) => {
+export const cancelarOficio = async (documentoId) => {
     try {
         const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido/${documentoId}`,
             {},
             {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                }
+              
             }
         );
 
@@ -117,14 +100,11 @@ export const cancelarOficio = async (token, documentoId) => {
 }
 
 
-export const digitalizarAcuse = async (token, data) => {
+export const digitalizarAcuse = async (data) => {
 
     try {
         const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'multipart/form-data'
-            }
+          
         });
 
         return response.data;

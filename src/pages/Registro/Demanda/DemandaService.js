@@ -27,12 +27,10 @@ export const getAllMaterias = async (token) => {
 
 
 
-export const getTipoParteByTipoJuicio = async (token, tipoJuicioId) => {
+export const getTipoParteByTipoJuicio = async (tipoJuicioId) => {
   try {
     const response = await axios.get(urlPartes + `/tipojuicio/${tipoJuicioId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+     
     });
     
     return response.data;
@@ -42,12 +40,10 @@ export const getTipoParteByTipoJuicio = async (token, tipoJuicioId) => {
   }
 };
 
-export const getTipoAudiencias = async (token, materiaId) => {
+export const getTipoAudiencias = async (materiaId) => {
   try {
     const response = await axios.get(urlTipoAudiencias + `/materia/${materiaId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+     
     });
     
     return response.data;
@@ -57,12 +53,10 @@ export const getTipoAudiencias = async (token, materiaId) => {
   }
 };
 
-export const getJuecesByJuzgado = async (token, materiaId) => {
+export const getJuecesByJuzgado = async ( materiaId) => {
   try {
     const response = await axios.get(urlJueces + materiaId, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+     
     });
     
     return response.data;
@@ -72,13 +66,10 @@ export const getJuecesByJuzgado = async (token, materiaId) => {
   }
 };
 
-export const crearDemandaPenal = async (token, data) => {
+export const crearDemandaPenal = async (data) => {
   try {
     const response = await axios.post(urlDemandaPenal, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+     
     });
     return response.data;
   } catch (error) {
@@ -87,12 +78,10 @@ export const crearDemandaPenal = async (token, data) => {
   }
 }
 
-export const getAllTipoJuicio = async (token) => {
+export const getAllTipoJuicio = async () => {
   try {
     const response = await axios.get(urlJuicios, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
+     
     });
     return response.data;
   } catch (error) {
@@ -102,13 +91,10 @@ export const getAllTipoJuicio = async (token) => {
 }
 
 
-export const addDocumento = async (token, nuevoDocumento) => {
+export const addDocumento = async (nuevoDocumento) => {
   try {
     const response = await axios.post(urlDemanda, nuevoDocumento, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+
     });
     return response.data;
   } catch (error) {
@@ -159,14 +145,11 @@ export const salidaDocumento = async (documentoId, statusId) => {
 
 // Editar anenxos y el motivo edición
 
-export const getDemandaById = async (token, id) => {
+export const getDemandaById = async (id) => {
   try {
   
     const response = await axios.get(urlDemanda+`/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+      
     });
     return response.data;
   } catch (error) {
@@ -175,7 +158,7 @@ export const getDemandaById = async (token, id) => {
   }
 };
 
-export const updateAnexos = async (token, id, anexos, motivoEdita, procedencia) => {
+export const updateAnexos = async (id, anexos, motivoEdita, procedencia) => {
   try {
     const data = {
       anexos,
@@ -183,10 +166,7 @@ export const updateAnexos = async (token, id, anexos, motivoEdita, procedencia) 
       procedencia
     };
     const response = await axios.patch(`${urlDemanda}/${id}/anexos`, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+     
     });
     return response.data;
   } catch (error) {
@@ -198,7 +178,7 @@ export const updateAnexos = async (token, id, anexos, motivoEdita, procedencia) 
 
 const urlRegistro = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/registro`;
 
-export const createDemandaAntigua = async (token, documentoSaveRecord, file) => {
+export const createDemandaAntigua = async (documentoSaveRecord, file) => {
   const formData = new FormData();
   
   formData.append('documentoSaveRecord', JSON.stringify(documentoSaveRecord));
@@ -207,10 +187,7 @@ export const createDemandaAntigua = async (token, documentoSaveRecord, file) => 
 
   try {
     const response = await axios.post(urlRegistro, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'multipart/form-data'
-      }
+
     });
     return response.data;
   } catch (error) {

@@ -1,6 +1,6 @@
 import axios from "../../../api/axiosConfig";
 
-export const getConceptos = async (token, page = 0, size = 25, sort = '', key = '') => {
+export const getConceptos = async (page = 0, size = 25, sort = '', key = '') => {
     try {
         const params = new URLSearchParams();
         params.append("sort", 'estado');
@@ -9,10 +9,7 @@ export const getConceptos = async (token, page = 0, size = 25, sort = '', key = 
         params.append("size", size);
         params.append("key", key);
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/registros`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            params: params,
+           params: params,
         });
 
         return response.data;
@@ -23,15 +20,10 @@ export const getConceptos = async (token, page = 0, size = 25, sort = '', key = 
 };
 
 
-export const createConceptos = async (token, nuevoConcepto) => {
-    console.log(nuevoConcepto)
+export const createConceptos = async (nuevoConcepto) => {
     try {
   
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, { });
   
       return response.data;
     } catch (error) {
@@ -41,14 +33,11 @@ export const createConceptos = async (token, nuevoConcepto) => {
   };
 
 
-  export const updateStatusConcepto = async (token, id, status) => {
+  export const updateStatusConcepto = async (id, status) => {
     try {
         const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}/status/${status}`,
          {},
          {
-           headers: {
-             Authorization: `Bearer ${token}`,
-           }
          }
         );
    
@@ -60,14 +49,9 @@ export const createConceptos = async (token, nuevoConcepto) => {
 };
 
 
-export const deleteConcepto = async (token, id) => {
+export const deleteConcepto = async (id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-        });
+        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}`, {  });
 
         return response.data;
     } catch (error) {
@@ -77,14 +61,9 @@ export const deleteConcepto = async (token, id) => {
 };
 
 
-export const findByConceptoId = async (token, id) => {
+export const findByConceptoId = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/conceptoJuicio/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-        });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/conceptoJuicio/${id}`, {    });
 
         return response.data; 
     } catch (error) {
@@ -93,14 +72,10 @@ export const findByConceptoId = async (token, id) => {
     }
 };
 
-export const updateConceptos = async (token, nuevoConcepto) => {
+export const updateConceptos = async (nuevoConcepto) => {
   
     try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {  });
   
       return response.data;
     } catch (error) {

@@ -11,7 +11,7 @@ import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService'
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 
-const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
+const FormJuzgado = ({ onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
 
@@ -50,11 +50,11 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }
     
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, onAddJuzgado, juzgadoToEdit]);
+  }, [onAddJuzgado, juzgadoToEdit]);
 
   const getById = async () => {
       try {
-        const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
+        const response = await fetchJuzgadoById(juzgadoToEdit.id);
         const instancia = response.instanciaJuzgado;
         const mappedInstancia =
           instancia === 0 ? "0" : instancia === 1 ? "1" : "2";
@@ -78,7 +78,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const loadMaterias = async () => {
     try {
-      const materias = await fetchMaterias(token);
+      const materias = await fetchMaterias();
       setMaterias(materias);
     } catch (error) {
       console.error('Error al obtener materias:', error);
@@ -87,7 +87,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const loadSedesAndDomicilios = async () => {
     try {
-      const response = await fetchSedesDomicilio(token);
+      const response = await fetchSedesDomicilio();
       if (response && Array.isArray(response.content)) {
         setSedes(response.content);
       } else {
@@ -100,7 +100,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const getTiposJuicioByMateriaId = async (id, tiposJuicios = []) => {
     try {
-      const tipoJuiciosResponse = await fetchTipoJuicioByMateria(token, id);
+      const tipoJuiciosResponse = await fetchTipoJuicioByMateria(id);
 
       const tiposJuicio = tipoJuiciosResponse
       .filter((tjr) => !tiposJuicios
@@ -147,7 +147,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         (materia) => materia.id === value
       );
       try {
-        const tiposJuicio = await fetchTipoJuicioByMateria(token, value);
+        const tiposJuicio = await fetchTipoJuicioByMateria(value);
         setTipoJuicio(tiposJuicio); 
       } catch (error) {
         console.error('Error al cargar tipos de juicio:', error);
@@ -214,10 +214,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           showSnackbar("Error al enviar tipos de juicio", 'error');
           return;
         }
-        await updateJuzgado(token, formData);
+        await updateJuzgado(formData);
         showSnackbar('Registro actualizado con éxito', 'success');
       } else {
-        await addJuzgado(token, formData);
+        await addJuzgado(formData);
         showSnackbar('Registro guardado con éxito', 'success');
       }
 

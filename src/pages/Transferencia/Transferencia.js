@@ -1,6 +1,5 @@
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import { Typography } from "@mui/material";
-import KeycloakConf from '../../api/keycloakConf';
 import FormTransferencia from './Form/FormTransferencia';
 import Acciones from '../../components/Acciones/Acciones';
 import ConfirmationModal from '../../components/Modal/ConfirmationModal';
@@ -15,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 
 
 const Transferencia = () =>{
-    const { getToken } = useContext(KeycloakConf);
+   
     const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
@@ -38,10 +37,9 @@ const Transferencia = () =>{
     });
 
     const loadRegistroTransferencia = async () => {
-        const token = getToken();
-
+      
         try{
-            const response = await fetchTransferencia(token);
+            const response = await fetchTransferencia();
             setTransferencia(response);
         }catch(error){
             console.error(error);
@@ -49,10 +47,8 @@ const Transferencia = () =>{
     }
 
     const fetchUpdateJuzgado = async (data) => {
-        const token = getToken();
-
         try{
-            const response = await updateTransferencia(token, data, transferencia.id);
+            const response = await updateTransferencia(data, transferencia.id);
             setTransferencia(response);
             getReporte(response.uuid);
         }catch(error){
@@ -61,10 +57,9 @@ const Transferencia = () =>{
     }
 
     const getReporte = async (uuid) =>{
-        const token = getToken();
-
+      
         try{
-            const response = downloadTransferencia(token, uuid); 
+            const response = downloadTransferencia(uuid); 
 
             var blob = new Blob([response], { type: "application/pdf" });
             let link = document.createElement("a");
@@ -114,10 +109,8 @@ const Transferencia = () =>{
  
     useEffect(()=>{
         const loadPersonalJuzgado = async () => {
-            const token = getToken();
-    
             try{
-                const response = await fetchPersonalTurnado(token);
+                const response = await fetchPersonalTurnado();
                 setPersonalTurnadoOptions(response);
             }catch(error){
                 setErrors((prevData)=>({
@@ -132,7 +125,7 @@ const Transferencia = () =>{
         loadPersonalJuzgado();
         loadRegistroTransferencia();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    },[getToken])
+    },[])
 
     return(
         <div>

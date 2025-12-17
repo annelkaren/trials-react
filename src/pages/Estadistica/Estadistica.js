@@ -5,9 +5,8 @@ import BoyIcon from '@mui/icons-material/Boy';
 import WorkIcon from '@mui/icons-material/Work';
 import WomanIcon from '@mui/icons-material/Woman';
 import HeartBrokenIcon from '@mui/icons-material/HeartBroken';
-import { useContext, useEffect, useState } from "react";
+import {  useEffect, useState } from "react";
 import GenericModal from "../../components/Modal/Modal";
-import keycloakConf from "../../api/keycloakConf";
 import { getAll, getReporte } from "../../shared/ReportesService";
 import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
@@ -15,7 +14,7 @@ const Estadistica = () => {
 
     const { showSnackbar } = useSnackbar();
     const [reports, setReports] = useState([]);
-    const { getToken } = useContext(keycloakConf);
+   
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
@@ -31,7 +30,7 @@ const Estadistica = () => {
 
     useEffect(() => {
         getAllDatesByReporte();
-    }, [getToken]);
+    }, []);
 
     const openModalAndSetDates = (key) => {
         setKey(key);
@@ -51,9 +50,9 @@ const Estadistica = () => {
 
     const getAllDatesByReporte = async () => {
         setLoading(true);
-        const token = getToken();
+        
         try {
-            const data = await getAll(token);
+            const data = await getAll();
             setReports(data);
         } catch (error) {
             console.error('Error cargando registros:', error);
@@ -73,7 +72,7 @@ const Estadistica = () => {
     const handleDownload = async () => {
         setLoading(true);
         if (key && initDate && maxDate) {
-            const success = await getReporte(getToken(), key, initDate, maxDate);
+            const success = await getReporte(key, initDate, maxDate);
             if (!success)
                 showSnackbar('Error al generar el reporte', 'error');
         }

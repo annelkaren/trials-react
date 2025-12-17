@@ -1,11 +1,9 @@
 import axios from 'axios';
 
-export const fetchTipoOficialia = async (token) => {
+export const fetchTipoOficialia = async () => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipooficialia`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
+     
     });
 
     const data = response.data;

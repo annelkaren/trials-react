@@ -13,12 +13,9 @@ export const fetchCarpetaActorDemandado = async (data) => {
     }
 };
 
-export const fetchPersonasByCarpetaId = async (token, carpetaId) => {
+export const fetchPersonasByCarpetaId = async (carpetaId) => {
     try {
         const response = await axios.get(`${urlCarpeta}/personas/${carpetaId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
         });
         return response.data;
     } catch (error) {
@@ -163,12 +160,10 @@ export const acoplarPieza = async (data) => {
 
 };
 
-export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') => {
+export const fetchLibroGobierno = async (page = 0, size = 20, key = '') => {
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/librogobierno`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
         params: {
           page,
           size,
@@ -184,15 +179,12 @@ export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') =
     }
 };
 
-export const fetchCarpetaSentencia = async (token, data) => {
+export const fetchCarpetaSentencia = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/sentencia`;
 
     try{
         const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
+            
             params: data
         });
 
@@ -204,15 +196,12 @@ export const fetchCarpetaSentencia = async (token, data) => {
 
 };
 
-export const changeEstadoCarpeta = async (token, data) => {
+export const changeEstadoCarpeta = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/actualizar-estado`;
 
     try {
         const response = await axios.post(url, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
+
         });
 
         return response.data;
@@ -222,7 +211,7 @@ export const changeEstadoCarpeta = async (token, data) => {
     }
 };
 
-export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, year, estado, juzgadoId) => {
+export const fetchCarpetaByExpedienteAndEstado = async (numExpediente, year, estado, juzgadoId) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/expedientes`;
   
     try {
@@ -233,9 +222,7 @@ export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, ye
           estado,
           idJuzgado: juzgadoId,
         },
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
       });
   
       return response.data;
@@ -245,15 +232,12 @@ export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, ye
     }
 };
 
-export const devolverArchivoJudicial = async (token, data) => {
+export const devolverArchivoJudicial = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
 
     try {
         const response = await axios.post(url, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
+           
         });
 
         return response.data;

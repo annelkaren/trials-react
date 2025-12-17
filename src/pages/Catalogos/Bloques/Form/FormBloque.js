@@ -8,7 +8,7 @@ import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider
 import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
-const FormBloque = ({token, onAdd, onEdit}) => {
+const FormBloque = ({onAdd, onEdit}) => {
     const navigate = useNavigate();
 
     const { showSnackbar } = useSnackbar();
@@ -31,7 +31,7 @@ const FormBloque = ({token, onAdd, onEdit}) => {
             }))
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [onEdit, token]);
+    }, [onEdit]);
 
     const resetForm = () => {
         setFormData({
@@ -69,14 +69,14 @@ const FormBloque = ({token, onAdd, onEdit}) => {
     const getById = function (id) {
         const loadbyId = async () => {
             try {
-                const bloque = await fetchById(token, onEdit.id);
+                const bloque = await fetchById(onEdit.id);
                 // Formatea las horas a HH:mm
                 const formattedBloque = {
                     ...bloque,
                     horaInicial: bloque.horaInicial.slice(0, 5), // toma solo HH:mm
                     horaFinal: bloque.horaFinal.slice(0, 5)      // toma solo HH:mm
                 };
-                console.log(formattedBloque);
+               
                 setFormData(formattedBloque);
             } catch (error) {
                 console.error('Error al obtener el bloque:', error);
@@ -131,10 +131,10 @@ const FormBloque = ({token, onAdd, onEdit}) => {
 
         try {
             if (formData.id) {
-                await update(token, formDataToSubmit);
+                await update(formDataToSubmit);
                 showSnackbar('Registro actualizado con éxito', 'success');
             } else {
-                await create(token, formDataToSubmit);
+                await create(formDataToSubmit);
                 showSnackbar('Registro guardado con éxito', 'success');
             }
 

@@ -40,7 +40,7 @@ function intersection(a, b) {
   return a.filter((value) => b.indexOf(value) !== -1);
 }
 
-const FormPersona = ({ token, onEdit }) => {
+const FormPersona = ({ onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [escolaridades, setEscolaridades] = useState([]);
@@ -172,7 +172,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   const loadEstados = async () => {
     try {
-      const estadosData = await fetchEstados(token);
+      const estadosData = await fetchEstados();
       setEstados(estadosData);
     } catch (error) {
       console.error('Error al obtener estados:', error);
@@ -181,7 +181,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgadosData = await fetchJuzgados(token);
+      const juzgadosData = await fetchJuzgados();
       setJuzgados(juzgadosData.content);
     } catch (error) {
       console.error('Error al obtener registros:', error);
@@ -190,7 +190,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   const loadRoles = async () => {
     try {
-      const roles = await fetchRoles(token);
+      const roles = await fetchRoles();
       setLeft(roles);
     } catch (error) {
       console.error('Error al obtener roles:', error);
@@ -199,7 +199,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   const loadEscolaridades = async () => {
     try {
-      const escolaridadesData = await fetchEscolaridades(token);
+      const escolaridadesData = await fetchEscolaridades();
       setEscolaridades(escolaridadesData);
       let escolaridadId = escolaridadesData.find(escolaridad => escolaridad.nombre === "No especificado").id;
       setPersona((prevData) => ({ ...prevData, escolaridadId: escolaridadId }));
@@ -210,7 +210,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   const loadEstadoCivil = async () => {
     try {
-      const estadoCivilData = await fetchEstadoCivil(token);
+      const estadoCivilData = await fetchEstadoCivil();
       setEstadoCivil(estadoCivilData);
     } catch (error) {
       console.error('Error al obtener registros:', error);
@@ -219,7 +219,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   const loadCentrosTrabajo = async () => {
     try {
-      const centrosTrabajoData = await fetchAllCentroTrabajo(token);
+      const centrosTrabajoData = await fetchAllCentroTrabajo();
       setCentrosTrabajo(centrosTrabajoData);
     } catch (error) {
       console.error('Error al obtener Centros de Trabajo', error);
@@ -229,7 +229,7 @@ const FormPersona = ({ token, onEdit }) => {
   const loadbyId = function () {
     const loadbyId = async () => {
       try {
-        const personaData = await fetchPersonaById(token, onEdit.id);
+        const personaData = await fetchPersonaById(onEdit.id);
         personaData.domicilio = { ...personaData.domicilio, audit: {} }
 
         let centroTrabajo = '';
@@ -253,7 +253,7 @@ const FormPersona = ({ token, onEdit }) => {
 
         personaData.centroTrabajo = centroTrabajo;
 
-        const roles = await fetchRolesByUserId(token, personaData.usuario, personaData.centroTrabajo.tipo);
+        const roles = await fetchRolesByUserId(personaData.usuario, personaData.centroTrabajo.tipo);
         setLeft(roles);
 
         setRight(personaData.permisos);
@@ -261,11 +261,11 @@ const FormPersona = ({ token, onEdit }) => {
 
         loadRolesByCentroTrabajo(personaData.usuario, JSON.parse(personaData.centroTrabajo).tipo, 'TRUE', JSON.parse(personaData.centroTrabajo).id);
         try {
-          const estadosData = await fetchEstados(token);
+          const estadosData = await fetchEstados();
           setEstados(estadosData);
           try {
             const estadoData = estadosData.filter(estado => estado.name === personaData.domicilio.estadoRepublica);
-            const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
+            const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
             setMunicipios(municipiosData);
           } catch (error) {
             console.error('Error al obtener municipios:', error);
@@ -379,7 +379,7 @@ const FormPersona = ({ token, onEdit }) => {
 
   const loadRolesByCentroTrabajo = async (usuario, tipoCentroTrabajo, isEdicion, id) => {
     try {
-      const roles = await fetchRolesByUserId(token, usuario, tipoCentroTrabajo, isEdicion, id);
+      const roles = await fetchRolesByUserId(usuario, tipoCentroTrabajo, isEdicion, id);
       setLeft(roles);
 
     } catch (error) {
@@ -530,7 +530,7 @@ const FormPersona = ({ token, onEdit }) => {
     try {
       if (persona.id) {
         try {
-          const response = await updatePersona(token, formData);
+          const response = await updatePersona(formData);
           showSnackbar('Registro actualizado con éxito', 'success');
           navigate('/api/core/personas');
         } catch (error) {
@@ -545,7 +545,7 @@ const FormPersona = ({ token, onEdit }) => {
         }
       } else {
         try {
-          const response = await addPersona(token, formData);
+          const response = await addPersona(formData);
           showSnackbar('Registro guardado con éxito', 'success');
           navigate('/api/core/personas');
         } catch (error) {
@@ -570,7 +570,7 @@ const FormPersona = ({ token, onEdit }) => {
     const loadMunicipios = async () => {
       try {
         const estadoData = estados.filter(estado => estado.name === event.target.value);
-        const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
+        const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
         setMunicipios(municipiosData);
       } catch (error) {
         console.error('Error al obtener municipios:', error);

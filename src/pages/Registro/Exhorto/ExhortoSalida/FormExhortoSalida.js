@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
-import KeycloakConf from "../../../../api/keycloakConf.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal.js";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
@@ -16,7 +15,6 @@ import { validateFields } from "../../../../components/Alert/ValidationRequired/
 function FormularioExhortoSalida() {
   const location = useLocation();
   const { item } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const [destino, setDestino] = useState({});
@@ -68,11 +66,11 @@ function FormularioExhortoSalida() {
   }, []);
 
   const loadDestino = async () => {
-    const token = getToken();
+   
     try {
       const [juzgados, instituciones] = await Promise.all([
-        fetchJuzgadosAutocomplete(token),
-        fetchInstitucionesAutoComplete(token, 0, 20),
+        fetchJuzgadosAutocomplete(),
+        fetchInstitucionesAutoComplete(0, 20),
       ]);
 
       const juzgadosConTipo = juzgados.map((juzgado) => ({
@@ -137,7 +135,7 @@ function FormularioExhortoSalida() {
   //Guardar exhorto de salida
   const handleConfirm = async () => {
     try {
-      const token = getToken();
+     
       const nuevoDocumento = {
         carpetaId: item.carpetaId,
         destino: formData.destino,
@@ -147,7 +145,7 @@ function FormularioExhortoSalida() {
         fechaDevolucion: formData.fechaDevolucion,
       };
 
-      const response = await createExhortoSalida(token, nuevoDocumento, formData.archivo);
+      const response = await createExhortoSalida(nuevoDocumento, formData.archivo);
 
       showSnackbar("Exhorto de salida generado con éxito", "success");
 

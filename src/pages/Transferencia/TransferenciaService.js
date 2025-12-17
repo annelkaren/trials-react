@@ -1,11 +1,9 @@
 import axios from "axios";
 
-export const fetchTransferencia = async (token) =>{
+export const fetchTransferencia = async () =>{
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/registro`, { 
-          headers: {
-            Authorization: `Bearer ${token}`,
-          }
+         
         });
     
         return response.data;
@@ -30,12 +28,10 @@ export const createTransferencia = async (token, data) =>{
       }
 };
 
-export const updateTransferencia = async (token, data, id) =>{
+export const updateTransferencia = async (data, id) =>{
     try {
         const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/${id}`, data, { 
-          headers: {
-            Authorization: `Bearer ${token}`,
-          }
+          
         });
     
         return response.data;
@@ -45,13 +41,10 @@ export const updateTransferencia = async (token, data, id) =>{
       }
 };
 
-export const downloadTransferencia = async (token, uuid) =>{
+export const downloadTransferencia = async (uuid) =>{
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/download/${uuid}`, { 
-          headers: {
-            responseType: 'arraybuffer',
-            Authorization: `Bearer ${token}`,
-          }
+         
         });
     
         return response.blob;

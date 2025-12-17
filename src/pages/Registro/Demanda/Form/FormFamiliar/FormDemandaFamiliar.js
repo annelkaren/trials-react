@@ -1,7 +1,6 @@
-import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
-import { useContext, useEffect, useState, useRef } from "react";
+import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
+import {  useEffect, useState, useRef } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
-import keycloakConf from "../../../../../api/keycloakConf";
 import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
@@ -31,7 +30,6 @@ export default function FormDemandaFamiliar({
   const [modalOpen, setModalOpen] = useState(false);
   const [tabvalue, setTabValue] = useState(0);
   const [domicilioGeneralSeleccionado, setGeneralDomicilioSeleccionado] = useState('');
-  const { getToken } = useContext(keycloakConf);
   const [juzgados, setJuzgados] = useState([]);
   const [juzgado, setjuzgado] = useState("");
 
@@ -154,7 +152,7 @@ export default function FormDemandaFamiliar({
 
   const loadJuzgados = async () => {
     try {
-      const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(getToken(), juicioId || data.tipoJuicioId);
+      const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(juicioId || data.tipoJuicioId);
       const tiposJuicios = tiposJuiciosTemp.filter(tipoJuicio => tipoJuicio.id !== juicioId);
 
       setJuzgados(tiposJuicios || []);
@@ -249,17 +247,17 @@ export default function FormDemandaFamiliar({
   };
 
   const handleButtonSave = async () => {
-    const token = await getToken();
+    
     const data = nuevoDocumento;
     data.anexos = data.anexos.length > 0 ? data.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '') : [];
     console.log(data);
 
     try {
-      let documento = await addDocumento(token, nuevoDocumento);
+      let documento = await addDocumento(nuevoDocumento);
 
       showSnackbar('Demanda generada con éxito', 'success');
 
-      const sello = await getSello(token, documento.id);
+      const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
       let link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);

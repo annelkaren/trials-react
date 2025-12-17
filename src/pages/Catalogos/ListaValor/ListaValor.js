@@ -1,7 +1,6 @@
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import ListaValorTable from './CRUD/ListaValorTable';
 import { findAll, remove } from './ListaValorService';
-import KeycloakConf from '../../../api/keycloakConf';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
@@ -17,16 +16,14 @@ const ListaValor = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
   useEffect(() => {
     const loadList = async () => {
       setLoading(true);
-      const token = getToken();
       try {
-        const response = await findAll(token, page, rowsPerPage);
+        const response = await findAll(page, rowsPerPage);
         setElementList(response.data.content);
         setPageable(response.data.page);
       } catch (error) {
@@ -36,7 +33,7 @@ const ListaValor = () => {
       }
     };
     loadList();
-  }, [getToken, page, rowsPerPage]);
+  }, [page, rowsPerPage]);
 
   const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -45,9 +42,9 @@ const ListaValor = () => {
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
+    
     try {
-      await remove(token, itemToDelete);
+      await remove(itemToDelete);
       setElementList(elementList.filter(list => list.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'success');
       

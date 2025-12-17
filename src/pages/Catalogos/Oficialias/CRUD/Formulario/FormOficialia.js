@@ -17,7 +17,7 @@ import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import { fetchCatalogo } from '../../../../../shared/services/CatalogoListService';
 
-const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
+const FormOficialia = ({ onAddOficialia, oficialiaToEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
 
@@ -90,13 +90,13 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
       }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, oficialiaToEdit]);
+  }, [oficialiaToEdit]);
 
   useEffect(() => {
     const loadTiposDocumentos = async () => {
       try {
         
-        const response = await fetchCatalogo(token, 'tipoEntrada');
+        const response = await fetchCatalogo('tipoEntrada');
         if (Array.isArray(response)) {
 
           setTiposDocumentos(response);
@@ -110,12 +110,12 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     };
 
     loadTiposDocumentos();
-  }, [token]);
+  }, []);
 
 
   const loadTipoOficialia = async () => {
     try {
-      const tipoOficialiaData = await fetchTipoOficialia(token);
+      const tipoOficialiaData = await fetchTipoOficialia();
       if (Array.isArray(tipoOficialiaData)) {
         setTipoOficialias(tipoOficialiaData);
       } else {
@@ -128,7 +128,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const loadMaterias = async () => {
     try {
-      const materias = await fetchMaterias(token);
+      const materias = await fetchMaterias();
       setMaterias(materias);
     } catch (error) {
       console.error('Error al obtener materias:', error);
@@ -137,7 +137,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgadosData = await fetchJuzgadosAutocomplete(token, 0, 20);
+      const juzgadosData = await fetchJuzgadosAutocomplete(0, 20);
       setJuzgados(juzgadosData || []);
     } catch (error) {
       console.error('Error al obtener los Juzgados:', error);
@@ -147,7 +147,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
 
   const loadSedesAndDomicilios = async () => {
     try {
-      const response = await fetchSedesDomicilio(token);
+      const response = await fetchSedesDomicilio();
       if (response && Array.isArray(response.content)) {
         setSedes(response.content);
       } else {
@@ -205,7 +205,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const getOficialiaById = function () {
     const loadbyId = async () => {
       try {
-        const oficialia = await fetchOficialiasById(token, oficialiaToEdit.id);
+        const oficialia = await fetchOficialiasById(oficialiaToEdit.id);
         setFormData(prevFormData => ({
           ...prevFormData,
           id: oficialia.id,
@@ -227,7 +227,7 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
   const getJuzgadoByOficialiaId = function () {
     const loadJuzgados = async () => {
       try {
-        const juzgados = await fetchJuzgadoByOficialiaId(token, oficialiaToEdit.id);
+        const juzgados = await fetchJuzgadoByOficialiaId(oficialiaToEdit.id);
         if (juzgados && juzgados.length > 0) {
           setJuzgadosSeleccionados(juzgados);
           setFormData(prevFormData => ({
@@ -354,10 +354,10 @@ const FormOficialia = ({ token, onAddOficialia, oficialiaToEdit }) => {
     
     try {
       if (formData.id) {
-        await updateOficialia(token, formDataToSubmit);
+        await updateOficialia(formDataToSubmit);
         showSnackbar('Registro actualizado con éxito', 'success');
       } else {
-        await addOficialia(token, formDataToSubmit);
+        await addOficialia(formDataToSubmit);
         showSnackbar('Registro guardado con éxito', 'success');
       }
 

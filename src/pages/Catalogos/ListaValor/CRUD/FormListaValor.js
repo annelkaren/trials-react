@@ -7,7 +7,7 @@ import { validateFields } from '../../../../components/Alert/ValidationRequired/
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 
-const FormListaValor = ({ token, onAdd, onEdit }) => {
+const FormListaValor = ({ onAdd, onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [data, setData] = useState({
@@ -68,10 +68,10 @@ const FormListaValor = ({ token, onAdd, onEdit }) => {
 
     try {
       if (data.id) {
-        await update(token, formData);
+        await update(formData);
         showSnackbar('Registro actualizado con éxito', 'success');
       } else {
-        await create(token, formData);
+        await create(formData);
         showSnackbar('Registro guardado con éxito', 'success');
       }
 

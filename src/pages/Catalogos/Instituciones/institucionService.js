@@ -17,13 +17,10 @@ export const fetchInstituciones = async (page = 0, size = 10, sort = '', nombre 
   }
 };
 
-export const fetchInstitucionesAutoComplete = async (token, page = 0, size = 10,  nombre = '') => {
+export const fetchInstitucionesAutoComplete = async (page = 0, size = 10,  nombre = '') => {
   
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/autocomplete`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: {
         page,
         size,
@@ -38,13 +35,11 @@ export const fetchInstitucionesAutoComplete = async (token, page = 0, size = 10,
   }
 };
 
-export const create = async (token, data) => {
+export const create = async (data) => {
 
   try {
     const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+    
     });
 
     return response.data;
@@ -54,14 +49,9 @@ export const create = async (token, data) => {
   }
 };
 
-export const update = async (token, data) => {
+export const update = async (data) => {
   try {
     const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-
     });
     return response.data;
   } catch (error) {
@@ -70,12 +60,10 @@ export const update = async (token, data) => {
   }
 };
 
-export const remove = async (token, id) => {
+export const remove = async (id) => {
   try {
     const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      
     });
 
     return response.data;
@@ -86,13 +74,10 @@ export const remove = async (token, id) => {
 };
 
 
-export const fetchById = async (token, id) => {
+export const fetchById = async (id) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+      
     });
     return response.data;
   } catch (error) {
@@ -101,13 +86,10 @@ export const fetchById = async (token, id) => {
   }
 };
 
-export const fetchTribunales = async (token) => {
+export const fetchTribunales = async () => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/tribunales`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+    
     });
     return response.data;
   } catch (error) {

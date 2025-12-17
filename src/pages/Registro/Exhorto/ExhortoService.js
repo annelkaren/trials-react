@@ -1,14 +1,11 @@
 import axios from "../../../api/axiosConfig";
 const urlExhorto = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/exhorto";
 
-export const sendExhorto = async (token, formData) => {
+export const sendExhorto = async (formData) => {
     
     try {
     const response = await axios.post(urlExhorto, formData,{
-      headers: {
-        Authorization: `Bearer ${token}`, 
-        'Content-Type': 'application/json',
-      },
+     
     });
 
     return response.data;
@@ -19,14 +16,11 @@ export const sendExhorto = async (token, formData) => {
 };
 
 
-export const getExhortoById = async (token, id) => {
+export const getExhortoById = async (id) => {
   try {
   
     const response = await axios.get(urlExhorto+`/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
+     
     });
     return response.data;
   } catch (error) {

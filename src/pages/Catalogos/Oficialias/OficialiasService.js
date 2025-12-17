@@ -1,11 +1,8 @@
 import axios from "../../../api/axiosConfig";
 
-export const fetchOficialias = async (token, page = 0, size = 25, sort = '', searchQuery = '') => { 
+export const fetchOficialias = async (page = 0, size = 25, sort = '', searchQuery = '') => { 
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
             params: {
                 page,       
                 size,       
@@ -22,13 +19,10 @@ export const fetchOficialias = async (token, page = 0, size = 25, sort = '', sea
 };
 
 
-export const fetchOficialiasById = async (token, id) => {
+export const fetchOficialiasById = async (id) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
+          
         });
         return response.data; 
     } catch (error) {
@@ -38,13 +32,10 @@ export const fetchOficialiasById = async (token, id) => {
 };
 
 // Función para agregar una nueva oficialia
-export const addOficialia = async (token, nuevaOficialia) => {
+export const addOficialia = async (nuevaOficialia) => {
     try {
 
         const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, nuevaOficialia, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
         });
 
         return response.data; // Devuelve la respuesta al agregar un juzgado
@@ -55,14 +46,9 @@ export const addOficialia = async (token, nuevaOficialia) => {
 };
 
 // Función para actualizar una oficialia
-export const updateOficialia = async (token, oficialia) => {
+export const updateOficialia = async (oficialia) => {
     try {
         const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, oficialia, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            
         });
         return response.data; // Devuelve la respuesta de la API
     } catch (error) {
@@ -72,13 +58,9 @@ export const updateOficialia = async (token, oficialia) => {
 };
 
 // Función para eliminar una oficialia
-export const deleteOficialia = async (token, id) => {
+export const deleteOficialia = async (id) => {
     try {
         const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
         });
 
         return response.data; // Devuelve información sobre la eliminación

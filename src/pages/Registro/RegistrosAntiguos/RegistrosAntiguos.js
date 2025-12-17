@@ -1,8 +1,8 @@
-import  { useState, useContext,  useRef } from "react";
+import  { useState,  useRef } from "react";
 import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { getSello } from "../Demanda/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
-import KeycloakConf from "../../../api/keycloakConf";
+
 import {  useNavigate } from "react-router-dom";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNames, onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
@@ -37,7 +37,7 @@ export default function RegistrosAntiguos({  isEditable }) {
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const { getToken } = useContext(KeycloakConf);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [isEditAnexos, setIsEditAnexos] = useState(false);
 
@@ -214,8 +214,6 @@ export default function RegistrosAntiguos({  isEditable }) {
 
 
   const handleConfirm = async () => {
-    const token = await getToken();
-
     // datos para el registro
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
@@ -230,7 +228,7 @@ export default function RegistrosAntiguos({  isEditable }) {
       return;
     }
     try {
-      let documento = await createDemandaAntigua(token, nuevoDocumento, file);
+      let documento = await createDemandaAntigua(nuevoDocumento, file);
 
       showSnackbar("Demanda generada con éxito", "success");
       setActorFisica(initialActorFisica);
@@ -242,7 +240,7 @@ export default function RegistrosAntiguos({  isEditable }) {
       setFile(null);
       setActorTab(0);
       setDemandadoTab(0);
-      const sello = await getSello(token, documento.id);
+      const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
       link.href = window.URL.createObjectURL(blob);

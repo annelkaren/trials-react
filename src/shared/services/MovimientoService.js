@@ -1,14 +1,10 @@
 import axios from 'axios';
 
 // Función para añadir promocion
-export const getReporteMovimiento = async (token, uuid) => {
+export const getReporteMovimiento = async (uuid) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/${uuid}`, {
-          responseType: 'arraybuffer',
-          headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/pdf",
-          },
+          responseType: 'arraybuffer'
         });
         return response.data;
     } catch (error) {

@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Grid, Button } from '@mui/material';
-import keycloakConf from '../../../api/keycloakConf';
+
 import { getAllTipoJuicio } from './DemandaService';
 import DemandaTable from './Grid/DemandaTable';
 import SearchInput from '../../../components/Search/SearchInput';
@@ -12,16 +12,14 @@ export default function Demanda() {
   const { setJuicioSeleccionado } = useJuicio();
   const [datosAgrupados, setDatosAgrupados] = useState([]);
   const [datosTabla, setDatosTabla] = useState([]);
-  const { getToken } = useContext(keycloakConf);
+
   const [openMaterias, setOpenMaterias] = useState({});
 
   useEffect(() => {
     const obtenerDatos = async () => {
       try {
-        const token = getToken();
-        if (token) {
-          const dataJuicios = await getAllTipoJuicio(token);
-          console.log(dataJuicios);
+      
+          const dataJuicios = await getAllTipoJuicio();
           
           const agrupados = dataJuicios.reduce((acc, juicio) => {
             const materia = juicio.materiaRecord.nombre;
@@ -39,14 +37,14 @@ export default function Demanda() {
 
           setDatosAgrupados(datos);
           setDatosTabla(datos);
-         }
+         
       } catch (error) {
         console.error('Error al cargar los juicios:', error);
       }
     };
 
     obtenerDatos();
-  }, [getToken]);
+  }, []);
 
   
   const onChange = (searchTerm) => {

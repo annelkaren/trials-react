@@ -1,6 +1,5 @@
 import { Box, Typography, TextField, Button, RadioGroup, FormControlLabel, Radio, Divider, Grid } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useEffect, useState } from "react";
 import { fetchLibroGobierno } from "../../../shared/services/CarpetaService";
 import TableLibroGobierno from "./Grid/TableLibroGobierno";
 import SearchInput from "../../../components/Search/SearchInput";
@@ -13,7 +12,6 @@ const LibroGobierno = () => {
   const [filter, setFilter] = useState("");
   const [fechaInicio, setFechaInicio] = useState("");
   const [fechaFin, setFechaFin] = useState("");
-  const { getToken } = useContext(keycloakConf);
   const [loading, setLoading] = useState(true);
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
@@ -29,14 +27,14 @@ const LibroGobierno = () => {
   useEffect(() => {
     loadLibroGobierno();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getToken, page, rowsPerPage]);
+  }, [ page, rowsPerPage]);
 
 
   const loadLibroGobierno = async () => {
     setLoading(true);
-    const token = getToken();
+   
     try {
-      const libroGobiernoData = await fetchLibroGobierno(token, page, rowsPerPage, searchQuery); 
+      const libroGobiernoData = await fetchLibroGobierno(page, rowsPerPage, searchQuery); 
 
       const data = libroGobiernoData.content.map((item)=>({
         ...item,
@@ -236,7 +234,7 @@ const LibroGobierno = () => {
         {loading ? <p>Cargando ... </p> : (
           <TableLibroGobierno
             bandejas={filteredBandejas}
-            token={getToken()}
+           
             loadBandejas={loadLibroGobierno}
             pageable={pageable}
             page={page}

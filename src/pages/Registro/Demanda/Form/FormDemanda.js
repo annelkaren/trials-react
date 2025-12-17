@@ -1,7 +1,7 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { addDocumento, getSello } from "../DemandaService";
-import KeycloakConf from "../../../../api/keycloakConf";
+
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNames, allowSpecialCharacters } from "../../../../components/Caracteres/caracteresEspeciales";
@@ -38,7 +38,6 @@ export default function FormDemanda({
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const { getToken } = useContext(KeycloakConf);
   const [modalOpen, setModalOpen] = useState(false);
   const [razonEdicion, setRazonEdicion] = useState("");
   const [isEditAnexos, setIsEditAnexos] = useState(false);
@@ -326,9 +325,6 @@ export default function FormDemanda({
   };
 
   const handleConfirm = async () => {
-
-    const token = await getToken();
-
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
@@ -338,11 +334,11 @@ export default function FormDemanda({
     };
 
     try {
-      let documento = await addDocumento(token, nuevoDocumento);
+      let documento = await addDocumento( nuevoDocumento);
 
       navigate("/api/workflow/demanda");
       showSnackbar("Demanda generada con éxito", "success");
-      const sello = await getSello(token, documento.id);
+      const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
       link.href = window.URL.createObjectURL(blob);

@@ -1,4 +1,4 @@
-import  { useState, useContext, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import { Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
   TableHead, TableRow, IconButton, TextField, Divider, Chip, FormControl, Popover, Modal, InputLabel
 } from '@mui/material';
@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import Acciones from '../../../components/Acciones/Acciones';
-import keycloakConf from "../../../api/keycloakConf";
 import { createPeriodos, getEventosGenerales, getEventosOficialiaComun, deleteEventoById, editarEventoPeriodo } from '../../../shared/services/EventoService';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -16,8 +15,6 @@ import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const Calendarios = () => {
   const navigate = useNavigate();
-  const { getToken } = useContext(keycloakConf);
-  const token = getToken();
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedView, setSelectedView] = useState('Mensual');
   const today = new Date();
@@ -144,7 +141,7 @@ const Calendarios = () => {
         calendarios: selectedCalendarios.join('-'),
       };
 
-      await createPeriodos(token, record);
+      await createPeriodos(record);
       showSnackbar(`Periodo registrado con exito`, 'success');
       setStartDate(null);
       setEndDate(null);
@@ -160,7 +157,7 @@ const Calendarios = () => {
   const fetchEventosGenerales = async () => {
     try {
       const pageable = { page: 0, size: 10 };
-      const data = await getEventosGenerales(token, pageable);
+      const data = await getEventosGenerales(pageable);
       setEventosGenerales(data.content);
     } catch (error) {
       console.error("Error al cargar eventos generales:", error);
@@ -170,7 +167,7 @@ const Calendarios = () => {
   const fetchEventosOficialiaComun = async () => {
     try {
       const pageable = { page: 0, size: 10 };
-      const data = await getEventosOficialiaComun(token, pageable);
+      const data = await getEventosOficialiaComun(pageable);
       setEventosOficialiaComun(data.content);
     } catch (error) {
       console.error("Error al cargar eventos de oficialia comun:", error);
@@ -179,7 +176,7 @@ const Calendarios = () => {
 
   const handleDelete = async () => {
     try {
-      await deleteEventoById(token, popoverData.id);
+      await deleteEventoById(popoverData.id);
       showSnackbar(`Periodo eliminado con exito`, 'success');
       handleClosePopover();
       fetchEventosGenerales();
@@ -193,7 +190,7 @@ const Calendarios = () => {
     fetchEventosGenerales();
     fetchEventosOficialiaComun();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, []);
 
   const getMarkedDays = () => {
     const markedDays = [];
@@ -268,7 +265,7 @@ const Calendarios = () => {
         diaFin: editingEvento.diaFin,
       };
 
-      await editarEventoPeriodo(token, updatedData);
+      await editarEventoPeriodo(updatedData);
       showSnackbar('Periodo editado con éxito', 'success');
       fetchEventosGenerales();
       fetchEventosOficialiaComun();

@@ -1,5 +1,4 @@
-import  { useEffect, useState, useContext } from 'react';
-import keycloakConf from '../../../api/keycloakConf';
+import  { useEffect, useState } from 'react';
 import { Box, Grid } from '@mui/material';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import RefreshButton from '../../../components/Button/RefreshButton';
@@ -19,7 +18,7 @@ export default function Concepto() {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [loading, setLoading] = useState(true);
-    const { getToken } = useContext(keycloakConf);
+
     const [searchQuery, setSearchQuery] = useState('');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
@@ -29,9 +28,9 @@ export default function Concepto() {
 
     const loadConceptos = async () => {
         setLoading(true);
-        const token = getToken();
+       
         try {
-            const conceptosData = await getConceptos(token, page, rowsPerPage, '', searchQuery);
+            const conceptosData = await getConceptos(page, rowsPerPage, '', searchQuery);
             setConceptos(conceptosData.content);
             setPageable(conceptosData.page);
         } catch (error) {
@@ -44,7 +43,7 @@ export default function Concepto() {
     useEffect(() => {
         loadConceptos();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [getToken, page, rowsPerPage]);
+    }, [page, rowsPerPage]);
 
     const handleRefresh = () => {
         setSearchQuery('');
@@ -66,9 +65,8 @@ export default function Concepto() {
     };
 
     const handleConfirmDelete = async () => {
-        const token = getToken();
         try {
-            await deleteConcepto(token, itemToDelete);
+            await deleteConcepto(itemToDelete);
             setConceptos(conceptos.filter(concepto => concepto.id !== itemToDelete));
             showSnackbar('Registro eliminado con éxito', 'success');
         } catch (error) {
@@ -85,7 +83,7 @@ export default function Concepto() {
         const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
 
         try {
-            await updateStatusConcepto(getToken(), item.id, nuevoEstado);
+            await updateStatusConcepto(item.id, nuevoEstado);
             showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
             loadConceptos();
         } catch (error) {

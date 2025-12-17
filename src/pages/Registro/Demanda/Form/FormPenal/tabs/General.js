@@ -1,7 +1,7 @@
 import { Autocomplete, Divider, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getJuecesByJuzgado } from "../../../DemandaService";
-import keycloakConf from "../../../../../../api/keycloakConf";
+
 import Anexo from "../../RegistrosDemanda/Anexo";
 
 export default function General({
@@ -14,8 +14,7 @@ export default function General({
     materiaId,
     materia
 }) {
-    const { getToken } = useContext(keycloakConf);
-    const token = getToken();
+   
 
     const [anexosErrors, setAnexosErrors] = useState([]);
     const anexoRefs = useRef([]);
@@ -76,7 +75,7 @@ export default function General({
     }
 
     const obtenerJueces = async () => {
-        const response = await getJuecesByJuzgado(token, materiaId);
+        const response = await getJuecesByJuzgado(materiaId);
         setJueces(response);
     }
 

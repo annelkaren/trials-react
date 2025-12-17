@@ -1,7 +1,7 @@
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import SalaTable from './CRUD/SalaTable';
 import { fetchSalas, deleteSalas } from './SalasService';
-import KeycloakConf from '../../../api/keycloakConf';
+
 import { Box, Grid } from '@mui/material';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
@@ -15,7 +15,6 @@ const Salas = () => {
   const [salas, setSalas] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const { getToken } = useContext(KeycloakConf);
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -27,10 +26,9 @@ const Salas = () => {
   const navigate = useNavigate();
   const loadSalas = async () => {
     setLoading(true);
-    const token = getToken();
 
     try {
-      const salasData = await fetchSalas(token, page, rowsPerPage, '', searchQuery);
+      const salasData = await fetchSalas(page, rowsPerPage, '', searchQuery);
       setSalas(salasData.content);
       setPageable(salasData.page)
     } catch (error) {
@@ -43,7 +41,7 @@ const Salas = () => {
   useEffect(() => {
     loadSalas();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getToken, page, rowsPerPage]);
+  }, [page, rowsPerPage]);
 
   const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -52,9 +50,9 @@ const Salas = () => {
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
+    
     try {
-      await deleteSalas(token, itemToDelete);
+      await deleteSalas(itemToDelete);
       setSalas(salas.filter(sala => sala.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'success');
      

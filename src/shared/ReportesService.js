@@ -1,13 +1,11 @@
 import axios from "../api/axiosConfig"
 
-export const getAll = async (token) => {
+export const getAll = async () => {
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/reportes`,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+
       }
     );
     return response.data;
@@ -17,7 +15,7 @@ export const getAll = async (token) => {
   }
 };
 
-export const getReporte = async (token, key, startDate, endDate) => {
+export const getReporte = async (key, startDate, endDate) => {
   try {
     const res = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/reportes/export`, {
       responseType: 'blob',
@@ -26,9 +24,7 @@ export const getReporte = async (token, key, startDate, endDate) => {
         startDate: startDate,
         endDate: endDate,
       },
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
     });
 
     const ct = res.headers["content-type"] || "";

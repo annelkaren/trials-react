@@ -1,10 +1,9 @@
-import  { useState, useContext } from "react";
+import  { useState } from "react";
 import { Box, Button, Radio, RadioGroup, FormControlLabel,
   TextField, Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Divider, Typography, Grid, Paper } from "@mui/material";
 import SearchInput from "../../../components/Search/SearchInput";
 import { fetchCarpetaActorDemandado, changeEstadoCarpeta, fetchCarpetaByExpedienteAndEstado, devolverArchivoJudicial } from "../../../shared/services/CarpetaService";
-import keycloakConf from "../../../api/keycloakConf";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useNavigate } from "react-router-dom";
 import StyledTableRow from "../../../shared/css/StylesTablesRows";
@@ -13,8 +12,6 @@ import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 const ArchivoJudicial = () => {
 
   const [searchData, setSearchData] = useState({ numExpediente: "", year: "" });
-  const { getToken } = useContext(keycloakConf);
-  const token = getToken ? getToken() : null; 
   const [expedientes, setExpedientes] = useState([]);
   const [selectedRadio, setSelectedRadio] = useState("enviar");
   const [selectedIds, setSelectedIds] = useState([]);
@@ -42,7 +39,7 @@ const ArchivoJudicial = () => {
   const handleConfirm = async () => {
     if (selectedRadio === "enviar") {
       try {
-        await changeEstadoCarpeta(token, selectedIds);
+        await changeEstadoCarpeta(selectedIds);
         showSnackbar("Expedientes enviados.", "success");
       } catch (error) {
         console.error("Error al actualizar el estado:", error);
@@ -50,7 +47,7 @@ const ArchivoJudicial = () => {
       }
     } else if (selectedRadio === "devolver") {
       try {
-        await devolverArchivoJudicial(token, selectedIds);
+        await devolverArchivoJudicial(selectedIds);
         showSnackbar("Expedientes devueltos.", "success");
       } catch (error){
         console.error("Error al devolver los expedientes.", error);
@@ -85,7 +82,7 @@ const ArchivoJudicial = () => {
           numExpediente: searchData.numExpediente,
           year: searchData.year,
         };
-        const result = await fetchCarpetaActorDemandado(token, data);
+        const result = await fetchCarpetaActorDemandado(data);
         const resultArray = Array.isArray(result) ? result : [result];
          
         const expedientesConBusqueda = resultArray.map((expediente) => ({
@@ -111,7 +108,6 @@ const ArchivoJudicial = () => {
     } else if (selectedRadio === "devolver") {
       try {
         const result = await fetchCarpetaByExpedienteAndEstado(
-          token,
           searchData.numExpediente,
           searchData.year,
           "ARCHIVO_JUDICIAL",

@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState } from "react";
 import FormDemanda from "./FormDemanda";
 import { useLocation } from "react-router-dom";
 import { getDemandaById, updateAnexos } from "../DemandaService";
-import keycloakConf from "../../../../api/keycloakConf";
+
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
 import { getSello } from "../DemandaService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
@@ -11,7 +11,7 @@ export default function EditFormDemanda() {
   const location = useLocation();
   const { state } = location;
   const { documentoId } = state || {};
-  const { getToken } = useContext(keycloakConf);
+
   const [demandaData, setDemandaData] = useState(null);
   const { showSnackbar } = useSnackbar();
   const isEditable = location.pathname === "/api/workflow/demanda/add";
@@ -19,12 +19,10 @@ export default function EditFormDemanda() {
   useEffect(() => {
     
     const fetchDemanda = async () => {
-      const token = getToken();
-      if (documentoId && token) {
+      
+      if (documentoId) {
         try {
-          const data = await getDemandaById(token, documentoId);
-          console.log(data);
-          
+          const data = await getDemandaById(documentoId); 
           setDemandaData(data);
         } catch (error) {
           console.error("Error al obtener la demanda:", error);
@@ -34,15 +32,15 @@ export default function EditFormDemanda() {
     if (!demandaData && documentoId) {
       fetchDemanda();
     }
-  }, [documentoId, getToken, demandaData]);
+  }, [documentoId, demandaData]);
 
   const handleEditDemanda = async (anexos, razonEdicion) => {
-    const token = getToken();
-    if (documentoId && token) {
+  
+    if (documentoId) {
       try {
-        await updateAnexos(token, documentoId, anexos, razonEdicion);
+        await updateAnexos(documentoId, anexos, razonEdicion);
         showSnackbar('Registro actualizado con éxito', 'success');
-        const sello = await getSello(token, documentoId);
+        const sello = await getSello(documentoId);
         var blob = new Blob([sello], { type: "application/pdf" });
         let link = document.createElement("a");
         link.href = window.URL.createObjectURL(blob);

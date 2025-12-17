@@ -1,11 +1,9 @@
 import axios from "../../../api/axiosConfig";
 
-export const findAll = async (token, page = 0, size = 25, sort = 'estado,nombre') => {
+export const findAll = async (page = 0, size = 25, sort = 'estado,nombre') => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
+           
             params: {
                 page,
                 size,
@@ -20,17 +18,14 @@ export const findAll = async (token, page = 0, size = 25, sort = 'estado,nombre'
     }
 };
 
-export const create = async (token, data, photo) => {
+export const create = async (data, photo) => {
     try {
         const formData = new FormData();
         formData.append('sede', JSON.stringify(data));
         formData.append('photo', photo);
 
         const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'multipart/form-data'
-            },
+            
         });
 
         return response.data;
@@ -41,18 +36,13 @@ export const create = async (token, data, photo) => {
 };
 
 
-export const update = async (token, data, photo) => {
+export const update = async (data, photo) => {
     try {
         const formData = new FormData();
         formData.append('sede', JSON.stringify(data));
         formData.append('photo', photo);
 
         const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'multipart/form-data'
-            },
-
         });
         return response.data;
     } catch (error) {
@@ -61,12 +51,10 @@ export const update = async (token, data, photo) => {
     }
 };
 
-export const remove = async (token, id) => {
+export const remove = async (id) => {
     try {
         const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
+           
         });
 
         return response.data;
@@ -76,13 +64,10 @@ export const remove = async (token, id) => {
     }
 };
 
-export const fetchById = async (token, id) => {
+export const fetchById = async (id) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
+           
         });
         return response.data;
     } catch (error) {
@@ -91,12 +76,9 @@ export const fetchById = async (token, id) => {
     }
 };
 
-export const fetchSedesDomicilio = async (token, page = 0, size = 25, sort = '') => {
+export const fetchSedesDomicilio = async (page = 0, size = 25, sort = '') => {
     try {
         const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/sedes/domicilios`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
             params: {
                 page,
                 size,

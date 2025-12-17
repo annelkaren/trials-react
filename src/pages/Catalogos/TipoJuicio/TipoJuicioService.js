@@ -33,13 +33,11 @@ export const getAllTipoJuicio = async (token) => {
     }
   }
 
-  export const getAllTipoJuicioDemandasHijos = async (token, tipoJuicioPadreId) => {
+  export const getAllTipoJuicioDemandasHijos = async (tipoJuicioPadreId) => {
     try {
       const url = urlJuicios +  `/${tipoJuicioPadreId}/juicios`;
       const response = await axios.get( url, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+
       });
       
       return response.data;
@@ -49,14 +47,12 @@ export const getAllTipoJuicio = async (token) => {
     }
   }
 
-  export const fetchTipoJuicioByMateria = async (token, materiaId) => {
+  export const fetchTipoJuicioByMateria = async (materiaId) => {
     try {
         const response = await axios.get(
             `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipojuicio/materias/${materiaId}/tipojuicio`, 
             {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+              
             }
         );
         return response.data;

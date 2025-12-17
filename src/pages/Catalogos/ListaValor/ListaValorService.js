@@ -1,11 +1,8 @@
 import axios from "../../../api/axiosConfig";
 
-export const findAll = async (token, page = 0, size = 25, sort = '') => {
+export const findAll = async (page = 0, size = 25, sort = '') => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
             params: {
                 page,
                 size,
@@ -52,12 +49,9 @@ export const update = async (token, data) => {
     }
 };
 
-export const remove = async (token, id) => {
+export const remove = async (id) => {
     try {
         const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/listavalor/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
         });
 
         return response.data;

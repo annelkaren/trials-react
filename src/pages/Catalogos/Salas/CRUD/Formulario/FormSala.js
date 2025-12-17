@@ -15,7 +15,7 @@ import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import ConfirmationExit from '../../../../../components/Alert/ConfirmationExit';
 
-const FormSala = ({ token, onAdd, onEdit }) => {
+const FormSala = ({  onAdd, onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const [isEdit, setJuzEdit] = useState({
@@ -65,11 +65,11 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onEdit, token]);
+  }, [onEdit]);
 
   const getById = async () => {
     try {
-      const sala = await fetchSalasById(token, onEdit.id);
+      const sala = await fetchSalasById(onEdit.id);
 
       setFormData({
         id: sala.id,
@@ -114,7 +114,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const loadBloques = async () => {
     try {
-      const bloques = await findAllBloques(token);
+      const bloques = await findAllBloques();
       setBloques(bloques || []);
     } catch (error) {
       console.log("Error al obtener los bloques");
@@ -123,7 +123,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await fetchJuzgadosAutocomplete(token, 0, 10, '', '');
+      const juzgados = await fetchJuzgadosAutocomplete(0, 10, '', '');
 
       setJuzgados(juzgados || []);
     } catch (error) {
@@ -161,10 +161,10 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
     try {
       if (formData.id) {
-        await update(token, formDataToSubmit);
+        await update(formDataToSubmit);
         showSnackbar('Registro actualizado con éxito', 'success');
       } else {
-        await create(token, formDataToSubmit);
+        await create(formDataToSubmit);
         showSnackbar('Registro guardado con éxito', 'success');
       }
 
@@ -214,7 +214,7 @@ const FormSala = ({ token, onAdd, onEdit }) => {
 
   const loadJueces = async (item) => {
     try {
-      const jueces = await fetchAllJueces(token, item);
+      const jueces = await fetchAllJueces(item);
       setJueces(jueces);
     } catch (error) {
       console.error('Error al obtener listado de jueces:', error);
