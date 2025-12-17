@@ -1,11 +1,11 @@
 import { Box, Button, FormControl, Grid, Paper, TextField } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
-import { getQrPorCasilla } from "./GeneradorEtiquetasService";
+import { getQrPorCasilla } from "shared/services/GeneradorEtiquetasService";
 
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { convertirExpediente } from "../../../shared/Util";
+import { convertirExpediente } from "shared/Util";
 
 const CanvasGeneradorEtiquetas = () => {
     const ROWS = 10;

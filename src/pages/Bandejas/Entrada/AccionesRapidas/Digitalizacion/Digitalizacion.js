@@ -1,6 +1,6 @@
 import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
 import { useState, useRef } from "react";
-import { createDocument } from "./DigitalizacionService";
+import { createDocument } from "shared/services/DigitalizacionService";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import Acciones from "../../../../../components/Acciones/Acciones";

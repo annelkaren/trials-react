@@ -5,11 +5,11 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
+import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../../../../shared/services/BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
-import { validateDisponibilidadSala } from "../BandejaAudienciasService";
+import { validateDisponibilidadSala } from "../../../../shared/services/BandejaAudienciasService";
 import CalendarComponent from "../../../../components/Calendario/calendario";
-import { checkDiaInhabil } from "../BandejaAudienciasService";
+import { checkDiaInhabil } from "../../../../shared/services/BandejaAudienciasService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 
 const FormularioAudiencia = () => {

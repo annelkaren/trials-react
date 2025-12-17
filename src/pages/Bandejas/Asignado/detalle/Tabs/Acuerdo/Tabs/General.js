@@ -1,9 +1,8 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, Paper,  Table, TableBody, TableCell, TableContainer, TableRow, TextField,  Typography } from "@mui/material";
 import { useState } from "react";
-import { getDocumento } from "../../../../../Oficios/BandejaOficiosService";
-
-import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
-import { downloadPdf } from "../../../../../../../shared/Util";
+import { getDocumento } from "shared/services/BandejaOficiosService";
+import StyledTableRow from "shared/css/StylesTablesRows";
+import { downloadPdf } from "shared/Util";
 
 const General = ({
     formData,

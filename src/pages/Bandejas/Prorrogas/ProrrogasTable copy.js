@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import text from "../../../assets/Glosario";
 import EditIcon from '@mui/icons-material/Edit';
 import { DataGrid, esES } from '@mui/x-data-grid';
-import { fetchProrrogasAll } from "./ProrrogasService";
+import { fetchProrrogasAll } from "../../../shared/services/ProrrogasService";
 import ProrrogaModal from "./ProrrogaModal";
 
 const ProrrogasTable = ({}) => {

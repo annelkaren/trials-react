@@ -5,10 +5,10 @@ import {
 import {  useEffect, useRef, useState } from "react";
 import TableBandejaAsignados from "./Grid/TableBandejaAsignados";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { fetchAsignados } from "./BandejaAsignadosService";
+import { fetchAsignados } from "shared/services/BandejaAsignadosService";
 import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import CloseIcon from "@mui/icons-material/Close";
-import { loadFromLocalStorage, saveInLocalStorage } from "../../../shared/LocalStorageUtils";
+import { loadFromLocalStorage, saveInLocalStorage } from "shared/LocalStorageUtils";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 import { useNavigate } from "react-router-dom";
 

@@ -13,9 +13,9 @@ import ApprovalIcon from "@mui/icons-material/Approval";
 import { useNavigate } from "react-router-dom";
 import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import StyledTableRow from "shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "../../../../shared/Util";
+import { downloadPdf } from "shared/Util";
 
 const TableBandejaOficios = ({
   bandejas,

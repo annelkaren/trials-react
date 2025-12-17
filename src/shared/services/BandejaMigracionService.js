@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios from "api/axiosConfig";
 const END_PONT_TURNAR_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/turnar";
 const END_PONT_MIGRAR_DOCS_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/migrarDocumentos";
 // Mapea columnas del Grid → campos de orden del backend

@@ -10,7 +10,7 @@ import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
 import { fetchDocumentosAndPiezas } from "../../../../../shared/services/CarpetaService";
-import { getDocumento } from "../../../Entrada/BandejaService";
+import { getDocumento } from "../../../../../shared/services/BandejaService";
 import { obtenerOficioCargado } from "../../../../Registro/Oficios/RegistroOficiosService";
 
 import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";

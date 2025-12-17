@@ -11,7 +11,7 @@ import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
 import texto from '../../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
-import { getDocumento, obtenerAcuerdoCargado } from "../../../Entrada/BandejaService";
+import { getDocumento, obtenerAcuerdoCargado } from "../../../../../shared/services/BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import { useNumAcuerdoContext } from "../../../../../components/Breadcrumb/NumAcuerdoContext";

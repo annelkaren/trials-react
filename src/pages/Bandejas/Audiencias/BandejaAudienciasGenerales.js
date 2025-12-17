@@ -1,12 +1,11 @@
 import { Box, Grid } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { fetchAudienciasGenerales } from "../../../shared/AudienciasService";
+import { fetchAudienciasGenerales, removeAudiencia } from "shared/services/AudienciasService";
 import BandejaAudienciaTable from "./BandejaAudienciaTable";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
-import { removeAudiencia } from "../../../shared/AudienciasService";
 import Acciones from "../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 const BandejaAudienciasGenerales = () => {

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { fetchListBandejaDevueltos } from "./BandejaDevueltosService";
+import { fetchListBandejaDevueltos } from "shared/services/BandejaDevueltosService";
 import { Box } from "@mui/material";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SearchInput from "../../../components/Search/SearchInput";
 import BandejaDevueltosTable from "./BandejaDevueltosTable";
-
 
 const BandejaDevueltos = () => {
     const [bandejaDevueltos, setBandejaDevueltos] = useState([]);

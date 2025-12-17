@@ -4,7 +4,7 @@ import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, Tab
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import { deleteParticipante } from "../../../BandejaAsignadosService";
+import { deleteParticipante } from "../../../../../../shared/services/BandejaAsignadosService";
 
 import ConfirmationDialog from "../../../../../../components/Alert/ConfirmationDialog";
 import { useNavigate } from 'react-router-dom';

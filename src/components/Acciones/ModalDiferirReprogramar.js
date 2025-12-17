@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Modal, Box, Typography, RadioGroup, FormControlLabel, Radio, Button } from "@mui/material";
-import { diferirAudiencia } from '../../shared/AudienciasService';
+import { diferirAudiencia } from 'shared/services/AudienciasService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, isTab, itemAsignado }) => {

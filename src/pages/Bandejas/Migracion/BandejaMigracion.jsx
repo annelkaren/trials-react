@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useDebounce from "../../../hooks/useDebounce";
-import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado } from "./BandejaMigracionService";
+import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado } from "shared/services/BandejaMigracionService";
 
 import { Box, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";

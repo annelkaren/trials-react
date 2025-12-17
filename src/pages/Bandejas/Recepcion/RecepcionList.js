@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
-import { fetchList } from "./BandejaService";
+import { fetchList } from "shared/services/BandejaRecepcionService";
 import RecepcionTable from "./RecepcionTable";
 import SearchInput from "../../../components/Search/SearchInput";
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";

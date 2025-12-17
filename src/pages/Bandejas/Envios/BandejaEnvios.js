@@ -1,6 +1,6 @@
 import { Box, Grid } from "@mui/material"
 import { useEffect, useState } from "react";
-import { fetchGetBandejaSalida, fetchGetMensajeros } from "./BandejaEnviosService";
+import { fetchGetBandejaSalida, fetchGetMensajeros } from "shared/services/BandejaEnviosService";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import TableBandejaEnvios from "./Grid/TableBandejaEnvios";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";

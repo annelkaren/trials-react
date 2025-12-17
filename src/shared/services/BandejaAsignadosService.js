@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 /**
  * Función para obtener todos los documentos asignados

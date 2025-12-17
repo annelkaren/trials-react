@@ -1,4 +1,4 @@
-import axios from "../../../api/axiosConfig";
+import axios from "api/axiosConfig";
 
 export const fetchList = async (page = 0, size = 10, sort = '', key = '', tipoEntrada
 ) => {

@@ -1,4 +1,5 @@
-import axios from "../api/axiosConfig"
+import axios from "api/axiosConfig";
+
 
 export const getAll = async () => {
   try {

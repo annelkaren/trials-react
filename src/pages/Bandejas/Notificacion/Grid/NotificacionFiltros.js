@@ -1,11 +1,10 @@
 import {  useState } from 'react';
 import {
   Button, MenuItem, Select, FormControl, InputLabel,
-  Grid, Typography, Box
-} from '@mui/material';
+  Grid, Typography, Box } from '@mui/material';
 import CrearLista from '../ModalesGrid/CrearLista';
-import { getReporteLista } from '../NotificacionService';
-import { downloadPdf } from '../../../../shared/Util';
+import { getReporteLista } from 'shared/services/NotificacionService';
+import { downloadPdf } from 'shared/Util';
 
 export default function NotificacionFiltros({
   tipo, setTipo, estado,

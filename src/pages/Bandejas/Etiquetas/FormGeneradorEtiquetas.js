@@ -3,7 +3,7 @@ import { useState } from "react";
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { getQRPrueba } from "./GeneradorEtiquetasService";
+import { getQRPrueba } from "shared/services/GeneradorEtiquetasService";
 
 const FormGeneradorEtiquetas = () => {
     const [formData, setFormData] = useState({

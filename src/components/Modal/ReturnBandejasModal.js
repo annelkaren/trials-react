@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchDevolverABandeja } from '../../pages/Bandejas/Devueltos/BandejaDevueltosService';
+import { fetchDevolverABandeja } from '../../shared/services/BandejaDevueltosService';
 const style = {
     position: 'absolute',
     top: '50%',

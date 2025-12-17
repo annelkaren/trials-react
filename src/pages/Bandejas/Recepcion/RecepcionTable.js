@@ -9,12 +9,12 @@ import RecepcionModal from '../../../components/ModalPersonalJuzgado/RecepcionMo
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import Recepcion from './Recepcion';
-import { fetchItemById } from './BandejaService';
-import StyledTableRow from '../../../shared/css/StylesTablesRows';
+import { fetchItemById } from 'shared/services/BandejaRecepcionService';
+import StyledTableRow from 'shared/css/StylesTablesRows';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { UpdateEstatusAnexos } from '../Entrada/BandejaService';
-import { movimientoPersonalJuzgado } from '../../../shared/services/DocumentoService';
-import { fetchFiltros } from '../Asignado/BandejaAsignadosService';
+import { UpdateEstatusAnexos } from 'shared/services/BandejaService';
+import { movimientoPersonalJuzgado } from 'shared/services/DocumentoService';
+import { fetchFiltros } from 'shared/services/BandejaAsignadosService';
 const RecepcionTable = ({
   bandejas,
   pageable,

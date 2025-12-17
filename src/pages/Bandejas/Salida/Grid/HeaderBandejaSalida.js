@@ -4,7 +4,7 @@ import { FormControl, Select, MenuItem, InputLabel,
 import { useNavigate } from "react-router-dom";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 
-import { fetchEncargadosCarrito } from "../../../../shared/services/PersonasService";
+import { fetchEncargadosCarrito } from "shared/services/PersonasService";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 

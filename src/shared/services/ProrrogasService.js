@@ -1,4 +1,4 @@
-import  axios from '../../../api/axiosConfig';
+import  axios from '../../api/axiosConfig';
 
 const OBTENER_SOLICITUDES_PRORROGAS = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/solicitudesProrrogas/listar";
 const ACTUALIZAR_ESTATUS_PRORROGAS = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/solicitudesProrrogas/estatusProrroga"

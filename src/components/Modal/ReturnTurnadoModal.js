@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
+import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../shared/services/BandejaRecepcionService';
 import { hasRole } from '../../shared/Util';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 const style = {

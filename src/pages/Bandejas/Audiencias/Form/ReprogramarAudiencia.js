@@ -5,7 +5,7 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import Acciones from "../../../../components/Acciones/Acciones";
-import {  getSalasAll, getTipoAudiencias, reprogramarAudiencia, getAgendaSala } from "../BandejaAudienciasService";
+import {  getSalasAll, getTipoAudiencias, reprogramarAudiencia, getAgendaSala } from "../../../../shared/services/BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
 import CalendarComponent from "../../../../components/Calendario/calendario";
 

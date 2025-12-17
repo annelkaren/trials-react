@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  IconButton,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  Button,
-  Box,
-  Typography
-} from "@mui/material";
+import { IconButton, Dialog, DialogActions, DialogContent, Button, Box, Typography } from "@mui/material";
 import CloseIcon from '@mui/icons-material/Close';
 
 const ConfirmAndDownloadListaModal = ({ open, onClose, onConfirm, numRegistros }) => {

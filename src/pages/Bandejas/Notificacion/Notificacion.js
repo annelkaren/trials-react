@@ -4,12 +4,12 @@ import NotificacionTable from "./Grid/NotificacionTable";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import SearchInput from "../../../components/Search/SearchInput";
-import { findAll, getReporteLista } from './NotificacionService';
+import { findAll, getReporteLista } from 'shared/services/NotificacionService';
 import NotificacionFiltros from './Grid/NotificacionFiltros';
 import ConfirmAndDownloadListaModal from "./ModalesGrid/ConfirmAndDownloadListaModal";
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import { useLocation } from 'react-router-dom';
-import { downloadPdf } from '../../../shared/Util';
+import { downloadPdf } from 'shared/Util';
 
 const Notificacion = () => {
     const [notificacionData, setNotificacionData] = useState([]);

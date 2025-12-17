@@ -11,9 +11,9 @@ import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 //Modulos acciones rapidas
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchEntradasConFiltros, getDocumento } from "../BandejaService";
+import { fetchEntradasConFiltros, getDocumento } from "shared/services/BandejaService";
 import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
-import { downloadPdf, hasPermission, hasRole } from "../../../../shared/Util";
+import { downloadPdf, hasPermission, hasRole } from "shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";

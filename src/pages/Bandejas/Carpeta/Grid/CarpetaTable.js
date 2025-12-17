@@ -4,10 +4,10 @@ import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
 import { getCaratula, getSello } from '../../../Registro/Demanda/DemandaService';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { downloadPdf } from '../../../../shared/Util';
+import { downloadPdf } from 'shared/Util';
 import TableMovimientos from '../../../../components/Table/TableMovimientos';
 import useDebounce from '../../../../hooks/useDebounce';
-import { fetchHistorialRegistrosConFiltros } from '../CarpetaService';
+import { fetchHistorialRegistrosConFiltros } from 'shared/services/CarpetaService';
 
 const CarpetaTable = () => {
     // Estado de tabla

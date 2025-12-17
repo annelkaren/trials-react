@@ -5,13 +5,13 @@ import {
   IconButton, Grid, InputLabel, FormControl
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { getCorreoByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
-import { getTipoNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
-import { getDomicilioByPersonaDocumentoId } from '../../pages/Bandejas/Asignado/NotificacionesService';
+import { getCorreoByPersonaDocumentoId } from '../../shared/services/NotificacionesService';
+import { getTipoNotificacion } from '../../shared/services/NotificacionesService';
+import { getDomicilioByPersonaDocumentoId } from '../../shared/services/NotificacionesService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchEstados } from '../../shared/services/EstadosService';
 import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService';
-import { createNotificacion } from '../../pages/Bandejas/Asignado/NotificacionesService';
+import { createNotificacion } from '../../shared/services/NotificacionesService';
 import { useNavigate } from 'react-router-dom';
 import MapaGoogle from '../MapaGoogle/MapaGoogle';
 const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) => {

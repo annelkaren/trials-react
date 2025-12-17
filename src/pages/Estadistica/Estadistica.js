@@ -7,7 +7,7 @@ import WomanIcon from '@mui/icons-material/Woman';
 import HeartBrokenIcon from '@mui/icons-material/HeartBroken';
 import {  useEffect, useState } from "react";
 import GenericModal from "../../components/Modal/Modal";
-import { getAll, getReporte } from "../../shared/ReportesService";
+import { getAll, getReporte } from "../../shared/services/ReportesService";
 import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Estadistica = () => {

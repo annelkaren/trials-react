@@ -1,4 +1,4 @@
-import axios from "../../../api/axiosConfig";
+import axios from "api/axiosConfig";
 
 export const fetchGetMensajeros = async () => {
     try {

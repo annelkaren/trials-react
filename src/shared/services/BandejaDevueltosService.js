@@ -1,4 +1,4 @@
-import axios from "../../../api/axiosConfig";
+import axios from "../../api/axiosConfig";
 
 const urlGetBandejaDevueltos = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/devueltos/ocp";
 const urlPostDevueltos = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/devolver/bandejas";

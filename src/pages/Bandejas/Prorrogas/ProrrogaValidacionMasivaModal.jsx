@@ -5,7 +5,7 @@ import {
     InputLabel, Table, TableBody, TableCell, TableHead, TableRow
 } from '@mui/material';
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { fetchValidarProrroga } from './ProrrogasService';
+import { fetchValidarProrroga } from 'shared/services/ProrrogasService';
 
 
 const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {

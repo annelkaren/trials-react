@@ -20,7 +20,7 @@ import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { hasRole } from "../../../../shared/Util";
 import { fetchPersonalTurnado } from "../../../../shared/services/PersonasService";
-import { fetchFiltros } from "../BandejaAsignadosService";
+import { fetchFiltros } from "../../../../shared/services/BandejaAsignadosService";
 import { loadFromLocalStorage, saveInLocalStorage } from "../../../../shared/LocalStorageUtils";
 const TableBandejaAsignados = forwardRef(({
   bandeja,

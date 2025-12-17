@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Button, Grid, TextField } from '@mui/material';
 import GenericModal from '../../../components/Modal/Modal';
-import { fetchListaEstrado } from '../Entrada/BandejaService';
+import { fetchListaEstrado } from '../../../shared/services/BandejaService';
 import ListaEstradoTable from "./ListaEstradoTable";
 import SearchInput from "../../../components/Search/SearchInput"
-import { getListaEstrado } from '../../../shared/services/ListaEstradoService';
+import { getListaEstrado } from 'shared/services/ListaEstradoService';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 
 const ListaEstrado = () => {

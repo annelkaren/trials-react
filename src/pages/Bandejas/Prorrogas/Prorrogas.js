@@ -6,7 +6,7 @@ import RefreshButton from '../../../components/Button/RefreshButton';
 import ProrrogasTable from './ProrrogasTable';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import ProrrogaValidacionMasivaModal from './ProrrogaValidacionMasivaModal';
-import { fetchProrrogasAll } from './ProrrogasService';
+import { fetchProrrogasAll } from 'shared/services/ProrrogasService';
 import SearchInput from '../../../components/Search/SearchInput';
 import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const Prorrogas = () => {

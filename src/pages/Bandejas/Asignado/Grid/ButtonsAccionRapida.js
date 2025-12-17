@@ -9,7 +9,7 @@ import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal"
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
-import { fetchSolicitarProrroga } from "../BandejaAsignadosService";
+import { fetchSolicitarProrroga } from "../../../../shared/services/BandejaAsignadosService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const ButtonsAccionRapida = ({

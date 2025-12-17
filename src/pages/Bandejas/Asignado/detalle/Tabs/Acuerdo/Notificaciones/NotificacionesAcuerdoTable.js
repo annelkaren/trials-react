@@ -6,7 +6,7 @@ import Acciones from "../../../../../../../components/Acciones/Acciones";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchGetAcuerdo, fetchNotificacionesAcuerdo } from "../AcuerdoService";
-import { obtenerAcuerdoCargado } from "../../../../../Entrada/BandejaService";
+import { obtenerAcuerdoCargado } from "../../../../../../../shared/services/BandejaService";
 import RefreshButton from "../../../../../../../components/Button/RefreshButton";
 import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
 import { downloadPdf } from "../../../../../../../shared/Util";

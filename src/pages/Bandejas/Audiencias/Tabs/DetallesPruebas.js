@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { fetchAudienciasPruebas } from '../../../../shared/AudienciasService';
+import { fetchAudienciasPruebas } from 'shared/services/AudienciasService';
 import TablaDetallesPruebas from './Tables/TablaDetallesPruebas';
 
 const DetallesPruebas = ({ item, isConsulta, rows }) => {

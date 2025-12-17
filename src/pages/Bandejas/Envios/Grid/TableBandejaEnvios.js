@@ -4,7 +4,7 @@ import Glosario from "../../../../assets/Glosario";
 import { downloadPdf, hasRole } from "../../../../shared/Util";
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import {  useEffect, useState } from "react";
-import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "../BandejaEnviosService";
+import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "shared/services/BandejaEnviosService";
 import ModalCambioEstatusEnvios from "./ModalCambioEstatusEnvios";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ModalDigitalizacionOCP from "./ModalDigitalizacionOCP";
@@ -12,7 +12,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import SendIcon from '@mui/icons-material/Send';
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import StyledTableRow from "shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const TableBandejaEnvios = ({
