@@ -2,7 +2,7 @@ import {Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, Tabl
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import StyledTableRow from 'shared/css/StylesTablesRows';
 
 const BloqueTable = ({
   bloques,

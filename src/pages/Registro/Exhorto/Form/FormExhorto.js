@@ -16,8 +16,8 @@ import {
   useSnackbar,
 } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
-import { sendExhorto } from "../ExhortoService.js";
-import { getSello } from "../../Demanda/DemandaService.js";
+import { sendExhorto } from "../../../../shared/services/ExhortoService.js";
+import { getSello } from "../../../../shared/services/DemandaService.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";

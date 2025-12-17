@@ -3,7 +3,7 @@ import {  useEffect, useState } from "react";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { Autocomplete, Button, FormControl, Grid, TextField, Typography } from "@mui/material";
-import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "./formularioMigracionService";
+import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "../../../shared/services/formularioMigracionService";
 
 const FormularioMigracion = () => {
     const [errorMessages, setErrorMessages] = useState([]);

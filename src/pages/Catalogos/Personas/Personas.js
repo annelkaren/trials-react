@@ -2,7 +2,7 @@
 import  { useEffect, useState } from 'react';
 import PersonasTable from './CRUD/PersonasTable';
 import SearchInput from "../../../components/Search/SearchInput"
-import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from './PersonasService';
+import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from 'shared/services/PersonasService';
 import { Box, Button, Grid, TextField, Typography } from '@mui/material';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import { useNavigate } from 'react-router-dom';

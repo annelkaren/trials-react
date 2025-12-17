@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { findAll, remove } from './BloqueService';
+import { findAll, remove } from 'shared/services/BloqueService';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';

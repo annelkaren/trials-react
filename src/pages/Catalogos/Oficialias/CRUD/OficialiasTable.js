@@ -3,7 +3,7 @@ import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, Tab
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
 import CheckIcon from '@mui/icons-material/Check'; 
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import StyledTableRow from 'shared/css/StylesTablesRows';
 
 const OficialiasTable = ({
   oficialias,

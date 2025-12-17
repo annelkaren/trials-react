@@ -1,4 +1,4 @@
-import axios from "../../../api/axiosConfig";
+import axios from "api/axiosConfig";
 // Función para obtener todas las salas
 export const fetchSalas = async (page = 0, size = 10, sort = '', nombre = '') => {
   try {

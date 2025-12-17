@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Grid, Button } from '@mui/material';
 
-import { getAllTipoJuicio } from './DemandaService';
+import { getAllTipoJuicio } from '../../../shared/services/DemandaService';
 import DemandaTable from './Grid/DemandaTable';
 import SearchInput from '../../../components/Search/SearchInput';
 import { useNavigate } from 'react-router-dom';

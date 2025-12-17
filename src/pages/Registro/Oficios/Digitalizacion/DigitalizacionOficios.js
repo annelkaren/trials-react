@@ -4,7 +4,7 @@ import { Grid, Tab, Tabs } from "@mui/material";
 
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../RegistroOficiosService";
+import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../../../../shared/services/RegistroOficiosService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 import DigitalizarAcuseModal from "../../../../components/Modal/ModalDigitalizacionAcuse";

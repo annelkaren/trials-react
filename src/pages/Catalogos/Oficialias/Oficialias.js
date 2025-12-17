@@ -1,6 +1,6 @@
 import  { useEffect, useState } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
-import { fetchOficialias, deleteOficialia, updateOficialia } from './OficialiasService';
+import { fetchOficialias, deleteOficialia, updateOficialia } from 'shared/services/OficialiasService';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';

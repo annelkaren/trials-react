@@ -1,7 +1,7 @@
 import  { useEffect, useState } from 'react';
 import { Autocomplete, FormControl, FormControlLabel, FormHelperText,
     Grid, TextField, Checkbox } from '@mui/material';
-import { create, fetchById, update } from '../BloqueService';
+import { create, fetchById, update } from 'shared/services/BloqueService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';

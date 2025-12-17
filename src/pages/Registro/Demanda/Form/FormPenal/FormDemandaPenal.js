@@ -6,7 +6,7 @@ import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
+import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../../../../shared/services/DemandaService";
 
 import { onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import { downloadPdf } from "../../../../../shared/Util";

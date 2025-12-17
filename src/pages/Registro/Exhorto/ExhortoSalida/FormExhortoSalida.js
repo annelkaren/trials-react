@@ -6,7 +6,7 @@ import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAle
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal.js";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
-import { fetchInstitucionesAutoComplete } from "../../../Catalogos/Instituciones/institucionService.js";
+import { fetchInstitucionesAutoComplete } from "../../../../shared/services/institucionService.js";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import { createExhortoSalida } from "../../../../shared/services/DocumentoService";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";

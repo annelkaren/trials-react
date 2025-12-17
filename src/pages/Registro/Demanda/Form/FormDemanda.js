@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
-import { addDocumento, getSello } from "../DemandaService";
+import { addDocumento, getSello } from "../../../../shared/services/DemandaService";
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";

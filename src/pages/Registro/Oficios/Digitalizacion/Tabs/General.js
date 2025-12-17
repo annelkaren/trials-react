@@ -1,5 +1,5 @@
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
-import { fetchInstitucionesAutoComplete } from "../../../../Catalogos/Instituciones/institucionService";
+import { fetchInstitucionesAutoComplete } from "../../../../../shared/services/institucionService";
 import FormInstitucion from "../../../../Catalogos/Instituciones/Form/FormInstitucion";
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useEffect, useRef, useState } from "react";

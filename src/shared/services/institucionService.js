@@ -1,4 +1,4 @@
-import axios from "../../../api/axiosConfig";
+import axios from "api/axiosConfig";
 export const fetchInstituciones = async (page = 0, size = 10, sort = '', nombre = '') => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, {

@@ -5,12 +5,12 @@ import {
   FormHelperText, Checkbox, Autocomplete
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { fetchSalasById, findAllBloques } from '../../SalasService';
+import { fetchSalasById, findAllBloques } from '../../../../../shared/services/SalasService';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { create, update } from '../../SalasService';
+import { create, update } from '../../../../../shared/services/SalasService';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchAllJueces } from '../../../Personas/PersonasService';
-import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
+import { fetchAllJueces } from 'shared/services/PersonasService';
+import { fetchJuzgadosAutocomplete } from 'shared/services/JuzgadosService';
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import ConfirmationExit from '../../../../../components/Alert/ConfirmationExit';

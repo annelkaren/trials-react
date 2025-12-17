@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import Acciones from '../../../components/Acciones/Acciones';
-import { createPeriodos, getEventosGenerales, getEventosOficialiaComun, deleteEventoById, editarEventoPeriodo } from '../../../shared/services/EventoService';
+import { createPeriodos, getEventosGenerales, getEventosOficialiaComun, deleteEventoById, editarEventoPeriodo } from 'shared/services/EventoService';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';

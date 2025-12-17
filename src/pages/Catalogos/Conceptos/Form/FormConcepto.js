@@ -8,11 +8,11 @@ import Acciones from '../../../../components/Acciones/Acciones';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { fetchMaterias } from '../../Materias/MateriasService';
-import { fetchTipoJuicioByMateria } from '../../TipoJuicio/TipoJuicioService';
+import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { createConceptos } from '../ConceptoService';
-import { findByConceptoId } from '../ConceptoService';
-import { updateConceptos } from '../ConceptoService';
+import { createConceptos } from 'shared/services/ConceptoService';
+import { findByConceptoId } from 'shared/services/ConceptoService';
+import { updateConceptos } from 'shared/services/ConceptoService';
 
 export default function FormConcepto({ onAdd, onEdit }) {
     const navigate = useNavigate();

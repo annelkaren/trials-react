@@ -1,4 +1,4 @@
-import axios from '../../../api/axiosConfig';
+import axios from 'api/axiosConfig';
 const SORT_FIELD_MAP = {
   folio: "folio",
   expediente: "expediente",

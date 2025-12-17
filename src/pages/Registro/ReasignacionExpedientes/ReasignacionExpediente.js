@@ -1,11 +1,11 @@
 import { Alert, AlertTitle, Autocomplete,  Button,  FormControl, Grid, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { fetchJuzgadoAllByEstatusInactiveOrActive } from "../../../shared/services/JuzgadosService";
+import { fetchJuzgadoAllByEstatusInactiveOrActive } from "shared/services/JuzgadosService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
+import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { fetchReactivacionExpediente, fetchReasignarExpediente } from "./ReasignacionExpedienteService";
+import { fetchReactivacionExpediente, fetchReasignarExpediente } from "shared/services/ReasignacionExpedienteService";
 
 const ReasignacionExpediente = () => {
     const [errorMessages, setErrorMessages] = useState([]);

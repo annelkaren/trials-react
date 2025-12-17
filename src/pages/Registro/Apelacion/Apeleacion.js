@@ -5,11 +5,11 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import FormApelacion from "./Form/FormApelacion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../../shared/services/CarpetaService';
+import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from 'shared/services/CarpetaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { createApelacion } from "./ApelacionService"; 
-import { getSello } from "../Demanda/DemandaService";
-import { convertirExpediente } from "../../../shared/Util";
+import { createApelacion } from "shared/services/ApelacionService"; 
+import { getSello } from "../../../shared/services/DemandaService";
+import { convertirExpediente } from "shared/Util";
 
 export default function Apelacion() {
   const { showSnackbar } = useSnackbar();

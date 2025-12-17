@@ -1,6 +1,6 @@
 import  { useEffect, useState } from 'react';
 import SalaTable from './CRUD/SalaTable';
-import { fetchSalas, deleteSalas } from './SalasService';
+import { fetchSalas, deleteSalas } from 'shared/services/SalasService';
 
 import { Box, Grid } from '@mui/material';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';

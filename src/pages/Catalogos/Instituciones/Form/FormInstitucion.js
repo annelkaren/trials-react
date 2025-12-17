@@ -2,12 +2,12 @@ import { Checkbox, FormControl, FormControlLabel, FormHelperText, Grid, InputLab
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { fetchEstados, fetchMunicipiosByEstadoId } from "../../../../shared/services/EstadosService";
+import { fetchEstados, fetchMunicipiosByEstadoId } from "shared/services/EstadosService";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { create, fetchById, update } from "../institucionService";
+import { create, fetchById, update } from "shared/services/institucionService";
 import Acciones from "../../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { formatPhoneCelNumbers } from "../../../../shared/Util";
+import { formatPhoneCelNumbers } from "shared/Util";
 
 const FormInstitucion = forwardRef(({ onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
     const navigate = useNavigate();

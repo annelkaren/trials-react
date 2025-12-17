@@ -1,7 +1,7 @@
 import {  useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
 import { fetchTipoAudienciasAutocomplete } from "shared/services/TipoAudienciasService";
-import { fetchSalasbyJuzgado } from "../../../Catalogos/Salas/SalasService";
+import { fetchSalasbyJuzgado } from "../../../../shared/services/SalasService";
 import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "shared/services/AudienciasService";
 import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
 import { fetchDesahogoAudiencias } from "shared/services/DesahogoAudienciaService";

@@ -4,8 +4,8 @@ import {
   Select, InputLabel, FormControl, Autocomplete, FormLabel,
   Typography, Checkbox, FormControlLabel
 } from '@mui/material';
-import { addOficialia, updateOficialia, fetchOficialiasById } from '../../OficialiasService';
-import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService';
+import { addOficialia, updateOficialia, fetchOficialiasById } from '../../../../../shared/services/OficialiasService';
+import { fetchSedesDomicilio } from '../../../../../shared/services/SedeService';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { fetchTipoOficialia } from '../../../../../shared/services/TipoOficialiaService';
 import { fetchMaterias } from '../../../Materias/MateriasService';

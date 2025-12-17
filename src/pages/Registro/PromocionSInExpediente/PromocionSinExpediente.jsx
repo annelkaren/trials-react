@@ -9,7 +9,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "./PromocionService";
+import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "../../../shared/services/PromocionService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';

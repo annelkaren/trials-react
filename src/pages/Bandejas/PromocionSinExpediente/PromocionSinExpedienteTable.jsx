@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
-import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion } from "../../Registro/PromocionSInExpediente/PromocionService";
+import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion } from "../../../shared/services/PromocionService";
 import useDebounce from "../../../hooks/useDebounce";
 import {  Tooltip } from "@mui/material";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";

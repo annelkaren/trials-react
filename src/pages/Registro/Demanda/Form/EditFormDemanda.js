@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import FormDemanda from "./FormDemanda";
 import { useLocation } from "react-router-dom";
-import { getDemandaById, updateAnexos } from "../DemandaService";
+import { getDemandaById, updateAnexos } from "../../../../shared/services/DemandaService";
 
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
-import { getSello } from "../DemandaService";
+import { getSello } from "../../../../shared/services/DemandaService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 export default function EditFormDemanda() {

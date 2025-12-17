@@ -3,7 +3,7 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Editor } from '@tinymce/tinymce-react';
 import { useRef } from "react";
-import { obtenerOficioCargado, obtenerAcuseCargado } from "../../RegistroOficiosService";
+import { obtenerOficioCargado, obtenerAcuseCargado } from "../../../../../shared/services/RegistroOficiosService";
 
 import { downloadPdf } from "../../../../../shared/Util";
 

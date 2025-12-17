@@ -1,6 +1,6 @@
 import { Autocomplete, Divider, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
-import { getJuecesByJuzgado } from "../../../DemandaService";
+import { getJuecesByJuzgado } from "../../../../../../shared/services/DemandaService";
 
 import Anexo from "../../RegistrosDemanda/Anexo";
 

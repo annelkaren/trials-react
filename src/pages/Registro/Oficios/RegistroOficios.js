@@ -4,13 +4,13 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { fetchInstitucionesAutoComplete } from "../../Catalogos/Instituciones/institucionService";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
+import { fetchInstitucionesAutoComplete } from "shared/services/institucionService";
+import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion";
-import { generarFolio } from "./RegistroOficiosService";
+import { generarFolio } from "shared/services/RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
+import { fetchJuzgadosAutocomplete } from "shared/services/JuzgadosService";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 
 const RegistroOficios = () => {

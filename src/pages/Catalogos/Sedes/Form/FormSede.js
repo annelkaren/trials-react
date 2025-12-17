@@ -8,15 +8,15 @@ import {
     Button,
     Card
 } from '@mui/material';
-import { create, fetchById, update } from '../SedeService';
+import { create, fetchById, update } from 'shared/services/SedeService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../shared/services/EstadosService';
-import { fetchDistritos } from '../../../../shared/services/DistritosService';
+import { fetchEstados, fetchMunicipiosByEstadoId } from 'shared/services/EstadosService';
+import { fetchDistritos } from 'shared/services/DistritosService';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import { formatPhoneCelNumbers } from '../../../../shared/Util';
+import { formatPhoneCelNumbers } from 'shared/Util';
 import LaunchIcon from '@mui/icons-material/Launch';
 const FormSede = ({  onAdd, onEdit }) => {
     const fileInputRef = useRef(null);

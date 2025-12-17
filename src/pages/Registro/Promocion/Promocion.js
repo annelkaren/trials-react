@@ -6,7 +6,7 @@ import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormEx
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
 import { addPromocion } from '../../../shared/services/DocumentoService';
-import { getSello } from '../Demanda/DemandaService';
+import { getSello } from '../../../shared/services/DemandaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { convertirExpediente, hasRole } from "../../../shared/Util";
 import { useNavigate } from 'react-router-dom';

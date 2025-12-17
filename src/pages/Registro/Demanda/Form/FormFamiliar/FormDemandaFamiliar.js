@@ -7,9 +7,9 @@ import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvi
 import { validateCurp } from "../../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
-import { addDocumento } from "../../DemandaService";
-import { getAllTipoJuicioDemandasHijos } from "../../../../Catalogos/TipoJuicio/TipoJuicioService";
-import { getSello } from "../../DemandaService";
+import { addDocumento } from "../../../../../shared/services/DemandaService";
+import { getAllTipoJuicioDemandasHijos } from "shared/services/TipoJuicioService";
+import { getSello } from "../../../../../shared/services/DemandaService";
 import Acciones from "../../../../../components/Acciones/Acciones";
 import Glosario from "../../../../../assets/Glosario";
 import { formatPhoneCelNumbers } from "../../../../../shared/Util";

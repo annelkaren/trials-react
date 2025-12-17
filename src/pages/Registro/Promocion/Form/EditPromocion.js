@@ -8,7 +8,7 @@ import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { updateAnexos, fetchInfoPromocion } from '../../../../shared/services/DocumentoService';
 import { useLocation, useNavigate } from "react-router-dom";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import { getSello } from "../../Demanda/DemandaService";
+import { getSello } from "../../../../shared/services/DemandaService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 export default function EditPromocion() {

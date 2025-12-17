@@ -3,11 +3,11 @@ import { TextField, Grid, FormHelperText, FormControlLabel, MenuItem, Select, In
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService'; 
+import { fetchSedesDomicilio } from '../../../../../shared/services/SedeService'; 
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
+import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 

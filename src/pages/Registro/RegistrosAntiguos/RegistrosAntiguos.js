@@ -1,6 +1,6 @@
 import  { useState,  useRef } from "react";
 import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
-import { getSello } from "../Demanda/DemandaService";
+import { getSello } from "../../../shared/services/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
 
 import {  useNavigate } from "react-router-dom";
@@ -23,7 +23,7 @@ import {
   initialDemandadoMoral,
 } from "../Demanda/Form/RegistrosDemanda/DemandaUtils/initialStates";
 import DigitalizarDemanda from "./DigitalizarDemanda";
-import { createDemandaAntigua } from "../Demanda/DemandaService";
+import { createDemandaAntigua } from "../../../shared/services/DemandaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import Acciones from "../../../components/Acciones/Acciones";
 

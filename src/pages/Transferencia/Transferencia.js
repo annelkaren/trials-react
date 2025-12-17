@@ -3,15 +3,11 @@ import { Typography } from "@mui/material";
 import FormTransferencia from './Form/FormTransferencia';
 import Acciones from '../../components/Acciones/Acciones';
 import ConfirmationModal from '../../components/Modal/ConfirmationModal';
-
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateFields } from '../../components/Alert/ValidationRequired/validationRequired';
-import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
-import { fetchTransferencia } from './TransferenciaService';
-import { updateTransferencia } from './TransferenciaService';
-import { downloadTransferencia } from './TransferenciaService';
+import { fetchPersonalTurnado } from 'shared/services/PersonasService';
+import { fetchTransferencia,downloadTransferencia, updateTransferencia } from 'shared/services/TransferenciaService';
 import { useNavigate } from "react-router-dom";
-
 
 const Transferencia = () =>{
    

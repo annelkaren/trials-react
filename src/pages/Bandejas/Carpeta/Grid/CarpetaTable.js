@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
-import { getCaratula, getSello } from '../../../Registro/Demanda/DemandaService';
+import { getCaratula, getSello } from '../../../../shared/services/DemandaService';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { downloadPdf } from 'shared/Util';
 import TableMovimientos from '../../../../components/Table/TableMovimientos';

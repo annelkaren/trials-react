@@ -11,7 +11,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import text from "../../../../assets/Glosario";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useNavigate } from "react-router-dom";
-import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
+import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../../shared/services/RegistroOficiosService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";

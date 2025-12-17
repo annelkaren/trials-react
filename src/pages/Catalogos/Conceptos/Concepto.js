@@ -6,10 +6,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
 import ConceptoTable from './Grid/ConceptoTable';
 import SearchInput from '../../../components/Search/SearchInput';
-import { getConceptos } from './ConceptoService';
+import { getConceptos,deleteConcepto, updateStatusConcepto } from 'shared/services/ConceptoService';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
-import { updateStatusConcepto } from './ConceptoService';
-import { deleteConcepto } from './ConceptoService';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 
 export default function Concepto() {

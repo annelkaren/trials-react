@@ -11,7 +11,7 @@ import ModalDigitalizacionOCP from "./ModalDigitalizacionOCP";
 import DownloadIcon from '@mui/icons-material/Download';
 import SendIcon from '@mui/icons-material/Send';
 import ApprovalIcon from "@mui/icons-material/Approval";
-import { obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
+import { obtenerOficioCargado } from "../../../../shared/services/RegistroOficiosService";
 import StyledTableRow from "shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 

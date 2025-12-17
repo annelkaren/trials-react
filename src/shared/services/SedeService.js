@@ -1,4 +1,4 @@
-import axios from "../../../api/axiosConfig";
+import axios from "api/axiosConfig";
 
 export const findAll = async (page = 0, size = 25, sort = 'estado,nombre') => {
     try {

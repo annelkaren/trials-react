@@ -80,3 +80,4 @@ export const getAllTipoJuicio = async (token) => {
         throw error;
     }
   };
+

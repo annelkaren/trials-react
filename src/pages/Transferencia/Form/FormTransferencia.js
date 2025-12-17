@@ -1,20 +1,7 @@
 import  { useState, useEffect } from "react";
 import {
-  TextField,
-  Divider,
-  FormHelperText,
-  FormControl,
-  Typography,
-  Grid,
-  Select,
-  MenuItem,
-  Box,
-  Table,
-  TableContainer,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow
+  TextField, Divider, FormHelperText, FormControl, Typography, Grid,
+  Select, MenuItem, Box, Table, TableContainer, TableBody, TableCell, TableHead, TableRow
 } from "@mui/material";
 
 export default function FormTransferencia({personalTurnadoOptions, transferencia, setTransferencia, errors, isDisabled}) {

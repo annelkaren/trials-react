@@ -2,7 +2,7 @@ import { Box, Grid } from "@mui/material"
 import RefreshButton from "../../../components/Button/RefreshButton"
 import SearchInput from "../../../components/Search/SearchInput"
 import { useEffect, useState } from "react";
-import { fetchInstituciones, remove } from "./institucionService";
+import { fetchInstituciones, remove } from "shared/services/institucionService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import InstitucionesTable from "./Grid/InstitucionTable";
 import { Link, useNavigate } from 'react-router-dom';

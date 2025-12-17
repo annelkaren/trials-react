@@ -4,16 +4,16 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
-import { fetchSalas } from '../../../shared/services/JuzgadosService';
-import { fetchTribunales } from '../../Catalogos/Instituciones/institucionService';
-import { fetchCatalogos } from "../../../shared/services/CarpetaService";
-import { fetchNumeroPieza } from "../../../shared/services/CarpetaService";
-import { addAmparo, getCaratulaPieza } from '../../../shared/services/DocumentoService';
+import { fetchCarpetaActorDemandado } from 'shared/services/CarpetaService';
+import { fetchSalas } from 'shared/services/JuzgadosService';
+import { fetchTribunales } from 'shared/services/institucionService';
+import { fetchCatalogos } from "shared/services/CarpetaService";
+import { fetchNumeroPieza } from "shared/services/CarpetaService";
+import { addAmparo, getCaratulaPieza } from 'shared/services/DocumentoService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import {  useLocation, useNavigate } from "react-router-dom";
-import { getAmparoById } from "../../../shared/services/DocumentoService";
-import { updateAmparo } from "../../../shared/services/DocumentoService";
+import { getAmparoById } from "shared/services/DocumentoService";
+import { updateAmparo } from "shared/services/DocumentoService";
 
 export default function Amparo() {
   const { showSnackbar } = useSnackbar();

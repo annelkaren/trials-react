@@ -11,7 +11,7 @@ import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
 import { fetchDocumentosAndPiezas } from "../../../../../shared/services/CarpetaService";
 import { getDocumento } from "../../../../../shared/services/BandejaService";
-import { obtenerOficioCargado } from "../../../../Registro/Oficios/RegistroOficiosService";
+import { obtenerOficioCargado } from "../../../../../shared/services/RegistroOficiosService";
 
 import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";

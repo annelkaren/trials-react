@@ -9,14 +9,14 @@ import {
   RadioGroup,
   Radio
 } from '@mui/material';
-import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from '../../PersonasService';
+import { addPersona, fetchPersonaById, updatePersona, fetchAllCentroTrabajo } from 'shared/services/PersonasService';
 import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { fetchEscolaridades } from '../../../../../shared/services/EscolaridadesService';
-import { fetchEstadoCivil } from '../../../../../shared/services/EstadoCivilService';
-import { fetchJuzgados } from '../../../../../shared/services/JuzgadosService';
-import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../../shared/services/EstadosService';
-import { fetchRoles, fetchRolesByUserId } from '../../../../../shared/services/RolesService';
+import { fetchEscolaridades } from 'shared/services/EscolaridadesService';
+import { fetchEstadoCivil } from 'shared/services/EstadoCivilService';
+import { fetchJuzgados } from 'shared/services/JuzgadosService';
+import { fetchEstados, fetchMunicipiosByEstadoId } from 'shared/services/EstadosService';
+import { fetchRoles, fetchRolesByUserId } from 'shared/services/RolesService';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateCurp } from '../../../../../components/CURP/validationCurp'
 import {
@@ -29,7 +29,7 @@ import {
 } from '../../../../../components/Caracteres/caracteresEspeciales';
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
-import { formatPhoneCelNumbers } from '../../../../../shared/Util';
+import { formatPhoneCelNumbers } from 'shared/Util';
 import GenericModal from '../../../../../components/Modal/Modal';
 
 function not(a, b) {

@@ -1,6 +1,6 @@
 import  { useEffect, useState } from 'react';
 import ListaValorTable from './CRUD/ListaValorTable';
-import { findAll, remove } from './ListaValorService';
+import { findAll, remove } from 'shared/services/ListaValorService';
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
