@@ -112,11 +112,6 @@ const FormularioMigracion = () => {
             console.log(error);
 
         }
-
-
-
-
-
     }
 
     return <>
