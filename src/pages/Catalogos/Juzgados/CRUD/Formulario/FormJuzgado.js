@@ -1,9 +1,9 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { TextField, Grid, FormHelperText, FormControlLabel, MenuItem, Select, InputLabel, FormControl, Checkbox } from '@mui/material';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService'; 
+import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
@@ -17,13 +17,13 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const [juzgado, setJuzgado] = useState({
     id: '',
-    nombre: '', 
+    nombre: '',
     estado: '',
     materiaId: '',
     sedeId: '',
     contadorAsignaciones: '',
     maxAsignacionesRonda: '',
-    instanciaJuzgado: '', 
+    instanciaJuzgado: '',
   });
 
   const [materias, setMaterias] = useState([]);
@@ -33,7 +33,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const [tipoJuicioSelected, setTipoJuicioSelected] = useState([]);
   const [errorMessages, setErrorMessages] = useState({});
   const [esExhorto, setEsExhorto] = useState(false);
-  
+  const [esArchivoJudicial, setEsArchivoJudicial] = useState(false);
+
   useEffect(() => {
     loadMaterias();
     loadSedesAndDomicilios();
@@ -46,34 +47,31 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         ...prevData,
         estado: 'ACTIVE',
       }));
-      
+
     }
-    
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, onAddJuzgado, juzgadoToEdit]);
 
   const getById = async () => {
-      try {
-        const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
-        const instancia = response.instanciaJuzgado;
-        const mappedInstancia =
-          instancia === 0 ? "0" : instancia === 1 ? "1" : "2";
-       
-        setJuzgado({
-          ...response,
-          instanciaJuzgado: mappedInstancia, 
-        });
-        const objMateriaId = response.materiaId;
-        
-        setMateriaId(objMateriaId);
-        setTipoJuicioSelected(response.tipoJuicios);
-        getTiposJuicioByMateriaId(objMateriaId, response.tipoJuicios);
+    try {
+      const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
+      const instancia = response.instanciaJuzgado;
+      const mappedInstancia = String(instancia);
 
-        setEsExhorto(response.materiaId === 350);
-        
-      } catch (error) {
-        console.error('Error al obtener la sede:', error);
-      }
+      setJuzgado({
+        ...response,
+        instanciaJuzgado: mappedInstancia,
+      });
+      const objMateriaId = response.materiaId;
+
+      setMateriaId(objMateriaId);
+      setTipoJuicioSelected(response.tipoJuicios);
+      getTiposJuicioByMateriaId(objMateriaId, response.tipoJuicios);
+
+      setEsExhorto(response.materiaId === 350);
+
+    } catch (error) {
+      console.error('Error al obtener la sede:', error);
+    }
   };
 
   const loadMaterias = async () => {
@@ -95,7 +93,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       }
     } catch (error) {
       console.error('Error al obtener las sedes:', error);
-    } 
+    }
   };
 
   const getTiposJuicioByMateriaId = async (id, tiposJuicios = []) => {
@@ -103,8 +101,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       const tipoJuiciosResponse = await fetchTipoJuicioByMateria(token, id);
 
       const tiposJuicio = tipoJuiciosResponse
-      .filter((tjr) => !tiposJuicios
-      .find((tjs) => (tjs.id === tjr.id)));
+        .filter((tjr) => !tiposJuicios
+          .find((tjs) => (tjs.id === tjr.id)));
 
       setTipoJuicio(tiposJuicio);
     } catch (error) {
@@ -127,6 +125,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     });
     setErrorMessages({});
     setEsExhorto(false);
+    setEsArchivoJudicial(false);
   };
 
   const handleChange = async (e) => {
@@ -139,8 +138,15 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       ...errorMessages,
       [name]: '',
     });
+    if(name === 'instanciaJuzgado' && (value === '3' || value === 3)) {
+      setEsArchivoJudicial(true);
+      setEsExhorto(false);
+      setMateriaId(null);
+      setTipoJuicioSelected([]);
+      return;
+    }
     if (name === "materiaId") {
-      setMateriaId(value); 
+      setMateriaId(value);
       setTipoJuicioSelected([]);
 
       const materiaSeleccionada = materias.find(
@@ -148,12 +154,13 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       );
       try {
         const tiposJuicio = await fetchTipoJuicioByMateria(token, value);
-        setTipoJuicio(tiposJuicio); 
+        setTipoJuicio(tiposJuicio);
       } catch (error) {
         console.error('Error al cargar tipos de juicio:', error);
       }
       if (materiaSeleccionada && materiaSeleccionada.nombre === "EXHORTO") {
         setEsExhorto(true);
+        setEsArchivoJudicial(false);
       } else {
         setEsExhorto(false);
       }
@@ -165,9 +172,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     const rules = {
       nombre: { required: true },
       estado: { required: true },
-      materiaId: { required: true },
+      materiaId: { required: !esArchivoJudicial },
       sedeId: { required: true },
-      maxAsignacionesRonda: { required: true},
+      maxAsignacionesRonda: { required: !esArchivoJudicial },
       instanciaJuzgado: { required: !esExhorto },
     };
 
@@ -177,15 +184,14 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       return;
     }
 
-    if (tipoJuicioSelected.length === 0) {
+    if (!esArchivoJudicial && tipoJuicioSelected.length === 0) {
       errors.tipoJuicio = 'Debe seleccionar al menos un tipo de juicio';
       showSnackbar('Debe seleccionar al menos un tipo de juicio', 'error');
       setErrorMessages(errors);
       return;
     }
 
-    console.log(juzgado.maxAsignacionesRonda);
-    if (juzgado.maxAsignacionesRonda < 0) {
+    if (!esArchivoJudicial && juzgado.maxAsignacionesRonda < 0) {
       errors.maxAsignacionesRonda = 'El máximo de asignaciones debe ser un número positivo';
       showSnackbar('El máximo de asignaciones debe ser un número positivo', 'error');
       setErrorMessages(errors);
@@ -198,19 +204,19 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         return seIncluyeElJuicioSeleccionadoEnLosTipos
       });
 
-      const tipoJuiciosIds = juiciosSeleccionados.map((obj) => ({ id: obj.id }));
+    const tipoJuiciosIds = juiciosSeleccionados.map((obj) => ({ id: obj.id }));
 
     let formData = {
-        ...juzgado,
-        materia: {id:materiaId},
-        sede: { id: juzgado.sedeId },
-        tipoJuicios: tipoJuiciosIds,
-        instanciaJuzgado: esExhorto ? '2' : juzgado.instanciaJuzgado, 
+      ...juzgado,
+      materia: { id: materiaId },
+      sede: { id: juzgado.sedeId },
+      tipoJuicios: tipoJuiciosIds,
+      instanciaJuzgado: esExhorto ? '2' : juzgado.instanciaJuzgado,
     };
 
     try {
       if (juzgado.id) {
-        if (!tipoJuiciosIds.length) {
+        if (!esArchivoJudicial && !tipoJuiciosIds.length) {
           showSnackbar("Error al enviar tipos de juicio", 'error');
           return;
         }
@@ -246,134 +252,144 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     <form onSubmit={handleSubmit}>
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
       <Grid className='box-sombra'>
-        <Breadcrumbs istitulo="true" className="title2"/>
+        <Breadcrumbs istitulo="true" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
-        <Grid item xs={12} sm={6} md={4}>
-          <TextField
-            name="nombre"
-            label="Nombre"
-            variant="outlined"
-            fullWidth
-            value={juzgado.nombre}
-            onChange={handleChange}
-            error={!!errorMessages.nombre}
-          />
-          {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.materiaId}>
-            <InputLabel id="materia-label">Materia</InputLabel>
-            <Select
-              labelId="materia-label"
-              name="materiaId"
-              value={juzgado.materiaId}
+          <Grid item xs={12} sm={6} md={4}>
+            <TextField
+              name="nombre"
+              label="Nombre"
+              variant="outlined"
+              fullWidth
+              value={juzgado.nombre}
               onChange={handleChange}
-              label="Materia"
-            >
-              {materias.map((materia) => (
-                <MenuItem key={materia.id} value={materia.id}>{materia.nombre}</MenuItem>
-              ))}
-            </Select>
-            {errorMessages.materiaId && <FormHelperText>{errorMessages.materiaId}</FormHelperText>}
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
-            <InputLabel id="sede-label">Domicilio</InputLabel>
-            <Select
-              labelId="sede-label"
-              name="sedeId"
-              value={juzgado.sedeId}
-              onChange={handleChange}
-              label="Domicilio"
-           
-            >
-              {sedes.map((sede) => (
-                <MenuItem key={sede.sedeId} value={sede.sedeId}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
-              ))}
-            </Select>
-            {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <TextField
-            name="contadorAsignaciones"
-            label="Contador de asignaciones"
-            variant="outlined"
-            disabled
-            fullWidth
-            value={juzgado.contadorAsignaciones}
-            onChange={handleChange}
-            error={!!errorMessages.contadorAsignaciones}
-          />
-          {errorMessages.contadorAsignaciones && <FormHelperText error>{errorMessages.contadorAsignaciones}</FormHelperText>}
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <TextField
-            name="maxAsignacionesRonda"
-            label="Máximo de asignaciones"
-            type="number"
-            min={0}
-            variant="outlined"
-            fullWidth
-            value={juzgado.maxAsignacionesRonda}
-            onChange={handleChange}
-            error={!!errorMessages.maxAsignacionesRonda}
-          />
-          {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
-        </Grid>
-        {!esExhorto && (
-        <Grid item xs={12} sm={6} md={4}>
-         
-          <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
-            <InputLabel id="instancia-label">Instancia</InputLabel>
-            <Select
-              labelId="instancia-label"
-              name="instanciaJuzgado"
-              value={juzgado.instanciaJuzgado}
-              onChange={handleChange}
-              label="Instancia"
-            >
-              <MenuItem value="0">1era Instancia</MenuItem>
-              <MenuItem value="1">2da Instancia</MenuItem>
-            </Select>
-            {errorMessages.instanciaJuzgado && (<FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>)}</FormControl>
-        </Grid>
-  )}
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={juzgado.estado === "ACTIVE"}
-                  onChange={(event) => handleChange({
-                  target: {
-                      name: 'estado',
-                      value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
-                    }
-                  })}
-                  color="primary"
-                />
-              }
-              label="Activar órgano jurisdiccional"
+              error={!!errorMessages.nombre}
             />
-            {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={12} md={12}>
-          <p style={{ color: '#D32F2F', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
-            {errorMessages.tipoJuicio}
-          </p>
-          <SelectAllTransferList
-              itemList = {tipoJuicio}
-              materiaId = {materiaId}
-              tipoJuicioSelected = {tipoJuicioSelected}
-              setTipoJuicioSelected = {setTipoJuicioSelected}
+            {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
+          </Grid>
+          {juzgado.instanciaJuzgado != 3 && (
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined" error={!!errorMessages.materiaId}>
+              <InputLabel id="materia-label">Materia</InputLabel>
+              <Select
+                labelId="materia-label"
+                name="materiaId"
+                value={juzgado.materiaId}
+                onChange={handleChange}
+                label="Materia"
+              >
+                {materias.map((materia) => (
+                  <MenuItem key={materia.id} value={materia.id}>{materia.nombre}</MenuItem>
+                ))}
+              </Select>
+              {errorMessages.materiaId && <FormHelperText>{errorMessages.materiaId}</FormHelperText>}
+            </FormControl>
+          </Grid>
+          )}
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
+              <InputLabel id="sede-label">Domicilio</InputLabel>
+              <Select
+                labelId="sede-label"
+                name="sedeId"
+                value={juzgado.sedeId}
+                onChange={handleChange}
+                label="Domicilio"
+
+              >
+                {sedes.map((sede) => (
+                  <MenuItem key={sede.sedeId} value={sede.sedeId}>{sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}</MenuItem>
+                ))}
+              </Select>
+              {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
+            </FormControl>
+          </Grid>
+          {juzgado.instanciaJuzgado != 3 && (
+          <Grid item xs={12} sm={6} md={4}>
+            <TextField
+              name="contadorAsignaciones"
+              label="Contador de asignaciones"
+              variant="outlined"
+              disabled
+              fullWidth
+              value={juzgado.contadorAsignaciones}
+              onChange={handleChange}
+              error={!!errorMessages.contadorAsignaciones}
+            />
+            {errorMessages.contadorAsignaciones && <FormHelperText error>{errorMessages.contadorAsignaciones}</FormHelperText>}
+          </Grid>
+          )}
+          {juzgado.instanciaJuzgado != 3 && (
+          <Grid item xs={12} sm={6} md={4}>
+            <TextField
+              name="maxAsignacionesRonda"
+              label="Máximo de asignaciones"
+              type="number"
+              min={0}
+              variant="outlined"
+              fullWidth
+              value={juzgado.maxAsignacionesRonda}
+              onChange={handleChange}
+              error={!!errorMessages.maxAsignacionesRonda}
+            />
+            {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
+          </Grid>
+          )}
+          {!esExhorto && (
+            <Grid item xs={12} sm={6} md={4}>
+
+              <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
+                <InputLabel id="instancia-label">Instancia</InputLabel>
+                <Select
+                  labelId="instancia-label"
+                  name="instanciaJuzgado"
+                  value={juzgado.instanciaJuzgado}
+                  onChange={handleChange}
+                  label="Instancia"
+                >
+                  <MenuItem value="0">1era Instancia</MenuItem>
+                  <MenuItem value="1">2da Instancia</MenuItem>
+                  <MenuItem value="2">Exhorto</MenuItem>
+                  <MenuItem value="3">N/A</MenuItem>
+                </Select>
+                {errorMessages.instanciaJuzgado && (<FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>)}</FormControl>
+            </Grid>
+          )}
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined">
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={juzgado.estado === "ACTIVE"}
+                    onChange={(event) => handleChange({
+                      target: {
+                        name: 'estado',
+                        value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
+                      }
+                    })}
+                    color="primary"
+                  />
+                }
+                label="Activar órgano jurisdiccional"
+              />
+              {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
+            </FormControl>
+          </Grid>
+          {juzgado.instanciaJuzgado != 3 && (
+          <Grid item xs={12} sm={12} md={12}>
+            <p style={{ color: '#D32F2F', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
+              {errorMessages.tipoJuicio}
+            </p>
+            <SelectAllTransferList
+              itemList={tipoJuicio}
+              materiaId={materiaId}
+              tipoJuicioSelected={tipoJuicioSelected}
+              setTipoJuicioSelected={setTipoJuicioSelected}
               sx={{
                 boxShadow: '220px 220px 212px 220px hsl(0deg 0% 0% / 18%)', // Sombra aplicada al contenedor
               }}
-          />
-        </Grid>
+            />
+          </Grid>
+          )}
         </Grid>
       </Grid>
     </form>
