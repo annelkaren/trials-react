@@ -56,7 +56,6 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
       const instancia = response.instanciaJuzgado;
       const mappedInstancia = String(instancia);
-
       setJuzgado({
         ...response,
         instanciaJuzgado: mappedInstancia,
@@ -68,7 +67,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       getTiposJuicioByMateriaId(objMateriaId, response.tipoJuicios);
 
       setEsExhorto(response.materiaId === 350);
-
+      setEsArchivoJudicial(response.instanciaJuzgado === 3);
     } catch (error) {
       console.error('Error al obtener la sede:', error);
     }
