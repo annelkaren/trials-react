@@ -1,9 +1,9 @@
-import  { useState,  useRef } from "react";
-import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
+import { useState, useRef } from "react";
+import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider, TextField } from "@mui/material";
 import { getSello } from "../../../shared/services/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
 
-import {  useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyNames, onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
@@ -28,7 +28,7 @@ import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import Acciones from "../../../components/Acciones/Acciones";
 
 
-export default function RegistrosAntiguos({  isEditable }) {
+export default function RegistrosAntiguos({ isEditable }) {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const anexoRefs = useRef([]);
@@ -59,6 +59,8 @@ export default function RegistrosAntiguos({  isEditable }) {
 
   const [formData, setFormData] = useState(null);
   const [errors, setErrors] = useState({});
+  const [previewAnexos, setPreviewAnexos] = useState([]);
+
   const handleActorToggleChange = (event, newValue) => {
     if (newValue !== null) {
       setActorTab(newValue);
@@ -75,30 +77,28 @@ export default function RegistrosAntiguos({  isEditable }) {
 
   const handleAddAnexo = () => {
 
-    if (!isError) {
+    if (anexos.length === 0 || isEditable) {
       setAnexos([...anexos, ""]);
 
       setTimeout(() => {
         const lastAnexoRef = anexoRefs.current[anexos.length];
         if (lastAnexoRef) lastAnexoRef.focus();
       }, 0);
-
     }
 
   };
 
   const handleAnexoChange = (index, value) => {
-    const newValue = onlyAlphaNumericSpace(value);
+    const newValue = value;
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
 
     const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] =
-      value.length >= 3
-        ? ""
-        : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
+
+
   };
 
   const fieldsMap = {
@@ -218,7 +218,7 @@ export default function RegistrosAntiguos({  isEditable }) {
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
-      anexos: anexos,
+      anexos: previewAnexos,
       numero: formData.numeroExpediente,
       anio: formData.anioExpediente,
     };
@@ -264,19 +264,26 @@ export default function RegistrosAntiguos({  isEditable }) {
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
+    setPreviewAnexos(newAnexos);
   };
- 
+
+  const handlePreviewAnexos = () => {
+    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+    setPreviewAnexos(prevAnexos);
+
+  }
+
   return (
     <>
-      
+
       <Acciones accion1={handleButtonClick} accion2={handleClose} />
       <Box className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2"/>
+        <Breadcrumbs istitulo="true" className="title2" />
 
 
         <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
 
-       
+
         <ConfirmationModal
           open={modalOpen && !isEditAnexos}
           onClose={() => setModalOpen(false)}
@@ -289,8 +296,8 @@ export default function RegistrosAntiguos({  isEditable }) {
 
         <>
           <form onSubmit={handleSubmit}>
-           
-            {!isError ? (  <Grid sx={{ mt: 4 }} >
+
+            {!isError ? (<Grid sx={{ mt: 4 }} >
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={1}>
                   <Typography>Actor: </Typography>
@@ -365,7 +372,6 @@ export default function RegistrosAntiguos({  isEditable }) {
                   <Typography>Anexos: </Typography>
                 </Grid>
 
-
                 <Anexo
                   anexos={anexos}
                   handleAnexoChange={handleAnexoChange}
@@ -373,7 +379,28 @@ export default function RegistrosAntiguos({  isEditable }) {
                   handleAddAnexo={handleAddAnexo}
                   anexosErrors={anexosErrors}
                   anexoRefs={anexoRefs}
+                  isPreviewDemanda={false}
+                  handlePreviewAnexos={handlePreviewAnexos}
+                  isEditable={isEditable}
                 />
+
+                {!isEditable && anexos.length > 0 && (
+                  <Grid item xs >
+                    <p>Anexos precargados:</p>
+                    {previewAnexos.map((item, index) => (
+                      <TextField
+                        sx={{ mt: 2 }}
+                        label={`Anexo ${index + 1}`}
+                        fullWidth
+                        InputProps={{
+                          readOnly: true,
+                        }}
+                        value={item}
+                      />
+                    ))}
+
+                  </Grid>
+                )}
 
               </Grid>
 
@@ -386,7 +413,7 @@ export default function RegistrosAntiguos({  isEditable }) {
                 <DigitalizarDemanda onFileSelect={handleFileSelect} />
               </Grid>
             </Grid>) : (<Grid></Grid>)}
-          
+
           </form>
         </>
       </Box>
