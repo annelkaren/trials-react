@@ -70,7 +70,7 @@ const Bandeja = () => {
         personaId,
         page,
         rowsPerPage,
-        "",
+        "fechaAsignacion,desc",
         searchQuery,
         tipoEntrada
       );

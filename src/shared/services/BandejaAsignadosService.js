@@ -3,7 +3,7 @@ import axios from 'api/axiosConfig';
 /**
  * Función para obtener todos los documentos asignados
  */
-export const fetchAsignados = async (personaId, page = 0, size = 10, sort = '', key = '', tipoEntrada) => {
+export const fetchAsignados = async (personaId, page = 0, size = 10, sort = 'fechaTurnado,desc', key = '', tipoEntrada) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados`, { 
       params: {
