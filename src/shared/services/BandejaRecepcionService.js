@@ -27,12 +27,12 @@ export const fetchListConFiltros = async ({
   filters = {},
 }) => {
   const SORT_FIELD_MAP = {
-    expediente: "expediente",
     folio: "folio",
-    materia: "materia",
+    expediente: "expediente",
     tipoEntrada: "tipoEntrada",
-    organoJurisdiccional: "organoJurisdiccional",
-    fechaRegistro: "fechaRegistro"
+    origen: "origen",
+    concepto: "concepto",
+    fechaHoraEnvio: "fechaHoraEnvio"
   }
   const params = new URLSearchParams();
 
@@ -50,21 +50,20 @@ export const fetchListConFiltros = async ({
   }
 
   //filtros:
-  const { folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
+  const { folio, expediente, origen, tipoEntrada, concepto, fechaHoraEnvio, key } = filters || {};
   if (folio) params.set("folio", folio);
   if (expediente) params.set("expediente", expediente);
-  if (materia) params.set("materia", materia);
+  if (origen) params.set("materia", origen);
   if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-  if (fechaRegistro) params.set("fechaRegistro", fechaRegistro);
+  if (concepto) params.set("organoJurisdiccional", concepto);
+  if (fechaHoraEnvio) params.set("fechaRegistro", fechaHoraEnvio);
   if (key) params.set("key", key);
-  const url = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion`;
+  const url = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion?${params.toString()}`;
   const { data } = await axios.get(url, {});
 
   const pageMeta = data.page || {};
   const content = Array.isArray(data.content) ? data.content : [];
   const contentWithId = content.map((it) => ({ id: crypto.randomUUID(), ...it }))
-  console.log(contentWithId);
   
     return {
     rows: contentWithId, // DataGrid requiere 'id'

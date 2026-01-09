@@ -68,10 +68,10 @@ const RecepcionTable = ({
   
     const loadTipoEntradas = async () => {
       try {
-        let response = await fetchFiltros("RECEPCION");
+       // let response = await fetchFiltros("RECEPCION");
         
-        response.push({ clave: '', etiqueta: "Todas" })
-        setTipoBandejaOptions(response);
+        //response.push({ clave: '', etiqueta: "Todas" })
+        setTipoBandejaOptions([]);
       } catch (error) {
         console.log(error);
   
@@ -175,30 +175,6 @@ const RecepcionTable = ({
           >
             <Breadcrumbs istitulo="true" className="title2" />
             <RefreshButton onClick={handleRefresh} />
-            {/* Select de tipo de entrada */}
-            <Select
-              value={tipoEntrada}
-              onChange={(e) => {
-                const nuevoValor = e.target.value;
-                setTipoEntrada(nuevoValor);
-                loadBandejas(nuevoValor);
-              }}
-              displayEmpty
-              inputProps={{ 'aria-label': 'Tipo de Bandeja' }}
-              sx={{
-                minWidth: { xs: '100%', sm: 200 },
-                ml: { md: 'auto' },
-              }}
-            >
-              <MenuItem disabled value="">
-                <em>Seleccione alguna entrada a visualizar</em>
-              </MenuItem>
-              {tipoBandejaOptions.map((option) => (
-                <MenuItem key={option.clave} value={option.clave}>
-                  {option.etiqueta}
-                </MenuItem>
-              ))}
-            </Select>
           </Box>
 
 
