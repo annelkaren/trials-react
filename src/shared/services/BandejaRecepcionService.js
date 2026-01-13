@@ -53,10 +53,10 @@ export const fetchListConFiltros = async ({
   const { folio, expediente, origen, tipoEntrada, concepto, fechaHoraEnvio, key } = filters || {};
   if (folio) params.set("folio", folio);
   if (expediente) params.set("expediente", expediente);
-  if (origen) params.set("materia", origen);
+  if (origen) params.set("origen", origen);
   if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if (concepto) params.set("organoJurisdiccional", concepto);
-  if (fechaHoraEnvio) params.set("fechaRegistro", fechaHoraEnvio);
+  if (concepto) params.set("motivoTurnado", concepto);
+  if (fechaHoraEnvio) params.set("fechaFrom", fechaHoraEnvio);
   if (key) params.set("key", key);
   const url = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion?${params.toString()}`;
   const { data } = await axios.get(url, {});
