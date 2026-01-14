@@ -94,3 +94,11 @@ export const handleChangeSelects = (e, value, name, setFormData) => {
     }));
 }
 
+
+export const DefaultWrappedCell = ({ value })  => {
+  return (
+    <span style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis" }}>
+      {value}
+    </span>
+  );
+}

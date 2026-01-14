@@ -1,6 +1,6 @@
 import { Box, Tooltip } from "@mui/material";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchItemById, fetchListConFiltros } from "shared/services/BandejaRecepcionService";
+import { fetchAnexosDocumento, fetchItemById, fetchListConFiltros } from "shared/services/BandejaRecepcionService";
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";
@@ -12,9 +12,10 @@ import { movimientoPersonalJuzgado } from "shared/services/DocumentoService";
 import { useSnackbar } from "hooks/SnackbarProvider/SnackbarProvider";
 import Recepcion from "./Recepcion";
 import { UpdateEstatusAnexos } from "shared/services/BandejaService";
+import { DefaultWrappedCell } from "shared/Util";
 
 const RecepcionList = () => {
-    const expresionQR = /^[A-Z].\d+$/;     
+    const expresionQR = /^[A-Z].\d+$/;
 
     const indicadoresRef = useRef(); // Crear referencia para el componente hijo
     const { showSnackbar } = useSnackbar();
@@ -58,9 +59,8 @@ const RecepcionList = () => {
 
     const handleShowModalAnotaciones = async (item) => {
         try {
-            let data = await fetchItemById(item.movimientoId);
+            let data = await fetchAnexosDocumento(item.movimientoId);
             let tempData = getItemInLocalStorage(item);
-
 
             data.documentoId = item.documentoId;
             data.observaciones = tempData ? tempData.observaciones : "";
@@ -69,7 +69,6 @@ const RecepcionList = () => {
 
             setDataRecepcion(data);
             setModalAnotaciones(true);
-
 
         } catch (error) {
             console.error("Error al cargar los datos:", error);
@@ -119,7 +118,7 @@ const RecepcionList = () => {
     }
 
     const columnsTable = [
-        { field: 'folio', headerName: 'Folio', flex: 1, width: 90 },
+        { field: 'folio', headerName: 'Folio',width: 90 },
         { field: 'expediente', headerName: 'No. Expediente', flex: 1, width: 170 },
         {
             field: 'tipoEntrada', headerName: 'Tipo de entrada', flex: 1, width: 130,
@@ -132,8 +131,11 @@ const RecepcionList = () => {
                 </>
             )
         },
-        { field: 'origen', headerName: 'Origen', flex: 1, width: 200 },
-        { field: 'concepto', headerName: 'Motivo turnado', flex: 1, width: 200 },
+        { field: 'origen', headerName: 'Origen',  width: 300,
+             renderCell:(params) => <DefaultWrappedCell value={params.value} />
+         },
+        { field: 'concepto', headerName: 'Motivo turnado', width: 480,
+            renderCell:(params) => <DefaultWrappedCell value={params.value} /> },
         {
             field: 'fechaHoraEnvio', headerName: 'Fecha y hora de envío', width: 250, flex: 1,
             renderCell: (params) => (<>{new Date(params.row.fechaHoraEnvio).toLocaleString()}</>)
@@ -211,7 +213,7 @@ const RecepcionList = () => {
     };
 
     const loadBandejas = useCallback(async () => {
-      
+
         setLoading(true);
         setError('');
         try {
@@ -226,9 +228,9 @@ const RecepcionList = () => {
                 },
             });
 
-            
-            if(rows.length === 1 && expresionQR.test(q)){                
-                const item = rows[0];    
+
+            if (rows.length === 1 && expresionQR.test(q)) {
+                const item = rows[0];
                 item.isInterno ? handleShowModalWithConcepto(item) : handleShowModalAnotaciones(item);
             }
 

@@ -5,6 +5,7 @@ import { getDocumento } from "shared/services/BandejaService";
 import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 import { downloadPdf } from "shared/Util";
+import { Height } from "@mui/icons-material";
 
 const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSave }) => {
     const { showSnackbar } = useSnackbar();
@@ -142,8 +143,8 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                         <Grid container spacing={2} sx={{ marginTop: 4 }}>
                             <Grid item sm={6}>
                                 {formData?.anexos?.length > 0 && (<>
-                                    <Typography variant="body1">Recepción de anexos</Typography>
-                                    <Card variant="outlined">
+                                    <Typography variant="body1">Recepción de anexos: Total { formData.anexos.length }</Typography>
+                                    <Card variant="outlined" sx={{ height:"220px", overflow:"auto" }} >
                                         {formData.anexos.map((anexo) => (
                                             <Grid item xs={12} key={anexo.id} sx={{ margin: "10px" }}>
                                                 <FormControlLabel

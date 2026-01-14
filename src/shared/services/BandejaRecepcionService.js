@@ -131,6 +131,25 @@ export const fetchItemById = async (id) => {
   }
 };
 
+export const fetchAnexosDocumento = async (movimientoId) => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/anexos/${movimientoId}`, {
+
+    });
+    if (!response.data) {
+      throw new Error('No se encontró la información');
+    }
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener la información:', error);
+    if (error.response) {
+      console.error('Respuesta del servidor:', error.response.data);
+      console.error('Código de estado:', error.response.status);
+    }
+    throw new Error('No se pudo obtener la información. Por favor, verifica la conexión e intenta de nuevo.');
+  }
+};
+
 export const getReporteTurnado = async (token) => {
   try {
 
