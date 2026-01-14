@@ -1,12 +1,9 @@
-import { Box, Stack, Tooltip } from "@mui/material";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchItemById, fetchList, fetchListConFiltros } from "shared/services/BandejaRecepcionService";
-import RecepcionTable from "./RecepcionTable";
-import SearchInput from "../../../components/Search/SearchInput";
+import { Box, Tooltip } from "@mui/material";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchItemById, fetchListConFiltros } from "shared/services/BandejaRecepcionService";
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";
-import { render } from "@testing-library/react";
 import UndoIcon from '@mui/icons-material/Undo';
 import AddTaskIcon from '@mui/icons-material/AddTask';
 import ReturnTurnadoModal from "components/Modal/ReturnTurnadoModal";
@@ -17,13 +14,10 @@ import Recepcion from "./Recepcion";
 import { UpdateEstatusAnexos } from "shared/services/BandejaService";
 
 const RecepcionList = () => {
-    const [bandejas, setData] = useState([]);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [pageable, setPageable] = useState([]);
-    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const expresionQR = /^[A-Z].\d+$/;     
+
     const indicadoresRef = useRef(); // Crear referencia para el componente hijo
     const { showSnackbar } = useSnackbar();
-    const [enterPressed, setEnterPressed] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [recepcionItem, setRecepcionItem] = useState(null);
@@ -52,7 +46,6 @@ const RecepcionList = () => {
     const debouncedQ = useDebounce(q, 500);
 
     const handleShowModalWithConcepto = (item) => {
-
         setRecepcionItem(item);
         setIsRecepcionModalOpen(true);
     }
@@ -65,7 +58,7 @@ const RecepcionList = () => {
 
     const handleShowModalAnotaciones = async (item) => {
         try {
-            let data = await fetchItemById(item.documentoId);
+            let data = await fetchItemById(item.movimientoId);
             let tempData = getItemInLocalStorage(item);
 
 
@@ -125,7 +118,6 @@ const RecepcionList = () => {
 
     }
 
-
     const columnsTable = [
         { field: 'folio', headerName: 'Folio', flex: 1, width: 90 },
         { field: 'expediente', headerName: 'No. Expediente', flex: 1, width: 170 },
@@ -151,7 +143,7 @@ const RecepcionList = () => {
                 {params.row.tipoPromocion !== 'CORREO_ELECTRONICO' && (
                     <Tooltip title="Devolver">
                         <UndoIcon
-                            style={{ marginRight: '10px' }}
+                            style={{ marginRight: '10px', cursor: 'pointer' }}
                             className="icon-color"
                             onClick={
                                 () => {
@@ -166,7 +158,7 @@ const RecepcionList = () => {
 
                 <Tooltip title="Anotaciones">
                     <AddTaskIcon
-                        style={{ marginRight: '10px' }}
+                        style={{ marginRight: '10px', cursor: 'pointer' }}
                         className="icon-color"
                         onClick={() =>
                             params.row.isInterno
@@ -219,6 +211,7 @@ const RecepcionList = () => {
     };
 
     const loadBandejas = useCallback(async () => {
+      
         setLoading(true);
         setError('');
         try {
@@ -233,6 +226,12 @@ const RecepcionList = () => {
                 },
             });
 
+            
+            if(rows.length === 1 && expresionQR.test(q)){                
+                const item = rows[0];    
+                item.isInterno ? handleShowModalWithConcepto(item) : handleShowModalAnotaciones(item);
+            }
+
             setRows(rows);
             setRowCount(total);
         } catch (error) {
@@ -245,7 +244,7 @@ const RecepcionList = () => {
 
     useEffect(() => { loadBandejas(); }, [loadBandejas]);
     const handleRefresh = () => {
-        setSearchQuery('');
+        setQ('');
         setPage(0);
         loadBandejas();
         indicadoresRef.current.loadIndicadores();
@@ -300,7 +299,7 @@ const RecepcionList = () => {
             {  /* MODAL DE RECEPCIÓN CUANDO ES INTERNO: */}
             <RecepcionModal
                 open={isRecepcionModalOpen}
-                onClose={() => { setIsRecepcionModalOpen(false); setSearchQuery(""); }}
+                onClose={() => { setIsRecepcionModalOpen(false); setQ(""); }}
                 onSave={(data) => { recibirCorrespondenciaIndividualInterno(data); }}
                 item={recepcionItem}
                 handleRefresh={handleRefresh}
@@ -310,7 +309,7 @@ const RecepcionList = () => {
             <Recepcion
                 item={recepcionItem}
                 onOpen={modalAnotaciones}
-                onClose={() => { setModalAnotaciones(false); setSearchQuery(""); }}
+                onClose={() => { setModalAnotaciones(false); setQ(""); }}
                 onSave={(data) => { recibirCorrespondenciaIndividual(data) }}
                 data={dataRecepcion}
                 devolverCorrespondencia={() => {
