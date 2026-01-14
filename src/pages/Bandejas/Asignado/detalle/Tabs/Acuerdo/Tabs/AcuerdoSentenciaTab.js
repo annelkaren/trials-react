@@ -1,7 +1,6 @@
 import { Box, Tab, Paper, Tabs, Button, Card, CardContent, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Typography, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import keycloakConf from "../../../../../../../api/keycloakConf";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { Editor } from "@tinymce/tinymce-react";
 import ConfirmationModal from "../../../../../../../components/Modal/ConfirmationModal";
 import { fetchTempletes, fetchGuardarTempletes } from "../AcuerdoService";
@@ -16,7 +15,7 @@ const AcuerdoSentenciaTab = ({
     isSentencia,
     isDisabled
 }) => {
-    const { getToken } = useContext(keycloakConf);
+    
     const [templates, setTemplates] = useState([]);
     const [tabTemplete, setTabTemplete] = useState(0);
     const { showSnackbar } = useSnackbar();
@@ -35,9 +34,9 @@ const AcuerdoSentenciaTab = ({
     }, []);
 
     const loadTemplete = async () => {
-        const token = getToken();
+       
         try {
-            const templateData = await fetchTempletes(token);
+            const templateData = await fetchTempletes();
             setTemplates(templateData);
         } catch (error) {
             console.error('Error cargando registros:', error);
@@ -49,14 +48,14 @@ const AcuerdoSentenciaTab = ({
     };
 
     const handleCreateTemplate = async () => {
-        const token = getToken();
+      
         try {
             let formDataToSubmit = {
                 ...newTemplateData,
                 contenido: formData.acuerdo.textoEditor,
                 audit: {}
             };
-            const data = await fetchGuardarTempletes(token, formDataToSubmit);  // Pasa los datos a la función
+            const data = await fetchGuardarTempletes(formDataToSubmit);
             resetForm();
             setModalCreateTemplateOpen(false);
             loadTemplete();

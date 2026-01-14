@@ -1,8 +1,7 @@
-import React, { useState, useContext } from 'react';
+import React, { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { addNota } from '../NotificacionService';
-import keycloakConf from '../../../../api/keycloakConf';
+import { addNota } from 'shared/services/NotificacionService';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const style = {
@@ -20,19 +19,16 @@ const style = {
 
 const AgregarNota = ({ isOpen, handleClose, expediente, concepto, handleSave, id }) => {
   const [nota, setNota] = useState('');
-  const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useSnackbar();
   const handleConfirm = async () => {
     if (nota.trim().length > 0) {
       try {
-
-        const token = getToken();
         const notaResponse = {
           id: id,
           notas: nota,
         };
 
-        await addNota(token, notaResponse);
+        await addNota(notaResponse);
 
         handleSave();
         setNota('');

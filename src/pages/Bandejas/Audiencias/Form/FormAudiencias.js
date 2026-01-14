@@ -1,16 +1,15 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, {  useEffect, useState } from "react";
 import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete} from "@mui/material";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
-import keycloakConf from "../../../../api/keycloakConf";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../BandejaAudienciasService";
+import { createAudiencia, getAgendaSala, getSalasAll, getTipoAudiencias } from "../../../../shared/services/BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
-import { validateDisponibilidadSala } from "../BandejaAudienciasService";
+import { validateDisponibilidadSala } from "../../../../shared/services/BandejaAudienciasService";
 import CalendarComponent from "../../../../components/Calendario/calendario";
-import { checkDiaInhabil } from "../BandejaAudienciasService";
+import { checkDiaInhabil } from "../../../../shared/services/BandejaAudienciasService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 
 const FormularioAudiencia = () => {
@@ -19,7 +18,6 @@ const FormularioAudiencia = () => {
     const [juzgados, setJuzgados] = useState([]);
     const [salas, setSalas] = useState([]);
     const [audiencias, setTipoAudiencias] = useState([]);
-    const { getToken } = useContext(keycloakConf);
     const location = useLocation();
     const navigate = useNavigate();
     const { item } = location.state || {};
@@ -62,9 +60,9 @@ const FormularioAudiencia = () => {
     });
 
     useEffect(() => {
-        loadData(() => fetchJuzgadosAutocomplete(getToken(), 0, 10, '', ''), setJuzgados, "Juzgados");
-        loadData(() => getTipoAudiencias(getToken()), setTipoAudiencias, "Audiencias");
-        loadData(() => getSalasAll(getToken()), setSalas, "Salas");
+        loadData(() => fetchJuzgadosAutocomplete( 0, 10, '', ''), setJuzgados, "Juzgados");
+        loadData(() => getTipoAudiencias(setTipoAudiencias, "Audiencias"));
+        loadData(() => getSalasAll(setSalas, "Salas"));
     }, [])
 
     useEffect(() => {
@@ -73,7 +71,7 @@ const FormularioAudiencia = () => {
     }, [juzgados, formData.juzgado]);
 
     const getAgenda = async (salaId) => {
-        const response = await getAgendaSala(getToken(), salaId); // Suponiendo que `getAgendaSala` retorna un array
+        const response = await getAgendaSala(salaId); // Suponiendo que `getAgendaSala` retorna un array
         const events = response.map((item) => ({
             start: new Date(item.horaInicio),
             end: new Date(item.horaFin),
@@ -131,8 +129,6 @@ const FormularioAudiencia = () => {
     };
 
     const handleValidate = async (imprimirMensaje = true) => {
-        const token = getToken();
-
         let rulesExpediente = {
             expediente: { required: true },
             year: { required: true },
@@ -151,7 +147,7 @@ const FormularioAudiencia = () => {
             }
 
             try {
-                const response = await fetchCarpetaActorDemandado(token, data)
+                const response = await fetchCarpetaActorDemandado(data)
                 setCarpeta({
                     idCarpeta: response.idCarpeta,
                     actor: response.actor,
@@ -179,9 +175,8 @@ const FormularioAudiencia = () => {
     }
 
     const validarDiaInhabil = async (fecha, juzgadoId) => {
-        const token = getToken();
         try {
-            const response = await checkDiaInhabil(token, fecha, juzgadoId);
+            const response = await checkDiaInhabil(fecha, juzgadoId);
             if (response) {
                 showSnackbar("El día seleccionado es un día inhabil, por favor elija otra fecha.", "error");
                 return true;
@@ -196,9 +191,8 @@ const FormularioAudiencia = () => {
         const isDiaInhabil = validarDiaInhabil(formData.fecha, formData.juzgado.id);
         
         if (formData.sala && formData.fecha && formData.hora && formData.duracion) {
-            const token = getToken();
             
-            validateDisponibilidadSala(token, formData.sala, formData.fecha, formData.hora, formData.duracion)
+            validateDisponibilidadSala(formData.sala, formData.fecha, formData.hora, formData.duracion)
                 .then((response) => {
                     if (response.error || response.conflict) {
                         setConflict(true);
@@ -213,7 +207,7 @@ const FormularioAudiencia = () => {
                     setConflict(true);
                 });
         }
-    }, [formData.sala, formData.fecha, formData.hora, formData.duracion, getToken]);
+    }, [formData.sala, formData.fecha, formData.hora, formData.duracion]);
 
     const handleCreateAudiencia = async () => {
         let rules = {
@@ -254,7 +248,7 @@ const FormularioAudiencia = () => {
             }
 
             try {
-                const response = await createAudiencia(getToken(), dataSend);
+                const response = await createAudiencia(dataSend);
                 if (response.audienciaId) {
                     showSnackbar("Audiencia creada exitosamente.", "success", "Audiencia creada");
                     handleCancel();

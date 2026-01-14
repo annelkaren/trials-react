@@ -1,18 +1,16 @@
-import { useContext, useEffect, useState, forwardRef, useImperativeHandle } from "react";
+import {  useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
-import keycloakConf from "../../../../api/keycloakConf";
-import { fetchTipoAudienciasAutocomplete } from "../../../../shared/services/TipoAudienciasService";
-import { fetchSalasbyJuzgado } from "../../../Catalogos/Salas/SalasService";
-import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "../../../../shared/AudienciasService";
+import { fetchTipoAudienciasAutocomplete } from "shared/services/TipoAudienciasService";
+import { fetchSalasbyJuzgado } from "../../../../shared/services/SalasService";
+import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "shared/services/AudienciasService";
 import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
-import { fetchDesahogoAudiencias } from "../../../../shared/services/DesahogoAudienciaService";
+import { fetchDesahogoAudiencias } from "shared/services/DesahogoAudienciaService";
 import { useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "../../../../shared/Util";
+import { downloadPdf } from "shared/Util";
 
 const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
-  const { getToken } = useContext(keycloakConf);
   const [tiposAudiencia, setTiposAudiencia] = useState([]);
   const [salas, setSalas] = useState([]);
   const [motivos, setMotivos] = useState([]);
@@ -59,9 +57,9 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   };
 
   const handleFileGet = async () => {
-    const token = getToken();
+   
     try {
-      const documento = await getActaMinima(token, item.id);
+      const documento = await getActaMinima(item.id);
       downloadPdf(documento);
     } catch (error) {
       console.error("Error al generar el documento:", error);
@@ -71,8 +69,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
 
   const handleActualizarAudiencia = async () => {
-    const token = getToken();
-
+  
     const audienciaData = {
       idAudiencia: item?.id,
       idTipoAudiencia: selectedTipoAudiencia?.id || undefined,
@@ -94,9 +91,9 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
     dataSend.append("file", formData.file);
     try {
       if (formData.file !== "") {
-        await createActaMinima(token, dataSend, audienciaData.idAudiencia);
+        await createActaMinima(dataSend, audienciaData.idAudiencia);
       }
-      await audienciaTabGeneral(token, audienciaData);
+      await audienciaTabGeneral(audienciaData);
       showSnackbar('Audiencia actualizada con éxito', 'success');
       isTabF ? navigate('/api/bandeja/expediente', {
         state: {
@@ -116,10 +113,8 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const handleIniciar = async () => {
     const now = new Date();
     setHoraInicio(now);
-
-    const token = getToken();
     try {
-      await setHoraAudiencia(token, item.id, now.toISOString(), true);
+      await setHoraAudiencia(item.id, now.toISOString(), true);
     } catch (error) {
     }
   };
@@ -127,10 +122,8 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const handleTerminar = async () => {
     const now = new Date();
     setHoraFin(now);
-
-    const token = getToken();
     try {
-      await setHoraAudiencia(token, item.id, now.toISOString(), false);
+      await setHoraAudiencia(item.id, now.toISOString(), false);
     } catch (error) {
     }
   };
@@ -138,66 +131,65 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
   useEffect(() => {
     const loadTiposAudiencia = async () => {
-      const token = getToken();
       try {
-        const data = await fetchTipoAudienciasAutocomplete(token);
+        const data = await fetchTipoAudienciasAutocomplete();
         setTiposAudiencia(data);
       } catch (error) {
       }
     };
     loadTiposAudiencia();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadSalas = async () => {
-      const token = getToken();
+     
       try {
-        const data = await fetchSalasbyJuzgado(token, item.id);
+        const data = await fetchSalasbyJuzgado(item.id);
         setSalas(data);
       } catch (error) {
       }
     };
     loadSalas();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadMotivos = async () => {
-      const token = getToken();
+      
       try {
-        const data = await fetchAudienciasMotivos(token);
+        const data = await fetchAudienciasMotivos();
         setMotivos(data);
       } catch (error) {
       }
     };
 
     loadMotivos();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadEstatusAudiencias = async () => {
-      const token = getToken();
+     
       try {
-        const data = await fetchEstatusAudiencias(token);
+        const data = await fetchEstatusAudiencias();
         setEstatusAudiencias(data);
       } catch (error) {
       }
     };
 
     loadEstatusAudiencias();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadDesahogos = async () => {
-      const token = getToken();
+     
       try {
-        const data = await fetchDesahogoAudiencias(token);
+        const data = await fetchDesahogoAudiencias();
         setDesahogos(data);
       } catch (error) {
       }
     };
 
     loadDesahogos();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     if (item) {
@@ -477,7 +469,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
         id={selectedId}
         item={selectedItem}
         handleRefresh={handleRefresh}
-        token={getToken()}
+      
       />
     </Box>
   );

@@ -1,9 +1,8 @@
 
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import PersonasTable from './CRUD/PersonasTable';
 import SearchInput from "../../../components/Search/SearchInput"
-import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from './PersonasService';
-import KeycloakConf from '../../../api/keycloakConf';
+import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from 'shared/services/PersonasService';
 import { Box, Button, Grid, TextField, Typography } from '@mui/material';
 import RefreshButton from '../../../components/Button/RefreshButton';
 import { useNavigate } from 'react-router-dom';
@@ -25,7 +24,6 @@ const Personas = () => {
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const { getToken } = useContext(KeycloakConf);
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState('');
   const navigate = useNavigate();
@@ -38,9 +36,9 @@ const Personas = () => {
 
   const loadPersonas = async (query = "") => {
     setLoading(true);
-    const token = getToken(); 
+    
     try {
-      const data = await fetchPersonas(token, page, rowsPerPage, "", query);  // query es el término de búsqueda
+      const data = await fetchPersonas(page, rowsPerPage, "", query);  // query es el término de búsqueda
       
       setPersonas(data.content);
       
@@ -55,7 +53,7 @@ const Personas = () => {
   useEffect(() => {
     loadPersonas();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getToken, page, rowsPerPage]);
+  }, [page, rowsPerPage]);
 
   const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -64,9 +62,9 @@ const Personas = () => {
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
+
     try {
-      await deletePersonas(token, itemToDelete);
+      await deletePersonas(itemToDelete);
       setPersonas(personas.filter(persona => persona.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'success');
     } catch (error) {
@@ -100,7 +98,7 @@ const Personas = () => {
 
     const findByCurp = async () => {
       try {
-        setCurpData(await fetchPersonaByCurp(getToken(), curp));
+        setCurpData(await fetchPersonaByCurp(curp) );
         setModalOpen(true);
       } catch (error) {
         navigate('/api/core/personal/edit', { state: { item: curp } });

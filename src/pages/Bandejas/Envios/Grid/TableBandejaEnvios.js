@@ -3,17 +3,16 @@ import PaginationGeneric from "../../../../components/Pagination/PaginationGener
 import Glosario from "../../../../assets/Glosario";
 import { downloadPdf, hasRole } from "../../../../shared/Util";
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../../api/keycloakConf";
-import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "../BandejaEnviosService";
+import {  useEffect, useState } from "react";
+import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "shared/services/BandejaEnviosService";
 import ModalCambioEstatusEnvios from "./ModalCambioEstatusEnvios";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ModalDigitalizacionOCP from "./ModalDigitalizacionOCP";
 import DownloadIcon from '@mui/icons-material/Download';
 import SendIcon from '@mui/icons-material/Send';
 import ApprovalIcon from "@mui/icons-material/Approval";
-import { obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import { obtenerOficioCargado } from "../../../../shared/services/RegistroOficiosService";
+import StyledTableRow from "shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const TableBandejaEnvios = ({
@@ -33,7 +32,6 @@ const TableBandejaEnvios = ({
     const [estatusSeleccionado, setEstatusSeleccionado] = useState(null);
     const [mensajeroSeleccionado, setMensajeroSeleccionado] = useState(null);
     const [estatusDisponibles, setEstatusDisponibles] = useState([]);
-    const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
     const [modalCambioEstatusEnviosOpen, setModalCambioEstatusEnviosOpen] = useState(false);
     const [fileDigitalizacion, setFileDigitalizacion] = useState();
@@ -71,7 +69,6 @@ const TableBandejaEnvios = ({
     };
 
     const handleConfirmCambioEstatusOCP = async () => {
-        const token = getToken();
         const data = {
             oficiosIds: [documentoId],
             estadoEnvio: estatusSeleccionado,
@@ -79,7 +76,7 @@ const TableBandejaEnvios = ({
         }
 
         try {
-            const response = await cambioEstatusBandejaEnviados(token, data);
+            const response = await cambioEstatusBandejaEnviados(data);
 
             if (response.estatus === 200) {
                 showSnackbar("Se ha cambiado el estatus correctamente", "success");
@@ -104,7 +101,7 @@ const TableBandejaEnvios = ({
         formData.append("file", file);
 
         try {
-            const response = await digitalizarAcuseOficioOCP(getToken(), formData);
+            const response = await digitalizarAcuseOficioOCP(formData);
             if (response.estatus === 200) {
                 showSnackbar("Se ha digitalizado el acuse correctamente", "success");
                 loadBandejaEnvios();
@@ -126,9 +123,9 @@ const TableBandejaEnvios = ({
             estadoEnvio: 'ENVIADO',
             mensajero: null
         }
-        const token = getToken();
+       
         try {
-            const response = await cambioEstatusBandejaEnviados(token, data);
+            const response = await cambioEstatusBandejaEnviados(data);
             if (response.estatus === 200) {
                 showSnackbar("Se ha cambiado el estatus correctamente", "success");
                 loadBandejaEnvios();
@@ -143,7 +140,7 @@ const TableBandejaEnvios = ({
 
     const handleDescargarAcuseOficioOCP = async (documentoId) => {
         try {
-            const response = await obtenerAcuseDocumentoOCP(getToken(), documentoId);
+            const response = await obtenerAcuseDocumentoOCP(documentoId);
 
             downloadPdf(response);
             showSnackbar("Se ha descargado el documento correctamente", "success");
@@ -157,9 +154,7 @@ const TableBandejaEnvios = ({
     const handleShowOficio = async (item) => {
 
         try {
-            const token = getToken();
-
-            let documento = await obtenerOficioCargado(token, item.documentoId);
+            let documento = await obtenerOficioCargado(item.documentoId);
             downloadPdf(documento);
 
         } catch (error) {

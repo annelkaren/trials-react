@@ -1,29 +1,18 @@
-import React, { useState, useEffect, useContext, useRef } from "react";
-import {
-    Box,
-    Grid,
-    Typography
-} from "@mui/material";
-
+import React, { useState, useEffect, useRef } from "react";
+import {  Box, Grid, Typography} from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-    useSnackbar,
-} from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
-import { getExhortoById } from "../ExhortoService.js";
-import KeycloakConf from "../../../../api/keycloakConf";
-import { getSello } from "../../Demanda/DemandaService.js";
+import { getExhortoById } from "../../../../shared/services/ExhortoService.js";
+import { getSello } from "../../../../shared/services/DemandaService.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
 import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
 import MotivoEdicion from "./RegistroExhorto/MotivoEdicion.js";
-import { updateAnexos } from "../../Demanda/DemandaService.js";
+import { updateAnexos } from "../../../../shared/services/DemandaService.js";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired.js";
 function EditFormExhorto() {
-
-    const { getToken } = useContext(KeycloakConf);
-    const [demandaData, setDemandaData] = useState(null);
     const { showSnackbar } = useSnackbar();
     const [razonEdicion, setRazonEdicion] = useState("");
     const [formData, setFormData] = useState({
@@ -32,7 +21,6 @@ function EditFormExhorto() {
         observaciones: "",
         anexos: [],
     });
-
 
     const anexoRefs = useRef([]);
     const [anexosErrors, setAnexosErrors] = useState([]);
@@ -141,11 +129,10 @@ function EditFormExhorto() {
 
     const handleConfirm = async () => {
         try {
-            const token = getToken();
             
-            await updateAnexos(token, documentoId, formData.anexos, razonEdicion, formData.procedencia);
+            await updateAnexos(documentoId, formData.anexos, razonEdicion, formData.procedencia);
             showSnackbar("Anexos actualizados con éxito", "success");
-            const sello = await getSello(token, documentoId);
+            const sello = await getSello(documentoId);
             var blob = new Blob([sello], { type: "application/pdf" });
             let link = document.createElement("a");
             link.href = window.URL.createObjectURL(blob);
@@ -212,12 +199,11 @@ function EditFormExhorto() {
     useEffect(() => {
 
         const fetchExhorto = async () => {
-            const token = getToken();
-
-            if (documentoId && token) {
+        
+            if (documentoId) {
                 setIsEditMode(true);
                 try {
-                    const data = await getExhortoById(token, documentoId);
+                    const data = await getExhortoById(documentoId);
                     setFormData({
                         tipoExhorto: data.tipoJuicio || "",
                         procedencia: data.exhortoProcedencia || "",
@@ -232,7 +218,7 @@ function EditFormExhorto() {
         };
 
         fetchExhorto();
-    }, [documentoId, getToken]);
+    }, [documentoId]);
 
     return (
         <form onSubmit={handleSubmit}>

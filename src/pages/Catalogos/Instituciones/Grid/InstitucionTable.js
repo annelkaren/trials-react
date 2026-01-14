@@ -2,7 +2,7 @@ import { Box,  Paper, Stack, Table, TableBody, TableCell, TableContainer, TableH
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import DeleteIcon from '@mui/icons-material/Delete';
 import text from "../../../../assets/Glosario";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import StyledTableRow from "shared/css/StylesTablesRows";
 
 const InstitucionesTable = ({
     instituciones,

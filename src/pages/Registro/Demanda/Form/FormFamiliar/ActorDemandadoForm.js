@@ -1,9 +1,6 @@
 import { Grid, TextField } from "@mui/material";
-import { validateCurp } from "../../../../../components/CURP/validationCurp";
 
-
-
-const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPhoneCelNumbers, disabled }) => {
+const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPhoneCelNumbers, isEditable }) => {
 
   return (
     <>
@@ -14,7 +11,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           onChange={handleInputChange}
           fullWidth
           value={data.nombre}
-          disabled={ disabled }
+          InputProps={{
+            readOnly: isEditable,
+          }}
           error={!!errors[`${prefix}.nombre`]}
           helperText={errors[`${prefix}.nombre`] || ''}
         />
@@ -27,7 +26,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           onChange={handleInputChange}
           fullWidth
           value={data.apellidoPaterno}
-          disabled={ disabled }
+          InputProps={{
+            readOnly: isEditable,
+          }}
           error={!!errors[`${prefix}.apellidoPaterno`]}
           helperText={errors[`${prefix}.apellidoPaterno`] || ''}
         />
@@ -40,7 +41,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           onChange={handleInputChange}
           fullWidth
           value={data.apellidoMaterno}
-          disabled={ disabled }
+          InputProps={{
+            readOnly: isEditable,
+          }}
           error={!!errors[`${prefix}.apellidoMaterno`]}
           helperText={errors[`${prefix}.apellidoMaterno`] || ''}
         />
@@ -54,9 +57,11 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           fullWidth
           inputProps={{
             maxLength: 19
-        }}
+          }}
           value={data.curp}
-          disabled={ disabled }
+          InputProps={{
+            readOnly: isEditable,
+          }}
           error={!!errors[`${prefix}.curp`]}
           helperText={errors[`${prefix}.curp`] || ''}
         />
@@ -69,7 +74,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           onChange={handleInputChange}
           fullWidth
           value={data.ine}
-          disabled={ disabled }
+          InputProps={{
+            readOnly: isEditable,
+          }}
           error={!!errors[`${prefix}.ine`]}
           helperText={errors[`${prefix}.ine`] || ''}
         />
@@ -83,7 +90,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
             onChange={handleInputChange}
             fullWidth
             value={formatPhoneCelNumbers(data.celular)}
-            disabled={ disabled }
+            InputProps={{
+              readOnly: isEditable,
+            }}
             error={!!errors[`${prefix}.celular`]}
             helperText={errors[`${prefix}.celular`] || ''}
             inputProps={{ maxLength: 14 }}
@@ -98,7 +107,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           onChange={handleInputChange}
           fullWidth
           value={data.domicilio}
-          disabled={ disabled }
+          InputProps={{
+            readOnly: isEditable,
+          }}
           error={!!errors[`${prefix}.domicilio`]}
           helperText={errors[`${prefix}.domicilio`] || ''}
         />
@@ -112,7 +123,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
             onChange={handleInputChange}
             fullWidth
             value={data.correoElectronico}
-            disabled={ disabled }
+            InputProps={{
+              readOnly: isEditable,
+            }}
             error={!!errors[`${prefix}.correoElectronico`]}
             helperText={errors[`${prefix}.correoElectronico`] || ''}
           />

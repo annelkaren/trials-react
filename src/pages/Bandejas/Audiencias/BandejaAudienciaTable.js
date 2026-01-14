@@ -6,7 +6,7 @@ import text from '../../../assets/Glosario';
 import DoDisturbAltIcon from '@mui/icons-material/DoDisturbAlt';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ModalDiferirReprogramar from '../../../components/Acciones/ModalDiferirReprogramar';
-import StyledTableRow from '../../../shared/css/StylesTablesRows';
+import StyledTableRow from 'shared/css/StylesTablesRows';
 
 const BandejaAudienciaTable = ({
     bandejas,
@@ -17,7 +17,6 @@ const BandejaAudienciaTable = ({
     rowsPerPage,
     setRowsPerPage,
     handleRefresh,
-    token,
     isTab,
     isPieza = false,
     isConsulta,
@@ -192,7 +191,6 @@ const BandejaAudienciaTable = ({
                 id={selectedId}
                 item={selectedItem}
                 handleRefresh={handleRefresh}
-                token={token}
                 isTab={isTab}
                 itemAsignado={itemAsignado}
             />

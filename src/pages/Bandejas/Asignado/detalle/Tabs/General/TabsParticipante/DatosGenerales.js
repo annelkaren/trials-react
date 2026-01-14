@@ -1,17 +1,16 @@
   import { Box, FormControl, InputLabel, Select, MenuItem, TextField, Grid } from '@mui/material';
   import { useEffect, useState } from 'react';
-  import { fetchCatalogo } from '../../../../../../../shared/services/CatalogoListService';
-  import fetchNacionalidades from '../../../../../../../shared/services/NacionalidadesService';
+  import { fetchCatalogo } from 'shared/services/CatalogoListService';
+  import fetchNacionalidades from 'shared/services/NacionalidadesService';
   import validCombinations from './validCombinations';
   import { useLocation } from 'react-router-dom';
   import fetchListTipoPartes from '../../../../../../Catalogos/TipoPartes/TipoPartesService';
-  import { fetchPersonasDocumento } from '../../../../../../Catalogos/Personas/PersonasService';
+  import { fetchPersonasDocumento } from 'shared/services/PersonasService';
  
   const DatosGenerales = ({
     participante, 
     onInputChange, 
     handleFechaNacimientoChange, 
-    token,
     onNombreTipoChange,
     isDisabled
   }) => {
@@ -70,7 +69,7 @@
      const loadTipos = async () => {
       if (item) {
         try {
-          const tipos = await fetchListTipoPartes(token, item.carpetaId);
+          const tipos = await fetchListTipoPartes(item.carpetaId);
           setTipos(tipos);
         } catch (error) {
           console.error('Error al cargar los tipos de partes:', error);
@@ -114,7 +113,7 @@
   
   const loadEstadosCivil = async () => {
     try {
-      const estadoCivilData = await fetchCatalogo(token, 'estadoCivil');
+      const estadoCivilData = await fetchCatalogo('estadoCivil');
       setEstadoCivil(estadoCivilData);
     } catch (error) {
       console.error('Error al obtener registros:', error);
@@ -146,7 +145,7 @@
       }
 
       try {
-       const data = await fetchPersonasDocumento(token, item.carpetaId, getTipoParte(participante.tipo));
+       const data = await fetchPersonasDocumento(item.carpetaId, getTipoParte(participante.tipo));
         setEnRepresentacion(data);
       } catch (error) {
         console.error('Error al cargar enRepresentacion:', error);
@@ -155,7 +154,7 @@
 
     const loadTiposDefensores = async () => {
       try {
-        const tipoDefensorData = await fetchCatalogo(token, "tipoDefensor");
+        const tipoDefensorData = await fetchCatalogo("tipoDefensor");
         setTiposDefensores(tipoDefensorData); 
       } catch (error) {
         console.error('Error al obtener registros:', error);
@@ -164,7 +163,7 @@
 
     const loadNacionalidades = async () => {
       try {
-        const nacionalidadData = await fetchNacionalidades(token);
+        const nacionalidadData = await fetchNacionalidades();
         setNacionalidades(nacionalidadData);
       } catch (error) {
         console.error('Error al obtener nacionalidades:', error);

@@ -1,10 +1,8 @@
-import { useState, useContext } from 'react';
+import { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { createLista } from '../NotificacionService';
-import keycloakConf from '../../../../api/keycloakConf';
+import { createLista, getNotificacionesTurnado } from 'shared/services/NotificacionService';
 import ModalTurnado from '../../../../components/ModalTurnarPersonalJuzgado/ModalTurnar';
-import { getNotificacionesTurnado } from '../NotificacionService';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 
 const style = {
@@ -23,7 +21,6 @@ const style = {
 
 const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, selectedIds, loadNotificacionData, data }) => {
   const [selectedDate, setSelectedDate] = useState('');
-  const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useSnackbar();
   const [openModal, setOpenModal] = useState(false);
   const [modalData, setModalData] = useState([]);
@@ -45,8 +42,6 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
       return;
     }
 
-    const token = getToken();
-
     const listaResponse = {
       notificacionIds: selectedIds,
       fechaVencimiento: selectedDate,
@@ -54,7 +49,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
 
     try {
 
-      await createLista(token, listaResponse);
+      await createLista(listaResponse);
       loadNotificacionData();
       handleSave();
       handleClose();
@@ -65,7 +60,7 @@ const CrearLista = ({ isOpen, handleClose, cantidadNotificaciones, handleSave, s
       }, []);
 
       try {
-        const notificaciones = await getNotificacionesTurnado(token, filteredData.map(item => item.carpetaId));
+        const notificaciones = await getNotificacionesTurnado(filteredData.map(item => item.carpetaId));
         const filteredByNotificaciones = filteredData.filter(item => notificaciones.includes(item.carpetaId));
 
         // turnado de notificaciones

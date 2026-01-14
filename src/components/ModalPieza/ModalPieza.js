@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Select, MenuItem, Autocomplete, Button, FormControl, FormHelperText, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { fetchPiezas } from '../../shared/services/CarpetaService';
 import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
@@ -7,7 +7,6 @@ import { adjuntarPieza } from '../../shared/services/CarpetaService';
 import { fetchCatalogos } from '../../shared/services/CarpetaService';
 import { getCaratulaPieza } from '../../shared/services/DocumentoService';
 import { adjuntarPromocion } from '../../shared/services/DocumentoService';
-import keycloakConf from '../../api/keycloakConf';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
@@ -18,12 +17,9 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [listaPiezas, setListaPiezas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState({});
-  const { getToken } = useContext(keycloakConf);
   const [tipoDocAdjuntar, setTipoDocAdjuntar] = useState(null);
   const [disableTipoDoc, setDisableTipoDoc] = useState(false);
   const { showSnackbar } = useSnackbar();
-
-  const token = getToken();
 
   useEffect(() => {
     if (open) {
@@ -32,7 +28,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         setSelectedPieza(null);
         setListaPiezas([]);
         try {
-          const response = await fetchCatalogos(token, "catalogoTipoPiezas")
+          const response = await fetchCatalogos( "catalogoTipoPiezas")
           setCatalogoTipoPiezas(response);
         } catch (err) {
           setError('Error al cargar el catálogo de Tipos de Pieza');
@@ -46,7 +42,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         setListaPiezas([{ id: "NP", numeroPieza: "Pieza Nueva", tipoPieza: "Pieza Nueva" }]);
         try {
           const documento = data.documentos[0];
-          const response = await fetchPiezas(token, { documentoId: documento.id });
+          const response = await fetchPiezas({ documentoId: documento.id });
           const list = listaPiezas.concat(response);
           setListaPiezas(list);
         } catch (err) {
@@ -58,7 +54,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       loadCatalogoTipoPiezas();
       loadListaPiezas();
-      console.log(data);
+     
       if (data.tipo && data.tipo === 'Promocion') {
         setTipoDocAdjuntar(0);
       } else {
@@ -78,7 +74,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       setNumPieza("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, token]);
+  }, [open]);
 
   const getNumeroPieza = async (clavePieza) => {
     setLoading(true);
@@ -87,7 +83,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       carpetaId: data.carpetaId
     }
     try {
-      const response = await fetchNumeroPieza(token, request);
+      const response = await fetchNumeroPieza(request);
       setNumPieza(response.numPieza);
     } catch (err) {
       setError('Error al obtener el número de Pieza' + err);
@@ -143,7 +139,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       try {
         const promocionId = data.documentos[0].id;
-        const result = await adjuntarPromocion(token, promocionId);
+        const result = await adjuntarPromocion(promocionId);
 
         showSnackbar(`Promoción ${result.folio} integrada con exito`, 'success');
         handleRefresh();
@@ -158,10 +154,9 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
     if (payload.piezaId === "NP") {
       try {
-        const piezaCreada = await createPiezas(token, payload);
-        console.log(piezaCreada);
+        const piezaCreada = await createPiezas(payload);
 
-        const caratula = await getCaratulaPieza(token, data.documentos[0].id);
+        const caratula = await getCaratulaPieza(data.documentos[0].id);
 
         var blob = new Blob([caratula], { type: "application/pdf" });
         let link = document.createElement("a");
@@ -185,7 +180,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
     } else {
       try {
-        await adjuntarPieza(token, payload);
+        await adjuntarPieza(payload);
         showSnackbar('Documento adjuntado con éxito a la pieza', 'success');
         handleRefresh();
         onClose(e, "pieza");

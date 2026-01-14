@@ -15,7 +15,6 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
     })
   };
   
-
   const toggleMateria = (materia) => {
     setOpenMaterias(prevState => ({
       ...prevState,

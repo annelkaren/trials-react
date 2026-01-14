@@ -1,12 +1,11 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchCarpetaActorDemandado } from "../../../../shared/services/CarpetaService";
-import keycloakConf from "../../../../api/keycloakConf";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import Acciones from "../../../../components/Acciones/Acciones";
-import {  getSalasAll, getTipoAudiencias, reprogramarAudiencia, getAgendaSala } from "../BandejaAudienciasService";
+import {  getSalasAll, getTipoAudiencias, reprogramarAudiencia, getAgendaSala } from "../../../../shared/services/BandejaAudienciasService";
 import { useLocation, useNavigate } from "react-router-dom";
 import CalendarComponent from "../../../../components/Calendario/calendario";
 
@@ -17,7 +16,7 @@ const ReprogramarAudiencia = () => {
   const [juzgados, setJuzgados] = useState([]);
   const [salas, setSalas] = useState([]);
   const [audiencias, setTipoAudiencias] = useState([]);
-  const { getToken } = useContext(keycloakConf);
+
   const location = useLocation();
   const navigate = useNavigate();
   const { item } = location.state || {};
@@ -69,16 +68,16 @@ const ReprogramarAudiencia = () => {
 
   useEffect(() => {
     loadData(
-      () => fetchJuzgadosAutocomplete(getToken(), 0, 10, "", ""),
+      () => fetchJuzgadosAutocomplete(0, 10, "", ""),
       setJuzgados,
       "Juzgados"
     );
     loadData(
-      () => getTipoAudiencias(getToken()),
+      () => getTipoAudiencias(),
       setTipoAudiencias,
       "Audiencias"
     );
-    loadData(() => getSalasAll(getToken()), setSalas, "Salas");
+    loadData(() => getSalasAll(setSalas, "Salas"));
   }, []);
 
   useEffect(() => {
@@ -163,7 +162,6 @@ const ReprogramarAudiencia = () => {
   };
 
   const handleValidate = async (imprimirMensaje = true) => {
-    const token = getToken();
 
     let rulesExpediente = {
       expediente: { required: true },
@@ -187,7 +185,7 @@ const ReprogramarAudiencia = () => {
       };
 
       try {
-        const response = await fetchCarpetaActorDemandado(token, data);
+        const response = await fetchCarpetaActorDemandado(data);
         setCarpeta({
           idCarpeta: response.idCarpeta,
           actor: response.actor,
@@ -242,7 +240,7 @@ const ReprogramarAudiencia = () => {
       };
 
       try {
-        const response = await reprogramarAudiencia(getToken(), dataSend);
+        const response = await reprogramarAudiencia(dataSend);
 
         if (response.audienciaId) {
           showSnackbar("Audiencia reprogramada exitosamente.", "success", "Audiencia reprogramada");
@@ -256,7 +254,7 @@ const ReprogramarAudiencia = () => {
   };
 
   const getAgenda = async (salaId) => {
-    const response = await getAgendaSala(getToken(), salaId); // Suponiendo que `getAgendaSala` retorna un array
+    const response = await getAgendaSala(salaId); // Suponiendo que `getAgendaSala` retorna un array
     const events = response.map((item) => ({
       start: new Date(item.horaInicio),
       end: new Date(item.horaFin),
@@ -264,23 +262,6 @@ const ReprogramarAudiencia = () => {
     }));
 
     setEvents(events);
-  };
-
-
-  const handleTipoChange = (e) => {
-    const { value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      tipo: value,
-    }));
-  };
-
-  const handleSalaChange = (e) => {
-    const { value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      sala: value,
-    }));
   };
 
   const handleSalaClick = () => {

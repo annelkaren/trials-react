@@ -1,6 +1,5 @@
-import { useEffect, useState, useContext } from 'react';
-import { findAll, remove } from './BloqueService';
-import KeycloakConf from '../../../api/keycloakConf';
+import { useEffect, useState } from 'react';
+import { findAll, remove } from 'shared/services/BloqueService';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
@@ -19,15 +18,13 @@ const Bloque = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
 
   const navigate = useNavigate();
   const loadList = async () => {
     setLoading(true);
-    const token = getToken();
     try {
-      const data = await findAll(token, page, rowsPerPage);
+      const data = await findAll(page, rowsPerPage);
       setData(data.content);
       setPageable(data.page);
     } catch (error) {
@@ -40,7 +37,7 @@ const Bloque = () => {
   useEffect(() => {
     loadList();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getToken, page, rowsPerPage]);
+  }, [page, rowsPerPage]);
 
   const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -49,9 +46,8 @@ const Bloque = () => {
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
     try {
-      await remove(token, itemToDelete);
+      await remove(itemToDelete);
       setData(bloques.filter(bloque => bloque.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'success');
     } catch (error) {

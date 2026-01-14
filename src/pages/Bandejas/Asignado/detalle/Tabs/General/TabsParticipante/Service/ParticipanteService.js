@@ -2,16 +2,10 @@ import axios from "../../../../../../../../api/axiosConfig";
 
 const urlParticipante = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle/create";
 
-export const addNewParticipant = async (token, formData) => {
+export const addNewParticipant = async (formData) => {
     
     try {
-    const response = await axios.post(urlParticipante, formData,{
-      headers: {
-        Authorization: `Bearer ${token}`, 
-        'Content-Type': 'application/json',
-      },
-    });
-
+    const response = await axios.post(urlParticipante, formData,{ });
     return response.data;
   } catch (error) {
     console.error("Error al enviar los datos del nuevo participante:", error);
@@ -21,13 +15,9 @@ export const addNewParticipant = async (token, formData) => {
 
 const urlGetParticipanteById = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle";
 
-export const getParticipanteById = async (token, id) => {
+export const getParticipanteById = async (id) => {
     try {
-    const response = await axios.get(`${urlGetParticipanteById}/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`, 
-      },
-    });
+    const response = await axios.get(`${urlGetParticipanteById}/${id}`, { });
 
     return response.data;
   } catch (error) {
@@ -38,14 +28,9 @@ export const getParticipanteById = async (token, id) => {
 
 const urlUpdateParticipante = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle";
 
-export const updateParticipante = async (token, id, formData) => {
+export const updateParticipante = async (id, formData) => {
     try {
-    const response = await axios.put(`${urlUpdateParticipante}/${id}`, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`, 
-        'Content-Type': 'application/json'
-      },
-    });
+    const response = await axios.put(`${urlUpdateParticipante}/${id}`, formData, {    });
 
     return response.data;
   } catch (error) {

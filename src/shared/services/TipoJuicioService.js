@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
 const urlJuiciosDemandas = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/oralidad`;
@@ -66,14 +66,12 @@ export const getAllTipoJuicio = async (token) => {
     }
   };
 
-  export const fetchTipoJuicioByTipoJuicioId = async (token, tipoJuicioHijoId) => {
+  export const fetchTipoJuicioByTipoJuicioId = async (tipoJuicioHijoId) => {
     try {
         const response = await axios.get(
             `${urlJuicios}/${tipoJuicioHijoId}/juicios`, 
             {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+              
             }
         );
         return response.data;
@@ -82,3 +80,4 @@ export const getAllTipoJuicio = async (token) => {
         throw error;
     }
   };
+

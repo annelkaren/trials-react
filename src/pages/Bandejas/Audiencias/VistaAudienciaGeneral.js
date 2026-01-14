@@ -1,4 +1,4 @@
-import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
+import { Grid, Tab, Tabs } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
 import { useState, useRef } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';

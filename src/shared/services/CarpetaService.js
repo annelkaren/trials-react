@@ -1,13 +1,20 @@
-import axios from "../../api/axiosConfig";
+import axios from "api/axiosConfig";
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
+const urlCarpetaHistorial = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
 
-export const fetchCarpetaActorDemandado = async (token, data) => {
+const SORT_FIELD_MAP = {
+  expediente: "expediente",
+  folio: "folio",
+  materia: "materia",
+  tipoEntrada: "tipoEntrada",
+  organoJurisdiccional: "organoJurisdiccional",
+  fechaRegistro: "fechaRegistro"
+}
+
+//CARPETA   
+export const fetchCarpetaActorDemandado = async (data) => {
     try {
         const response = await axios.get(urlCarpeta, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
                 params: data
         });
         return response.data;
@@ -17,12 +24,9 @@ export const fetchCarpetaActorDemandado = async (token, data) => {
     }
 };
 
-export const fetchPersonasByCarpetaId = async (token, carpetaId) => {
+export const fetchPersonasByCarpetaId = async (carpetaId) => {
     try {
         const response = await axios.get(`${urlCarpeta}/personas/${carpetaId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
         });
         return response.data;
     } catch (error) {
@@ -31,12 +35,10 @@ export const fetchPersonasByCarpetaId = async (token, carpetaId) => {
     }
 };
 
-export const fetchInfoExpediente = async (token, docId) => {
+export const fetchInfoExpediente = async (docId) => {
     try {
         const response = await axios.get(`${urlCarpeta}/recepcion/${docId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
+           
         });
         return response.data;
     } catch (error) {
@@ -45,15 +47,11 @@ export const fetchInfoExpediente = async (token, docId) => {
     }
 };
 
-export const fetchCatalogos = async (token, catalogo) => {
+export const fetchCatalogos = async ( catalogo) => {
     const url = `${urlCarpeta}/enums/${catalogo}`;
 
     try{
-        const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.get(url, { });
 
         return response.data;
     } catch (error) {
@@ -63,15 +61,11 @@ export const fetchCatalogos = async (token, catalogo) => {
 
 };
 
-export const fetchNumeroPieza = async (token, data) => {
+export const fetchNumeroPieza = async (data) => {
     const url = `${urlCarpeta}/piezas/numPieza?clavePieza=${data.clavePieza}&carpetaId=${data.carpetaId}`;
 
     try{
-        const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.get(url, { });
 
         return response.data;
     } catch (error) {
@@ -81,12 +75,9 @@ export const fetchNumeroPieza = async (token, data) => {
 
 };
 
-export const fetchExpedienteDetalle = async (token, docId) => {
+export const fetchExpedienteDetalle = async (docId) => {
     try {
         const response = await axios.get(`${urlCarpeta}/expediente/detalle/${docId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
         });
         return response.data;
     } catch (error) {
@@ -95,13 +86,9 @@ export const fetchExpedienteDetalle = async (token, docId) => {
     }
 };
 
-export const updateDetalleExpediente = async (token, data, docId) => {
+export const updateDetalleExpediente = async (data, docId) => {
     try {
         const response = await axios.post(`${urlCarpeta}/expediente/detalle/${docId}`, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
         });
         return response.data;
     } catch (error) {
@@ -110,15 +97,11 @@ export const updateDetalleExpediente = async (token, data, docId) => {
     }
 };
 
-export const fetchPiezas = async (token, data) => {
+export const fetchPiezas = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas?documentoId=${data.documentoId}`;
   
     try{
-        const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.get(url, { });
   
         return response.data;
     } catch (error) {
@@ -128,17 +111,11 @@ export const fetchPiezas = async (token, data) => {
   
 };
 
-export const createPiezas = async (token, data) => {
-    console.log("Payload a enviwar: ", data);
-    
+export const createPiezas = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?carpetaId=${data.carpetaId}`;
   
     try{
-        const response = await axios.post(url, data.pieza, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.post(url, data.pieza, { });
   
         return response.data;
     } catch (error) {
@@ -148,15 +125,11 @@ export const createPiezas = async (token, data) => {
   
 };
 
-export const adjuntarPieza = async (token, data) => {
+export const adjuntarPieza = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?piezaId=${data.piezaId}`;
   
     try{
-        const response = await axios.put(url, data.pieza, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
+        const response = await axios.put(url, data.pieza, { });
   
         return response.data;
     } catch (error) {
@@ -166,14 +139,12 @@ export const adjuntarPieza = async (token, data) => {
   
 };
 
-export const fetchDocumentosAndPiezas = async (token, data, key) => {
+export const fetchDocumentosAndPiezas = async (data, key) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
   
     try{
         const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            },
+          
             params:{
                 key: key
             }
@@ -187,16 +158,11 @@ export const fetchDocumentosAndPiezas = async (token, data, key) => {
   
 };
 
-export const acoplarPieza = async (token, data) => {
+export const acoplarPieza = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
 
     try{
-        const response = await axios.post(url, {}, {
-            headers:{
-                Authorization: `Bearer ${token}`
-            }
-        });
-
+        const response = await axios.post(url, {}, {});
         return response.data;
     } catch (error) {
         console.error('Error al actualizar la pieza:', error);
@@ -205,12 +171,10 @@ export const acoplarPieza = async (token, data) => {
 
 };
 
-export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') => {
+export const fetchLibroGobierno = async (page = 0, size = 20, key = '') => {
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/librogobierno`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
         params: {
           page,
           size,
@@ -226,15 +190,12 @@ export const fetchLibroGobierno = async (token, page = 0, size = 20, key = '') =
     }
 };
 
-export const fetchCarpetaSentencia = async (token, data) => {
+export const fetchCarpetaSentencia = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/sentencia`;
 
     try{
         const response = await axios.get(url, {
-            headers:{
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
+            
             params: data
         });
 
@@ -246,15 +207,12 @@ export const fetchCarpetaSentencia = async (token, data) => {
 
 };
 
-export const changeEstadoCarpeta = async (token, data) => {
+export const changeEstadoCarpeta = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/actualizar-estado`;
 
     try {
         const response = await axios.post(url, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
+
         });
 
         return response.data;
@@ -264,7 +222,7 @@ export const changeEstadoCarpeta = async (token, data) => {
     }
 };
 
-export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, year, estado, juzgadoId) => {
+export const fetchCarpetaByExpedienteAndEstado = async (numExpediente, year, estado, juzgadoId) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/expedientes`;
   
     try {
@@ -275,9 +233,7 @@ export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, ye
           estado,
           idJuzgado: juzgadoId,
         },
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
       });
   
       return response.data;
@@ -287,15 +243,12 @@ export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, ye
     }
 };
 
-export const devolverArchivoJudicial = async (token, data) => {
+export const devolverArchivoJudicial = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
 
     try {
         const response = await axios.post(url, data, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
+           
         });
 
         return response.data;
@@ -304,3 +257,82 @@ export const devolverArchivoJudicial = async (token, data) => {
         throw error;
     }
 };
+
+//END POINTS DE HISTORIAL:
+
+export const findAllHistorialRegistroOficialias = async (token, page = 0, size = 10, searchQuery) => { 
+    try {
+        const sort = 'fechaAsignacion,desc';
+        const params = { sort, page, size };
+
+       
+        if (searchQuery) {
+            params.key  = searchQuery; 
+        }
+
+        const response = await axios.get(urlCarpetaHistorial, { 
+            headers: { Authorization: `Bearer ${token}` },
+            params
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener el historial de registros:', error);
+        throw error;
+    }
+};
+
+//función de lisrar con filtros:
+export const fetchHistorialRegistrosConFiltros = async({
+  page = 0,
+  pageSize = 1,
+  sortModel = [],
+  filters = {},
+}) => {
+
+  const params = new URLSearchParams();
+
+  // Paginación
+  params.set("page", page);
+  params.set("size", pageSize);
+
+  // Orden (puede haber múltiples)
+  if (Array.isArray(sortModel)) {
+    sortModel.forEach(({ field, sort }) => {
+      if (!field || !sort) return;
+      const mapped = SORT_FIELD_MAP[field] || field;
+      params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
+    });
+  }
+
+  //filtros:
+  const {folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
+
+  if (folio) params.set("folio", folio);
+  if (expediente) params.set("expediente", expediente);
+  if(materia) params.set("materia", materia);
+  if(tipoEntrada) params.set("tipoEntrada", tipoEntrada);
+  if(organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
+  if(fechaRegistro) params.set("fechaRegistro", fechaRegistro);
+ 
+  if (key) params.set("key", key);
+
+  const base = process.env.REACT_APP_TRIALS_API_URL || "";
+  const url = `${base}/api/workflow/bandeja/historial?${params.toString()}`;
+
+  const { data } = await axios.get(url, { });
+
+  const pageMeta = data.page || {};
+  const content = Array.isArray(data.content) ? data.content : [];
+
+  return {
+    rows: content.map((it) => ({ id: it.idMigracion, ...it })), // DataGrid requiere 'id'
+    total: pageMeta.totalElements ?? 0,
+    page: pageMeta.number ?? page, // 0-based
+    pageSize: pageMeta.size ?? pageSize,
+    totalPages:
+      pageMeta.totalPages ??
+      Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
+  };
+
+}
+

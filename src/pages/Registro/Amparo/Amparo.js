@@ -1,24 +1,21 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState } from "react";
 import { Grid } from "@mui/material";
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../../api/keycloakConf";
 import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
-import { fetchSalas } from '../../../shared/services/JuzgadosService';
-import { fetchTribunales } from '../../Catalogos/Instituciones/institucionService';
-import { fetchCatalogos } from "../../../shared/services/CarpetaService";
-import { fetchNumeroPieza } from "../../../shared/services/CarpetaService";
-import { addAmparo, getCaratulaPieza } from '../../../shared/services/DocumentoService';
+import { fetchCarpetaActorDemandado } from 'shared/services/CarpetaService';
+import { fetchSalas } from 'shared/services/JuzgadosService';
+import { fetchTribunales } from 'shared/services/institucionService';
+import { fetchCatalogos } from "shared/services/CarpetaService";
+import { fetchNumeroPieza } from "shared/services/CarpetaService";
+import { addAmparo, getCaratulaPieza } from 'shared/services/DocumentoService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import {  useLocation, useNavigate } from "react-router-dom";
-import { getAmparoById } from "../../../shared/services/DocumentoService";
-import { updateAmparo } from "../../../shared/services/DocumentoService";
+import { getAmparoById } from "shared/services/DocumentoService";
+import { updateAmparo } from "shared/services/DocumentoService";
 
 export default function Amparo() {
-  const { getToken } = useContext(keycloakConf);
-  const [token, setToken] = useState({});
   const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
@@ -73,7 +70,7 @@ export default function Amparo() {
 
   useEffect(() => {
     if (documentoId) {
-      getAmparoById(token, documentoId)
+      getAmparoById(documentoId)
         .then((data) => {
           setFormAmparoData((prevData) => ({
             ...prevData,
@@ -94,13 +91,13 @@ export default function Amparo() {
           console.error("Error al obtener la información de amparo:", error); 
         });
     }
-  }, [documentoId, token, setFormAmparoData]);
+  }, [documentoId, setFormAmparoData]);
 
 
   useEffect(() => {
     const obtenerDatos = async () => {
       try {
-        setToken(getToken());
+       
       } catch (error) {
         console.error("Error al obtener el token:", error);
       }
@@ -110,7 +107,7 @@ export default function Amparo() {
     loadTribunales();
     loadSalas();
     loadCatalogos();
-  }, [getToken]);
+  }, []);
 
   useEffect(()=>{
     if(item && formData.expediente && formData.year && formData.juzgado && formData.juzgado.id && !carpeta.actor){
@@ -119,10 +116,10 @@ export default function Amparo() {
   });
 
   const loadTribunales = async () => {
-    const token = getToken();
+  
 
     try {
-      let tribunales = await fetchTribunales(token);
+      let tribunales = await fetchTribunales();
       
       setTribunales(tribunales);
     } catch (error) {
@@ -131,10 +128,9 @@ export default function Amparo() {
   };
 
   const loadSalas = async () => {
-    const token = getToken();
-
+  
     try {
-      let salas = await fetchSalas(token);
+      let salas = await fetchSalas();
       
       setSalas(salas);
     } catch (error) {
@@ -143,17 +139,16 @@ export default function Amparo() {
   }
 
   const loadCatalogos = async () => {
-    const token = getToken();
-    
+  
     try {
-      let sentidoAmparo = await fetchCatalogos(token, 'catalogoSentidoAmparo');
+      let sentidoAmparo = await fetchCatalogos('catalogoSentidoAmparo');
       setSentidoAmparo(sentidoAmparo);
     } catch (error) {
       console.log(error);
     }
 
     try {
-      let sentidoImpugnacion = await fetchCatalogos(token, 'catalogoImpugnacionAmparo');
+      let sentidoImpugnacion = await fetchCatalogos('catalogoImpugnacionAmparo');
       setSentidoImpugnacion(sentidoImpugnacion);
     } catch (error) {
       console.log(error);
@@ -223,7 +218,7 @@ export default function Amparo() {
         "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
-      const response = await fetchCarpetaActorDemandado(token, data);
+      const response = await fetchCarpetaActorDemandado(data);
       setCarpeta({
         idCarpeta: response.idCarpeta,
         actor: response.actor,
@@ -244,10 +239,8 @@ export default function Amparo() {
   };
 
   const handleRadioTipoAmparo = async (data, setNumeroPieza) => {
-    const token = getToken();
-
     try{
-      let response = await fetchNumeroPieza(token, data);
+      let response = await fetchNumeroPieza(data);
       setNumeroPieza(response.numPieza);
     } catch(error){
       console.log(error);
@@ -269,23 +262,21 @@ export default function Amparo() {
     setBandValidate(false);
   }; 
 
-  const handleConfirm = async () => {
-    const token = await getToken();
-    
+  const handleConfirm = async () => {  
     try {
       
       if (isEdit && documentoId) {
         
-        const updatedAmparo = await updateAmparo(token, documentoId, formAmparoData);
+        const updatedAmparo = await updateAmparo(documentoId, formAmparoData);
         showSnackbar("Amparo actualizado con éxito", "success");
         navigate('/api/bandeja/asignados')
        
       } else {
-        let documento = await addAmparo(token, formAmparoData);
+        let documento = await addAmparo(formAmparoData);
 
         showSnackbar("Amparo generado con éxito", "success");
 
-        const caratula = await getCaratulaPieza(token, documento.documentoId);
+        const caratula = await getCaratulaPieza(documento.documentoId);
 
         var blob = new Blob([caratula], { type: "application/pdf" });
         let link = document.createElement("a");

@@ -1,11 +1,10 @@
 import { Box } from "@mui/material";
-import { useContext, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useState } from "react";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import BandejaEntrada from "./Grid/BandejaEntrada";
 
 const Bandeja = () => {
-    const { getToken } = useContext(keycloakConf);
+   
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
@@ -13,7 +12,7 @@ const Bandeja = () => {
     const handleCloseDialog = () => setDialogOpen(false);
 
     const handleConfirmDelete = async () => {
-        const token = getToken();
+     
     };
 
     return (
@@ -21,7 +20,6 @@ const Bandeja = () => {
 
             <Box>
                 <BandejaEntrada
-                    token={getToken()}
                     setIsDigitalizacion={setIsDigitalizacion}
                 />
 

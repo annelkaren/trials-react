@@ -1,21 +1,17 @@
-import { Box, Grid, Button, Typography, Divider, Tooltip } from "@mui/material";
+import { Box, Grid } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
-import { fetchAudienciasGenerales } from "../../../shared/AudienciasService";
+import { useEffect, useState } from "react";
+import { fetchAudienciasGenerales, removeAudiencia } from "shared/services/AudienciasService";
 import BandejaAudienciaTable from "./BandejaAudienciaTable";
 import RefreshButton from "../../../components/Button/RefreshButton";
 import ButtonAdd from '../../../components/Button/ButtonAdd';
-import InfoIcon from '@mui/icons-material/Info';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
-import { removeAudiencia } from "../../../shared/AudienciasService";
 import Acciones from "../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 const BandejaAudienciasGenerales = () => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
-    const { getToken } = useContext(keycloakConf);
     const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -28,7 +24,6 @@ const BandejaAudienciasGenerales = () => {
     const [toastMessage, setToastMessage] = useState('');
     const [toastType, setToastType] = useState('success');
     const [toastOpen, setToastOpen] = useState(false);
-    const [isTab] = useState(false);
 
     useEffect(() => {
         let title="Audiencia: Acto procesal en el que las partes exponen sus argumentos ante el juez o tribunal para que este tome una decisión sobre el caso."
@@ -44,13 +39,12 @@ const BandejaAudienciasGenerales = () => {
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [getToken, page, rowsPerPage]);
+    }, [page, rowsPerPage]);
 
     const loadBandejaAudiencia = async () => {
         setLoading(true);
-        const token = getToken();
         try {
-            const bandejaAudienciaData = await fetchAudienciasGenerales(token, page, rowsPerPage, '', searchQuery);
+            const bandejaAudienciaData = await fetchAudienciasGenerales(page, rowsPerPage, '', searchQuery);
             setData(bandejaAudienciaData.content);
             setPageable(bandejaAudienciaData.page);
         } catch (error) {
@@ -74,9 +68,8 @@ const BandejaAudienciasGenerales = () => {
 
 
     const handleConfirmDelete = async () => {
-        const token = getToken();
         try {
-            await removeAudiencia(token, itemToDelete);
+            await removeAudiencia(itemToDelete);
 
             setToastMessage('Registro eliminado con éxito');
             setToastType('success');
@@ -125,7 +118,6 @@ const BandejaAudienciasGenerales = () => {
 
                     <BandejaAudienciaTable
                         bandejas={bandejas}
-                        token={getToken()}
                         onDelete={handleDelete}
                         loadBandejaAudiencia={loadBandejaAudiencia}
                         pageable={pageable}

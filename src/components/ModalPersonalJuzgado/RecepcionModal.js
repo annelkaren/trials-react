@@ -1,16 +1,12 @@
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import { Modal, Box, Button, FormControl, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
 import { getAllConceptos } from '../../shared/services/ConceptosService';
-import keycloakConf from '../../api/keycloakConf';
 
 const RecepcionModal = ({ open, onClose, item,  onSave }) => {
     const [conceptos, setConceptos] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [selectedConcepto, setSelectedConcepto] = useState("");
-    const { getToken } = useContext(keycloakConf);
-
-    const token = getToken();
 
     useEffect(() => {
 
@@ -18,7 +14,7 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
             const fetchConceptos = async () => {
                 setLoading(true);
                 try {
-                    const data = await getAllConceptos(token, item.carpetaId);
+                    const data = await getAllConceptos(item.carpetaId);
                     setConceptos(data);
                 } catch (err) {
                     setError('Error al cargar conceptos');
@@ -31,7 +27,7 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
         }
 
         setSelectedConcepto(item?.conceptoId || "");
-    }, [open, token, item]);
+    }, [open, item]);
 
     const handleChange = (newValue) => {
         setSelectedConcepto(newValue);

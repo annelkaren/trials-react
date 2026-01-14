@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
     Autocomplete, Button, Dialog, DialogActions, DialogContent,
     DialogTitle,  Grid, TextField,
@@ -6,7 +6,6 @@ import {
     Divider
 } from "@mui/material";
 import { fetchPersonalTurnado } from "../../shared/services/PersonasService";
-import keycloakConf from "../../api/keycloakConf";
 const ModalTurnadoMigracion = ({
     openModal,
     onClose,
@@ -14,8 +13,6 @@ const ModalTurnadoMigracion = ({
     /** Opcional: callback para enviar datos al padre */
     onSubmit = () => { },
 }) => {
-    const { getToken } = useContext(keycloakConf);
-    const token = getToken?.();
 
     // Estado
     const [personas, setPersonas] = useState([]);
@@ -36,7 +33,7 @@ const ModalTurnadoMigracion = ({
         try {
             setPersonasLoading(true);
             setPersonasError(null);
-            let data = await fetchPersonalTurnado(token);
+            let data = await fetchPersonalTurnado();
             data.unshift({ id:0, nombre:"Asignarme expediente",  });
         
             setPersonas(Array.isArray(data) ? data : []);

@@ -1,5 +1,4 @@
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import { useEffect, useState } from "react";
 import TableBandejaOficios from "./Grid/TableBandejaOficios";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
@@ -9,7 +8,6 @@ import { Grid } from "@mui/material";
 const Bandeja = () => {
   const [bandejas, setData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const { getToken } = useContext(keycloakConf);
   const [loading, setLoading] = useState(true);
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
@@ -20,14 +18,12 @@ const Bandeja = () => {
 
   useEffect(() => {
     loadBandeja();
-  }, [getToken, page, rowsPerPage]);
+  }, [page, rowsPerPage]);
 
   const loadBandeja = async () => {
     setLoading(true);
-    const token = getToken();
     try {
       const bandejaData = await fetchOficios(
-        token,
         page,
         rowsPerPage,
         "",
@@ -44,9 +40,9 @@ const Bandeja = () => {
 
   //Cancela Oficio
   const handleConfirm = async () => {
-    const token = getToken();
+   
     try {
-      await cancelOficio(token, idDoc.id);
+      await cancelOficio(idDoc.id);
       loadBandeja();
       showSnackbar("Oficio "+ idDoc.folio +" cancelado con éxito", "success");
     } catch (error) {

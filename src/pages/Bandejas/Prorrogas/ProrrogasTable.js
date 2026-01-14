@@ -1,11 +1,8 @@
-import { Box, Checkbox, Grid, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Checkbox, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import StyledTableRow from "../../../shared/css/StylesTablesRows";
-import { useContext, useEffect, useState } from "react";
+import StyledTableRow from "shared/css/StylesTablesRows";
+import { useEffect, useState } from "react";
 import text from "../../../assets/Glosario";
-import EditIcon from '@mui/icons-material/Edit';
-
-import keycloakConf from "../../../api/keycloakConf";
 import ProrrogaModal from "./ProrrogaModal";
 import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const ProrrogasTable = ({
@@ -18,7 +15,6 @@ const ProrrogasTable = ({
     loading,
     handleRefresh,
     setSearchQuery,
-
 
 }) => {
 

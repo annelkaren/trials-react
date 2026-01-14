@@ -1,9 +1,8 @@
 import { Box, Grid } from "@mui/material"
 import RefreshButton from "../../../components/Button/RefreshButton"
 import SearchInput from "../../../components/Search/SearchInput"
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
-import { fetchInstituciones, remove } from "./institucionService";
+import { useEffect, useState } from "react";
+import { fetchInstituciones, remove } from "shared/services/institucionService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import InstitucionesTable from "./Grid/InstitucionTable";
 import { Link, useNavigate } from 'react-router-dom';
@@ -14,7 +13,6 @@ import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 const Institucion = () => {
 
     const [loading, setLoading] = useState(true);
-    const { getToken } = useContext(keycloakConf);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -29,13 +27,12 @@ const Institucion = () => {
     useEffect(() => {
         loadInstituciones(); 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [getToken, page, rowsPerPage]);
+    }, [page, rowsPerPage]);
 
     const loadInstituciones = async (query = "") => {
         setLoading(true);
-        const token = getToken();
         try {
-            const institucionData = await fetchInstituciones(token, page, rowsPerPage, '', query);
+            const institucionData = await fetchInstituciones(page, rowsPerPage, '', query);
             setData(institucionData.content);
             setPageable(institucionData.page)
         } catch (error) {
@@ -48,9 +45,9 @@ const Institucion = () => {
     const handleCloseDialog = () => setDialogOpen(false);
 
     const handleConfirmDelete = async () => {
-        const token = getToken();
+        
         try {
-            await remove(token, itemToDelete);
+            await remove(itemToDelete);
             setData(instituciones.filter(institucion => institucion.id !== itemToDelete));
             showSnackbar('Registro eliminado con éxito', "success", "¡Exito!");
         } catch (error) {
@@ -102,7 +99,6 @@ const Institucion = () => {
 
                 <InstitucionesTable
                     instituciones={instituciones}
-                    token={getToken()}
                     onDelete={handleDelete}
                     onEdit={handleEdit}
                     pageable={pageable}

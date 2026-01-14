@@ -2,14 +2,14 @@ import { Checkbox, FormControl, FormControlLabel, FormHelperText, Grid, InputLab
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { fetchEstados, fetchMunicipiosByEstadoId } from "../../../../shared/services/EstadosService";
+import { fetchEstados, fetchMunicipiosByEstadoId } from "shared/services/EstadosService";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { create, fetchById, update } from "../institucionService";
+import { create, fetchById, update } from "shared/services/institucionService";
 import Acciones from "../../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { formatPhoneCelNumbers } from "../../../../shared/Util";
+import { formatPhoneCelNumbers } from "shared/Util";
 
-const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
+const FormInstitucion = forwardRef(({ onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
     const [estados, setEstados] = useState([]);
@@ -50,17 +50,17 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
             }))
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [onEdit, token]);
+    }, [onEdit]);
 
     const getById = async () => {
         try {
             // Obtener institución
-            const institucion = await fetchById(token, onEdit.id);
+            const institucion = await fetchById(onEdit.id);
             institucion.domicilio = { ...institucion.domicilio, audit: {} };
             setFormData(institucion);
             
             // Obtener estados (en paralelo a la actualización de form data)
-            const estadosData = await fetchEstados(token);
+            const estadosData = await fetchEstados();
             setEstados(estadosData);
     
             // Buscar el estado correspondiente
@@ -68,7 +68,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
             
             if (estadoEncontrado) {
                 // Obtener municipios del estado encontrado
-                const municipiosData = await fetchMunicipiosByEstadoId(token, estadoEncontrado.id);
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoEncontrado.id);
                 setMunicipios(municipiosData);
             } else {
                 console.warn('No se encontró el estado correspondiente en la lista de estados');
@@ -87,7 +87,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
         const loadMunicipios = async () => {
             try {
                 const estadoData = estados.filter(estado => estado.name === event.target.value);
-                const municipiosData = await fetchMunicipiosByEstadoId(token, estadoData[0].id);
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
 
                 setMunicipios(municipiosData);
             } catch (error) {
@@ -100,7 +100,7 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
 
     const loadEstados = async () => {
         try {
-            const estadosData = await fetchEstados(token);
+            const estadosData = await fetchEstados();
             setEstados(estadosData);
         } catch (error) {
             console.error('Error al obtener estados:', error);
@@ -140,10 +140,10 @@ const FormInstitucion = forwardRef(({ token, onAdd, onEdit, onCancel, activeTitl
 
         try {
             if (formData.id) {
-                await update(token, formDataToSubmit);
+                await update(formDataToSubmit);
                 showSnackbar('Registro actualizado con éxito', 'success');
             } else {
-                await create(token, formDataToSubmit);
+                await create(formDataToSubmit);
                 showSnackbar('Registro guardado con éxito', 'success');
             }
 

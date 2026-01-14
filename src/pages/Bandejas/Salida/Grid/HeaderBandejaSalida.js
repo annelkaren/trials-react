@@ -1,10 +1,10 @@
-import React, {  useEffect, useContext } from "react";
+import React, {  useEffect } from "react";
 import { FormControl, Select, MenuItem, InputLabel,
   Grid, Button, FormHelperText } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import keycloakConf from "../../../../api/keycloakConf";
-import { fetchEncargadosCarrito } from "../../../../shared/services/PersonasService";
+
+import { fetchEncargadosCarrito } from "shared/services/PersonasService";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 
@@ -19,17 +19,16 @@ const HeaderBandejaSalida = ({
   setFormData
 }) => {
   const navigate = useNavigate();
-  const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useSnackbar();
 
   useEffect(() => {
     loadEncargadosCarrito();
-  }, [getToken]);
+  }, []);
 
   const loadEncargadosCarrito = async () => {
     try {
-      const token = getToken();
-      const encargados = await fetchEncargadosCarrito(token);
+      
+      const encargados = await fetchEncargadosCarrito();
       setEncargadosCarrito(encargados || []);
     } catch (error) {
       console.log("Error al obtener los Encargados Carrito");

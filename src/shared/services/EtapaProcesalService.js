@@ -1,13 +1,11 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 const url = process.env.REACT_APP_TRIALS_API_URL + `/api/core/rubro`;
 
-export const fetchEtapasProcesales = async(token, idTipoJuicio, idProcedimiento=0) =>{
+export const fetchEtapasProcesales = async(idTipoJuicio) =>{
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/etapaprocesal?IdTipoJuicio=${idTipoJuicio}`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+       
       });
       return response.data;
     } catch (error) {

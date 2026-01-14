@@ -1,11 +1,9 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
-export const fetchDistritos = async (token) => {
+export const fetchDistritos = async () => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/distritos`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
+            
         });
 
         return response.data.content;

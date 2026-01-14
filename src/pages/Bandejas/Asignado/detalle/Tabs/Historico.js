@@ -1,13 +1,13 @@
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
+import {  useEffect, useState } from "react";
 import RefreshButton from "../../../../../components/Button/RefreshButton";
-import keycloakConf from "../../../../../api/keycloakConf";
+
 import { getTurnados } from "../../../../../shared/services/MovimientoService";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 
 const Historico = () => {
-    const { getToken } = useContext(keycloakConf);
+ 
     const [historico, setHistorico] = useState([]);
     const [loading, setLoading] = useState(true);
     const { item } = useItem();
@@ -17,10 +17,9 @@ const Historico = () => {
 
     const loadHistorico = async () => {
         setLoading(true);
-        const token = getToken();
-
+      
         try {
-            const historicoData = await getTurnados(token, item.carpetaId);
+            const historicoData = await getTurnados(item.carpetaId);
             setHistorico(historicoData);
         } catch (error) {
             console.error(error);
