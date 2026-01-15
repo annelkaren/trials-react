@@ -226,7 +226,7 @@ const TableMovimientos = ({
           onPageChange={handlePageChange}
           pageSize={pageSize}
           onPageSizeChange={handlePageSizeChange}
-          rowsPerPageOptions={[1, 2, 3, 10, 20, 50]}
+          rowsPerPageOptions={[5, 10, 20, 25, 50]}
           sortModel={sortModel}
           onSortModelChange={handleSortModelChange}
           filterModel={filterModel}
@@ -257,6 +257,10 @@ const TableMovimientos = ({
               borderTop: "none",
               backgroundColor: "#fff",
             },
+            "& .MuiButtonBase-root": {
+              
+              color:"#fff"
+            }
           }}
           rowHeight={72}
         />
