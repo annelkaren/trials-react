@@ -74,6 +74,7 @@ const CarpetaTable = ({ token }) => {
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
 
             const { rows: r, total } = await fetchHistorialRegistrosConFiltros({
+                serviceUrl: "/api/workflow/bandeja/historial",
                 token,
                 page,
                 pageSize,

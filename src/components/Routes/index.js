@@ -82,6 +82,8 @@ import FormularioMigracion from '../../pages/Registro/Migracion/FormularioMigrac
 import BandejaMigracion from '../../pages/Bandejas/Migracion/BandejaMigracion';
 import PromocionSinExpediente from '../../pages/Registro/PromocionSInExpediente/PromocionSinExpediente';
 import PromocionSinExpedienteTable from '../../pages/Bandejas/PromocionSinExpediente/PromocionSinExpedienteTable';
+import ArchivoJudicialEnvios from '../../pages/Bandejas/ArchivoJudicial/Envios/Envios';
+import Historico from '../../pages/Bandejas/ArchivoJudicial/Historico/Historico';
 
 const router = createBrowserRouter([
   {
@@ -723,7 +725,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
-       {
+      {
         path: '/api/workflow/promocion/sinExpedientes',
         element: (
           <ProtectedRoute>
@@ -736,6 +738,22 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <PromocionSinExpedienteTable />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/envio',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicialEnvios />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/historico',
+        element: (
+          <ProtectedRoute>
+            <Historico />
           </ProtectedRoute>
         )
       }

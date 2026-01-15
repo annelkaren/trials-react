@@ -9,7 +9,7 @@ import { useNumAcuerdoContext } from "./NumAcuerdoContext";
 import { useTooltipB } from "./TooltipContext";
 import InfoIcon from '@mui/icons-material/Info';
 
-const Breadcrumbs = ({ istitulo = false, type = "true" }) => {
+const Breadcrumbs = ({ istitulo = false, type = "true", label = "" }) => {
   const location = useLocation();
   const pathnames = location.pathname.split("/").filter((x) => x);
   const { items } = useMenuItems();
@@ -235,7 +235,7 @@ const Breadcrumbs = ({ istitulo = false, type = "true" }) => {
 
   // Si istitulo es verdadero, mostramos solo el título de la última sección
   if (istitulo) {
-    const lastBreadcrumbLabel = filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
+    const lastBreadcrumbLabel = (label !== "") ? label : filteredBreadcrumbs[filteredBreadcrumbs.length - 1]?.label;
     return (
       <Box>
         <h3>{lastBreadcrumbLabel}</h3>

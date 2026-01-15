@@ -34,6 +34,7 @@ export const findAllHistorialRegistroOficialias = async (token, page = 0, size =
 
 //función de lisrar con filtros:
 export const fetchHistorialRegistrosConFiltros = async({
+  serviceUrl,
   token,
   page = 0,
   pageSize = 1,
@@ -69,7 +70,7 @@ export const fetchHistorialRegistrosConFiltros = async({
   if (key) params.set("key", key);
 
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
-  const url = `${base}/api/workflow/bandeja/historial?${params.toString()}`;
+  const url = `${base}${serviceUrl}?${params.toString()}`;
 
   const { data } = await axios.get(url, {
     headers: { Authorization: `Bearer ${token}` },

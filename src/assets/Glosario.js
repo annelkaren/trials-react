@@ -70,7 +70,10 @@ const Glosario = {
   Salida: "Salida",
   Recepcion: "Recepción",
   motivoTurnado: "Motivo de turnado",
-  Devolucion: "Motivo devolución"
+  Devolucion: "Motivo devolución",
+  Numero: "No.",
+  Anexos: "Anexos",
+  Paquete: "Paquete"
 };
 
 export default Glosario;
