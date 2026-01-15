@@ -154,7 +154,8 @@ const RegistroOficios = () => {
             item ? navigate('/api/bandeja/expediente', {
                 state: {
                     item: item,
-                    tabnav: 1
+                    tabnav: 1,
+                    from: location.pathname
                 }
             }) : limpiarFormulario();
         } catch (error) {
@@ -167,7 +168,8 @@ const RegistroOficios = () => {
         item ? navigate('/api/bandeja/expediente', {
             state: {
                 item: item,
-                tabnav: 1
+                tabnav: 1, 
+                from: location.pathname
             }
         }) : navigate('/api/bandeja/oficios');
     };
@@ -258,7 +260,8 @@ const RegistroOficios = () => {
             item ? navigate('/api/bandeja/expediente', {
                 state: {
                     item: item,
-                    tabnav: 1
+                    tabnav: 1,
+                    from: location.pathname
                 }
             }) : navigate('/api/bandeja/oficios');
         } else {

@@ -169,7 +169,8 @@ const FormularioAudiencia = () => {
         item ? navigate('/api/bandeja/expediente', {
             state: {
                 item: item,
-                tabnav: 3
+                tabnav: 3,
+                from: location.pathname
             }
         }) : navigate('/api/bandeja/audiencias');
     }

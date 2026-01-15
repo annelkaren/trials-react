@@ -27,6 +27,14 @@ export const hasRole = (roles) => {
     return false;
 };
 
+export const isCentroTrabajo = (centroTrabajo) => {
+    if (sessionStorage.getItem("centroTrabajo") != null) {
+        const ct = JSON.parse(sessionStorage.getItem("centroTrabajo"));
+        return ct === centroTrabajo;
+    }
+    return false;
+};
+
 export const convertirExpediente = (expediente) => {
     const longitud = 6;
     const expedienteStr = expediente.toString();

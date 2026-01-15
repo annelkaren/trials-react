@@ -160,7 +160,7 @@ const CrearAcuerdo = () => {
                 response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} publicada con éxito`);
                 navigate('/api/bandeja/expediente', {
-                    state: { item: item, tabnav: 2 }
+                    state: { item: item, tabnav: 2, from: location.pathname }
                 })
 
             } else if (isAcuerdo ? formdata.acuerdo.acuerdoId : formdata.acuerdo.sentenciaId) {
@@ -261,7 +261,7 @@ const CrearAcuerdo = () => {
             })
         }else{
             navigate('/api/bandeja/expediente', {
-                state: { item: item, tabnav: 2 }
+                state: { item: item, tabnav: 2, from: location.pathname }
             })
         }
     }

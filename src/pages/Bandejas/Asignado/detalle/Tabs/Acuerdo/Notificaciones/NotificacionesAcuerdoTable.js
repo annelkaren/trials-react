@@ -23,7 +23,8 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
     navigate('/api/bandeja/expediente', {
       state: {
         item: item,
-        tabnav: 2
+        tabnav: 2,
+        from: location.pathname
       }
     })
   };

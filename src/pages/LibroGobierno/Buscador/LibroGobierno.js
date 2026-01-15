@@ -3,11 +3,12 @@ import {  useEffect, useState } from "react";
 import { fetchLibroGobierno } from "../../../shared/services/CarpetaService";
 import TableLibroGobierno from "./Grid/TableLibroGobierno";
 import SearchInput from "../../../components/Search/SearchInput";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 
 const LibroGobierno = () => {
   const [bandejas, setData] = useState([]);
+  const location = useLocation();
   const [filteredBandejas, setFilteredBandejas] = useState([]);
   const [filter, setFilter] = useState("");
   const [fechaInicio, setFechaInicio] = useState("");
@@ -134,7 +135,7 @@ const LibroGobierno = () => {
   const verExpediente = (expediente) =>{
     if(expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado'){
       setItem(expediente);
-      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !expediente.asignado  } });
+      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !expediente.asignado, from: location.pathname  } });
     }
   }
 

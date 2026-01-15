@@ -206,7 +206,8 @@ const ReprogramarAudiencia = () => {
     isTab ? navigate('/api/bandeja/expediente', {
       state: {
         item: itemAsignado,
-        tabnav: 3
+        tabnav: 3,
+        from: location.pathname
       }
     }) : navigate('/api/bandeja/audiencias');
   };

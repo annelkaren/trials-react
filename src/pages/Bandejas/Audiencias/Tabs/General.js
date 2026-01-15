@@ -5,12 +5,13 @@ import { fetchSalasbyJuzgado } from "../../../../shared/services/SalasService";
 import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "shared/services/AudienciasService";
 import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
 import { fetchDesahogoAudiencias } from "shared/services/DesahogoAudienciaService";
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { downloadPdf } from "shared/Util";
 
 const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
+  const location = useLocation();
   const [tiposAudiencia, setTiposAudiencia] = useState([]);
   const [salas, setSalas] = useState([]);
   const [motivos, setMotivos] = useState([]);
@@ -98,7 +99,8 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
       isTabF ? navigate('/api/bandeja/expediente', {
         state: {
           item: itemToUse,
-          tabnav: 3
+          tabnav: 3,
+          from: location.pathname
         }
       }) : navigate('/api/bandeja/audiencias');;
     } catch (error) {

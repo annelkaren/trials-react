@@ -40,7 +40,8 @@ const VistaAudienciaGeneral = () => {
             ? navigate('/api/bandeja/expediente', {
                 state: {
                     item: itemToUse,
-                    tabnav: 3
+                    tabnav: 3,
+                    from: location.pathname
                 }
             })
             : navigate('/api/bandeja/audiencias');
