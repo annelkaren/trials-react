@@ -10,7 +10,7 @@ import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import CloseIcon from "@mui/icons-material/Close";
 import { loadFromLocalStorage, saveInLocalStorage } from "shared/LocalStorageUtils";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const Bandeja = () => {
   const [bandeja, setData] = useState([]);
@@ -28,6 +28,7 @@ const Bandeja = () => {
   const BASE_KEY = "bandejaAsignados";
   const { item, setItem } = useItem();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const modalStyle = {
     position: "absolute",
@@ -44,7 +45,7 @@ const Bandeja = () => {
 
   useEffect( () =>{
     if(item && item?.searchPieza){
-      navigate('/api/bandeja/expediente', { state: { item:  item.carpetaId , tabnav: 0, isConsulta: item.isConsulta } });
+      navigate('/api/bandeja/expediente', { state: { item:  item.carpetaId , tabnav: 0, isConsulta: item.isConsulta, from: location.pathname } });
     
     }
     

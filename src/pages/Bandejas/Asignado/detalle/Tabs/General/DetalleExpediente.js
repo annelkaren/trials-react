@@ -12,6 +12,7 @@ import DetalleFamiliarOralidad from './Detalle/FamiliarOralidad';
 import DetallePenal from './Detalle/Penal';
 import DetallePenalOralidad from './Detalle/PenalOralidad';
 import DetalleExhorto from './Detalle/Exhorto';
+import Acciones from "components/Acciones/Acciones";
 
 const DetalleExpediente = () => {
   const navigate = useNavigate();
@@ -142,38 +143,15 @@ const DetalleExpediente = () => {
   };
 
   const handleCancel = () => {
-    navigate("/api/bandeja/expediente/", { state: { item } });
+    navigate("/api/bandeja/expediente/", { state: location.state  });
   };
 
 
   return (
     <form>
       <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={6} md={4}>
-          <Button 
-            type="button" 
-            variant="contained" 
-            onClick={handleSubmit} 
-            className="button-save"
-            disabled={isConsulta}
-          >
-            Guardar
-          </Button>
-          <Button
-            type="button"
-            variant="contained"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: '10px' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
-        <Grid item xs={12} sm={6} md={8}>
-            <Typography variant="body1" textAlign="right">
-                Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-            </Typography>
-        </Grid>
+        <Acciones accion1={handleSubmit} accion2={handleCancel} isDisabled={isConsulta} />
+
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Divider />

@@ -376,8 +376,7 @@ export default function FormDemanda({
     return <>
       <Grid className="box-sombra">
 
-        {isEditable && (<Breadcrumbs istitulo="true" className="title2" />)}
-
+       
 
         {!isEditable && (selectCambioDemanda?.())}
 
@@ -387,9 +386,10 @@ export default function FormDemanda({
               <Grid item xs={12} sm={1}>
                 <Typography>Actor: </Typography>
               </Grid>
-              {isEditable && (
+             
                 <Grid item xs={4} mb={2} ml={7}>
                   <ToggleButtonGroup
+                    disabled={isPreviewDemanda}
                     value={actorTab}
                     color="primary"
                     disa={isPreviewDemanda}
@@ -401,7 +401,7 @@ export default function FormDemanda({
                     <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
                   </ToggleButtonGroup>
                 </Grid>
-              )}
+            
 
             </Grid>
 
@@ -424,21 +424,21 @@ export default function FormDemanda({
                 <Typography>Demandado: </Typography>
               </Grid>
 
-              {isEditable && (
+             
                 <Grid item xs={4} mb={2} ml={7}>
                   <ToggleButtonGroup
+                    disabled={isPreviewDemanda}
                     value={demandadoTab}
                     color="primary"
                     exclusive
                     onChange={handleDemandadoTabChange}
-                    disabled={isPreviewDemanda}
                     fullWidth
                   >
                     <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
                     <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
                   </ToggleButtonGroup>
                 </Grid>
-              )}
+            
 
 
 

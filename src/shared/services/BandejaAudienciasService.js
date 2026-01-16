@@ -5,8 +5,6 @@ export const getTipoAudiencias = async() =>{
  
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`,{});
-  
-      
       return response.data.content;
   
     } catch (error) {

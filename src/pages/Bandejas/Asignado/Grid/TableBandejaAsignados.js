@@ -22,6 +22,7 @@ import { hasRole } from "../../../../shared/Util";
 import { fetchPersonalTurnado } from "../../../../shared/services/PersonasService";
 import { fetchFiltros } from "../../../../shared/services/BandejaAsignadosService";
 import { loadFromLocalStorage, saveInLocalStorage } from "../../../../shared/LocalStorageUtils";
+import { useLocation } from "react-router-dom";
 const TableBandejaAsignados = forwardRef(({
   bandeja,
   pageable,
@@ -35,6 +36,7 @@ const TableBandejaAsignados = forwardRef(({
   setSearchQuery,
 }, ref) => {
   const BASE_KEY = "bandejaAsignados";
+  const location = useLocation();
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const [selectedIds, setSelectedIds] = useState(() => loadFromLocalStorage(BASE_KEY, "selected", []));
@@ -268,10 +270,9 @@ const TableBandejaAsignados = forwardRef(({
 
   const verExpediente = (expediente) => {
 
-
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
-      let data = { item: expediente, tabnav: 0 };
+      let data = { item: expediente, tabnav: 0, from: location.pathname };
       if (personaJuzgadoSelected !== "") {
         data.isConsulta = true;
       }
