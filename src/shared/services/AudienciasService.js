@@ -5,7 +5,7 @@ export const fetchAudienciasGenerales = async (page = 0, size = 20, sort = '', k
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales`,
       {
-       
+
         params: {
           page,
           size,
@@ -24,25 +24,25 @@ export const fetchAudienciasGenerales = async (page = 0, size = 20, sort = '', k
 
 export const removeAudiencia = async (id) => {
   try {
-      const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/${id}`, {
-         
-      });
+    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/${id}`, {
 
-      return response.data;
+    });
+
+    return response.data;
   } catch (error) {
-      console.error('Error al eliminar el registro:', error);
-      throw error;
+    console.error('Error al eliminar el registro:', error);
+    throw error;
   }
 };
 
 export const diferirAudiencia = async (id) => {
   try {
-    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/diferir/${id}`, 
+    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/diferir/${id}`,
       {},
       {
-       
-    });
-      
+
+      });
+
     return response.data;
   } catch (error) {
     console.error('Error al diferir la audiencia:', error);
@@ -55,7 +55,7 @@ export const fetchAudienciasMotivos = async () => {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/motivos`,
       {
-       
+
       }
     );
     return response.data;
@@ -88,7 +88,7 @@ export const setHoraAudiencia = async (idAudiencia, hora, inicio) => {
         isInicio: inicio,
       },
       {
-       
+
       }
     );
     return response.data;
@@ -104,7 +104,7 @@ export const audienciaTabGeneral = async (audienciaTabGeneralRecord) => {
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral`,
       audienciaTabGeneralRecord,
       {
-      
+
       }
     );
     return response.data;
@@ -129,22 +129,22 @@ export const createActaMinima = async (documentoNuevo, audienciaId) => {
   }
 };
 
-export const getActaMinima = async(audienciaId) =>{
- 
+export const getActaMinima = async (audienciaId) => {
+
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
       {
         responseType: 'arraybuffer',
-       
+
       }
     );
     return response.data;
 
   } catch (error) {
     console.log('Error al descargar el documento: ', error);
-    
-    
+
+
   }
 
 }
@@ -154,7 +154,7 @@ export const fetchAudienciasPruebas = async (page = 0, size = 20, id) => {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
       {
-       
+
         params: {
           page,
           size,
@@ -202,3 +202,16 @@ export const fetchDesistimientoAdmision = async (token, id, desAdm) => {
     throw error;
   }
 };
+
+
+export const getAudienciaProgramada = async (carpetaId) => {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/programadas/${carpetaId}`
+    );
+    return response.data;
+  } catch (error) {
+    console.log("No se pudo verificar la progrmación de la carpeta con id " + carpetaId);
+
+  }
+}

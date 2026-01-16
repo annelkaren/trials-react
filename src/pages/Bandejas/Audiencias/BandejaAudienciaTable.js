@@ -42,7 +42,7 @@ const BandejaAudienciaTable = ({
 
     const handleRowClick = (item) => {
         if (!(isPieza || hasNotEtapaProcesal)) {
-            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab }, isConsulta });
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab, isConsulta } });
         }
     };
 
@@ -83,7 +83,8 @@ const BandejaAudienciaTable = ({
                                 const fechaHora = item.fechaHora ? new Date(item.fechaHora) : null;
                                 const fecha = fechaHora ? fechaHora.toLocaleDateString() : null;
                                 const hora = fechaHora ? fechaHora.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : null;
-
+                                console.log(item);
+                                
                                 return (
                                     <StyledTableRow
                                         key={item.id}

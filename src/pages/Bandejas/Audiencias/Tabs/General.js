@@ -1,4 +1,4 @@
-import {  useEffect, useState, forwardRef, useImperativeHandle } from "react";
+import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
 import { fetchTipoAudienciasAutocomplete } from "shared/services/TipoAudienciasService";
 import { fetchSalasbyJuzgado } from "../../../../shared/services/SalasService";
@@ -31,7 +31,6 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const [selectedParteNoPresentada, setSelectedParteNoPresentada] = useState("");
   const { showSnackbar } = useSnackbar();
   const [selectedItem, setSelectedItem] = useState(null);
-  const isTab = false;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     file: "",
@@ -41,6 +40,12 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const closeModal = () => setIsModalOpen(false);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    console.log("Item desde general: ", item);
+
+    console.log("Es consulta desde componente general: ", isConsulta);
+
+  }, [])
   const handleOpenModal = (id, item) => {
     setSelectedId(id);
     setSelectedItem(item);
@@ -58,7 +63,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   };
 
   const handleFileGet = async () => {
-   
+
     try {
       const documento = await getActaMinima(item.id);
       downloadPdf(documento);
@@ -70,7 +75,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
 
   const handleActualizarAudiencia = async () => {
-  
+
     const audienciaData = {
       idAudiencia: item?.id,
       idTipoAudiencia: selectedTipoAudiencia?.id || undefined,
@@ -118,6 +123,11 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
     try {
       await setHoraAudiencia(item.id, now.toISOString(), true);
     } catch (error) {
+      const msg =
+        error?.response?.data?.detail ||
+        error?.response?.data?.message ||
+        "No se pudo iniciar la audiencia.";
+        showSnackbar(msg, "info");
     }
   };
 
@@ -144,7 +154,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
   useEffect(() => {
     const loadSalas = async () => {
-     
+
       try {
         const data = await fetchSalasbyJuzgado(item.id);
         setSalas(data);
@@ -156,7 +166,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
   useEffect(() => {
     const loadMotivos = async () => {
-      
+
       try {
         const data = await fetchAudienciasMotivos();
         setMotivos(data);
@@ -169,7 +179,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
   useEffect(() => {
     const loadEstatusAudiencias = async () => {
-     
+
       try {
         const data = await fetchEstatusAudiencias();
         setEstatusAudiencias(data);
@@ -182,7 +192,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
   useEffect(() => {
     const loadDesahogos = async () => {
-     
+
       try {
         const data = await fetchDesahogoAudiencias();
         setDesahogos(data);
@@ -316,13 +326,13 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 variant="contained"
                 className="button-save"
                 onClick={handleIniciar}
-                disabled={isConsulta}
+                disabled={isConsulta || item.horaFinAudiencia}
               >
                 Iniciar
               </Button>
-              {horaInicio && (
+              { (item.horaInicioAudiencia || horaInicio) && (
                 <Typography sx={{ marginLeft: 2 }}>
-                  {horaInicio.toLocaleTimeString()}
+                  { item.horaInicioAudiencia || horaInicio.toLocaleTimeString()}
                 </Typography>
               )}
             </Grid>
@@ -334,13 +344,13 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 variant="contained"
                 className="button-close"
                 onClick={handleTerminar}
-                disabled={isConsulta}
+                disabled={isConsulta || item.horaInicioAudiencia}
               >
                 Terminar
               </Button>
-              {horaFin && (
+              { (item.horaFinAudiencia || horaFin)  && (
                 <Typography sx={{ marginLeft: 2 }}>
-                  {horaFin.toLocaleTimeString()}
+                  {  item.horaFinAudiencia || horaFin.toLocaleTimeString()}
                 </Typography>
               )}
             </Grid>
@@ -422,7 +432,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               value={selectedEstatus}
               onChange={handleChange}
               sx={{ width: "100%" }}
-              disabled={!fechaAudienciaPasada || isConsulta}
+              disabled={fechaAudienciaPasada || isConsulta}
             >
               {estatusAudiencias.map((estatus) => (
                 <MenuItem key={estatus} value={estatus}>
@@ -471,7 +481,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
         id={selectedId}
         item={selectedItem}
         handleRefresh={handleRefresh}
-      
+
       />
     </Box>
   );

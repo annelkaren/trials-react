@@ -11,6 +11,7 @@ import { validateDisponibilidadSala } from "../../../../shared/services/BandejaA
 import CalendarComponent from "../../../../components/Calendario/calendario";
 import { checkDiaInhabil } from "../../../../shared/services/BandejaAudienciasService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import { getAudienciaProgramada } from "shared/services/AudienciasService";
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useSnackbar();
@@ -200,21 +201,36 @@ const FormularioAudiencia = () => {
 
             try {
                 const response = await fetchCarpetaActorDemandado(data)
-                setCarpeta({
-                    idCarpeta: response.idCarpeta,
-                    actor: response.actor,
-                    demandado: response.demandado
-                });
+              
 
                 if (imprimirMensaje) {
                     showSnackbar("Expediente encontrado", "success", "Validación exitosa");
                 }
+
+                const audienciaProgramada = await getAudienciaProgramada(response.idCarpeta);
+                console.log(audienciaProgramada);
+                
+                if (audienciaProgramada) {
+                    showSnackbar('Ya existe una audiencia programada para este expediente.', 'error', 'Error en la validación');
+                    return;
+                }
+
+                  setCarpeta({
+                    idCarpeta: response.idCarpeta,
+                    actor: response.actor,
+                    demandado: response.demandado
+                });
 
             } catch (error) {
                 setCarpeta({});
                 showSnackbar('Expediente inexistente.', 'error', 'Error en la validación');
             }
         }
+    }
+
+
+    const getDataCarpeta = () => {
+        
     }
 
     const handleCancel = () => {

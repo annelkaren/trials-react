@@ -1,6 +1,6 @@
 import { Grid, Tab, Tabs } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General";
 import Asistencia from "./Tabs/Asistencia";
@@ -13,12 +13,19 @@ const VistaAudienciaGeneral = () => {
     const itemFromLocation = location.state?.item || {};
     const itemToUse = item || itemFromLocation;
     
-    const isConsulta = location.state.isConsulta || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const isConsulta = location.state?.isConsulta ?? false;  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const tabnav = location.state.tabnav || 0;
     const isTab = location.state?.isTab || false;
     const generalRef = useRef();
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
+
+    useEffect(()=> {
+        console.log(item);
+        console.log("Item location in: ", itemFromLocation);
+            
+        
+    }, [])
 
     const isDetallesPruebasVisible = () => {
         const tipoJuicio = itemToUse.tipoJuicio?.toLowerCase() || "";
