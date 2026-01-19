@@ -136,8 +136,8 @@ const FormularioAudiencia = () => {
         try {
             const response = await fetchJuzgadosAutocomplete(0, 10, '', '');
             setJuzgados(response);
-        }catch (error) {
-            console.log("Error al obtener los juzgados ", error);    
+        } catch (error) {
+            console.log("Error al obtener los juzgados ", error);
         }
     }
 
@@ -201,21 +201,24 @@ const FormularioAudiencia = () => {
 
             try {
                 const response = await fetchCarpetaActorDemandado(data)
-              
+
 
                 if (imprimirMensaje) {
                     showSnackbar("Expediente encontrado", "success", "Validación exitosa");
                 }
 
                 const audienciaProgramada = await getAudienciaProgramada(response.idCarpeta);
-                console.log(audienciaProgramada);
-                
-                if (audienciaProgramada) {
-                    showSnackbar('Ya existe una audiencia programada para este expediente.', 'error', 'Error en la validación');
+
+                if (audienciaProgramada.length > 0) {
+                    const audiencia = audienciaProgramada[0];
+                    const texto = `Fecha: ${new Date(audiencia.fechaAudiencia).toLocaleDateString()}  ${new Date(audiencia.fechaAudiencia).toLocaleTimeString()}\nJuez: ${audiencia.juez}
+                    Tipo audiencia: ${audiencia.tipoAudiencia}`;
+
+                    showSnackbar(texto, 'error', 'Error, ya existe una audiencia programada');
                     return;
                 }
 
-                  setCarpeta({
+                setCarpeta({
                     idCarpeta: response.idCarpeta,
                     actor: response.actor,
                     demandado: response.demandado
@@ -230,7 +233,7 @@ const FormularioAudiencia = () => {
 
 
     const getDataCarpeta = () => {
-        
+
     }
 
     const handleCancel = () => {
