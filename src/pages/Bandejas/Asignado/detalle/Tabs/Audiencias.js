@@ -10,7 +10,7 @@ import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDial
 import { removeAudiencia } from "shared/services/AudienciasService";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 
-const Audiencias = ({  isConsulta }) => {
+const Audiencias = ({  isConsulta=false }) => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Button, Box, Grid, Divider, Typography } from "@mui/material";
+import {  Box, Grid, Divider } from "@mui/material";
 import { fetchExpedienteDetalle, updateDetalleExpediente } from "../../../../../../shared/services/CarpetaService";
 import { fetchTipoJuicioByTipoJuicioId } from "../../../../../../shared/services/TipoJuicioService";
 import { useNavigate, useLocation } from "react-router-dom";

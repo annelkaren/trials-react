@@ -40,12 +40,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const closeModal = () => setIsModalOpen(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    console.log("Item desde general: ", item);
 
-    console.log("Es consulta desde componente general: ", isConsulta);
-
-  }, [])
   const handleOpenModal = (id, item) => {
     setSelectedId(id);
     setSelectedItem(item);
@@ -127,7 +122,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
         error?.response?.data?.detail ||
         error?.response?.data?.message ||
         "No se pudo iniciar la audiencia.";
-        showSnackbar(msg, "info");
+      showSnackbar(msg, "info");
     }
   };
 
@@ -326,13 +321,13 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 variant="contained"
                 className="button-save"
                 onClick={handleIniciar}
-                disabled={isConsulta || item.horaFinAudiencia}
+                disabled={isConsulta}
               >
                 Iniciar
               </Button>
-              { (item.horaInicioAudiencia || horaInicio) && (
+              {(item.horaInicioAudiencia || horaInicio) && (
                 <Typography sx={{ marginLeft: 2 }}>
-                  { item.horaInicioAudiencia || horaInicio.toLocaleTimeString()}
+                  {item.horaInicioAudiencia || horaInicio.toLocaleTimeString()}
                 </Typography>
               )}
             </Grid>
@@ -344,16 +339,70 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 variant="contained"
                 className="button-close"
                 onClick={handleTerminar}
-                disabled={isConsulta || item.horaInicioAudiencia}
+                disabled={isConsulta}
               >
                 Terminar
               </Button>
-              { (item.horaFinAudiencia || horaFin)  && (
+              {(item.horaFinAudiencia || horaFin) && (
                 <Typography sx={{ marginLeft: 2 }}>
-                  {  item.horaFinAudiencia || horaFin.toLocaleTimeString()}
+                  {item.horaFinAudiencia || horaFin.toLocaleTimeString()}
                 </Typography>
               )}
             </Grid>
+          </Grid>
+        </Grid>
+
+        <Typography variant="subtitle1" sx={{ marginBottom: 1 }}>
+          Estatus de la audiencia
+        </Typography>
+        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
+          <Grid item xs={8} sx={{ display: "flex", flexDirection: "center" }}>
+            <Select
+              labelId="estatus-audiencia-label"
+              id="estatus-audiencia"
+              value={selectedEstatus}
+              onChange={handleChange}
+              sx={{ width: "100%" }}
+              disabled={fechaAudienciaPasada || isConsulta}
+            >
+              {estatusAudiencias.map((estatus) => (
+                <MenuItem key={estatus} value={estatus}>
+                  {estatus.charAt(0).toUpperCase() + estatus.slice(1).toLowerCase()}
+                </MenuItem>
+              ))}
+            </Select>
+            {selectedEstatus === "DIFERIDA" && (
+              <Grid item xs={6} sx={{ display: "flex", alignItems: "center" }}>
+                <Button
+                  variant="contained"
+                  className="button-save"
+                  onClick={() => handleOpenModal(item.id, item)}
+                  sx={{ marginLeft: 2, nwhiteSpace: "nowrap", padding: "6px 16px" }}
+                  disabled={isConsulta}
+                >
+                  Reprogramar audiencia
+                </Button>
+              </Grid>
+            )}
+            {selectedEstatus === "INCOMPARECENCIA" && (
+              <Select
+                fullWidth
+                value={selectedParteNoPresentada}
+                onChange={handleParteNoPresentadaChange}
+                displayEmpty
+                renderValue={(selected) => {
+                  return selected
+                    ? selected.charAt(0).toUpperCase() + selected.slice(1).toLowerCase()
+                    : "Parte que no se presentó";
+                }}
+                sx={{ marginLeft: 2, width: "300px" }}
+                disabled={isConsulta}
+              >
+                <MenuItem value="ACTOR">Actor</MenuItem>
+                <MenuItem value="DEMANDADO">Demandado</MenuItem>
+                <MenuItem value="AMBOS">Ambos</MenuItem>
+              </Select>
+            )}
           </Grid>
         </Grid>
 
@@ -421,59 +470,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
           </Grid>
         </Grid>
 
-        <Typography variant="subtitle1" sx={{ marginBottom: 1 }}>
-          Estatus de la audiencia
-        </Typography>
-        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          <Grid item xs={8} sx={{ display: "flex", flexDirection: "center" }}>
-            <Select
-              labelId="estatus-audiencia-label"
-              id="estatus-audiencia"
-              value={selectedEstatus}
-              onChange={handleChange}
-              sx={{ width: "100%" }}
-              disabled={fechaAudienciaPasada || isConsulta}
-            >
-              {estatusAudiencias.map((estatus) => (
-                <MenuItem key={estatus} value={estatus}>
-                  {estatus.charAt(0).toUpperCase() + estatus.slice(1).toLowerCase()}
-                </MenuItem>
-              ))}
-            </Select>
-            {selectedEstatus === "DIFERIDA" && (
-              <Grid item xs={6} sx={{ display: "flex", alignItems: "center" }}>
-                <Button
-                  variant="contained"
-                  className="button-save"
-                  onClick={() => handleOpenModal(item.id, item)}
-                  sx={{ marginLeft: 2, nwhiteSpace: "nowrap", padding: "6px 16px" }}
-                  disabled={isConsulta}
-                >
-                  Reprogramar audiencia
-                </Button>
-              </Grid>
-            )}
-            {selectedEstatus === "INCOMPARECENCIA" && (
-              <Select
-                fullWidth
-                value={selectedParteNoPresentada}
-                onChange={handleParteNoPresentadaChange}
-                displayEmpty
-                renderValue={(selected) => {
-                  return selected
-                    ? selected.charAt(0).toUpperCase() + selected.slice(1).toLowerCase()
-                    : "Parte que no se presentó";
-                }}
-                sx={{ marginLeft: 2, width: "300px" }}
-                disabled={isConsulta}
-              >
-                <MenuItem value="ACTOR">Actor</MenuItem>
-                <MenuItem value="DEMANDADO">Demandado</MenuItem>
-                <MenuItem value="AMBOS">Ambos</MenuItem>
-              </Select>
-            )}
-          </Grid>
-        </Grid>
+
       </Grid>
       <ModalDiferirReprogramar
         open={modalOpen}

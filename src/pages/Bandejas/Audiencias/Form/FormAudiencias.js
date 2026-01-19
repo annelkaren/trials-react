@@ -12,6 +12,12 @@ import CalendarComponent from "../../../../components/Calendario/calendario";
 import { checkDiaInhabil } from "../../../../shared/services/BandejaAudienciasService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import { getAudienciaProgramada } from "shared/services/AudienciasService";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import { TimePicker } from "@mui/x-date-pickers";
+
+
 
 const FormularioAudiencia = () => {
     const { showSnackbar } = useSnackbar();
@@ -39,18 +45,16 @@ const FormularioAudiencia = () => {
     });
 
     const duraciones = [
-        { id: 15, label: "15 minutos" },
         { id: 30, label: "30 minutos" },
-        { id: 45, label: "45 minutos" },
         { id: 60, label: "1 hora" },
-        { id: 75, label: "1 hora y 15 minutos" },
         { id: 90, label: "1 hora y 30 minutos" },
-        { id: 105, label: "1 hora y 45 minutos" },
         { id: 120, label: "2 horas" },
-        { id: 135, label: "2 horas y 15 minutos" },
         { id: 150, label: "2 horas y 30 minutos" },
-        { id: 165, label: "2 horas y 45 minutos" },
-        { id: 180, label: "3 horas" }
+        { id: 180, label: "3 horas" },
+        { id: 210, label: "3 horas y 30 minutos" },
+        { id: 240, label: "4 horas" },
+        { id: 270, label: "4 horas y 30 minutos" },
+        { id: 300, label: "5 horas" }
     ];
 
 
@@ -272,6 +276,8 @@ const FormularioAudiencia = () => {
             descripcion: { required: true }
         }
 
+
+
         const errores = validateFields(formData, rules, showSnackbar);
         const isDiaInhabil = await validarDiaInhabil(formData.fecha, formData.juzgado.id);
 
@@ -296,8 +302,10 @@ const FormularioAudiencia = () => {
                 duracion: formData.duracion,
                 descripcion: formData.descripcion
             }
-
+            console.log("Data a enviar: ", dataSend);
+            
             try {
+                return;
                 const response = await createAudiencia(dataSend);
                 if (response.audienciaId) {
                     showSnackbar("Audiencia creada exitosamente.", "success", "Audiencia creada");
@@ -508,18 +516,25 @@ const FormularioAudiencia = () => {
 
                                     <Grid item xs={12} sm={2} md={4}>
                                         <FormControl fullWidth>
-                                            <TextField
-                                                name="hora"
-                                                type="time"
-                                                label="Hora"
-                                                variant="outlined"
-                                                fullWidth
-                                                inputProps={{ step: 1 }}
-                                                InputLabelProps={{ shrink: true }}
-                                                error={!!errorMessages.hora}
-                                                value={formData.hora || ""}
-                                                onChange={handleChange}
-                                            />
+
+                                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                                <TimePicker
+                                                    label="Hora"
+                                                    minutesStep={30}
+                                                    value={formData.hora ? dayjs(formData.hora, "HH:mm") : null}
+                                                    onChange={(v) =>
+                                                        setFormData((p) => ({ ...p, hora: v ? v.format("HH:mm") : "" }))
+                                                    }
+                                                    slotProps={{
+                                                        textField: {
+                                                            fullWidth: true,
+                                                            error: !!errorMessages.hora,
+                                                            helperText: errorMessages.hora || "",
+                                                        },
+                                                    }}
+                                                />
+                                            </LocalizationProvider>
+
                                             <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["hora"] || ''}</FormHelperText>
                                         </FormControl>
                                     </Grid>

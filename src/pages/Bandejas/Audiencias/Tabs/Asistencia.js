@@ -7,8 +7,14 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
 import TablaActores from './Tables/TablaActoresAudiencias';
 import InfoIcon from "@mui/icons-material/Info";
+import { useLocation, useNavigate } from "react-router-dom";
+import Acciones from "components/Acciones/Acciones";
 
 const Asistencia = ({ item, isConsulta }) => {
+  const location = useLocation();
+  const finalItem = item ?? location.state?.item;
+  const isItemInProp = item !== undefined;
+  const navigate = useNavigate();
 
   const [filtrarAsistencia, setFiltrarAsistencia] = useState(false);
 
@@ -24,14 +30,18 @@ const Asistencia = ({ item, isConsulta }) => {
 
   const participantesFiltrados = () => {
     if (!filtrarAsistencia) {
-      return item?.asistenciaPersonaDocumento || [];
+      return finalItem?.asistenciaPersonaDocumento || [];
     }
-    return item?.asistenciaPersonaDocumento || [];
+    return finalItem?.asistenciaPersonaDocumento || [];
   };
 
   const groupedParticipantes = groupedByType(participantesFiltrados());
 
   return <>
+    {!isItemInProp && (
+      <Acciones isVisibleBtn1={false} accion2={() => { navigate('/api/bandeja/audiencias') }} isDisabled={isConsulta} />
+    )}
+
     <Box style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
       <Tooltip title="Participantes" arrow>
         <IconButton className="icon-color" sx={{ marginRight: 1 }}>
@@ -64,7 +74,7 @@ const Asistencia = ({ item, isConsulta }) => {
               key={`tabla-${tipoParte}`}
               data={participantes}
               tipo={tipoParte}
-              item={item}
+              item={finalItem}
               filtrarAsistencia={filtrarAsistencia}
             />
           </AccordionDetails>
