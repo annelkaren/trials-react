@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 // Función para obtener todas las materias desde la API
 export const fetchMaterias = async (page = 0, size = 10, sort = '') => {
