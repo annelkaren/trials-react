@@ -133,7 +133,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
     //Metodo para descargar el documento
     const handleDownloadDocumento = async (item) => {
         try {
-            const documento = await getDocumento(item.idDocumento);
+            const documento = await getDocumento(item.documentoId);
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -144,7 +144,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
     //Metodo para descargar sello
     const handleDownloadSello = async (item) => {
         try {
-            const sello = await getSello(item.idDocumento);
+            const sello = await getSello(item.documentoId);
             downloadPdf(sello, 'sello.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -155,7 +155,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
     //Metodo para descargar caratula
     const handleDownloadCaratula = async (item) => {
         try {
-            const caratula = await getCaratula(item.idDocumento);
+            const caratula = await getCaratula(item.documentoId);
             downloadPdf(caratula, "caratula.pdf");
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -165,7 +165,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
     const handleSalida = async (item) => {
         try {
-            await salidaDocumento(item.idDocumento, 1);
+            await salidaDocumento(item.documentoId, 1);
             showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
             loadData();
         } catch (error) {
