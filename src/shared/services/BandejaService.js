@@ -178,3 +178,12 @@ export const obtenerAcuerdoCargado = async (documentoId) => {
   }
 }
 
+export const autorizarRedigitalizacion = async(documentoId) => {
+  try {
+      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/redigitalizacion/${documentoId}`);
+
+     return response.data;
+  } catch (error) {
+    
+  }
+}

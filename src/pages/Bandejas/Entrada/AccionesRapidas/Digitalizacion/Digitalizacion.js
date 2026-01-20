@@ -7,10 +7,9 @@ import Acciones from "../../../../../components/Acciones/Acciones";
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Digitalizacion = ({ registro,  onClose }) => { 
-  console.log(registro);
   
   const [formData, setFormData] = useState({
-    id: registro?.idDocumento || '',
+    id: registro?.documentoId || '',
     folio: registro?.folio || '',
     expediente: registro?.expediente || '',
     tipo: registro?.tipoEntrada || '',
