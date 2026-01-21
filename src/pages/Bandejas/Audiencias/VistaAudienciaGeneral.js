@@ -13,12 +13,17 @@ const VistaAudienciaGeneral = () => {
     const itemFromLocation = location.state?.item || {};
     const itemToUse = item || itemFromLocation;
     
-    const isConsulta = location.state.isConsulta || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const isConsulta = location.state?.isConsulta ?? false;  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const tabnav = location.state.tabnav || 0;
     const isTab = location.state?.isTab || false;
     const generalRef = useRef();
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
+
+    console.log(
+        "imprimiendo item: ", location.state
+    );
+    
 
     const isDetallesPruebasVisible = () => {
         const tipoJuicio = itemToUse.tipoJuicio?.toLowerCase() || "";

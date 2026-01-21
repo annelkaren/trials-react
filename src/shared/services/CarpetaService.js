@@ -1,5 +1,6 @@
 import axios from "api/axiosConfig";
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
+const urlCarpetaPromSinExpediente = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/promocion-sin-expediente`;
 const urlCarpetaHistorial = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
 
 const SORT_FIELD_MAP = {
@@ -15,6 +16,18 @@ const SORT_FIELD_MAP = {
 export const fetchCarpetaActorDemandado = async (data) => {
     try {
         const response = await axios.get(urlCarpeta, {
+                params: data
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error al encontrar la carpeta:', error);
+        throw error;
+    }
+};
+
+export const fetchCarpetaPromSinExpediente = async (data) => {
+    try {
+        const response = await axios.get(urlCarpetaPromSinExpediente, {
                 params: data
         });
         return response.data;

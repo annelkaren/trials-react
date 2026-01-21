@@ -1,11 +1,3 @@
-
-// ============================
-// File: src/pages/BandejaSalida/Grid/BandejaSalidaTable.jsx
-// Rol: PRESENTACIONAL (sin fetch)
-// - Usa TableMovimientos + TopBarTables para búsqueda/acciones
-// - NO renderiza buscador ni botones propios (los maneja TopBarTables)
-// ============================
-
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 import { useMemo } from "react";

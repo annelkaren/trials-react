@@ -48,13 +48,13 @@ export const fetchEntradasConFiltros = async({
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/bandeja/entrada?${params.toString()}`;
 
-  const { data } = await axios.get(url, { });
+  const { data } = await axios.get(url);
 
   const pageMeta = data.page || {};
   const content = Array.isArray(data.content) ? data.content : [];
 
   return {
-    rows: content.map((it) => ({ id: it.idMigracion, ...it })), // DataGrid requiere 'id'
+    rows: content, // DataGrid requiere 'id'
     total: pageMeta.totalElements ?? 0,
     page: pageMeta.number ?? page, // 0-based
     pageSize: pageMeta.size ?? pageSize,
@@ -178,3 +178,12 @@ export const obtenerAcuerdoCargado = async (documentoId) => {
   }
 }
 
+export const autorizarRedigitalizacion = async(documentoId) => {
+  try {
+      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/redigitalizacion/${documentoId}`);
+
+     return response.data;
+  } catch (error) {
+    
+  }
+}

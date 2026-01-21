@@ -25,6 +25,7 @@ import BandejaEnvios from '../../pages/Bandejas/Envios/BandejaEnvios';
 import GeneradorEtiquetas from '../../pages/Bandejas/Etiquetas/GeneradorEtiquetas';
 import BandejaDevueltos from '../../pages/Bandejas/Devueltos/BandejaDevueltos';
 import Prorrogas from '../../pages/Bandejas/Prorrogas/Prorrogas';
+import Asistencia from 'pages/Bandejas/Audiencias/Tabs/Asistencia';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -737,6 +738,14 @@ const router = createBrowserRouter([
           <ProtectedRoute>
             <PromocionSinExpedienteTable />
           </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/audiencias/asistencia',
+        element: (
+           <ProtectedRoute>
+             <Asistencia />
+           </ProtectedRoute>
         )
       }
     ],

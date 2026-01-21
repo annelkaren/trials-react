@@ -93,6 +93,7 @@ const BandejaAudienciasGenerales = () => {
                             setRowsPerPage={setRowsPerPage}
                             handleRefresh={handleRefresh}
                             isTab={false}
+                            isConsulta={false}
                         />
 
                     )}

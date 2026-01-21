@@ -18,8 +18,6 @@ const DetalleFamiliarOralidad = ({
   isConsulta
 }) => {
   const [etapaProcesal, setEtapaProcesal] = useState([]);
-
-
   const [etapaFlag, setEtapaFlag] = useState(false);
 
   useEffect(() => {
