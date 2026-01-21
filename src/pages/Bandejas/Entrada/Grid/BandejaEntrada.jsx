@@ -181,17 +181,10 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
 
     const handleRedigitalizacion = async () => {
-        console.log(documentoRedigitalizar);
-        
         await autorizarRedigitalizacion(documentoRedigitalizar.documentoId);
-
-       
             showSnackbar("Redigitalización autorizada con exito redigitalizado con éxito", "success");
             setIsDigitalizacion(false);
             loadData();
-        
-
-
     };
 
     const onRefresh = () => loadData();
