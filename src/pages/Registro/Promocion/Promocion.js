@@ -4,7 +4,7 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
+import { fetchCarpetaActorDemandado, fetchCarpetaPromSinExpediente } from '../../../shared/services/CarpetaService';
 import { addPromocion } from '../../../shared/services/DocumentoService';
 import { getSello } from '../../../shared/services/DemandaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
@@ -116,7 +116,7 @@ export default function Promocion() {
         "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
-      const response = await fetchCarpetaActorDemandado(data);
+      const response = await fetchCarpetaPromSinExpediente(data);
       if (response.estatusSolicitud === 200 && response.idCarpeta != null) {
         setCarpeta({
           idCarpeta: response.idCarpeta,
