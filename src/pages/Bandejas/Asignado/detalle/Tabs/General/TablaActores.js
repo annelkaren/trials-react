@@ -1,11 +1,11 @@
-import { useState, useContext } from "react";
+import { useState } from "react";
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import { deleteParticipante } from "../../../BandejaAsignadosService";
-import keycloakConf from "../../../../../../api/keycloakConf";
+import { deleteParticipante } from "../../../../../../shared/services/BandejaAsignadosService";
+
 import ConfirmationDialog from "../../../../../../components/Alert/ConfirmationDialog";
 import { useNavigate } from 'react-router-dom';
 import NotificationModal from "../../../../../../components/Modal/TipoNotificacion";
@@ -16,7 +16,7 @@ import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarPr
 const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const [openTipoPrueba, setOpenTipoPrueba] = useState(false);
-  const { getToken } = useContext(keycloakConf);
+
   const navigate = useNavigate();
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -53,9 +53,9 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
+  
     try {
-      await deleteParticipante(token, actorToDelete);
+      await deleteParticipante(actorToDelete);
       onDelete(actorToDelete);
       showSnackbar("Actor eliminado con éxito", "success");
 

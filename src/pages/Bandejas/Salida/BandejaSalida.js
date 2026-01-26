@@ -1,6 +1,5 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {  Divider } from "@mui/material";
-import keycloakConf from "../../../api/keycloakConf";
 import BandejaSalidaTable from "./Grid/BandejaSalidaTable";
 import ConfirmationModal from "./ConfirmationModal/ConfirmationModal";
 import Carrito from "./Carrito/Carrito";
@@ -13,9 +12,7 @@ import { fetchBandejaSalidaConFiltros, turnadoDocumento } from "../../../shared/
 import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
 
 const BandejaSalida = () => {
-  // ---- Auth
-  const { getToken } = useContext(keycloakConf);
-
+ 
   // ---- Tabla: datos & estado remoto
   const [rows, setRows] = useState([]);
   const [rowCount, setRowCount] = useState(0);
@@ -62,9 +59,7 @@ const BandejaSalida = () => {
     setLoading(true);
     setError(null);
     try {
-      const token = getToken();
       const payload = {
-        token,
         page,
         pageSize,
         sortModel,
@@ -83,7 +78,7 @@ const BandejaSalida = () => {
     } finally {
       setLoading(false);
     }
-  }, [getToken, page, pageSize, sortModel, serverFiltersFromGrid]);
+  }, [page, pageSize, sortModel, serverFiltersFromGrid]);
 
   useEffect(() => {
     loadData();
@@ -145,10 +140,9 @@ const BandejaSalida = () => {
     }
 
     try {
-      const token = getToken();
-      const response = await turnadoDocumento(token, body);
+      const response = await turnadoDocumento( body);
       
-      let pdf = await getReporteMovimiento(token, response);
+      let pdf = await getReporteMovimiento(response);
       var blob = new Blob([pdf], { type: "application/pdf" });
       let link = document.createElement("a");
       link.href = window.URL.createObjectURL(blob);
@@ -170,7 +164,7 @@ const BandejaSalida = () => {
       console.error("Error al dar salida a carrito:", error);
       showSnackbar("¡Algo salió mal al confirmar la salida!", "error");
     }
-  }, [cartItems, formData, getToken, showSnackbar]);
+  }, [cartItems, formData, showSnackbar]);
 
   return (
   

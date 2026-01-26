@@ -1,8 +1,7 @@
-import  { useEffect, useState, useContext, useRef } from 'react';
+import  { useEffect, useState, useRef } from 'react';
 import { Modal, Box, Typography, TextField, MenuItem, Select, InputLabel, FormControl, IconButton, Button } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { fetchTipoPruebas } from '../../shared/services/tipoPruebaService';
-import keycloakConf from '../../api/keycloakConf';
 import { fetchMateriaPericial } from '../../shared/services/MateriaPericialService';
 import ConfirmationModal from '../Modal/ConfirmationModal';
 import { createAudienciaPrueba } from '../../shared/services/tipoPruebaService';
@@ -11,10 +10,9 @@ import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     const [tiposPrueba, setTiposPrueba] = useState([]);
     const [materiasPericiales, setMateriasPericiales] = useState([]);
-    const { getToken } = useContext(keycloakConf);  
+  
     // eslint-disable-next-line no-unused-vars
     const [error, setError] = useState(null); 
-    const token = getToken();
 
     const fileInputRef = useRef(null);
     const [file, setFile] = useState(null);
@@ -90,7 +88,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     useEffect(() => {
       const getTipoPruebas = async () => {
         try {
-          const data = await fetchTipoPruebas(token, item.carpetaId );
+          const data = await fetchTipoPruebas(item.carpetaId );
           setTiposPrueba(data);
         } catch (err) {
           setError('Error al obtener los tipos de prueba');
@@ -104,7 +102,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     useEffect(() => {
       const getMateriasPericiales = async () => {
         try {
-          const data = await fetchMateriaPericial(token);
+          const data = await fetchMateriaPericial();
           setMateriasPericiales(data);
         } catch (err) {
           setError('Error al obtener la materia pericial');
@@ -117,7 +115,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
 
     const handleConfirmSave = async () => {
       try {
-        await createAudienciaPrueba(token, formData, file);
+        await createAudienciaPrueba(formData, file);
         showSnackbar('Prueba registrada correctamente', 'success');
         setShowConfirmationModal(false);
         handleClose();

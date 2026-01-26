@@ -1,19 +1,18 @@
 import { Box, Typography, TextField, Button, RadioGroup, FormControlLabel, Radio, Divider, Grid } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useEffect, useState } from "react";
 import { fetchLibroGobierno } from "../../../shared/services/CarpetaService";
 import TableLibroGobierno from "./Grid/TableLibroGobierno";
 import SearchInput from "../../../components/Search/SearchInput";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 
 const LibroGobierno = () => {
   const [bandejas, setData] = useState([]);
+  const location = useLocation();
   const [filteredBandejas, setFilteredBandejas] = useState([]);
   const [filter, setFilter] = useState("");
   const [fechaInicio, setFechaInicio] = useState("");
   const [fechaFin, setFechaFin] = useState("");
-  const { getToken } = useContext(keycloakConf);
   const [loading, setLoading] = useState(true);
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
@@ -29,14 +28,14 @@ const LibroGobierno = () => {
   useEffect(() => {
     loadLibroGobierno();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getToken, page, rowsPerPage]);
+  }, [ page, rowsPerPage]);
 
 
   const loadLibroGobierno = async () => {
     setLoading(true);
-    const token = getToken();
+   
     try {
-      const libroGobiernoData = await fetchLibroGobierno(token, page, rowsPerPage, searchQuery); 
+      const libroGobiernoData = await fetchLibroGobierno(page, rowsPerPage, searchQuery); 
 
       const data = libroGobiernoData.content.map((item)=>({
         ...item,
@@ -136,7 +135,7 @@ const LibroGobierno = () => {
   const verExpediente = (expediente) =>{
     if(expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado'){
       setItem(expediente);
-      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !expediente.asignado  } });
+      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !expediente.asignado, from: location.pathname  } });
     }
   }
 
@@ -236,7 +235,7 @@ const LibroGobierno = () => {
         {loading ? <p>Cargando ... </p> : (
           <TableLibroGobierno
             bandejas={filteredBandejas}
-            token={getToken()}
+           
             loadBandejas={loadLibroGobierno}
             pageable={pageable}
             page={page}

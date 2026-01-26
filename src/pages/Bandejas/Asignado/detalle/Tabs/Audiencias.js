@@ -1,20 +1,20 @@
 import { Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../../../api/keycloakConf";
-import { fetchAudienciasGenerales } from "../../../../../shared/AudienciasService";
+import { useEffect, useState } from "react";
+
+import { fetchAudienciasGenerales } from "shared/services/AudienciasService";
 import BandejaAudienciaTable from '../../../Audiencias/BandejaAudienciaTable'
 import RefreshButton from "../../../../../components/Button/RefreshButton";
 import ButtonAdd from '../../../../../components/Button/ButtonAdd';
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
-import { removeAudiencia } from "../../../../../shared/AudienciasService";
+import { removeAudiencia } from "shared/services/AudienciasService";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 
-const Audiencias = ({  isConsulta }) => {
+const Audiencias = ({  isConsulta=false }) => {
     const navigate = useNavigate();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
-    const { getToken } = useContext(keycloakConf);
+
     const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -31,14 +31,14 @@ const Audiencias = ({  isConsulta }) => {
 
     useEffect(() => {
         loadBandejaAudiencia();
-    }, [getToken, page, rowsPerPage]);
+    }, [page, rowsPerPage]);
 
     const loadBandejaAudiencia = async () => {
         setLoading(true);
-        const token = getToken();
+       
         setSearchQuery(item.expediente);
         try {
-            const bandejaAudienciaData = await fetchAudienciasGenerales(token, page, rowsPerPage, '', item.expediente);
+            const bandejaAudienciaData = await fetchAudienciasGenerales(page, rowsPerPage, '', item.expediente);
             setData(bandejaAudienciaData.content);
             setPageable(bandejaAudienciaData.page);
         } catch (error) {
@@ -61,9 +61,9 @@ const Audiencias = ({  isConsulta }) => {
     };
 
     const handleConfirmDelete = async () => {
-        const token = getToken();
+       
         try {
-            await removeAudiencia(token, itemToDelete);
+            await removeAudiencia(itemToDelete);
             setToastMessage('Registro eliminado con éxito');
             setToastType('success');
             await loadBandejaAudiencia();
@@ -106,7 +106,6 @@ const Audiencias = ({  isConsulta }) => {
                 {loading ? <p>Cargando ... </p> : (
                     <BandejaAudienciaTable
                         bandejas={bandejas}
-                        token={getToken()}
                         onDelete={handleDelete}
                         loadBandejaAudiencia={loadBandejaAudiencia}
                         pageable={pageable}

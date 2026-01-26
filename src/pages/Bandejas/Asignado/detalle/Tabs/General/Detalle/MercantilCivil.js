@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import {
   TextField,
   Grid,
@@ -10,8 +10,6 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
-import KeycloakConf from '../../../../../../../api/keycloakConf';
-
 
 const DetalleMercantilCivil = ({
   formData,
@@ -22,8 +20,6 @@ const DetalleMercantilCivil = ({
 }) => {
 
   const [etapaProcesal, setEtapaProcesal] = useState([]);
-  const { getToken } = useContext(KeycloakConf);
-  const token = getToken();
   const [etapaFlag, setEtapaFlag] = useState(false);
 
   useEffect(() => {
@@ -33,7 +29,7 @@ const DetalleMercantilCivil = ({
         determinacion: "PRESENTACION",
       }));
     }
-  }, [token, formData.tiposJuicio]);
+  }, [formData.tiposJuicio]);
 
   useEffect(() => {
     if (!isValueInListTipoJuicio(tiposJuicio, formData.tipoJuicioHijoId)) {
@@ -48,11 +44,11 @@ const DetalleMercantilCivil = ({
     if (formData.tipoJuicioId) {
       loadEtapasProcesales();
     }
-  }, [token, formData.tipoJuicioId]);
+  }, [formData.tipoJuicioId]);
 
   const loadEtapasProcesales = async () => {
     try {
-      const response = await fetchEtapasProcesales(token, formData.tipoJuicioId);
+      const response = await fetchEtapasProcesales(formData.tipoJuicioId);
       setEtapaProcesal(response);
       setEtapaFlag(true);
     } catch (error) {

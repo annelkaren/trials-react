@@ -1,11 +1,11 @@
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import { Box, Button, Divider, Grid, Typography, TextField, Tooltip } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TablaActores from "./TablaActores";
-import KeycloakConf from '../../../../../../api/keycloakConf';
+
 import { fetchInfoExpediente } from '../../../../../../shared/services/CarpetaService';
 import { useExpediente } from '../../../../../../components/Breadcrumb/ExpedienteContext';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
@@ -53,7 +53,7 @@ const demandTypeConfig = {
 };
 
 const General = ({ isConsulta }) => {
-    const { getToken } = useContext(KeycloakConf);
+  
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
     const { item, setItem } = useItem();
@@ -111,9 +111,9 @@ const General = ({ isConsulta }) => {
     };
 
     const loadInfoExpediente = async () => {
-        const token = getToken();
+       
         try {
-            const response = await fetchInfoExpediente(token, item.carpetaId);
+            const response = await fetchInfoExpediente(item.carpetaId);
 
             setItem(prevState => ({
                 ...prevState,

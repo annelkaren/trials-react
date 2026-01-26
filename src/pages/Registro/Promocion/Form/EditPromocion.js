@@ -1,19 +1,17 @@
-import React, { useEffect, useState, useContext, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Grid, Typography, Box, Divider, Select, FormControl, InputLabel, MenuItem, TextField, Button,  } from "@mui/material";
 import IconButton from '@mui/material/IconButton';
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import keycloakConf from "../../../../api/keycloakConf";
 import FormExpedienteJuzgado from "../../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { updateAnexos, fetchInfoPromocion } from '../../../../shared/services/DocumentoService';
 import { useLocation, useNavigate } from "react-router-dom";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import { getSello } from "../../Demanda/DemandaService";
+import { getSello } from "../../../../shared/services/DemandaService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 export default function EditPromocion() {
-  const { getToken } = useContext(keycloakConf);
   const location = useLocation();
   const navigate = useNavigate();
   const { documentoId } = location.state || {};
@@ -39,9 +37,9 @@ export default function EditPromocion() {
   }, []);
 
   const loadInfoPromocion = async () => {
-      const token = getToken();
+    
       try {
-        const response = await fetchInfoPromocion(token, documentoId);
+        const response = await fetchInfoPromocion(documentoId);
         const updatedResponse = {
           ...response,
           year: response.year
@@ -71,13 +69,12 @@ export default function EditPromocion() {
 
   const handleConfirm = async () => {
     setModalOpen(false);
-    const token = getToken();
-    if (documentoId && token) {
+    if (documentoId) {
       try {
-        await updateAnexos(token, documentoId, anexos, formData?.razonEdicion);
+        await updateAnexos(documentoId, anexos, formData?.razonEdicion);
         showSnackbar('Registro actualizado con éxito', 'success');
         
-        const sello = await getSello(token, documentoId);
+        const sello = await getSello(documentoId);
         var blob = new Blob([sello], { type: "application/pdf" });
         let link = document.createElement("a");
         link.href = window.URL.createObjectURL(blob);

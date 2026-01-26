@@ -2,21 +2,20 @@ import {
   Box, Divider, Modal, IconButton, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Paper, Grid
 } from "@mui/material";
-import { useContext, useEffect, useRef, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useEffect, useRef, useState } from "react";
 import TableBandejaAsignados from "./Grid/TableBandejaAsignados";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { fetchAsignados } from "./BandejaAsignadosService";
+import { fetchAsignados } from "shared/services/BandejaAsignadosService";
 import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import CloseIcon from "@mui/icons-material/Close";
-import { loadFromLocalStorage, saveInLocalStorage } from "../../../shared/LocalStorageUtils";
+import { loadFromLocalStorage, saveInLocalStorage } from "shared/LocalStorageUtils";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const Bandeja = () => {
   const [bandeja, setData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const { getToken } = useContext(keycloakConf);
+
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -29,6 +28,7 @@ const Bandeja = () => {
   const BASE_KEY = "bandejaAsignados";
   const { item, setItem } = useItem();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const modalStyle = {
     position: "absolute",
@@ -45,7 +45,7 @@ const Bandeja = () => {
 
   useEffect( () =>{
     if(item && item?.searchPieza){
-      navigate('/api/bandeja/expediente', { state: { item:  item.carpetaId , tabnav: 0, isConsulta: item.isConsulta } });
+      navigate('/api/bandeja/expediente', { state: { item:  item.carpetaId , tabnav: 0, isConsulta: item.isConsulta, from: location.pathname } });
     
     }
     
@@ -65,15 +65,13 @@ const Bandeja = () => {
 
   const loadBandejaAsignados = async (personaId, tipoEntrada) => {
     const regex = /^[a-zA-Z]\.\d+$/;
-    const token = getToken();
 
     try {
       const bandejaData = await fetchAsignados(
         personaId,
-        token,
         page,
         rowsPerPage,
-        "",
+        "fechaAsignacion,desc",
         searchQuery,
         tipoEntrada
       );

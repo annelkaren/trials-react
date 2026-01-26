@@ -1,10 +1,10 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import {  useEffect, useRef, useState } from "react";
 import Acciones from "../../../../components/Acciones/Acciones";
 import { Grid, Tab, Tabs } from "@mui/material";
-import keycloakConf from "../../../../api/keycloakConf";
+
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../RegistroOficiosService";
+import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../../../../shared/services/RegistroOficiosService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 import DigitalizarAcuseModal from "../../../../components/Modal/ModalDigitalizacionAcuse";
@@ -19,7 +19,6 @@ const DigitalizacionOficios = () => {
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenUploadAcuse, setModalOpenUploadAcuse] = useState(false);
     const [tabvalue, setTabValue] = useState(0);
-    const { getToken } = useContext(keycloakConf);
     const [errors, setErrors] = useState({});
 
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
@@ -30,8 +29,6 @@ const DigitalizacionOficios = () => {
     const navigate = useNavigate();
 
     const documentoId = location.state.documentoId || {};
-    
-
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
     const [formData, setFormData] = useState({
@@ -63,8 +60,8 @@ const DigitalizacionOficios = () => {
 
     const loadOficio = async () => {
         try {
-            const token = getToken();
-            const oficio = await obtenerDatosOficio(token, documentoId);
+            
+            const oficio = await obtenerDatosOficio(documentoId);
             setFormData((prevState) => ({
                 ...prevState,
                 general: {
@@ -124,8 +121,7 @@ const DigitalizacionOficios = () => {
         };
 
         try {
-            const token = getToken();
-            await actualizarOficio(token, data);
+            await actualizarOficio(data);
             showSnackbar('Información actualizada exitosamente.', 'success', '¡Excelente!');
             return true;
         } catch (error) {
@@ -179,8 +175,8 @@ const DigitalizacionOficios = () => {
         }
 
         try {
-            const token = getToken();
-            const oficio = await publicarOficio(token, documentoId, "S");
+          
+            const oficio = await publicarOficio(documentoId, "S");
 
             if (oficio === 1) {
                 setFormData((prevState) => ({
@@ -237,7 +233,7 @@ const DigitalizacionOficios = () => {
         }
 
         try {
-            const digitalizacion = await digitalizarAcuse(getToken(), data);
+            const digitalizacion = await digitalizarAcuse(data);
             if (digitalizacion.rutaArchivo) {
                 showSnackbar('Acuse guardado exitosamente.', 'success', '¡Excelente!');
                 await loadOficio();
@@ -260,9 +256,9 @@ const DigitalizacionOficios = () => {
 
     const handleCancelOficio = async () => {
         try {
-            const token = getToken();
+           
 
-            let response = await cancelarOficio(token, documentoId);
+            await cancelarOficio(documentoId);
             showSnackbar('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
         } catch (error) {

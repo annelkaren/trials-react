@@ -1,9 +1,6 @@
-import { useContext } from 'react';
 import FormSala from './Formulario/FormSala';
-import KeycloakConf from '../../../../api/keycloakConf';
 
 const CreateSala = () => {
-  const { getToken } = useContext(KeycloakConf);
 
   const handleAddSala = async () => {
   };
@@ -11,7 +8,6 @@ const CreateSala = () => {
   return (
     <>
       <FormSala
-        token={getToken()}
         onAddSala={handleAddSala}
       />
     </>

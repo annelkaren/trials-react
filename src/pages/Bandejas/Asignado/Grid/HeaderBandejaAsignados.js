@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useContext, forwardRef, useImperativeHandle } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import {
   Box, CircularProgress, Grid,
   Button, Stack, Paper
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import SearchInput from "../../../../components/Search/SearchInput";
-import keycloakConf from "../../../../api/keycloakConf";
 import { fetchIndicadores } from '../../../../shared/services/DocumentoService';
 import { styled } from '@mui/material/styles';
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
@@ -46,14 +45,12 @@ const HeaderBandejaAsignados = forwardRef((
     setSearchQuery
   }, ref) => {
   const navigate = useNavigate();
-  const { getToken } = useContext(keycloakConf);
   const [indicadores, setIndicadores] = useState(null);
   const { showSnackbar } = useSnackbar();
 
   const loadIndicadores = async () => {
     try {
-      const token = getToken();
-      const data = await fetchIndicadores(token, false);
+      const data = await fetchIndicadores(false);
       setIndicadores(data);
     } catch (error) {
       setIndicadores({});
@@ -71,7 +68,7 @@ const HeaderBandejaAsignados = forwardRef((
   useEffect(() => {
     loadIndicadores();
 
-  }, [getToken]);
+  }, []);
 
   const handleCancel = () => navigate("/");
 

@@ -92,22 +92,16 @@ const TableMovimientos = ({
   // 1) columnas base ("legacy") internas
   const baseColumns = useMemo(() => {
     const c = [
-      { field: "folio", headerName: "Folio", filterable: true, flex:1 },
-      { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
-      { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
-      { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, flex:1 },
-      {
-        field: "organoJurisdiccional",
-        headerName: "Organo jurisdiccional",
-        filterable: true,
-        flex: 1,
-        renderCell: (params) => <DefaultWrappedCell value={params.value} />,
-      },
+      { field: "folio", headerName: "Folio", minWidth: 90, flex: 0.6, filterable: true },
+      { field: "expediente", headerName: "Expediente", filterable: true, minWidth: 150, flex: 1 },
+      { field: "materia", headerName: "Materia", filterable: true, minWidth: 140, flex: 1 },
+      { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true,  minWidth: 160, flex: 1  },
+      { field: "organoJurisdiccional", headerName: "Organo jurisdiccional", filterable: true, minWidth: 220, flex: 1.4 },
       {
         field: "fechaRegistro",
         headerName: "Fecha y hora",
         filterable: true,
-        flex: 1,
+        minWidth: 170, flex: 1,
         renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
       },
     ];
@@ -211,8 +205,8 @@ const TableMovimientos = ({
     <Paper elevation={2} sx={{ p: 2 }}>
       <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} actions={actionsTopBar} />
       <Divider sx={{ mb: 2 }} />
-
-      <Box sx={{ height: 580, width: "100%" }}>
+      
+      <Box sx={{ height: 580, width: "100%", overflow: "auto" }}>
         <DataGrid
           rows={rows}
           columns={builtColumns}
@@ -226,7 +220,7 @@ const TableMovimientos = ({
           onPageChange={handlePageChange}
           pageSize={pageSize}
           onPageSizeChange={handlePageSizeChange}
-          rowsPerPageOptions={[1, 2, 3, 10, 20, 50]}
+          rowsPerPageOptions={[5, 10, 20, 25, 50]}
           sortModel={sortModel}
           onSortModelChange={handleSortModelChange}
           filterModel={filterModel}
@@ -257,6 +251,12 @@ const TableMovimientos = ({
               borderTop: "none",
               backgroundColor: "#fff",
             },
+            "& .MuiButtonBase-root": {
+              
+              color:"#fff"
+            },
+            
+
           }}
           rowHeight={72}
         />

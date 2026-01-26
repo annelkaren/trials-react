@@ -1,5 +1,5 @@
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../../../../api/keycloakConf";
+import { useEffect, useState } from "react";
+
 import Acciones from "../../../../../../components/Acciones/Acciones";
 import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../../../../components/Alert/ValidationRequired/validationRequired";
@@ -12,7 +12,6 @@ import { crearAcuerdo, fetchActualizarAcuerdo, fetchActualizarSentencia, crearSe
 
 const CrearAcuerdo = () => {
 
-    const { getToken } = useContext(keycloakConf);
     const location = useLocation();
     const { item, isSentencia, data, isDisabled  } = location.state || {};
     
@@ -55,7 +54,7 @@ const CrearAcuerdo = () => {
     useEffect(() => {
         // Cargar etapas procesales
         loadData({
-            fetchFunction: () => fetchEtapasProcesaes(getToken(), tipoJuicio),
+            fetchFunction: () => fetchEtapasProcesaes(tipoJuicio),
             setFieldState: setEtapasProcesales,
             typeData: "Etapas procesales"
         });
@@ -63,14 +62,14 @@ const CrearAcuerdo = () => {
         if (!isSentencia) {
             // Cargar rubros
             loadData({
-                fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 1000, item.carpetaId, ""),
+                fetchFunction: () => fetchRubrosAutoComplete(0, 1000, item.carpetaId, ""),
                 setFieldState: setRubros,
                 typeData: "Rubros"
             });
     
             // Cargar tipos de acuerdos
             loadData({
-                fetchFunction: () => fetchTipoAcuerdos(getToken(), item.carpetaId),
+                fetchFunction: () => fetchTipoAcuerdos(item.carpetaId),
                 setFieldState: setTiposAcuerdos,
                 typeData: "Tipos de acuerdos"
             });
@@ -102,13 +101,13 @@ const CrearAcuerdo = () => {
 
 
     const loadPromociones = async () => {        
-        const token = getToken();
+       
         let documentoId = formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId ?  formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId : null;
         let tipoDocumento = isSentencia ? "SENTENCIA" : "ACUERDO";
 
         try {
             
-            let promociones = formdata.general.promocionesRelacionadas.length > 0 ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(token, item.carpetaId, documentoId, tipoDocumento);
+            let promociones = formdata.general.promocionesRelacionadas.length > 0 ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(item.carpetaId, documentoId, tipoDocumento);
 
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
 
@@ -158,17 +157,17 @@ const CrearAcuerdo = () => {
             let response;
             if (publicar) {
                
-                response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(getToken(), dataSend);
+                response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} publicada con éxito`);
                 navigate('/api/bandeja/expediente', {
-                    state: { item: item, tabnav: 2 }
+                    state: { item: item, tabnav: 2, from: location.pathname }
                 })
 
             } else if (isAcuerdo ? formdata.acuerdo.acuerdoId : formdata.acuerdo.sentenciaId) {
-                response = await (isAcuerdo ? fetchActualizarAcuerdo : fetchActualizarSentencia)(getToken(), dataSend);
+                response = await (isAcuerdo ? fetchActualizarAcuerdo : fetchActualizarSentencia)(dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} actualizada con éxito`);
             } else {
-                response = await (isAcuerdo ? crearAcuerdo : crearSentencia)(getToken(), dataSend);
+                response = await (isAcuerdo ? crearAcuerdo : crearSentencia)(dataSend);
                 setFormData((prevState) => ({
                     ...prevState,
                     acuerdo: {
@@ -262,7 +261,7 @@ const CrearAcuerdo = () => {
             })
         }else{
             navigate('/api/bandeja/expediente', {
-                state: { item: item, tabnav: 2 }
+                state: { item: item, tabnav: 2, from: location.pathname }
             })
         }
     }

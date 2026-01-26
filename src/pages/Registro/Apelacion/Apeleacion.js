@@ -1,19 +1,17 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState } from "react";
 import { Grid } from "@mui/material";
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../../api/keycloakConf";
+
 import FormApelacion from "./Form/FormApelacion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from '../../../shared/services/CarpetaService';
+import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from 'shared/services/CarpetaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { createApelacion } from "./ApelacionService"; 
-import { getSello } from "../Demanda/DemandaService";
-import { convertirExpediente } from "../../../shared/Util";
+import { createApelacion } from "shared/services/ApelacionService"; 
+import { getSello } from "../../../shared/services/DemandaService";
+import { convertirExpediente } from "shared/Util";
 
 export default function Apelacion() {
-  const { getToken } = useContext(keycloakConf);
-  const [token, setToken] = useState({});
   const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
@@ -37,19 +35,6 @@ export default function Apelacion() {
   });
   const [personas, setPersonas] = useState([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
-
-  useEffect(() => {
-    const obtenerDatos = async () => {
-      try {
-        const token = await getToken();
-        setToken(token);
-      } catch (error) {
-        console.error("Error al obtener el token:", error);
-      }
-    };
-
-    obtenerDatos();
-  }, [getToken]);
 
   const handleValidateFEJ = async (e) => {
     const rules = {
@@ -75,7 +60,12 @@ export default function Apelacion() {
         "idJuzgado": formData.juzgado.id,
         "isApelacion": 1
       };
-      response = await fetchCarpetaActorDemandado(token, data);
+      response = await fetchCarpetaActorDemandado(data);
+      if(response.estatusSolicitud === 404 || response.idCarpeta === null){
+        showSnackbar("El expediente no existe", 'error');
+        return
+      }
+
       setCarpeta({
         idCarpeta: response.idCarpeta,
         actor: response.actor,
@@ -86,7 +76,11 @@ export default function Apelacion() {
     } catch (error) {
       setBandValidate(false);
       console.log(error);
+      console.log(error.status);
       
+      if(error.status === 401){
+        showSnackbar('Error de autorización actualice la pagina por favor.', 'error');
+      }
       if(error.response.data.detail){
         showSnackbar(error.response.data.detail, 'error');
       }else{
@@ -96,7 +90,7 @@ export default function Apelacion() {
     }
 
     try {
-      const data = await fetchPersonasByCarpetaId(token, response.idCarpeta);
+      const data = await fetchPersonasByCarpetaId(response.idCarpeta);
       setPersonas(data);
     } catch (error) {
       console.error('Error al obtener personas:', error);
@@ -146,10 +140,10 @@ export default function Apelacion() {
     };
 
     try {
-      const result = await createApelacion(token, data);
+      const result = await createApelacion(data);
       //Se imprime sello: 
       if(result.id){
-        const sello = await getSello(token, result.id);
+        const sello = await getSello(result.id);
         var blob = new Blob([sello], { type: "application/pdf" });
         let link = document.createElement("a");
         link.href = window.URL.createObjectURL(blob);

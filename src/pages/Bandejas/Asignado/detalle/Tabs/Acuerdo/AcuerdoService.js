@@ -1,12 +1,9 @@
 import axios from "../../../../../../api/axiosConfig";
 
-export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, carpetaId, nombre = '') => {
+export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, nombre = '') => {
   
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/acuerdorubros/autocomplete/${carpetaId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         params: {
           page,
           size,
@@ -21,13 +18,11 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, carpet
     }
   };
 
-  export const fetchEtapasProcesaes = async(token, idTipoJuicio, idProcedimiento=0) =>{
+  export const fetchEtapasProcesaes = async(idTipoJuicio, idProcedimiento=0) =>{
  
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/etapaprocesal?IdTipoJuicio=${idTipoJuicio}`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      
       });
   
       
@@ -42,13 +37,10 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, carpet
   }
 
   
-  export const fetchTipoAcuerdos = async(token, carpetaId) =>{
+  export const fetchTipoAcuerdos = async(carpetaId) =>{
  
     try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoacuerdo/${carpetaId}`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
       });
   
       
@@ -62,14 +54,10 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, carpet
   
   }
 
-  export const fetchPromocionesCarpeta = async(token, idCarpeta, documentoId, tipoDocumento) =>{
+  export const fetchPromocionesCarpeta = async(idCarpeta, documentoId, tipoDocumento) =>{
 
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${documentoId}/${tipoDocumento}`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${documentoId}/${tipoDocumento}`,{  });
   
       return response.data;
   
@@ -81,21 +69,15 @@ export const fetchRubrosAutoComplete = async (token, page = 0, size = 10, carpet
   
   }
 
-  export const fetchGetAcuerdo = async(token, documentoId) =>{
+  export const fetchGetAcuerdo = async(documentoId) =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdo/${documentoId}`,{
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdo/${documentoId}`,{ });
   
-      
       return response.data;
   
     } catch (error) {
       console.log('Error al obtener el documento: ', error);
-      
       
     }
   
@@ -117,13 +99,10 @@ export const crearAcuerdo = async (token, acuerdoData) => {
 };
 
 //cambiarURL
-export const crearSentencia = async (token, sentenciaData) => {
+export const crearSentencia = async ( sentenciaData) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearSentencia', sentenciaData, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          }
+        
       });
       return response.data;
   } catch (error) {
@@ -151,14 +130,9 @@ export const fetchActualizarAcuerdo = async (token, data) => {
 };
 
 
-export const fetchActualizarSentencia = async (token, data) => {
+export const fetchActualizarSentencia = async (data) => {
   try {
       const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarSentencia`, data, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          },
-
       });
       return response.data;
   } catch (error) {
@@ -184,14 +158,9 @@ export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
   }
 };
 
-export const fetchPublicarSentencia = async (token, acuerdoData) => {
+export const fetchPublicarSentencia = async ( acuerdoData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          }
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, { });
       return response.data;
   } catch (error) {
       console.error('Error al publicar el acuerdo:', error);
@@ -200,13 +169,11 @@ export const fetchPublicarSentencia = async (token, acuerdoData) => {
 };
 
 
-export const fetchGetAcuerdos = async (token, page = 0, size = 10, carpetaId, key) => {
+export const fetchGetAcuerdos = async ( page = 0, size = 10, carpetaId, key) => {
   
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdos/${carpetaId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
       params: {
         page,
         size,
@@ -221,13 +188,11 @@ export const fetchGetAcuerdos = async (token, page = 0, size = 10, carpetaId, ke
   }
 };
 
-export const fetchTipoPartesAcuerdo = async(token, carpetaId, tipoParte) =>{
+export const fetchTipoPartesAcuerdo = async(carpetaId, tipoParte) =>{
  
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerTipoPartesAcuerdo/${carpetaId}/${tipoParte}`,{
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      
     });
 
     
@@ -241,13 +206,11 @@ export const fetchTipoPartesAcuerdo = async(token, carpetaId, tipoParte) =>{
 
 }
 
-export const fetchPromocionesAcuerdo = async(token, acuerdoId) =>{
+export const fetchPromocionesAcuerdo = async(acuerdoId) =>{
  
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${acuerdoId}/promociones`,{
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+     
     });
 
     
@@ -261,14 +224,9 @@ export const fetchPromocionesAcuerdo = async(token, acuerdoId) =>{
 
 }
 
-export const enviarNotificaciones = async (token, data) => {
+export const enviarNotificaciones = async (data) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/enviarNotificacion', data, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          }
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/enviarNotificacion', data, {  });
       return response.data;
   } catch (error) {
       console.error('Error al  el acuerdo:', error);
@@ -276,12 +234,9 @@ export const enviarNotificaciones = async (token, data) => {
   }
 };
 
-export const fetchNotificacionesAcuerdo = async (token, idNotificacion, page = 0, size = 10) => {
+export const fetchNotificacionesAcuerdo = async ( idNotificacion, page = 0, size = 10) => {
   try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/acuerdo/notificaciones/${idNotificacion}`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-          },
           params: {
               page,
               size
@@ -296,12 +251,10 @@ export const fetchNotificacionesAcuerdo = async (token, idNotificacion, page = 0
 };
 
 
-export const fetchTempletes = async (token) => {
+export const fetchTempletes = async () => {
   try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-          }
+        
       });
 
       return response.data;
@@ -312,16 +265,13 @@ export const fetchTempletes = async (token) => {
 };
 
 
-export const fetchGuardarTempletes = async (token, newTemplateData) => {
+export const fetchGuardarTempletes = async (newTemplateData) => {
   try {
     const response = await axios.post(
       process.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/create`,
       newTemplateData,  // Enviar los datos como cuerpo de la solicitud
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',  // Asegura que los datos se envíen en formato JSON
-        }
+       
       }
     );
     

@@ -1,4 +1,4 @@
-import axios from "../../api/axiosConfig";
+import axios from "api/axiosConfig";
 
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
 const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
@@ -17,16 +17,13 @@ const SORT_FIELD_MAP = {
 
 
 // Función para añadir promocion
-export const addPromocion = async (token, documentoPromocionRecord, file) => {
+export const addPromocion = async (documentoPromocionRecord, file) => {
   const formData = new FormData();
   formData.append('documentoPromocionRecord', JSON.stringify(documentoPromocionRecord));
   formData.append('file', file);
     try {
         const response = await axios.post(urlCarpeta, formData, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'multipart/form-data'
-                },
+                
         });
         return response.data;
     } catch (error) {
@@ -59,7 +56,6 @@ export const fetchSalidas = async (token, page = 0, size = 10, sort = '', key = 
 
 //función de lisrar con filtros:
 export const fetchBandejaSalidaConFiltros = async({
-  token,
   page = 0,
   pageSize = 1,
   sortModel = [],
@@ -96,9 +92,7 @@ export const fetchBandejaSalidaConFiltros = async({
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/bandeja/salida?${params.toString()}`;
 
-  const { data } = await axios.get(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const { data } = await axios.get(url, { });
 
   const pageMeta = data.page || {};
   const content = Array.isArray(data.content) ? data.content : [];
@@ -117,14 +111,9 @@ export const fetchBandejaSalidaConFiltros = async({
 
 
 // Función para dar Salida a TURNADO
-export const turnadoDocumento = async (token, body) => {
+export const turnadoDocumento = async (body) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, body, { 
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, body, {     });
 
     return response.data;
   } catch (error) {
@@ -134,12 +123,9 @@ export const turnadoDocumento = async (token, body) => {
 };
 
 
-export const fetchIndicadores = async (token, isRecepcion) => {
+export const fetchIndicadores = async (isRecepcion) => {
   try {
       const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/indicadores`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-          },
           params: {
             isRecepcion,
           },
@@ -153,14 +139,11 @@ export const fetchIndicadores = async (token, isRecepcion) => {
 };
 
 // Cancelar Oficio
-export const cancelOficio = async(token, documentoId) => {
+export const cancelOficio = async(documentoId) => {
   try {
      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficio/${documentoId}`,
       {},
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        }
       }
      );
 
@@ -172,7 +155,7 @@ export const cancelOficio = async(token, documentoId) => {
 }
 
 // Función para obtener todos los oficios
-export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const fetchOficios = async (page = 0, size = 10, sort = '', key = '') => {
   try {
     const params = new URLSearchParams();
         params.append("sort", encodeURI('estatus'));
@@ -182,9 +165,6 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
         params.append("key", key);
 
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficios`, { 
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       params: params,
     });
 
@@ -195,13 +175,9 @@ export const fetchOficios = async (token, page = 0, size = 10, sort = '', key = 
   }
 };
 
-export const movimientoPersonalJuzgado = async (token, record) => {
+export const movimientoPersonalJuzgado = async (record) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
       });
 
       return response.data;
@@ -211,14 +187,9 @@ export const movimientoPersonalJuzgado = async (token, record) => {
   }
 };
 
-export const turnadoPersonalJuzgado = async (token, records) => {
+export const turnadoPersonalJuzgado = async ( records) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, { });
 
       return response.data;
   } catch (error) {
@@ -227,13 +198,10 @@ export const turnadoPersonalJuzgado = async (token, records) => {
   }
 };
 
-export const addAmparo = async (token, data) => {
+export const addAmparo = async (data) => {
   try {
       const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/amparo`, data, {
-              headers: {
-                  Authorization: `Bearer ${token}`,
-                  'Content-Type': 'application/json'
-              },
+              
       });
       return response.data;
   } catch (error) {
@@ -242,13 +210,10 @@ export const addAmparo = async (token, data) => {
   }
 };
 
-export const getCaratulaPieza = async (token, documentoId) => {
+export const getCaratulaPieza = async (documentoId) => {
   try {
     const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
       responseType: 'arraybuffer',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
     });
     return response.data;
 
@@ -257,17 +222,13 @@ export const getCaratulaPieza = async (token, documentoId) => {
     throw error;
   }
 };
-export const updateAnexos = async (token, id, anexos, motivoEdita) => {
+export const updateAnexos = async (id, anexos, motivoEdita) => {
   try {
     const data = {
       anexos,
       motivoEdita
     };
     const response = await axios.patch(`${urlDemanda}/${id}/anexos`, data, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
     });
     return response.data;
   } catch (error) {
@@ -276,12 +237,9 @@ export const updateAnexos = async (token, id, anexos, motivoEdita) => {
   }
 };
 
-export const fetchInfoPromocion = async (token, id) => {
+export const fetchInfoPromocion = async (id) => {
   try {
       const response = await axios.get(`${urlCarpeta}/${id}`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-          }
       });
       
       return response.data;
@@ -291,7 +249,7 @@ export const fetchInfoPromocion = async (token, id) => {
   }
 };
 
-export const createExhortoSalida = async (token, documentoExhortoSalida, file) => {
+export const createExhortoSalida = async (documentoExhortoSalida, file) => {
   const formData = new FormData();
   formData.append('documentoExhortoSalida', JSON.stringify(documentoExhortoSalida));
 
@@ -301,10 +259,7 @@ export const createExhortoSalida = async (token, documentoExhortoSalida, file) =
 
   try {
     const response = await axios.post(urlExhortoSalida, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'multipart/form-data'
-      }
+     
     });
     return response.data;
   } catch (error) {
@@ -313,16 +268,13 @@ export const createExhortoSalida = async (token, documentoExhortoSalida, file) =
   }
 };
 
-export const createSentenciaPublica = async (token, idDocumento, file) => {
+export const createSentenciaPublica = async (idDocumento, file) => {
   const formData = new FormData();
   formData.append('file', file);
 
   try {
     await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/sentencia/publica/${idDocumento}`, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'multipart/form-data'
-      }
+     
     });
   } catch (error) {
     console.error('Error al crear la sentencia pública:', error);
@@ -330,15 +282,11 @@ export const createSentenciaPublica = async (token, idDocumento, file) => {
   }
 };
 
-export const adjuntarPromocion = async (token, promocionId) => {
+export const adjuntarPromocion = async (promocionId) => {
   const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
   
   try{
-      const response = await axios.post(url, {}, {
-          headers:{
-              Authorization: `Bearer ${token}`
-          }
-      });
+      const response = await axios.post(url, {}, { });
 
       return response.data;
   } catch (error) {
@@ -348,12 +296,10 @@ export const adjuntarPromocion = async (token, promocionId) => {
   
 };
 
-export const getAmparoById = async (token, id) => {
+export const getAmparoById = async (id) => {
   try {
       const response = await axios.get(`${urlGetAmparo}/${id}`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-          }
+         
       });
       return response.data;
   } catch (error) {
@@ -362,13 +308,10 @@ export const getAmparoById = async (token, id) => {
   }
 };
 
-export const updateAmparo = async (token, id, formData) => {
+export const updateAmparo = async (id, formData) => {
   try {
     const response = await axios.put(`${urlUpdateAmparo}/${id}`, formData, {
-      headers: {
-        Authorization: `Bearer ${token}`, 
-        'Content-Type': 'application/json'
-      },
+      
     });
 
     return response.data;

@@ -1,24 +1,20 @@
 
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useEffect, useState } from "react";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { Autocomplete, Button, Chip, FormControl, Grid, TextField, Typography } from "@mui/material";
-import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "./formularioMigracionService";
+import { Autocomplete, Button, FormControl, Grid, TextField, Typography } from "@mui/material";
+import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "../../../shared/services/formularioMigracionService";
 
 const FormularioMigracion = () => {
     const [errorMessages, setErrorMessages] = useState([]);
     const { showSnackbar } = useSnackbar();
-    const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
-    const { getToken } = useContext(keycloakConf);
-    const [accion, setAccion] = useState();
     const [datosValidacion, setDatosValidacion] = useState({
         expediente: "",
         year: "",
         juzgado: ""
     });
-    const [carpeta, setCarpeta] = useState({});
+
     const [actores, setActores] = useState({});
     const [juicios, setJuicios] = useState({});
     const [ubicacion, setUbicacion] = useState({});
@@ -40,28 +36,22 @@ const FormularioMigracion = () => {
 
     const handleValidate = async () => {
         try {
-            const token = getToken();
             const data = {
                 "expediente": datosValidacion.expediente,
                 "year": datosValidacion.year,
                 "juzgado": datosValidacion.juzgado
             }
 
-            const expediente = await searchExpediente(token, data);
-
+            const expediente = await searchExpediente(data);
 
             showSnackbar("Carpeta encontrada con éxito", "success");
-
             setExisteRegistro(true);
             setActores(expediente.actores);
             setJuicios(expediente.juicios);
             setUbicacion(expediente.ubicaciones);
 
         } catch (error) {
-
-
             const errorMessage = error.response.data[0].message;
-
             showSnackbar(errorMessage ? errorMessage : "Error al obtener la carpeta", "error");
 
         }
@@ -69,8 +59,8 @@ const FormularioMigracion = () => {
 
     const loadJuzgados = async () => {
         try {
-            const token = getToken();
-            const juzgados = await getJuzgadosMigracion(token);
+          
+            const juzgados = await getJuzgadosMigracion();
             setJuzgados(juzgados)
 
             setDatosValidacion((prevstate) => ({
@@ -97,7 +87,7 @@ const FormularioMigracion = () => {
                 juzgado: datosValidacion.juzgado
             }
 
-            const request = await migrarExpediente(getToken(), payload);
+            await migrarExpediente(payload);
             setExisteRegistro(false);
             setDatosValidacion((prevState) => ({
                 ...prevState,

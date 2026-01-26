@@ -1,6 +1,5 @@
-import { useEffect, useState, useContext, forwardRef, useImperativeHandle  } from 'react';
+import { useEffect, useState, forwardRef, useImperativeHandle  } from 'react';
 import { fetchIndicadores } from '../../shared/services/DocumentoService';
-import keycloakConf from '../../api/keycloakConf';
 import { Box, Paper, CircularProgress, Grid, Stack } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -37,12 +36,10 @@ const Item = styled(Paper)(({ theme }) => ({
 
 const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
     const [indicadores, setIndicadores] = useState(null);
-    const { getToken } = useContext(keycloakConf);
 
     const loadIndicadores = async () => {
         try {
-            const token = getToken(); 
-            const data = await fetchIndicadores(token, isRecepcion);
+            const data = await fetchIndicadores(isRecepcion);
             setIndicadores(data);
         } catch (error) {
             console.error('Error al cargar indicadores:', error);

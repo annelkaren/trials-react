@@ -1,18 +1,13 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
-import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion } from "../../Registro/PromocionSInExpediente/PromocionService";
-import keycloakConf from "../../../api/keycloakConf";
+import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion } from "../../../shared/services/PromocionService";
 import useDebounce from "../../../hooks/useDebounce";
 import {  Tooltip } from "@mui/material";
-import IosShareIcon from '@mui/icons-material/IosShare';
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { useLocation } from 'react-router-dom';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import ImportExportIcon from '@mui/icons-material/ImportExport';
 
 const PromocionSinExpedienteTable = () => {
-  // ---- Auth
-  const { getToken } = useContext(keycloakConf);
 
   // ---- Tabla: datos & estado remoto
   const [rows, setRows] = useState([]);
@@ -80,9 +75,7 @@ const PromocionSinExpedienteTable = () => {
     setLoading(true);
     setError(null);
     try {
-      const token = getToken();
       const payload = {
-        token,
         page,
         pageSize,
         sortModel,
@@ -103,7 +96,7 @@ const PromocionSinExpedienteTable = () => {
     finally {
       setLoading(false);
     }
-  }, [getToken, page, pageSize, sortModel, serverFiltersFromGrid]);
+  }, [page, pageSize, sortModel, serverFiltersFromGrid]);
 
   const confirmMigracion = (row) => {
     setDialogOpen(true);
@@ -112,13 +105,11 @@ const PromocionSinExpedienteTable = () => {
 
   const migrarExpediente = async () => {
     try {
-      const token = getToken();
-      const response = await migrarExpedientePromocion(token, expedienteMigrar.id);
+      const response = await migrarExpedientePromocion(expedienteMigrar.id);
       if (response.id) {
         showSnackbar("Promoción registrada correctamente en la bandeja de entrada", "success");
         loadData();
       }
-
 
     } catch (error) {
       console.log(error);

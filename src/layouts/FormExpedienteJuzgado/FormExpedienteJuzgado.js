@@ -1,6 +1,5 @@
-import  { useState, useEffect, useContext } from 'react';
+import  { useState, useEffect } from 'react';
 import { FormControl, Grid, Button, TextField, Autocomplete } from '@mui/material';
-import keycloakConf from '../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
 import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
@@ -10,18 +9,17 @@ import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado = true, isEditAmparo }) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
-  const { getToken } = useContext(keycloakConf);
   const mostrarActual = irAruta ? true : false;
 
   useEffect(() => {
     loadJuzgados();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getToken]);
+  }, []);
 
   const loadJuzgados = async () => {
     try {
-      const token = getToken();
-      const juzgados = mostrarActual ? await fetchJuzgadoActual(token) : await fetchJuzgadosAutocomplete(token, 0, 20);
+
+      const juzgados = mostrarActual ? await fetchJuzgadoActual() : await fetchJuzgadosAutocomplete(0, 20);
       setJuzgados(juzgados || []);
       
       if (mostrarActual) {

@@ -1,23 +1,20 @@
 
-import  { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import MateriasTable from './CRUD/MateriasTable'; 
 import { fetchMaterias, deleteMateria } from './MateriasService'; 
-import KeycloakConf from '../../../api/keycloakConf';
 import FormMateria from './CRUD/Formulario/FormMaterias'; 
 
 const Materias = () => {
   const [materias, setMaterias] = useState([]);
   const [loading, setLoading] = useState(true);
   const [materiaToEdit, setMateriaToEdit] = useState(null); 
-  const { getToken } = useContext(KeycloakConf);
 
   useEffect(() => {
     const loadMaterias = async () => {
       setLoading(true);
-      const token = getToken();
       try {
-        const data = await fetchMaterias(token);
+        const data = await fetchMaterias();
         setMaterias(data);
       } catch (error) {
         console.error('Error cargando materias:', error);
@@ -26,12 +23,11 @@ const Materias = () => {
       }
     };
     loadMaterias();
-  }, [getToken]);
+  }, []);
 
   const handleAddMateria = async () => {
-    const token = getToken();
     try {
-      const data = await fetchMaterias(token);
+      const data = await fetchMaterias();
       setMaterias(data); // Actualiza la lista de materias
     } catch (error) {
       console.error('Error recargando materias:', error);
@@ -39,9 +35,8 @@ const Materias = () => {
   };
 
   const handleDeleteMateria = async (id) => {
-    const token = getToken();
     try {
-      await deleteMateria(token, id);
+      await deleteMateria(id);
       setMaterias(materias.filter(materia => materia.id !== id)); // Elimina localmente el elemento
     } catch (error) {
       console.error('Error eliminando materia:', error);
@@ -49,9 +44,8 @@ const Materias = () => {
   };
 
   const handleEditMateria = async (updatedMateria) => {
-    const token = getToken();
     try {
-      const data = await fetchMaterias(token);
+      const data = await fetchMaterias();
       setMaterias(data); // Actualiza la lista de materias tras la edición
     } catch (error) {
       console.error('Error cargando materias después de la edición:', error);
@@ -64,7 +58,6 @@ const Materias = () => {
       <h1>Materias</h1>
       <Box mb={2}>
         <FormMateria 
-          token={getToken()} 
           onAddMateria={handleAddMateria} 
           materiaToEdit={materiaToEdit} 
           onEdit={handleEditMateria} 

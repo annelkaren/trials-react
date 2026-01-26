@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
-import keycloakConf from "../../api/keycloakConf";
+import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../shared/services/BandejaRecepcionService';
 import { hasRole } from '../../shared/Util';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 const style = {
@@ -24,7 +23,6 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [motivos, setMotivos] = useState([]);
-  const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useSnackbar();
 
 
@@ -36,8 +34,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
     if (isOpen) {
       const obtenerMotivos = async () => {
         try {
-          const token = getToken();
-          const motivos = await fetchMotivosDevolucion(token);
+          const motivos = await fetchMotivosDevolucion();
           setMotivos(motivos);
         } catch (error) {
           console.error('Error al obtener los motivos:', error);
@@ -58,10 +55,10 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
     setIsLoading(true);
     setError(null);
     try {
-      const token = getToken();
+      
       const motivoFinal = motivo === 'Otro' ? motivoPersonalizado : motivo;
       const devueltoOficialia = hasRole("OFICIAL_MAYOR") && isInterno === false;
-      await createMotivoDevolucion(token, motivoFinal, documentoId, devueltoOficialia);
+      await createMotivoDevolucion(motivoFinal, documentoId, devueltoOficialia);
       handleSave(motivoFinal);
       handleSaveSuccess(); 
       handleRefresh();

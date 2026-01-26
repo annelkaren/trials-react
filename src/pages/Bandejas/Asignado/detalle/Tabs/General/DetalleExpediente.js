@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useContext } from "react";
-import { Button, Box, Grid, Divider, Typography } from "@mui/material";
+import React, { useState, useEffect } from "react";
+import {  Box, Grid, Divider } from "@mui/material";
 import { fetchExpedienteDetalle, updateDetalleExpediente } from "../../../../../../shared/services/CarpetaService";
 import { fetchTipoJuicioByTipoJuicioId } from "../../../../../../shared/services/TipoJuicioService";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import KeycloakConf from '../../../../../../api/keycloakConf';
+
 import DetalleLaboral from './Detalle/Laboral';
 import DetalleMercantilCivil from './Detalle/MercantilCivil';
 import DetalleFamiliar from './Detalle/Familiar';
@@ -12,11 +12,10 @@ import DetalleFamiliarOralidad from './Detalle/FamiliarOralidad';
 import DetallePenal from './Detalle/Penal';
 import DetallePenalOralidad from './Detalle/PenalOralidad';
 import DetalleExhorto from './Detalle/Exhorto';
+import Acciones from "components/Acciones/Acciones";
 
 const DetalleExpediente = () => {
   const navigate = useNavigate();
-  const { getToken } = useContext(KeycloakConf);
-  const token = getToken(); 
   const location = useLocation();
   const { item, general, isConsulta } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
   const { showSnackbar } = useSnackbar();
@@ -95,7 +94,7 @@ const DetalleExpediente = () => {
     loadTipoJuicio();
     setTipoMateria(general.materia.toLowerCase());
     setTipoSistema(general.tipoSistema.toLowerCase());
-  }, [token]);
+  }, []);
     
   useEffect(() => {
       const interval = setInterval(() => {
@@ -107,7 +106,7 @@ const DetalleExpediente = () => {
   
   const loadDetalle = async () => {
     try {
-      const response = await fetchExpedienteDetalle(token, item.carpetaId);
+      const response = await fetchExpedienteDetalle(item.carpetaId);
       setFormData(() => ({
         ...general,
         ...response,
@@ -119,7 +118,7 @@ const DetalleExpediente = () => {
 
   const loadTipoJuicio = async () => {
     try {
-      const response = await fetchTipoJuicioByTipoJuicioId(token, general.tipoJuicioId);
+      const response = await fetchTipoJuicioByTipoJuicioId(general.tipoJuicioId);
       setTiposJuicio(response);
     } catch (error) {
       console.error("Error al obtener los tipos de oficialia:", error);
@@ -134,7 +133,7 @@ const DetalleExpediente = () => {
     }
 
     try {
-      await updateDetalleExpediente(token, formData, item.carpetaId);
+      await updateDetalleExpediente(formData, item.carpetaId);
       showSnackbar("Registro actualizado con éxito", "success");
       navigate("/api/bandeja/expediente/", { state: { item } });
     } catch (error) {
@@ -144,38 +143,15 @@ const DetalleExpediente = () => {
   };
 
   const handleCancel = () => {
-    navigate("/api/bandeja/expediente/", { state: { item } });
+    navigate("/api/bandeja/expediente/", { state: location.state  });
   };
 
 
   return (
     <form>
       <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={6} md={4}>
-          <Button 
-            type="button" 
-            variant="contained" 
-            onClick={handleSubmit} 
-            className="button-save"
-            disabled={isConsulta}
-          >
-            Guardar
-          </Button>
-          <Button
-            type="button"
-            variant="contained"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: '10px' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
-        <Grid item xs={12} sm={6} md={8}>
-            <Typography variant="body1" textAlign="right">
-                Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-            </Typography>
-        </Grid>
+        <Acciones accion1={handleSubmit} accion2={handleCancel} isDisabled={isConsulta} />
+
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Divider />

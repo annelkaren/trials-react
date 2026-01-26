@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
-import { getCaratula, getSello } from '../../../Registro/Demanda/DemandaService';
+import { getCaratula, getSello } from '../../../../shared/services/DemandaService';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { downloadPdf } from '../../../../shared/Util';
+import { downloadPdf } from 'shared/Util';
 import TableMovimientos from '../../../../components/Table/TableMovimientos';
 import useDebounce from '../../../../hooks/useDebounce';
-import { fetchHistorialRegistrosConFiltros } from '../CarpetaService';
+import { fetchHistorialRegistrosConFiltros } from 'shared/services/CarpetaService';
 
-const CarpetaTable = ({ token }) => {
+const CarpetaTable = () => {
     // Estado de tabla
     const [rows, setRows] = useState([]);
     const [rowCount, setRowCount] = useState(0);
@@ -75,7 +75,6 @@ const CarpetaTable = ({ token }) => {
 
             const { rows: r, total } = await fetchHistorialRegistrosConFiltros({
                 serviceUrl: "/api/workflow/bandeja/historial",
-                token,
                 page,
                 pageSize,
                 sortModel,
@@ -93,13 +92,13 @@ const CarpetaTable = ({ token }) => {
         } finally {
             setLoading(false);
         }
-    }, [token, page, pageSize, sortModel, filterModel, debouncedQ]);
+    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
 
     useEffect(() => { loadData(); }, [loadData]);
 
     const handleDownloadSello = async (item) => {
         try {
-            const sello = await getSello(token, item.documentoId);
+            const sello = await getSello(item.documentoId);
             downloadPdf(sello);
         } catch (error) {
             console.error('Error al generar el documento:', error);
@@ -109,7 +108,7 @@ const CarpetaTable = ({ token }) => {
 
     const handleDownloadCaratula = async (item) => {
         try {
-            const caratula = await getCaratula(token, item.documentoId);
+            const caratula = await getCaratula(item.documentoId);
             downloadPdf(caratula);
         } catch (error) {
             console.error('Error al generar el documento:', error);

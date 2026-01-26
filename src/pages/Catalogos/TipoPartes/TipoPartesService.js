@@ -1,6 +1,6 @@
 // Importa el archivo JSON
 import TipoPartesData from './TipoPartesData.json';
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 
 
@@ -86,15 +86,11 @@ function generateUUID() {
 }
 
 
-async function fetchListTipoPartes(token, carpetaId) {
+async function fetchListTipoPartes(carpetaId) {
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipopartes/${carpetaId}/listar`, 
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
       }
     );
     return response.data;

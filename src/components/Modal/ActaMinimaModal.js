@@ -12,7 +12,6 @@ const ModalCrearActa = ({
   setModalOpen,
   handleAceptar,
   onClose,
-  token,
   item,
   refreshData
 }) => {
@@ -68,7 +67,7 @@ const ModalCrearActa = ({
 
     try {
       // Hacer la solicitud con el FormData
-      await updateEstadoDomicilio(token, notificacionActa, file);
+      await updateEstadoDomicilio(notificacionActa, file);
       showSnackbar('Datos guardados con éxito', 'success');
       handleAceptar?.(notificacionActa);
       setModalOpen(false);

@@ -1,7 +1,6 @@
-import  { useState, useContext } from "react";
+import  { useState } from "react";
 import { Grid } from "@mui/material";
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../../../api/keycloakConf";
 import FormSentenciaPublica from "./Form/FormSentenciaPublica";
 import FormExpedienteJuzgado from "../../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
@@ -11,7 +10,6 @@ import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 
 
 export default function SentenciaPublica() {
-  const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
@@ -99,12 +97,11 @@ export default function SentenciaPublica() {
 
   const searchCarpeta = async () => {
     try {
-      let token = getToken();
       const data= {
         "numExpediente": formData.expediente,
         "year": Number(formData.year),
       };
-      const response = await fetchCarpetaSentencia(token, data);
+      const response = await fetchCarpetaSentencia(data);
       setFormData((prev) => ({
         ...prev,
         idCarpeta: response.idCarpeta,
@@ -128,9 +125,9 @@ export default function SentenciaPublica() {
 
   const handleConfirm = async () => {
     try {
-      let token = getToken();
+      
 
-      await createSentenciaPublica(token, formData.idDocumento, formData.archivo);
+      await createSentenciaPublica(formData.idDocumento, formData.archivo);
 
       clearFields();
       showSnackbar("Sentencia pública guardada exitosamente.", "success");

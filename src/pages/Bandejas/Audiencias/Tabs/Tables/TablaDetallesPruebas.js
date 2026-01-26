@@ -1,24 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tooltip,
-  Radio,
-  RadioGroup,
-  FormControlLabel,
-  FormControl
-} from '@mui/material';
+  Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Radio,
+  RadioGroup, FormControlLabel, FormControl } from '@mui/material';
 import PaginationGeneric from '../../../../../components/Pagination/PaginationGeneric';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from '../../../../../shared/AudienciasService';
-import StyledTableRow from '../../../../../shared/css/StylesTablesRows';
-import { downloadPdf } from '../../../../../shared/Util';
+import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from 'shared/services/AudienciasService';
+import StyledTableRow from 'shared/css/StylesTablesRows';
+import { downloadPdf } from 'shared/Util';
 
 const TablaDetallesPruebas = ({
   onEdit,

@@ -1,17 +1,14 @@
 import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useEffect, useState } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { getDocumento } from "../Entrada/BandejaService";
+import { getDocumento } from "shared/services/BandejaService";
 import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
-import { downloadPdf } from "../../../shared/Util";
+import { downloadPdf } from "shared/Util";
+import { Height } from "@mui/icons-material";
 
 const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSave }) => {
-    const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
- 
-
     const style = {
         position: 'absolute',
         top: '50%',
@@ -79,7 +76,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
 
     const handleDownloadDocumento = async () => {
         try {
-            const documento = await getDocumento(getToken(), data.documentoId);
+            const documento = await getDocumento(data.documentoId);
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -146,8 +143,8 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                         <Grid container spacing={2} sx={{ marginTop: 4 }}>
                             <Grid item sm={6}>
                                 {formData?.anexos?.length > 0 && (<>
-                                    <Typography variant="body1">Recepción de anexos</Typography>
-                                    <Card variant="outlined">
+                                    <Typography variant="body1">Recepción de anexos: Total { formData.anexos.length }</Typography>
+                                    <Card variant="outlined" sx={{ height:"220px", overflow:"auto" }} >
                                         {formData.anexos.map((anexo) => (
                                             <Grid item xs={12} key={anexo.id} sx={{ margin: "10px" }}>
                                                 <FormControlLabel

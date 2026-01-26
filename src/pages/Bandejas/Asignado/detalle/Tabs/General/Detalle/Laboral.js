@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import {
   TextField,
   Grid,
@@ -14,7 +14,6 @@ import {
 import { fetchProcedimientosByTipoJuicio } from "../../../../../../../shared/services/ProcedimientoService";
 import { fetchRubrosByProcedimiento } from "../../../../../../../shared/services/RubroService";
 import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
-import KeycloakConf from '../../../../../../../api/keycloakConf';
 
 const DetalleLaboral = ({ 
   formData, 
@@ -27,8 +26,6 @@ const [rubroToAdd, setRubroToAdd] = useState("");
 const [tipoProcedimiento, setTipoProcedimiento] = useState([]);
 const [etapaProcesal, setEtapaProcesal] = useState([]);
 const [tipoRubros, setTipoRubros] = useState([]);
-const { getToken } = useContext(KeycloakConf);
-const token = getToken();
 const [procedimientoFlag, setProcedimientoFlag] = useState(false);
 const [etapaFlag, setEtapaFlag] = useState(false);
 const [rubrosResetFlag, setRubrosResetFlag] = useState(false);
@@ -37,13 +34,13 @@ useEffect(() => {
   if(formData.tipoJuicioId){
     loadEtapasProcesales();
   }
-}, [token, formData.tipoJuicioId]);
+}, [ formData.tipoJuicioId]);
 
 useEffect(() => {
   if(formData.tipoJuicioHijoId){
     loadProcedimiento();
   }
-}, [token, formData.tipoJuicioHijoId]);
+}, [ formData.tipoJuicioHijoId]);
 
 useEffect(() => {
   if (formData.procedimiento && formData.procedimiento.id) {
@@ -54,7 +51,7 @@ useEffect(() => {
         rubros: []  
       }));
   }
-}, [token, formData.procedimiento]);
+}, [formData.procedimiento]);
 
 const handleChange = (e) => {
   const { name, value } = e.target;
@@ -131,7 +128,7 @@ const isValueInListTipoJuicio = (list, value) => {
 
 const loadProcedimiento = async () => {
   try {
-    const response = await fetchProcedimientosByTipoJuicio(token, formData.tipoJuicioHijoId);
+    const response = await fetchProcedimientosByTipoJuicio(formData.tipoJuicioHijoId);
     setTipoProcedimiento(response);
     setProcedimientoFlag(true);
   } catch (error) {
@@ -141,7 +138,7 @@ const loadProcedimiento = async () => {
 
 const loadRubros = async () => {
   try {
-    const response = await fetchRubrosByProcedimiento(token, formData.procedimiento.id);
+    const response = await fetchRubrosByProcedimiento(formData.procedimiento.id);
     setTipoRubros(response);
   } catch (error) {
     console.error("Error al obtener los rubros");
@@ -150,7 +147,7 @@ const loadRubros = async () => {
 
 const loadEtapasProcesales = async () => {
   try {
-    const response = await fetchEtapasProcesales(token, formData.tipoJuicioId );
+    const response = await fetchEtapasProcesales(formData.tipoJuicioId );
     setEtapaProcesal(response);
     setEtapaFlag(true);
   } catch (error) {

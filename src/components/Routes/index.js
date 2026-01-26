@@ -7,7 +7,7 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Catalogos/Personas/Personas';
 import Oficialias from '../../pages/Catalogos/Oficialias/Oficialias';
 import Salas from '../../pages/Catalogos/Salas/Salas';
-import Digitalizacion from '../../pages/Bandejas/Entrada/AccionesRapidas/Digitalizacion/Digitalizacion'
+import Digitalizacion from '../../pages/Bandejas/Entrada/AccionesRapidas/Digitalizacion/Digitalizacion';
 import Bandeja from '../../pages/Bandejas/Entrada/Bandeja';
 import BandejaSalida from '../../pages/Bandejas/Salida/BandejaSalida';
 import BandejaOficios from '../../pages/Bandejas/Oficios/BandejaOficios';
@@ -25,6 +25,7 @@ import BandejaEnvios from '../../pages/Bandejas/Envios/BandejaEnvios';
 import GeneradorEtiquetas from '../../pages/Bandejas/Etiquetas/GeneradorEtiquetas';
 import BandejaDevueltos from '../../pages/Bandejas/Devueltos/BandejaDevueltos';
 import Prorrogas from '../../pages/Bandejas/Prorrogas/Prorrogas';
+import Asistencia from 'pages/Bandejas/Audiencias/Tabs/Asistencia';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -773,6 +774,14 @@ const router = createBrowserRouter([
           <ProtectedRoute>
             <Historico />
           </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/audiencias/asistencia',
+        element: (
+           <ProtectedRoute>
+             <Asistencia />
+           </ProtectedRoute>
         )
       }
     ],

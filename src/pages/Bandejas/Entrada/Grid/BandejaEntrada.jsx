@@ -7,18 +7,20 @@ import FindInPageIcon from "@mui/icons-material/FindInPage";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
+import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
 
 //Modulos acciones rapidas
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchEntradasConFiltros, getDocumento } from "../BandejaService";
-import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
-import { downloadPdf, hasPermission, hasRole, WrappedCell } from "../../../../shared/Util";
+import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento } from "shared/services/BandejaService";
+import { getCaratula, getSello, salidaDocumento } from "../../../../shared/services/DemandaService";
+import { downloadPdf, hasPermission, hasRole } from "shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
+import ConfirmationModal from "components/Modal/ConfirmationModal";
 
-const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
+const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
     // Estado de tabla
     const [rows, setRows] = useState([]);
@@ -45,6 +47,9 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
     //States para cambiar a acciones rapidas.
     const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
 
+    //modal redigitalización:
+    const [modalRedigitalizacion, setModalRedigitalizacion] = useState(false);
+    const [documentoRedigitalizar, setDocumentoRedigitalizar] = useState(null);
     const navigate = useNavigate();
 
     const buildServerFiltersFromGrid = (model) => {
@@ -88,7 +93,6 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
 
             const { rows: r, total } = await fetchEntradasConFiltros({
-                token,
                 page,
                 pageSize,
                 sortModel,
@@ -106,7 +110,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
         } finally {
             setLoading(false);
         }
-    }, [token, page, pageSize, sortModel, filterModel, debouncedQ]);
+    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
 
     useEffect(() => { loadData(); }, [loadData]);
 
@@ -134,7 +138,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
     //Metodo para descargar el documento
     const handleDownloadDocumento = async (item) => {
         try {
-            const documento = await getDocumento(token, item.idDocumento);
+            const documento = await getDocumento(item.documentoId);
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -145,7 +149,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
     //Metodo para descargar sello
     const handleDownloadSello = async (item) => {
         try {
-            const sello = await getSello(token, item.idDocumento);
+            const sello = await getSello(item.documentoId);
             downloadPdf(sello, 'sello.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -156,7 +160,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
     //Metodo para descargar caratula
     const handleDownloadCaratula = async (item) => {
         try {
-            const caratula = await getCaratula(token, item.idDocumento);
+            const caratula = await getCaratula(item.documentoId);
             downloadPdf(caratula, "caratula.pdf");
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -166,7 +170,7 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
 
     const handleSalida = async (item) => {
         try {
-            await salidaDocumento(token, item.idDocumento, 1);
+            await salidaDocumento(item.documentoId, 1);
             showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
             loadData();
         } catch (error) {
@@ -175,14 +179,22 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
         }
     };
 
+
+    const handleRedigitalizacion = async () => {
+        await autorizarRedigitalizacion(documentoRedigitalizar.documentoId);
+            showSnackbar("Redigitalización autorizada con exito redigitalizado con éxito", "success");
+            setIsDigitalizacion(false);
+            loadData();
+    };
+
     const onRefresh = () => loadData();
 
-      const actionColumn = useMemo(() => ({
+    const actionColumn = useMemo(() => ({
         field: "acciones",
         headerName: "Acciones",
         sortable: false,
         filterable: false,
-        flex: 1,
+        minWidth: 160, flex: 1,
         renderCell: (params) => (
             <Stack direction="row">
                 {/* Digitalización */}
@@ -289,6 +301,17 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
                         />
                     </Tooltip>
                 )}
+
+                { /*  AUTORIZAR RE DIGITALIZACIÓN */}
+                {hasRole("OFICIAL_MAYOR_OFICIALIA") && params.row.hasFile && params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
+                    <Tooltip title="Autorizar redigitalización">
+                        <AssignmentTurnedInIcon
+                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            className="icon-color"
+                            onClick={() => { setModalRedigitalizacion(true); setDocumentoRedigitalizar(params.row); }}
+                        />
+                    </Tooltip>
+                )}
             </Stack>
         ),
     }));
@@ -314,16 +337,11 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
                 setFilterModel={setFilterModel}
                 errorFetch={error}
                 actionColumn={actionColumn}
-
-            // prependColumns={[{ field: 'miExtra', headerName: 'Extra', width: 120 }]}
-            // extraColumns={[{ field: 'otra', headerName: 'Otra', flex: 1 }]}
-            // baseColumnsOptions={{ expediente: { width: 250 } }}
             />
 
         ) : (
             < Digitalizacion
                 registro={selectedDigitalizacion}
-                token={token}
                 onClose={() => {
                     loadData();
                     setSelectedDigitalizacion(null);
@@ -331,6 +349,16 @@ const BandejaEntrada = ({  token, setIsDigitalizacion }) => {
                 }}
             />
         )}
+
+        <ConfirmationModal
+            open={modalRedigitalizacion}
+            onClose={() => setModalRedigitalizacion(false)}
+            onConfirm={() => handleRedigitalizacion()}
+            message={"¿Esta seguro de autorizar la redigitalización?"}
+            title={"Autorización de redigitalización"}
+            confirmationButton={"Autorizar"}
+            closeButton={"Cerrar"}
+        />
 
     </>);
 };

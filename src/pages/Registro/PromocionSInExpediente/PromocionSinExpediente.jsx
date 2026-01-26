@@ -1,8 +1,7 @@
 import { Autocomplete, Box, Button, FormControl, FormHelperText, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Acciones from "../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import keycloakConf from "../../../api/keycloakConf";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 import { handleChangeInput, handleChangeSelects } from "../../../shared/Util";
 import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
@@ -10,7 +9,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "./PromocionService";
+import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "../../../shared/services/PromocionService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
@@ -19,7 +18,6 @@ const PromocionSinExpediente = () => {
      const navigate = useNavigate();
     const location = useLocation();
     const { showSnackbar } = useSnackbar();
-    const { getToken } = useContext(keycloakConf);
     const [errorMessages, setErrorMessages] = useState({});
     const [juzgados, setJuzgados] = useState([]);
     const [anexos, setAnexos] = useState([]);
@@ -78,8 +76,7 @@ const PromocionSinExpediente = () => {
 
     const loadJuzgados = async () => {
         try {
-            const token = getToken();
-            const juzgados = await fetchJuzgadosAutocomplete(token, 0, 20);
+            const juzgados = await fetchJuzgadosAutocomplete(0, 20);
             setJuzgados(juzgados || []);
         } catch (error) {
             console.log("Error al obtener los Juzgados");
@@ -99,9 +96,6 @@ const PromocionSinExpediente = () => {
     };
 
     const handleConfirm = async () => {
-
-        const token = getToken();
-
         try {
 
             const data = {
@@ -112,10 +106,10 @@ const PromocionSinExpediente = () => {
                 anexos: anexos
             };
 
-            let promocionSinExpediente = await addPromocionSinExpediente(token, data);
+            let promocionSinExpediente = await addPromocionSinExpediente(data);
              
             if (promocionSinExpediente.status === 200) {
-                const sello = await getSelloPromocionSinExpediente(token, promocionSinExpediente.data.promocionId);
+                const sello = await getSelloPromocionSinExpediente(promocionSinExpediente.data.promocionId);
                 var blob = new Blob([sello], { type: "application/pdf" });
                 let link = document.createElement("a");
                 link.href = window.URL.createObjectURL(blob);

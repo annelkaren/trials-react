@@ -5,14 +5,13 @@ import { useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
-import keycloakConf from "../../../../../api/keycloakConf";
 import texto from '../../../../../assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
-import { getDocumento, obtenerAcuerdoCargado } from "../../../Entrada/BandejaService";
+import { getDocumento, obtenerAcuerdoCargado } from "../../../../../shared/services/BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import { useNumAcuerdoContext } from "../../../../../components/Breadcrumb/NumAcuerdoContext";
@@ -22,7 +21,6 @@ import { downloadPdf, hasRole } from "../../../../../shared/Util";
 const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
-    const { getToken } = useContext(keycloakConf);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [acuerdos, setAcuerdos] = useState([]);
     const [promociones, setPromociones] = useState([]);
@@ -37,9 +35,9 @@ const Acuerdos = ({ general, isConsulta }) => {
     useEffect(() => { loadAcuerdos(); }, []);
 
     const loadAcuerdos = async () => {
-        const token = getToken();
+       
         try {
-            const acuerdosData = await fetchGetAcuerdos(token, 0, 10, item.carpetaId);
+            const acuerdosData = await fetchGetAcuerdos(0, 10, item.carpetaId);
             setAcuerdos(acuerdosData.content);
             setPageable(acuerdosData.page);
         } catch (error) {
@@ -82,7 +80,7 @@ const Acuerdos = ({ general, isConsulta }) => {
         let isDisabled = elemento.estatus === "PUBLICADO";
         let isSentencia = elemento.tipoDocumento === "SENTENCIA";
 
-        let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
+        let data = await fetchGetAcuerdo(elemento.numeroAcuerdo);
         item.id = data.id;
         
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
@@ -94,7 +92,7 @@ const Acuerdos = ({ general, isConsulta }) => {
 
         if (elemento.estatus === "PUBLICADO") {
             let isSentencia = elemento.tipoDocumento === "SENTENCIA";
-            let data = await fetchGetAcuerdo(getToken(), elemento.numeroAcuerdo);
+            let data = await fetchGetAcuerdo(elemento.numeroAcuerdo);
             data.id = item.id;
             navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
                 state: { item: item, data: data, isSentencia: isSentencia }
@@ -109,11 +107,9 @@ const Acuerdos = ({ general, isConsulta }) => {
     }
 
     const handlePDF = async (data) => {
-        const token = getToken();
-
         try {
-            const documento = await (tipoDocumento === "SENTENCIA" ? obtenerAcuerdoCargado(token, data.id)
-                                                                   : getDocumento(token, data.id));
+            const documento = await (tipoDocumento === "SENTENCIA" ? obtenerAcuerdoCargado(data.id)
+                                                                   : getDocumento(data.id));
            downloadPdf(documento);
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -123,8 +119,8 @@ const Acuerdos = ({ general, isConsulta }) => {
     //Metodo para mostrar acuerdo digitalizado
     const handleShowAcuerdo = async (item) => {
         try {
-            const token = getToken();
-            let documento = await obtenerAcuerdoCargado(token, item, item.tamanioPapel);
+           
+            let documento = await obtenerAcuerdoCargado(item, item.tamanioPapel);
             downloadPdf(documento);
 
         } catch (error) {
@@ -134,10 +130,9 @@ const Acuerdos = ({ general, isConsulta }) => {
 
 
     const getPromocionesAcuerdos = async (acuerdoId) => {
-        const token = getToken();
-
+       
         try {
-            const response = await fetchPromocionesAcuerdo(token, acuerdoId);
+            const response = await fetchPromocionesAcuerdo(acuerdoId);
             setPromociones(response);
         } catch (error) {
             console.log(error);

@@ -1,15 +1,10 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 const urlNotificaciones = process.env.REACT_APP_TRIALS_API_URL + '/api/workflow/bandeja/notificaciones';
 
-export const getDetalleNotificacion = async (token, id) => {
+export const getDetalleNotificacion = async (id) => {
     try {
-        const response = await axios.get(`${urlNotificaciones}/detalle/${id}`, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          },
-        });
+        const response = await axios.get(`${urlNotificaciones}/detalle/${id}`, {    });
         return response.data;
     } catch (error) {
         console.error('Error en obtener detalle de Notificacion');
@@ -17,13 +12,9 @@ export const getDetalleNotificacion = async (token, id) => {
     }
 };
 
-export const updateEstadoNotificaciones = async (token, ids, estado) => {
+export const updateEstadoNotificaciones = async (ids, estado) => {
     try {
       const response = await axios.patch(`${urlNotificaciones}/${estado}`, ids, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
       });
       return response;
     } catch (error) {
@@ -32,7 +23,7 @@ export const updateEstadoNotificaciones = async (token, ids, estado) => {
     }
   };
 
-  export const updateEstadoDomicilio = async (token, crearActa, file) => {
+  export const updateEstadoDomicilio = async (crearActa, file) => {
     try {
       const formData = new FormData();
       formData.append('notificacionActaJson', JSON.stringify(crearActa));
@@ -47,9 +38,7 @@ export const updateEstadoNotificaciones = async (token, ids, estado) => {
         `${urlNotificaciones}`,
         formData,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+         
         }
       );
   
@@ -60,13 +49,10 @@ export const updateEstadoNotificaciones = async (token, ids, estado) => {
     }
   };
 
-  export const fetchDocumentoActa = async (token, notificacionId) => {
+  export const fetchDocumentoActa = async (notificacionId) => {
     try {
       const response = await axios.get(`${urlNotificaciones}/${notificacionId}/file`, {
-        responseType: 'arraybuffer',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        responseType: 'arraybuffer'
       });
       return response.data;
   
@@ -75,3 +61,89 @@ export const updateEstadoNotificaciones = async (token, ids, estado) => {
       throw error;
     }
   };
+
+  
+//End points de bandeja notificacion:
+
+export const findAll = async (page = 0, size = 25, sort = '', tipo = '', estado = '') => {
+    try {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones`, {
+            params: {
+                page,
+                size,
+                sort,
+                tipo,
+                estado
+            },
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al listar los registros:', error);
+        throw error;
+    }
+};
+
+export const addNota = async (notaResponse) => {
+
+    try {
+        const response = await axios.post(
+            process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/createNota`,
+            notaResponse,
+            { }
+        );
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al agregar la nota:', error);
+        throw error;
+    }
+};
+
+export const createLista = async (listaResponse) => {
+    try {
+        const response = await axios.post(
+            process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/createLista`,
+            listaResponse,
+            {
+            }
+        );
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al agregar la lista:', error);
+        throw error;
+    }
+};
+
+export const getNotificacionesTurnado = async (carpetaIds) => {
+    console.log(carpetaIds);
+    try {
+        const response = await axios.get(
+            process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/detalle/turnado`,
+            {
+                params: {
+                    carpetaIds: carpetaIds.join(",")
+                },
+            }
+        );
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener las notificaciones turnado:', error);
+        throw error;
+    }
+};
+
+export const getReporteLista = async () => {
+  try {
+
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/notificaciones/reporteListaExpedientes", {
+      responseType: 'arraybuffer'
+    });
+    return response.data;
+
+  } catch (error) {
+    console.error('Error al generar el listado:', error);
+    throw error;
+  }
+};

@@ -6,7 +6,7 @@ import AddCartButton from "../../../../components/Button/AddCartButton";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import StyledTableRow from "shared/css/StylesTablesRows";
 
 const BandejaSalidaTable = ({
   bandejas,

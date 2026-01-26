@@ -1,17 +1,16 @@
 import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
-import { useEffect, useState, useCallback, useContext, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { fetchInstitucionesAutoComplete } from "../../Catalogos/Instituciones/institucionService";
-import keycloakConf from "../../../api/keycloakConf";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
+import { fetchInstitucionesAutoComplete } from "shared/services/institucionService";
+import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion";
-import { generarFolio } from "./RegistroOficiosService";
+import { generarFolio } from "shared/services/RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
+import { fetchJuzgadosAutocomplete } from "shared/services/JuzgadosService";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 
 const RegistroOficios = () => {
@@ -20,7 +19,7 @@ const RegistroOficios = () => {
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useSnackbar();
-    const { getToken } = useContext(keycloakConf);
+
     const [carpeta, setCarpeta] = useState({});
     const references = useRef(); //refierencias hacia las importaciones
     const [juzgados, setjuzgados] = useState([]);
@@ -53,7 +52,7 @@ const RegistroOficios = () => {
 
 
     const loadJuzgados = async () => {
-        const response = await fetchJuzgadosAutocomplete(getToken(), 0, 10, '', '');
+        const response = await fetchJuzgadosAutocomplete(0, 10, '', '');
         let tipoJuicio = "";
 
         setjuzgados(response);
@@ -99,8 +98,8 @@ const RegistroOficios = () => {
 
     const loadInstituciones = async () => {
         try {
-            const token = getToken();
-            let instituciones = await fetchInstitucionesAutoComplete(token, 0, 20);
+            
+            let instituciones = await fetchInstitucionesAutoComplete(0, 20);
             setInstituciones(instituciones.content);
 
         } catch (error) {
@@ -150,12 +149,13 @@ const RegistroOficios = () => {
                 carpetaId: carpeta.idCarpeta
             }
 
-            let response = await generarFolio(getToken(), dataSend);
+            let response = await generarFolio(dataSend);
             showSnackbar('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
             item ? navigate('/api/bandeja/expediente', {
                 state: {
                     item: item,
-                    tabnav: 1
+                    tabnav: 1,
+                    from: location.pathname
                 }
             }) : limpiarFormulario();
         } catch (error) {
@@ -168,13 +168,13 @@ const RegistroOficios = () => {
         item ? navigate('/api/bandeja/expediente', {
             state: {
                 item: item,
-                tabnav: 1
+                tabnav: 1, 
+                from: location.pathname
             }
         }) : navigate('/api/bandeja/oficios');
     };
 
     const handleValidate = async (imprimirMensaje = true) => {
-        const token = getToken();
         let rulesExpediente = {
             numeroExpediente: { required: true },
             anioExpediente: { required: true },
@@ -192,7 +192,7 @@ const RegistroOficios = () => {
             }
 
             try {
-                const response = await fetchCarpetaActorDemandado(token, data)
+                const response = await fetchCarpetaActorDemandado(data)
                 setCarpeta({
                     idCarpeta: response.idCarpeta,
                     actor: response.actor,
@@ -260,7 +260,8 @@ const RegistroOficios = () => {
             item ? navigate('/api/bandeja/expediente', {
                 state: {
                     item: item,
-                    tabnav: 1
+                    tabnav: 1,
+                    from: location.pathname
                 }
             }) : navigate('/api/bandeja/oficios');
         } else {
@@ -464,7 +465,7 @@ const RegistroOficios = () => {
                 title="Agregar institución"
                 message={
                     <FormInstitucion
-                        token={getToken()}
+                       
                         onCancel={async () => {
                             await loadInstituciones();
                             setModalOpenInstitucion(false);

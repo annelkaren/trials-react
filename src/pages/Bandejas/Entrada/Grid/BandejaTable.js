@@ -17,8 +17,8 @@ import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 //Modulos acciones rapidas
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useState } from "react";
-import { getDocumento } from "../BandejaService";
-import { getCaratula, getSello, salidaDocumento } from "../../../Registro/Demanda/DemandaService";
+import { getDocumento } from "../../../../shared/services/BandejaService";
+import { getCaratula, getSello, salidaDocumento } from "../../../../shared/services/DemandaService";
 import { downloadPdf, hasPermission, hasRole } from "../../../../shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 

@@ -1,4 +1,4 @@
-import { Box, Divider, Grid, Tab, Tabs } from "@mui/material";
+import { Grid, Tab, Tabs } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
 import { useState, useRef } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -13,12 +13,17 @@ const VistaAudienciaGeneral = () => {
     const itemFromLocation = location.state?.item || {};
     const itemToUse = item || itemFromLocation;
     
-    const isConsulta = location.state.isConsulta || {};  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
+    const isConsulta = location.state?.isConsulta ?? false;  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
     const tabnav = location.state.tabnav || 0;
     const isTab = location.state?.isTab || false;
     const generalRef = useRef();
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
+
+    console.log(
+        "imprimiendo item: ", location.state
+    );
+    
 
     const isDetallesPruebasVisible = () => {
         const tipoJuicio = itemToUse.tipoJuicio?.toLowerCase() || "";
@@ -40,7 +45,8 @@ const VistaAudienciaGeneral = () => {
             ? navigate('/api/bandeja/expediente', {
                 state: {
                     item: itemToUse,
-                    tabnav: 3
+                    tabnav: 3,
+                    from: location.pathname
                 }
             })
             : navigate('/api/bandeja/audiencias');

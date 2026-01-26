@@ -1,9 +1,8 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, Table, TableBody, TableCell, TableContainer, TableRow, TextField,  Typography } from "@mui/material";
-import { useContext, useState } from "react";
-import { getDocumento } from "../../../../../Oficios/BandejaOficiosService";
-import keycloakConf from "../../../../../../../api/keycloakConf";
-import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
-import { downloadPdf } from "../../../../../../../shared/Util";
+import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, Paper,  Table, TableBody, TableCell, TableContainer, TableRow, TextField,  Typography } from "@mui/material";
+import { useState } from "react";
+import { getDocumento } from "shared/services/BandejaOficiosService";
+import StyledTableRow from "shared/css/StylesTablesRows";
+import { downloadPdf } from "shared/Util";
 
 const General = ({
     formData,
@@ -19,8 +18,7 @@ const General = ({
 
     const [inputValueAutoComplete, setInputValueAutoComplete] = useState('');
     const [rubroAux, setRubroAux] = useState();
-    const { getToken } = useContext(keycloakConf);
-
+  
     const handleAddRubro = (value) => {
 
         let rubroSelected = value;
@@ -95,7 +93,7 @@ const General = ({
         
         try {
       
-            let documento = await getDocumento(getToken(), documentoId)
+            let documento = await getDocumento(documentoId)
             downloadPdf(documento);
 
         } catch (error) {

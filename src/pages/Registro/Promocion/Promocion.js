@@ -1,21 +1,18 @@
-import { useEffect, useState, useContext } from "react";
+import {  useState } from "react";
 import { Grid } from "@mui/material";
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../../api/keycloakConf";
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
+import { fetchCarpetaActorDemandado, fetchCarpetaPromSinExpediente } from '../../../shared/services/CarpetaService';
 import { addPromocion } from '../../../shared/services/DocumentoService';
-import { getSello } from '../Demanda/DemandaService';
+import { getSello } from '../../../shared/services/DemandaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { convertirExpediente, hasRole } from "../../../shared/Util";
 import { useNavigate } from 'react-router-dom';
 
 
 export default function Promocion() {
-  const { getToken } = useContext(keycloakConf);
-  const [token, setToken] = useState({});
   const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [tipoPromocion, setTipoPromocion] = useState({ tipoPromocion: '' });
@@ -44,20 +41,6 @@ export default function Promocion() {
     actor: '',
     demandado: ''
   });
-
-
-  useEffect(() => {
-    const obtenerDatos = async () => {
-      try {
-        setToken(getToken());
-      } catch (error) {
-        console.error("Error al obtener el token:", error);
-      }
-    };
-
-    obtenerDatos();
-  }, [getToken]);
-
 
   const handleSubmitFEJ = async () => {
     if (bandValidate) {
@@ -133,7 +116,7 @@ export default function Promocion() {
         "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
-      const response = await fetchCarpetaActorDemandado(token, data);
+      const response = await fetchCarpetaPromSinExpediente(data);
       if (response.estatusSolicitud === 200 && response.idCarpeta != null) {
         setCarpeta({
           idCarpeta: response.idCarpeta,
@@ -181,8 +164,6 @@ export default function Promocion() {
     setFile(selectedFile);
   };
   const handleConfirm = async () => {
-
-    const token = getToken();
     const nuevoDocumento = {
       carpetaId: carpeta.idCarpeta,
       tipoPromocion: tipoPromocion.tipoPromocion,
@@ -198,11 +179,11 @@ export default function Promocion() {
       const archivo = (isOficialia) ? null : file;
       setFile(archivo);
 
-      let documento = await addPromocion(token, nuevoDocumento, file);
+      let documento = await addPromocion(nuevoDocumento, file);
 
       showSnackbar("Promoción generada con éxito", "success");
 
-      const sello = await getSello(token, documento.id);
+      const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
       link.href = window.URL.createObjectURL(blob);

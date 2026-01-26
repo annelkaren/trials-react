@@ -3,13 +3,13 @@ import { TextField, Grid, FormHelperText, FormControlLabel, MenuItem, Select, In
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { fetchSedesDomicilio } from '../../../../Catalogos/Sedes/SedeService';
 import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchTipoJuicioByMateria } from '../../../TipoJuicio/TipoJuicioService';
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
+import { fetchSedesDomicilio } from 'shared/services/SedeService';
+import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const navigate = useNavigate();
@@ -53,7 +53,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const getById = async () => {
     try {
-      const response = await fetchJuzgadoById(token, juzgadoToEdit.id);
+      const response = await fetchJuzgadoById(juzgadoToEdit.id);
       const instancia = response.instanciaJuzgado;
       const mappedInstancia = String(instancia);
       setJuzgado({

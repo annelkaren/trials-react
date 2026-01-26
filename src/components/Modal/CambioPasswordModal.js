@@ -1,4 +1,4 @@
-import  { useContext, useState } from 'react';
+import  {  useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -12,7 +12,6 @@ import {
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 import { updatePassword } from '../../shared/services/PersonasService';
-import keycloakConf from '../../api/keycloakConf';
 
 const CambioPasswordModal = ({ open, onClose }) => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -20,7 +19,6 @@ const CambioPasswordModal = ({ open, onClose }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const { showSnackbar } = useSnackbar();
   const buttonStyle = { textTransform: 'none' };
-  const { getToken } = useContext(keycloakConf);
 
   const [errors, setErrors] = useState({
     currentPassword: '',
@@ -74,9 +72,8 @@ const CambioPasswordModal = ({ open, onClose }) => {
     } else {
 
         try {
-            const token = getToken();
             const data = { currentPassword, newPassword, confirmPassword  };
-            const response = await updatePassword(token, data);
+            const response = await updatePassword(data);
 
             if(response.status === 200){
                 showSnackbar("Contraseña actualizada correctamente.");

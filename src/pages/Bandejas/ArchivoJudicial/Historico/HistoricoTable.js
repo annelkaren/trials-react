@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import TableMovimientos from '../../../../components/Table/TableMovimientos';
 import useDebounce from '../../../../hooks/useDebounce';
-import { fetchHistorialRegistrosConFiltros } from '../../Carpeta/CarpetaService';
+import { fetchHistorialRegistrosConFiltros } from 'shared/services/CarpetaService';
 
 const HistoricoTable = ({ token }) => {
     // Estado de tabla
@@ -79,7 +79,6 @@ const HistoricoTable = ({ token }) => {
 
             const { rows: r, total } = await fetchHistorialRegistrosConFiltros({
                 serviceUrl: "/api/workflow/archivojudicial/historico",
-                token,
                 page,
                 pageSize,
                 sortModel,
