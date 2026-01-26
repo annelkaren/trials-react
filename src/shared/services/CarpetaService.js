@@ -258,7 +258,6 @@ export const fetchCarpetaByExpedienteAndEstado = async (numExpediente, year, est
 
 export const devolverArchivoJudicial = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
-
     try {
         const response = await axios.post(url, data, {
            
@@ -296,6 +295,7 @@ export const findAllHistorialRegistroOficialias = async (token, page = 0, size =
 
 //función de lisrar con filtros:
 export const fetchHistorialRegistrosConFiltros = async({
+  serviceUrl,
   page = 0,
   pageSize = 1,
   sortModel = [],
@@ -330,7 +330,7 @@ export const fetchHistorialRegistrosConFiltros = async({
   if (key) params.set("key", key);
 
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
-  const url = `${base}/api/workflow/bandeja/historial?${params.toString()}`;
+  const url = `${base}${serviceUrl}?${params.toString()}`;
 
   const { data } = await axios.get(url, { });
 
