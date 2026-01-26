@@ -73,7 +73,6 @@ const ArchivoJudicialEnvios = () => {
       setOpenRecibirModal(false);
       setSelectedIds([]);
       loadEnvios();
-      console.log(response);
       showSnackbar(response, 'success');
     } catch (error) {
       console.error('Error al recibir expedientes', error);

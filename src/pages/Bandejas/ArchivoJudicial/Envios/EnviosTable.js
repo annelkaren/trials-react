@@ -39,7 +39,6 @@ const EnviosTable = ({
             /* IDs y objetos NUEVOS de la página actual */
             const nuevosIds = envios.map((i) => `${i.id}-${i.tipo}`);
             setSelectedIds((prev) => [...new Set([...prev, ...nuevosIds])]);
-            console.log(nuevosIds);
         } else {
             /* Des‑checkear sólo lo visible */
             const idsPagina = envios.map((i) => `${i.id}-${i.tipo}`);
