@@ -28,6 +28,7 @@ const Glosario = {
   Direccion: "Dirección",
   Telefono: "Teléfono",
   FechaAlta: "Fecha de alta",
+  FechaRecepcion: "Fecha de recepción",
   Centrotrabajo: "Centro de trabajo",
   CorreoElectronico: "Correo electrónico",
   Sala: "Sala",
@@ -73,7 +74,10 @@ const Glosario = {
   Devolucion: "Motivo devolución",
   Numero: "No.",
   Anexos: "Anexos",
-  Paquete: "Paquete"
+  Paquete: "Paquete",
+  Urgente: "Urgente",
+  FechaTermino: "Fecha de término",
+  FechaSolicitud: "Fecha de solicitud"
 };
 
 export default Glosario;

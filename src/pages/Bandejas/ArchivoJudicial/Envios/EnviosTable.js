@@ -1,7 +1,7 @@
 import {
     Box, Paper, Table, TableBody, TableCell, TableContainer,
     TableHead, TableRow, Stack, Tooltip,
-    Checkbox
+    Checkbox,
 } from '@mui/material';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
@@ -16,7 +16,8 @@ const EnviosTable = ({
     rowsPerPage,
     setRowsPerPage,
     selectedIds,
-    setSelectedIds
+    setSelectedIds,
+    onRecibirSingle
 }) => {
     const isSelected = (id, tipo) => selectedIds.includes(`${id}-${tipo}`);
 
@@ -38,6 +39,7 @@ const EnviosTable = ({
             /* IDs y objetos NUEVOS de la página actual */
             const nuevosIds = envios.map((i) => `${i.id}-${i.tipo}`);
             setSelectedIds((prev) => [...new Set([...prev, ...nuevosIds])]);
+            console.log(nuevosIds);
         } else {
             /* Des‑checkear sólo lo visible */
             const idsPagina = envios.map((i) => `${i.id}-${i.tipo}`);
@@ -112,14 +114,14 @@ const EnviosTable = ({
 
                                             />
                                         </TableCell>
-                                        <TableCell>{index + 1}</TableCell>
+                                        <TableCell>{page * rowsPerPage + index + 1}</TableCell>
                                         <TableCell>{item.juzgado}</TableCell>
                                         <TableCell>{item.tipoId} </TableCell>
                                         <TableCell>{formatDate(item.fechaAlta)} </TableCell>
                                         <TableCell style={{ whiteSpace: 'pre-line' }}>
                                             {item.anexos}
                                         </TableCell>
-                                        <TableCell> 1 </TableCell>
+                                        <TableCell>{item.paquete}</TableCell>
                                         <TableCell align="center">
                                             <Stack direction="row">
                                                 <Tooltip title="Recibir">
@@ -127,6 +129,7 @@ const EnviosTable = ({
                                                         style={{ marginRight: '10px' }}
                                                         className='icon-color' onClick={(event) => {
                                                             event.stopPropagation();
+                                                            onRecibirSingle(item);
                                                         }}>
                                                     </ArrowDownwardIcon>
                                                 </Tooltip>
@@ -153,6 +156,7 @@ const EnviosTable = ({
                     setRowsPerPage={setRowsPerPage}
                 />
             </Paper>
+
         </Box>
     );
 };

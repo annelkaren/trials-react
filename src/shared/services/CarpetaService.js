@@ -289,7 +289,6 @@ export const fetchCarpetaByExpedienteAndEstado = async (token, numExpediente, ye
 
 export const devolverArchivoJudicial = async (token, data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
-
     try {
         const response = await axios.post(url, data, {
             headers: {

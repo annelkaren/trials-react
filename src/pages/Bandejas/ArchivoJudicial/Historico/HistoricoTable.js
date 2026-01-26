@@ -1,7 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { getCaratula, getSello } from '../../../Registro/Demanda/DemandaService';
+import { useCallback, useEffect, useState } from 'react';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { downloadPdf } from '../../../../shared/Util';
 import TableMovimientos from '../../../../components/Table/TableMovimientos';
 import useDebounce from '../../../../hooks/useDebounce';
 import { fetchHistorialRegistrosConFiltros } from '../../Carpeta/CarpetaService';
@@ -16,6 +14,8 @@ const HistoricoTable = ({ token }) => {
     const estadoCarpetaLabel = (estado) => {
         const map = {
             ARCHIVO_JUDICIAL: "Pendiente de recibir",
+            ARCHIVO_JUDICIAL_RECIBIDO: "Recibido",
+            ARCHIVO_JUDICIAL_SOLICIT: "Solicitado"
         };
 
         return map[estado] ?? estado;

@@ -1,7 +1,11 @@
-import  { useState, useContext } from "react";
-import { Box, Button, Radio, RadioGroup, FormControlLabel,
+import { useState, useContext } from "react";
+import {
+  Box, Button, Radio, RadioGroup, FormControlLabel,
   TextField, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, Divider, Typography, Grid, Paper } from "@mui/material";
+  TableHead, TableRow, Divider, Typography, Grid, Paper,
+  Checkbox,
+  FormHelperText
+} from "@mui/material";
 import SearchInput from "../../../components/Search/SearchInput";
 import { fetchCarpetaActorDemandado, changeEstadoCarpeta, fetchCarpetaByExpedienteAndEstado, devolverArchivoJudicial } from "../../../shared/services/CarpetaService";
 import keycloakConf from "../../../api/keycloakConf";
@@ -14,12 +18,17 @@ const ArchivoJudicial = () => {
 
   const [searchData, setSearchData] = useState({ numExpediente: "", year: "" });
   const { getToken } = useContext(keycloakConf);
-  const token = getToken ? getToken() : null; 
+  const token = getToken ? getToken() : null;
   const [expedientes, setExpedientes] = useState([]);
   const [selectedRadio, setSelectedRadio] = useState("enviar");
   const [selectedIds, setSelectedIds] = useState([]);
   const { showSnackbar } = useSnackbar();
-  const navigate = useNavigate(); 
+  const [formDevolveroData, setFormDevolveroData] = useState({
+    fechaTermino: '',
+    urgente: false,
+  });
+  const [errorFechaTermino, setErrorFechaTermino] = useState('');
+  const navigate = useNavigate();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
@@ -49,21 +58,33 @@ const ArchivoJudicial = () => {
         showSnackbar("Error al enviar los expedientes al archivo judicial.", "error");
       }
     } else if (selectedRadio === "devolver") {
+      if (!formDevolveroData.fechaTermino) {
+        setErrorFechaTermino("La fecha término es obligatoria");
+        return;
+      }
       try {
-        await devolverArchivoJudicial(token, selectedIds);
+        await devolverArchivoJudicial(token, {
+          ids: selectedIds,
+          urgente: formDevolveroData.urgente,
+          fechaTermino: formDevolveroData.fechaTermino
+        });
         showSnackbar("Expedientes devueltos.", "success");
-      } catch (error){
+      } catch (error) {
         console.error("Error al devolver los expedientes.", error);
         showSnackbar("Error al devolver los expedientes.", "error");
       }
     }
-    
+
     setExpedientes([]);
     setSelectedIds([]);
-
     setModalOpen(false);
   };
 
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormDevolveroData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value, }));
+    if (name === 'fechaTermino') { setErrorFechaTermino(''); }
+  };
 
   const handleCancelClick = () => {
     setOpenDialog(true);
@@ -75,7 +96,7 @@ const ArchivoJudicial = () => {
 
   const handleNavigateHome = () => {
     setOpenDialog(false);
-    navigate("/"); 
+    navigate("/");
   };
 
   const handleBuscar = async () => {
@@ -87,24 +108,24 @@ const ArchivoJudicial = () => {
         };
         const result = await fetchCarpetaActorDemandado(token, data);
         const resultArray = Array.isArray(result) ? result : [result];
-         
+
         const expedientesConBusqueda = resultArray.map((expediente) => ({
           ...expediente,
           numExpediente: searchData.numExpediente,
           year: searchData.year,
         }));
-  
+
         setExpedientes((prevExpedientes) => [
           ...prevExpedientes,
           ...expedientesConBusqueda,
         ]);
-  
+
         const idsCarpeta = expedientesConBusqueda.map((expediente) => expediente.idCarpeta);
         setSelectedIds((prevIds) => {
           const updatedIds = [...prevIds, ...idsCarpeta];
           return updatedIds;
         });
-  
+
       } catch (error) {
         console.error("Error al obtener los expedientes:", error);
       }
@@ -114,7 +135,7 @@ const ArchivoJudicial = () => {
           token,
           searchData.numExpediente,
           searchData.year,
-          "ARCHIVO_JUDICIAL",
+          "ARCHIVO_JUDICIAL_RECIBIDO",
           null
         );
 
@@ -128,19 +149,53 @@ const ArchivoJudicial = () => {
           ...prevExpedientes,
           expedienteConBusqueda,
         ]);
-  
+
         setSelectedIds((prevIds) => {
           const updatedIds = [...prevIds, result.idCarpeta];
           return updatedIds;
         });
-  
+
       } catch (error) {
         console.error("Error al obtener la carpeta:", error);
         showSnackbar("El expediente no se encuentra en el archivo judicial, por favor verifique el número", "error");
       }
     }
   };
-  
+
+  const formularioDevolver = () => (
+    <Grid container spacing={2} mt={1}>
+      <Grid item xs={12}>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={formDevolveroData.urgente}
+              onChange={handleChange}
+              name="urgente"
+            />
+          }
+          label="¿Urgente?"
+        />
+      </Grid>
+
+      <Grid item xs={12}>
+        <TextField
+          label="Fecha término"
+          name="fechaTermino"
+          type="date"
+          fullWidth
+          InputLabelProps={{ shrink: true }}
+          value={formDevolveroData.fechaTermino}
+          onChange={handleChange}
+          error={!!errorFechaTermino}
+        />
+        {errorFechaTermino && (
+          <FormHelperText error>{errorFechaTermino}</FormHelperText>
+        )}
+      </Grid>
+    </Grid>
+  );
+
+
   return (
     <Box sx={{ width: "100%" }}>
       <Grid className="box-sombra">
@@ -162,7 +217,7 @@ const ArchivoJudicial = () => {
           <Divider sx={{ marginY: 2 }} />
 
           <Box mb={2}>
-          <RadioGroup
+            <RadioGroup
               row
               value={selectedRadio}
               onChange={handleRadioChange}
@@ -182,7 +237,7 @@ const ArchivoJudicial = () => {
 
           <Box mb={2} display="flex" alignItems="center" gap={2}>
             <TextField label="Número de expediente" variant="outlined" size="small" value={searchData.numExpediente} onChange={(e) => setSearchData({ ...searchData, numExpediente: e.target.value })} />
-            <TextField label="Año" variant="outlined" size="small" value={searchData.year} onChange={(e) => setSearchData({ ...searchData, year: e.target.value })}/>
+            <TextField label="Año" variant="outlined" size="small" value={searchData.year} onChange={(e) => setSearchData({ ...searchData, year: e.target.value })} />
             <Button variant="contained" onClick={handleBuscar}>
               Buscar
             </Button>
@@ -231,11 +286,13 @@ const ArchivoJudicial = () => {
           open={modalOpen}
           onClose={() => setModalOpen(false)}
           onConfirm={handleConfirm}
-          title={selectedRadio === "enviar" ? "¿Desea enviar los expedientes al archivo judicial?" : "¿Desea devolver los expedientes?" }
-          message={selectedRadio === "enviar" ? "Se enviarán a archivo judicial los expedientes seleccionados" : "Se devolveran los expedientes seleccionados" }
-          confirmationButton={selectedRadio === "enviar" ? "Sí, enviar" : "Sí, devolver" }
+          title={selectedRadio === "enviar" ? "¿Desea enviar los expedientes al archivo judicial?" : "¿Desea devolver los expedientes?"}
+          message={selectedRadio === "enviar" ? "Se enviarán a archivo judicial los expedientes seleccionados" : "Se devolveran los expedientes seleccionados"}
+          confirmationButton={selectedRadio === "enviar" ? "Sí, enviar" : "Sí, devolver"}
           closeButton="No, cancelar"
-        />
+          formulario={selectedRadio === "devolver" ? formularioDevolver : null}
+          variant={selectedRadio === "devolver" ? 'medium' : null}
+        ></ConfirmationModal>
 
         <ConfirmationModal
           open={openDialog}
