@@ -7,7 +7,7 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Catalogos/Personas/Personas';
 import Oficialias from '../../pages/Catalogos/Oficialias/Oficialias';
 import Salas from '../../pages/Catalogos/Salas/Salas';
-import Digitalizacion from '../../pages/Bandejas/Entrada/AccionesRapidas/Digitalizacion/Digitalizacion'
+import Digitalizacion from '../../pages/Bandejas/Entrada/AccionesRapidas/Digitalizacion/Digitalizacion';
 import Bandeja from '../../pages/Bandejas/Entrada/Bandeja';
 import BandejaSalida from '../../pages/Bandejas/Salida/BandejaSalida';
 import BandejaOficios from '../../pages/Bandejas/Oficios/BandejaOficios';
@@ -83,6 +83,10 @@ import FormularioMigracion from '../../pages/Registro/Migracion/FormularioMigrac
 import BandejaMigracion from '../../pages/Bandejas/Migracion/BandejaMigracion';
 import PromocionSinExpediente from '../../pages/Registro/PromocionSInExpediente/PromocionSinExpediente';
 import PromocionSinExpedienteTable from '../../pages/Bandejas/PromocionSinExpediente/PromocionSinExpedienteTable';
+import ArchivoJudicialEnvios from '../../pages/Bandejas/ArchivoJudicial/Envios/Envios';
+import Historico from '../../pages/Bandejas/ArchivoJudicial/Historico/Historico';
+import ArchivoJudicialRecibidos from '../../pages/Bandejas/ArchivoJudicial/Recibidos/Recibidos';
+import ArchivoJudicialSolicitudes from '../../pages/Bandejas/ArchivoJudicial/Solicitudes/Solicitudes';
 
 const router = createBrowserRouter([
   {
@@ -724,7 +728,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         )
       },
-       {
+      {
         path: '/api/workflow/promocion/sinExpedientes',
         element: (
           <ProtectedRoute>
@@ -737,6 +741,38 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <PromocionSinExpedienteTable />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/envio',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicialEnvios />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/recibidos',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicialRecibidos />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/solicitudes',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicialSolicitudes />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/historico',
+        element: (
+          <ProtectedRoute>
+            <Historico />
           </ProtectedRoute>
         )
       },
