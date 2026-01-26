@@ -143,14 +143,11 @@ export const fetchActualizarSentencia = async (data) => {
 
 
 
-export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
+export const fetchPublicarAcuerdo = async (acuerdoData) => {
+  console.log(acuerdoData);
+  
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          }
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData);
       return response.data;
   } catch (error) {
       console.error('Error al publicar el acuerdo:', error);
@@ -158,7 +155,7 @@ export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
   }
 };
 
-export const fetchPublicarSentencia = async ( acuerdoData) => {
+export const fetchPublicarSentencia = async (acuerdoData) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, { });
       return response.data;
