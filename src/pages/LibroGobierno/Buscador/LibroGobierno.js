@@ -1,11 +1,12 @@
 import { Box, Divider } from "@mui/material";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchLibroGobierno, fetchLibroGobierno2 } from "../../../shared/services/CarpetaService";
+import { fetchLibroGobierno } from "../../../shared/services/CarpetaService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";
-
+import { dateBetweenOperator } from "components/Table/filtersCustom/operators/dateBetweenOperator";
+import { dateIsSameDayOperator } from "components/Table/filtersCustom/operators/dateIsSameDayOperator";
 const LibroGobierno = () => {
 
   const location = useLocation();
@@ -35,10 +36,24 @@ const LibroGobierno = () => {
   // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
   const debouncedQ = useDebounce(q, 500);
 
+
+  const fechaHoraOperators = [
+    dateBetweenOperator,
+    dateIsSameDayOperator
+  ];
+
   const columns = useMemo(() => {
     return [
       { field: 'numExpediente', headerName: 'No. Expediente', flex: 1 },
-      { field: 'fechaHora', headerName: 'Fecha y hora', flex: 1, renderCell: (params) => params.value ? new Date(params.value).toLocaleString() : null },
+      {
+        field: 'fechaHora',
+        headerName: 'Fecha y hora',
+        flex: 1,
+        type: "dateTime",
+        filterOperators: fechaHoraOperators,
+        valueGetter: (params) => params.value,
+        renderCell: (params) => params.value ? new Date(params.value).toLocaleString() : null
+      },
       { field: 'tipoJuicio', headerName: 'Descripción', flex: 1 },
       { field: 'actor', headerName: 'Actor', flex: 1 },
       { field: 'demandado', headerName: 'Demandado', flex: 1 },
@@ -47,21 +62,32 @@ const LibroGobierno = () => {
   }, [])
 
   const buildServerFiltersFromGrid = (model) => {
+
     const parsed = {};
 
     (model?.items || []).forEach((it) => {
-      const { columnField, value } = it || {};
+      console.log(it);
+
+      const { columnField, value, operatorValue } = it || {};
       if (value == null || value === '') return;
 
       // mapea columna → parámetro del back
       switch (columnField) {
-        case 'expediente':
-          parsed.expediente = value;
+        case 'numExpediente':
+          parsed.numExpediente = value;
           break;
         case 'fechaHora':
-          parsed.fechaHora = value;
+          if (operatorValue === 'between') {
+            parsed.fechaFrom = value[0];
+            parsed.fechaTo = value[1];
+          } else {
+            parsed.fechaFrom = value;
+            parsed.fechaTo = "";
+            //parsed.fechaHora = value;
+          }
+
           break;
-        case 'descripcion':
+        case 'tipoJuicio':
           parsed.descripcion = value;
           break;
         case 'actor':
@@ -87,7 +113,8 @@ const LibroGobierno = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
-      console.log(pageSize);
+      console.log(serverFiltersFromGrid);
+
 
       const { rows: r, total } = await fetchLibroGobierno({
         page,

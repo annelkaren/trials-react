@@ -21,6 +21,14 @@ const SORT_FIELD_MAP_LIBRO_GOBIERNO = {
     fechaRegistro: "fechaRegistro"
 }
 
+const appendFilters = (params, filters, allowedFilterKeys) => {
+  Object.entries(filters || {}).forEach(([key, val]) => {
+    if (!allowedFilterKeys.has(key)) return;
+    if (val === undefined || val === null || val === "") return;
+    params.set(key, String(val));
+  });
+};
+
 //CARPETA   
 export const fetchCarpetaActorDemandado = async (data) => {
     try {
@@ -199,7 +207,6 @@ export const fetchLibroGobierno = async ({
     sortModel = [],
     filters = {},
 }) => {
-    console.log(page, pageSize, sortModel, filters);
     try {
         const params = new URLSearchParams();
 
@@ -217,15 +224,11 @@ export const fetchLibroGobierno = async ({
         }
 
         //Filtros:
-        const { expediente, folio, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
-
-        if (expediente) params.set("expediente", expediente);
-        if (folio) params.set("folio", folio);
-        if (materia) params.set("materia", materia);
-        if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-        if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-        if (fechaRegistro) params.set("fechaRegistro", fechaRegistro);
-        if (key) params.set("key", key);
+        const ALLOWED_FILTER_KEYS = new Set([
+            "key", "numExpediente", "fechaHora", "fechaFrom",
+            "fechaTo", "descripcion", "actor", "demandado", "cujus"]);
+        
+        appendFilters(params, filters, ALLOWED_FILTER_KEYS);
 
         const base = process.env.REACT_APP_TRIALS_API_URL || "";
         const url = `${base}/api/workflow/carpeta/librogobierno?${params.toString()}`;
