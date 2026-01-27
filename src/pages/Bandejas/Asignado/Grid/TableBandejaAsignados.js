@@ -88,7 +88,6 @@ const TableBandejaAsignados = forwardRef(({
 
   const loadTipoEntradas = async () => {
 
-   
     try {
       let response = await fetchFiltros("ASIGNADOS");
 

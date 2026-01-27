@@ -77,7 +77,8 @@ const Glosario = {
   Paquete: "Paquete",
   Urgente: "Urgente",
   FechaTermino: "Fecha de término",
-  FechaSolicitud: "Fecha de solicitud"
+  FechaSolicitud: "Fecha de solicitud",
+  TipoNotificacion: "Tipo de notificación"
 };
 
 export default Glosario;

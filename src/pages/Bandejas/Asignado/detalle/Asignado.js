@@ -25,19 +25,13 @@ const Asignado = () => {
     }
 
     useEffect(() => {
-        console.log(item);
         
         item.searchPieza = false;
 
         return () => {
-            // Esto se ejecuta cuando el componente Asignado se desmonta.
-            // Esto sucede cuando:
-            // 1. El usuario navega a otra ruta.
-            // 2. El usuario recarga la página (el componente se desmonta antes de un remount).
             if (item.searchPieza) {
                 setItem({}); // Establece 'item' a null en el Provider
             }
-
         };
     }, []);
 

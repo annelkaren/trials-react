@@ -365,7 +365,7 @@ export default function FormDemandaFamiliar({
   };
 
   const handleChangeDomicilioGeneral = (e) => {
-    console.log(e);
+
     
     let value = e.target.value;
 
