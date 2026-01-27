@@ -33,14 +33,10 @@ export const getAllTipoJuicio = async (token) => {
     }
   }
 
-  export const getAllTipoJuicioDemandasHijos = async (token, tipoJuicioPadreId) => {
+  export const getAllTipoJuicioDemandasHijos = async (tipoJuicioPadreId) => {
     try {
       const url = urlJuicios +  `/${tipoJuicioPadreId}/juicios`;
-      const response = await axios.get( url, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
+      const response = await axios.get(url);
       
       return response.data;
     } catch (error) {

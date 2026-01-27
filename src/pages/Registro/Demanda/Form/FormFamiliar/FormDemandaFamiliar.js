@@ -365,6 +365,8 @@ export default function FormDemandaFamiliar({
   };
 
   const handleChangeDomicilioGeneral = (e) => {
+    console.log(e);
+    
     let value = e.target.value;
 
     setGeneralDomicilioSeleccionado(value);
@@ -692,7 +694,14 @@ export default function FormDemandaFamiliar({
                   <Typography>
                     Último domicilio familiar
                   </Typography>
-                  <RadioGroup onChange={() => { if (!isPreviewDemanda) { handleChangeDomicilioGeneral() } }} value={domicilioGeneralSeleccionado}>
+                  <RadioGroup 
+                    onChange={
+                        (item) => {
+                             if (!isPreviewDemanda) {
+                               handleChangeDomicilioGeneral(item)
+                        } }} 
+                    value={domicilioGeneralSeleccionado} >
+
                     <FormControlLabel
                       key={1}
                       value="1"
