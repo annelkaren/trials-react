@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  TextField,
-  Grid,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  Typography,
-} from "@mui/material";
+import { TextField, Grid, MenuItem, Select, InputLabel, FormControl, Typography } from "@mui/material";
 import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
 
 const DetalleFamiliarOralidad = ({
@@ -291,7 +283,7 @@ const DetalleFamiliarOralidad = ({
           onChange={handleChange}
         />
       </Grid>
-      <Grid item xs={12} sm={12} md={4}>
+      <Grid item xs={12} sm={12} md={4}>api/workflow/carpeta/recepcion/
         <TextField
           name="ultimoDomicilioFamiliar"
           label="Último domicilio familiar"

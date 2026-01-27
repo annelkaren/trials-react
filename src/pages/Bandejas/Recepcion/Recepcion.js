@@ -5,7 +5,6 @@ import { getDocumento } from "shared/services/BandejaService";
 import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 import { downloadPdf } from "shared/Util";
-import { Height } from "@mui/icons-material";
 
 const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSave }) => {
     const { showSnackbar } = useSnackbar();
@@ -33,6 +32,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
             anexos: data?.anexos || [],
             observaciones: data?.observaciones || "",
             recomendaciones: data?.recomendaciones || "",
+            movimientoId: data?.movimientoId || ""
         })
     }, [data]);
 
@@ -47,7 +47,8 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
             anexos: formData.anexos,
             observaciones: formData.observaciones,
             recomendaciones: formData.recomendaciones,
-            tipoEntrada: formData.tipoEntrada
+            tipoEntrada: formData.tipoEntrada,
+            movimientoId: formData.movimientoId
         };
 
         onSave(bodyData);
