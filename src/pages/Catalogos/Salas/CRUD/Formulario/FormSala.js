@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Autocomplete, Button, Card, CardHeader, Checkbox,
+import {
+  Autocomplete, Button, Card, CardHeader, Checkbox,
   Divider, FormControl, FormControlLabel, FormHelperText, FormLabel,
   Grid, InputLabel, List, ListItemButton, ListItemIcon, ListItemText,
-  MenuItem, Radio, RadioGroup, Select, TextField } from '@mui/material';
+  MenuItem, Radio, RadioGroup, Select, TextField
+} from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchSalasById, findAllBloques, create, update } from '../../../../../shared/services/SalasService';
 import { fetchAllJueces, fetchAllJuecesFromSala } from 'shared/services/PersonasService';
@@ -33,6 +35,9 @@ const buildInitialForm = () => ({
   version: null,
 });
 
+const getSecretarioKey = (s) => normalizeId(s?.personaId ?? s?.id);
+
+
 const pickComparable = (f) => ({
   nombre: f.nombre ?? '',
   estado: f.estado ?? '',
@@ -43,18 +48,20 @@ const pickComparable = (f) => ({
 });
 
 const splitByAssigned = (all, assigned) => {
-  const assignedIds = new Set((assigned || []).map((s) => normalizeId(s.id)));
-  const right = (assigned || []).map((s) => ({ ...s, id: normalizeId(s.id) }));
-  const left = (all || []).filter((s) => !assignedIds.has(normalizeId(s.id)));
+  const assignedKeys = new Set((assigned || []).map((s) => s.key));
+  const right = (assigned || []).map((s) => ({ ...s }));
+  const left = (all || []).filter((s) => !assignedKeys.has(s.key));
   return { left, right };
 };
+
 
 /* ==========================
    Transfer List Secretarios
 ========================== */
 
-const not = (a, b) => a.filter((x) => !b.some((y) => y.id === x.id));
-const intersection = (a, b) => a.filter((x) => b.some((y) => y.id === x.id));
+const not = (a, b) => a.filter((x) => !b.some((y) => y.key === x.key));
+const intersection = (a, b) => a.filter((x) => b.some((y) => y.key === x.key));
+
 
 const SecretariosTransfer = ({
   left,
@@ -70,8 +77,8 @@ const SecretariosTransfer = ({
   const rightChecked = intersection(checked, right);
 
   const handleToggle = (item) => () => {
-    const exists = checked.some((c) => c.id === item.id);
-    setChecked(exists ? checked.filter((c) => c.id !== item.id) : [...checked, item]);
+    const exists = checked.some((c) => c.key === item.key);
+    setChecked(exists ? checked.filter((c) => c.key !== item.key) : [...checked, item]);
   };
 
   const moveRight = () => {
@@ -92,9 +99,9 @@ const SecretariosTransfer = ({
       <Divider />
       <List dense component="div" role="list">
         {items.map((item) => (
-          <ListItemButton key={item.id} role="listitem" onClick={handleToggle(item)}>
+          <ListItemButton key={item.key} role="listitem" onClick={handleToggle(item)}>
             <ListItemIcon>
-              <Checkbox checked={checked.some((c) => c.id === item.id)} tabIndex={-1} disableRipple />
+              <Checkbox checked={checked.some((c) => c.key === item.key)} tabIndex={-1} disableRipple />
             </ListItemIcon>
             <ListItemText primary={item.nombreCompleto ?? item.nombre ?? `ID ${item.id}`} />
           </ListItemButton>
@@ -200,11 +207,12 @@ const FormSala = ({ onAdd, onEdit }) => {
       const normalized = (data || []).map((s) => ({
         ...s,
         id: normalizeId(s.id),
+        key: getSecretarioKey(s),
       }));
 
       setSecretarios(normalized);
       setLeftSecretarios(normalized);
-      return normalized; // 👈 para poder usarlo en edit (evita race con setState)
+      return normalized;
     } catch (e) {
       console.error('Error al obtener los secretarios:', e);
       showSnackbar('Error al cargar secretarios', 'error');
@@ -233,6 +241,8 @@ const FormSala = ({ onAdd, onEdit }) => {
 
   const getSalaById = async (id) => {
     const sala = await fetchSalasById(id);
+    console.log(sala);
+    
 
     const juzgadoId = sala?.juzgado?.id ? normalizeId(sala.juzgado.id) : null;
 
@@ -292,19 +302,20 @@ const FormSala = ({ onAdd, onEdit }) => {
           if (!isMounted) return;
 
           const nextForm = mapSalaToForm(sala);
+          setFormData(nextForm);
 
-          // split secretarios: catálogo vs asignados (🔥 usar catálogo retornado, no el state aún)
+          // split secretarios: catálogo vs asignados
           const assigned = (sala?.secretarios || []).map((s) => ({
             ...s,
             id: normalizeId(s.id),
+            personaId: normalizeId(s.personaId),
+            key: getSecretarioKey(s),
           }));
 
           const { left, right } = splitByAssigned(secretariosCatalogo, assigned);
           setLeftSecretarios(left);
           setRightSecretarios(right);
           setCheckedSecretarios([]);
-
-          setFormData(nextForm);
 
           const snap = {
             ...nextForm,
@@ -407,7 +418,7 @@ const FormSala = ({ onAdd, onEdit }) => {
         bloque: formData.bloque?.id ? { id: formData.bloque.id } : null,
         juzgado: formData.juzgado?.id ? { id: normalizeId(formData.juzgado.id) } : null,
 
-        // ✅ vinculados
+        
         secretarios: rightSecretarios.map((s) => ({ id: normalizeId(s.id) })),
 
         audit: {},
@@ -431,13 +442,13 @@ const FormSala = ({ onAdd, onEdit }) => {
 
       navigate('/api/core/salas');
     } catch (e) {
-      if(e.response.status === 409){
+      if (e.response.status === 409) {
         showSnackbar(e.response.data.detail, 'info');
         return
       }
-      
+
       console.error('Error al guardar:', e);
-      
+
       showSnackbar('¡Algo salió mal!', 'error');
     }
   };
@@ -581,7 +592,7 @@ const FormSala = ({ onAdd, onEdit }) => {
             />
 
             <FormHelperText sx={{ mt: 1 }}>
-              Los secretarios en “Asignados” quedarán vinculados a la sala ✅
+              Los secretarios en “Asignados” quedarán vinculados a la sala 
             </FormHelperText>
           </Grid>
         </Grid>
