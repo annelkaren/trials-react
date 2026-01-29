@@ -283,7 +283,7 @@ const DetalleFamiliarOralidad = ({
           onChange={handleChange}
         />
       </Grid>
-      <Grid item xs={12} sm={12} md={4}>api/workflow/carpeta/recepcion/
+      <Grid item xs={12} sm={12} md={4}>
         <TextField
           name="ultimoDomicilioFamiliar"
           label="Último domicilio familiar"

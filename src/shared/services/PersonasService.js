@@ -122,6 +122,17 @@ export const fetchAllJueces = async (juzgadoId) => {
   }
 };
 
+export const fetchAllJuecesFromSala = async (juzgadoId) => {
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/jueces/${juzgadoId}/sala`, {
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener jueces:', error);
+    throw error;
+  }
+};
+
 export const fetchAllCentroTrabajo = async () => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centrostrabajo`, {

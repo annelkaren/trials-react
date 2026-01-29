@@ -86,6 +86,17 @@ export const findAllBloques = async () => {
 };
 
 
+export const findAllSecretariosByJuzgado = async(juzgadoId) =>{
+   try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/secretarios/${juzgadoId}`);
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar los bloques:', error);
+    throw error;
+  }
+}
+
 export const fetchSalasbyJuzgado = async (idAudiencia, page = 0, size = 10, sort = '', nombre = '') => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/juzgado/${idAudiencia}`, {
