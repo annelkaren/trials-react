@@ -241,8 +241,6 @@ const FormSala = ({ onAdd, onEdit }) => {
 
   const getSalaById = async (id) => {
     const sala = await fetchSalasById(id);
-    console.log(sala);
-    
 
     const juzgadoId = sala?.juzgado?.id ? normalizeId(sala.juzgado.id) : null;
 
@@ -307,7 +305,7 @@ const FormSala = ({ onAdd, onEdit }) => {
           // split secretarios: catálogo vs asignados
           const assigned = (sala?.secretarios || []).map((s) => ({
             ...s,
-            id: normalizeId(s.id),
+            id: normalizeId(s.personaId),
             personaId: normalizeId(s.personaId),
             key: getSecretarioKey(s),
           }));
@@ -396,7 +394,7 @@ const FormSala = ({ onAdd, onEdit }) => {
   };
 
   /* ====== Submit/Cancel ====== */
-
+  const validId = (value) => value === 0  ? null : value;  
   const handleSubmit = async () => {
     const rules = {
       estado: { required: true },
@@ -411,20 +409,21 @@ const FormSala = ({ onAdd, onEdit }) => {
       return;
     }
 
+    console.log(rightSecretarios);
+    
+
+
     try {
       const payload = {
-        ...formData,
-        juez: formData.juez?.id ? { id: formData.juez.id } : { id: DEFAULT_JUEZ.id },
-        bloque: formData.bloque?.id ? { id: formData.bloque.id } : null,
-        juzgado: formData.juzgado?.id ? { id: normalizeId(formData.juzgado.id) } : null,
-
-        
-        secretarios: rightSecretarios.map((s) => ({ id: normalizeId(s.id) })),
-
-        audit: {},
+        salaId: formData.id || null,
+        bloqueId: formData.bloque?.id ? parseInt(formData.bloque.id)  : null,
+        estado: formData.estado,
+        juezId: formData.juez?.id ?  validId(parseInt(formData.juez.id)) :  null,
+        juzgadoId: formData.juzgado?.id ? parseInt(formData.juzgado.id) : null,
+        secretarios: rightSecretarios.map((s) => parseInt(s.id) ),
       };
 
-      if (payload.id) {
+      if (payload.salaId) {
         await update(payload);
         showSnackbar('Registro actualizado con éxito', 'success');
       } else {
