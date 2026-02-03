@@ -4,19 +4,36 @@ const urlCarpetaPromSinExpediente = process.env.REACT_APP_TRIALS_API_URL + `/api
 const urlCarpetaHistorial = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
 
 const SORT_FIELD_MAP = {
-  expediente: "expediente",
-  folio: "folio",
-  materia: "materia",
-  tipoEntrada: "tipoEntrada",
-  organoJurisdiccional: "organoJurisdiccional",
-  fechaRegistro: "fechaRegistro"
+    expediente: "expediente",
+    folio: "folio",
+    materia: "materia",
+    tipoEntrada: "tipoEntrada",
+    organoJurisdiccional: "organoJurisdiccional",
+    fechaRegistro: "fechaRegistro"
 }
+
+const SORT_FIELD_MAP_LIBRO_GOBIERNO = {
+    expediente: "expediente",
+    folio: "folio",
+    materia: "materia",
+    tipoEntrada: "tipoEntrada",
+    organoJurisdiccional: "organoJurisdiccional",
+    fechaRegistro: "fechaRegistro"
+}
+
+const appendFilters = (params, filters, allowedFilterKeys) => {
+  Object.entries(filters || {}).forEach(([key, val]) => {
+    if (!allowedFilterKeys.has(key)) return;
+    if (val === undefined || val === null || val === "") return;
+    params.set(key, String(val));
+  });
+};
 
 //CARPETA   
 export const fetchCarpetaActorDemandado = async (data) => {
     try {
         const response = await axios.get(urlCarpeta, {
-                params: data
+            params: data
         });
         return response.data;
     } catch (error) {
@@ -28,7 +45,7 @@ export const fetchCarpetaActorDemandado = async (data) => {
 export const fetchCarpetaPromSinExpediente = async (data) => {
     try {
         const response = await axios.get(urlCarpetaPromSinExpediente, {
-                params: data
+            params: data
         });
         return response.data;
     } catch (error) {
@@ -51,7 +68,7 @@ export const fetchPersonasByCarpetaId = async (carpetaId) => {
 export const fetchInfoExpediente = async (docId) => {
     try {
         const response = await axios.get(`${urlCarpeta}/recepcion/${docId}`, {
-           
+
         });
         return response.data;
     } catch (error) {
@@ -60,11 +77,11 @@ export const fetchInfoExpediente = async (docId) => {
     }
 };
 
-export const fetchCatalogos = async ( catalogo) => {
+export const fetchCatalogos = async (catalogo) => {
     const url = `${urlCarpeta}/enums/${catalogo}`;
 
-    try{
-        const response = await axios.get(url, { });
+    try {
+        const response = await axios.get(url, {});
 
         return response.data;
     } catch (error) {
@@ -77,8 +94,8 @@ export const fetchCatalogos = async ( catalogo) => {
 export const fetchNumeroPieza = async (data) => {
     const url = `${urlCarpeta}/piezas/numPieza?clavePieza=${data.clavePieza}&carpetaId=${data.carpetaId}`;
 
-    try{
-        const response = await axios.get(url, { });
+    try {
+        const response = await axios.get(url, {});
 
         return response.data;
     } catch (error) {
@@ -112,69 +129,69 @@ export const updateDetalleExpediente = async (data, docId) => {
 
 export const fetchPiezas = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas?documentoId=${data.documentoId}`;
-  
-    try{
-        const response = await axios.get(url, { });
-  
+
+    try {
+        const response = await axios.get(url, {});
+
         return response.data;
     } catch (error) {
         console.error('Error al obtener el numero de pieza:', error);
         throw error;
     }
-  
+
 };
 
 export const createPiezas = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?carpetaId=${data.carpetaId}`;
-  
-    try{
-        const response = await axios.post(url, data.pieza, { });
-  
+
+    try {
+        const response = await axios.post(url, data.pieza, {});
+
         return response.data;
     } catch (error) {
         console.error('Error al obtener el numero de pieza:', error);
         throw error;
     }
-  
+
 };
 
 export const adjuntarPieza = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?piezaId=${data.piezaId}`;
-  
-    try{
-        const response = await axios.put(url, data.pieza, { });
-  
+
+    try {
+        const response = await axios.put(url, data.pieza, {});
+
         return response.data;
     } catch (error) {
         console.error('Error al obtener el numero de pieza:', error);
         throw error;
     }
-  
+
 };
 
 export const fetchDocumentosAndPiezas = async (data, key) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
-  
-    try{
+
+    try {
         const response = await axios.get(url, {
-          
-            params:{
+
+            params: {
                 key: key
             }
         });
-  
+
         return response.data;
     } catch (error) {
         console.error('Error al obtener los documentos de la carpeta:', error);
         throw error;
     }
-  
+
 };
 
 export const acoplarPieza = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
 
-    try{
+    try {
         const response = await axios.post(url, {}, {});
         return response.data;
     } catch (error) {
@@ -184,31 +201,65 @@ export const acoplarPieza = async (data) => {
 
 };
 
-export const fetchLibroGobierno = async (page = 0, size = 20, key = '') => {
+export const fetchLibroGobierno = async ({
+    page = 0,
+    pageSize = 1,
+    sortModel = [],
+    filters = {},
+}) => {
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/librogobierno`, {
-       
-        params: {
-          page,
-          size,
-          key,
-          sort: 'id,asc',
-        },
-      });
+        const params = new URLSearchParams();
 
-      return response.data;
+        //Paginación:
+        params.set("page", page);
+        params.set("size", pageSize);
+
+        //Sort 
+        if (Array.isArray(sortModel)) {
+            sortModel.forEach(({ field, sort }) => {
+                if (!field || !sort) return;
+                const mapped = SORT_FIELD_MAP_LIBRO_GOBIERNO[field] || field;
+                params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
+            });
+        }
+
+        //Filtros:
+        const ALLOWED_FILTER_KEYS = new Set([
+            "key", "numExpediente", "fechaHora", "fechaFrom",
+            "fechaTo", "descripcion", "actor", "demandado", "cujus"]);
+        
+        appendFilters(params, filters, ALLOWED_FILTER_KEYS);
+
+        const base = process.env.REACT_APP_TRIALS_API_URL || "";
+        const url = `${base}/api/workflow/carpeta/librogobierno?${params.toString()}`;
+
+        const { data } = await axios.get(url);
+        console.log(data);
+        const pageMeta = data.page || {};
+        const content = Array.isArray(data.content) ? data.content : [];
+
+        return {
+            rows: content,
+            total: pageMeta.totalElements ?? 0,
+            page: pageMeta.number ?? page,
+            pageSize: pageMeta.size ?? pageSize,
+            totalPages:
+                pageMeta.totalPages ??
+                Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
+        };
+
     } catch (error) {
-      console.error('Error al obtener el libro de gobierno:', error);
-      throw error;
+        console.error('Error al obtener el libro de gobierno:', error);
+        throw error;
     }
 };
 
 export const fetchCarpetaSentencia = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/sentencia`;
 
-    try{
+    try {
         const response = await axios.get(url, {
-            
+
             params: data
         });
 
@@ -221,7 +272,7 @@ export const fetchCarpetaSentencia = async (data) => {
 };
 
 export const changeEstadoCarpeta = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/actualizar-estado`;
+    const url = `${process.env.REACT_APP_TRIALS_API_URL} /api/workflow/carpeta/actualizar-estado`;
 
     try {
         const response = await axios.post(url, data, {
@@ -236,23 +287,23 @@ export const changeEstadoCarpeta = async (data) => {
 };
 
 export const fetchCarpetaByExpedienteAndEstado = async (numExpediente, year, estado, juzgadoId) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/expedientes`;
-  
+    const url = `${process.env.REACT_APP_TRIALS_API_URL} /api/workflow/carpeta/expedientes`;
+
     try {
-      const response = await axios.get(url, {
-        params: {
-          numExpediente,
-          year,
-          estado,
-          idJuzgado: juzgadoId,
-        },
-       
-      });
-  
-      return response.data;
+        const response = await axios.get(url, {
+            params: {
+                numExpediente,
+                year,
+                estado,
+                idJuzgado: juzgadoId,
+            },
+
+        });
+
+        return response.data;
     } catch (error) {
-      console.error("Error al obtener los expedientes:", error);
-      throw error;
+        console.error("Error al obtener los expedientes:", error);
+        throw error;
     }
 };
 
@@ -260,7 +311,7 @@ export const devolverArchivoJudicial = async (data) => {
     const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
     try {
         const response = await axios.post(url, data, {
-           
+
         });
 
         return response.data;
@@ -272,18 +323,18 @@ export const devolverArchivoJudicial = async (data) => {
 
 //END POINTS DE HISTORIAL:
 
-export const findAllHistorialRegistroOficialias = async (token, page = 0, size = 10, searchQuery) => { 
+export const findAllHistorialRegistroOficialias = async (token, page = 0, size = 10, searchQuery) => {
     try {
         const sort = 'fechaAsignacion,desc';
         const params = { sort, page, size };
 
-       
+
         if (searchQuery) {
-            params.key  = searchQuery; 
+            params.key = searchQuery;
         }
 
-        const response = await axios.get(urlCarpetaHistorial, { 
-            headers: { Authorization: `Bearer ${token}` },
+        const response = await axios.get(urlCarpetaHistorial, {
+            headers: { Authorization: `Bearer ${token} ` },
             params
         });
         return response.data;
@@ -302,50 +353,50 @@ export const fetchHistorialRegistrosConFiltros = async({
   filters = {},
 }) => {
 
-  const params = new URLSearchParams();
+    const params = new URLSearchParams();
 
-  // Paginación
-  params.set("page", page);
-  params.set("size", pageSize);
+    // Paginación
+    params.set("page", page);
+    params.set("size", pageSize);
 
-  // Orden (puede haber múltiples)
-  if (Array.isArray(sortModel)) {
-    sortModel.forEach(({ field, sort }) => {
-      if (!field || !sort) return;
-      const mapped = SORT_FIELD_MAP[field] || field;
-      params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
-    });
-  }
+    // Orden (puede haber múltiples)
+    if (Array.isArray(sortModel)) {
+        sortModel.forEach(({ field, sort }) => {
+            if (!field || !sort) return;
+            const mapped = SORT_FIELD_MAP[field] || field;
+            params.append("sort", `${mapped},${sort} `); // ej: estatus,asc
+        });
+    }
 
-  //filtros:
-  const {folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
+    //filtros:
+    const { folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
 
-  if (folio) params.set("folio", folio);
-  if (expediente) params.set("expediente", expediente);
-  if(materia) params.set("materia", materia);
-  if(tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if(organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-  if(fechaRegistro) params.set("fechaRegistro", fechaRegistro);
- 
-  if (key) params.set("key", key);
+    if (folio) params.set("folio", folio);
+    if (expediente) params.set("expediente", expediente);
+    if (materia) params.set("materia", materia);
+    if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
+    if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
+    if (fechaRegistro) params.set("fechaRegistro", fechaRegistro);
+
+    if (key) params.set("key", key);
 
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}${serviceUrl}?${params.toString()}`;
 
-  const { data } = await axios.get(url, { });
+    const { data } = await axios.get(url, {});
 
-  const pageMeta = data.page || {};
-  const content = Array.isArray(data.content) ? data.content : [];
+    const pageMeta = data.page || {};
+    const content = Array.isArray(data.content) ? data.content : [];
 
-  return {
-    rows: content.map((it) => ({ id: it.idMigracion, ...it })), // DataGrid requiere 'id'
-    total: pageMeta.totalElements ?? 0,
-    page: pageMeta.number ?? page, // 0-based
-    pageSize: pageMeta.size ?? pageSize,
-    totalPages:
-      pageMeta.totalPages ??
-      Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
-  };
+    return {
+        rows: content.map((it) => ({ id: it.idMigracion, ...it })), // DataGrid requiere 'id'
+        total: pageMeta.totalElements ?? 0,
+        page: pageMeta.number ?? page, // 0-based
+        pageSize: pageMeta.size ?? pageSize,
+        totalPages:
+            pageMeta.totalPages ??
+            Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
+    };
 
 }
 

@@ -65,7 +65,7 @@ const FormPersona = ({ onEdit }) => {
   const handleOpenModal = () => setIsOpenModal(true);
   const handleCloseModal = () => setIsOpenModal(false);
 
-  const customList = (items, header) => (
+  const customList  = (items, header) => (
 
     <Paper sx={{ width: 300, height: 400, overflow: 'auto', mt: 2 }}>
       <p style={{ textAlign: 'center' }}>{header}</p>

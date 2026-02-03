@@ -2,62 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import useDebounce from "../../../hooks/useDebounce";
 import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado } from "shared/services/BandejaMigracionService";
 
-import { Box, Divider, IconButton, InputAdornment, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
-import RefreshIcon from '@mui/icons-material/Refresh';
-import SearchIcon from '@mui/icons-material/Search';
+import { Paper, Tooltip } from "@mui/material";
 import SendIcon from '@mui/icons-material/Send';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import ModalTurnadoMigracion from "../../../components/Modal/ModalTurnadoMigracion";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import ImportExportIcon from '@mui/icons-material/ImportExport';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-
-function WrappedCell({ value }) {
-    return (
-        <Box
-            sx={{
-                whiteSpace: "pre-wrap",
-                wordBreak: "break-word",
-                overflow: "visible",
-                textOverflow: "unset",
-                lineHeight: 1.25,
-            }}
-        >
-            {value ?? ""}
-        </Box>
-    );
-}
-
-function TopBar({ title = "Bandeja de Migración", onRefresh, q, setQ }) {
-    return (
-        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-            <Stack direction="row" spacing={1} alignItems="center">
-                <Typography variant="h6" fontWeight={700}> {title}</Typography>
-                <Tooltip title="Recargar">
-                    <IconButton size="small" onClick={onRefresh}>
-                        <RefreshIcon />
-                    </IconButton>
-                </Tooltip>
-            </Stack>
-
-            <TextField
-                size="small"
-                placeholder="Buscar…"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                sx={{ width: 320 }}
-                InputProps={{
-                    startAdornment: (
-                        <InputAdornment position="start">
-                            <SearchIcon />
-                        </InputAdornment>
-                    ),
-                }}
-            />
-        </Stack>
-    );
-}
+import TableMovimientos from "components/Table/TableMovimientos";
+import { WrappedCell } from "shared/Util";
 
 export default function BandejaMigracion() {
 
@@ -81,10 +34,10 @@ export default function BandejaMigracion() {
     const [estado, setEstado] = useState('');
     const [juzgadoId, setJuzgadoId] = useState('');
     const [expediente, setExpediente] = useState('');
-    const [q, setQ] = useState('');
 
-    const debouncedQ = useDebounce(q, 500);
+    const [q, setQ] = useState('');
     const debouncedExpediente = useDebounce(expediente, 500);
+    const debouncedQ = useDebounce(q, 500);
 
     //Modal
     const [openModal, setOpenModal] = useState(false);
@@ -137,7 +90,7 @@ export default function BandejaMigracion() {
                                         setOpenConfirmationModal(true);
                                         setMessageDialog("¿Desea migrar el expediente completo?");
                                         setTitleModal("Migrar expediente completo");
-                                        setHandleAccion(() => async() => await handleMigrarExpediente(params.row));
+                                        setHandleAccion(() => async () => await handleMigrarExpediente(params.row));
                                     }}
                                 />
                             </Tooltip>
@@ -257,7 +210,7 @@ export default function BandejaMigracion() {
                     estado: estado || undefined,
                     juzgadoId: juzgadoId ? Number(juzgadoId) : undefined,
                     expediente: debouncedExpediente || undefined,
-                    q: debouncedQ || undefined,
+                    key: debouncedQ || undefined,
                     ...serverFiltersFromGrid,
                 },
             });
@@ -274,89 +227,30 @@ export default function BandejaMigracion() {
 
     useEffect(() => { loadData(); }, [loadData]);
 
-    const resetFilters = () => {
-        setEstado("");
-        setJuzgadoId("");
-        setExpediente("");
-        setQ("");
-        setFilterModel({ items: [] });
-        setPage(0);
-    };
 
     return (<>
         <Paper elevation={2} sx={{ p: 2 }}>
-            <TopBar title="Bandeja de migración" onRefresh={onRefresh} q={q} setQ={setQ} />
+            <TableMovimientos
+                titleTable={"Bandeja de migración"}
+                rows={rows}
+                columns={columns}
+                rowCount={rowCount}
+                loading={loading}
+                disableRowSelectionOnClick
+                getRowId={(row) => row.id}
+                page={page}
+                setPage={setPage}
+                pageSize={pageSize}
+                setPageSize={setPageSize}
+                sortModel={sortModel}
+                setSortModel={setSortModel}
+                filterModel={filterModel}
+                setFilterModel={setFilterModel}
+                setQ={setQ}
+                onRefresh={onRefresh}
 
-            <Divider sx={{ mb: 2 }} />
 
-            {/* Tabla */}
-            <Box sx={{ height: 580, width: "100%" }}>
-                <DataGrid
-                    rows={rows}
-                    columns={columns}
-                    rowCount={rowCount}
-                    loading={loading}
-                    disableRowSelectionOnClick
-                    getRowId={(row) => row.id}
-
-                    // server-side
-                    paginationMode="server"
-                    sortingMode="server"
-                    filterMode="server"
-
-                    // paginación v5 (NO usar paginationModel aquí)
-                    page={page}
-                    onPageChange={(newPage) => setPage(newPage)}
-                    pageSize={pageSize}
-                    onPageSizeChange={(newSize) => setPageSize(newSize)}
-                    rowsPerPageOptions={[1, 2, 3, 10, 20, 50]}  // 👈 ¡usa este nombre en v5!
-
-                    // orden v5
-                    sortModel={sortModel}
-                    onSortModelChange={(m) => {
-                        setSortModel(m);
-                        setPage(0);
-                    }}
-
-                    // filtros v5
-                    filterModel={filterModel}
-                    onFilterModelChange={(m) => {
-                        setFilterModel(m);
-                        setPage(0);
-                    }}
-                    showToolbar
-                    sx={{
-                        borderRadius: 2,
-                        boxShadow: "0 3px 20px rgba(0,0,0,0.06)",
-                        "& .MuiDataGrid-columnHeaders": {
-                            bgcolor: "#5E5E68", // gris pizarra
-                            color: "#fff",
-                            fontWeight: 700,
-                            borderTopLeftRadius: 10,
-                            borderTopRightRadius: 10,
-                        },
-                        "& .MuiDataGrid-iconSeparator": { display: "none" },
-                        "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
-                            borderBottom: "1px solid #eee",
-                        },
-                        "& .MuiDataGrid-row:nth-of-type(odd)": {
-                            backgroundColor: "#FAFAFC",   // zebra suave
-                        },
-                        "& .MuiDataGrid-footerContainer": {
-                            borderTop: "none",
-                            backgroundColor: "#fff",
-                        },
-                    }}
-                    rowHeight={72}
-
-                />
-            </Box>
-
-            {error && (
-                <Typography variant="body2" color="error" sx={{ mt: 1 }}>
-                    {error}
-                </Typography>
-            )}
+            />
         </Paper>
 
         <ModalTurnadoMigracion

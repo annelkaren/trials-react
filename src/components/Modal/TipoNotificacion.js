@@ -14,7 +14,7 @@ import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService'
 import { createNotificacion } from '../../shared/services/NotificacionesService';
 import { useNavigate } from 'react-router-dom';
 import MapaGoogle from '../MapaGoogle/MapaGoogle';
-const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) => {
+const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowSelected }) => {
   const [metodo, setMetodo] = useState('');
   const [correo, setCorreo] = useState('');
   const [tiposNotificacion, setTiposNotificacion] = useState([]);
@@ -64,9 +64,9 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
 
   useEffect(() => {
     const loadEstados = async () => {
+      
       try {
         const estadosData = await fetchEstados();
-
         setEstados(estadosData);
       } catch (error) {
         console.error('Error al obtener los estados:', error);
@@ -192,39 +192,88 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
 
   useEffect(() => {
     const getCorreo = async () => {
-      if (usarCorreoRegistrado && personId) {
-        try {
-          const correo = await getCorreoByPersonaDocumentoId(personId);
-          setCorreo(correo);
-        } catch (error) {
-          console.error("Error al obtener el correo de la persona seleccionada:", error.message || error);
-          showSnackbar(error.message || "Error al obtener el correo de la persona seleccionada.", "error");
+      // Solo corre cuando está marcada y hay personId
+      if (!usarCorreoRegistrado || !personId) return;
+
+      try {
+        const correo = await getCorreoByPersonaDocumentoId(personId);
+
+        // Si NO hay correo: avisar, desmarcar y limpiar
+        if (!correo) {
+          showSnackbar("No se tiene registrado un correo electrónico", "error");
+          setCorreo("");                 // opcional: limpia el input
+          setUsarCorreoRegistrado(false); // desmarca el check
+          return;
         }
+
+        // Si sí hay correo: setearlo
+        setCorreo(correo);
+      } catch (error) {
+        console.error("Error al obtener el correo:", error?.message || error);
+        showSnackbar(error?.message || "Error al obtener el correo.", "error");
+        setUsarCorreoRegistrado(false);
       }
     };
+
     getCorreo();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [usarCorreoRegistrado, personId]);
 
-  useEffect(() => {
-    const fetchTipoNotificacion = async () => {
-      try {
-        const data = await getTipoNotificacion();
-        setTiposNotificacion(data);
-      } catch (error) {
-        console.error('Error al obtener los tipos de notificación:', error);
-      }
-    };
 
-    if (open) {
-      fetchTipoNotificacion();
+useEffect(() => {
+  const fetchTipoNotificacion = async () => {
+    try {
+      if (!open) return;
+
+      const data = await getTipoNotificacion();
+      setTiposNotificacion(data);
+
+      // Guardas
+      const notif = rowSelected?.notificacionData;
+      if (!notif) return;
+
+      // 1) Calcular el ordinal (metodo) usando "data" (NO el state)
+      const found = data.find(
+        (t) => t.descripcion === notif.tipoNotificacion
+      );
+
+      const metodoOrdinal = found ? found.ordinal : "";
+      setMetodo(metodoOrdinal);
+
+      // 2) Prefill según metodoOrdinal (usa la variable local, no el state "metodo")
+      if (metodoOrdinal === 1) {
+        setCorreo(notif.correoNotificacion ?? "");
+        
+      } else {
+        setCorreo("");
+        setUsarCorreoRegistrado(false);
+      }
+
+      if (metodoOrdinal === 2 || metodoOrdinal === 4) {
+        const dom = notif.domicilio;
+        setCiudad(dom?.ciudad ?? "");
+        setCalle(dom?.calle ?? "");
+        setColonia(dom?.colonia ?? "");
+        setExterior(dom?.exterior ?? "");
+        setInterior(dom?.interior ?? "");
+        setCodigoPostal(dom?.codigoPostal ?? "");
+        setLatitud(dom?.latitud ?? "");
+        setLongitud(dom?.longitud ?? "");
+        setIdDomicilio(dom?.id ?? null);
+        setSelectedEstado(dom?.estadoRepublica ?? "");
+        setSelectedMunicipio(dom?.municipio ?? "");
+      }
+    } catch (error) {
+      console.error("Error al obtener los tipos de notificación:", error);
     }
-  }, [open]);
+  };
+
+  fetchTipoNotificacion();
+}, [open, rowSelected]);
 
   const getDomicilio = async () => {
     if (personId) {
       try {
-        const domicilio = await getDomicilioByPersonaDocumentoId( personId);
+        const domicilio = await getDomicilioByPersonaDocumentoId(personId);
         if (domicilio) {
           setDomicilio(domicilio);
           setSelectedEstado(domicilio.estadoRepublica);
@@ -345,18 +394,36 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item }) =>
           {metodo !== 2 && (
             <Box sx={{ mt: 2 }}>
               <Typography variant="body1">Método:</Typography>
+
               <Select
                 value={metodo}
                 onChange={handleMethodChange}
                 fullWidth
                 sx={{ mt: 1 }}
                 disabled={isDisabled}
+                displayEmpty
+                renderValue={(selected) => {
+                  if (!selected && selected !== 0) {
+                    return <em>Seleccione algún método de notificación</em>;
+                  }
+
+                  const metodoSeleccionado = tiposNotificacion.find(
+                    (t) => t.ordinal === selected
+                  );
+
+                  return metodoSeleccionado?.descripcion || "No registrado";
+                }}
               >
+                
+
                 {tiposNotificacion.map((tipo) => (
-                  <MenuItem key={tipo.ordinal} value={tipo.ordinal}>{tipo.descripcion}</MenuItem>
+                  <MenuItem key={tipo.ordinal} value={tipo.ordinal}>
+                    {tipo.descripcion}
+                  </MenuItem>
                 ))}
               </Select>
             </Box>
+
           )}
 
           {/* Correo */}

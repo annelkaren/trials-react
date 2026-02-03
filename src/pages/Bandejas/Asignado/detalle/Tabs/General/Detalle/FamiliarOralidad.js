@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  TextField,
-  Grid,
-  MenuItem,
-  Select,
-  InputLabel,
-  FormControl,
-  Typography,
-} from "@mui/material";
+import { TextField, Grid, MenuItem, Select, InputLabel, FormControl, Typography } from "@mui/material";
 import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
 
 const DetalleFamiliarOralidad = ({

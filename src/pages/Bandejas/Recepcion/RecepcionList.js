@@ -46,7 +46,7 @@ const RecepcionList = () => {
     // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
     const debouncedQ = useDebounce(q, 500);
 
-    const handleShowModalWithConcepto = (item) => {
+    const handleShowModalWithConcepto = (item) => {        
         setRecepcionItem(item);
         setIsRecepcionModalOpen(true);
     }
@@ -66,6 +66,7 @@ const RecepcionList = () => {
             data.observaciones = tempData ? tempData.observaciones : "";
             data.recomendaciones = tempData ? tempData.recomendaciones : "";
             data.anexos = tempData ? tempData.anexos : data.anexos;
+            data.movimientoId = tempData ? tempData.movimientoId : item.movimientoId;
 
             setDataRecepcion(data);
             setModalAnotaciones(true);
@@ -97,13 +98,15 @@ const RecepcionList = () => {
         }
     }
 
-    const recibirCorrespondenciaIndividual = async (item) => {
+    const recibirCorrespondenciaIndividual = async (item) => { 
         const formData = [{
+            movimientoId: item.movimientoId,
             documentoId: item.documentoId,
             anexos: item.anexos || [],
             observaciones: item.observaciones || "",
             recomendaciones: item.recomendaciones || ""
         }];
+        
         try {
             await UpdateEstatusAnexos(formData);
 

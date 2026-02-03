@@ -276,7 +276,6 @@ const Documentos = ({ isConsulta }) => {
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
                                             selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO" || isConsulta) ? 'disabled' : ''}
                                             onClick={() => {
-                                                console.log("DOCUMENTO DESDE EL CKICK: " + documento);
                                                 
                                                 if (documento.tipo === "AMPARO") {
                                                     navigate('/api/workflow/amparo', {

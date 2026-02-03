@@ -83,14 +83,9 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
   
   }
 
-export const crearAcuerdo = async (token, acuerdoData) => {
+export const crearAcuerdo = async (acuerdoData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearAcuerdo', acuerdoData, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          }
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearAcuerdo', acuerdoData);
       return response.data;
   } catch (error) {
       console.error('Error al crear el acuerdo:', error);
@@ -113,15 +108,9 @@ export const crearSentencia = async ( sentenciaData) => {
 
 
 
-export const fetchActualizarAcuerdo = async (token, data) => {
+export const fetchActualizarAcuerdo = async (data) => {
   try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          },
-
-      });
+      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data);
       return response.data;
   } catch (error) {
       console.error('Error al actualizar el registro:', error);
@@ -143,14 +132,11 @@ export const fetchActualizarSentencia = async (data) => {
 
 
 
-export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
+export const fetchPublicarAcuerdo = async (acuerdoData) => {
+  console.log(acuerdoData);
+  
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData, {
-          headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-          }
-      });
+      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData);
       return response.data;
   } catch (error) {
       console.error('Error al publicar el acuerdo:', error);
@@ -158,7 +144,7 @@ export const fetchPublicarAcuerdo = async (token, acuerdoData) => {
   }
 };
 
-export const fetchPublicarSentencia = async ( acuerdoData) => {
+export const fetchPublicarSentencia = async (acuerdoData) => {
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, { });
       return response.data;

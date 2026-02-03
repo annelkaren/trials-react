@@ -39,16 +39,16 @@ export const fetchBandejaMigracion = async ({
   }
 
   // Filtros soportados por tu back
-  const { estado, juzgadoId, expediente, q } = filters || {};
+  const { estado, juzgadoId, expediente, key } = filters || {};
   if (estado) params.set("estado", estado);
   if (juzgadoId) params.set("juzgadoId", juzgadoId);
   if (expediente) params.set("expediente", expediente);
-  if (q) params.set("q", q);
+  if (key) params.set("key", key);
 
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/bandeja/migracion?${params.toString()}`;
 
-  const { data } = await axios.get(url, { });
+  const { data } = await axios.get(url, {});
 
   // Tu backend devuelve: { content: [...], page: { size, number, totalElements, totalPages } }
   const pageMeta = data.page || {};
@@ -67,7 +67,7 @@ export const fetchBandejaMigracion = async ({
 
 export const turnarExpedienteMigrado = async (data) => {
   try {
-    const response = await axios.post(END_PONT_TURNAR_EXPEDIENTE, data, {  });
+    const response = await axios.post(END_PONT_TURNAR_EXPEDIENTE, data, {});
     return response;
   } catch (error) {
     console.error('Error actualizar detalle expediente:', error);
@@ -77,7 +77,7 @@ export const turnarExpedienteMigrado = async (data) => {
 
 export const migrarDocumentosExpediente = async (data) => {
   try {
-    const response = await axios.post(END_PONT_MIGRAR_DOCS_EXPEDIENTE, data, { });
+    const response = await axios.post(END_PONT_MIGRAR_DOCS_EXPEDIENTE, data, {});
     return response;
   } catch (error) {
     console.error('Error al migrar documetos del expediente:', error);

@@ -74,7 +74,7 @@ const TableMovimientos = ({
   // NOTA: "legacy columns" viven dentro de este componente (baseColumns).
   prependColumns = [],
   extraColumns = [],
-  addColumns = [],         
+  addColumns = [],
   actionColumn,
   baseColumnsOptions = {},
 
@@ -88,6 +88,12 @@ const TableMovimientos = ({
   enableRowSelection = false,
   selectionModel,
   setSelectionModel,
+
+  // Click en fila
+  onRowClick,
+
+  //estilos dinamicos
+  typeCursor = "default",
 }) => {
   // 1) columnas base ("legacy") internas
   const baseColumns = useMemo(() => {
@@ -95,7 +101,7 @@ const TableMovimientos = ({
       { field: "folio", headerName: "Folio", minWidth: 90, flex: 0.6, filterable: true },
       { field: "expediente", headerName: "Expediente", filterable: true, minWidth: 150, flex: 1 },
       { field: "materia", headerName: "Materia", filterable: true, minWidth: 140, flex: 1 },
-      { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true,  minWidth: 160, flex: 1  },
+      { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, minWidth: 160, flex: 1 },
       { field: "organoJurisdiccional", headerName: "Organo jurisdiccional", filterable: true, minWidth: 220, flex: 1.4 },
       {
         field: "fechaRegistro",
@@ -205,7 +211,7 @@ const TableMovimientos = ({
     <Paper elevation={2} sx={{ p: 2 }}>
       <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} actions={actionsTopBar} />
       <Divider sx={{ mb: 2 }} />
-      
+
       <Box sx={{ height: 580, width: "100%", overflow: "auto" }}>
         <DataGrid
           rows={rows}
@@ -230,6 +236,9 @@ const TableMovimientos = ({
           selectionModel={enableRowSelection ? selectionModel : []}
           onSelectionModelChange={enableRowSelection ? handleSelectionChange : undefined}
           showToolbar
+          onRowClick={(params) => {
+            if (onRowClick) onRowClick(params);
+          }}
           sx={{
             borderRadius: 2,
             boxShadow: "0 3px 20px rgba(0,0,0,0.06)",
@@ -244,18 +253,23 @@ const TableMovimientos = ({
             "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
               borderBottom: "1px solid #eee",
             },
+            "& .MuiDataGrid-row": {
+              backgroundColor: "#FAFAFC",
+              cursor: typeCursor,
+            },
             "& .MuiDataGrid-row:nth-of-type(odd)": {
               backgroundColor: "#FAFAFC",
+              cursor: typeCursor,
             },
             "& .MuiDataGrid-footerContainer": {
               borderTop: "none",
               backgroundColor: "#fff",
             },
             "& .MuiButtonBase-root": {
-              
-              color:"#fff"
+
+              color: "#fff"
             },
-            
+
 
           }}
           rowHeight={72}

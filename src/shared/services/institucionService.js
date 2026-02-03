@@ -27,7 +27,21 @@ export const fetchInstitucionesAutoComplete = async (page = 0, size = 10,  nombr
         nombre
       },
     });
+ 
+    
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar Instituciones:', error);
+    throw error;
+  }
+};
 
+
+export const fetchAllInstituciones = async () => {
+  
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/all`);
+      
     return response.data;
   } catch (error) {
     console.error('Error al listar Instituciones:', error);

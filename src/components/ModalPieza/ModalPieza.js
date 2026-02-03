@@ -28,7 +28,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
         setSelectedPieza(null);
         setListaPiezas([]);
         try {
-          const response = await fetchCatalogos( "catalogoTipoPiezas")
+          const response = await fetchCatalogos("catalogoTipoPiezas")
           setCatalogoTipoPiezas(response);
         } catch (err) {
           setError('Error al cargar el catálogo de Tipos de Pieza');
@@ -54,7 +54,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
       loadCatalogoTipoPiezas();
       loadListaPiezas();
-     
+
       if (data.tipo && data.tipo === 'Promocion') {
         setTipoDocAdjuntar(0);
       } else {
@@ -134,11 +134,13 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
       }
     };
 
+
     if (tipoDocAdjuntar === 0) {
-      console.log("Entre al primer if");
+
 
       try {
         const promocionId = data.documentos[0].id;
+
         const result = await adjuntarPromocion(promocionId);
 
         showSnackbar(`Promoción ${result.folio} integrada con exito`, 'success');
@@ -154,19 +156,24 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
     if (payload.piezaId === "NP") {
       try {
+
         const piezaCreada = await createPiezas(payload);
+        if (piezaCreada.estatus === "ASIGNADO") {
+          const caratula = await getCaratulaPieza(data.documentos[0].id);
 
-        const caratula = await getCaratulaPieza(data.documentos[0].id);
+          var blob = new Blob([caratula], { type: "application/pdf" });
+          let link = document.createElement("a");
 
-        var blob = new Blob([caratula], { type: "application/pdf" });
-        let link = document.createElement("a");
+          link.href = window.URL.createObjectURL(blob);
+          link.target = "caratulaPieza.pdf";
+          link.click();
 
-        link.href = window.URL.createObjectURL(blob);
-        link.target = "caratulaPieza.pdf";
-        link.click();
+          showSnackbar('Pieza creada con éxito', 'success');
+          handleRefresh();
+        }else{
+          showSnackbar('No se pudo crear la pieza', 'error');
+        }
 
-        showSnackbar('Pieza creada con éxito', 'success');
-        handleRefresh();
         onClose(e, "pieza");
       } catch (err) {
         if (err.status === 409) {

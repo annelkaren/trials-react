@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { fetchInstitucionesAutoComplete } from "shared/services/institucionService";
+import { fetchAllInstituciones } from "shared/services/institucionService";
 import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion";
@@ -99,8 +99,10 @@ const RegistroOficios = () => {
     const loadInstituciones = async () => {
         try {
             
-            let instituciones = await fetchInstitucionesAutoComplete(0, 20);
-            setInstituciones(instituciones.content);
+            let instituciones = await fetchAllInstituciones();
+            console.log(instituciones);
+            
+            setInstituciones(instituciones);
 
         } catch (error) {
             console.log("Error al obtener las instituciones");
@@ -376,7 +378,7 @@ const RegistroOficios = () => {
                                 options={
                                     [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                                         (option, index, self) =>
-                                            index === self.findIndex((o) => o.id === option.id) // Eliminar duplicados
+                                            index === self.findIndex((o) => o.id === option.id) 
                                     )
                                 }
                                 getOptionLabel={(option) => option.nombre}
@@ -395,7 +397,7 @@ const RegistroOficios = () => {
                                     const filtered = options.filter((option) =>
                                         option.nombre.toLowerCase().includes(state.inputValue.toLowerCase())
                                     );
-                                    // Asegurarse de que "Registrar nueva" siempre esté visible
+                                    
                                     if (!filtered.some((option) => option.id === 'otra')) {
                                         filtered.unshift({ id: 'otra', nombre: 'Registrar nueva' });
                                     }
