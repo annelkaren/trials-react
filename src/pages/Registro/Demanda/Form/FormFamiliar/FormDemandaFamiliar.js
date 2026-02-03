@@ -167,13 +167,13 @@ export default function FormDemandaFamiliar({
     'actor.apellidoPaterno': onlyNames,
     'actor.apellidoMaterno': onlyNames,
     'actor.curp': onlyAlphaNumeric,
-    'actpr.ine': onlyAlphaNumeric,
+    'actor.ine': onlyNumbers,
     'actor.celular': onlyNumbers,
     'demandado.nombre': onlyNames,
     'demandado.apellidoPaterno': onlyNames,
     'demandado.apellidoMaterno': onlyNames,
     'demandado.curp': onlyAlphaNumeric,
-    'demandado.ine': onlyAlphaNumeric,
+    'demandado.ine': onlyNumbers,
     'demandado.celular': onlyNumbers,
     'general.nombreAbogado': onlyNames,
     'general.cedulaAbogado': onlyAlphaNumeric,
@@ -355,7 +355,16 @@ export default function FormDemandaFamiliar({
         current[keys[keys.length - 1]] = caracterValue;
       }
 
-      const updatedErrors = validateFields(updatedState, validationRules, showSnackbar);
+      let updatedErrors = {};
+      const noopSnackbar = () => {};
+
+      if (name === 'actor.curp' || name === 'demandado.curp') {
+        updatedErrors = validateFields(
+          updatedState,
+          { [name]: { validate: validateCurp } },
+          noopSnackbar
+        );
+      }
 
       setErrors(updatedErrors);
 
