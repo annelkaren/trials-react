@@ -4,7 +4,7 @@ import { addDocumento, getSello } from "../../../../shared/services/DemandaServi
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNames, allowSpecialCharacters } from "../../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames, onlyAlphaNumeric } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
@@ -190,12 +190,10 @@ export default function FormDemanda({
     apellidoPaternoActor: onlyNames,
     apellidoMaternoActor: onlyNames,
     pseudonimoActor: onlyNames,
-    nombreActorMoral: allowSpecialCharacters,
     nombreDemandado: onlyNames,
     apellidoPaternoDemandado: onlyNames,
     apellidoMaternoDemandado: onlyNames,
-    pseudonimoDemandado: onlyNames,
-    nombreDemandadoMoral: allowSpecialCharacters,
+    pseudonimoDemandado: onlyNames
   };
 
   const handleInputChange = (e, setStateFunction) => {
