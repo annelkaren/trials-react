@@ -121,14 +121,15 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
     };
 
     const handleEditDemanda = (documentoId, tipoEntrada) => {
+
         const editarDemandaDocumento = '/api/workflow/demanda/edit';
         const editarExhorto = '/api/workflow/exhorto/edit';
         const editarPromocion = '/api/bandeja/entrada/correccion/promocion';
 
         const editarRegistros = {
-            Demanda: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
-            Exhorto: () => navigate(editarExhorto, { state: { documentoId } }),
-            Promocion: () => navigate(editarPromocion, { state: { documentoId } }),
+            DEMANDA: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
+            EXHORTO: () => navigate(editarExhorto, { state: { documentoId } }),
+            PROMOCION: () => navigate(editarPromocion, { state: { documentoId } }),
         };
 
         // Ejecuta la función correspondiente
@@ -297,7 +298,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                         <EditNoteIcon
                             style={{ marginRight: '10px', cursor: 'pointer' }}
                             className="icon-color"
-                            onClick={() => handleEditDemanda(params.row.id, params.row.tipoEntrada)}
+                            onClick={() => handleEditDemanda(params.row.documentoId, params.row.tipoEntrada)}
                         />
                     </Tooltip>
                 )}
