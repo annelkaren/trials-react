@@ -110,6 +110,7 @@ const PromocionSinExpedienteTable = () => {
         showSnackbar("Promoción registrada correctamente en la bandeja de entrada", "success");
         loadData();
       }
+      setDialogOpen(false);
 
     } catch (error) {
       console.log(error);
