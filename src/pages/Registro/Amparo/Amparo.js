@@ -14,6 +14,7 @@ import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import {  useLocation, useNavigate } from "react-router-dom";
 import { getAmparoById } from "shared/services/DocumentoService";
 import { updateAmparo } from "shared/services/DocumentoService";
+import { downloadPdf } from "shared/Util";
 
 export default function Amparo() {
   const { showSnackbar } = useSnackbar();
@@ -277,13 +278,8 @@ export default function Amparo() {
         showSnackbar("Amparo generado con éxito", "success");
 
         const caratula = await getCaratulaPieza(documento.documentoId);
-
-        var blob = new Blob([caratula], { type: "application/pdf" });
-        let link = document.createElement("a");
-        
-        link.href = window.URL.createObjectURL(blob);
-        link.target = "caratulaPieza.pdf";
-        link.click();
+        downloadPdf(caratula, "caratulaPieza.pdf");
+       
         
         clearFields();
       }

@@ -4,7 +4,7 @@ import axios from "api/axiosConfig";
 export const generarFolio = async (data) => {
     try {
         const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/oficio`, data, {
-          
+
         });
 
         return response.data;
@@ -29,12 +29,12 @@ export const obtenerDatosOficio = async (documentoId) => {
 }
 
 export const obtenerOficioCargado = async (documentoId) => {
-    
+
     try {
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/oficio/${documentoId}`, {
             responseType: 'arraybuffer',
-           
+
         });
 
         return response.data;
@@ -45,11 +45,12 @@ export const obtenerOficioCargado = async (documentoId) => {
 }
 
 export const obtenerAcuseCargado = async (documentoId) => {
-   
+
     try {
 
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse/${documentoId}`, {
-            responseType: 'arraybuffer'  });
+            responseType: 'arraybuffer'
+        });
 
         return response.data;
 
@@ -88,7 +89,7 @@ export const cancelarOficio = async (documentoId) => {
         const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoContenido/${documentoId}`,
             {},
             {
-              
+
             }
         );
 
@@ -101,10 +102,11 @@ export const cancelarOficio = async (documentoId) => {
 
 
 export const digitalizarAcuse = async (data) => {
+   
 
     try {
         const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentoDetalle/digitalizar/acuse`, data, {
-          
+            headers: { "Content-Type": "multipart/form-data" }
         });
 
         return response.data;
