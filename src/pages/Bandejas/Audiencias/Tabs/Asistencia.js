@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconButton, Typography, Tooltip, Checkbox, FormControlLabel, Box } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -9,6 +9,7 @@ import TablaActores from './Tables/TablaActoresAudiencias';
 import InfoIcon from "@mui/icons-material/Info";
 import { useLocation, useNavigate } from "react-router-dom";
 import Acciones from "components/Acciones/Acciones";
+import { fetchParticipantesAudiencia } from "shared/services/AudienciasService";
 
 const Asistencia = ({ item, isConsulta }) => {
   const location = useLocation();
@@ -17,7 +18,25 @@ const Asistencia = ({ item, isConsulta }) => {
   const navigate = useNavigate();
 
   const [filtrarAsistencia, setFiltrarAsistencia] = useState(false);
+  const [participantes, setParticipantes] = useState([]);
 
+
+  useEffect(() => {
+  const audienciaId = finalItem?.id;
+  if (!audienciaId) return;
+
+  getParticipantesAudiencia();
+}, [finalItem?.id]);
+
+
+  const getParticipantesAudiencia = async () => {
+    try {
+      const response = await fetchParticipantesAudiencia(finalItem.idCarpeta, finalItem.id);
+      setParticipantes(response);
+    } catch (error) {
+      console.log(error);
+    } 
+  }
   const groupedByType = (participantes) => {
     return participantes.reduce((acc, participante) => {
       if (!acc[participante.tipoParte]) {
@@ -29,10 +48,10 @@ const Asistencia = ({ item, isConsulta }) => {
   }
 
   const participantesFiltrados = () => {
-    if (!filtrarAsistencia) {
-      return finalItem?.asistenciaPersonaDocumento || [];
-    }
-    return finalItem?.asistenciaPersonaDocumento || [];
+
+    if(!filtrarAsistencia) return participantes;
+
+    return participantes.filter(participante => participante.asistencia === "SI") || [];
   };
 
   const groupedParticipantes = groupedByType(participantesFiltrados());
@@ -76,6 +95,7 @@ const Asistencia = ({ item, isConsulta }) => {
               tipo={tipoParte}
               item={finalItem}
               filtrarAsistencia={filtrarAsistencia}
+              refreshParticipantes={getParticipantesAudiencia}
             />
           </AccordionDetails>
         </Accordion>

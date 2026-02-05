@@ -6,7 +6,7 @@ import fetchIdentificaciones from "../../shared/services/IdentificacionService";
 import { registrarAsistencia } from "../../shared/services/AsistenciaAudienciaService";
 import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
-const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
+const ModalRegistrarAsistencia = ({ open, onClose, participante, item, refreshParticipantes }) => {
   const [tipos, setTipos] = useState([]);
   const [selectedTipo, setSelectedTipo] = useState("");
   const [documento, setDocumento] = useState([]);
@@ -79,7 +79,7 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
 
     try {
       await registrarAsistencia(asistenciaAudienciaRecord, file);
-      navigate(`/api/bandeja/audiencias`);
+      await refreshParticipantes();
       showSnackbar(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
       onClose();
     } catch (error) {

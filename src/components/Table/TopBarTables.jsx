@@ -32,10 +32,28 @@ const StyledButton = styled(IconButton)(({ theme }) => ({
  */
 const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
   return (
-    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+    <Stack
+      direction={{ xs: "column", sm: "row" }}
+      alignItems={{ xs: "stretch", sm: "center" }}
+      justifyContent="space-between"
+      sx={{ mb: 1, gap: 1 }}
+    >
+
       {/* Lado izquierdo: Título + botones */}
-      <Stack direction="row" spacing={1} alignItems="center">
-        <Typography variant="h6" fontWeight={700}>{title}</Typography>
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="center"
+        flexWrap="wrap"
+        sx={{ rowGap: 1 }}
+      >
+        <Typography
+          variant="h6"
+          fontWeight={700}
+          sx={{ whiteSpace: "nowrap" }}
+        >
+          {title}
+        </Typography>
 
         {/* Botón fijo de recargar */}
         <Tooltip title="Recargar">
@@ -61,7 +79,7 @@ const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
               if (typeof render === 'function') {
                 return <Box key={key ?? idx}>{render()}</Box>;
               }
-              // Si no, construimos un IconButton estilizado parecido al de refresh
+            
               return (
                 <Tooltip key={key ?? idx} title={label}>
                   <StyledButton
@@ -84,9 +102,9 @@ const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Buscar..."
-        ariaLabel="Campo de búsqueda para bandeja de entrada"
+        ariaLabel="Campo de búsqueda"
         tooltipTitle="Escriba para buscar"
-        sx={{ width: 120 }}
+        sx={{ width: { xs: "100%", sm: 200, md: 240 } }}
         InputProps={{
           startAdornment: (
             <InputAdornment position="start">

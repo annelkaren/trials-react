@@ -171,10 +171,6 @@ const BandejaAudienciaTable = ({
                                                             style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
-                                                                console.log(item);
-                                                                console.log(isTab);
-                                                                console.log(itemAsignado);
-                                                            
                                                                 navigate('/api/bandeja/audiencias/asistencia', { state: { item, isTab, itemAsignado } });
                                                             }}
                                                             disabled={isConsulta}

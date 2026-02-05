@@ -11,7 +11,7 @@ import ModalRegistrarAsistencia from "../../../../../components/Modal/ModalRegis
 import ModalListaParticipaciones from "../../../../../components/Modal/ModalListaParticipaciones";
 import StyledTableRow from "shared/css/StylesTablesRows";
 
-const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
+const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipantes }) => {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalListaOpen, setModalListaOpen] = useState(false);
@@ -110,6 +110,7 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia }) => {
           open={modalOpen}
           onClose={handleCloseModal}
           participante={selectedParticipante}
+          refreshParticipantes={refreshParticipantes}
           item={item}
         />
 
