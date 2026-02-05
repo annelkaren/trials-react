@@ -20,10 +20,6 @@ const VistaAudienciaGeneral = () => {
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
 
-    console.log(
-        "imprimiendo item: ", location.state
-    );
-    
 
     const isDetallesPruebasVisible = () => {
         const tipoJuicio = itemToUse.tipoJuicio?.toLowerCase() || "";

@@ -9,6 +9,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { downloadPdf } from "shared/Util";
+import { useItem } from "components/ItemProvider/ItemContext";
+import { tab } from "@testing-library/user-event/dist/tab";
 
 const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const location = useLocation();
@@ -39,7 +41,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
   const navigate = useNavigate();
-
+  const { item : itemHook, setItem : setItemHook } = useItem();
 
   const handleOpenModal = (id, item) => {
     setSelectedId(id);
@@ -249,6 +251,20 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
     setSelectedParteNoPresentada(event.target.value);
   };
 
+  const handleCrearAcuerdo = () => {
+    let itemSend = item;
+    itemSend.carpetaId = item.idCarpeta;
+    
+    setItemHook(itemSend);
+    const DATA_STATE = { item: itemSend, tabnav: 2, from: location.pathname };
+    navigate('/api/bandeja/expediente', { state: DATA_STATE })
+
+  }
+
+  const handleProgramarNuevaAudiencia = () => {
+    navigate('/api/bandeja/audiencias/crearAudiencias');
+  }
+
   return (
     <Box sx={{ padding: 3 }}>
       <Grid container spacing={2}>
@@ -419,12 +435,12 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
             />
           </Grid>
           <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
+            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} onClick={ handleCrearAcuerdo } >
               Crear Acuerdo
             </Button>
           </Grid>
           <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
+            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta}  onClick={ handleProgramarNuevaAudiencia }>
               Programar nueva audiencia
             </Button>
           </Grid>
