@@ -19,15 +19,12 @@ const Asistencia = ({ item, isConsulta }) => {
 
   const [filtrarAsistencia, setFiltrarAsistencia] = useState(false);
   const [participantes, setParticipantes] = useState([]);
-const [loading, setLoading] = useState(false);
-const [error, setError] = useState(null);
 
 
   useEffect(() => {
   const audienciaId = finalItem?.id;
   if (!audienciaId) return;
 
-  setLoading(true);
   getParticipantesAudiencia();
 }, [finalItem?.id]);
 
@@ -37,10 +34,8 @@ const [error, setError] = useState(null);
       const response = await fetchParticipantesAudiencia(finalItem.idCarpeta, finalItem.id);
       setParticipantes(response);
     } catch (error) {
-      setError(error);
-    } finally {
-      setLoading(false);
-    }
+      console.log(error);
+    } 
   }
   const groupedByType = (participantes) => {
     return participantes.reduce((acc, participante) => {
@@ -100,6 +95,7 @@ const [error, setError] = useState(null);
               tipo={tipoParte}
               item={finalItem}
               filtrarAsistencia={filtrarAsistencia}
+              refreshParticipantes={getParticipantesAudiencia}
             />
           </AccordionDetails>
         </Accordion>
