@@ -215,3 +215,15 @@ export const getAudienciaProgramada = async (carpetaId) => {
 
   }
 }
+
+export const fetchParticipantesAudiencia = async (carpetaId, audienciaId) => {
+  try{
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/participantes/audiencia/${audienciaId}/carpeta/${carpetaId}`
+    );
+    return response.data;
+  }catch (error){
+    console.log("No fue posible obtener los participantes.");
+    
+  }
+}
