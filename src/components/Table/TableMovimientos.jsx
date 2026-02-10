@@ -269,6 +269,31 @@ const TableMovimientos = ({
 
               color: "#fff"
             },
+            // 🔹 Checkbox filas
+            "& .MuiCheckbox-root": {
+              color: "#4b5563", // gris oscuro visible
+            },
+            "& .MuiCheckbox-root.Mui-checked": {
+              color: "#19d222", // azul cuando está seleccionado
+            },
+            // 🔹 Checkbox del header
+            "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root": {
+              color: "#ffffff", // blanco sobre header oscuro
+            },
+            "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root.Mui-checked": {
+              color: "#19d222", 
+            },
+             // 🔹 Footer / Paginación
+   
+
+    "& .MuiTablePagination-root": {
+      color: "#374151",
+    },
+
+    "& .MuiIconButton-root": {
+      color: "#374151",
+    },
+
 
 
           }}

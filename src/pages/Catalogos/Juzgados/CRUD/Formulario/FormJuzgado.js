@@ -219,10 +219,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
           showSnackbar("Error al enviar tipos de juicio", 'error');
           return;
         }
-        await updateJuzgado(token, formData);
+        await updateJuzgado(formData);
         showSnackbar('Registro actualizado con éxito', 'success');
       } else {
-        await addJuzgado(token, formData);
+        await addJuzgado(formData);
         showSnackbar('Registro guardado con éxito', 'success');
       }
 
