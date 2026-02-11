@@ -64,7 +64,7 @@ const ArchivoJudicial = () => {
         return;
       }
       try {
-        await devolverArchivoJudicial(token, {
+        await devolverArchivoJudicial({
           ids: selectedIds,
           urgente: formDevolveroData.urgente,
           fechaTermino: formDevolveroData.fechaTermino

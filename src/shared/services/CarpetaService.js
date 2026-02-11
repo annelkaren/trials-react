@@ -272,7 +272,7 @@ export const fetchCarpetaSentencia = async (data) => {
 };
 
 export const changeEstadoCarpeta = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL} /api/workflow/carpeta/actualizar-estado`;
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/actualizar-estado`;
 
     try {
         const response = await axios.post(url, data, {
@@ -287,7 +287,7 @@ export const changeEstadoCarpeta = async (data) => {
 };
 
 export const fetchCarpetaByExpedienteAndEstado = async (numExpediente, year, estado, juzgadoId) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL} /api/workflow/carpeta/expedientes`;
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/expedientes`;
 
     try {
         const response = await axios.get(url, {
