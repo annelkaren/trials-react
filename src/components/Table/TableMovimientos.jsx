@@ -44,6 +44,21 @@ function resolveAddSpec(spec, colsRef) {
   return { index, columns };
 }
 
+function withResponsiveWidths(columns) {
+  return (columns || []).map((column) => {
+    if (column?.width || column?.minWidth) return column;
+
+    const isActionColumn = /accion/i.test(column?.field || "") || /accion/i.test(column?.headerName || "");
+    const fallbackMinWidth = isActionColumn ? 170 : 150;
+
+    if (column?.flex != null) {
+      return { ...column, minWidth: fallbackMinWidth };
+    }
+
+    return { ...column, minWidth: fallbackMinWidth, width: fallbackMinWidth };
+  });
+}
+
 const TableMovimientos = ({
   // UI / búsqueda
   titleTable,
@@ -155,7 +170,9 @@ const TableMovimientos = ({
   // 3) armado final
   const builtColumns = useMemo(() => {
     // Si pasan columns explícitamente, usamos ese set tal cual
-    if (legacyColumns && legacyColumns.length) return legacyColumns;
+    if (legacyColumns && legacyColumns.length) {
+      return withResponsiveWidths(legacyColumns);
+    }
 
     // Orden final:
     //   [prependColumns] + [baseColumns (+ addColumns aplicadas)] + [extraColumns] + [actionColumn/default]
@@ -167,7 +184,7 @@ const TableMovimientos = ({
     ];
 
     // Asegurar render por defecto donde falte (evita strings larguísimos sin truncar)
-    return cols.map((c) => {
+    return withResponsiveWidths(cols).map((c) => {
       if (!c.renderCell && !c.valueGetter && !c.renderEditCell) {
         return {
           ...c,
@@ -212,7 +229,7 @@ const TableMovimientos = ({
       <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} actions={actionsTopBar} />
       <Divider sx={{ mb: 2 }} />
 
-      <Box sx={{ height: 580, width: "100%", overflow: "auto" }}>
+      <Box sx={{ height: "60vh", width: "100%", overflow: "auto" }}>
         <DataGrid
           rows={rows}
           columns={builtColumns}

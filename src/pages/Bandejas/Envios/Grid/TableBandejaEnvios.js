@@ -197,7 +197,7 @@ const TableBandejaEnvios = ({
                                             hover
                                         >
                                             <TableCell align="center">
-                                                {item.documentoId}
+                                                {item.folio}
                                             </TableCell>
                                             <TableCell align="center">
                                                 {item.destino}
