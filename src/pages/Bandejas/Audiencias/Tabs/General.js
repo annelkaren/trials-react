@@ -423,23 +423,31 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
         </Grid>
 
         <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          <Grid item xs={4}>
-            <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
+          
+            {
+              /*
+              <Grid item xs={4}>
+                 <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
               Generar Acta Mínima
             </Button>
-            <ActaMinimaModal
+                        <ActaMinimaModal
               isModalOpen={isModalOpen}
               setModalOpen={setIsModalOpen} // Control modal open state
               onClose={closeModal} // Control modal close state
               handleAceptar={handleFileUploaded} // Handle file upload
             />
           </Grid>
-          <Grid item xs={4}>
+              */
+            }
+           
+
+
+          <Grid item xs={6}>
             <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} onClick={ handleCrearAcuerdo } >
               Crear Acuerdo
             </Button>
           </Grid>
-          <Grid item xs={4}>
+          <Grid item xs={6}>
             <Button fullWidth variant="contained" className="button-save" disabled={isConsulta}  onClick={ handleProgramarNuevaAudiencia }>
               Programar nueva audiencia
             </Button>

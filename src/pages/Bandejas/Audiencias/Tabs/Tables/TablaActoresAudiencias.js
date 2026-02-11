@@ -41,6 +41,10 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
     ? data.filter(participante => participante.asistencia === "SI")
     : data;
 
+    const handleVistaPreviaDoc = (participante) => {
+
+    } 
+
   return (
     <>
       <Box sx={{ width: "100%" }}>
@@ -74,8 +78,10 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
                         )}
                         {participante.asistencia === "SI" && (
                           <>
-                            <Tooltip title="Vista previa" arrow>
-                              <IconButton className="icon-color" onClick={() => { }}>
+                          {
+                            /* 
+                               <Tooltip title="Vista previa" arrow>
+                              <IconButton className="icon-color" onClick={() => handleVistaPreviaDoc(participante)}>
                                 <ContactPageIcon />
                               </IconButton>
                             </Tooltip>
@@ -84,6 +90,9 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
                                 <ChatBubbleIcon />
                               </IconButton>
                             </Tooltip>
+                            */
+                          }
+                           
                             <Tooltip title="Lista de Participaciones" arrow>
                               <IconButton className="icon-color" onClick={() => handleOpenModalLista(participante)}>
                                 <FormatListBulletedIcon />

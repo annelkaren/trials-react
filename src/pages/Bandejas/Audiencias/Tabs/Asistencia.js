@@ -62,11 +62,16 @@ const Asistencia = ({ item, isConsulta }) => {
     )}
 
     <Box style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-      <Tooltip title="Participantes" arrow>
+      {
+        /*
+                <Tooltip title="Participantes" arrow>
         <IconButton className="icon-color" sx={{ marginRight: 1 }}>
           <PersonAddAlt1Icon />
         </IconButton>
       </Tooltip>
+        */
+      }
+
       <FormControlLabel
         control={<Checkbox checked={filtrarAsistencia} onChange={(e) => setFiltrarAsistencia(e.target.checked)} />}
         label="Se presentó a la audiencia"
