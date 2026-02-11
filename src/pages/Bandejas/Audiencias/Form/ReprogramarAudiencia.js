@@ -67,17 +67,9 @@ const ReprogramarAudiencia = () => {
   }, [item])
 
   useEffect(() => {
-    loadData(
-      () => fetchJuzgadosAutocomplete(0, 10, "", ""),
-      setJuzgados,
-      "Juzgados"
-    );
-    loadData(
-      () => getTipoAudiencias(),
-      setTipoAudiencias,
-      "Audiencias"
-    );
-    loadData(() => getSalasAll(setSalas, "Salas"));
+    loadJuzgados();
+    loadAudiencias();
+    loadSalas();
   }, []);
 
   useEffect(() => {
@@ -123,24 +115,39 @@ const ReprogramarAudiencia = () => {
     }
   };
 
-  const loadData = async (
-    fetchFunction,
-    setFieldState,
-    typeData,
-    funfinally = false
-  ) => {
-    try {
-      const response = await fetchFunction();
 
-      await setFieldState(response || []);
+  const loadJuzgados = async () => {
+    try {
+      const response = await fetchJuzgadosAutocomplete(0, 100, "", "");
+      setJuzgados(response || []);
+
     } catch (error) {
-      console.error(`Error al obtener los ${typeData}`, error);
-    } finally {
-      if (funfinally) {
-        funfinally();
-      }
+      console.log("Error al obtener los Juzgados");
     }
-  };
+  }
+
+  const loadAudiencias = async () => {
+    try {
+      
+      const response = await getTipoAudiencias();
+      setTipoAudiencias(response || []);
+
+
+    }catch (error) {
+      console.log("Error al obtener los Audiencias");
+    } 
+  }
+
+
+  const loadSalas = async () => {
+    try {
+      const response = await getSalasAll();
+      setSalas(response || []);
+
+    }catch (error) {
+      console.log("Error al obtener las Salas");
+    }
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target;
