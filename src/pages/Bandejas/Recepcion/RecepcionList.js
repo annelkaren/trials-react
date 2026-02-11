@@ -46,7 +46,7 @@ const RecepcionList = () => {
     // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
     const debouncedQ = useDebounce(q, 500);
 
-    const handleShowModalWithConcepto = (item) => {        
+    const handleShowModalWithConcepto = (item) => {
         setRecepcionItem(item);
         setIsRecepcionModalOpen(true);
     }
@@ -98,7 +98,7 @@ const RecepcionList = () => {
         }
     }
 
-    const recibirCorrespondenciaIndividual = async (item) => { 
+    const recibirCorrespondenciaIndividual = async (item) => {
         const formData = [{
             movimientoId: item.movimientoId,
             documentoId: item.documentoId,
@@ -106,7 +106,7 @@ const RecepcionList = () => {
             observaciones: item.observaciones || "",
             recomendaciones: item.recomendaciones || ""
         }];
-        
+
         try {
             await UpdateEstatusAnexos(formData);
 
@@ -121,10 +121,10 @@ const RecepcionList = () => {
     }
 
     const columnsTable = [
-        { field: 'folio', headerName: 'Folio',width: 90 },
-        { field: 'expediente', headerName: 'No. Expediente', flex: 1, width: 170 },
+        { field: 'folio', headerName: 'Folio', flex: 1, minWidth: 120 },
+        { field: 'expediente', headerName: 'No. Expediente', flex: 1, minWidth: 180 },
         {
-            field: 'tipoEntrada', headerName: 'Tipo de entrada', flex: 1, width: 130,
+            field: 'tipoEntrada', headerName: 'Tipo de entrada', flex: 1, minWidth: 190,
             renderCell: (params) => (
                 <>
                     {params.row.tipoEntrada === 'CORREO_ELECTRONICO' && (
@@ -134,17 +134,20 @@ const RecepcionList = () => {
                 </>
             )
         },
-        { field: 'origen', headerName: 'Origen',  width: 300,
-             renderCell:(params) => <DefaultWrappedCell value={params.value} />
-         },
-        { field: 'concepto', headerName: 'Motivo turnado', width: 480,
-            renderCell:(params) => <DefaultWrappedCell value={params.value} /> },
         {
-            field: 'fechaHoraEnvio', headerName: 'Fecha y hora de envío', width: 250, flex: 1,
+            field: 'origen', headerName: 'Origen', flex: 1, minWidth: 240,
+            renderCell: (params) => <DefaultWrappedCell value={params.value} />
+        },
+        {
+            field: 'concepto', headerName: 'Motivo turnado', flex: 1, minWidth: 240,
+            renderCell: (params) => <DefaultWrappedCell value={params.value} />
+        },
+        {
+            field: 'fechaHoraEnvio', headerName: 'Fecha y hora de envío', flex: 1, minWidth: 190,
             renderCell: (params) => (<>{new Date(params.row.fechaHoraEnvio).toLocaleString()}</>)
         },
         {
-            field: "Acciones", headerName: "Acciones", flex: 1, width: 100, renderCell: (params) => (<>
+            field: "Acciones", headerName: "Acciones", flex: 1, minWidth: 170, renderCell: (params) => (<>
                 {params.row.tipoPromocion !== 'CORREO_ELECTRONICO' && (
                     <Tooltip title="Devolver">
                         <UndoIcon
@@ -178,7 +181,6 @@ const RecepcionList = () => {
             </>)
         }
     ]
-
 
 
     const buildServerFiltersFromGrid = (model) => {
