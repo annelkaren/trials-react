@@ -18,9 +18,9 @@ export default function NotificacionFiltros({
     switch (tipo) {
       case 'DOMICILIO':
         return [
-          { value: 'POR_NOTIFICAR', label: 'Por notificar' },
-          { value: 'EN_RUTA', label: 'En ruta' },
-          { value: 'NOTIFICADOS', label: 'Notificados' }
+          { value: 'POR_NOTIFICAR', label: 'Por notificar' }
+          //{ value: 'EN_RUTA', label: 'En ruta' },
+          //{ value: 'NOTIFICADOS', label: 'Notificados' }
         ];
       case 'CORREO_ELECTRONICO':
         return [
@@ -110,7 +110,10 @@ export default function NotificacionFiltros({
         </Grid>
 
         {/* Botones según estado */}
-        {tipo === 'DOMICILIO' && estado === 'POR_NOTIFICAR' && (
+        {
+          /**
+           * SE COMENTA PORQUE FALTA FUNCIONABILIDAD
+           *  {tipo === 'DOMICILIO' && estado === 'POR_NOTIFICAR' && (
           <Grid item>
             <Button
               type="button"
@@ -123,6 +126,11 @@ export default function NotificacionFiltros({
             </Button>
           </Grid>
         )}
+           * 
+           */
+
+        }
+       
 
         {tipo === 'DOMICILIO' && estado === 'EN_RUTA' && (
           <Grid item>

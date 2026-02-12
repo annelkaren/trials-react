@@ -1,4 +1,4 @@
-import  { useState, useRef } from "react";
+import  { useState, useRef, useEffect } from "react";
 import { Modal, Box, Button, Typography, Grid, Card,
   CardContent, Tooltip, Radio, RadioGroup, FormControlLabel,
   FormControl, InputLabel, Select, MenuItem, TextField } from "@mui/material";
@@ -26,6 +26,10 @@ const ModalCrearActa = ({
     { value: "No se encontró el domicilio", label: "No se encontró el domicilio" },
     { value: "No se encontró a la persona", label: "No se encontró a la persona" }
   ];
+
+  useEffect(() => {
+    setFile(null);
+  }, [isModalOpen]);
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
