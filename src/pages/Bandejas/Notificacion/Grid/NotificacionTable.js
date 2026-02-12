@@ -237,7 +237,9 @@ const NotificacionTable = ({
                                                     style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
-                                            <Tooltip title="Notificar">
+                                            {
+                                                /*
+                                                 <Tooltip title="Notificar">
                                                 <PictureAsPdfIcon
                                                     className="icon-color"
                                                     onClick={(e) => {
@@ -248,6 +250,10 @@ const NotificacionTable = ({
                                                     style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
+                                                
+                                                */
+                                            }
+                                           
                                         </TableCell>
                                     </StyledTableRow>
                                 ))}
@@ -331,7 +337,7 @@ const NotificacionTable = ({
                                             <Tooltip title="Ver acta de notificación">
                                                 <DescriptionIcon
                                                     className="icon-color"
-                                                    onClick={null}
+                                                    onClick={ () => {} }
                                                     style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
