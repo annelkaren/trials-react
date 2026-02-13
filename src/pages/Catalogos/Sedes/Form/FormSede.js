@@ -232,14 +232,7 @@ const FormSede = ({  onAdd, onEdit }) => {
 
     const handleChange = (e, child) => {
         const { name, value } = e.target;
-        const idMunicipio = child.props['data-id'];
-        setFormData((prevData) => ({
-            ...prevData,
-            domicilio: {
-                ...prevData.domicilio,
-                municipioId: idMunicipio
-            }
-        }));
+        const idMunicipio = child?.props?.['data-id'];
         if (name === 'telefono') {
             const formattedValue = formatPhoneCelNumbers(value);
             const numericValue = value.replace(/\D/g, '');
@@ -255,7 +248,8 @@ const FormSede = ({  onAdd, onEdit }) => {
                 ...prevData,
                 domicilio: {
                     ...prevData.domicilio,
-                    [fieldName]: value
+                    [fieldName]: value,
+                    ...(name === 'domicilio.municipio' && idMunicipio !== undefined ? { municipioId: idMunicipio } : {})
                 }
             }));
         } else if (name.startsWith('distrito.')) {
@@ -352,6 +346,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ minLength: 3, maxLength: 100 }}
                             label="Nombre de la sede"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.nombre}
                             onChange={handleChange}
@@ -365,6 +360,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ minLength: 3, maxLength: 100 }}
                             label="Calle"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.domicilio.calle}
                             onChange={handleChange}
@@ -379,6 +375,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 20 }}
                             label="Número exterior"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.domicilio.exterior}
                             onChange={handleChange}
@@ -392,6 +389,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 20 }}
                             label="Número interior (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.domicilio.interior}
                             onChange={handleChange}
@@ -441,6 +439,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 100 }}
                             label="Localidad (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.domicilio.localidad}
                             onChange={handleChange}
@@ -452,6 +451,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 100 }}
                             label="Colonia (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.domicilio.colonia}
                             onChange={handleChange}
@@ -463,6 +463,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 5 }}
                             label="Código postal (Opcional) "
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.domicilio.codigoPostal}
                             onChange={handleChange}
@@ -507,9 +508,10 @@ const FormSede = ({  onAdd, onEdit }) => {
                     <Grid item xs={12} sm={6} md={4}>
                         <TextField
                             name="telefono"
-                            inputProps={{ maxLength: 14 }}
+                            inputProps={{ maxLength: 14,  }}
                             label="Teléfono (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formatPhoneCelNumbers(formData.telefono)}
                             onChange={handleChange}
@@ -523,6 +525,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 6 }}
                             label="Extensión (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.extension}
                             onChange={handleChange}
@@ -534,6 +537,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 100 }}
                             label="Referencia (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.domicilio.referencia}
                             onChange={handleChange}
@@ -545,6 +549,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 50 }}
                             label="Latitud (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.latitude}
                             onChange={handleChange}
@@ -556,6 +561,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                             inputProps={{ maxLength: 50 }}
                             label="Longitud (Opcional)"
                             variant="outlined"
+                            InputLabelProps={{ shrink: true }}
                             fullWidth
                             value={formData.longitude}
                             onChange={handleChange}
@@ -654,3 +660,6 @@ const FormSede = ({  onAdd, onEdit }) => {
     ;
 
 export default FormSede; 
+
+
+
