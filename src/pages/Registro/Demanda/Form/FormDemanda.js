@@ -4,7 +4,7 @@ import { addDocumento, getSello } from "../../../../shared/services/DemandaServi
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNames, onlyAlphaNumeric } from "../../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
