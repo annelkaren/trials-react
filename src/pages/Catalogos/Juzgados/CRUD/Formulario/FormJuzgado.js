@@ -97,7 +97,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const getTiposJuicioByMateriaId = async (id, tiposJuicios = []) => {
     try {
-      const tipoJuiciosResponse = await fetchTipoJuicioByMateria(token, id);
+      const tipoJuiciosResponse = await fetchTipoJuicioByMateria(id);
 
       const tiposJuicio = tipoJuiciosResponse
         .filter((tjr) => !tiposJuicios
@@ -152,7 +152,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         (materia) => materia.id === value
       );
       try {
-        const tiposJuicio = await fetchTipoJuicioByMateria(token, value);
+        const tiposJuicio = await fetchTipoJuicioByMateria(value);
         setTipoJuicio(tiposJuicio);
       } catch (error) {
         console.error('Error al cargar tipos de juicio:', error);
