@@ -217,7 +217,7 @@ const ButtonsAccionRapida = ({
                     </Tooltip>
                 }
 
-                {item.turnadoVencido && item.estadoProrroga !== "AUTORIZADA" && personaJuzgadoSelected === "" &&
+                {  item.concepto.toLowerCase().includes("sentencia") && item.turnadoVencido && item.estadoProrroga !== "AUTORIZADA" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Solicitar prórroga">
 
                         <AccessTimeFilledIcon
