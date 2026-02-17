@@ -1,21 +1,19 @@
-import { Autocomplete, Box, Button, FormControl, FormHelperText, Grid, IconButton, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import Acciones from "../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
 import { handleChangeInput, handleChangeSelects } from "../../../shared/Util";
-import { onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
-import DeleteIcon from "@mui/icons-material/Delete";
-import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "../../../shared/services/PromocionService";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import Anexo from "../Demanda/Form/RegistrosDemanda/Anexo";
 
 const PromocionSinExpediente = () => {
-     const navigate = useNavigate();
+    const navigate = useNavigate();
     const location = useLocation();
     const { showSnackbar } = useSnackbar();
     const [errorMessages, setErrorMessages] = useState({});
@@ -24,6 +22,10 @@ const PromocionSinExpediente = () => {
     const anexoRefs = useRef([]);
     const [anexosErrors, setAnexosErrors] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
+    const [prioridad, setPrioridad] = useState(false);
+    const [previewAnexos, setPreviewAnexos] = useState([]);
+
+
     const [formData, setFormData] = useState({
         tipoPromocion: '',
         expediente: location.state.formData.expediente,
@@ -49,24 +51,35 @@ const PromocionSinExpediente = () => {
         setModalOpen(true);
     }
 
-    const handleAddAnexo = () => {
-        setAnexos([...anexos, ""]);
+    const handlePreviewAnexos = () => {
+        const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+        setPreviewAnexos(prevAnexos);
 
-        setTimeout(() => {
-            const lastAnexoRef = anexoRefs.current[anexos.length];
-            if (lastAnexoRef) lastAnexoRef.focus();
-        }, 0);
+    }
+
+    const handleAddAnexo = () => {
+        if (anexos.length === 0) {
+            setAnexos([...anexos, ""]);
+
+            setTimeout(() => {
+                const lastAnexoRef = anexoRefs.current[anexos.length];
+                if (lastAnexoRef) lastAnexoRef.focus();
+            }, 0);
+        }
+
     };
 
     const handleAnexoChange = (index, value) => {
-        const newValue = onlyAlphaNumericSpace(value);
+        const newValue = value;
         const newAnexos = [...anexos];
         newAnexos[index] = newValue;
         setAnexos(newAnexos);
 
         const newAnexosErrors = [...anexosErrors];
-        newAnexosErrors[index] = newValue.length < 3 ? `El anexo debe tener al menos 3 caracteres.` : "";
+        newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
         setAnexosErrors(newAnexosErrors);
+
+
     };
 
     const handleRemoveAnexo = (index) => {
@@ -76,7 +89,7 @@ const PromocionSinExpediente = () => {
 
     const loadJuzgados = async () => {
         try {
-            const juzgados = await fetchJuzgadosAutocomplete(0, 20);
+            const juzgados = await fetchJuzgadosAutocomplete(0, 200);
             setJuzgados(juzgados || []);
         } catch (error) {
             console.log("Error al obtener los Juzgados");
@@ -103,11 +116,13 @@ const PromocionSinExpediente = () => {
                 juzgadoId: formData.juzgado.id,
                 tipoPromocion: formData.tipoPromocion,
                 year: formData.year,
-                anexos: anexos
+                anexos: anexos,
+                prioridad: prioridad ? 'URGENTE' : 'NORMAL'
             };
 
+
             let promocionSinExpediente = await addPromocionSinExpediente(data);
-             
+
             if (promocionSinExpediente.status === 200) {
                 const sello = await getSelloPromocionSinExpediente(promocionSinExpediente.data.promocionId);
                 var blob = new Blob([sello], { type: "application/pdf" });
@@ -134,9 +149,14 @@ const PromocionSinExpediente = () => {
         showSnackbar("Para completar el registro, ingrese el tipo de promoción", "info");
     }, []);
 
+    const handleUrgenteChange = (event) => {
+        const checked = event.target.checked;
+        setPrioridad(checked);
+        setFormData((prev) => ({ ...prev, urgente: checked }));
+    };
 
     return <>
-        <Acciones textoBoton1={"Guardar"} accion1={handleValidate}  />
+        <Acciones textoBoton1={"Guardar"} accion1={handleValidate} />
 
 
         <ConfirmationModal
@@ -151,7 +171,7 @@ const PromocionSinExpediente = () => {
 
         <Grid className="box-sombra">
             <Breadcrumbs istitulo="true" className="title2"></Breadcrumbs>
-            <Grid container spacing={2} sx={{ marginTop: 1 }}>
+            <Grid container spacing={2} sx={{ mt: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">
 
@@ -214,94 +234,104 @@ const PromocionSinExpediente = () => {
                 </Grid>
 
 
-                <Grid item xs={12} sm={4}>
-
-                    <FormControl
-                        fullWidth
-                        variant="outlined"
-                        error={!!errorMessages.tipoPromocion}
-                    >
-                        <InputLabel id="select-tipo-promocion-label">Tipo promoción</InputLabel>
-                        <Select
-                            labelId="select-tipo-promocion-label"
-                            name="tipoPromocion"
-
-                            value={formData.tipoPromocion}
-                            onChange={(e) => { handleChangeInput(e, setFormData) }}
-                            label="Tipo promoción"
+                <Grid item xs={12} sm={6} md={4}>
+                    <Box sx={{ display: "flex", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" }, gap: 2 }}>
+                        <FormControl
+                            fullWidth
+                            variant="outlined"
                             error={!!errorMessages.tipoPromocion}
-                            renderValue={(selected) => {
-                                if (!selected) {
-                                    return (
-                                        <span style={{ color: "gray" }}>Selecciona uno</span>
-                                    );
-                                }
-                                return selected === "ESCRITO" ? "Escrito" : "Oficio";
+                        >
+                            <InputLabel id="select-tipo-promocion-label">Tipo promoción</InputLabel>
+                            <Select
+                                labelId="select-tipo-promocion-label"
+                                name="tipoPromocion"
+
+                                value={formData.tipoPromocion}
+                                onChange={(e) => { handleChangeInput(e, setFormData) }}
+                                label="Tipo promoción"
+                                error={!!errorMessages.tipoPromocion}
+                                renderValue={(selected) => {
+                                    if (!selected) {
+                                        return (
+                                            <span style={{ color: "gray" }}>Selecciona uno</span>
+                                        );
+                                    }
+                                    return selected === "ESCRITO" ? "Escrito" : "Oficio";
+                                }}
+                            >
+                                <MenuItem value="ESCRITO">Escrito</MenuItem>
+                                <MenuItem value="OFICIO">Oficio</MenuItem>
+                            </Select>
+                            {errorMessages.tipoPromocion && (
+                                <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>
+                            )}
+                        </FormControl>
+                        <FormControlLabel
+                            control={<Checkbox checked={prioridad} onChange={handleUrgenteChange} />}
+                            label="Urgente"
+                            sx={{ ml: { xs: 0, sm: 1 }, mt: { xs: 0, sm: 0.5 } }}
+                        />
+                    </Box>
+                </Grid>
+
+
+                <Grid item xs={12}>
+                    <Divider sx={{ my: 2 }} />
+                </Grid>
+
+                <Grid item xs={12}>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} md={2}>
+                            <Typography sx={{ mt: { xs: 0, md: 2 } }}>Anexos:</Typography>
+                        </Grid>
+
+                        <Grid
+                            item
+                            xs={12}
+                            md={10}
+                            sx={{
+                                "& > .MuiGrid-item": {
+                                    ml: "0 !important",
+                                    mb: 0,
+                                    width: "100%",
+                                    maxWidth: "100%",
+                                },
                             }}
                         >
-                            <MenuItem value="ESCRITO">Escrito</MenuItem>
-                            <MenuItem value="OFICIO">Oficio</MenuItem>
-                        </Select>
-                        {errorMessages.tipoPromocion && (
-                            <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>
-                        )}
-                    </FormControl>
+                            <Anexo
+                                anexos={anexos}
+                                handleAnexoChange={handleAnexoChange}
+                                handleRemoveAnexo={handleRemoveAnexo}
+                                handleAddAnexo={handleAddAnexo}
+                                anexosErrors={anexosErrors}
+                                anexoRefs={anexoRefs}
+                                isPreviewDemanda={false}
+                                handlePreviewAnexos={handlePreviewAnexos}
+                                isEditable={false}
+                            />
+                        </Grid>
 
-                </Grid>
-
-
-                <Grid item xs={12} >
-
-                    <Box sx={{ flexGrow: 2 }}>
-                        {anexos.map((anexo, index) => (
-                            <Grid
-                                container
-                                key={index}
-                                sx={{ mb: 1 }}
-                                alignItems="center"
-                            >
-                                <Grid item xs={11}>
-                                    <TextField
-                                        label={`Anexo ${index + 1}`}
-                                        fullWidth
-                                        name="anexo"
-                                        value={anexo}
-                                        onChange={(e) => handleAnexoChange(index, e.target.value)}
-                                        inputRef={(el) => (anexoRefs.current[index] = el)}
-                                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
-                                        FormHelperTextProps={{
-                                            style: {
-                                                color: anexosErrors[index] ? "#d32f2f" : "inherit",
-                                            },
-                                        }}
-                                    />
-                                </Grid>
-                                <Grid item>
-                                    <IconButton
-                                        onClick={() => handleRemoveAnexo(index)}
-                                    >
-                                        <DeleteIcon className='icon-color' />
-                                    </IconButton>
+                        {anexos.length > 0 && (
+                            <Grid item xs={12} md={10} sx={{ ml: { xs: 0, md: "16.6667%" } }}>
+                                <Typography sx={{ mb: 1 }}>Anexos precargados:</Typography>
+                                <Grid container spacing={2}>
+                                    {previewAnexos.map((item, index) => (
+                                        <Grid item xs={12} sm={6} key={`${item}-${index}`}>
+                                            <TextField
+                                                label={`Anexo ${index + 1}`}
+                                                fullWidth
+                                                InputProps={{
+                                                    readOnly: true,
+                                                }}
+                                                value={item}
+                                            />
+                                        </Grid>
+                                    ))}
                                 </Grid>
                             </Grid>
-                        ))}
-
-                        {/* Button anexos */}
-                        <Grid item xs={12} mb={3}>
-                            <Button
-                                className="button-validation"
-                                startIcon={<AddCircleOutlineIcon />}
-                                variant="contained"
-                                onClick={handleAddAnexo}
-                            >
-                                Agregar anexo
-                            </Button>
-                        </Grid>
-                    </Box>
-
-
+                        )}
+                    </Grid>
                 </Grid>
-
             </Grid>
         </Grid>
     </>

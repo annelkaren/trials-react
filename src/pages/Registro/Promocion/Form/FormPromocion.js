@@ -1,18 +1,7 @@
 import React, { useState, useRef } from "react";
-import {
-  TextField,
-  Divider,
-  Select,
-  MenuItem,
-  FormHelperText,
-  FormControl,
-  Typography,
-  Grid,
-  Box,
-  InputLabel,
-  Checkbox,
-  FormControlLabel,
-} from "@mui/material";
+import { TextField, Divider, Select, MenuItem, FormHelperText,
+  FormControl, Typography, Grid, Box, InputLabel, Checkbox,
+  FormControlLabel } from "@mui/material";
 import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
 
 export default function FormPromocion({
