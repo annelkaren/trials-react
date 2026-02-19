@@ -4,13 +4,17 @@ import DevolverIcon from '@mui/icons-material/Replay';
 import SendIcon from '@mui/icons-material/Send';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
-import {  useState } from "react";
+import { useState } from "react";
 import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal";
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
 import { fetchSolicitarProrroga } from "../../../../shared/services/BandejaAsignadosService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import ApprovalIcon from "@mui/icons-material/Approval";
+import PrintIcon from "@mui/icons-material/Print";
+import { downloadPdf, hasRole } from "shared/Util";
+import { getCaratula, getSello, getSelloFromCarpetaId } from "shared/services/DemandaService";
 
 const ButtonsAccionRapida = ({
     item,
@@ -105,11 +109,35 @@ const ButtonsAccionRapida = ({
         }
     }
 
+    const handleDownloadSello = async (item) => {
+        try {
+           
+            const sello = await getSelloFromCarpetaId(item.carpetaId, item.tipoEntrada);
+            downloadPdf(sello, 'sello.pdf');
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+            showSnackbar("¡Algo salió mal!", "error");
+        }
+    };
+
+        const handleDownloadCaratula = async (item) => {
+            try {
+                console.log(item);
+                
+                return;
+                const caratula = await getCaratula(item.documentoId);
+                downloadPdf(caratula, "caratula.pdf");
+            } catch (error) {
+                console.error("Error al generar el documento:", error);
+                showSnackbar("¡Algo salió mal!", "error");
+            }
+        };
+
     return (
         <>
             <div
-                onClick={(e) => { e.stopPropagation(); } }
-               
+                onClick={(e) => { e.stopPropagation(); }}
+
             >
                 {item.estatus === "Turnado" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Cancelar turnado">
@@ -123,12 +151,12 @@ const ButtonsAccionRapida = ({
                         />
                     </Tooltip>
                 }
-               
-                {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza'  &&
+
+                {item.estatus !== "Turnado" && item.tipoEntrada !== 'Pieza' &&
                     <Tooltip title={handleGetObservaciones(item)}>
                         <FeedbackOutlinedIcon
                             style={{ marginRight: '10px', color: item.colorNotificacion }}
-                           
+
                             onClick={(e) => {
                                 e.stopPropagation();
                             }}
@@ -217,7 +245,7 @@ const ButtonsAccionRapida = ({
                     </Tooltip>
                 }
 
-                {  item.concepto.toLowerCase().includes("sentencia") && item.turnadoVencido && item.estadoProrroga !== "AUTORIZADA" && personaJuzgadoSelected === "" &&
+                {item.concepto.toLowerCase().includes("sentencia") && item.turnadoVencido && item.estadoProrroga !== "AUTORIZADA" && personaJuzgadoSelected === "" &&
                     <Tooltip title="Solicitar prórroga">
 
                         <AccessTimeFilledIcon
@@ -237,6 +265,35 @@ const ButtonsAccionRapida = ({
 
                 }
 
+                {hasRole("OFICIAL_MAYOR_JUZGADO") && (<>
+
+                    <Tooltip title="Impresión de sello">
+                        <ApprovalIcon
+                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            className="icon-color"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                handleDownloadSello(item);
+                            }}
+                        />
+                    </Tooltip>
+
+
+                    <Tooltip title="Impresión de carátula">
+                        <span>
+                            <PrintIcon
+                                style={{ marginRight: '10px', cursor: 'pointer' }}
+                                className="icon-color"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleDownloadCaratula(item);
+                                }}
+                            />
+                        </span>
+                    </Tooltip>
+
+                </>)}
+
                 <ReturnTurnadoModal
                     isOpen={isModalOpen}
                     handleClose={handleCloseModalInterno}
@@ -249,7 +306,7 @@ const ButtonsAccionRapida = ({
                     isOpen={isModalOpenProrroga}
                     handleClose={() => setIsModalOpenProrroga(false)}
                     expediente={correspondenciaProrroga}
-                    handleSave={(data) => {  handleSubmit(data)  }}
+                    handleSave={(data) => { handleSubmit(data) }}
                 />
             </div>
         </>

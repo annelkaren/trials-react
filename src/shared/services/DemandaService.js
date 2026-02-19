@@ -116,6 +116,20 @@ export const getSello = async (documentoId) => {
   }
 };
 
+export const getSelloFromCarpetaId = async (carpetaId, tipoEntrada) => {
+  try {
+
+    const response = await axios.get(urlDocumentos + `/carpeta/${carpetaId}/tipoEntrada/${tipoEntrada}/sello`, {
+      responseType: 'arraybuffer',
+    });
+    return response.data;
+
+  } catch (error) {
+    console.error('Error al generar el sello:', error);
+    throw error;
+  }
+};
+
 
 export const getCaratula = async (documentoId) => {
   try {
