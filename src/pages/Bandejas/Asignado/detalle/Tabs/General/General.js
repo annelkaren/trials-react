@@ -225,7 +225,7 @@ const General = ({ isConsulta }) => {
 
         <Box display="flex" alignItems="center" justifyContent="space-between">
             <Tooltip title="Agregar participante">
-                <IconButton className="icon-color" onClick={handleNewParticipante} disabled={item.tipoEntrada === "Pieza" || !general.etapaProcesal || isConsulta}>
+                <IconButton className="icon-color" onClick={handleNewParticipante} disabled={item.tipoEntrada === "Pieza" || isConsulta}>
                     <PersonAddIcon />
                 </IconButton>
             </Tooltip>

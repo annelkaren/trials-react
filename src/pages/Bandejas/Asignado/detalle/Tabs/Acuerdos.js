@@ -181,9 +181,8 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 <TableCell className='table-header'>{texto.FechaPublicacion}</TableCell>
                                 <TableCell className='table-header'>{texto.Resumen}</TableCell>
                                 <TableCell className='table-header'>{texto.Estatus}</TableCell>
-                                {item.etapaProcesal && (
-                                    <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
-                                )}
+                                <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
+                               
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -191,17 +190,17 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
                                         onClick={(e) => {
-
+                                            
                                             if (item.migrado === "SI") {
                                                 e.preventDefault();
                                                 return;
                                             }
 
-                                            if (!item.etapaProcesal && item.tipoEntrada !== 'Pieza') {
+                                            if ( item.tipoEntrada === 'Pieza') {
                                                 e.preventDefault();
                                                 return;
                                             }
-
+                                            
 
                                             handleShowRegistro(acuerdo);
                                         }}>
