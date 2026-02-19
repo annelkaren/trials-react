@@ -35,7 +35,7 @@ const Acuerdos = ({ general, isConsulta }) => {
     useEffect(() => { loadAcuerdos(); }, []);
 
     const loadAcuerdos = async () => {
-       
+
         try {
             const acuerdosData = await fetchGetAcuerdos(0, 10, item.carpetaId);
             setAcuerdos(acuerdosData.content);
@@ -82,7 +82,7 @@ const Acuerdos = ({ general, isConsulta }) => {
 
         let data = await fetchGetAcuerdo(elemento.numeroAcuerdo);
         item.id = data.id;
-        
+
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
             state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
         });
@@ -103,14 +103,14 @@ const Acuerdos = ({ general, isConsulta }) => {
     const handleNotificacionesAcuerdos = async (elemento) => {
         navigate('/api/bandeja/expediente/notificacionesAcuerdo', {
             state: { item: item, acuerdo: elemento }
-        }); 
+        });
     }
 
     const handlePDF = async (data) => {
         try {
             const documento = await (tipoDocumento === "SENTENCIA" ? obtenerAcuerdoCargado(data.id)
-                                                                   : getDocumento(data.id));
-           downloadPdf(documento);
+                : getDocumento(data.id));
+            downloadPdf(documento);
         } catch (error) {
             console.error("Error al generar el documento:", error);
         }
@@ -119,7 +119,7 @@ const Acuerdos = ({ general, isConsulta }) => {
     //Metodo para mostrar acuerdo digitalizado
     const handleShowAcuerdo = async (item) => {
         try {
-           
+
             let documento = await obtenerAcuerdoCargado(item, item.tamanioPapel);
             downloadPdf(documento);
 
@@ -130,7 +130,7 @@ const Acuerdos = ({ general, isConsulta }) => {
 
 
     const getPromocionesAcuerdos = async (acuerdoId) => {
-       
+
         try {
             const response = await fetchPromocionesAcuerdo(acuerdoId);
             setPromociones(response);
@@ -150,17 +150,14 @@ const Acuerdos = ({ general, isConsulta }) => {
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">
 
-
-                { (item.etapaProcesal || item.tipoEntrada === 'Pieza') && (
-                    <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
-                )}
+                <ButtonAdd onClick={handleAddAcuerdos} isDisabled={isConsulta} />
 
                 &nbsp;
                 <RefreshButton onClick={loadAcuerdos} />
             </Box>
 
             <Box display="flex" alignItems="end">
-                { (item.etapaProcesal  || item.tipoEntrada === 'Pieza')  && hasRole("PROYECTISTA")  && (
+                {(item.etapaProcesal || item.tipoEntrada === 'Pieza') && hasRole("PROYECTISTA") && (
                     <Button
                         type="button"
                         variant="contained"
@@ -194,25 +191,25 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
                                         onClick={(e) => {
-                                            
-                                            if(item.migrado === "SI"){
+
+                                            if (item.migrado === "SI") {
                                                 e.preventDefault();
                                                 return;
                                             }
 
-                                            if (!item.etapaProcesal && item.tipoEntrada !== 'Pieza' ) {
+                                            if (!item.etapaProcesal && item.tipoEntrada !== 'Pieza') {
                                                 e.preventDefault();
                                                 return;
                                             }
-                                          
-                                            
+
+
                                             handleShowRegistro(acuerdo);
                                         }}>
                                         <TableCell>{acuerdo.numeroAcuerdo}</TableCell>
                                         <TableCell>{acuerdo.fechaPublicacion || "Sin publicar"}</TableCell>
                                         <TableCell>{acuerdo.resumen || acuerdo.extractoSentencia}</TableCell>
                                         <TableCell>{acuerdo.estatus}</TableCell>
-                                        { ((item.etapaProcesal) ||  (!item.etapaProcesal && item.tipoEntrada !== "Pieza")) && (
+                                        {((item.etapaProcesal) || (!item.etapaProcesal && item.tipoEntrada !== "Pieza")) && (
                                             <TableCell>
                                                 <IconButton title="Editar">
                                                     <TaskIcon />
@@ -226,7 +223,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                                     <NotificationsNoneIcon />
                                                 </IconButton>
 
-                                                
+
                                                 <IconButton title="Documentos relacionados" className="icon-color" onClick={(e) => {
                                                     e.stopPropagation();
                                                     handleOpen("promociones", acuerdo)
@@ -290,7 +287,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 {promociones.length === 0 && (
                                     <TableRow>
                                         <TableCell colSpan={6} align="center">
-                                            {tipoDocumento === "SENTENCIA" ? "No hay promociones ni acuerdos ligados a esta sentencia." : "No hay registros disponibles." }
+                                            {tipoDocumento === "SENTENCIA" ? "No hay promociones ni acuerdos ligados a esta sentencia." : "No hay registros disponibles."}
                                         </TableCell>
                                     </TableRow>
                                 )}

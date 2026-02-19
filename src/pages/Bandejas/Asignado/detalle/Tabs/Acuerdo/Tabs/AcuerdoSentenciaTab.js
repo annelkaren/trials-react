@@ -15,7 +15,7 @@ const AcuerdoSentenciaTab = ({
     isSentencia,
     isDisabled
 }) => {
-    
+
     const [templates, setTemplates] = useState([]);
     const [tabTemplete, setTabTemplete] = useState(0);
     const { showSnackbar } = useSnackbar();
@@ -34,7 +34,7 @@ const AcuerdoSentenciaTab = ({
     }, []);
 
     const loadTemplete = async () => {
-       
+
         try {
             const templateData = await fetchTempletes();
             setTemplates(templateData);
@@ -48,7 +48,7 @@ const AcuerdoSentenciaTab = ({
     };
 
     const handleCreateTemplate = async () => {
-      
+
         try {
             let formDataToSubmit = {
                 ...newTemplateData,
@@ -169,7 +169,6 @@ const AcuerdoSentenciaTab = ({
                             <Grid item xs={12}>
                                 <Tabs value={tabTemplete} onChange={handleTabTempleteChange} fullWidth>
                                     <Tab label="Editar" />
-                                    <Tab label="Código" />
                                     <Tab label="Vista previa" />
                                 </Tabs>
                             </Grid>
@@ -196,12 +195,20 @@ const AcuerdoSentenciaTab = ({
                                         init={{
                                             height: 400,
                                             width: "100%",
-                                            menubar: 'edit insert view format table',
-                                            language: 'es',
-                                            plugins: ['advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview', 'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen', 'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount', 'table', 'anchor'],
-                                            toolbar: 'undo redo | blocks | bold italic forecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat',
+                                            menubar: "edit insert view format table",
+                                            language: "es",
+                                            plugins: [
+                                                "advlist", "autolink", "lists", "link", "image", "charmap",
+                                                "preview", "print",
+                                                "anchor", "searchreplace", "visualblocks", "code", "fullscreen",
+                                                "insertdatetime", "media", "table", "help", "wordcount"
+                                            ],
+                                            toolbar:
+                                                "undo redo | print preview | blocks | bold italic forecolor | " +
+                                                "alignleft aligncenter alignright alignjustify | " +
+                                                "bullist numlist outdent indent | removeformat",
                                             statusbar: false,
-                                            content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
+                                            content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }"
                                         }}
                                     />
                                     <Grid item sm={12}>
@@ -212,36 +219,8 @@ const AcuerdoSentenciaTab = ({
                                 </Box>
                             )}
 
-                            {tabTemplete === 1 && (
-                                <Grid item sx={{ width: "100%" }}>
-                                    <Paper square sx={{ pb: '50px' }}>
-                                        <Box sx={{ p: 2, backgroundColor: "#f4f4f4", borderRadius: 2 }}>
-                                            <Typography variant="h6" sx={{ mb: 2 }}>
-                                                Código HTML:
-                                            </Typography>
-                                            <pre
-                                                style={{
-                                                    backgroundColor: "#2d2d2d",
-                                                    color: "#f8f8f2",
-                                                    padding: "15px",
-                                                    borderRadius: "5px",
-                                                    whiteSpace: "pre-wrap",
-                                                    wordWrap: "break-word",
-                                                    fontSize: "14px",
-                                                    fontFamily: "'Courier New', Courier, monospace",
-                                                    maxHeight: "300px",
-                                                    overflowY: "auto",
-                                                    marginBottom: "10px",
-                                                }}
-                                            >
-                                                <code>{formData.acuerdo.textoEditor}</code>
-                                            </pre>
-                                        </Box>
-                                    </Paper>
-                                </Grid>
-                            )}
 
-                            {tabTemplete === 2 && (
+                            {tabTemplete === 1 && (
                                 <Grid item sx={{ width: "100%" }}>
                                     <Box display="flex" justifyContent="space-between" sx={{ mb: 2 }}>
                                         <Typography variant="h6">
@@ -303,7 +282,7 @@ const AcuerdoSentenciaTab = ({
             <ConfirmationModal
                 open={modalOpenPublicarOficio}
                 onClose={() => setModalOpenPublicarOficio(false)}
-                onConfirm={ () => { validacionCampos(true) } }
+                onConfirm={() => { validacionCampos(true) }}
                 title={isSentencia ? "Publicar sentencia" : "Publicar acuerdo"}
                 message={isSentencia ? "Se publicará la sentencia." : "Se publicará el acuerdo."}
                 confirmationButton="Sí, publicar"
