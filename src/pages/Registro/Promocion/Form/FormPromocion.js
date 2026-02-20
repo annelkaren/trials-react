@@ -1,22 +1,8 @@
 import React, { useState, useRef } from "react";
-import {
-  TextField,
-  Divider,
-  IconButton,
-  Select,
-  MenuItem,
-  FormHelperText,
-  FormControl,
-  Typography,
-  Grid,
-  Button,
-  Box,
-  InputLabel,
-} from "@mui/material";
-import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import DeleteIcon from "@mui/icons-material/Delete";
-import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
+import { TextField, Divider, Select, MenuItem, FormHelperText,
+  FormControl, Typography, Grid, Box, InputLabel, Checkbox,
+  FormControlLabel } from "@mui/material";
+import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
 
 export default function FormPromocion({
   carpeta,
@@ -25,34 +11,41 @@ export default function FormPromocion({
   errorMessages,
   anexos,
   setAnexos,
+  prioridad,
+  setPrioridad,
   onFileSelect,
-  isOficialia  
+  isOficialia
 }) {
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
+  const [previewAnexos, setPreviewAnexos] = useState([]);
+
 
   const handleAddAnexo = () => {
-    setAnexos([...anexos, ""]);
-    setIsButtonClicked(true);
+    if (anexos.length === 0) {
+      setAnexos([...anexos, ""]);
 
-    setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[anexos.length];
-      if (lastAnexoRef) lastAnexoRef.focus();
-    }, 0);
+      setTimeout(() => {
+        const lastAnexoRef = anexoRefs.current[anexos.length];
+        if (lastAnexoRef) lastAnexoRef.focus();
+      }, 0);
+    }
+
   };
 
   const handleAnexoChange = (index, value) => {
-    const newValue = onlyAlphaNumericSpace(value);
+    const newValue = value;
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
 
     const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = newValue.length < 3 ? `El anexo debe tener al menos 3 caracteres.` : "";
+    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
-  };
 
+
+  };
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
@@ -63,8 +56,20 @@ export default function FormPromocion({
   };
 
   const handleChange = (event) => {
-    setTipoPromocion({ tipoPromocion: event.target.value });
+    setTipoPromocion((prev) => ({ ...prev, tipoPromocion: event.target.value, prioridad }));
   };
+
+  const handleUrgenteChange = (event) => {
+    const checked = event.target.checked;
+    setPrioridad(checked);
+    setTipoPromocion((prev) => ({ ...prev, urgente: checked }));
+  };
+
+  const handlePreviewAnexos = () => {
+    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+    setPreviewAnexos(prevAnexos);
+
+  }
 
   return (
     <div>
@@ -128,70 +133,55 @@ export default function FormPromocion({
                   <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>
                 )}
               </FormControl>
+              <FormControlLabel
+                control={<Checkbox checked={prioridad} onChange={handleUrgenteChange} />}
+                label="Urgente"
+              />
             </Box>
           </Grid>
         </Grid>
 
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-          <Grid item xs={12}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <Typography sx={{ minWidth: "150px" }}>
-                Anexos
-              </Typography>
-              <Box sx={{ flexGrow: 2 }}>
-                {anexos.map((anexo, index) => (
-                  <Grid
-                    container
-                    key={index}
-                    sx={{ mb: 1 }}
-                    alignItems="center"
-                  >
-                    <Grid item xs={11}>
-                      <TextField
-                        label={`Anexo ${index + 1}`}
-                        fullWidth
-                        value={anexo}
-                        onChange={(e) => handleAnexoChange(index, e.target.value)}
-                        inputRef={(el) => (anexoRefs.current[index] = el)}
-                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
-                        FormHelperTextProps={{
-                          style: {
-                            color: anexosErrors[index] ? "#d32f2f" : "inherit",
-                          },
-                        }}
-                      />
-                    </Grid>
-                    <Grid item>
-                      <IconButton
-                        onClick={() => handleRemoveAnexo(index)}
-                      >
-                        <DeleteIcon className='icon-color' />
-                      </IconButton>
-                    </Grid>
-                  </Grid>
-                ))}
+        <Divider sx={{ my: 5 }} />
+            {/*  */}
 
-                {/* Button anexos */}
-                <Grid item xs={12} mb={3}>
-                  <Button
-                    className="button-validation"
-                    startIcon={<AddCircleOutlineIcon />}
-                    variant="contained"
-                    onClick={handleAddAnexo}
-                  >
-                    Agregar anexo
-                  </Button>
+            {/* ANEXOS */}
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={1} mt={2}>
+                <Typography>Anexos: </Typography>
+              </Grid>
+
+              <Anexo
+                anexos={anexos}
+                handleAnexoChange={handleAnexoChange}
+                handleRemoveAnexo={handleRemoveAnexo}
+                handleAddAnexo={handleAddAnexo}
+                anexosErrors={anexosErrors}
+                anexoRefs={anexoRefs}
+                isPreviewDemanda={false}
+                handlePreviewAnexos={handlePreviewAnexos}
+                isEditable={false}
+              />
+
+              { anexos.length > 0 && (
+                <Grid item xs >
+                  <p>Anexos precargados:</p>
+                  {previewAnexos.map((item, index) => (
+                    <TextField
+                      sx={{ mt: 2 }}
+                      label={`Anexo ${index + 1}`}
+                      fullWidth
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      value={item}
+                    />
+                  ))}
+
                 </Grid>
-              </Box>
-            </Box>
-            {!isOficialia && (
-            <Grid container spacing={12} >
-              <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
-              <DigitalizarDemanda onFileSelect={onFileSelect} />
+              )}
+
+
             </Grid>
-            )}
-          </Grid>
-        </Grid>
       </form>
     </div>
   );

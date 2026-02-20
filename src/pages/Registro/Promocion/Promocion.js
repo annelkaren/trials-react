@@ -4,7 +4,7 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado, fetchCarpetaPromSinExpediente } from '../../../shared/services/CarpetaService';
+import {  fetchCarpetaPromSinExpediente } from '../../../shared/services/CarpetaService';
 import { addPromocion } from '../../../shared/services/DocumentoService';
 import { getSello } from '../../../shared/services/DemandaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
@@ -20,6 +20,7 @@ export default function Promocion() {
   const [bandValidate, setBandValidate] = useState(false);
   const [anexos, setAnexos] = useState([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
+  const [prioridad, setPrioridad] = useState(false);
 
   const [file, setFile] = useState(null);
   const isOficialia = hasRole("CAPTURISTA,OFICIAL_MAYOR_OFICIALIA");
@@ -167,7 +168,8 @@ export default function Promocion() {
     const nuevoDocumento = {
       carpetaId: carpeta.idCarpeta,
       tipoPromocion: tipoPromocion.tipoPromocion,
-      anexos: anexos
+      anexos: anexos[0].split(","),
+      prioridad: prioridad ? 'URGENTE' : 'NORMAL'
     };
 
     if (!file && !isOficialia) {
@@ -178,7 +180,7 @@ export default function Promocion() {
 
       const archivo = (isOficialia) ? null : file;
       setFile(archivo);
-
+      
       let documento = await addPromocion(nuevoDocumento, file);
 
       showSnackbar("Promoción generada con éxito", "success");
@@ -231,6 +233,8 @@ export default function Promocion() {
           errorMessages={errorMessages}
           anexos={anexos}
           setAnexos={setAnexos}
+          prioridad={prioridad}
+          setPrioridad={setPrioridad}
           onFileSelect={handleFileSelect}
           isOficialia={isOficialia}
         />

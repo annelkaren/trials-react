@@ -4,20 +4,23 @@ import { Grid, Tab, Tabs } from "@mui/material";
 
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../../../../shared/services/RegistroOficiosService";
+import { actualizarOficio, cancelarOficio, digitalizarAcuse, guardarAnexosOficio, obtenerAnexosOficio, obtenerArchivoAnexoOficio, obtenerDatosOficio, publicarOficio } from "../../../../shared/services/RegistroOficiosService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 import DigitalizarAcuseModal from "../../../../components/Modal/ModalDigitalizacionAcuse";
+import ModalAnexosOficio from "../../../../components/Modal/ModalAnexosOficio";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import General from "./Tabs/General";
 import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import { downloadPdf } from "../../../../shared/Util";
 
 const DigitalizacionOficios = () => {
 
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenUploadAcuse, setModalOpenUploadAcuse] = useState(false);
+    const [modalOpenUploadAnexosOficio, setModalOpenUploadAnexosOficio] = useState(false);
     const [tabvalue, setTabValue] = useState(0);
     const [errors, setErrors] = useState({});
 
@@ -48,6 +51,7 @@ const DigitalizacionOficios = () => {
             estatusAcuse: "",
             fechaEntregaOficio: "",
             acuseFile: "",
+            anexosOficio: [],
             acuseComentario: "",
             textoEditor: "",
             rutaAcuse: ""
@@ -62,6 +66,12 @@ const DigitalizacionOficios = () => {
         try {
 
             const oficio = await obtenerDatosOficio(documentoId);
+            let anexosOficio = [];
+            try {
+                anexosOficio = await obtenerAnexosOficio(documentoId);
+            } catch (error) {
+                anexosOficio = [];
+            }
             setFormData((prevState) => ({
                 ...prevState,
                 general: {
@@ -80,6 +90,7 @@ const DigitalizacionOficios = () => {
                     estatusAcuse: oficio.estatusAcuse,
                     fechaEntregaOficio: oficio.fechaEntrega,
                     acuseFile: "",
+                    anexosOficio: anexosOficio || [],
                     acuseComentario: oficio.comentario,
                     textoEditor: oficio.textoEditor,
                     rutaAcuse: oficio.rutaAcuse
@@ -260,6 +271,33 @@ const DigitalizacionOficios = () => {
         setModalOpenUploadAcuse(false);
     };
 
+    const handleSaveAnexosOficio = async (files) => {
+        const fd = new FormData();
+        fd.append("documentoId", String(documentoId));
+        files.forEach((file) => {
+            fd.append("files", file);
+        });
+
+        try {
+            await guardarAnexosOficio(fd);
+            showSnackbar('Anexos del oficio guardados exitosamente.', 'success', '¡Excelente!');
+            await loadOficio();
+            setModalOpenUploadAnexosOficio(false);
+        } catch (error) {
+            showSnackbar("Error al guardar anexos del oficio", "error", "Error al guardar");
+            console.log(error);
+        }
+    };
+
+    const handleObtenerAnexoOficio = async (anexoId) => {
+        try {
+            let documento = await obtenerArchivoAnexoOficio(anexoId);
+            downloadPdf(documento);
+        } catch (error) {
+            showSnackbar("Error al obtener el anexo del oficio", "error");
+        }
+    };
+
 
 
     const handleObtenerAcuseCargado = () => {
@@ -310,8 +348,10 @@ const DigitalizacionOficios = () => {
                     setFormData={setFormData}
                     handleInputChange={handleInputChange}
                     setModalOpenUploadAcuse={setModalOpenUploadAcuse}
+                    setModalOpenUploadAnexosOficio={setModalOpenUploadAnexosOficio}
                     setModalOpenPublicarOficio={setModalOpenPublicarOficio}
                     handleObtenerAcuseCargado={handleObtenerAcuseCargado}
+                    handleObtenerAnexoOficio={handleObtenerAnexoOficio}
                     idDocumento={documentoId}
                     errors={errors}
                 />
@@ -350,6 +390,12 @@ const DigitalizacionOficios = () => {
             >
 
             </DigitalizarAcuseModal>
+
+            <ModalAnexosOficio
+                isOpen={modalOpenUploadAnexosOficio}
+                handleClose={() => { setModalOpenUploadAnexosOficio(false); }}
+                handleSaveAnexosOficio={handleSaveAnexosOficio}
+            />
         </Grid>
     </>
 }

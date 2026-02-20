@@ -7,10 +7,12 @@ import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";
 import { dateBetweenOperator } from "components/Table/filtersCustom/operators/dateBetweenOperator";
 import { dateIsSameDayOperator } from "components/Table/filtersCustom/operators/dateIsSameDayOperator";
+import { useSnackbar } from "hooks/SnackbarProvider/SnackbarProvider";
 const LibroGobierno = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const { showSnackbar } = useSnackbar();
 
   //Estado Hook:
   const { item, setItem } = useItem();
@@ -149,7 +151,14 @@ const LibroGobierno = () => {
   }
 
   const verExpediente = (expediente) => {
-    console.log(expediente);
+    
+    if(expediente.migrado === 'SI' && expediente.estadoMigracion !== 'EXPEDIENTE_TURNADO'){
+      showSnackbar(`Èl expediente ${expediente.numExpediente} ha sido migrado pero NO ha sido turnado, no es posible visualizarlo.`, 'info')
+      return;
+    }
+
+    expediente.carpetaId = expediente.id; //asignamos carpetaId.
+    
 
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);

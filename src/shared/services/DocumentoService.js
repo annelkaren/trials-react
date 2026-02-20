@@ -5,6 +5,7 @@ const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda
 const urlExhortoSalida = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/exhorto/salida`;
 const urlGetAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo`;
 const urlUpdateAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo/update`;
+const urlRegistrarOficioSinExpediente = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/registro/expediente/sinAntecedente`;
 
 const SORT_FIELD_MAP = {
   expediente: "expediente",
@@ -15,6 +16,18 @@ const SORT_FIELD_MAP = {
   fechaRegistro: "fechaRegistro"
 }
 
+
+export const fetchRegistrarExpedienteSinAntecedentes = async (payload) => {
+
+    try {
+        const response = await axios.post(urlRegistrarOficioSinExpediente, payload);
+        
+        return response.data;
+    } catch (error) {
+        console.error('Error al guardar promoción: ', error);
+        throw error;
+    }
+};
 
 // Función para añadir promocion
 export const addPromocion = async (documentoPromocionRecord, file) => {

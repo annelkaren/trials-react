@@ -1,6 +1,6 @@
 import { Box, Tooltip } from "@mui/material";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnexosDocumento, fetchItemById, fetchListConFiltros } from "shared/services/BandejaRecepcionService";
+import { fetchAnexosDocumento, fetchListConFiltros } from "shared/services/BandejaRecepcionService";
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";

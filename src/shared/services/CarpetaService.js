@@ -22,11 +22,11 @@ const SORT_FIELD_MAP_LIBRO_GOBIERNO = {
 }
 
 const appendFilters = (params, filters, allowedFilterKeys) => {
-  Object.entries(filters || {}).forEach(([key, val]) => {
-    if (!allowedFilterKeys.has(key)) return;
-    if (val === undefined || val === null || val === "") return;
-    params.set(key, String(val));
-  });
+    Object.entries(filters || {}).forEach(([key, val]) => {
+        if (!allowedFilterKeys.has(key)) return;
+        if (val === undefined || val === null || val === "") return;
+        params.set(key, String(val));
+    });
 };
 
 //CARPETA   
@@ -41,6 +41,8 @@ export const fetchCarpetaActorDemandado = async (data) => {
         throw error;
     }
 };
+
+
 
 export const fetchCarpetaPromSinExpediente = async (data) => {
     try {
@@ -227,7 +229,7 @@ export const fetchLibroGobierno = async ({
         const ALLOWED_FILTER_KEYS = new Set([
             "key", "numExpediente", "fechaHora", "fechaFrom",
             "fechaTo", "descripcion", "actor", "demandado", "cujus"]);
-        
+
         appendFilters(params, filters, ALLOWED_FILTER_KEYS);
 
         const base = process.env.REACT_APP_TRIALS_API_URL || "";
@@ -345,12 +347,12 @@ export const findAllHistorialRegistroOficialias = async (token, page = 0, size =
 };
 
 //función de lisrar con filtros:
-export const fetchHistorialRegistrosConFiltros = async({
-  serviceUrl,
-  page = 0,
-  pageSize = 1,
-  sortModel = [],
-  filters = {},
+export const fetchHistorialRegistrosConFiltros = async ({
+    serviceUrl,
+    page = 0,
+    pageSize = 1,
+    sortModel = [],
+    filters = {},
 }) => {
 
     const params = new URLSearchParams();
@@ -380,8 +382,8 @@ export const fetchHistorialRegistrosConFiltros = async({
 
     if (key) params.set("key", key);
 
-  const base = process.env.REACT_APP_TRIALS_API_URL || "";
-  const url = `${base}${serviceUrl}?${params.toString()}`;
+    const base = process.env.REACT_APP_TRIALS_API_URL || "";
+    const url = `${base}${serviceUrl}?${params.toString()}`;
 
     const { data } = await axios.get(url, {});
 
