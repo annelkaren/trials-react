@@ -22,7 +22,7 @@ import AcuerdoNotificacion from '../../pages/Bandejas/Asignado/detalle/Tabs/Acue
 import CrearAcuerdo from '../../pages/Bandejas/Asignado/detalle/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import FormDemandaPadre from '../../pages/Registro/Demanda/Form/FormDemandaPadre';
 import BandejaEnvios from '../../pages/Bandejas/Envios/BandejaEnvios';
-import GeneradorEtiquetas from '../../pages/Bandejas/Etiquetas/GeneradorEtiquetas';
+import Impresiones from '../../pages/Bandejas/Impresiones/Impresiones';
 import BandejaDevueltos from '../../pages/Bandejas/Devueltos/BandejaDevueltos';
 import Prorrogas from '../../pages/Bandejas/Prorrogas/Prorrogas';
 import Asistencia from 'pages/Bandejas/Audiencias/Tabs/Asistencia';
@@ -681,10 +681,18 @@ const router = createBrowserRouter([
         )
       },
       {
+        path: '/api/workflow/impresiones',
+        element: (
+          <ProtectedRoute>
+            <Impresiones />
+          </ProtectedRoute>
+        )
+      },
+      {
         path: '/api/workflow/generacionEtiquetas',
         element: (
           <ProtectedRoute>
-            <GeneradorEtiquetas />
+            <Impresiones />
           </ProtectedRoute>
         )
       },

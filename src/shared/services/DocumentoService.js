@@ -235,6 +235,70 @@ export const getCaratulaPieza = async (documentoId) => {
     throw error;
   }
 };
+
+export const getDocumentosImpresion = async (expediente, year) => {
+  try {
+    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion`, {
+      params: { expediente, year },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener documentos para impresion:', error);
+    throw error;
+  }
+};
+
+export const getSelloByDocumentoId = async (documentoId) => {
+  try {
+    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/sello`, {
+      responseType: 'arraybuffer',
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al generar sello:', error);
+    throw error;
+  }
+};
+
+export const getCaratulaByDocumentoId = async (documentoId) => {
+  try {
+    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
+      responseType: 'arraybuffer',
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al generar caratula:', error);
+    throw error;
+  }
+};
+
+export const printSellosMasivos = async (documentoIds) => {
+  try {
+    const response = await axios.post(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion/sellos`,
+      { documentoIds },
+      { responseType: 'arraybuffer' }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al generar sellos masivos:', error);
+    throw error;
+  }
+};
+
+export const printCaratulasMasivas = async (documentoIds) => {
+  try {
+    const response = await axios.post(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion/caratulas`,
+      { documentoIds },
+      { responseType: 'arraybuffer' }
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al generar caratulas masivas:', error);
+    throw error;
+  }
+};
 export const updateAnexos = async (id, anexos, motivoEdita) => {
   try {
     const data = {
