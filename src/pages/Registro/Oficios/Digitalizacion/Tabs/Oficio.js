@@ -120,65 +120,6 @@ const Oficio = ({
             <Grid item xs={12}>
                 <Paper elevation={1} sx={{ p: 2 }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
-                        Archivos y acciones
-                    </Typography>
-
-                    <Grid container spacing={2}>
-                        {isOficioPublicado && (
-                            <Grid item xs={12} md={4}>
-                                <Button
-                                    fullWidth
-                                    variant="contained"
-                                    disabled={!!formData.oficio.acuseComentario}
-                                    onClick={() => setModalOpenUploadAcuse(true)}
-                                    startIcon={<CloudUploadIcon />}
-                                >
-                                    Cargar acuse PDF
-                                </Button>
-                            </Grid>
-                        )}
-
-                        {isOficioPublicado && (
-                            <Grid item xs={12} md={4}>
-                                <Button
-                                    fullWidth
-                                    variant="contained"
-                                    onClick={() => setModalOpenUploadAnexosOficio(true)}
-                                    startIcon={<CloudUploadIcon />}
-                                >
-                                    Cargar anexos PDF
-                                </Button>
-                            </Grid>
-                        )}
-                    </Grid>
-
-                    <Divider sx={{ my: 2 }} />
-
-                    <Grid container spacing={2}>
-                        {isOficioPublicado && (
-                            <Grid item xs={12} sm={6} md={3}>
-                                {renderPdfCard("oficio.pdf", handleObtenerOficioCargado)}
-                            </Grid>
-                        )}
-
-                        {formData.oficio.rutaAcuse !== "" && formData.oficio.rutaAcuse !== null && (
-                            <Grid item xs={12} sm={6} md={3}>
-                                {renderPdfCard("acuse.pdf", handleObtenerAcuseCargado)}
-                            </Grid>
-                        )}
-
-                        {formData.oficio.anexosOficio && formData.oficio.anexosOficio.map((anexo) => (
-                            <Grid item xs={12} sm={6} md={3} key={anexo.id}>
-                                {renderPdfCard(anexo.nombreArchivo, () => handleObtenerAnexoOficio(anexo.id))}
-                            </Grid>
-                        ))}
-                    </Grid>
-                </Paper>
-            </Grid>
-
-            <Grid item xs={12}>
-                <Paper elevation={1} sx={{ p: 2 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
                         Cuerpo del oficio
                     </Typography>
 
@@ -236,6 +177,67 @@ const Oficio = ({
                     </Button>
                 </Paper>
             </Grid>
+
+            <Grid item xs={12}>
+                <Paper elevation={1} sx={{ p: 2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
+                        Archivos y acciones
+                    </Typography>
+
+                    <Grid container spacing={2}>
+                        {isOficioPublicado && (
+                            <Grid item xs={12} md={4}>
+                                <Button
+                                    fullWidth
+                                    variant="contained"
+                                    disabled={!!formData.oficio.acuseComentario}
+                                    onClick={() => setModalOpenUploadAcuse(true)}
+                                    startIcon={<CloudUploadIcon />}
+                                >
+                                    Cargar acuse PDF
+                                </Button>
+                            </Grid>
+                        )}
+
+                        {isOficioPublicado && (
+                            <Grid item xs={12} md={4}>
+                                <Button
+                                    fullWidth
+                                    variant="contained"
+                                    onClick={() => setModalOpenUploadAnexosOficio(true)}
+                                    startIcon={<CloudUploadIcon />}
+                                >
+                                    Cargar anexos PDF
+                                </Button>
+                            </Grid>
+                        )}
+                    </Grid>
+
+                    <Divider sx={{ my: 2 }} />
+
+                    <Grid container spacing={2}>
+                        {isOficioPublicado && (
+                            <Grid item xs={12} sm={6} md={3}>
+                                {renderPdfCard("oficio.pdf", handleObtenerOficioCargado)}
+                            </Grid>
+                        )}
+
+                        {formData.oficio.rutaAcuse !== "" && formData.oficio.rutaAcuse !== null && (
+                            <Grid item xs={12} sm={6} md={3}>
+                                {renderPdfCard("acuse.pdf", handleObtenerAcuseCargado)}
+                            </Grid>
+                        )}
+
+                        {formData.oficio.anexosOficio && formData.oficio.anexosOficio.map((anexo) => (
+                            <Grid item xs={12} sm={6} md={3} key={anexo.id}>
+                                {renderPdfCard(anexo.nombreArchivo, () => handleObtenerAnexoOficio(anexo.id))}
+                            </Grid>
+                        ))}
+                    </Grid>
+                </Paper>
+            </Grid>
+
+
         </Grid>
     )
 }
