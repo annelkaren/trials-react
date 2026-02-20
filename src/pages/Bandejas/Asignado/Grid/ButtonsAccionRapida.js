@@ -265,35 +265,6 @@ const ButtonsAccionRapida = ({
 
                 }
 
-                {hasRole("OFICIAL_MAYOR_JUZGADO") && (<>
-
-                    <Tooltip title="Impresión de sello">
-                        <ApprovalIcon
-                            style={{ marginRight: '10px', cursor: 'pointer' }}
-                            className="icon-color"
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                handleDownloadSello(item);
-                            }}
-                        />
-                    </Tooltip>
-
-
-                    <Tooltip title="Impresión de carátula">
-                        <span>
-                            <PrintIcon
-                                style={{ marginRight: '10px', cursor: 'pointer' }}
-                                className="icon-color"
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    handleDownloadCaratula(item);
-                                }}
-                            />
-                        </span>
-                    </Tooltip>
-
-                </>)}
-
                 <ReturnTurnadoModal
                     isOpen={isModalOpen}
                     handleClose={handleCloseModalInterno}
