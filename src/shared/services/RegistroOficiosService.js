@@ -116,3 +116,39 @@ export const digitalizarAcuse = async (data) => {
     }
 };
 
+export const guardarAnexosOficio = async (data) => {
+    try {
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/oficios/anexos`, data, {
+            headers: { "Content-Type": "multipart/form-data" }
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error('Error al guardar anexos del oficio:', error);
+        throw error;
+    }
+};
+
+export const obtenerAnexosOficio = async (documentoId) => {
+    try {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/oficios/anexos/${documentoId}`);
+        return response.data;
+    } catch (error) {
+        console.error("Error al obtener anexos del oficio: ", error);
+        throw error;
+    }
+}
+
+export const obtenerArchivoAnexoOficio = async (anexoId) => {
+    try {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/oficios/anexos/file/${anexoId}`, {
+            responseType: 'arraybuffer'
+        });
+
+        return response.data;
+    } catch (error) {
+        console.error("Error al obtener el anexo del oficio: ", error);
+        throw error;
+    }
+}
+
