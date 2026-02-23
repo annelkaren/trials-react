@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 import { fetchAudienciasGenerales } from "shared/services/AudienciasService";
@@ -12,6 +12,7 @@ import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 
 const Audiencias = ({  isConsulta=false }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -84,7 +85,8 @@ const Audiencias = ({  isConsulta=false }) => {
         navigate("/api/bandeja/audiencias/crearAudiencias", {
             state: {
                 item: item,
-                tabnav: 3
+                tabnav: 3,
+                from: location.pathname
             }
         });
     }

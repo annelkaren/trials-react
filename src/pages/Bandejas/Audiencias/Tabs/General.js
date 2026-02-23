@@ -100,9 +100,9 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
       showSnackbar('Audiencia actualizada con éxito', 'success');
       isTabF ? navigate('/api/bandeja/expediente', {
         state: {
-          item: itemToUse,
+          carpetaId: itemToUse?.carpetaId || itemToUse?.idCarpeta,
           tabnav: 3,
-          from: location.pathname
+          from: location.state?.from || '/api/bandeja/expediente'
         }
       }) : navigate('/api/bandeja/audiencias');;
     } catch (error) {
@@ -252,11 +252,23 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   };
 
   const handleCrearAcuerdo = () => {
-    let itemSend = item;
-    itemSend.carpetaId = item.idCarpeta;
-    
+    const carpetaId = itemToUse?.carpetaId || itemToUse?.idCarpeta || item?.carpetaId || item?.idCarpeta;
+    if (!carpetaId) {
+      showSnackbar("No fue posible identificar el expediente de la audiencia.", "error");
+      return;
+    }
+
+    const itemSend = {
+      ...(itemToUse || item),
+      carpetaId
+    };
+
     setItemHook(itemSend);
-    const DATA_STATE = { item: itemSend, tabnav: 2, from: location.pathname };
+    const DATA_STATE = {
+      carpetaId: itemSend.carpetaId,
+      tabnav: 2,
+      from: location.state?.from || '/api/bandeja/expediente'
+    };
     navigate('/api/bandeja/expediente', { state: DATA_STATE })
 
   }

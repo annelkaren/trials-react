@@ -75,7 +75,7 @@ export default function FormDemandaFamiliar({
   });
   useEffect(() => {
     loadJuzgados();
-  }, []);
+  }, [juicioId]);
 
   useEffect(() => {
     const demandaGuardadaLocalStorage = JSON.parse(localStorage.getItem('formDemanda'));
@@ -123,13 +123,24 @@ export default function FormDemandaFamiliar({
 
   }, [nuevoDocumento])
 
+  useEffect(() => {
+    if (!tipoDemandaSeleccionada?.juicioId) {
+      return;
+    }
+
+    setNuevoDocumento((prevState) => ({
+      ...prevState,
+      tipoJuicioId: tipoDemandaSeleccionada.juicioId,
+    }));
+  }, [tipoDemandaSeleccionada?.juicioId]);
+
   const saveInStorage = () => {
-    const demandaRecuperada = localStorage.getItem('formDemanda');
+    const demandaRecuperada = JSON.parse(localStorage.getItem('formDemanda') || '{}');
 
     const data = {
       anexos: nuevoDocumento.anexos,
-      actorTab: demandaRecuperada.actorTab || 0,
-      demandadoTab: demandaRecuperada.demandadoTab || 0,
+      actorTab: demandaRecuperada?.actorTab || 0,
+      demandadoTab: demandaRecuperada?.demandadoTab || 0,
       actorFisica: {
         nombreActor: nuevoDocumento.actor.nombre,
         apellidoPaternoActor: nuevoDocumento.actor.apellidoPaterno,

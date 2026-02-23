@@ -17,14 +17,15 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const navigate = useNavigate();
   const location = useLocation();
-  const { item, acuerdo } = location.state || {};
+  const { item, acuerdo, from } = location.state || {};
+  const returnFrom = from || "/api/bandeja/asignados";
 
   const handleCancel = () => {
     navigate('/api/bandeja/expediente', {
       state: {
-        item: item,
+        carpetaId: item?.carpetaId,
         tabnav: 2,
-        from: location.pathname
+        from: returnFrom
       }
     })
   };
@@ -50,7 +51,7 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
           let data = await fetchGetAcuerdo(acuerdo.numeroAcuerdo);
           data.id = item.id;
           navigate('/api/workflow/acuerdo/acuerdoNotificacion', {
-            state: { item: item, data: data, isSentencia: isSentencia }
+            state: { item: item, data: data, isSentencia: isSentencia, from: returnFrom }
           });
 
         }

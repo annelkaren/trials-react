@@ -155,7 +155,7 @@ const RegistroOficios = () => {
             showSnackbar('Oficio generado con éxito con el número ' + response, 'success', '¡Excelente!');
             item ? navigate('/api/bandeja/expediente', {
                 state: {
-                    item: item,
+                    carpetaId: item?.carpetaId,
                     tabnav: 1,
                     from: location.pathname
                 }
@@ -169,7 +169,7 @@ const RegistroOficios = () => {
         // Implementar la lógica para cancelar
         item ? navigate('/api/bandeja/expediente', {
             state: {
-                item: item,
+                carpetaId: item?.carpetaId,
                 tabnav: 1, 
                 from: location.pathname
             }
@@ -261,7 +261,7 @@ const RegistroOficios = () => {
 
             item ? navigate('/api/bandeja/expediente', {
                 state: {
-                    item: item,
+                    carpetaId: item?.carpetaId,
                     tabnav: 1,
                     from: location.pathname
                 }

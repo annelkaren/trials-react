@@ -151,7 +151,9 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
       await createNotificacion(notificacion);
       showSnackbar('Notificación creada exitosamente.', 'success');
       handleClose();
-      navigate("/api/bandeja/expediente/", { state: { item } });
+      navigate("/api/bandeja/expediente/", {
+        state: { carpetaId: item?.carpetaId }
+      });
     } catch (error) {
       console.error('Error al guardar la notificación:', error);
       showSnackbar('Error al crear la notificación.', 'error');
