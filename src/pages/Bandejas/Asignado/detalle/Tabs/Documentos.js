@@ -50,8 +50,6 @@ const Documentos = ({ isConsulta }) => {
     useEffect(() => { loadDocumentos(); }, []);
 
     const loadDocumentos = async (key = null) => {
-
-       
         try {
             const documentosData = await fetchDocumentosAndPiezas(item, key);
             setDocumentos(documentosData.content);
@@ -86,10 +84,8 @@ const Documentos = ({ isConsulta }) => {
         handleOpenModal(data, "pieza");
     }
 
-    const handleAmparo = () => navigate('/api/workflow/amparo', { state: { item, url: '/api/bandeja/expediente' } });
-
+    const handleAmparo = () => navigate('/api/workflow/amparo', { state: { item, carpetaId: item?.carpetaId, url: '/api/bandeja/expediente', tabnav: 1  } });
     const handleOficio = () => navigate('/api/workflow/oficio', { state: { item } });
-
     const handleExhorto = () => navigate("/api/workflow/exhorto/salida", { state: { item } });
 
     const handleOpenModal = (items, modal = "") => {
@@ -109,12 +105,14 @@ const Documentos = ({ isConsulta }) => {
     };
 
     const verExpediente = (expediente) => {
+            const itemToOpen = {
+                ...expediente,
+                carpetaId: expediente.id,
+                searchPieza: true,
+                isConsulta: !["ASIGNADO", "DEVUELTO"].includes(expediente.estatus)
+            };
 
-            expediente.carpetaId = expediente.id;
-            expediente.searchPieza = true;
-            expediente.isConsulta = expediente.estatus !=='ASIGNADO' || expediente.estatus !== 'DEVUELTO';
-           
-            setItem(expediente);
+            setItem(itemToOpen);
             navigate('/api/bandeja/asignados');
     }
 
@@ -279,7 +277,15 @@ const Documentos = ({ isConsulta }) => {
                                                 
                                                 if (documento.tipo === "AMPARO") {
                                                     navigate('/api/workflow/amparo', {
-                                                        state: { documentoId: documento.id, isEdit: true, expediente: item.expediente }
+                                                        state: {
+                                                            documentoId: documento.id,
+                                                            isEdit: true,
+                                                            expediente: item.expediente,
+                                                            item,
+                                                            carpetaId: item?.carpetaId,
+                                                            url: '/api/bandeja/expediente',
+                                                            tabnav: 1
+                                                        }
                                                     });
                                                 }
                                                

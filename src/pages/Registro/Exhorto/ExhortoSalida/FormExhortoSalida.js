@@ -149,7 +149,9 @@ function FormularioExhortoSalida() {
 
       showSnackbar("Exhorto de salida generado con éxito", "success");
 
-      navigate("/api/bandeja/expediente/", { state: { item, tabnav:1 } });
+      navigate("/api/bandeja/expediente/", {
+        state: { carpetaId: item?.carpetaId, tabnav: 1, from: location.pathname }
+      });
     } catch (error) {
       if (error.response && error.response.data[0]) {
         showSnackbar(error.response.data[0].message, "error");
@@ -182,7 +184,9 @@ function FormularioExhortoSalida() {
     if (hasAnyField) {
       setConfirmClose(true);
     } else {
-      navigate("/api/bandeja/expediente/", { state: { item, tabnav:1 } });
+      navigate("/api/bandeja/expediente/", {
+        state: { carpetaId: item?.carpetaId, tabnav: 1, from: location.pathname }
+      });
     }
   };
 
@@ -351,7 +355,9 @@ function FormularioExhortoSalida() {
       <ConfirmationModal
         open={confirmClose}
         onClose={() => setConfirmClose(false)}
-        onConfirm={() => navigate("/api/bandeja/expediente/", { state: { item, tabnav:1 } })}
+        onConfirm={() => navigate("/api/bandeja/expediente/", {
+          state: { carpetaId: item?.carpetaId, tabnav: 1, from: location.pathname }
+        })}
         title="¿Salir sin generar exhorto de salida?"
         message="Se perderan los datos del exhorto de salida"
         confirmationButton="Sí, salir"

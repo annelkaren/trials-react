@@ -278,6 +278,8 @@ const DetalleFamiliarOralidad = ({
           name="fechaRegistro"
           label="Fecha de Registro de registro del matrimonio"
           variant="outlined"
+          InputLabelProps={{ shrink: true }}
+          type="date"
           fullWidth
           value={formData.fechaRegistro || ""}
           onChange={handleChange}

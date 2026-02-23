@@ -20,13 +20,12 @@ const Bandeja = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [toastOpen, setToastOpen] = useState(false);
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
   const indicadoresRef = useRef();
   const selecciones = useRef();
   const BASE_KEY = "bandejaAsignados";
-  const { item, setItem } = useItem();
+  const { item } = useItem();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -45,11 +44,18 @@ const Bandeja = () => {
 
   useEffect( () =>{
     if(item && item?.searchPieza){
-      navigate('/api/bandeja/expediente', { state: { item:  item.carpetaId , tabnav: 0, isConsulta: item.isConsulta, from: location.pathname } });
+      navigate('/api/bandeja/expediente', {
+        state: {
+          carpetaId: item.carpetaId,
+          tabnav: 0,
+          isConsulta: item.isConsulta,
+          from: location.pathname
+        }
+      });
     
     }
     
-  }, [item]);
+  }, [item, navigate, location.pathname]);
 
   useEffect(() => { loadBandejaAsignados(); }, [page, rowsPerPage]);
 
@@ -128,10 +134,7 @@ const Bandeja = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {cartItems.map((item) => {
-                    
-                    
-                    (
+                  {cartItems.map((item) => (
                     <TableRow key={item.movimientoId}>
                       <TableCell align="center">{item.folio}</TableCell>
                       <TableCell align="center">{item.expediente}</TableCell>
@@ -143,7 +146,7 @@ const Bandeja = () => {
                         </IconButton>
                       </TableCell>
                     </TableRow>
-                  )} )}
+                  ))}
                 </TableBody>
               </Table>
             </TableContainer>
@@ -187,8 +190,6 @@ const Bandeja = () => {
           rowsPerPage={rowsPerPage}
           setRowsPerPage={setRowsPerPage}
           loadBandejaAsignados={loadBandejaAsignados}
-          toastOpen={toastOpen}
-          setToastOpen={setToastOpen}
           cartItems={cartItems}
           setCartItems={setCartItems}
           setSearchQuery={setSearchQuery}

@@ -10,12 +10,15 @@ import { useItem } from "../../../components/ItemProvider/ItemContext";
 const VistaAudienciaGeneral = () => {
     const { item } = useItem();
     const location = useLocation();
-    const itemFromLocation = location.state?.item || {};
-    const itemToUse = item || itemFromLocation;
+    const locationState = location.state || {};
+    const itemFromLocation = locationState?.item;
+    const hasLocationAudiencia = Boolean(itemFromLocation?.id);
+    const itemToUse = hasLocationAudiencia ? itemFromLocation : (item || {});
     
-    const isConsulta = location.state?.isConsulta ?? false;  //USAR item PARA MAPEAR DATOS DEL SELECCIONADO
-    const tabnav = location.state.tabnav || 0;
-    const isTab = location.state?.isTab || false;
+    const isConsulta = locationState?.isConsulta ?? false;
+    const tabnav = locationState?.tabnav ?? 0;
+    const isTab = locationState?.isTab ?? false;
+    const returnFrom = locationState?.from || location.pathname;
     const generalRef = useRef();
     const [tabvalue, setTabValue] = useState(tabnav);
     const navigate = useNavigate();
@@ -40,9 +43,9 @@ const VistaAudienciaGeneral = () => {
         isTab
             ? navigate('/api/bandeja/expediente', {
                 state: {
-                    item: itemToUse,
+                    carpetaId: itemToUse?.carpetaId || itemToUse?.idCarpeta,
                     tabnav: 3,
-                    from: location.pathname
+                    from: returnFrom
                 }
             })
             : navigate('/api/bandeja/audiencias');
@@ -68,21 +71,21 @@ const VistaAudienciaGeneral = () => {
 
                 {tabvalue === 0 && (
                     <General
-                        item={itemFromLocation}
+                        item={itemToUse}
                         ref={generalRef}
                         isConsulta={isConsulta}
                         isTabF={isTab}
-                        itemToUse={item}
+                        itemToUse={itemToUse}
                     />
                 )}
 
                 {tabvalue === 1 && (
-                    <Asistencia item={itemFromLocation} isConsulta={isConsulta} />
+                    <Asistencia item={itemToUse} isConsulta={isConsulta} />
                 )}
 
                 {tabvalue === 2 && (
                     <DetallesPruebas
-                        item={itemFromLocation}
+                        item={itemToUse}
                         isConsulta={isConsulta}
                         ref={generalRef}
                     />

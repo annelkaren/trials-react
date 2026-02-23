@@ -12,6 +12,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
 import { useNavigate } from 'react-router-dom';
 import { useItem } from '../../../../../../components/ItemProvider/ItemContext';
+import { isOralSystem, normalizeMateria, resolveGeneralDemandType } from '../../../../../../shared/JuicioResolver';
 
 const demandTypeConfig = {
     laboral: {
@@ -31,6 +32,16 @@ const demandTypeConfig = {
             { key: "tipoCausa", label: "Tipo de causa", editable: false },
             { key: "juezAsignado", label: "Juez asignado", editable: false },
             { key: "fechaPresentacion", label: "Fecha de presentación", editable: false },
+            { key: "asunto", label: "Asunto", editable: false },
+            { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
+        ],
+    },
+    "justicia para adolescentes": {
+        tipo: "Justicia para adolescentes",
+        fields: [
+            { key: "tipoCausa", label: "Tipo de causa", editable: false },
+            { key: "juezAsignado", label: "Juez asignado", editable: false },
+            { key: "fechaPresentacion", label: "Fecha de presentacion", editable: false },
             { key: "asunto", label: "Asunto", editable: false },
             { key: "etapaProcesal.etapaProcesal", label: "Etapa procesal", editable: false },
         ],
@@ -76,24 +87,16 @@ const General = ({ isConsulta }) => {
     const getTipoDemanda = (materia, tipoSistema, numExpediente) => {
         if (!materia) return "";
         if (!tipoSistema) tipoSistema = "";
-        const materiaLower = materia.toLowerCase();
-        const tipoSistemaLower = tipoSistema.toLowerCase();
-
-        let demandType = materiaLower;
+        const materiaLower = normalizeMateria(materia);
+        let demandType = resolveGeneralDemandType({ materia });
         let expedienteSeleccionado = "Expediente ";
 
         if (materiaLower) {
-            if (materiaLower === "mercantil" ||
-                materiaLower === "civil" ||
-                materiaLower === "familiar") {
-                demandType = "other";
-            }
-
-            if (tipoSistemaLower === "oral") {
+            if (isOralSystem(tipoSistema)) {
                 expedienteSeleccionado = "Carpeta Digital ";
             }
 
-            if (materiaLower === "penal") {
+            if (materiaLower === "penal" || materiaLower === "justicia para adolescentes") {
                 expedienteSeleccionado = "Causa ";
             }
 
@@ -148,7 +151,9 @@ const General = ({ isConsulta }) => {
     const fields = [...demandaConfig.fields];
 
     if (item.tipoEntrada === "Pieza") {
-        fields.splice(fields.findIndex(field => field.key === "etapaProcesal"), 0, {
+        const etapaIndex = fields.findIndex(field => field.key === "etapaProcesal.etapaProcesal");
+        const insertIndex = etapaIndex >= 0 ? etapaIndex : fields.length;
+        fields.splice(insertIndex, 0, {
             key: "tipoPieza",
             label: "Tipo de pieza",
             editable: false

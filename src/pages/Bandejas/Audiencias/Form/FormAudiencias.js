@@ -28,6 +28,7 @@ const FormularioAudiencia = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { item } = location.state || {};
+    const returnFrom = location.state?.from || "/api/bandeja/audiencias";
     const [conflict, setConflict] = useState(false);
 
     const [events, setEvents] = useState([]);
@@ -243,9 +244,9 @@ const FormularioAudiencia = () => {
     const handleCancel = () => {
         item ? navigate('/api/bandeja/expediente', {
             state: {
-                item: item,
+                carpetaId: item?.carpetaId || item?.idCarpeta,
                 tabnav: 3,
-                from: location.pathname
+                from: returnFrom
             }
         }) : navigate('/api/bandeja/audiencias');
     }

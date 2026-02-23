@@ -195,14 +195,7 @@ const TableBandejaAsignados = forwardRef(({
 
   const handleSingleTurnar = (carpetaId) => {
     const itemToAdd = bandeja.find((item) => item.carpetaId === carpetaId);
-    const isItemInCart = cartItems.some((cartItem) => cartItem.carpetaId === carpetaId);
     handleOpenModal([itemToAdd]);
-
-    //if (!isItemInCart && itemToAdd) {
-    //  setCartItems((prevItems) => [...prevItems, itemToAdd]);
-    //  handleOpenModal([itemToAdd]);
-    //b}
-
   };
 
   const handleSelectAll = (event) => {
@@ -271,7 +264,7 @@ const TableBandejaAsignados = forwardRef(({
 
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
-      let data = { item: expediente, tabnav: 0, from: location.pathname };
+      let data = { carpetaId: expediente.carpetaId, tabnav: 0, from: location.pathname };
       if (personaJuzgadoSelected !== "") {
         data.isConsulta = true;
       }
@@ -430,8 +423,6 @@ const TableBandejaAsignados = forwardRef(({
               </TableHead>
               <TableBody>
                 {bandeja.map((item) => {
-                  const isItemSelected = isSelected(item.carpetaId);
-                  
                   return (
                     <StyledTableRow
                       key={item.movimientoId}

@@ -6,13 +6,11 @@ import { ExpandLess, ExpandMore } from '@mui/icons-material';
 export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJuicioSeleccionado }) {
   const navigate = useNavigate();
 
-  const handleCellClick = (nombreJuicio, materia, juicioId) => {
-
-    onJuicioSeleccionado({ id: juicioId, nombre: nombreJuicio, materia });
-    
+  const handleCellClick = (juicio, materia) => {
+    onJuicioSeleccionado({ id: juicio.id, nombre: juicio.nombre, materia });
     navigate('/api/workflow/create-demanda', {
-      state: { datos, nombreJuicio, materia, juicioId }
-    })
+      state: { juicioId: juicio.id }
+    });
   };
   
   const toggleMateria = (materia) => {
@@ -54,7 +52,7 @@ export default function DemandaTable({ datos, openMaterias, setOpenMaterias, onJ
                                   cursor: 'pointer',
                                 },
                               }}
-                              onClick={() => handleCellClick(juicio.nombre, materia, juicio.id)}
+                              onClick={() => handleCellClick(juicio, materia)}
                             >
                               <TableCell>{juicio.nombre}</TableCell>
                             </TableRow>

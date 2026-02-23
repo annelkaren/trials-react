@@ -136,7 +136,7 @@ const AgregarParticipante = () => {
     };
 
     const handleClose = () => {
-        navigate("/api/bandeja/expediente/", { state: { item } });
+        navigate("/api/bandeja/expediente/", { state: { carpetaId: item?.carpetaId } });
     };
 
         const onInputChange = (section, name, value) => {
@@ -257,7 +257,7 @@ const AgregarParticipante = () => {
                     await updateParticipante(participanteId, participante);
                    
                     showSnackbar("Participante actualizado con éxito", "success");
-                    navigate("/api/bandeja/expediente/", { state: { item } });
+                    navigate("/api/bandeja/expediente/", { state: { carpetaId: item?.carpetaId } });
                 } else {
                     participante.datosGenerales.idCarpeta = item.carpetaId;
                     const createdParticipant = await addNewParticipant(participante);

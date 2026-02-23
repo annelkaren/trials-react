@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import text from '../../../assets/Glosario';
@@ -29,6 +29,7 @@ const BandejaAudienciaTable = ({
     const [selectedId, setSelectedId] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleOpenModal = (id, item) => {
         setSelectedId(id);
@@ -43,7 +44,7 @@ const BandejaAudienciaTable = ({
 
     const handleRowClick = (item) => {
         if (!(isPieza || hasNotEtapaProcesal)) {
-            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab, isConsulta } });
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab, isConsulta, from: location.pathname } });
         }
     };
 
@@ -145,7 +146,7 @@ const BandejaAudienciaTable = ({
                                                                     style={{ marginRight: '10px' }}
                                                                     onClick={(event) => {
                                                                         event.stopPropagation();
-                                                                        navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado } });
+                                                                        navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado, from: location.pathname } });
                                                                     }}
                                                                     disabled={isConsulta}
                                                                 />
@@ -171,7 +172,7 @@ const BandejaAudienciaTable = ({
                                                             style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
-                                                                navigate('/api/bandeja/audiencias/asistencia', { state: { item, isTab, itemAsignado } });
+                                                                navigate('/api/bandeja/audiencias/asistencia', { state: { item, isTab, itemAsignado, from: location.pathname } });
                                                             }}
                                                             disabled={isConsulta}
                                                         />
