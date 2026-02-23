@@ -50,8 +50,6 @@ const Documentos = ({ isConsulta }) => {
     useEffect(() => { loadDocumentos(); }, []);
 
     const loadDocumentos = async (key = null) => {
-
-       
         try {
             const documentosData = await fetchDocumentosAndPiezas(item, key);
             setDocumentos(documentosData.content);
@@ -86,18 +84,8 @@ const Documentos = ({ isConsulta }) => {
         handleOpenModal(data, "pieza");
     }
 
-    const handleAmparo = () =>
-        navigate('/api/workflow/amparo', {
-            state: {
-                item,
-                carpetaId: item?.carpetaId,
-                url: '/api/bandeja/expediente',
-                tabnav: 1
-            }
-        });
-
+    const handleAmparo = () => navigate('/api/workflow/amparo', { state: { item, carpetaId: item?.carpetaId, url: '/api/bandeja/expediente', tabnav: 1  } });
     const handleOficio = () => navigate('/api/workflow/oficio', { state: { item } });
-
     const handleExhorto = () => navigate("/api/workflow/exhorto/salida", { state: { item } });
 
     const handleOpenModal = (items, modal = "") => {
