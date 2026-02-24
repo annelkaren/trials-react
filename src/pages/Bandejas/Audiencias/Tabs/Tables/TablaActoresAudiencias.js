@@ -10,6 +10,8 @@ import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ModalRegistrarAsistencia from "../../../../../components/Modal/ModalRegistrarAsistencia";
 import ModalListaParticipaciones from "../../../../../components/Modal/ModalListaParticipaciones";
 import StyledTableRow from "shared/css/StylesTablesRows";
+import { obtenerDocumentoAsistencia } from "shared/services/AsistenciaAudienciaService";
+import { downloadPdf } from "shared/Util";
 
 const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipantes }) => {
 
@@ -41,9 +43,14 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
     ? data.filter(participante => participante.asistencia === "SI")
     : data;
 
-    const handleVistaPreviaDoc = (participante) => {
-
-    } 
+    const handleVistaPreviaDoc = async (participante) => {
+      try {
+        const file = await obtenerDocumentoAsistencia(participante.id, item.id);
+        downloadPdf(file);
+      } catch (error) {
+        console.error("Error al mostrar vista previa del documento:", error);
+      }
+    };
 
   return (
     <>
@@ -78,19 +85,21 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
                         )}
                         {participante.asistencia === "SI" && (
                           <>
-                          {
-                            /* 
+                         
+                           
                                <Tooltip title="Vista previa" arrow>
                               <IconButton className="icon-color" onClick={() => handleVistaPreviaDoc(participante)}>
                                 <ContactPageIcon />
                               </IconButton>
                             </Tooltip>
+                             {
+                             
                             <Tooltip title="Pruebas" arrow>
                               <IconButton className="icon-color" onClick={() => { }}>
                                 <ChatBubbleIcon />
                               </IconButton>
                             </Tooltip>
-                            */
+                           
                           }
                            
                             <Tooltip title="Lista de Participaciones" arrow>

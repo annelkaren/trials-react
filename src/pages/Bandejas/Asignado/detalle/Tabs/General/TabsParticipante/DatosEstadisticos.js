@@ -674,7 +674,7 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
                       value={participante.frecuenciaIngreso ?? ''}
                       onChange={handleInputChange}
                       label="Frecuencia del ingreso"
-                      disable={isDisabled}
+                      disabled={isDisabled}
                     >
                       {frecuenciaIngresos.map((frecuencia) => (
                         <MenuItem key={frecuencia.clave} value={frecuencia.clave}>{frecuencia.etiqueta}</MenuItem>
