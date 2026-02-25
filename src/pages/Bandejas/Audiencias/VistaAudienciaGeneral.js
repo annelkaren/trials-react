@@ -24,9 +24,11 @@ const VistaAudienciaGeneral = () => {
     const navigate = useNavigate();
 
 
-    const isDetallesPruebasVisible = () => {
-        const tipoJuicio = itemToUse.tipoJuicio?.toLowerCase() || "";
-        return tipoJuicio.includes("mercantil") && tipoJuicio.includes("oral");
+    const isMercantilOral = () => {
+        const materia = itemToUse.materia?.toLowerCase() || "";
+        const tipoSistema = itemToUse.tipoSistema?.toLowerCase() || "";
+        
+        return materia.includes("mercantil") && tipoSistema.includes("oral");
     };
     
     const handleActualizarAudiencia = async () => {
@@ -65,7 +67,7 @@ const VistaAudienciaGeneral = () => {
                         <Tab label="General" />
                         <Tab label="Asistencia" />
                         {/* Solo se muestra la pestaña de Detalles Pruebas si isDetallesPruebasVisible es verdadero */}
-                        {isDetallesPruebasVisible() && <Tab label="Detalles pruebas" />}
+                        {isMercantilOral() && <Tab label="Detalles pruebas" />}
                     </Tabs>
                 </Grid>
 
@@ -80,7 +82,7 @@ const VistaAudienciaGeneral = () => {
                 )}
 
                 {tabvalue === 1 && (
-                    <Asistencia item={itemToUse} isConsulta={isConsulta} />
+                    <Asistencia item={itemToUse} isConsulta={isConsulta} isMercantilOral={isMercantilOral} />
                 )}
 
                 {tabvalue === 2 && (

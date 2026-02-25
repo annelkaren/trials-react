@@ -11,7 +11,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Acciones from "components/Acciones/Acciones";
 import { fetchParticipantesAudiencia } from "shared/services/AudienciasService";
 
-const Asistencia = ({ item, isConsulta }) => {
+const Asistencia = ({ item, isConsulta, isMercantilOral }) => {
   const location = useLocation();
   const finalItem = item ?? location.state?.item;
   const isItemInProp = item !== undefined;
@@ -115,6 +115,7 @@ const Asistencia = ({ item, isConsulta }) => {
               item={finalItem}
               filtrarAsistencia={filtrarAsistencia}
               refreshParticipantes={getParticipantesAudiencia}
+              isMercantilOral={isMercantilOral}
             />
           </AccordionDetails>
         </Accordion>
