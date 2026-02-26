@@ -9,7 +9,7 @@ import {
   createNotificacionSala,
   downloadNotificacionSalaArchivo,
   fetchNotificacionesSala,
-} from "../../../shared/services/NotificacionesSalaService";
+} from "../../../shared/services/DigitalizacionService";
 
 const formatDate = (dateValue) => {
   if (!dateValue) return "No disponible";
