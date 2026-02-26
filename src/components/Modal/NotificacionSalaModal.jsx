@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -19,6 +19,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const initialForm = {
   numeroExpediente: "",
+  tipoSala: "",
   nombreDestinatario: "",
   correoElectronico: "",
   fechaTermino: "",
@@ -37,6 +38,7 @@ const NotificacionSalaModal = ({
   data = null,
   onClose,
   onSubmit,
+  onDownload,
   submitting = false,
 }) => {
   const { showSnackbar } = useSnackbar();
@@ -51,11 +53,25 @@ const NotificacionSalaModal = ({
     setErrors({});
   }, [open, isDetail]);
 
+  const previewUrl = useMemo(() => {
+    if (!formData.archivo) return null;
+    return URL.createObjectURL(formData.archivo);
+  }, [formData.archivo]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
   const validateForm = () => {
     const nextErrors = {};
 
     if (!formData.numeroExpediente.trim()) {
       nextErrors.numeroExpediente = "Numero de expediente obligatorio.";
+    }
+    if (!formData.tipoSala.trim()) {
+      nextErrors.tipoSala = "Tipo de sala obligatorio.";
     }
     if (!formData.nombreDestinatario.trim()) {
       nextErrors.nombreDestinatario = "Nombre del destinatario obligatorio.";
@@ -65,7 +81,9 @@ const NotificacionSalaModal = ({
     } else if (!EMAIL_REGEX.test(formData.correoElectronico.trim())) {
       nextErrors.correoElectronico = "Formato de correo electronico invalido.";
     }
-    if (formData.archivo && formData.archivo.size > MAX_FILE_SIZE) {
+    if (!formData.archivo) {
+      nextErrors.archivo = "El archivo es obligatorio.";
+    } else if (formData.archivo.size > MAX_FILE_SIZE) {
       nextErrors.archivo = "El archivo no debe exceder 50 MB.";
     }
 
@@ -103,16 +121,17 @@ const NotificacionSalaModal = ({
 
     const payload = new FormData();
     payload.append("numeroExpediente", formData.numeroExpediente.trim());
+    payload.append("tipoSala", formData.tipoSala.trim());
     payload.append("nombreDestinatario", formData.nombreDestinatario.trim());
     payload.append("correoElectronico", formData.correoElectronico.trim());
     if (formData.fechaTermino) payload.append("fechaTermino", formData.fechaTermino);
-    if (formData.archivo) payload.append("archivo", formData.archivo);
+    payload.append("archivo", formData.archivo);
 
     await onSubmit(payload);
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>
         {isDetail ? "Detalle de notificacion" : "Crear notificacion de sala"}
       </DialogTitle>
@@ -123,6 +142,9 @@ const NotificacionSalaModal = ({
               <strong>Numero de expediente:</strong> {data?.numeroExpediente || "-"}
             </Typography>
             <Typography>
+              <strong>Tipo de sala:</strong> {data?.tipoSala || "-"}
+            </Typography>
+            <Typography>
               <strong>Destinatario:</strong> {data?.nombreDestinatario || "-"}
             </Typography>
             <Typography>
@@ -130,8 +152,15 @@ const NotificacionSalaModal = ({
             </Typography>
             <Typography>
               <strong>Archivo adjunto:</strong> {" "}
-              {data?.nombreArchivo || data?.archivoNombre || "Sin adjunto"}
+              {data?.nombreArchivo || "Sin adjunto"}
             </Typography>
+            {!!data?.idNotificacionSala && (
+              <Box sx={{ mt: 1 }}>
+                <Button variant="outlined" onClick={() => onDownload?.(data)}>
+                  Descargar archivo
+                </Button>
+              </Box>
+            )}
             <Divider sx={{ my: 1 }} />
             <Typography variant="subtitle1">Seguimiento</Typography>
             <Typography>
@@ -165,6 +194,17 @@ const NotificacionSalaModal = ({
                 <TextField
                   fullWidth
                   required
+                  label="Tipo de sala"
+                  value={formData.tipoSala}
+                  onChange={handleInputChange("tipoSala")}
+                  error={Boolean(errors.tipoSala)}
+                  helperText={errors.tipoSala}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  fullWidth
+                  required
                   label="Nombre del destinatario"
                   value={formData.nombreDestinatario}
                   onChange={handleInputChange("nombreDestinatario")}
@@ -172,7 +212,7 @@ const NotificacionSalaModal = ({
                   helperText={errors.nombreDestinatario}
                 />
               </Grid>
-              <Grid item xs={12}>
+              <Grid item xs={12} md={6}>
                 <TextField
                   fullWidth
                   required
@@ -201,9 +241,19 @@ const NotificacionSalaModal = ({
               </Grid>
               <Grid item xs={12}>
                 <Typography variant="body2" color={errors.archivo ? "error" : "text.secondary"}>
-                  {errors.archivo || formData.archivo?.name || "Archivo opcional (maximo 50 MB)."}
+                  {errors.archivo || formData.archivo?.name || "Adjunta un archivo (obligatorio, maximo 50 MB)."}
                 </Typography>
               </Grid>
+              {previewUrl && (
+                <Grid item xs={12}>
+                  <Typography variant="body2" sx={{ mb: 1 }}>
+                    Vista previa del archivo seleccionado
+                  </Typography>
+                  <Box sx={{ border: "1px solid #ddd", borderRadius: 1, overflow: "hidden", height: 320 }}>
+                    <iframe title="Vista previa" src={previewUrl} width="100%" height="100%" />
+                  </Box>
+                </Grid>
+              )}
             </Grid>
             <DialogActions sx={{ px: 0, pt: 2 }}>
               <Button onClick={onClose} disabled={submitting}>Cancelar</Button>

@@ -5,7 +5,11 @@ import AddIcon from "@mui/icons-material/Add";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import NotificacionSalaModal from "../../../components/Modal/NotificacionSalaModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { createNotificacionSala, fetchNotificacionesSala, } from "../../../shared/services/NotificacionesSalaService";
+import {
+  createNotificacionSala,
+  downloadNotificacionSalaArchivo,
+  fetchNotificacionesSala,
+} from "../../../shared/services/NotificacionesSalaService";
 
 const formatDate = (dateValue) => {
   if (!dateValue) return "No disponible";
@@ -98,8 +102,27 @@ const NotificacionesSala = () => {
     }
   };
 
+  const handleDownloadArchivo = async (notificacion) => {
+    try {
+      const file = await downloadNotificacionSalaArchivo(notificacion.idNotificacionSala || notificacion.id);
+      const fileName = notificacion.nombreArchivo || "notificacion_sala_adjunto";
+
+      const url = window.URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      showSnackbar("No se pudo descargar el archivo.", "error");
+    }
+  };
+
   const columns = [
     { field: "numeroExpediente", headerName: "Numero de expediente", flex: 1.2 },
+    { field: "tipoSala", headerName: "Tipo de sala", flex: 1 },
     { field: "nombreDestinatario", headerName: "Destinatario", flex: 1.2 },
     { field: "correoElectronico", headerName: "Correo", flex: 1.2 },
     {
@@ -172,6 +195,7 @@ const NotificacionesSala = () => {
         data={selectedNotificacion}
         onClose={closeModal}
         onSubmit={handleCreateNotificacion}
+        onDownload={handleDownloadArchivo}
         submitting={submitting}
       />
     </Stack>
