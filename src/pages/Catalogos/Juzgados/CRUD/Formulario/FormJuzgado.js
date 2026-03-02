@@ -143,8 +143,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
   const selectedMateria = materias.find((materia) => materia.id === materiaId);
   const isMercantilMateria = (selectedMateria?.nombre || '').toLowerCase().includes('mercantil');
-  const isSpecialTipoJuicio = (tipo) =>
-    isMercantilMateria && (tipo?.nombre || '').toLowerCase().includes('oral');
+  const isSpecialTipoJuicio = (tipo) => {
+    return isMercantilMateria && tipo?.tipoSistemaId === 101;
+  }
 
   const handleChange = async (e) => {
     const { name, value } = e.target;
