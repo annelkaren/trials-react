@@ -6,7 +6,18 @@ import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado = true, isEditAmparo }) => {
+const FormExpedienteJuzgado = ({
+  handleSubmit,
+  handleValidate,
+  formData,
+  setFormData,
+  errorMessages,
+  irAruta,
+  isDisabled,
+  showJuzgado = true,
+  isEditAmparo,
+  cancelState = null
+}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
   const mostrarActual = irAruta ? true : false;
@@ -43,6 +54,10 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
   const handleCancel = () => {
 
     const ruta = irAruta ? irAruta : '/api/bandeja/entrada';
+    if (cancelState) {
+      navigate(ruta, { state: cancelState });
+      return;
+    }
     navigate(ruta);
   };
 

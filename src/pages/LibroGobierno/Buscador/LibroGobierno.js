@@ -162,7 +162,14 @@ const LibroGobierno = () => {
 
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
-      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0, isConsulta: !expediente.asignado, from: location.pathname } });
+      navigate('/api/bandeja/expediente', {
+        state: {
+          carpetaId: expediente.carpetaId,
+          tabnav: 0,
+          isConsulta: !expediente.asignado,
+          from: location.pathname
+        }
+      });
     }
   }
 

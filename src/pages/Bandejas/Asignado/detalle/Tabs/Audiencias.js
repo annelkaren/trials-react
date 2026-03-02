@@ -1,7 +1,6 @@
 import { Box } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-
 import { fetchAudienciasGenerales } from "shared/services/AudienciasService";
 import BandejaAudienciaTable from '../../../Audiencias/BandejaAudienciaTable'
 import RefreshButton from "../../../../../components/Button/RefreshButton";
@@ -9,9 +8,11 @@ import ButtonAdd from '../../../../../components/Button/ButtonAdd';
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import { removeAudiencia } from "shared/services/AudienciasService";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
+import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Audiencias = ({  isConsulta=false }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -24,10 +25,8 @@ const Audiencias = ({  isConsulta=false }) => {
     const [itemToDelete, setItemToDelete] = useState(null);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
-    const [toastMessage, setToastMessage] = useState('');
-    const [toastType, setToastType] = useState('success');
-    const [toastOpen, setToastOpen] = useState(false);
     const [isTab] = useState(false);
+    const { showSnackbar } = useSnackbar();
 
     useEffect(() => {
         loadBandejaAudiencia();
@@ -64,27 +63,23 @@ const Audiencias = ({  isConsulta=false }) => {
        
         try {
             await removeAudiencia(itemToDelete);
-            setToastMessage('Registro eliminado con éxito');
-            setToastType('success');
             await loadBandejaAudiencia();
         } catch (error) {
             console.error('Error eliminando registro:', error);
-            setToastMessage('El registro no fue eliminado');
-            setToastType('error');
+            showSnackbar('El registro no fue eliminado', 'error');
         }
-        setToastOpen(true);
+       
         setDialogOpen(false);
     };
 
-    const handleCloseDialog = () => {
-        setDialogOpen(false);
-    };
+    const handleCloseDialog = () => setDialogOpen(false);
 
     const handleCrearAudiencia = () => {
         navigate("/api/bandeja/audiencias/crearAudiencias", {
             state: {
                 item: item,
-                tabnav: 3
+                tabnav: 3,
+                from: location.pathname
             }
         });
     }

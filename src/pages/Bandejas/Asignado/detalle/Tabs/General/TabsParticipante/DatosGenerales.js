@@ -24,7 +24,7 @@
     const [nacionalidades, setNacionalidades] = useState([]); 
     const [enRepresentacion, setEnRepresentacion] = useState([]); 
     const [tipos, setTipos] = useState([]); 
-    const [errors, setErrors] = useState("");
+    const [errors, setErrors] = useState({});
     
     const curpRegex =
   /^[A-Z]{1}[AEIOU]{1}[A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM]{1}[A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]{1}[0-9]{1}$/;
@@ -45,10 +45,13 @@
     }, [locationItem]);
 
     const tipoPersona = participante.tipoPersona;
-    const tipo = participante.tipo;
+    const tipoRaw = Array.isArray(participante.tipo)
+      ? participante.tipo[0]
+      : participante.tipo?.id ?? participante.tipo;
+    const tipo = tipoRaw ?? '';
 
     const getNombreTipoById = (id) => {
-      const tipoEncontrado = tipos.find(tipo => tipo.id === id);
+      const tipoEncontrado = tipos.find((tipoItem) => String(tipoItem.id) === String(id));
       return tipoEncontrado ? tipoEncontrado.nombre : 'Tipo no encontrado';
   };
 
@@ -139,13 +142,18 @@
   };
 
     const loadEnRepresentacion = async () => {
-      if (!participante.tipo) {
+      if (!tipo || !item?.carpetaId) {
         setEnRepresentacion([]); 
         return;
       }
 
       try {
-       const data = await fetchPersonasDocumento(item.carpetaId, getTipoParte(participante.tipo));
+        const tipoParte = getTipoParte(tipo);
+        if (!tipoParte) {
+          setEnRepresentacion([]);
+          return;
+        }
+        const data = await fetchPersonasDocumento(item.carpetaId, tipoParte);
         setEnRepresentacion(data);
       } catch (error) {
         console.error('Error al cargar enRepresentacion:', error);
@@ -180,7 +188,7 @@
   
     useEffect(() => {
       loadEnRepresentacion();
-    }, [participante.tipo, participante.tipoPersona]);
+    }, [tipo, participante.tipoPersona, item?.carpetaId]);
 
     return (
       <Box p={4}>
@@ -190,7 +198,7 @@
               <InputLabel>Tipo</InputLabel>
               <Select
                 name="tipo"
-                value={participante.tipo ?? ''}
+                value={tipos.some((tipoItem) => String(tipoItem.id) === String(tipo)) ? tipo : ''}
                 onChange={(e) => onInputChange('tipo', e.target.value)}
                 label="Tipo"
                 disabled={isDisabled}

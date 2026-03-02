@@ -1,176 +1,202 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Acciones from "../../../../components/Acciones/Acciones";
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
-import EditIcon from '@mui/icons-material/Edit';
+import EditIcon from "@mui/icons-material/Edit";
 import FormDemanda from "./FormDemanda";
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
 import FormDemandaPenal from "./FormPenal/FormDemandaPenal";
+import { getAllTipoJuicio } from "../../../../shared/services/DemandaService";
+import { useJuicio } from "../../../../components/Breadcrumb/JuicioContext";
+import { isOralSystem, normalizeMateria, resolveFormKind } from "../../../../shared/JuicioResolver";
+
+function mapTiposJuicio(rawData) {
+  return rawData.map((juicio) => ({
+    juicioId: juicio.id,
+    nombreJuicio: juicio.nombre,
+    materiaId: juicio.materiaRecord.id,
+    nombreMateria: juicio.materiaRecord.nombre,
+    tipoSistemaId: juicio.tipoSistemaRecord.id,
+    nombreTipoSistema: juicio.tipoSistemaRecord.nombre,
+  }));
+}
 
 export default function FormDemandaPadre() {
-    const location = useLocation();
-    const { datos, nombreJuicio, materia, juicioId } = location.state || {};
-    const [tipoDemandaSeleccionada, setTipoDemandaSeleccionada] = useState();
-    const [tiposDemandas, setTiposDemandas] = useState([]);
-    const [guardarFuncion, setGuardarFuncion] = useState(() => () => { });
-    const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(true);
-    const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => { });
-    const [cerrarFuncion, setCerrarFuncion] = useState(() => () => { });
+  const location = useLocation();
+  const { juicioSeleccionado, setJuicioSeleccionado } = useJuicio();
 
-    useEffect(() => {
-        mapTiposJucioGroupByMaterias();
-    }, [])
+  const [tipoDemandaSeleccionada, setTipoDemandaSeleccionada] = useState(null);
+  const [tiposDemandas, setTiposDemandas] = useState([]);
+  const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(true);
+  const [guardarFuncion, setGuardarFuncion] = useState(() => () => {});
+  const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => () => {});
+  const [cerrarFuncion, setCerrarFuncion] = useState(() => () => {});
 
-    useEffect(() => {
-        if (tipoDemandaSeleccionada) {
-            renderComponenteDemanda();
+  const juicioIdFromRoute = location.state?.juicioId;
+
+  useEffect(() => {
+    const cargarTiposJuicio = async () => {
+      try {
+        const dataJuicios = await getAllTipoJuicio();
+        const tipos = mapTiposJuicio(dataJuicios);
+        setTiposDemandas(tipos);
+
+        const juicioIdObjetivo = juicioIdFromRoute || juicioSeleccionado?.id;
+        const seleccionInicial =
+          tipos.find((item) => item.juicioId === juicioIdObjetivo) || tipos[0] || null;
+
+        setTipoDemandaSeleccionada(seleccionInicial);
+
+        if (seleccionInicial) {
+          setJuicioSeleccionado({
+            id: seleccionInicial.juicioId,
+            nombre: seleccionInicial.nombreJuicio,
+            materia: seleccionInicial.nombreMateria,
+          });
         }
-    }, [tipoDemandaSeleccionada]);
-
-
-    const mapTiposJucioGroupByMaterias = () => {
-        let nuevoArray = datos.flatMap(item =>
-            item.juicios.map(juicio => ({
-                juicioId: juicio.id,
-                nombreJuicio: juicio.nombre,
-                materiaId: juicio.materiaRecord.id,
-                nombreMateria: juicio.materiaRecord.nombre,
-                tipoSistemaId: juicio.tipoSistemaRecord.id,
-                nombreTipoSistema: juicio.tipoSistemaRecord.nombre
-            }))
-        );
-
-        const tipoJuicioSeleccionado = nuevoArray.find(item => item.juicioId === juicioId);
-
-        setTipoDemandaSeleccionada(tipoJuicioSeleccionado);
-        setTiposDemandas(nuevoArray)
-    }
-
-    // Función para manejar el botón "Guardar"
-    const handleButtonClick = () => {
-        if (guardarFuncion) {
-            guardarFuncion(); // Llama la función `save` específica del componente hijo.
-        } else {
-            console.log("No se ha definido una función de guardado específica.");
-        }
+      } catch (error) {
+        console.error("Error al cargar tipos de juicio:", error);
+      }
     };
 
-    // Función para manejar el botón "Guardar"
-    const handleButtonClickClose = () => {
-        if (cerrarFuncion) {
-            cerrarFuncion(); // Llama la función `save` específica del componente hijo.
-        } else {
-            console.log("No se ha definido una función de cerrado específica.");
-        }
-    };
+    cargarTiposJuicio();
+  }, [juicioIdFromRoute, setJuicioSeleccionado]);
 
-    const handleChangeTipoDemanda = (event, value) => {
-        saveDemandaLocalStorage();
-        setTipoDemandaSeleccionada(value);
+  const tiposDemandasOrdenados = useMemo(
+    () => [...tiposDemandas].sort((a, b) => a.nombreMateria.localeCompare(b.nombreMateria)),
+    [tiposDemandas]
+  );
+
+  const handleButtonClick = () => {
+    guardarFuncion();
+  };
+
+  const handleButtonClickClose = () => {
+    cerrarFuncion();
+  };
+
+  const handleChangeTipoDemanda = (_event, value) => {
+    if (!value) {
+      return;
     }
 
-    // Renderizar el componente hijo según el tipo de juicio seleccionado
-    const renderComponenteDemanda = () => {
-        if (!tipoDemandaSeleccionada || !tipoDemandaSeleccionada.nombreMateria) {
-            return null; // No renderiza nada si no hay un tipo de demanda seleccionado
-        }
+    const currentKind = resolveFormKind({
+      materia: tipoDemandaSeleccionada?.nombreMateria,
+      tipoSistema: tipoDemandaSeleccionada?.nombreTipoSistema,
+    });
+    const nextKind = resolveFormKind({
+      materia: value?.nombreMateria,
+      tipoSistema: value?.nombreTipoSistema,
+    });
 
+    if (currentKind && currentKind === nextKind) {
+      saveDemandaLocalStorage();
+    } else {
+      localStorage.removeItem("formDemanda");
+    }
 
-        const demandaGeneral = <FormDemanda
-            onSave={setGuardarFuncion}
-            juicioId={juicioId}
-            nombre={nombreJuicio}
-            materia={materia}
-            selectCambioDemanda={renderComponentChangeDemanda}
-            setSaveLocalStorage={setSaveLocalStorage}
-            setCerrarFuncion={setCerrarFuncion}
-            tipoDemandaSeleccionada={tipoDemandaSeleccionada}></FormDemanda>;
+    setTipoDemandaSeleccionada(value);
+    setJuicioSeleccionado({
+      id: value.juicioId,
+      nombre: value.nombreJuicio,
+      materia: value.nombreMateria,
+    });
+  };
 
-        const demandaFamiliar = <FormDemandaFamiliar
-            onSave={setGuardarFuncion}
-            juicioId={juicioId}
-            selectCambioDemanda={renderComponentChangeDemanda}
-            handleEditDemanda={false}
-            setSaveLocalStorage={setSaveLocalStorage}
-            setCerrarFuncion={setCerrarFuncion}
-            tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+  const renderComponentChangeDemanda = () => {
+    return (
+      <Grid container spacing={2}>
+        <Grid item xs={3} sm={3} md={3}>
+          <Autocomplete
+            options={tiposDemandasOrdenados}
+            getOptionLabel={(option) => option.nombreJuicio || ""}
+            groupBy={(option) => option.nombreMateria}
+            value={tipoDemandaSeleccionada}
+            onChange={handleChangeTipoDemanda}
+            disabled={enableChangeTipoDemanda}
+            disableClearable
+            renderInput={(params) => <TextField {...params} variant="standard" />}
+          />
+        </Grid>
+
+        <Grid item xs={1} sm={1} md={1}>
+          <Button onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}>
+            <EditIcon />
+          </Button>
+        </Grid>
+      </Grid>
+    );
+  };
+
+  const renderComponenteDemanda = () => {
+    if (!tipoDemandaSeleccionada) {
+      return null;
+    }
+
+    const juicioId = tipoDemandaSeleccionada.juicioId;
+    const nombreJuicio = tipoDemandaSeleccionada.nombreJuicio;
+    const materia = tipoDemandaSeleccionada.nombreMateria;
+
+    const demandaGeneral = (
+      <FormDemanda
+        onSave={setGuardarFuncion}
+        juicioId={juicioId}
+        nombre={nombreJuicio}
+        materia={materia}
+        selectCambioDemanda={renderComponentChangeDemanda}
+        setSaveLocalStorage={setSaveLocalStorage}
+        setCerrarFuncion={setCerrarFuncion}
+        tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+      />
+    );
+
+    const demandaFamiliar = (
+      <FormDemandaFamiliar
+        onSave={setGuardarFuncion}
+        juicioId={juicioId}
+        selectCambioDemanda={renderComponentChangeDemanda}
+        handleEditDemanda={false}
+        setSaveLocalStorage={setSaveLocalStorage}
+        setCerrarFuncion={setCerrarFuncion}
+        tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+      />
+    );
+
+    const materiaLower = normalizeMateria(materia);
+    if (materiaLower === "penal" || materiaLower === "justicia para adolescentes") {
+      const juicioNombreMap = {
+        penal: "Penal",
+        "justicia para adolescentes": "Justicia para adolescentes (ORAL)",
+      };
+
+      const juicioPadre = tiposDemandas.find(
+        (juicio) => juicio.nombreJuicio.trim() === juicioNombreMap[materiaLower]
+      );
+
+      return (
+        <FormDemandaPenal
+          onSave={setGuardarFuncion}
+          juicioId={juicioId}
+          nombreJuicio={nombreJuicio}
+          materia={materia}
+          juicioPadreId={juicioPadre?.juicioId || ""}
+          setCerrarFuncion={setCerrarFuncion}
+          materiaId={juicioPadre?.materiaId || tipoDemandaSeleccionada.materiaId}
         />
-
-        switch (tipoDemandaSeleccionada.nombreMateria.toLowerCase()) {
-            case "penal":
-            case "justicia para adolescentes":
-                let juicioPadreId = "";
-                let materiaId = "";
-
-                const juicioNombreMap = {
-                    Penal: "Penal",
-                    "Justicia para adolescentes": "Justicia para adolescentes (ORAL)"
-                };
-
-                const data = datos
-                    .map(element => element.juicios)
-                    .flat()
-                    .find(juicio => juicio.nombre.trim() === juicioNombreMap[materia]);
-
-                if (data) {
-                    juicioPadreId = data.id;
-                    materiaId = data.materiaRecord.id;
-                }
-
-                return <FormDemandaPenal
-                    onSave={setGuardarFuncion}
-                    juicioId={juicioId}
-                    nombreJuicio={nombreJuicio}
-                    materia={materia}
-                    juicioPadreId={juicioPadreId}
-                    setCerrarFuncion={setCerrarFuncion}
-                    materiaId={materiaId}
-                />
-
-
-            case "familiar":
-                if (tipoDemandaSeleccionada.nombreTipoSistema === "Oral") {
-                    return demandaFamiliar;
-                }
-                return demandaGeneral
-            default:
-                return demandaGeneral
-        }
-    };
-
-    const renderComponentChangeDemanda = () => {
-        return (<Grid container spacing={2}>
-            <Grid item xs={3} sm={3} md={3}>
-                <Autocomplete
-                    options={tiposDemandas.sort((a, b) => a.nombreMateria.localeCompare(b.nombreMateria))}
-                    getOptionLabel={(option) => option.nombreJuicio || ''}
-                    groupBy={(option) => option.nombreMateria}
-                    value={tipoDemandaSeleccionada || null}
-                    onChange={handleChangeTipoDemanda}
-                    disabled={enableChangeTipoDemanda}
-                    disableClearable
-                    renderInput={(params) => (
-                        <TextField
-                            {...params}
-                            variant="standard"
-                        />
-                    )}
-                />
-
-            </Grid>
-
-            <Grid item xs={1} sm={1} md={1}>
-                <Button onClick={() => setEnableChangeTipoDemanda(!enableChangeTipoDemanda)}>
-                    <EditIcon />
-                </Button>
-
-            </Grid>
-        </Grid>)
+      );
     }
 
+    if (materiaLower === "familiar" && isOralSystem(tipoDemandaSeleccionada.nombreTipoSistema)) {
+      return demandaFamiliar;
+    }
 
-    return (<>
-        <Acciones accion1={handleButtonClick} accion2={handleButtonClickClose} />
-        {renderComponenteDemanda()}
-    </>)
+    return demandaGeneral;
+  };
+
+  return (
+    <>
+      <Acciones accion1={handleButtonClick} accion2={handleButtonClickClose} />
+      {renderComponenteDemanda()}
+    </>
+  );
 }

@@ -14,7 +14,7 @@ import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService'
 import { createNotificacion } from '../../shared/services/NotificacionesService';
 import { useNavigate } from 'react-router-dom';
 import MapaGoogle from '../MapaGoogle/MapaGoogle';
-const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowSelected }) => {
+const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowSelected, redirectPath, redirectState }) => {
   const [metodo, setMetodo] = useState('');
   const [correo, setCorreo] = useState('');
   const [tiposNotificacion, setTiposNotificacion] = useState([]);
@@ -151,18 +151,22 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
       await createNotificacion(notificacion);
       showSnackbar('Notificación creada exitosamente.', 'success');
       handleClose();
-      navigate("/api/bandeja/expediente/", { state: { item } });
+      if (redirectPath) {
+        navigate(redirectPath, { state: redirectState });
+      } else {
+        navigate("/api/bandeja/expediente/", {
+          state: { carpetaId: item?.carpetaId }
+        });
+      }
     } catch (error) {
       console.error('Error al guardar la notificación:', error);
       showSnackbar('Error al crear la notificación.', 'error');
     }
-    handleClose();
   };
 
   const handleCancelClick = () => {
     handleClose();
   };
-
   const resetForm = () => {
     setMetodo('');
     setCorreo('');
@@ -571,3 +575,5 @@ useEffect(() => {
 };
 
 export default NotificationModal;
+
+

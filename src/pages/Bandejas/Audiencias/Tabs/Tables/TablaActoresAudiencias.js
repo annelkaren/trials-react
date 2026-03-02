@@ -1,7 +1,8 @@
 import { useState } from "react";
 import {
   Box, Paper, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, IconButton, Tooltip } from "@mui/material";
+  TableContainer, TableHead, TableRow, IconButton, Tooltip
+} from "@mui/material";
 import text from "../../../../../assets/Glosario";
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeople';
 import ContactPageIcon from '@mui/icons-material/ContactPage';
@@ -10,18 +11,22 @@ import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ModalRegistrarAsistencia from "../../../../../components/Modal/ModalRegistrarAsistencia";
 import ModalListaParticipaciones from "../../../../../components/Modal/ModalListaParticipaciones";
 import StyledTableRow from "shared/css/StylesTablesRows";
+import { obtenerDocumentoAsistencia } from "shared/services/AsistenciaAudienciaService";
+import { downloadPdf } from "shared/Util";
+import { ModalRegistroPrueba } from "components/ModalPruebas/ModalPruebas";
 
-const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipantes }) => {
+const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipantes, isMercantilOral }) => {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalListaOpen, setModalListaOpen] = useState(false);
   const [selectedParticipante, setSelectedParticipante] = useState(null);
+  const [modalPruebas, setModalPruebas] = useState(false);
 
   const handleOpenModal = (participante) => {
     setSelectedParticipante(participante);
     setModalOpen(true);
   };
-  
+
   const handleCloseModal = () => {
     setModalOpen(false);
     setSelectedParticipante(null);
@@ -31,7 +36,7 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
     setSelectedParticipante(participante);
     setModalListaOpen(true);
   };
-  
+
   const handleCloseModalLista = () => {
     setModalListaOpen(false);
     setSelectedParticipante(null);
@@ -41,9 +46,14 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
     ? data.filter(participante => participante.asistencia === "SI")
     : data;
 
-    const handleVistaPreviaDoc = (participante) => {
-
-    } 
+  const handleVistaPreviaDoc = async (participante) => {
+    try {
+      const file = await obtenerDocumentoAsistencia(participante.id, item.id);
+      downloadPdf(file);
+    } catch (error) {
+      console.error("Error al mostrar vista previa del documento:", error);
+    }
+  };  
 
   return (
     <>
@@ -66,7 +76,7 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
                     <StyledTableRow key={participante.id} hover>
                       <TableCell>{participante.nombre} {participante.apellidoPaterno} {participante.apellidoMaterno}</TableCell>
                       <TableCell>{participante.tipoParte}</TableCell>
-                      <TableCell>{participante.asistencia? participante.asistencia.charAt(0).toUpperCase() + participante.asistencia.slice(1).toLowerCase() : "No"}</TableCell>
+                      <TableCell>{participante.asistencia ? participante.asistencia.charAt(0).toUpperCase() + participante.asistencia.slice(1).toLowerCase() : "No"}</TableCell>
                       <TableCell>{participante.documentoIdentificacion}</TableCell>
                       <TableCell sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                         {participante.asistencia === null && (
@@ -78,21 +88,26 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
                         )}
                         {participante.asistencia === "SI" && (
                           <>
-                          {
-                            /* 
-                               <Tooltip title="Vista previa" arrow>
+
+
+                            <Tooltip title="Vista previa" arrow>
                               <IconButton className="icon-color" onClick={() => handleVistaPreviaDoc(participante)}>
                                 <ContactPageIcon />
                               </IconButton>
                             </Tooltip>
-                            <Tooltip title="Pruebas" arrow>
-                              <IconButton className="icon-color" onClick={() => { }}>
-                                <ChatBubbleIcon />
-                              </IconButton>
-                            </Tooltip>
-                            */
-                          }
-                           
+
+                            {isMercantilOral() && (
+                              <>
+                                <Tooltip title="Pruebas" arrow>
+                                  <IconButton className="icon-color" onClick={() => { console.log(item); setModalPruebas(true); }}>
+                                    <ChatBubbleIcon />
+                                  </IconButton>
+                                </Tooltip>
+                              </>
+
+                            )
+                            }
+
                             <Tooltip title="Lista de Participaciones" arrow>
                               <IconButton className="icon-color" onClick={() => handleOpenModalLista(participante)}>
                                 <FormatListBulletedIcon />
@@ -127,6 +142,12 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
           open={modalListaOpen}
           onClose={handleCloseModalLista}
           participante={selectedParticipante}
+        />
+
+        <ModalRegistroPrueba
+          open={modalPruebas}
+          handleClose={() => setModalPruebas(false)}
+          item={item}
         />
       </Box>
     </>

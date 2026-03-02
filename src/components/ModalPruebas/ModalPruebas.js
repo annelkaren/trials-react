@@ -31,7 +31,8 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
           descripcionInstrumento: '',
           absolvente: '',
           objeto: '',
-          descripcionDocumento: ''
+          descripcionDocumento: '',
+          audienciaId: item.id
         });
       }
     }, [modalOpen]); 
@@ -88,7 +89,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     useEffect(() => {
       const getTipoPruebas = async () => {
         try {
-          const data = await fetchTipoPruebas(item.carpetaId );
+          const data = await fetchTipoPruebas(item.idCarpeta);
           setTiposPrueba(data);
         } catch (err) {
           setError('Error al obtener los tipos de prueba');
@@ -115,6 +116,8 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
 
     const handleConfirmSave = async () => {
       try {
+       
+      
         await createAudienciaPrueba(formData, file);
         showSnackbar('Prueba registrada correctamente', 'success');
         setShowConfirmationModal(false);

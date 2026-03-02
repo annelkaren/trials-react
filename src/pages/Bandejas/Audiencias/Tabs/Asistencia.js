@@ -11,7 +11,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Acciones from "components/Acciones/Acciones";
 import { fetchParticipantesAudiencia } from "shared/services/AudienciasService";
 
-const Asistencia = ({ item, isConsulta }) => {
+const Asistencia = ({ item, isConsulta, isMercantilOral }) => {
   const location = useLocation();
   const finalItem = item ?? location.state?.item;
   const isItemInProp = item !== undefined;
@@ -22,11 +22,11 @@ const Asistencia = ({ item, isConsulta }) => {
 
 
   useEffect(() => {
-  const audienciaId = finalItem?.id;
-  if (!audienciaId) return;
+    const audienciaId = finalItem?.id;
+    if (!audienciaId) return;
 
-  getParticipantesAudiencia();
-}, [finalItem?.id]);
+    getParticipantesAudiencia();
+  }, [finalItem?.id]);
 
 
   const getParticipantesAudiencia = async () => {
@@ -35,7 +35,7 @@ const Asistencia = ({ item, isConsulta }) => {
       setParticipantes(response);
     } catch (error) {
       console.log(error);
-    } 
+    }
   }
   const groupedByType = (participantes) => {
     return participantes.reduce((acc, participante) => {
@@ -49,12 +49,27 @@ const Asistencia = ({ item, isConsulta }) => {
 
   const participantesFiltrados = () => {
 
-    if(!filtrarAsistencia) return participantes;
+    if (!filtrarAsistencia) return participantes;
 
     return participantes.filter(participante => participante.asistencia === "SI") || [];
   };
 
   const groupedParticipantes = groupedByType(participantesFiltrados());
+  const handleAgregarParticipante = () => {
+    const data = {
+      carpetaId: finalItem.idCarpeta,
+      ...finalItem
+    }
+    
+    navigate("/api/agregar-participante", {
+      state: {
+        item: data,
+        redirectPath: location.pathname,
+        redirectState: location.state,
+        fromAsistencia: true
+      }
+    });
+  };
 
   return <>
     {!isItemInProp && (
@@ -62,15 +77,14 @@ const Asistencia = ({ item, isConsulta }) => {
     )}
 
     <Box style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-      {
-        /*
-                <Tooltip title="Participantes" arrow>
-        <IconButton className="icon-color" sx={{ marginRight: 1 }}>
+
+      <Tooltip title="Agregar participante" arrow>
+        <IconButton className="icon-color" sx={{ marginRight: 1 }} onClick={handleAgregarParticipante} disabled={isConsulta}>
           <PersonAddAlt1Icon />
         </IconButton>
       </Tooltip>
-        */
-      }
+
+
 
       <FormControlLabel
         control={<Checkbox checked={filtrarAsistencia} onChange={(e) => setFiltrarAsistencia(e.target.checked)} />}
@@ -101,6 +115,7 @@ const Asistencia = ({ item, isConsulta }) => {
               item={finalItem}
               filtrarAsistencia={filtrarAsistencia}
               refreshParticipantes={getParticipantesAudiencia}
+              isMercantilOral={isMercantilOral}
             />
           </AccordionDetails>
         </Accordion>

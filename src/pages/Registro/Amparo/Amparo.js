@@ -31,8 +31,10 @@ export default function Amparo() {
   const [tiposJuicio, setTiposJuicio] = useState([]);
   const [tipoJuicioSelected, setTipoJuicioSelected] = useState(null);
   const { item } = location.state || {};
+  const returnUrl = location.state?.url || '/api/bandeja/asignados';
+  const returnTabnav = location.state?.tabnav ?? 0;
 
-  const irAruta = '/api/bandeja/asignados';
+  const irAruta = returnUrl;
   const navigate = useNavigate();
   const regexAmparoSinAntecedentes = /sn/i;
 
@@ -73,6 +75,10 @@ export default function Amparo() {
     tribunalId: null,
     salaId: null,
   })
+
+  const returnState = item?.carpetaId
+    ? { carpetaId: item.carpetaId, tabnav: returnTabnav, from: location.state?.from }
+    : null;
 
   useEffect(() => {
     if (documentoId) {
@@ -281,7 +287,11 @@ export default function Amparo() {
 
         const updatedAmparo = await updateAmparo(documentoId, formAmparoData);
         showSnackbar("Amparo actualizado con éxito", "success");
-        navigate('/api/bandeja/asignados')
+        if (returnState) {
+          navigate(irAruta, { state: returnState });
+        } else {
+          navigate(irAruta);
+        }
 
       } else {
         let documento = await addAmparo(formAmparoData);
@@ -390,6 +400,7 @@ export default function Amparo() {
           setFormData={setFormData}
           errorMessages={errorMessages}
           irAruta={irAruta}
+          cancelState={returnState}
           isDisabled={bandValidate}
         />
       </Grid>

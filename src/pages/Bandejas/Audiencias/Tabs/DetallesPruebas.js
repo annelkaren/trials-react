@@ -9,8 +9,9 @@ const DetallesPruebas = ({ item, isConsulta, rows }) => {
   const [pageable, setPageable] = useState([]);
 
   useEffect(() => {
+    if (!item?.id) return;
     loadTiposAudiencia();
-  }, [page, rowsPerPage, item.id]); 
+  }, [page, rowsPerPage, item?.id]); 
 
   const loadTiposAudiencia = async () => {
     try {

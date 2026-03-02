@@ -24,3 +24,23 @@ export const registrarAsistencia = async (asistenciaAudienciaRecord, file) => {
     throw error;
   }
 };
+
+export const obtenerDocumentoAsistencia = async (personaDocumentoId, audienciaId) => {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/documento-identificacion`,
+      {
+        params: {
+          personaDocumentoId,
+          audienciaId,
+        },
+        responseType: "arraybuffer",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener documento de asistencia:", error);
+    throw error;
+  }
+};

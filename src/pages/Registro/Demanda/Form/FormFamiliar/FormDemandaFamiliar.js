@@ -62,20 +62,20 @@ export default function FormDemandaFamiliar({
       tipoParte: 2,
     },
     general: {
-      domicilio: data?.general.domicilio || "",
       tieneAbogado: data?.general.tieneAbogado !== undefined ? data.general.tieneAbogado : 1,
       nombreAbogado: data?.general.nombreAbogado || "",
       cedulaAbogado: data?.general.cedulaAbogado || "",
       correoAbogado: data?.general.correoAbogado || "",
-      tiposJuicios: data?.general.tiposJuicios || [],
-      domicilioAcreedor: data?.general?.domicilioAcreedor || ""
+      tiposJuicios: data?.general.tiposJuicios || []
     },
+    ultimoDomicilioFamiliar: data?.ultimoDomicilioFamiliar || data?.general?.domicilio || "",
+    domicilioAcreedor: data?.domicilioAcreedor || data?.general?.domicilioAcreedor || "",
     anexos: data?.anexos || [],
     tipoJuicioId: tipoDemandaSeleccionada?.juicioId
   });
   useEffect(() => {
     loadJuzgados();
-  }, []);
+  }, [juicioId]);
 
   useEffect(() => {
     const demandaGuardadaLocalStorage = JSON.parse(localStorage.getItem('formDemanda'));
@@ -123,13 +123,24 @@ export default function FormDemandaFamiliar({
 
   }, [nuevoDocumento])
 
+  useEffect(() => {
+    if (!tipoDemandaSeleccionada?.juicioId) {
+      return;
+    }
+
+    setNuevoDocumento((prevState) => ({
+      ...prevState,
+      tipoJuicioId: tipoDemandaSeleccionada.juicioId,
+    }));
+  }, [tipoDemandaSeleccionada?.juicioId]);
+
   const saveInStorage = () => {
-    const demandaRecuperada = localStorage.getItem('formDemanda');
+    const demandaRecuperada = JSON.parse(localStorage.getItem('formDemanda') || '{}');
 
     const data = {
       anexos: nuevoDocumento.anexos,
-      actorTab: demandaRecuperada.actorTab || 0,
-      demandadoTab: demandaRecuperada.demandadoTab || 0,
+      actorTab: demandaRecuperada?.actorTab || 0,
+      demandadoTab: demandaRecuperada?.demandadoTab || 0,
       actorFisica: {
         nombreActor: nuevoDocumento.actor.nombre,
         apellidoPaternoActor: nuevoDocumento.actor.apellidoPaterno,
@@ -197,10 +208,10 @@ export default function FormDemandaFamiliar({
       'demandado.domicilio': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Divorcio Incausado Unilateral)') }
     },
     general: { // Tab "General"
-      'general.domicilio': { required: true },
+      'ultimoDomicilioFamiliar': { required: true },
       'general.cedulaAbogado': { required: nuevoDocumento.general.tieneAbogado },
       'general.correoAbogado': { required: nuevoDocumento.general.tieneAbogado, validate: isValidEmail },
-      'general.domicilioAcreedor': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Alimentos)') }
+      'domicilioAcreedor': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Alimentos)') }
     }
   };
 
@@ -319,10 +330,13 @@ export default function FormDemandaFamiliar({
 
       setNuevoDocumento(prevState => ({
         ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: domicilioGeneralSeleccionado === '1' ? value : domicilioGeneralSeleccionado === '2' ? value : domicilioGeneralSeleccionado === '3' ? "" : ""
-        }
+        ultimoDomicilioFamiliar: domicilioGeneralSeleccionado === '1'
+          ? value
+          : domicilioGeneralSeleccionado === '2'
+          ? value
+          : domicilioGeneralSeleccionado === '3'
+          ? ""
+          : ""
       }));
 
     }
@@ -381,10 +395,13 @@ export default function FormDemandaFamiliar({
     setGeneralDomicilioSeleccionado(value);
     setNuevoDocumento(prevState => ({
       ...prevState,
-      general: {
-        ...prevState.general,
-        domicilio: value === '1' ? prevState.actor.domicilio : value === '2' ? prevState.demandado.domicilio : value === '3' ? "" : ""
-      }
+      ultimoDomicilioFamiliar: value === '1'
+        ? prevState.actor.domicilio
+        : value === '2'
+        ? prevState.demandado.domicilio
+        : value === '3'
+        ? ""
+        : ""
     }));
 
   }
@@ -736,28 +753,28 @@ export default function FormDemandaFamiliar({
 
                   <TextField
                     label="Domicilio"
-                    name="general.domicilio"
+                    name="ultimoDomicilioFamiliar"
                     onChange={handleInputChange}
                     fullWidth
-                    value={nuevoDocumento.general.domicilio}
+                    value={nuevoDocumento.ultimoDomicilioFamiliar}
                     InputProps={{
                       readOnly: (domicilioGeneralSeleccionado !== 3 && isPreviewDemanda) || isPreviewDemanda,
                     }}
-                    error={!!errors["general.domicilio"]}
-                    helperText={errors["general.domicilio"] || ''}
+                    error={!!errors["ultimoDomicilioFamiliar"]}
+                    helperText={errors["ultimoDomicilioFamiliar"] || ''}
                   />
 
                   {nuevoDocumento.general.tiposJuicios.some(item => item.nombre === "Familiar Oralidad (Alimentos)") && (
                     <TextField
                       sx={{ mt: 2 }}
                       label="Domicilio acreedor"
-                      name="general.domicilioAcreedor"
+                      name="domicilioAcreedor"
                       onChange={handleInputChange}
                       fullWidth
-                      value={nuevoDocumento.general.domicilioAcreedor}
+                      value={nuevoDocumento.domicilioAcreedor}
                       disabled={data || isPreviewDemanda}
-                      error={!!errors["general.domicilioAcreedor"]}
-                      helperText={errors["general.domicilioAcreedor"] || ''}
+                      error={!!errors["domicilioAcreedor"]}
+                      helperText={errors["domicilioAcreedor"] || ''}
                     />
                   )}
                 </Grid>

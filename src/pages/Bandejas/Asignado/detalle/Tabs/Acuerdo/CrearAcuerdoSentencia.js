@@ -15,6 +15,7 @@ const CrearAcuerdo = () => {
 
     const location = useLocation();
     const { item, isSentencia, data, isDisabled  } = location.state || {};
+    const returnFrom = location.state?.from || "/api/bandeja/asignados";
     
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
@@ -224,7 +225,7 @@ const CrearAcuerdo = () => {
                 response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} publicada con éxito`);
                 navigate('/api/bandeja/expediente', {
-                    state: { item: item, tabnav: 2, from: location.pathname }
+                    state: { carpetaId: item?.carpetaId, tabnav: 2, from: returnFrom }
                 })
 
             } else if (isAcuerdo ? formdata.acuerdo.acuerdoId : formdata.acuerdo.sentenciaId) {
@@ -325,7 +326,7 @@ const CrearAcuerdo = () => {
             })
         }else{
             navigate('/api/bandeja/expediente', {
-                state: { item: item, tabnav: 2, from: location.pathname }
+                state: { carpetaId: item?.carpetaId, tabnav: 2, from: returnFrom }
             })
         }
     }

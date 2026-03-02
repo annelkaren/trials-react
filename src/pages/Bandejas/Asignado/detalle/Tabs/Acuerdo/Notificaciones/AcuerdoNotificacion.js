@@ -11,7 +11,8 @@ import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
 
 const AcuerdoNotificacion = () => {
     const location = useLocation();
-    const { item, data } = location.state || {};
+    const { item, data, from } = location.state || {};
+    const returnFrom = from || "/api/bandeja/asignados";
     const { showSnackbar } = useSnackbar();
     const [notificarA, setNotificarA] = useState("");
     const [especificar, setEspecificar] = useState(false);
@@ -85,7 +86,7 @@ const AcuerdoNotificacion = () => {
 
     const accion2 = () => {
         navigate('/api/bandeja/expediente', {
-            state: { item: item, tabnav: 2, from: location.pathname }
+            state: { carpetaId: item?.carpetaId, tabnav: 2, from: returnFrom }
         })
     }
 
