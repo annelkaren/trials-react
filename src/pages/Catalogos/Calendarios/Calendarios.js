@@ -141,6 +141,8 @@ const Calendarios = () => {
         calendarios: selectedCalendarios.join('-'),
       };
 
+      
+
       await createPeriodos(record);
       showSnackbar(`Periodo registrado con exito`, 'success');
       setStartDate(null);
@@ -156,9 +158,8 @@ const Calendarios = () => {
 
   const fetchEventosGenerales = async () => {
     try {
-      const pageable = { page: 0, size: 10 };
-      const data = await getEventosGenerales(pageable);
-      setEventosGenerales(data.content);
+      const data = await getEventosGenerales();
+      setEventosGenerales(data);
     } catch (error) {
       console.error("Error al cargar eventos generales:", error);
     }
@@ -166,9 +167,8 @@ const Calendarios = () => {
 
   const fetchEventosOficialiaComun = async () => {
     try {
-      const pageable = { page: 0, size: 10 };
-      const data = await getEventosOficialiaComun(pageable);
-      setEventosOficialiaComun(data.content);
+      const data = await getEventosOficialiaComun();
+      setEventosOficialiaComun(data);
     } catch (error) {
       console.error("Error al cargar eventos de oficialia comun:", error);
     }

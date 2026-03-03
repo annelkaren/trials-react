@@ -24,11 +24,11 @@ const Salas = () => {
   const { showSnackbar } = useSnackbar();
 
   const navigate = useNavigate();
-  const loadSalas = async () => {
+  const loadSalas = async (key = searchQuery) => {
     setLoading(true);
 
     try {
-      const salasData = await fetchSalas(page, rowsPerPage, '', searchQuery);
+      const salasData = await fetchSalas(page, rowsPerPage, '', key);
       setSalas(salasData.content);
       setPageable(salasData.page)
     } catch (error) {
@@ -66,9 +66,10 @@ const Salas = () => {
   const handleCloseDialog = () => setDialogOpen(false);
   const handleSearchChange = (event) => setSearchQuery(event.target.value);
 
-  const handleRefresh = (item) => {
+  const handleRefresh = () => {
     setSearchQuery("");
-    loadSalas();
+    setPage(0);
+    loadSalas("");
   };
 
   const handleEditSalas = (sala) => {
@@ -77,7 +78,8 @@ const Salas = () => {
 
   const handleSearchKeyDown = (event) => {
     if (event.key === 'Enter') {
-      loadSalas();
+      setPage(0);
+      loadSalas(searchQuery);
     }
   };
 
