@@ -2,14 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { IconButton, Stack } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import AddIcon from "@mui/icons-material/Add";
+import { useNavigate } from "react-router-dom";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import NotificacionSalaModal from "../../../components/Modal/NotificacionSalaModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import {
-  createNotificacionSala,
   downloadNotificacionSalaArchivo,
+  fetchNotificacionSalaDetalle,
   fetchNotificacionesSala,
-} from "../../../shared/services/DigitalizacionService";
+} from "../../../shared/services/NotificacionesSalaService";
 
 const formatDate = (dateValue) => {
   if (!dateValue) return "No disponible";
@@ -19,12 +20,12 @@ const formatDate = (dateValue) => {
 
 const NotificacionesSala = () => {
   const { showSnackbar } = useSnackbar();
+  const navigate = useNavigate();
 
   const [rows, setRows] = useState([]);
   const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [errorFetch, setErrorFetch] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
@@ -33,7 +34,6 @@ const NotificacionesSala = () => {
   const [q, setQ] = useState("");
 
   const [openModal, setOpenModal] = useState(false);
-  const [modalMode, setModalMode] = useState("create");
   const [selectedNotificacion, setSelectedNotificacion] = useState(null);
 
   const serverFiltersFromGrid = useMemo(() => {
@@ -72,34 +72,22 @@ const NotificacionesSala = () => {
     loadData();
   }, [loadData]);
 
-  const openCreateModal = () => {
-    setSelectedNotificacion(null);
-    setModalMode("create");
-    setOpenModal(true);
+  const openCreateView = () => {
+    navigate("/api/bandeja/notificaciones/sala/crear");
   };
 
-  const openDetalleModal = (row) => {
-    setSelectedNotificacion(row);
-    setModalMode("detail");
-    setOpenModal(true);
+  const openDetalleModal = async (row) => {
+    try {
+      const detalle = await fetchNotificacionSalaDetalle(row.idNotificacionSala || row.id);
+      setSelectedNotificacion(detalle);
+      setOpenModal(true);
+    } catch (error) {
+      showSnackbar("No se pudo cargar el detalle de la notificacion.", "error");
+    }
   };
 
   const closeModal = () => {
     setOpenModal(false);
-  };
-
-  const handleCreateNotificacion = async (payload) => {
-    setSubmitting(true);
-    try {
-      await createNotificacionSala(payload);
-      showSnackbar("Notificacion enviada correctamente.", "success");
-      closeModal();
-      await loadData();
-    } catch (error) {
-      showSnackbar("No se pudo enviar la notificacion.", "error");
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   const handleDownloadArchivo = async (notificacion) => {
@@ -121,10 +109,11 @@ const NotificacionesSala = () => {
   };
 
   const columns = [
-    { field: "numeroExpediente", headerName: "Numero de expediente", flex: 1.2 },
+    { field: "numeroExpediente", headerName: "Numero de toca", flex: 1.2 },
+    { field: "nombreSala", headerName: "Nombre de sala", flex: 1 },
     { field: "tipoSala", headerName: "Tipo de sala", flex: 1 },
-    { field: "nombreDestinatario", headerName: "Destinatario", flex: 1.2 },
-    { field: "correoElectronico", headerName: "Correo", flex: 1.2 },
+    { field: "resumenDestinatarios", headerName: "Destinatarios", flex: 1.3 },
+    { field: "totalDestinatarios", headerName: "Total", width: 120 },
     {
       field: "fechaEnvio",
       headerName: "Fecha de envio",
@@ -162,7 +151,7 @@ const NotificacionesSala = () => {
       key: "crear-notificacion",
       label: "Crear notificacion",
       icon: <AddIcon />,
-      onClick: openCreateModal,
+      onClick: openCreateView,
     },
   ];
 
@@ -191,12 +180,9 @@ const NotificacionesSala = () => {
 
       <NotificacionSalaModal
         open={openModal}
-        mode={modalMode}
         data={selectedNotificacion}
         onClose={closeModal}
-        onSubmit={handleCreateNotificacion}
         onDownload={handleDownloadArchivo}
-        submitting={submitting}
       />
     </Stack>
   );

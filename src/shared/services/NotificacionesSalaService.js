@@ -3,12 +3,12 @@ import axios from "api/axiosConfig";
 const BASE_URL = `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/workflow/notificacionesSalas`;
 
 const SORT_FIELD_MAP = {
-  numeroExpediente: "numeroExpediente",
+  numeroExpediente: "toca",
+  nombreSala: "nombreSala",
   tipoSala: "tipoSala",
-  nombreDestinatario: "nombreDestinatario",
-  correoElectronico: "correoElectronico",
   fechaEnvio: "fechaEnvio",
   fechaTermino: "fechaTermino",
+  totalDestinatarios: "id",
 };
 
 export const createNotificacionSala = async (payload) => {
@@ -18,6 +18,11 @@ export const createNotificacionSala = async (payload) => {
     },
   });
 
+  return data;
+};
+
+export const fetchNotificacionSalaDetalle = async (idNotificacionSala) => {
+  const { data } = await axios.get(`${BASE_URL}/${idNotificacionSala}`);
   return data;
 };
 
@@ -61,8 +66,8 @@ export const fetchNotificacionesSala = async ({
   if (tipoSala) params.set("tipoSala", tipoSala);
   if (nombreDestinatario) params.set("nombreDestinatario", nombreDestinatario);
   if (correoElectronico) params.set("correoElectronico", correoElectronico);
-  if (fechaEnvio) params.set("fechaEnvio", fechaEnvio);
-  if (fechaTermino) params.set("fechaTermino", fechaTermino);
+  if (fechaEnvio) params.set("fechaEnvioFrom", fechaEnvio);
+  if (fechaTermino) params.set("fechaTerminoFrom", fechaTermino);
   if (q) params.set("q", q);
 
   const { data } = await axios.get(`${BASE_URL}/?${params.toString()}`);

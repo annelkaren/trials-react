@@ -88,6 +88,7 @@ import Historico from '../../pages/Bandejas/ArchivoJudicial/Historico/Historico'
 import ArchivoJudicialRecibidos from '../../pages/Bandejas/ArchivoJudicial/Recibidos/Recibidos';
 import ArchivoJudicialSolicitudes from '../../pages/Bandejas/ArchivoJudicial/Solicitudes/Solicitudes';
 import NotificacionesSala from 'pages/Bandejas/NotificacionesSala/NotificacionesSala';
+import CrearNotificacionSala from 'pages/Bandejas/NotificacionesSala/CrearNotificacionSala';
 
 const router = createBrowserRouter([
   {
@@ -798,6 +799,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <NotificacionesSala />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/notificaciones/sala/crear',
+        element: (
+          <ProtectedRoute>
+            <CrearNotificacionSala />
           </ProtectedRoute>
         )
       }
