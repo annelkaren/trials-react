@@ -3,6 +3,7 @@ import { Box, Button, Grid, IconButton, Paper, Stack, TextField, Typography } fr
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { Editor } from "@tinymce/tinymce-react";
 import { useNavigate } from "react-router-dom";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { createNotificacionSala } from "../../../shared/services/NotificacionesSalaService";
@@ -26,6 +27,7 @@ const CrearNotificacionSala = () => {
     nombreSala: "",
     tipoSala: "",
     fechaTermino: "",
+    contenidoCorreo: "",
     archivo: null,
     destinatarios: [{ ...emptyDestinatario }],
   });
@@ -84,6 +86,7 @@ const CrearNotificacionSala = () => {
     if (!formData.toca.trim()) nextErrors.toca = "Numero de expediente obligatorio.";
     if (!formData.nombreSala.trim()) nextErrors.nombreSala = "Nombre de sala obligatorio.";
     if (!formData.tipoSala.trim()) nextErrors.tipoSala = "Tipo de sala obligatorio.";
+    if (isEditorContentEmpty(formData.contenidoCorreo)) nextErrors.contenidoCorreo = "Contenido del correo obligatorio.";
     if (!formData.archivo) nextErrors.archivo = "Archivo obligatorio.";
 
     if (!Array.isArray(formData.destinatarios) || formData.destinatarios.length === 0) {
@@ -120,6 +123,7 @@ const CrearNotificacionSala = () => {
       nombreSala: formData.nombreSala.trim(),
       tipoSala: formData.tipoSala.trim(),
       fechaTermino: formData.fechaTermino || null,
+      contenidoCorreo: formData.contenidoCorreo,
       destinatarios: formData.destinatarios.map((destinatario) => ({
         nombreDestinatario: destinatario.nombreDestinatario.trim(),
         correoElectronico: destinatario.correoElectronico.trim(),
@@ -224,6 +228,41 @@ const CrearNotificacionSala = () => {
         </Paper>
 
         <Paper sx={{ p: 2 }}>
+          <Typography variant="subtitle1" sx={{ mb: 2 }}>
+            Contenido del correo
+          </Typography>
+          <Editor
+            apiKey="zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589"
+            value={formData.contenidoCorreo}
+            onEditorChange={(newValue) => {
+              setFormData((prev) => ({ ...prev, contenidoCorreo: newValue }));
+              setErrors((prev) => ({ ...prev, contenidoCorreo: undefined }));
+            }}
+            init={{
+              height: 360,
+              width: "100%",
+              menubar: "edit insert view format table",
+              language: "es",
+              plugins: [
+                "advlist", "autolink", "lists", "link", "image", "charmap",
+                "preview", "print",
+                "anchor", "searchreplace", "visualblocks", "code", "fullscreen",
+                "insertdatetime", "media", "table", "help", "wordcount"
+              ],
+              toolbar:
+                "undo redo | print preview | blocks | bold italic forecolor | " +
+                "alignleft aligncenter alignright alignjustify | " +
+                "bullist numlist outdent indent | removeformat",
+              statusbar: false,
+              content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }"
+            }}
+          />
+          <Typography variant="body2" color={errors.contenidoCorreo ? "error" : "text.secondary"} sx={{ mt: 1 }}>
+            {errors.contenidoCorreo || "Este contenido HTML se enviara como cuerpo del correo."}
+          </Typography>
+        </Paper>
+
+        <Paper sx={{ p: 2 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
             <Typography variant="subtitle1">Destinatarios</Typography>
             <Button variant="outlined" startIcon={<AddCircleOutlineIcon />} onClick={addDestinatario}>
@@ -304,3 +343,12 @@ const CrearNotificacionSala = () => {
 };
 
 export default CrearNotificacionSala;
+
+function isEditorContentEmpty(html) {
+  if (!html) return true;
+  const plainText = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .trim();
+  return plainText.length === 0;
+}
