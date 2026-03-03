@@ -4,11 +4,8 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import AddIcon from "@mui/icons-material/Add";
 import { useNavigate } from "react-router-dom";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
-import NotificacionSalaModal from "../../../components/Modal/NotificacionSalaModal";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import {
-  downloadNotificacionSalaArchivo,
-  fetchNotificacionSalaDetalle,
   fetchNotificacionesSala,
 } from "../../../shared/services/NotificacionesSalaService";
 
@@ -32,9 +29,6 @@ const NotificacionesSala = () => {
   const [sortModel, setSortModel] = useState([]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
-
-  const [openModal, setOpenModal] = useState(false);
-  const [selectedNotificacion, setSelectedNotificacion] = useState(null);
 
   const serverFiltersFromGrid = useMemo(() => {
     const out = {};
@@ -76,36 +70,9 @@ const NotificacionesSala = () => {
     navigate("/api/bandeja/notificaciones/sala/crear");
   };
 
-  const openDetalleModal = async (row) => {
-    try {
-      const detalle = await fetchNotificacionSalaDetalle(row.idNotificacionSala || row.id);
-      setSelectedNotificacion(detalle);
-      setOpenModal(true);
-    } catch (error) {
-      showSnackbar("No se pudo cargar el detalle de la notificacion.", "error");
-    }
-  };
-
-  const closeModal = () => {
-    setOpenModal(false);
-  };
-
-  const handleDownloadArchivo = async (notificacion) => {
-    try {
-      const file = await downloadNotificacionSalaArchivo(notificacion.idNotificacionSala || notificacion.id);
-      const fileName = notificacion.nombreArchivo || "notificacion_sala_adjunto";
-
-      const url = window.URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      showSnackbar("No se pudo descargar el archivo.", "error");
-    }
+  const openDetalleView = (row) => {
+    const id = row.idNotificacionSala || row.id;
+    navigate(`/api/bandeja/notificaciones/sala/detalle/${id}`);
   };
 
   const columns = [
@@ -136,7 +103,7 @@ const NotificacionesSala = () => {
         <IconButton
           onClick={(event) => {
             event.stopPropagation();
-            openDetalleModal(params.row);
+            openDetalleView(params.row);
           }}
           title="Ver detalle"
         >
@@ -176,13 +143,6 @@ const NotificacionesSala = () => {
         setFilterModel={setFilterModel}
         columns={columns}
         actionsTopBar={actionsTopBar}
-      />
-
-      <NotificacionSalaModal
-        open={openModal}
-        data={selectedNotificacion}
-        onClose={closeModal}
-        onDownload={handleDownloadArchivo}
       />
     </Stack>
   );

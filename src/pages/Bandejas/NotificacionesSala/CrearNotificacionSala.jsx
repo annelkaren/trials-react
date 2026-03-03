@@ -1,12 +1,17 @@
-import { useMemo, useState } from "react";
-import { Box, Button, Grid, IconButton, Paper, Stack, TextField, Typography } from "@mui/material";
+import { useEffect, useMemo, useState } from "react";
+import { Box, Button, CircularProgress, Grid, IconButton, Paper, Stack, TextField, Typography } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import DownloadIcon from "@mui/icons-material/Download";
 import { Editor } from "@tinymce/tinymce-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { createNotificacionSala } from "../../../shared/services/NotificacionesSalaService";
+import {
+  createNotificacionSala,
+  downloadNotificacionSalaArchivo,
+  fetchNotificacionSalaDetalle,
+} from "../../../shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -19,9 +24,13 @@ const emptyDestinatario = {
 
 const CrearNotificacionSala = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
   const { showSnackbar } = useSnackbar();
+  const isDetail = Boolean(id);
 
   const [submitting, setSubmitting] = useState(false);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [detalle, setDetalle] = useState(null);
   const [formData, setFormData] = useState({
     toca: "",
     nombreSala: "",
@@ -40,13 +49,48 @@ const CrearNotificacionSala = () => {
 
   const goBack = () => navigate("/api/bandeja/notificaciones/sala");
 
+  useEffect(() => {
+    const loadDetalle = async () => {
+      if (!isDetail) return;
+      setLoadingDetail(true);
+      try {
+        const data = await fetchNotificacionSalaDetalle(id);
+        setDetalle(data);
+        setFormData({
+          toca: data?.toca || "",
+          nombreSala: data?.nombreSala || "",
+          tipoSala: data?.tipoSala || "",
+          fechaTermino: toDateInputValue(data?.fechaTermino),
+          contenidoCorreo: data?.contenidoCorreo || "",
+          archivo: null,
+          destinatarios: Array.isArray(data?.destinatarios) && data.destinatarios.length > 0
+            ? data.destinatarios.map((d) => ({
+                nombreDestinatario: d.nombreDestinatario || "",
+                correoElectronico: d.correoElectronico || "",
+                tipoParte: d.tipoParte || "",
+              }))
+            : [{ ...emptyDestinatario }],
+        });
+      } catch (error) {
+        showSnackbar("No se pudo cargar el detalle de la notificacion.", "error");
+        goBack();
+      } finally {
+        setLoadingDetail(false);
+      }
+    };
+
+    loadDetalle();
+  }, [id, isDetail]);
+
   const handleChange = (field) => (event) => {
+    if (isDetail) return;
     const value = event.target.value;
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
   const handleDestinatarioChange = (index, field) => (event) => {
+    if (isDetail) return;
     const value = event.target.value;
     setFormData((prev) => {
       const next = [...prev.destinatarios];
@@ -57,10 +101,12 @@ const CrearNotificacionSala = () => {
   };
 
   const addDestinatario = () => {
+    if (isDetail) return;
     setFormData((prev) => ({ ...prev, destinatarios: [...prev.destinatarios, { ...emptyDestinatario }] }));
   };
 
   const removeDestinatario = (index) => {
+    if (isDetail) return;
     setFormData((prev) => {
       if (prev.destinatarios.length === 1) return prev;
       return {
@@ -71,6 +117,7 @@ const CrearNotificacionSala = () => {
   };
 
   const handleFileChange = (event) => {
+    if (isDetail) return;
     const file = event.target.files?.[0] || null;
     if (file && file.size > MAX_FILE_SIZE) {
       setErrors((prev) => ({ ...prev, archivo: "El archivo no debe exceder 50 MB." }));
@@ -79,6 +126,27 @@ const CrearNotificacionSala = () => {
     }
     setFormData((prev) => ({ ...prev, archivo: file }));
     setErrors((prev) => ({ ...prev, archivo: undefined }));
+  };
+
+  const handleDownloadArchivo = async () => {
+    const notificacionId = detalle?.idNotificacionSala || id;
+    if (!notificacionId) return;
+
+    try {
+      const file = await downloadNotificacionSalaArchivo(notificacionId);
+      const fileName = detalle?.nombreArchivo || "notificacion_sala_adjunto";
+
+      const url = window.URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      showSnackbar("No se pudo descargar el archivo.", "error");
+    }
   };
 
   const validate = () => {
@@ -111,6 +179,8 @@ const CrearNotificacionSala = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isDetail) return;
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -119,7 +189,7 @@ const CrearNotificacionSala = () => {
     }
 
     const payloadJson = {
-      numeroExpediente: formData.toca.trim(),
+      toca: formData.toca.trim(),
       nombreSala: formData.nombreSala.trim(),
       tipoSala: formData.tipoSala.trim(),
       fechaTermino: formData.fechaTermino || null,
@@ -150,6 +220,14 @@ const CrearNotificacionSala = () => {
     }
   };
 
+  if (loadingDetail) {
+    return (
+      <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 280 }}>
+        <CircularProgress />
+      </Stack>
+    );
+  }
+
   return (
     <Box component="form" onSubmit={handleSubmit}>
       <Stack spacing={2}>
@@ -157,7 +235,9 @@ const CrearNotificacionSala = () => {
           <Button variant="text" startIcon={<ArrowBackIcon />} onClick={goBack}>
             Regresar
           </Button>
-          <Typography variant="h6">Crear notificacion de sala</Typography>
+          <Typography variant="h6">
+            {isDetail ? "Detalle de notificacion de sala" : "Crear notificacion de sala"}
+          </Typography>
         </Stack>
 
         <Paper sx={{ p: 2 }}>
@@ -174,6 +254,7 @@ const CrearNotificacionSala = () => {
                 onChange={handleChange("toca")}
                 error={Boolean(errors.toca)}
                 helperText={errors.toca}
+                InputProps={{ readOnly: isDetail }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
@@ -185,6 +266,7 @@ const CrearNotificacionSala = () => {
                 onChange={handleChange("nombreSala")}
                 error={Boolean(errors.nombreSala)}
                 helperText={errors.nombreSala}
+                InputProps={{ readOnly: isDetail }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
@@ -196,6 +278,7 @@ const CrearNotificacionSala = () => {
                 onChange={handleChange("tipoSala")}
                 error={Boolean(errors.tipoSala)}
                 helperText={errors.tipoSala}
+                InputProps={{ readOnly: isDetail }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
@@ -206,18 +289,34 @@ const CrearNotificacionSala = () => {
                 value={formData.fechaTermino}
                 onChange={handleChange("fechaTermino")}
                 InputLabelProps={{ shrink: true }}
+                InputProps={{ readOnly: isDetail }}
               />
             </Grid>
             <Grid item xs={12} md={8}>
-              <Button variant="outlined" component="label" fullWidth sx={{ height: "56px" }}>
-                {formData.archivo ? "Cambiar archivo" : "Adjuntar archivo"}
-                <input type="file" hidden onChange={handleFileChange} />
-              </Button>
-              <Typography variant="body2" color={errors.archivo ? "error" : "text.secondary"} sx={{ mt: 1 }}>
-                {errors.archivo || formData.archivo?.name || "Adjunta un archivo (maximo 50 MB)."}
-              </Typography>
+              {isDetail ? (
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Typography variant="body2" color="text.secondary">
+                    {detalle?.nombreArchivo || "Sin archivo adjunto"}
+                  </Typography>
+                  {!!detalle?.idNotificacionSala && (
+                    <Button variant="outlined" startIcon={<DownloadIcon />} onClick={handleDownloadArchivo}>
+                      Descargar archivo
+                    </Button>
+                  )}
+                </Stack>
+              ) : (
+                <>
+                  <Button variant="outlined" component="label" fullWidth sx={{ height: "56px" }}>
+                    {formData.archivo ? "Cambiar archivo" : "Adjuntar archivo"}
+                    <input type="file" hidden onChange={handleFileChange} />
+                  </Button>
+                  <Typography variant="body2" color={errors.archivo ? "error" : "text.secondary"} sx={{ mt: 1 }}>
+                    {errors.archivo || formData.archivo?.name || "Adjunta un archivo (maximo 50 MB)."}
+                  </Typography>
+                </>
+              )}
             </Grid>
-            {previewUrl && (
+            {!isDetail && previewUrl && (
               <Grid item xs={12}>
                 <Box sx={{ border: "1px solid #ddd", borderRadius: 1, overflow: "hidden", height: 280 }}>
                   <iframe title="Vista previa" src={previewUrl} width="100%" height="100%" />
@@ -228,13 +327,89 @@ const CrearNotificacionSala = () => {
         </Paper>
 
         <Paper sx={{ p: 2 }}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+            <Typography variant="subtitle1">Destinatarios</Typography>
+            {!isDetail && (
+              <Button variant="outlined" startIcon={<AddCircleOutlineIcon />} onClick={addDestinatario}>
+                Agregar destinatario
+              </Button>
+            )}
+          </Stack>
+
+          {!!errors.destinatarios && (
+            <Typography color="error" sx={{ mb: 1 }}>
+              {errors.destinatarios}
+            </Typography>
+          )}
+
+          <Stack spacing={2}>
+            {formData.destinatarios.map((destinatario, index) => (
+              <Paper key={`destinatario-${index}`} variant="outlined" sx={{ p: 2 }}>
+                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+                  <Typography variant="body1">Destinatario {index + 1}</Typography>
+                  {!isDetail && (
+                    <IconButton
+                      onClick={() => removeDestinatario(index)}
+                      disabled={formData.destinatarios.length === 1}
+                    >
+                      <DeleteOutlineIcon />
+                    </IconButton>
+                  )}
+                </Stack>
+
+                <Grid container spacing={2}>
+                  <Grid item xs={12} md={4}>
+                    <TextField
+                      fullWidth
+                      required
+                      label="Nombre destinatario"
+                      value={destinatario.nombreDestinatario}
+                      onChange={handleDestinatarioChange(index, "nombreDestinatario")}
+                      error={Boolean(errors[`destinatario_${index}_nombreDestinatario`])}
+                      helperText={errors[`destinatario_${index}_nombreDestinatario`]}
+                      InputProps={{ readOnly: isDetail }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={4}>
+                    <TextField
+                      fullWidth
+                      required
+                      label="Correo electronico"
+                      value={destinatario.correoElectronico}
+                      onChange={handleDestinatarioChange(index, "correoElectronico")}
+                      error={Boolean(errors[`destinatario_${index}_correoElectronico`])}
+                      helperText={errors[`destinatario_${index}_correoElectronico`]}
+                      InputProps={{ readOnly: isDetail }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={4}>
+                    <TextField
+                      fullWidth
+                      required
+                      label="Tipo de parte"
+                      value={destinatario.tipoParte}
+                      onChange={handleDestinatarioChange(index, "tipoParte")}
+                      error={Boolean(errors[`destinatario_${index}_tipoParte`])}
+                      helperText={errors[`destinatario_${index}_tipoParte`]}
+                      InputProps={{ readOnly: isDetail }}
+                    />
+                  </Grid>
+                </Grid>
+              </Paper>
+            ))}
+          </Stack>
+        </Paper>
+
+        <Paper sx={{ p: 2 }}>
           <Typography variant="subtitle1" sx={{ mb: 2 }}>
             Contenido del correo
           </Typography>
           <Editor
             apiKey="zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589"
             value={formData.contenidoCorreo}
+            disabled={isDetail}
             onEditorChange={(newValue) => {
+              if (isDetail) return;
               setFormData((prev) => ({ ...prev, contenidoCorreo: newValue }));
               setErrors((prev) => ({ ...prev, contenidoCorreo: undefined }));
             }}
@@ -262,80 +437,15 @@ const CrearNotificacionSala = () => {
           </Typography>
         </Paper>
 
-        <Paper sx={{ p: 2 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-            <Typography variant="subtitle1">Destinatarios</Typography>
-            <Button variant="outlined" startIcon={<AddCircleOutlineIcon />} onClick={addDestinatario}>
-              Agregar destinatario
-            </Button>
-          </Stack>
-
-          {!!errors.destinatarios && (
-            <Typography color="error" sx={{ mb: 1 }}>
-              {errors.destinatarios}
-            </Typography>
-          )}
-
-          <Stack spacing={2}>
-            {formData.destinatarios.map((destinatario, index) => (
-              <Paper key={`destinatario-${index}`} variant="outlined" sx={{ p: 2 }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                  <Typography variant="body1">Destinatario {index + 1}</Typography>
-                  <IconButton
-                    onClick={() => removeDestinatario(index)}
-                    disabled={formData.destinatarios.length === 1}
-                  >
-                    <DeleteOutlineIcon />
-                  </IconButton>
-                </Stack>
-
-                <Grid container spacing={2}>
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      required
-                      label="Nombre destinatario"
-                      value={destinatario.nombreDestinatario}
-                      onChange={handleDestinatarioChange(index, "nombreDestinatario")}
-                      error={Boolean(errors[`destinatario_${index}_nombreDestinatario`])}
-                      helperText={errors[`destinatario_${index}_nombreDestinatario`]}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      required
-                      label="Correo electronico"
-                      value={destinatario.correoElectronico}
-                      onChange={handleDestinatarioChange(index, "correoElectronico")}
-                      error={Boolean(errors[`destinatario_${index}_correoElectronico`])}
-                      helperText={errors[`destinatario_${index}_correoElectronico`]}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      required
-                      label="Tipo de parte"
-                      value={destinatario.tipoParte}
-                      onChange={handleDestinatarioChange(index, "tipoParte")}
-                      error={Boolean(errors[`destinatario_${index}_tipoParte`])}
-                      helperText={errors[`destinatario_${index}_tipoParte`]}
-                    />
-                  </Grid>
-                </Grid>
-              </Paper>
-            ))}
-          </Stack>
-        </Paper>
-
         <Stack direction="row" justifyContent="flex-end" spacing={1}>
           <Button variant="outlined" onClick={goBack} disabled={submitting}>
-            Cancelar
+            {isDetail ? "Cerrar" : "Cancelar"}
           </Button>
-          <Button type="submit" variant="contained" disabled={submitting}>
-            {submitting ? "Guardando..." : "Crear notificacion"}
-          </Button>
+          {!isDetail && (
+            <Button type="submit" variant="contained" disabled={submitting}>
+              {submitting ? "Guardando..." : "Crear notificacion"}
+            </Button>
+          )}
         </Stack>
       </Stack>
     </Box>
@@ -351,4 +461,11 @@ function isEditorContentEmpty(html) {
     .replace(/&nbsp;/gi, " ")
     .trim();
   return plainText.length === 0;
+}
+
+function toDateInputValue(dateValue) {
+  if (!dateValue) return "";
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString().slice(0, 10);
 }

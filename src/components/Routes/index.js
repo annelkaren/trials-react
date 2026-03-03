@@ -809,6 +809,14 @@ const router = createBrowserRouter([
             <CrearNotificacionSala />
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/bandeja/notificaciones/sala/detalle/:id',
+        element: (
+          <ProtectedRoute>
+            <CrearNotificacionSala />
+          </ProtectedRoute>
+        )
       }
     ],
   },
