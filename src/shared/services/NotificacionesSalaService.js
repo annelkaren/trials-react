@@ -33,6 +33,16 @@ export const downloadNotificacionSalaArchivo = async (idNotificacionSala) => {
   return data;
 };
 
+export const downloadAcuseNotificacionSala = async (idNotificacionSalaDestinatario) => {
+  const { data } = await axios.get(
+    `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/acuse`,
+    {
+      responseType: "blob",
+    }
+  );
+  return data;
+};
+
 export const fetchNotificacionesSala = async ({
   page = 0,
   pageSize = 25,

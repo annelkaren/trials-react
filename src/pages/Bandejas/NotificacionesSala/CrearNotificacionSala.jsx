@@ -7,8 +7,10 @@ import DownloadIcon from "@mui/icons-material/Download";
 import { Editor } from "@tinymce/tinymce-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "../../../shared/Util";
 import {
   createNotificacionSala,
+  downloadAcuseNotificacionSala,
   downloadNotificacionSalaArchivo,
   fetchNotificacionSalaDetalle,
 } from "../../../shared/services/NotificacionesSalaService";
@@ -48,6 +50,11 @@ const CrearNotificacionSala = () => {
   }, [formData.archivo]);
 
   const goBack = () => navigate("/api/bandeja/notificaciones/sala");
+  const formatDate = (dateValue) => {
+  if (!dateValue) return "No disponible";
+  const date = new Date(dateValue);
+  return Number.isNaN(date.getTime()) ? "No disponible" : date.toLocaleString();
+};
 
   useEffect(() => {
     const loadDetalle = async () => {
@@ -65,10 +72,14 @@ const CrearNotificacionSala = () => {
           archivo: null,
           destinatarios: Array.isArray(data?.destinatarios) && data.destinatarios.length > 0
             ? data.destinatarios.map((d) => ({
-                nombreDestinatario: d.nombreDestinatario || "",
-                correoElectronico: d.correoElectronico || "",
-                tipoParte: d.tipoParte || "",
-              }))
+              id: d.id,
+              nombreDestinatario: d.nombreDestinatario || "",
+              correoElectronico: d.correoElectronico || "",
+              tipoParte: d.tipoParte || "",
+              fechaEntrega: d.fechaEntrega ? formatDate(d.fechaEntrega) : null,
+              fechaLectura: d.fechaLectura ? formatDate(d.fechaLectura) : null,
+              fechaVisualizacion: d.fechaVisualizacion ? formatDate(d.fechaVisualizacion) : null
+            }))
             : [{ ...emptyDestinatario }],
         });
       } catch (error) {
@@ -220,6 +231,21 @@ const CrearNotificacionSala = () => {
     }
   };
 
+  const handleDownloadAcuseVisualizacion = async (participante) => {
+    const destinatarioId = participante?.id;
+    if (!destinatarioId) {
+      showSnackbar("No se encontró el id del destinatario para descargar el acuse.", "error");
+      return;
+    }
+
+    try {
+      const acuse = await downloadAcuseNotificacionSala(destinatarioId);
+      downloadPdf(acuse, `${destinatarioId}_acuse_notificacion.pdf`);
+    } catch (error) {
+      showSnackbar("No se pudo descargar el acuse.", "error");
+    }
+  };
+
   if (loadingDetail) {
     return (
       <Stack alignItems="center" justifyContent="center" sx={{ minHeight: 280 }}>
@@ -249,7 +275,7 @@ const CrearNotificacionSala = () => {
               <TextField
                 fullWidth
                 required
-                label="Numero de toca"
+                label="Número de toca"
                 value={formData.toca}
                 onChange={handleChange("toca")}
                 error={Boolean(errors.toca)}
@@ -394,6 +420,41 @@ const CrearNotificacionSala = () => {
                       InputProps={{ readOnly: isDetail }}
                     />
                   </Grid>
+
+                  <Grid item xs={12} md={4}>
+                    <TextField
+                      fullWidth
+                      label="Fecha entrega"
+                      value={destinatario.fechaEntrega}
+                      InputProps={{ readOnly: isDetail }}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} md={4}>
+                    <TextField
+                      fullWidth
+                      label="Fecha Lectura"
+                      value={destinatario.fechaLectura}
+                      InputProps={{ readOnly: isDetail }}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} md={4}>
+                    <TextField
+                      fullWidth
+                      label="Fecha Visualización enlace"
+                      value={destinatario.fechaVisualizacion}
+                      InputProps={{ readOnly: isDetail }}
+                    />
+                  </Grid>
+
+                   <Grid item xs={12} md={4}>
+                    {  destinatario.fechaVisualizacion  && (
+                    <Button variant="outlined" startIcon={<DownloadIcon />} onClick={ () => handleDownloadAcuseVisualizacion(destinatario)  }>
+                      Descargar acuse
+                    </Button>
+                  )}
+                   </Grid>
                 </Grid>
               </Paper>
             ))}
