@@ -1,0 +1,107 @@
+import axios from "api/axiosConfig";
+
+const BASE_URL = `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/workflow/notificacionesSalas`;
+
+const SORT_FIELD_MAP = {
+  numeroExpediente: "toca",
+  nombreSala: "sala.nombre",
+  fechaEnvio: "fechaEnvio",
+  fechaTermino: "fechaTermino",
+  totalDestinatarios: "id",
+};
+
+export const fetchSalasNotificaciones = async () => {
+  const { data } = await axios.get(
+    `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/core/juzgados/salas/active`
+  );
+  return Array.isArray(data) ? data : [];
+};
+
+export const createNotificacionSala = async (payload) => {
+  const { data } = await axios.post(`${BASE_URL}/`, payload, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return data;
+};
+
+export const fetchNotificacionSalaDetalle = async (idNotificacionSala) => {
+  const { data } = await axios.get(`${BASE_URL}/${idNotificacionSala}`);
+  return data;
+};
+
+export const downloadNotificacionSalaArchivo = async (idNotificacionSala) => {
+  const { data } = await axios.get(`${BASE_URL}/${idNotificacionSala}/archivo`, {
+    responseType: "blob",
+  });
+  return data;
+};
+
+export const downloadAcuseNotificacionSala = async (idNotificacionSalaDestinatario) => {
+  const { data } = await axios.get(
+    `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/acuse`,
+    {
+      responseType: "blob",
+    }
+  );
+  return data;
+};
+
+export const fetchNotificacionesSala = async ({
+  page = 0,
+  pageSize = 25,
+  sortModel = [],
+  filters = {},
+}) => {
+  const params = new URLSearchParams();
+
+  params.set("page", page);
+  params.set("size", pageSize);
+
+  if (Array.isArray(sortModel)) {
+    sortModel.forEach(({ field, sort }) => {
+      if (!field || !sort) return;
+      const mapped = SORT_FIELD_MAP[field] || field;
+      params.append("sort", `${mapped},${sort}`);
+    });
+  }
+
+  const {
+    numeroExpediente,
+    salaId,
+    nombreDestinatario,
+    correoElectronico,
+    fechaEnvio,
+    fechaTermino,
+    q,
+  } = filters || {};
+
+  if (numeroExpediente) params.set("numeroExpediente", numeroExpediente);
+  if (salaId) params.set("salaId", salaId);
+  if (nombreDestinatario) params.set("nombreDestinatario", nombreDestinatario);
+  if (correoElectronico) params.set("correoElectronico", correoElectronico);
+  if (fechaEnvio) params.set("fechaEnvioFrom", fechaEnvio);
+  if (fechaTermino) params.set("fechaTerminoFrom", fechaTermino);
+  if (q) params.set("q", q);
+
+  const { data } = await axios.get(`${BASE_URL}/?${params.toString()}`);
+
+  const pageMeta = data?.page || {};
+  const content = Array.isArray(data?.content)
+    ? data.content
+    : Array.isArray(data?.rows)
+      ? data.rows
+      : [];
+
+  return {
+    rows: content.map((item, index) => ({
+      id: item.idNotificacionSala || item.id || `${page}-${index}`,
+      ...item,
+    })),
+    total: pageMeta.totalElements ?? data?.total ?? 0,
+    page: pageMeta.number ?? page,
+    pageSize: pageMeta.size ?? pageSize,
+  };
+};

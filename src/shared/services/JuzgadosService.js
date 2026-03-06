@@ -192,3 +192,16 @@ export const fetchJuzgadoActual = async () => {
         throw new Error('No se pudo obtener el juzgado actual. Por favor, verifica la conexión e intenta de nuevo.');
     }
 };
+
+export const fetchJuzgadosActive = async () => {
+    try {
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/active`, {});
+        if (!response.data) {
+            throw new Error('No se encontraron juzgados activos');
+        }
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener juzgados activos:', error);
+        throw error;
+    }
+};
