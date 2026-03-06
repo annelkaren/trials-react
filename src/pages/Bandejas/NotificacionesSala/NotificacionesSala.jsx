@@ -78,7 +78,6 @@ const NotificacionesSala = () => {
   const columns = [
     { field: "numeroExpediente", headerName: "Numero de toca", flex: 1.2 },
     { field: "nombreSala", headerName: "Nombre de sala", flex: 1 },
-    { field: "tipoSala", headerName: "Tipo de sala", flex: 1 },
     { field: "resumenDestinatarios", headerName: "Destinatarios", flex: 1.3 },
     { field: "totalDestinatarios", headerName: "Total", width: 120 },
     {

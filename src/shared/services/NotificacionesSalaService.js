@@ -4,11 +4,17 @@ const BASE_URL = `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/workflow/not
 
 const SORT_FIELD_MAP = {
   numeroExpediente: "toca",
-  nombreSala: "nombreSala",
-  tipoSala: "tipoSala",
+  nombreSala: "sala.nombre",
   fechaEnvio: "fechaEnvio",
   fechaTermino: "fechaTermino",
   totalDestinatarios: "id",
+};
+
+export const fetchSalasNotificaciones = async () => {
+  const { data } = await axios.get(
+    `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/core/juzgados/salas/active`
+  );
+  return Array.isArray(data) ? data : [];
 };
 
 export const createNotificacionSala = async (payload) => {
@@ -64,7 +70,7 @@ export const fetchNotificacionesSala = async ({
 
   const {
     numeroExpediente,
-    tipoSala,
+    salaId,
     nombreDestinatario,
     correoElectronico,
     fechaEnvio,
@@ -73,7 +79,7 @@ export const fetchNotificacionesSala = async ({
   } = filters || {};
 
   if (numeroExpediente) params.set("numeroExpediente", numeroExpediente);
-  if (tipoSala) params.set("tipoSala", tipoSala);
+  if (salaId) params.set("salaId", salaId);
   if (nombreDestinatario) params.set("nombreDestinatario", nombreDestinatario);
   if (correoElectronico) params.set("correoElectronico", correoElectronico);
   if (fechaEnvio) params.set("fechaEnvioFrom", fechaEnvio);

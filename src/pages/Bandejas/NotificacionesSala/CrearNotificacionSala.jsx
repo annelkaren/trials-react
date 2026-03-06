@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Box, Button, CircularProgress, Grid, IconButton, Paper, Stack, TextField, Typography } from "@mui/material";
+﻿import { useEffect, useMemo, useState } from "react";
+import { Box, Button, CircularProgress, FormControl, Grid, IconButton, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -13,6 +13,7 @@ import {
   downloadAcuseNotificacionSala,
   downloadNotificacionSalaArchivo,
   fetchNotificacionSalaDetalle,
+  fetchSalasNotificaciones,
 } from "../../../shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,13 +36,13 @@ const CrearNotificacionSala = () => {
   const [detalle, setDetalle] = useState(null);
   const [formData, setFormData] = useState({
     toca: "",
-    nombreSala: "",
-    tipoSala: "",
+    salaId: "",
     fechaTermino: "",
     contenidoCorreo: "",
     archivo: null,
     destinatarios: [{ ...emptyDestinatario }],
   });
+  const [salas, setSalas] = useState([]);
   const [errors, setErrors] = useState({});
 
   const previewUrl = useMemo(() => {
@@ -50,11 +51,25 @@ const CrearNotificacionSala = () => {
   }, [formData.archivo]);
 
   const goBack = () => navigate("/api/bandeja/notificaciones/sala");
+
   const formatDate = (dateValue) => {
-  if (!dateValue) return "No disponible";
-  const date = new Date(dateValue);
-  return Number.isNaN(date.getTime()) ? "No disponible" : date.toLocaleString();
-};
+    if (!dateValue) return "No disponible";
+    const date = new Date(dateValue);
+    return Number.isNaN(date.getTime()) ? "No disponible" : date.toLocaleString();
+  };
+
+  useEffect(() => {
+    const loadSalas = async () => {
+      try {
+        const data = await fetchSalasNotificaciones();
+        setSalas(data);
+      } catch (error) {
+        showSnackbar("No se pudo cargar el catalogo de salas.", "error");
+      }
+    };
+
+    loadSalas();
+  }, []);
 
   useEffect(() => {
     const loadDetalle = async () => {
@@ -64,23 +79,23 @@ const CrearNotificacionSala = () => {
         const data = await fetchNotificacionSalaDetalle(id);
         setDetalle(data);
         setFormData({
-          toca: data?.toca || "",
-          nombreSala: data?.nombreSala || "",
-          tipoSala: data?.tipoSala || "",
+          toca: data?.numeroToca || data?.toca || "",
+          salaId: data?.salaId || "",
           fechaTermino: toDateInputValue(data?.fechaTermino),
           contenidoCorreo: data?.contenidoCorreo || "",
           archivo: null,
-          destinatarios: Array.isArray(data?.destinatarios) && data.destinatarios.length > 0
-            ? data.destinatarios.map((d) => ({
-              id: d.id,
-              nombreDestinatario: d.nombreDestinatario || "",
-              correoElectronico: d.correoElectronico || "",
-              tipoParte: d.tipoParte || "",
-              fechaEntrega: d.fechaEntrega ? formatDate(d.fechaEntrega) : null,
-              fechaLectura: d.fechaLectura ? formatDate(d.fechaLectura) : null,
-              fechaVisualizacion: d.fechaVisualizacion ? formatDate(d.fechaVisualizacion) : null
-            }))
-            : [{ ...emptyDestinatario }],
+          destinatarios:
+            Array.isArray(data?.destinatarios) && data.destinatarios.length > 0
+              ? data.destinatarios.map((d) => ({
+                id: d.id,
+                nombreDestinatario: d.nombreDestinatario || "",
+                correoElectronico: d.correoElectronico || "",
+                tipoParte: d.tipoParte || "",
+                fechaEntrega: d.fechaEntrega ? formatDate(d.fechaEntrega) : null,
+                fechaLectura: d.fechaLectura ? formatDate(d.fechaLectura) : null,
+                fechaVisualizacion: d.fechaVisualizacion ? formatDate(d.fechaVisualizacion) : null,
+              }))
+              : [{ ...emptyDestinatario }],
         });
       } catch (error) {
         showSnackbar("No se pudo cargar el detalle de la notificacion.", "error");
@@ -163,8 +178,10 @@ const CrearNotificacionSala = () => {
   const validate = () => {
     const nextErrors = {};
     if (!formData.toca.trim()) nextErrors.toca = "Numero de expediente obligatorio.";
-    if (!formData.nombreSala.trim()) nextErrors.nombreSala = "Nombre de sala obligatorio.";
-    if (!formData.tipoSala.trim()) nextErrors.tipoSala = "Tipo de sala obligatorio.";
+    if (!formData.salaId) nextErrors.salaId = "Sala obligatoria.";
+    if (formData.fechaTermino && formData.fechaTermino > getTodayDateInputValue()) {
+      nextErrors.fechaTermino = "La fecha de termino no puede ser mayor al dia de hoy.";
+    }
     if (isEditorContentEmpty(formData.contenidoCorreo)) nextErrors.contenidoCorreo = "Contenido del correo obligatorio.";
     if (!formData.archivo) nextErrors.archivo = "Archivo obligatorio.";
 
@@ -201,8 +218,7 @@ const CrearNotificacionSala = () => {
 
     const payloadJson = {
       toca: formData.toca.trim(),
-      nombreSala: formData.nombreSala.trim(),
-      tipoSala: formData.tipoSala.trim(),
+      salaId: Number(formData.salaId),
       fechaTermino: formData.fechaTermino || null,
       contenidoCorreo: formData.contenidoCorreo,
       destinatarios: formData.destinatarios.map((destinatario) => ({
@@ -234,7 +250,7 @@ const CrearNotificacionSala = () => {
   const handleDownloadAcuseVisualizacion = async (participante) => {
     const destinatarioId = participante?.id;
     if (!destinatarioId) {
-      showSnackbar("No se encontró el id del destinatario para descargar el acuse.", "error");
+      showSnackbar("No se encontro el id del destinatario para descargar el acuse.", "error");
       return;
     }
 
@@ -275,7 +291,7 @@ const CrearNotificacionSala = () => {
               <TextField
                 fullWidth
                 required
-                label="Número de toca"
+                label="Numero de toca"
                 value={formData.toca}
                 onChange={handleChange("toca")}
                 error={Boolean(errors.toca)}
@@ -284,28 +300,35 @@ const CrearNotificacionSala = () => {
               />
             </Grid>
             <Grid item xs={12} md={4}>
-              <TextField
-                fullWidth
-                required
-                label="Nombre de sala"
-                value={formData.nombreSala}
-                onChange={handleChange("nombreSala")}
-                error={Boolean(errors.nombreSala)}
-                helperText={errors.nombreSala}
-                InputProps={{ readOnly: isDetail }}
-              />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <TextField
-                fullWidth
-                required
-                label="Tipo de sala"
-                value={formData.tipoSala}
-                onChange={handleChange("tipoSala")}
-                error={Boolean(errors.tipoSala)}
-                helperText={errors.tipoSala}
-                InputProps={{ readOnly: isDetail }}
-              />
+              {isDetail ? (
+                <TextField
+                  fullWidth
+                  label="Sala"
+                  value={detalle?.nombreSala || ""}
+                  InputProps={{ readOnly: true }}
+                />
+              ) : (
+                <FormControl fullWidth required error={Boolean(errors.salaId)}>
+                  <InputLabel id="sala-id-label">Sala</InputLabel>
+                  <Select
+                    labelId="sala-id-label"
+                    label="Sala"
+                    value={formData.salaId}
+                    onChange={handleChange("salaId")}
+                  >
+                    {salas.map((sala) => (
+                      <MenuItem key={sala.id} value={sala.id}>
+                        {sala.nombre}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  {errors.salaId && (
+                    <Typography variant="caption" color="error">
+                      {errors.salaId}
+                    </Typography>
+                  )}
+                </FormControl>
+              )}
             </Grid>
             <Grid item xs={12} md={4}>
               <TextField
@@ -314,8 +337,11 @@ const CrearNotificacionSala = () => {
                 label="Fecha de termino"
                 value={formData.fechaTermino}
                 onChange={handleChange("fechaTermino")}
+                error={Boolean(errors.fechaTermino)}
+                helperText={errors.fechaTermino}
                 InputLabelProps={{ shrink: true }}
                 InputProps={{ readOnly: isDetail }}
+                inputProps={{ max: getTodayDateInputValue() }}
               />
             </Grid>
             <Grid item xs={12} md={8}>
@@ -421,40 +447,50 @@ const CrearNotificacionSala = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      label="Fecha entrega"
-                      value={destinatario.fechaEntrega}
-                      InputProps={{ readOnly: isDetail }}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      label="Fecha Lectura"
-                      value={destinatario.fechaLectura}
-                      InputProps={{ readOnly: isDetail }}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      label="Fecha Visualización enlace"
-                      value={destinatario.fechaVisualizacion}
-                      InputProps={{ readOnly: isDetail }}
-                    />
-                  </Grid>
-
-                   <Grid item xs={12} md={4}>
-                    {  destinatario.fechaVisualizacion  && (
-                    <Button variant="outlined" startIcon={<DownloadIcon />} onClick={ () => handleDownloadAcuseVisualizacion(destinatario)  }>
-                      Descargar acuse
-                    </Button>
+                  {isDetail && destinatario.fechaEntrega && (
+                    <Grid item xs={12} md={4}>
+                      <TextField
+                        fullWidth
+                        label="Fecha entrega"
+                        value={destinatario.fechaEntrega}
+                        InputProps={{ readOnly: true }}
+                      />
+                    </Grid>
                   )}
-                   </Grid>
+
+                  {isDetail && destinatario.fechaLectura && (
+                    <Grid item xs={12} md={4}>
+                      <TextField
+                        fullWidth
+                        label="Fecha lectura"
+                        value={destinatario.fechaLectura}
+                        InputProps={{ readOnly: true }}
+                      />
+                    </Grid>
+                  )}
+
+                  {isDetail && destinatario.fechaVisualizacion && (
+                    <Grid item xs={12} md={4}>
+                      <TextField
+                        fullWidth
+                        label="Fecha visualizacion enlace"
+                        value={destinatario.fechaVisualizacion}
+                        InputProps={{ readOnly: true }}
+                      />
+                    </Grid>
+                  )}
+
+                  {isDetail && destinatario.fechaVisualizacion && (
+                    <Grid item xs={12} md={4}>
+                      <Button
+                        variant="outlined"
+                        startIcon={<DownloadIcon />}
+                        onClick={() => handleDownloadAcuseVisualizacion(destinatario)}
+                      >
+                        Descargar acuse
+                      </Button>
+                    </Grid>
+                  )}
                 </Grid>
               </Paper>
             ))}
@@ -483,14 +519,14 @@ const CrearNotificacionSala = () => {
                 "advlist", "autolink", "lists", "link", "image", "charmap",
                 "preview", "print",
                 "anchor", "searchreplace", "visualblocks", "code", "fullscreen",
-                "insertdatetime", "media", "table", "help", "wordcount"
+                "insertdatetime", "media", "table", "help", "wordcount",
               ],
               toolbar:
                 "undo redo | print preview | blocks | bold italic forecolor | " +
                 "alignleft aligncenter alignright alignjustify | " +
                 "bullist numlist outdent indent | removeformat",
               statusbar: false,
-              content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }"
+              content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }",
             }}
           />
           <Typography variant="body2" color={errors.contenidoCorreo ? "error" : "text.secondary"} sx={{ mt: 1 }}>
@@ -529,4 +565,12 @@ function toDateInputValue(dateValue) {
   const date = new Date(dateValue);
   if (Number.isNaN(date.getTime())) return "";
   return date.toISOString().slice(0, 10);
+}
+
+function getTodayDateInputValue() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }

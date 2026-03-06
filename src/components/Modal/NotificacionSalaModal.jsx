@@ -19,9 +19,6 @@ const NotificacionSalaModal = ({ open, data = null, onClose, onDownload }) => {
             <strong>Nombre de sala:</strong> {data?.nombreSala || "-"}
           </Typography>
           <Typography>
-            <strong>Tipo de sala:</strong> {data?.tipoSala || "-"}
-          </Typography>
-          <Typography>
             <strong>Archivo adjunto:</strong> {data?.nombreArchivo || "Sin adjunto"}
           </Typography>
           {!!data?.idNotificacionSala && (
