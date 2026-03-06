@@ -3,7 +3,7 @@ import { TextField, Grid, FormHelperText, FormControlLabel, MenuItem, Select, In
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '../../../Materias/MateriasService';
-import { addJuzgado, fetchJuzgadoById, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
+import { addJuzgado, fetchJuzgadoById, fetchJuzgadosActive, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
 import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import Acciones from '../../../../../components/Acciones/Acciones';
@@ -24,6 +24,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     contadorAsignaciones: '',
     maxAsignacionesRonda: '',
     instanciaJuzgado: '',
+    shortName: '',
+    juzgadoPadreId: '',
   });
 
   const [materias, setMaterias] = useState([]);
@@ -31,6 +33,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   const [tipoJuicio, setTipoJuicio] = useState([]);
   const [materiaId, setMateriaId] = useState(null);
   const [tipoJuicioSelected, setTipoJuicioSelected] = useState([]);
+  const [juzgadosPadre, setJuzgadosPadre] = useState([]);
   const [contadoresJuzgados, setContadoresJuzgados] = useState({});
   const [errorMessages, setErrorMessages] = useState({});
   const [esExhorto, setEsExhorto] = useState(false);
@@ -39,6 +42,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
   useEffect(() => {
     loadMaterias();
     loadSedesAndDomicilios();
+    loadJuzgadosPadre();
 
     if (juzgadoToEdit) {
       getById();
@@ -73,6 +77,15 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }
   };
 
+  const loadJuzgadosPadre = async () => {
+    try {
+      const response = await fetchJuzgadosActive();
+      setJuzgadosPadre(response || []);
+    } catch (error) {
+      console.error('Error al obtener juzgados padre:', error);
+    }
+  };
+
   const buildContadoresMap = (contadores = []) => {
     return contadores.reduce((acc, item) => {
       if (!item.tipoJuicioId) {
@@ -96,6 +109,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       setJuzgado({
         ...response,
         instanciaJuzgado: mappedInstancia,
+        shortName: response.shortName || '',
+        juzgadoPadreId: response.juzgadoPadreId || '',
       });
 
       const objMateriaId = response.materiaId;
@@ -135,6 +150,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
       contadorAsignaciones: '',
       maxAsignacionesRonda: '',
       instanciaJuzgado: '',
+      shortName: '',
+      juzgadoPadreId: '',
     });
     setErrorMessages({});
     setEsExhorto(false);
@@ -245,6 +262,15 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }
 
     const tipoJuiciosIds = juiciosSeleccionados.map((obj) => ({ id: obj.id }));
+    const juzgadoPadreIdValue = juzgado.juzgadoPadreId === '' ? null : Number(juzgado.juzgadoPadreId);
+
+    if (juzgado.id && juzgadoPadreIdValue !== null && Number(juzgado.id) === juzgadoPadreIdValue) {
+      errors.juzgadoPadreId = 'Un juzgado no puede ser su propio juzgado padre';
+      showSnackbar('Un juzgado no puede ser su propio juzgado padre', 'error');
+      setErrorMessages(errors);
+      return;
+    }
+
     const contadoresEspeciales = juiciosEspeciales.map((tipo) => ({
       tipoJuicioId: tipo.id,
       contadorAsignaciones: contadoresJuzgados[tipo.id]?.contadorAsignaciones ?? 0,
@@ -265,11 +291,13 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
     const formData = {
       ...juzgado,
+      shortName: juzgado.shortName?.trim() || null,
       materia: { id: materiaId },
       sede: { id: juzgado.sedeId },
       tipoJuicios: tipoJuiciosIds,
       instanciaJuzgado: esExhorto ? '2' : juzgado.instanciaJuzgado,
       contadoresJuzgados: contadoresEspeciales,
+      juzgadoPadre: juzgadoPadreIdValue ? { id: juzgadoPadreIdValue } : null,
     };
 
     try {
@@ -327,6 +355,40 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
               error={!!errorMessages.nombre}
             />
             {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
+          </Grid>
+
+          <Grid item xs={12} sm={6} md={4}>
+            <TextField
+              name="shortName"
+              label="Nombre corto"
+              variant="outlined"
+              fullWidth
+              value={juzgado.shortName}
+              onChange={handleChange}
+              error={!!errorMessages.shortName}
+            />
+            {errorMessages.shortName && <FormHelperText error>{errorMessages.shortName}</FormHelperText>}
+          </Grid>
+
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgadoPadreId}>
+              <InputLabel id="juzgado-padre-label">Juzgado padre</InputLabel>
+              <Select
+                labelId="juzgado-padre-label"
+                name="juzgadoPadreId"
+                value={juzgado.juzgadoPadreId}
+                onChange={handleChange}
+                label="Juzgado padre"
+              >
+                <MenuItem value="">Ninguno</MenuItem>
+                {juzgadosPadre
+                  .filter((juzgadoPadre) => Number(juzgadoPadre.id) !== Number(juzgado.id))
+                  .map((juzgadoPadre) => (
+                    <MenuItem key={juzgadoPadre.id} value={juzgadoPadre.id}>{juzgadoPadre.nombre}</MenuItem>
+                  ))}
+              </Select>
+              {errorMessages.juzgadoPadreId && <FormHelperText>{errorMessages.juzgadoPadreId}</FormHelperText>}
+            </FormControl>
           </Grid>
 
           {juzgado.instanciaJuzgado !== 3 && (
