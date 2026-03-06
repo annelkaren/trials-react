@@ -179,8 +179,8 @@ const CrearNotificacionSala = () => {
     const nextErrors = {};
     if (!formData.toca.trim()) nextErrors.toca = "Numero de expediente obligatorio.";
     if (!formData.salaId) nextErrors.salaId = "Sala obligatoria.";
-    if (formData.fechaTermino && formData.fechaTermino > getTodayDateInputValue()) {
-      nextErrors.fechaTermino = "La fecha de termino no puede ser mayor al dia de hoy.";
+    if (formData.fechaTermino && formData.fechaTermino < getTodayDateInputValue()) {
+      nextErrors.fechaTermino = "La fecha de termino no puede ser menor al dia de hoy.";
     }
     if (isEditorContentEmpty(formData.contenidoCorreo)) nextErrors.contenidoCorreo = "Contenido del correo obligatorio.";
     if (!formData.archivo) nextErrors.archivo = "Archivo obligatorio.";
@@ -341,7 +341,7 @@ const CrearNotificacionSala = () => {
                 helperText={errors.fechaTermino}
                 InputLabelProps={{ shrink: true }}
                 InputProps={{ readOnly: isDetail }}
-                inputProps={{ max: getTodayDateInputValue() }}
+                inputProps={{ min: getTodayDateInputValue() }}
               />
             </Grid>
             <Grid item xs={12} md={8}>
