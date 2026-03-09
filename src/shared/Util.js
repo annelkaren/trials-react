@@ -62,12 +62,20 @@ export const formatPhoneCelNumbers = (value) => {
     }
 };
 
-export const downloadPdf = (file) => {
-    const blob = new Blob([file], { type: "application/pdf" });
+export const downloadPdf = (file, fileName = "documento.pdf") => {
+    if (!file) return;
+
+    const blob = file instanceof Blob ? file : new Blob([file], { type: "application/pdf" });
+    const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href = window.URL.createObjectURL(blob);
-    link.target = "_blank";
+
+    link.href = url;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
     link.click();
+    link.remove();
+
+    window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
 }
 
 //trasnforma elemento de para mostrarse completo.
