@@ -168,7 +168,7 @@ export default function Promocion() {
     const nuevoDocumento = {
       carpetaId: carpeta.idCarpeta,
       tipoPromocion: tipoPromocion.tipoPromocion,
-      anexos: anexos[0].split(","),
+      anexos: anexos.length > 0 ? anexos[0].split(",") : [],
       prioridad: prioridad ? 'URGENTE' : 'NORMAL'
     };
 
