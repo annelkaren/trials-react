@@ -27,7 +27,6 @@ import { createDemandaAntigua } from "../../../shared/services/DemandaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import Acciones from "../../../components/Acciones/Acciones";
 
-
 export default function RegistrosAntiguos({ isEditable }) {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
@@ -60,6 +59,25 @@ export default function RegistrosAntiguos({ isEditable }) {
   const [formData, setFormData] = useState(null);
   const [errors, setErrors] = useState({});
   const [previewAnexos, setPreviewAnexos] = useState([]);
+  const [formResetKey, setFormResetKey] = useState(0);
+
+  const resetDemandaState = () => {
+    setActorFisica(initialActorFisica);
+    setActorMoral(initialActorMoral);
+    setDemandadoFisica(initialDemandadoFisica);
+    setDemandadoMoral(initialDemandadoMoral);
+    setActorTab(0);
+    setDemandadoTab(0);
+    setAnexos([]);
+    setAnexosErrors([]);
+    setPreviewAnexos([]);
+    setFormData(null);
+    setErrors({});
+    setFile(null);
+    setIsEditAnexos(false);
+    setIsError(true);
+    setFormResetKey((prev) => prev + 1);
+  };
 
   const handleActorToggleChange = (event, newValue) => {
     if (newValue !== null) {
@@ -231,15 +249,7 @@ export default function RegistrosAntiguos({ isEditable }) {
       let documento = await createDemandaAntigua(nuevoDocumento, file);
 
       showSnackbar("Demanda generada con éxito", "success");
-      setActorFisica(initialActorFisica);
-      setActorMoral(initialActorMoral);
-      setDemandadoFisica(initialDemandadoFisica);
-      setDemandadoMoral(initialDemandadoMoral);
-      setAnexos([]);
-      setFormData(null);
-      setFile(null);
-      setActorTab(0);
-      setDemandadoTab(0);
+      resetDemandaState();
       const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
@@ -281,7 +291,7 @@ export default function RegistrosAntiguos({ isEditable }) {
         <Breadcrumbs istitulo="true" className="title2" />
 
 
-        <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
+        <RegistrosAntiguosForm key={formResetKey} onSubmit={handleFormSubmit} onError={handleError} />
 
 
         <ConfirmationModal

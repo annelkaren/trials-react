@@ -1,6 +1,6 @@
 import axios from "api/axiosConfig";
 // Función para obtener todas las salas
-export const fetchSalas = async (page = 0, size = 10, sort = '', nombre = '') => {
+export const fetchSalas = async (page = 0, size = 10, sort = '', key = '') => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, {
     
@@ -8,7 +8,7 @@ export const fetchSalas = async (page = 0, size = 10, sort = '', nombre = '') =>
         page,
         size,
         sort,
-        nombre
+        key
       },
     });
 

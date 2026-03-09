@@ -1,8 +1,11 @@
 import React, { useState, useRef } from "react";
-import { TextField, Divider, Select, MenuItem, FormHelperText,
+import {
+  TextField, Divider, Select, MenuItem, FormHelperText,
   FormControl, Typography, Grid, Box, InputLabel, Checkbox,
-  FormControlLabel } from "@mui/material";
+  FormControlLabel
+} from "@mui/material";
 import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
+import DigitalizarDemanda from "pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
 
 export default function FormPromocion({
   carpeta,
@@ -142,46 +145,53 @@ export default function FormPromocion({
         </Grid>
 
         <Divider sx={{ my: 5 }} />
-            {/*  */}
+        {/*  */}
 
-            {/* ANEXOS */}
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1} mt={2}>
-                <Typography>Anexos: </Typography>
-              </Grid>
+        {/* ANEXOS */}
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={1} mt={2}>
+            <Typography>Anexos: </Typography>
+          </Grid>
 
-              <Anexo
-                anexos={anexos}
-                handleAnexoChange={handleAnexoChange}
-                handleRemoveAnexo={handleRemoveAnexo}
-                handleAddAnexo={handleAddAnexo}
-                anexosErrors={anexosErrors}
-                anexoRefs={anexoRefs}
-                isPreviewDemanda={false}
-                handlePreviewAnexos={handlePreviewAnexos}
-                isEditable={false}
-              />
+          <Anexo
+            anexos={anexos}
+            handleAnexoChange={handleAnexoChange}
+            handleRemoveAnexo={handleRemoveAnexo}
+            handleAddAnexo={handleAddAnexo}
+            anexosErrors={anexosErrors}
+            anexoRefs={anexoRefs}
+            isPreviewDemanda={false}
+            handlePreviewAnexos={handlePreviewAnexos}
+            isEditable={false}
+          />
 
-              { anexos.length > 0 && (
-                <Grid item xs >
-                  <p>Anexos precargados:</p>
-                  {previewAnexos.map((item, index) => (
-                    <TextField
-                      sx={{ mt: 2 }}
-                      label={`Anexo ${index + 1}`}
-                      fullWidth
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      value={item}
-                    />
-                  ))}
-
-                </Grid>
-              )}
-
+          {anexos.length > 0 && (
+            <Grid item xs >
+              <p>Anexos precargados:</p>
+              {previewAnexos.map((item, index) => (
+                <TextField
+                  sx={{ mt: 2 }}
+                  label={`Anexo ${index + 1}`}
+                  fullWidth
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  value={item}
+                />
+              ))}
 
             </Grid>
+          )}
+
+          {!isOficialia && (
+            <Grid container spacing={12} >
+              <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
+              <DigitalizarDemanda onFileSelect={onFileSelect} />
+            </Grid>
+          )}
+
+
+        </Grid>
       </form>
     </div>
   );

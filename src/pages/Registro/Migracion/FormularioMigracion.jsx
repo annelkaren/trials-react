@@ -97,9 +97,11 @@ const FormularioMigracion = () => {
             showSnackbar("Expediente migrado");
 
         } catch (error) {
-            const errorMessage = error.response.data[0].message;
-            showSnackbar(errorMessage ? errorMessage : "No fue posible migrar el expediente", "error", "Ha ocurrido un error");
             console.log(error);
+            if(error.status === 500){
+                showSnackbar("Error al migrar el expediente, contacte con soporte por favor.", "error");
+            }
+         
 
         }
     }

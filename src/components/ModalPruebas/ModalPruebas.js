@@ -88,8 +88,11 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
   
     useEffect(() => {
       const getTipoPruebas = async () => {
+
+        console.log(item);
+        
         try {
-          const data = await fetchTipoPruebas(item.idCarpeta);
+          const data = await fetchTipoPruebas(item.carpetaId);
           setTiposPrueba(data);
         } catch (err) {
           setError('Error al obtener los tipos de prueba');
