@@ -59,6 +59,7 @@ export default function RegistrosAntiguos({ isEditable }) {
   const [formData, setFormData] = useState(null);
   const [errors, setErrors] = useState({});
   const [previewAnexos, setPreviewAnexos] = useState([]);
+  const [formResetKey, setFormResetKey] = useState(0);
 
   const resetDemandaState = () => {
     setActorFisica(initialActorFisica);
@@ -75,6 +76,7 @@ export default function RegistrosAntiguos({ isEditable }) {
     setFile(null);
     setIsEditAnexos(false);
     setIsError(true);
+    setFormResetKey((prev) => prev + 1);
   };
 
   const handleActorToggleChange = (event, newValue) => {
@@ -289,7 +291,7 @@ export default function RegistrosAntiguos({ isEditable }) {
         <Breadcrumbs istitulo="true" className="title2" />
 
 
-        <RegistrosAntiguosForm onSubmit={handleFormSubmit} onError={handleError} />
+        <RegistrosAntiguosForm key={formResetKey} onSubmit={handleFormSubmit} onError={handleError} />
 
 
         <ConfirmationModal
