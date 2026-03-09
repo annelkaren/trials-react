@@ -27,7 +27,6 @@ import { createDemandaAntigua } from "../../../shared/services/DemandaService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import Acciones from "../../../components/Acciones/Acciones";
 
-
 export default function RegistrosAntiguos({ isEditable }) {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
@@ -60,6 +59,23 @@ export default function RegistrosAntiguos({ isEditable }) {
   const [formData, setFormData] = useState(null);
   const [errors, setErrors] = useState({});
   const [previewAnexos, setPreviewAnexos] = useState([]);
+
+  const resetDemandaState = () => {
+    setActorFisica(initialActorFisica);
+    setActorMoral(initialActorMoral);
+    setDemandadoFisica(initialDemandadoFisica);
+    setDemandadoMoral(initialDemandadoMoral);
+    setActorTab(0);
+    setDemandadoTab(0);
+    setAnexos([]);
+    setAnexosErrors([]);
+    setPreviewAnexos([]);
+    setFormData(null);
+    setErrors({});
+    setFile(null);
+    setIsEditAnexos(false);
+    setIsError(true);
+  };
 
   const handleActorToggleChange = (event, newValue) => {
     if (newValue !== null) {
@@ -231,15 +247,7 @@ export default function RegistrosAntiguos({ isEditable }) {
       let documento = await createDemandaAntigua(nuevoDocumento, file);
 
       showSnackbar("Demanda generada con éxito", "success");
-      setActorFisica(initialActorFisica);
-      setActorMoral(initialActorMoral);
-      setDemandadoFisica(initialDemandadoFisica);
-      setDemandadoMoral(initialDemandadoMoral);
-      setAnexos([]);
-      setFormData(null);
-      setFile(null);
-      setActorTab(0);
-      setDemandadoTab(0);
+      resetDemandaState();
       const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
