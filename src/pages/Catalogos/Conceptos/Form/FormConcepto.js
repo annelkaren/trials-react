@@ -117,26 +117,20 @@ export default function FormConcepto({ onAdd, onEdit }) {
             setErrorMessages(errors);
             return;
         }
-        if (tipoJuicioSelected.length > 1) {
-            errors.tipoJuicio = 'Solo se permite enviar un tipo de juicio'; 
-            showSnackbar('Solo se permite enviar un tipo de juicio', 'error'); 
-            setErrorMessages(errors); return; 
+        if (onEdit && tipoJuicioSelected.length > 1) {
+            errors.tipoJuicio = 'Solo se permite editar un tipo de juicio';
+            showSnackbar('Solo se permite editar un tipo de juicio', 'error');
+            setErrorMessages(errors);
+            return;
         }
 
-        const juiciosSeleccionados = tipoJuicioSelected
-            .filter((tj) => {
-                const seIncluyeElJuicioSeleccionadoEnLosTipos = !tipoJuicio.includes(tj.nombre);
-                return seIncluyeElJuicioSeleccionadoEnLosTipos
-            });
-
-        const tipoJuiciosIds = juiciosSeleccionados.map((obj) => ({ id: obj.id }));
-        const tipoJuicioSeleccionado = tipoJuiciosIds.length > 0 ? tipoJuiciosIds[0] : null;
+        const tipoJuiciosIds = tipoJuicioSelected.map((obj) => ({ id: obj.id }));
         let formDataToSubmit = {
             id: formData.id,
             nombre: formData.concepto,
             dias: formData.diasTermino,
             estado: formData.estado,
-            tipoJuicio: tipoJuicioSeleccionado
+            tipoJuicios: tipoJuiciosIds
         };
 
         try {
