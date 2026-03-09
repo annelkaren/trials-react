@@ -119,8 +119,13 @@ export default function Apelacion() {
   }; 
 
   const handleConfirm = async () => {
-    const selectedActors = selectedActorCheckboxes.map((id) => {
+    const selectedPartesIds = [...selectedActorCheckboxes, ...selectedDemandadoCheckboxes];
+
+    const selectedPartes = selectedPartesIds.map((id) => {
       const persona = personas.find((p) => p.tiposPartesId === id);
+      if (!persona) {
+        return null;
+      }
       return {
         nombre: persona.nombre,
         apellidoPaterno: persona.apellidoPaterno,
@@ -129,11 +134,11 @@ export default function Apelacion() {
         tipoPersona: "fisica",
         tipoPartes: id,
       };
-    });
+    }).filter(Boolean);
 
     const data = {
       carpetaId: carpeta.idCarpeta,
-      apelacionPersonaRecords: selectedActors,
+      apelacionPersonaRecords: selectedPartes,
       anexos: anexos.map(anexo => ({ nombre: anexo })),
       otroNombreActor,
       otroNombreDemandado,
