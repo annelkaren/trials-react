@@ -33,17 +33,26 @@ export const fetchNotificacionSalaDetalle = async (idNotificacionSala) => {
 };
 
 export const downloadNotificacionSalaArchivo = async (idNotificacionSala) => {
-  const { data } = await axios.get(`${BASE_URL}/${idNotificacionSala}/archivo`, {
-    responseType: "blob",
+
+  try {
+      const response  = await axios.get(`${BASE_URL}/${idNotificacionSala}/archivo`, {
+     responseType: 'arraybuffer',
   });
-  return data;
+  
+  return response.data;
+  } catch (error) {
+       console.error('Error al obtener el archivo:', error);
+    throw error;
+  }
+
+
 };
 
 export const downloadAcuseNotificacionSala = async (idNotificacionSalaDestinatario) => {
   const { data } = await axios.get(
     `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/acuse`,
     {
-      responseType: "blob",
+       responseType: 'arraybuffer',
     }
   );
   return data;

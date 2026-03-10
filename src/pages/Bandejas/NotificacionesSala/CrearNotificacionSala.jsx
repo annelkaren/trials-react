@@ -168,9 +168,11 @@ const CrearNotificacionSala = () => {
 
     try {
       const file = await downloadNotificacionSalaArchivo(notificacionId);
-
-      
-      downloadPdf(file, detalle.nombreArchivo || "documentoCargado.pdf");
+      const fileBlob = new Blob([file], { type: "application/pdf" });
+      const fileUrl = window.URL.createObjectURL(fileBlob);
+      window.open(fileUrl, "_blank", "noopener,noreferrer");
+     
+      window.setTimeout(() => window.URL.revokeObjectURL(fileUrl), 30000);
     } catch (error) {
       showSnackbar("No se pudo abrir el archivo.", "error");
     }
