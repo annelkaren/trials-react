@@ -17,6 +17,7 @@ import {
 } from "../../../shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TOCA_REGEX = /^\d+\/\d{4}$/;
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 const emptyDestinatario = {
@@ -49,6 +50,12 @@ const CrearNotificacionSala = () => {
     if (!formData.archivo) return null;
     return URL.createObjectURL(formData.archivo);
   }, [formData.archivo]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) window.URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const goBack = () => navigate("/api/bandeja/notificaciones/sala");
 
@@ -154,30 +161,29 @@ const CrearNotificacionSala = () => {
     setErrors((prev) => ({ ...prev, archivo: undefined }));
   };
 
-  const handleDownloadArchivo = async () => {
+  const handleOpenArchivoDetalle = async (event) => {
+    event.preventDefault();
     const notificacionId = detalle?.idNotificacionSala || id;
     if (!notificacionId) return;
 
     try {
       const file = await downloadNotificacionSalaArchivo(notificacionId);
-      const fileName = detalle?.nombreArchivo || "notificacion_sala_adjunto";
 
-      const url = window.URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      
+      downloadPdf(file, detalle.nombreArchivo || "documentoCargado.pdf");
     } catch (error) {
-      showSnackbar("No se pudo descargar el archivo.", "error");
+      showSnackbar("No se pudo abrir el archivo.", "error");
     }
   };
 
   const validate = () => {
     const nextErrors = {};
-    if (!formData.toca.trim()) nextErrors.toca = "Numero de expediente obligatorio.";
+    const tocaValue = formData.toca.trim();
+    if (!tocaValue) {
+      nextErrors.toca = "Número de toca obligatorio.";
+    } else if (!TOCA_REGEX.test(tocaValue)) {
+      nextErrors.toca = "El número de toca debe tener formato NUMERO/AÑO (ejemplo: 123/2026).";
+    }
     if (!formData.salaId) nextErrors.salaId = "Sala obligatoria.";
     if (formData.fechaTermino && formData.fechaTermino < getTodayDateInputValue()) {
       nextErrors.fechaTermino = "La fecha de termino no puede ser menor al dia de hoy.";
@@ -291,7 +297,7 @@ const CrearNotificacionSala = () => {
               <TextField
                 fullWidth
                 required
-                label="Numero de toca"
+                label="Número de toca"
                 value={formData.toca}
                 onChange={handleChange("toca")}
                 error={Boolean(errors.toca)}
@@ -347,13 +353,18 @@ const CrearNotificacionSala = () => {
             <Grid item xs={12} md={8}>
               {isDetail ? (
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <Typography variant="body2" color="text.secondary">
-                    {detalle?.nombreArchivo || "Sin archivo adjunto"}
-                  </Typography>
-                  {!!detalle?.idNotificacionSala && (
-                    <Button variant="outlined" startIcon={<DownloadIcon />} onClick={handleDownloadArchivo}>
-                      Descargar archivo
-                    </Button>
+                  {!!detalle?.idNotificacionSala ? (
+                    <a
+                      href="#"
+                      onClick={handleOpenArchivoDetalle}
+                      style={{ color: "#1976d2", textDecoration: "underline" }}
+                    >
+                      {detalle?.nombreArchivo || "Ver archivo adjunto"}
+                    </a>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">
+                      Sin archivo adjunto
+                    </Typography>
                   )}
                 </Stack>
               ) : (
@@ -365,16 +376,19 @@ const CrearNotificacionSala = () => {
                   <Typography variant="body2" color={errors.archivo ? "error" : "text.secondary"} sx={{ mt: 1 }}>
                     {errors.archivo || formData.archivo?.name || "Adjunta un archivo (maximo 50 MB)."}
                   </Typography>
+                  {!!previewUrl && !!formData.archivo?.name && (
+                    <a
+                      href={previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ marginTop: 8, display: "inline-block", color: "#1976d2", textDecoration: "underline" }}
+                    >
+                      {formData.archivo.name}
+                    </a>
+                  )}
                 </>
               )}
             </Grid>
-            {!isDetail && previewUrl && (
-              <Grid item xs={12}>
-                <Box sx={{ border: "1px solid #ddd", borderRadius: 1, overflow: "hidden", height: 280 }}>
-                  <iframe title="Vista previa" src={previewUrl} width="100%" height="100%" />
-                </Box>
-              </Grid>
-            )}
           </Grid>
         </Paper>
 
