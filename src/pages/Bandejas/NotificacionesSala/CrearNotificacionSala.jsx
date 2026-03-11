@@ -168,9 +168,11 @@ const CrearNotificacionSala = () => {
 
     try {
       const file = await downloadNotificacionSalaArchivo(notificacionId);
-
-      
-      downloadPdf(file, detalle.nombreArchivo || "documentoCargado.pdf");
+      const fileBlob = new Blob([file], { type: "application/pdf" });
+      const fileUrl = window.URL.createObjectURL(fileBlob);
+      window.open(fileUrl, "_blank", "noopener,noreferrer");
+     
+      window.setTimeout(() => window.URL.revokeObjectURL(fileUrl), 30000);
     } catch (error) {
       showSnackbar("No se pudo abrir el archivo.", "error");
     }
@@ -284,13 +286,13 @@ const CrearNotificacionSala = () => {
             Regresar
           </Button>
           <Typography variant="h6">
-            {isDetail ? "Detalle de notificacion de sala" : "Crear notificacion de sala"}
+            {isDetail ? "Detalle de notificación de sala" : "Crear notificación de sala"}
           </Typography>
         </Stack>
 
         <Paper sx={{ p: 2 }}>
           <Typography variant="subtitle1" sx={{ mb: 2 }}>
-            Datos de la notificacion
+            Datos de la notificación
           </Typography>
           <Grid container spacing={2}>
             <Grid item xs={12} md={4}>
