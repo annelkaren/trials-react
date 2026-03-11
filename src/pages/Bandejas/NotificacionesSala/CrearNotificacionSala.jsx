@@ -286,13 +286,13 @@ const CrearNotificacionSala = () => {
             Regresar
           </Button>
           <Typography variant="h6">
-            {isDetail ? "Detalle de notificacion de sala" : "Crear notificacion de sala"}
+            {isDetail ? "Detalle de notificación de sala" : "Crear notificación de sala"}
           </Typography>
         </Stack>
 
         <Paper sx={{ p: 2 }}>
           <Typography variant="subtitle1" sx={{ mb: 2 }}>
-            Datos de la notificacion
+            Datos de la notificación
           </Typography>
           <Grid container spacing={2}>
             <Grid item xs={12} md={4}>

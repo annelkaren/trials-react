@@ -9,7 +9,7 @@ const formatDate = (dateValue) => {
 const NotificacionSalaModal = ({ open, data = null, onClose, onDownload }) => {
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>Detalle de notificacion de sala</DialogTitle>
+      <DialogTitle>Detalle de notificación de sala</DialogTitle>
       <DialogContent>
         <Stack spacing={1} sx={{ mt: 1 }}>
           <Typography>
