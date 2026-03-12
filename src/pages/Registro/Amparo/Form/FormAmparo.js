@@ -20,10 +20,21 @@ export default function FormAmparo({
   const [tipoAmparo, setTipoAmparo] = useState({ tipoAmparo: '' });
   const [numeroAmparo, setNumeroAmparo] = useState([]);
   const [listTribunales, setListTribunales] = useState([]);
-  const [tribunalSelect, setTribunalSelect] = useState();
+  const [tribunalSelect, setTribunalSelect] = useState("");
   const [errorFechaTermino, setErrorFechaTermino] = useState("");
   const [errorfechaPresentacion, setErrorFechaPresentacion] = useState("");
   const { isEdit } = location.state || {};
+
+  useEffect(() => {
+    if (isEdit) return;
+    if (formAmparoData.fechaPresentacion) return;
+
+    const today = new Date().toISOString().split("T")[0];
+    setFormAmparoData((prevData) => ({
+      ...prevData,
+      fechaPresentacion: today,
+    }));
+  }, [isEdit, formAmparoData.fechaPresentacion, setFormAmparoData]);
 
   useEffect(() => {
     if (isEdit && formAmparoData.tipoAmparo) {
@@ -35,23 +46,32 @@ export default function FormAmparo({
   }, [isEdit, formAmparoData.tipoAmparo]);
 
   useEffect(() => {
-    todayDefault();
-    
-    if (formAmparoData.tipoAmparo) {
-      setListTribunales(tribunalesFederales);
+    if (formAmparoData.tipoAmparo === "AD") {
+      setListTribunales(tribunalesFederales || []);
+      return;
     }
 
-    if (formAmparoData.tipoAmparo) {
-      setListTribunales(tribunalesColegiados);
+    if (formAmparoData.tipoAmparo === "AM") {
+      setListTribunales(tribunalesColegiados || []);
+      return;
     }
 
-    if (formAmparoData.tribunalId) {
-      setTribunalSelect(formAmparoData.tribunalId);
-    } else if (formAmparoData.salaId) {
-      setTribunalSelect(formAmparoData.salaId);
+    setListTribunales([]);
+  }, [formAmparoData.tipoAmparo, tribunalesFederales, tribunalesColegiados]);
+
+  useEffect(() => {
+    if (formAmparoData.tipoAmparo === "AD") {
+      setTribunalSelect(formAmparoData.tribunalId || "");
+      return;
     }
 
-  }, [formAmparoData.tribunalId, formAmparoData.salaId]);
+    if (formAmparoData.tipoAmparo === "AM") {
+      setTribunalSelect(formAmparoData.salaId || "");
+      return;
+    }
+
+    setTribunalSelect("");
+  }, [formAmparoData.tipoAmparo, formAmparoData.tribunalId, formAmparoData.salaId]);
 
 
   const handleChange = (event) => {
@@ -79,6 +99,8 @@ export default function FormAmparo({
       setFormAmparoData((prevData) => ({
         ...prevData,
         tipoAmparo: value,
+        tribunalId: null,
+        salaId: null,
         impugnacion: null,
         sentidoAmparo: '',
         sentidoImpugnacion: '',
@@ -131,7 +153,9 @@ export default function FormAmparo({
     if (name === 'tribunal') {
       setTribunalSelect(value);
 
-      if (tipoAmparo.tipoAmparo === 'AD') {
+      const tipoAmparoActual = tipoAmparo.tipoAmparo || formAmparoData.tipoAmparo;
+
+      if (tipoAmparoActual === 'AD') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: null,
@@ -139,7 +163,7 @@ export default function FormAmparo({
         }));
       }
 
-      if (tipoAmparo.tipoAmparo === 'AM') {
+      if (tipoAmparoActual === 'AM') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: value,
@@ -162,14 +186,6 @@ export default function FormAmparo({
       }));
     }
   };
-
-  const todayDefault = () => {
-    const today = new Date().toISOString().split('T')[0];
-    setFormAmparoData((prevData) => ({
-      ...prevData,
-      fechaPresentacion: today
-    }));
-  }
 
   const handleInputChange = (e) => {
     const { value } = e.target;
@@ -374,6 +390,7 @@ export default function FormAmparo({
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 value={listTribunales.find((tribunal) => tribunal.id === tribunalSelect) || null}
                 onChange={handleTribunalChange}
+                name="tribunal-autocomplete"
                 renderInput={(params) => (
                   <TextField
                     {...params}
