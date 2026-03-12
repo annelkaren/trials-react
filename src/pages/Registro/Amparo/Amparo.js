@@ -5,8 +5,7 @@ import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { fetchCarpetaActorDemandado } from 'shared/services/CarpetaService';
-import { fetchSalas } from 'shared/services/JuzgadosService';
-import { fetchAllTribunales, fetchTribunales } from 'shared/services/institucionService';
+import { fetchAllTribunales } from 'shared/services/institucionService';
 import { fetchCatalogos } from "shared/services/CarpetaService";
 import { fetchNumeroPieza } from "shared/services/CarpetaService";
 import { addAmparo, fetchRegistrarExpedienteSinAntecedentes, getCaratulaPieza } from 'shared/services/DocumentoService';
@@ -269,7 +268,7 @@ export default function Amparo() {
     setFormData({
       expediente: '',
       year: '',
-      juzgado: null
+      juzgado: formData.juzgado
     });
 
     setCarpeta({
