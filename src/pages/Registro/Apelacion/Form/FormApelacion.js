@@ -1,22 +1,10 @@
 import React, { useState, useRef } from "react";
 import {
-  TextField,
-  Divider,
-  IconButton,
-  Typography,
-  Grid,
-  Button,
-  Box,
-  Card,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Checkbox,
+  TextField, Divider, Typography, Grid,
+  Box, Card, List, ListItemButton, ListItemIcon, ListItemText, Checkbox,
 } from "@mui/material";
-import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import DeleteIcon from "@mui/icons-material/Delete";
-import { onlyAlphaNumericSpace, onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
+import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
 
 export default function FormApelacion({
   carpeta,
@@ -35,40 +23,42 @@ export default function FormApelacion({
 
   const anexoRefs = useRef([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
+  const [previewAnexos, setPreviewAnexos] = useState([]);
 
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const handleAddAnexo = () => {
-    setAnexos([...anexos, ""]);
-    setIsButtonClicked(true);
+    if (anexos.length === 0) {
+      setAnexos([...anexos, ""]);
 
-    setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[anexos.length];
-      if (lastAnexoRef) lastAnexoRef.focus();
-    }, 0);
+      setTimeout(() => {
+        const lastAnexoRef = anexoRefs.current[anexos.length];
+        if (lastAnexoRef) lastAnexoRef.focus();
+      }, 0);
+    }
+
   };
 
   const handleAnexoChange = (index, value) => {
-    const newValue = onlyAlphaNumericSpace(value);
+    const newValue = value;
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
 
     const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = newValue.length < 3 ? `El anexo debe tener al menos 3 caracteres.` : "";
+    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
+
+
   };
 
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
-
-    if (newAnexos.length === 0) {
-      setIsButtonClicked(false);
-    }
+    setPreviewAnexos(newAnexos);
   };
 
   const handleActorCheckboxChange = (id) => {
-    setSelectedActorCheckboxes((prev) => 
+    setSelectedActorCheckboxes((prev) =>
       prev.includes(id) ? prev.filter((checkboxId) => checkboxId !== id) : [id]
     );
     setSelectedDemandadoCheckboxes([]);
@@ -76,7 +66,7 @@ export default function FormApelacion({
   };
 
   const handleDemandadoCheckboxChange = (id) => {
-    setSelectedDemandadoCheckboxes((prev) => 
+    setSelectedDemandadoCheckboxes((prev) =>
       prev.includes(id) ? prev.filter((checkboxId) => checkboxId !== id) : [id]
     );
     setSelectedActorCheckboxes([]);
@@ -101,11 +91,15 @@ export default function FormApelacion({
 
   const actores = personas.filter(persona => persona.tipoPartesNombre === "Actor");
   const demandados = personas.filter(persona => persona.tipoPartesNombre === "Demandado");
-
-  
-
   const isActorSelected = selectedActorCheckboxes.length > 0;
   const isDemandadoSelected = selectedDemandadoCheckboxes.length > 0;
+
+
+  const handlePreviewAnexos = () => {
+    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+    setPreviewAnexos(prevAnexos);
+
+  }
 
   return (
     <div>
@@ -151,7 +145,7 @@ export default function FormApelacion({
               </List>
             </Card>
           </Grid>
-          
+
           <Grid item xs={6}>
             <Card>
               <Typography sx={{ padding: 2 }}>Demandados</Typography>
@@ -197,49 +191,41 @@ export default function FormApelacion({
         </Grid>
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
-          <Grid item xs={12}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Typography sx={{ minWidth: '150px' }}>Anexos</Typography>
-              <Box sx={{ flexGrow: 2 }}>
-                {anexos.map((anexo, index) => (
-                  <Grid container key={index} sx={{ mb: 1 }} alignItems="center">
-                    <Grid item xs={11}>
-                      <TextField
-                        label={`Anexo ${index + 1}`}
-                        fullWidth
-                        value={anexo}
-                        onChange={(e) => handleAnexoChange(index, e.target.value)}
-                        inputRef={(el) => (anexoRefs.current[index] = el)}
-                        helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
-                        FormHelperTextProps={{
-                          style: {
-                            color: anexosErrors[index] ? "#d32f2f" : "inherit",
-                          },
-                        }}
-                      />
-                    </Grid>
-                    <Grid item>
-                      <IconButton onClick={() => handleRemoveAnexo(index)}>
-                        <DeleteIcon className='icon-color' />
-                      </IconButton>
-                    </Grid>
-                  </Grid>
-                ))}
-
-                <Grid item xs ={12}>
-                <Button
-                  className="button-validation"
-                  startIcon={<AddCircleOutlineIcon />}
-                  variant="contained"
-                  onClick={handleAddAnexo}
-                >
-                  Agregar Anexo
-                </Button>
-                </Grid>
-              </Box>
-            </Box>
-           
+          <Grid item xs={12} sm={1} mt={2}>
+            <Typography>Anexos: </Typography>
           </Grid>
+
+          <Anexo
+            anexos={anexos}
+            handleAnexoChange={handleAnexoChange}
+            handleRemoveAnexo={handleRemoveAnexo}
+            handleAddAnexo={handleAddAnexo}
+            anexosErrors={anexosErrors}
+            anexoRefs={anexoRefs}
+            isPreviewDemanda={false}
+            handlePreviewAnexos={handlePreviewAnexos}
+            isEditable={true}
+          />
+
+          { anexos.length > 0 && (
+            <Grid item xs >
+              <p>Anexos precargados:</p>
+              {previewAnexos.map((item, index) => (
+                <TextField
+                  sx={{ mt: 2 }}
+                  label={`Anexo ${index + 1}`}
+                  fullWidth
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  value={item}
+                />
+              ))}
+
+            </Grid>
+          )}
+
+
         </Grid>
       </form>
     </div>
