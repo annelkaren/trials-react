@@ -1,10 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import {
-  Box, Button, Grid, TextField, Typography, IconButton
-} from "@mui/material";
-import {
-  Delete as DeleteIcon, AddCircleOutline as AddCircleOutlineIcon,
-} from "@mui/icons-material";
+import React, { useState, useRef } from "react";
+import { Box, Grid, TextField, Typography  } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSnackbar,
@@ -48,23 +43,6 @@ function FormularioExhortos() {
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [previewAnexos, setPreviewAnexos] = useState([]);
-
-  const [fechaHoraActual, setFechaHoraActual] = useState({
-    fecha: "",
-    hora: "",
-  });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      setFechaHoraActual({
-        fecha: now.toLocaleDateString(),
-        hora: now.toLocaleTimeString(),
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const location = useLocation();
   const navigate = useNavigate();

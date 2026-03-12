@@ -102,15 +102,11 @@ export default function FormPromocion({
 
         <Grid container spacing={2} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={4}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <Typography sx={{ minWidth: "150px" }}>
-                Tipo promoción
-              </Typography>
-              <FormControl
-                fullWidth
-                variant="outlined"
-                error={!!errorMessages.tipoPromocion}
-              >
+           
+              <Typography variant="body1" sx={{ mb:2 }}> Tipo promoción </Typography>
+              
+              <FormControl fullWidth variant="outlined" error={!!errorMessages.tipoPromocion}  sx={{ mb:2 }}>
+                
                 <InputLabel id="select-tipo-promocion-label"></InputLabel>
                 <Select
                   labelId="select-tipo-promocion-label"
@@ -132,15 +128,17 @@ export default function FormPromocion({
                   <MenuItem value="ESCRITO">Escrito</MenuItem>
                   <MenuItem value="OFICIO">Oficio</MenuItem>
                 </Select>
+                
                 {errorMessages.tipoPromocion && (
                   <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>
                 )}
               </FormControl>
+
               <FormControlLabel
                 control={<Checkbox checked={prioridad} onChange={handleUrgenteChange} />}
                 label="Urgente"
               />
-            </Box>
+           
           </Grid>
         </Grid>
 
