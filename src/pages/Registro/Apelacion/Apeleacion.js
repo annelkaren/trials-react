@@ -9,7 +9,7 @@ import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from 'shared/ser
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { createApelacion } from "shared/services/ApelacionService"; 
 import { getSello } from "../../../shared/services/DemandaService";
-import { convertirExpediente } from "shared/Util";
+import { convertirExpediente, downloadPdf } from "shared/Util";
 
 export default function Apelacion() {
   const { showSnackbar } = useSnackbar();
@@ -136,10 +136,12 @@ export default function Apelacion() {
       };
     }).filter(Boolean);
 
+    const anexosPreview = anexos[0].split(",");
+
     const data = {
       carpetaId: carpeta.idCarpeta,
       apelacionPersonaRecords: selectedPartes,
-      anexos: anexos.map(anexo => ({ nombre: anexo })),
+      anexos: anexosPreview.map(anexo => ({ nombre: anexo })),
       otroNombreActor,
       otroNombreDemandado,
     };
@@ -149,11 +151,7 @@ export default function Apelacion() {
       //Se imprime sello: 
       if(result.id){
         const sello = await getSello(result.id);
-        var blob = new Blob([sello], { type: "application/pdf" });
-        let link = document.createElement("a");
-        link.href = window.URL.createObjectURL(blob);
-        link.target = "sello.pdf";
-        link.click();
+        downloadPdf(sello, 'sello.pdf');
       }
       
       showSnackbar("Apelación generada con éxito", "success");

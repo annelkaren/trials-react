@@ -1,9 +1,10 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Button, CircularProgress, FormControl, Grid, IconButton, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DownloadIcon from "@mui/icons-material/Download";
+import SyncIcon from "@mui/icons-material/Sync";
 import { Editor } from "@tinymce/tinymce-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
@@ -14,6 +15,7 @@ import {
   downloadNotificacionSalaArchivo,
   fetchNotificacionSalaDetalle,
   fetchSalasNotificaciones,
+  verifyNotificacionSalaEstatus,
 } from "../../../shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -34,6 +36,7 @@ const CrearNotificacionSala = () => {
 
   const [submitting, setSubmitting] = useState(false);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [verifyingDestinatarioId, setVerifyingDestinatarioId] = useState(null);
   const [detalle, setDetalle] = useState(null);
   const [formData, setFormData] = useState({
     toca: "",
@@ -114,6 +117,30 @@ const CrearNotificacionSala = () => {
 
     loadDetalle();
   }, [id, isDetail]);
+
+  const rawLoadDetalle = async () => {
+    try {
+      const data = await fetchNotificacionSalaDetalle(id);
+      setDetalle(data);
+      setFormData((prev) => ({
+        ...prev,
+        destinatarios:
+          Array.isArray(data?.destinatarios) && data.destinatarios.length > 0
+            ? data.destinatarios.map((d) => ({
+              id: d.id,
+              nombreDestinatario: d.nombreDestinatario || "",
+              correoElectronico: d.correoElectronico || "",
+              tipoParte: d.tipoParte || "",
+              fechaEntrega: d.fechaEntrega ? formatDate(d.fechaEntrega) : null,
+              fechaLectura: d.fechaLectura ? formatDate(d.fechaLectura) : null,
+              fechaVisualizacion: d.fechaVisualizacion ? formatDate(d.fechaVisualizacion) : null,
+            }))
+            : [{ ...emptyDestinatario }],
+      }));
+    } catch (error) {
+      showSnackbar("No se pudo actualizar el detalle tras la verificacion.", "error");
+    }
+  };
 
   const handleChange = (field) => (event) => {
     if (isDetail) return;
@@ -267,6 +294,22 @@ const CrearNotificacionSala = () => {
       downloadPdf(acuse, `${destinatarioId}_acuse_notificacion.pdf`);
     } catch (error) {
       showSnackbar("No se pudo descargar el acuse.", "error");
+    }
+  };
+
+  const handleVerifyStatus = async (participante) => {
+    const destinatarioId = participante?.id;
+    if (!destinatarioId) return;
+
+    setVerifyingDestinatarioId(destinatarioId);
+    try {
+      await verifyNotificacionSalaEstatus(destinatarioId);
+      showSnackbar("Estatus verificado correctamente.", "success");
+      await rawLoadDetalle();
+    } catch (error) {
+      showSnackbar(error?.response?.data?.message || "No se pudo verificar el estatus.", "error");
+    } finally {
+      setVerifyingDestinatarioId(null);
     }
   };
 
@@ -504,6 +547,19 @@ const CrearNotificacionSala = () => {
                         onClick={() => handleDownloadAcuseVisualizacion(destinatario)}
                       >
                         Descargar acuse
+                      </Button>
+                    </Grid>
+                  )}
+
+                  {isDetail && (
+                    <Grid item xs={12} md={4}>
+                      <Button
+                        variant="outlined"
+                        startIcon={verifyingDestinatarioId === destinatario.id ? <CircularProgress size={20} /> : <SyncIcon />}
+                        onClick={() => handleVerifyStatus(destinatario)}
+                        disabled={verifyingDestinatarioId === destinatario.id}
+                      >
+                        {verifyingDestinatarioId === destinatario.id ? "Verificando..." : "Verificar estatus"}
                       </Button>
                     </Grid>
                   )}
