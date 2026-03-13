@@ -58,6 +58,13 @@ export const downloadAcuseNotificacionSala = async (idNotificacionSalaDestinatar
   return data;
 };
 
+export const verifyNotificacionSalaEstatus = async (idNotificacionSalaDestinatario) => {
+  const { data } = await axios.post(
+    `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/verify-status`
+  );
+  return data;
+};
+
 export const fetchNotificacionesSala = async ({
   page = 0,
   pageSize = 25,
