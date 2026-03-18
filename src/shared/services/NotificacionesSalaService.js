@@ -17,6 +17,14 @@ export const fetchSalasNotificaciones = async () => {
   return Array.isArray(data) ? data : [];
 };
 
+export const verifyDiaInhabil = async (fecha) => {
+  const { data } = await axios.get(
+    `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/core/evento/diainhabil`,
+    { params: { fecha } }
+  );
+  return data;
+};
+
 export const createNotificacionSala = async (payload) => {
   const { data } = await axios.post(`${BASE_URL}/`, payload, {
     headers: {
@@ -51,6 +59,16 @@ export const downloadNotificacionSalaArchivo = async (idNotificacionSala) => {
 export const downloadAcuseNotificacionSala = async (idNotificacionSalaDestinatario) => {
   const { data } = await axios.get(
     `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/acuse`,
+    {
+       responseType: 'arraybuffer',
+    }
+  );
+  return data;
+};
+
+export const downloadAcuseNotificacionNoEntregada = async (idNotificacionSalaDestinatario) => {
+  const { data } = await axios.get(
+    `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/acuse-no-entregada`,
     {
        responseType: 'arraybuffer',
     }
