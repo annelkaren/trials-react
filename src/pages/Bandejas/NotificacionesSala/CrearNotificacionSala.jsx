@@ -12,10 +12,12 @@ import { downloadPdf } from "../../../shared/Util";
 import {
   createNotificacionSala,
   downloadAcuseNotificacionSala,
+  downloadAcuseNotificacionNoEntregada,
   downloadNotificacionSalaArchivo,
   fetchNotificacionSalaDetalle,
   fetchSalasNotificaciones,
   verifyNotificacionSalaEstatus,
+  verifyDiaInhabil,
 } from "../../../shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -101,6 +103,7 @@ const CrearNotificacionSala = () => {
                 nombreDestinatario: d.nombreDestinatario || "",
                 correoElectronico: d.correoElectronico || "",
                 tipoParte: d.tipoParte || "",
+                estadoEnvioCorreo: d.estadoEnvioCorreo || "",
                 fechaEntrega: d.fechaEntrega ? formatDate(d.fechaEntrega) : null,
                 fechaLectura: d.fechaLectura ? formatDate(d.fechaLectura) : null,
                 fechaVisualizacion: d.fechaVisualizacion ? formatDate(d.fechaVisualizacion) : null,
@@ -131,6 +134,7 @@ const CrearNotificacionSala = () => {
               nombreDestinatario: d.nombreDestinatario || "",
               correoElectronico: d.correoElectronico || "",
               tipoParte: d.tipoParte || "",
+              estadoEnvioCorreo: d.estadoEnvioCorreo || "",
               fechaEntrega: d.fechaEntrega ? formatDate(d.fechaEntrega) : null,
               fechaLectura: d.fechaLectura ? formatDate(d.fechaLectura) : null,
               fechaVisualizacion: d.fechaVisualizacion ? formatDate(d.fechaVisualizacion) : null,
@@ -142,9 +146,28 @@ const CrearNotificacionSala = () => {
     }
   };
 
-  const handleChange = (field) => (event) => {
+  const handleChange = (field) => async (event) => {
     if (isDetail) return;
     const value = event.target.value;
+
+    if (field === "fechaTermino" && value) {
+      if (value < getTodayDateInputValue()) {
+        setFormData((prev) => ({ ...prev, [field]: value }));
+        setErrors((prev) => ({ ...prev, [field]: undefined }));
+        return;
+      }
+      try {
+        const esInhabil = await verifyDiaInhabil(value);
+        if (esInhabil) {
+          showSnackbar("El día seleccionado es un día inhábil, debe de seleccionar otro.", "info");
+          setFormData((prev) => ({ ...prev, [field]: "" }));
+          return;
+        }
+      } catch (error) {
+        showSnackbar("Error al verificar si la fecha es día inhábil.", "error");
+      }
+    }
+
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
@@ -198,7 +221,7 @@ const CrearNotificacionSala = () => {
       const fileBlob = new Blob([file], { type: "application/pdf" });
       const fileUrl = window.URL.createObjectURL(fileBlob);
       window.open(fileUrl, "_blank", "noopener,noreferrer");
-     
+
       window.setTimeout(() => window.URL.revokeObjectURL(fileUrl), 30000);
     } catch (error) {
       showSnackbar("No se pudo abrir el archivo.", "error");
@@ -208,6 +231,12 @@ const CrearNotificacionSala = () => {
   const validate = () => {
     const nextErrors = {};
     const tocaValue = formData.toca.trim();
+    const fechaTermino = formData.fechaTermino;
+
+    if (!fechaTermino) {
+      nextErrors.fechaTermino = "Fecha de termino obligatoria.";
+    }
+
     if (!tocaValue) {
       nextErrors.toca = "Número de toca obligatorio.";
     } else if (!TOCA_REGEX.test(tocaValue)) {
@@ -251,6 +280,20 @@ const CrearNotificacionSala = () => {
       return;
     }
 
+    if (formData.fechaTermino) {
+      try {
+        const esInhabil = await verifyDiaInhabil(formData.fechaTermino);
+        if (esInhabil) {
+          showSnackbar("La fecha de termino seleccionada es un día inhábil. Por favor seleccione otra.", "error");
+          setErrors((prev) => ({ ...prev, fechaTermino: "Día inhábil" }));
+          return;
+        }
+      } catch (error) {
+        showSnackbar("No se pudo verificar si la fecha es día inhábil.", "error");
+        return;
+      }
+    }
+
     const payloadJson = {
       toca: formData.toca.trim(),
       salaId: Number(formData.salaId),
@@ -292,6 +335,23 @@ const CrearNotificacionSala = () => {
     try {
       const acuse = await downloadAcuseNotificacionSala(destinatarioId);
       downloadPdf(acuse, `${destinatarioId}_acuse_notificacion.pdf`);
+    } catch (error) {
+      showSnackbar("No se pudo descargar el acuse.", "error");
+    }
+  };
+
+
+
+  const handleDownloadAcuseNoEntregada = async (participante) => {
+    const destinatarioId = participante?.id;
+    if (!destinatarioId) {
+      showSnackbar("No se encontro el id del destinatario para descargar el acuse.", "error");
+      return;
+    }
+
+    try {
+      const acuse = await downloadAcuseNotificacionNoEntregada(destinatarioId);
+      downloadPdf(acuse, `${destinatarioId}_acuse_no_entregada.pdf`);
     } catch (error) {
       showSnackbar("No se pudo descargar el acuse.", "error");
     }
@@ -539,7 +599,7 @@ const CrearNotificacionSala = () => {
                     </Grid>
                   )}
 
-                  {isDetail && destinatario.fechaVisualizacion && (
+                  {isDetail && (
                     <Grid item xs={12} md={4}>
                       <Button
                         variant="outlined"
@@ -547,6 +607,18 @@ const CrearNotificacionSala = () => {
                         onClick={() => handleDownloadAcuseVisualizacion(destinatario)}
                       >
                         Descargar acuse
+                      </Button>
+                    </Grid>
+                  )}
+
+                  {isDetail && destinatario.estadoEnvioCorreo === "NO_ENTREGADO" && !destinatario.fechaLectura && (
+                    <Grid item xs={12} md={4}>
+                      <Button
+                        variant="outlined"
+                        startIcon={<DownloadIcon />}
+                        onClick={() => handleDownloadAcuseNoEntregada(destinatario)}
+                      >
+                        Descargar acuse no entregada
                       </Button>
                     </Grid>
                   )}
