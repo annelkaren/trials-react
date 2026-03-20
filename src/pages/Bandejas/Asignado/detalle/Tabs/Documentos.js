@@ -21,7 +21,7 @@ import { downloadPdf } from "../../../../../shared/Util";
 
 const Documentos = ({ isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
-   
+
     const { showSnackbar } = useSnackbar();
     const { item, setItem } = useItem();
 
@@ -84,7 +84,7 @@ const Documentos = ({ isConsulta }) => {
         handleOpenModal(data, "pieza");
     }
 
-    const handleAmparo = () => navigate('/api/workflow/amparo', { state: { item, carpetaId: item?.carpetaId, url: '/api/bandeja/expediente', tabnav: 1  } });
+    const handleAmparo = () => navigate('/api/workflow/amparo', { state: { item, carpetaId: item?.carpetaId, url: '/api/bandeja/expediente', tabnav: 1 } });
     const handleOficio = () => navigate('/api/workflow/oficio', { state: { item } });
     const handleExhorto = () => navigate("/api/workflow/exhorto/salida", { state: { item } });
 
@@ -105,19 +105,19 @@ const Documentos = ({ isConsulta }) => {
     };
 
     const verExpediente = (expediente) => {
-            const itemToOpen = {
-                ...expediente,
-                carpetaId: expediente.id,
-                searchPieza: true,
-                isConsulta: !["ASIGNADO", "DEVUELTO"].includes(expediente.estatus)
-            };
+        const itemToOpen = {
+            ...expediente,
+            carpetaId: expediente.id,
+            searchPieza: true,
+            isConsulta: !["ASIGNADO", "DEVUELTO"].includes(expediente.estatus)
+        };
 
-            setItem(itemToOpen);
-            navigate('/api/bandeja/asignados');
+        setItem(itemToOpen);
+        navigate('/api/bandeja/asignados');
     }
 
     const handlePDF = async (data) => {
-      
+
         let documento;
 
         try {
@@ -195,7 +195,9 @@ const Documentos = ({ isConsulta }) => {
 
             <Grid item xs={1}></Grid>
 
-            <Grid item xs={2}>
+            {
+                /*
+                 <Grid item xs={2}>
                 <StyledButtonSave
                     variant="contained"
                     className="button-save"
@@ -206,6 +208,11 @@ const Documentos = ({ isConsulta }) => {
                     Pieza
                 </StyledButtonSave>
             </Grid>
+                
+                */
+
+            }
+
 
             <Grid item xs={2}>
                 <StyledButtonSave
@@ -274,7 +281,7 @@ const Documentos = ({ isConsulta }) => {
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
                                             selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO" || isConsulta) ? 'disabled' : ''}
                                             onClick={() => {
-                                                
+
                                                 if (documento.tipo === "AMPARO") {
                                                     navigate('/api/workflow/amparo', {
                                                         state: {
@@ -288,12 +295,12 @@ const Documentos = ({ isConsulta }) => {
                                                         }
                                                     });
                                                 }
-                                               
-                                                
-                                                if(documento.tipoCarpeta === "PIEZA" && documento.tipo.includes('PIEZA')){
-                                                     verExpediente(documento);
+
+
+                                                if (documento.tipoCarpeta === "PIEZA" && documento.tipo.includes('PIEZA')) {
+                                                    verExpediente(documento);
                                                 }
-                                               
+
                                             }}
                                         >
                                             <TableCell padding="checkbox">
@@ -326,6 +333,7 @@ const Documentos = ({ isConsulta }) => {
 
                                                     {(documento.tipoCarpeta !== 'PIEZA' && !isConsulta) && (
                                                         <DriveFolderUploadIcon
+                                                            titleAccess="Crear pieza"
                                                             onClick={() => {
                                                                 handlePieza(documento.id);
                                                             }} />

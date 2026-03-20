@@ -5,6 +5,9 @@ import AddIcon from "@mui/icons-material/Add";
 import { useNavigate } from "react-router-dom";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import useDebounce from "../../../hooks/useDebounce";
+import { dateBetweenOperator } from "../../../components/Table/filtersCustom/operators/dateBetweenOperator";
+import { dateIsSameDayOperator } from "../../../components/Table/filtersCustom/operators/dateIsSameDayOperator";
 import {
   fetchNotificacionesSala,
 } from "../../../shared/services/NotificacionesSalaService";
@@ -29,17 +32,51 @@ const NotificacionesSala = () => {
   const [sortModel, setSortModel] = useState([]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
+
+  const formatDateTimeParam = (val, isEndOfDay) => {
+    if (!val) return "";
+    if (val.includes("T")) return val;
+    return isEndOfDay ? `${val}T23:59:59.999` : `${val}T00:00:00.000`;
+  };
 
   const serverFiltersFromGrid = useMemo(() => {
     const out = {};
-    (filterModel?.items || []).forEach(({ columnField, value }) => {
+    (filterModel?.items || []).forEach(({ columnField, value, operatorValue }) => {
       if (value !== undefined && value !== null && value !== "") {
-        out[columnField] = value;
+        switch (columnField) {
+            case "numeroExpediente":
+                out.numeroExpediente = value;
+                break;
+            case "resumenDestinatarios":
+                out.nombreDestinatario = value;
+                break;
+            case "fechaEnvio":
+                if (operatorValue === 'between') {
+                    out.fechaEnvioFrom = formatDateTimeParam(value[0], false);
+                    out.fechaEnvioTo = formatDateTimeParam(value[1], true);
+                } else {
+                    out.fechaEnvioFrom = formatDateTimeParam(value, false);
+                    out.fechaEnvioTo = formatDateTimeParam(value, true);
+                }
+                break;
+            case "fechaTermino":
+                if (operatorValue === 'between') {
+                    out.fechaTerminoFrom = formatDateTimeParam(value[0], false);
+                    out.fechaTerminoTo = formatDateTimeParam(value[1], true);
+                } else {
+                    out.fechaTerminoFrom = formatDateTimeParam(value, false);
+                    out.fechaTerminoTo = formatDateTimeParam(value, true);
+                }
+                break;
+            default:
+                out[columnField] = value;
+        }
       }
     });
-    if (q) out.q = q;
+    if (debouncedQ) out.q = debouncedQ;
     return out;
-  }, [filterModel, q]);
+  }, [filterModel, debouncedQ]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -60,7 +97,7 @@ const NotificacionesSala = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, sortModel, serverFiltersFromGrid]);
+  }, [page, pageSize, sortModel, serverFiltersFromGrid, showSnackbar]);
 
   useEffect(() => {
     loadData();
@@ -75,6 +112,11 @@ const NotificacionesSala = () => {
     navigate(`/api/bandeja/notificaciones/sala/detalle/${id}`);
   };
 
+  const fechaHoraOperators = [
+    dateBetweenOperator,
+    dateIsSameDayOperator
+  ];
+
   const columns = [
     { field: "numeroExpediente", headerName: "Numero de toca", flex: 1.2 },
     { field: "nombreSala", headerName: "Nombre de sala", flex: 1 },
@@ -84,12 +126,18 @@ const NotificacionesSala = () => {
       field: "fechaEnvio",
       headerName: "Fecha de envio",
       flex: 1,
+      type: "dateTime",
+      filterOperators: fechaHoraOperators,
+      valueGetter: (params) => params.value,
       renderCell: (params) => formatDate(params.row.fechaEnvio),
     },
     {
       field: "fechaTermino",
       headerName: "Fecha de termino",
       flex: 1,
+      type: "dateTime",
+      filterOperators: fechaHoraOperators,
+      valueGetter: (params) => params.value,
       renderCell: (params) => formatDate(params.row.fechaTermino),
     },
     {
