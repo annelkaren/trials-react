@@ -32,6 +32,8 @@ const DetalleExpediente = () => {
   } = location.state || {};
   const item = itemFromState || itemFromContext;
   const { showSnackbar } = useSnackbar();
+  console.log(location.state);
+
 
   const [formData, setFormData] = useState({
     determinacion: "",
