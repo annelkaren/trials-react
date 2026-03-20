@@ -5,6 +5,7 @@ import AddIcon from "@mui/icons-material/Add";
 import { useNavigate } from "react-router-dom";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import useDebounce from "../../../hooks/useDebounce";
 import {
   fetchNotificacionesSala,
 } from "../../../shared/services/NotificacionesSalaService";
@@ -29,17 +30,33 @@ const NotificacionesSala = () => {
   const [sortModel, setSortModel] = useState([]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
 
   const serverFiltersFromGrid = useMemo(() => {
     const out = {};
     (filterModel?.items || []).forEach(({ columnField, value }) => {
       if (value !== undefined && value !== null && value !== "") {
-        out[columnField] = value;
+        switch (columnField) {
+            case "numeroExpediente":
+                out.numeroExpediente = value;
+                break;
+            case "resumenDestinatarios":
+                out.nombreDestinatario = value;
+                break;
+            case "fechaEnvio":
+                out.fechaEnvio = value;
+                break;
+            case "fechaTermino":
+                out.fechaTermino = value;
+                break;
+            default:
+                out[columnField] = value;
+        }
       }
     });
-    if (q) out.q = q;
+    if (debouncedQ) out.q = debouncedQ;
     return out;
-  }, [filterModel, q]);
+  }, [filterModel, debouncedQ]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -60,7 +77,7 @@ const NotificacionesSala = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, sortModel, serverFiltersFromGrid]);
+  }, [page, pageSize, sortModel, serverFiltersFromGrid, showSnackbar]);
 
   useEffect(() => {
     loadData();
