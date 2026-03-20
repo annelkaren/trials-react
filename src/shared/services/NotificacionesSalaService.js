@@ -107,8 +107,10 @@ export const fetchNotificacionesSala = async ({
     salaId,
     nombreDestinatario,
     correoElectronico,
-    fechaEnvio,
-    fechaTermino,
+    fechaEnvioFrom,
+    fechaEnvioTo,
+    fechaTerminoFrom,
+    fechaTerminoTo,
     q,
   } = filters || {};
 
@@ -116,8 +118,10 @@ export const fetchNotificacionesSala = async ({
   if (salaId) params.set("salaId", salaId);
   if (nombreDestinatario) params.set("nombreDestinatario", nombreDestinatario);
   if (correoElectronico) params.set("correoElectronico", correoElectronico);
-  if (fechaEnvio) params.set("fechaEnvioFrom", fechaEnvio);
-  if (fechaTermino) params.set("fechaTerminoFrom", fechaTermino);
+  if (fechaEnvioFrom) params.set("fechaEnvioFrom", fechaEnvioFrom);
+  if (fechaEnvioTo) params.set("fechaEnvioTo", fechaEnvioTo);
+  if (fechaTerminoFrom) params.set("fechaTerminoFrom", fechaTerminoFrom);
+  if (fechaTerminoTo) params.set("fechaTerminoTo", fechaTerminoTo);
   if (q) params.set("q", q);
 
   const { data } = await axios.get(`${BASE_URL}/?${params.toString()}`);
