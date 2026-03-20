@@ -111,6 +111,18 @@ export const getDocumento = async(documentoId) =>{
 
 }
 
+export const getDocumentoByMovimiento = async(movimientoId) =>{
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/movimiento/${movimientoId}`, {
+      responseType: 'arraybuffer',
+    });
+    return response.data;
+  } catch (error) {
+    console.log('Error al descargar el documento: ', error);
+  }
+}
+
+
 export const UpdateEstatus = async(token, documentoId, status) => {
   try {
      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,

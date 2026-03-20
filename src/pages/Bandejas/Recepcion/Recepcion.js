@@ -1,7 +1,7 @@
 import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { getDocumento } from "shared/services/BandejaService";
+import { getDocumento, getDocumentoByMovimiento } from "shared/services/BandejaService";
 import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
 import { downloadPdf } from "shared/Util";
@@ -40,6 +40,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
 
 
     const handleRecepcionIndividual = () => {
+
         const bodyData = {
             expediente: formData.expediente,
             origen: formData.origen,
@@ -52,7 +53,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
         };
 
         onSave(bodyData);
-         onClose();
+        onClose();
     }
 
 
@@ -77,7 +78,15 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
 
     const handleDownloadDocumento = async () => {
         try {
-            const documento = await getDocumento(data.documentoId);
+            let documento;
+            if (data.documentoId) {
+                documento = await getDocumento(data.documentoId);
+            } else if (data.movimientoId) {
+                documento = await getDocumentoByMovimiento(data.movimientoId);
+            } else {
+                showSnackbar("No hay documento disponible para descargar", "warning");
+                return;
+            }
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -144,8 +153,8 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                         <Grid container spacing={2} sx={{ marginTop: 4 }}>
                             <Grid item sm={6}>
                                 {formData?.anexos?.length > 0 && (<>
-                                    <Typography variant="body1">Recepción de anexos: Total { formData.anexos.length }</Typography>
-                                    <Card variant="outlined" sx={{ height:"220px", overflow:"auto" }} >
+                                    <Typography variant="body1">Recepción de anexos: Total {formData.anexos.length}</Typography>
+                                    <Card variant="outlined" sx={{ height: "220px", overflow: "auto" }} >
                                         {formData.anexos.map((anexo) => (
                                             <Grid item xs={12} key={anexo.id} sx={{ margin: "10px" }}>
                                                 <FormControlLabel
