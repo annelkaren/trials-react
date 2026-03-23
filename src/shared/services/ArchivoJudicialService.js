@@ -83,3 +83,38 @@ export const recibir = async (token, expedientes) => {
         throw error;
     }
 };
+
+export const cancelarSolicitud = async (token, tipo, id) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/archivojudicial/cancelar/${tipo}/${id}`;
+
+    try {
+        const response = await axios.post(url, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        console.log(response.data);
+        return response.data;
+    } catch (error) {
+        console.error('Error al recibir expedientes:', error);
+        throw error;
+    }
+};
+
+export const devolverExpediente = async (token, tipo, id) => {
+    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/archivojudicial/devolver/${tipo}/${id}`;
+
+    try {
+        const response = await axios.post(url, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error al devolver expedientes:', error);
+        throw error;
+    }
+};
