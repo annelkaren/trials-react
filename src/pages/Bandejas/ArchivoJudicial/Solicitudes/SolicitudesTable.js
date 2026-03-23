@@ -16,6 +16,8 @@ const SolicitudesTable = ({
     setPage,
     rowsPerPage,
     setRowsPerPage,
+    onCancel,
+    onDevolver
 }) => {
 
     const formatDate = (dateString) => {
@@ -64,7 +66,7 @@ const SolicitudesTable = ({
                                         <TableCell>{item.expediente} </TableCell>
                                         <TableCell>{item.actor} </TableCell>
                                         <TableCell>{item.demandado} </TableCell>
-                                        <TableCell>{item.urgente} </TableCell>
+                                        <TableCell>{item.urgente}</TableCell>
                                         <TableCell>{formatDate(item.fechaSolicitud)} </TableCell>
                                         <TableCell>{item.fechaTermino} </TableCell>
                                         <TableCell align="center">
@@ -74,6 +76,7 @@ const SolicitudesTable = ({
                                                         style={{ marginRight: '10px' }}
                                                         className='icon-color' onClick={(event) => {
                                                             event.stopPropagation();
+                                                            onDevolver?.(item.padre, item.id);
                                                         }}>
                                                     </SendSharpIcon>
                                                 </Tooltip>
@@ -82,6 +85,7 @@ const SolicitudesTable = ({
                                                         style={{ marginRight: '10px' }}
                                                         className='icon-color' onClick={(event) => {
                                                             event.stopPropagation();
+                                                            onCancel?.(item.padre, item.id);
                                                         }}>
                                                     </DoNotDisturbAltSharpIcon>
                                                 </Tooltip>
@@ -92,7 +96,7 @@ const SolicitudesTable = ({
                             })}
                             {solicitudes.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={6} align="center">
+                                    <TableCell colSpan={8} align="center">
                                         No hay registros disponibles.
                                     </TableCell>
                                 </TableRow>

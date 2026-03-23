@@ -4,8 +4,9 @@ import { Box, Grid } from '@mui/material';
 import RefreshButton from '../../../../components/Button/RefreshButton';
 import Progress from '../../../../components/Progress/Progress';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import { getSolicitudes } from '../../../../shared/services/ArchivoJudicialService';
+import { cancelarSolicitud, devolverExpediente, getSolicitudes } from '../../../../shared/services/ArchivoJudicialService';
 import SolicitudesTable from './SolicitudesTable';
+import { useSnackbar } from 'hooks/SnackbarProvider/SnackbarProvider';
 
 const ArchivoJudicialSolicitudes = () => {
 
@@ -16,7 +17,7 @@ const ArchivoJudicialSolicitudes = () => {
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const { getToken } = useContext(KeycloakConf);
-
+    const { showSnackbar } = useSnackbar();
 
     const loadSolicitudes = async () => {
         setLoading(true);
@@ -30,6 +31,34 @@ const ArchivoJudicialSolicitudes = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const onCancel = async (tipo, id) => {
+        setLoading(true);
+        const token = getToken();
+        try {
+            const data = await cancelarSolicitud(token, tipo, id);
+            showSnackbar("La solicitud fue denegada exitosamente", 'success');
+        } catch (error) {
+            console.error('Error al actualizar el estatus:', error);
+        } finally {
+            setLoading(false);
+        }
+        loadSolicitudes();
+    };
+
+    const onDevolver = async (tipo, id) => {
+        setLoading(true);
+        const token = getToken();
+        try {
+            const data = await devolverExpediente(token, tipo, id);
+            showSnackbar("La solicitud fue enviada exitosamente", 'success');
+        } catch (error) {
+            console.error('Error al actualizar el estatus:', error);
+        } finally {
+            setLoading(false);
+        }
+        loadSolicitudes();
     };
 
     useEffect(() => {
@@ -68,6 +97,8 @@ const ArchivoJudicialSolicitudes = () => {
                                 setPage={setPage}
                                 rowsPerPage={rowsPerPage}
                                 setRowsPerPage={setRowsPerPage}
+                                onCancel={onCancel}
+                                onDevolver={onDevolver}
                             />
                         )}
                 </Box>
