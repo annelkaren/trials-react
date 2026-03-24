@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     FormControl, TextField, Select, MenuItem, InputLabel, Grid, Checkbox, FormControlLabel, FormHelperText
 } from '@mui/material';
@@ -8,12 +8,11 @@ import Acciones from '../../../../components/Acciones/Acciones';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
 import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
 import { fetchMaterias } from '../../Materias/MateriasService';
-import { fetchTipoJuicioByMateria } from '../../TipoJuicio/TipoJuicioService';
+import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { createConceptos } from '../ConceptoService';
-import { findByConceptoId } from '../ConceptoService';
-import KeycloakConf from '../../../../api/keycloakConf';
-import { updateConceptos } from '../ConceptoService';
+import { createConceptos } from 'shared/services/ConceptoService';
+import { findByConceptoId } from 'shared/services/ConceptoService';
+import { updateConceptos } from 'shared/services/ConceptoService';
 
 export default function FormConcepto({ onAdd, onEdit }) {
     const navigate = useNavigate();
@@ -25,8 +24,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
         estado: 'ACTIVE',
         materiaId: null
     });
-    const { getToken } = useContext(KeycloakConf);
-    const token = getToken();
+
     const [materias, setMaterias] = useState([]);
     const [tipoJuicio, setTipoJuicio] = useState([]);
     const [tipoJuicioSelected, setTipoJuicioSelected] = useState([]);
@@ -39,13 +37,13 @@ export default function FormConcepto({ onAdd, onEdit }) {
         } else {
             resetForm();
         }
-    }, [onEdit, token]);
+    }, [onEdit]);
 
 
     const loadMaterias = async () => {
         try {
 
-            const materiasResponse = await fetchMaterias(token);
+            const materiasResponse = await fetchMaterias();
             setMaterias(materiasResponse);
         } catch (error) {
             console.error('Error al obtener materias:', error);
@@ -53,7 +51,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
     };
 
     const getById = async () => {
-        const response = await findByConceptoId(token, onEdit.id)
+        const response = await findByConceptoId(onEdit.id)
         setFormData({
             id: response.conceptoId,
             concepto: response.concepto,
@@ -75,7 +73,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
 
     const getTiposJuicioByMateriaId = async (id, tiposJuicios, juicioId) => {
         try {
-            const tipoJuiciosResponse = await fetchTipoJuicioByMateria(token, id);
+            const tipoJuiciosResponse = await fetchTipoJuicioByMateria(id);
             const nuevaLista = tipoJuiciosResponse.filter(tipoJuicio => tipoJuicio.id !== juicioId);
             setTipoJuicio(nuevaLista);
         } catch (error) {
@@ -119,34 +117,28 @@ export default function FormConcepto({ onAdd, onEdit }) {
             setErrorMessages(errors);
             return;
         }
-        if (tipoJuicioSelected.length > 1) {
-            errors.tipoJuicio = 'Solo se permite enviar un tipo de juicio'; 
-            showSnackbar('Solo se permite enviar un tipo de juicio', 'error'); 
-            setErrorMessages(errors); return; 
+        if (onEdit && tipoJuicioSelected.length > 1) {
+            errors.tipoJuicio = 'Solo se permite editar un tipo de juicio';
+            showSnackbar('Solo se permite editar un tipo de juicio', 'error');
+            setErrorMessages(errors);
+            return;
         }
 
-        const juiciosSeleccionados = tipoJuicioSelected
-            .filter((tj) => {
-                const seIncluyeElJuicioSeleccionadoEnLosTipos = !tipoJuicio.includes(tj.nombre);
-                return seIncluyeElJuicioSeleccionadoEnLosTipos
-            });
-
-        const tipoJuiciosIds = juiciosSeleccionados.map((obj) => ({ id: obj.id }));
-        const tipoJuicioSeleccionado = tipoJuiciosIds.length > 0 ? tipoJuiciosIds[0] : null;
+        const tipoJuiciosIds = tipoJuicioSelected.map((obj) => ({ id: obj.id }));
         let formDataToSubmit = {
             id: formData.id,
             nombre: formData.concepto,
             dias: formData.diasTermino,
             estado: formData.estado,
-            tipoJuicio: tipoJuicioSeleccionado
+            tipoJuicios: tipoJuiciosIds
         };
 
         try {
     
-            if (onEdit) { await updateConceptos(token, formDataToSubmit);
+            if (onEdit) { await updateConceptos(formDataToSubmit);
                  showSnackbar('Registro actualizado con éxito', 'success'); 
                 } else { 
-                    await createConceptos(token, formDataToSubmit);
+                    await createConceptos(formDataToSubmit);
                     showSnackbar('Registro guardado con éxito', 'success'); 
                 } if (onAdd) onAdd(); 
                 resetForm();

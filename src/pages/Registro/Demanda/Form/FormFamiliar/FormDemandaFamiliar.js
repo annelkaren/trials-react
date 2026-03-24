@@ -1,21 +1,19 @@
-import { Box, Button, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, IconButton, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
-import { useContext, useEffect, useState, useRef } from "react";
+import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
+import {  useEffect, useState, useRef } from "react";
 import ActorDemandadoForm from "./ActorDemandadoForm";
-import keycloakConf from "../../../../../api/keycloakConf";
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import {  useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
 import { validateCurp } from "../../../../../components/CURP/validationCurp";
 import { isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
-import { addDocumento } from "../../DemandaService";
-import { getAllTipoJuicioDemandasHijos } from "../../../../Catalogos/TipoJuicio/TipoJuicioService";
-import { getSello } from "../../DemandaService";
+import { addDocumento } from "../../../../../shared/services/DemandaService";
+import { getAllTipoJuicioDemandasHijos } from "shared/services/TipoJuicioService";
+import { getSello } from "../../../../../shared/services/DemandaService";
 import Acciones from "../../../../../components/Acciones/Acciones";
 import Glosario from "../../../../../assets/Glosario";
 import { formatPhoneCelNumbers } from "../../../../../shared/Util";
+import Anexo from "../RegistrosDemanda/Anexo";
 
 export default function FormDemandaFamiliar({
   data,
@@ -32,7 +30,6 @@ export default function FormDemandaFamiliar({
   const [modalOpen, setModalOpen] = useState(false);
   const [tabvalue, setTabValue] = useState(0);
   const [domicilioGeneralSeleccionado, setGeneralDomicilioSeleccionado] = useState('');
-  const { getToken } = useContext(keycloakConf);
   const [juzgados, setJuzgados] = useState([]);
   const [juzgado, setjuzgado] = useState("");
 
@@ -42,6 +39,7 @@ export default function FormDemandaFamiliar({
   const [anexosErrors, setAnexosErrors] = useState([]);
   const [motivoEdicion, setMotivoEdicion] = useState("");
   const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
+  const [previewAnexos, setPreviewAnexos] = useState([]);
   const [nuevoDocumento, setNuevoDocumento] = useState({
     actor: {
       nombre: data?.actor.nombre || "",
@@ -64,20 +62,20 @@ export default function FormDemandaFamiliar({
       tipoParte: 2,
     },
     general: {
-      domicilio: data?.general.domicilio || "",
       tieneAbogado: data?.general.tieneAbogado !== undefined ? data.general.tieneAbogado : 1,
       nombreAbogado: data?.general.nombreAbogado || "",
       cedulaAbogado: data?.general.cedulaAbogado || "",
       correoAbogado: data?.general.correoAbogado || "",
-      tiposJuicios: data?.general.tiposJuicios || [],
-      domicilioAcreedor: data?.general?.domicilioAcreedor || ""
+      tiposJuicios: data?.general.tiposJuicios || []
     },
+    ultimoDomicilioFamiliar: data?.ultimoDomicilioFamiliar || data?.general?.domicilio || "",
+    domicilioAcreedor: data?.domicilioAcreedor || data?.general?.domicilioAcreedor || "",
     anexos: data?.anexos || [],
     tipoJuicioId: tipoDemandaSeleccionada?.juicioId
   });
   useEffect(() => {
     loadJuzgados();
-  }, []);
+  }, [juicioId]);
 
   useEffect(() => {
     const demandaGuardadaLocalStorage = JSON.parse(localStorage.getItem('formDemanda'));
@@ -95,6 +93,7 @@ export default function FormDemandaFamiliar({
 
       const dataActor = actorTab === 0 ? actorFisica : actorMoral;
       const dataDemandado = demandadoTab === 0 ? demandadoFisica : demandadoMoral;
+
 
       setNuevoDocumento((prevState) => ({
         ...prevState,
@@ -116,21 +115,32 @@ export default function FormDemandaFamiliar({
   }, []);
 
   useEffect(() => {
-    if(tipoDemandaSeleccionada){
+    if (tipoDemandaSeleccionada) {
       onSave(() => handleConfirmSave);
       setSaveLocalStorage(() => saveInStorage);
-      setCerrarFuncion(() => handleClose );
+      setCerrarFuncion(() => handleClose);
     }
-    
+
   }, [nuevoDocumento])
 
+  useEffect(() => {
+    if (!tipoDemandaSeleccionada?.juicioId) {
+      return;
+    }
+
+    setNuevoDocumento((prevState) => ({
+      ...prevState,
+      tipoJuicioId: tipoDemandaSeleccionada.juicioId,
+    }));
+  }, [tipoDemandaSeleccionada?.juicioId]);
+
   const saveInStorage = () => {
-    const demandaRecuperada = localStorage.getItem('formDemanda');
+    const demandaRecuperada = JSON.parse(localStorage.getItem('formDemanda') || '{}');
 
     const data = {
       anexos: nuevoDocumento.anexos,
-      actorTab: demandaRecuperada.actorTab || 0,
-      demandadoTab: demandaRecuperada.demandadoTab || 0,
+      actorTab: demandaRecuperada?.actorTab || 0,
+      demandadoTab: demandaRecuperada?.demandadoTab || 0,
       actorFisica: {
         nombreActor: nuevoDocumento.actor.nombre,
         apellidoPaternoActor: nuevoDocumento.actor.apellidoPaterno,
@@ -153,7 +163,7 @@ export default function FormDemandaFamiliar({
 
   const loadJuzgados = async () => {
     try {
-      const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(getToken(), juicioId || data.tipoJuicioId);
+      const tiposJuiciosTemp = await getAllTipoJuicioDemandasHijos(juicioId || data.tipoJuicioId);
       const tiposJuicios = tiposJuiciosTemp.filter(tipoJuicio => tipoJuicio.id !== juicioId);
 
       setJuzgados(tiposJuicios || []);
@@ -168,13 +178,13 @@ export default function FormDemandaFamiliar({
     'actor.apellidoPaterno': onlyNames,
     'actor.apellidoMaterno': onlyNames,
     'actor.curp': onlyAlphaNumeric,
-    'actpr.ine': onlyAlphaNumeric,
+    'actor.ine': onlyNumbers,
     'actor.celular': onlyNumbers,
     'demandado.nombre': onlyNames,
     'demandado.apellidoPaterno': onlyNames,
     'demandado.apellidoMaterno': onlyNames,
     'demandado.curp': onlyAlphaNumeric,
-    'demandado.ine': onlyAlphaNumeric,
+    'demandado.ine': onlyNumbers,
     'demandado.celular': onlyNumbers,
     'general.nombreAbogado': onlyNames,
     'general.cedulaAbogado': onlyAlphaNumeric,
@@ -198,10 +208,10 @@ export default function FormDemandaFamiliar({
       'demandado.domicilio': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Divorcio Incausado Unilateral)') }
     },
     general: { // Tab "General"
-      'general.domicilio': { required: true },
+      'ultimoDomicilioFamiliar': { required: true },
       'general.cedulaAbogado': { required: nuevoDocumento.general.tieneAbogado },
       'general.correoAbogado': { required: nuevoDocumento.general.tieneAbogado, validate: isValidEmail },
-      'general.domicilioAcreedor': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Alimentos)') }
+      'domicilioAcreedor': { required: nuevoDocumento.general.tiposJuicios.some(item => item.nombre == 'Familiar Oralidad (Alimentos)') }
     }
   };
 
@@ -248,14 +258,17 @@ export default function FormDemandaFamiliar({
   };
 
   const handleButtonSave = async () => {
-    const token = await getToken();
+    
+    const data = nuevoDocumento;
+    data.anexos = data.anexos.length > 0 ? data.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '') : [];
+    console.log(data);
 
     try {
-      let documento = await addDocumento(token, nuevoDocumento);
+      let documento = await addDocumento(nuevoDocumento);
 
       showSnackbar('Demanda generada con éxito', 'success');
 
-      const sello = await getSello(token, documento.id);
+      const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: 'application/pdf' });
       let link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);
@@ -317,10 +330,13 @@ export default function FormDemandaFamiliar({
 
       setNuevoDocumento(prevState => ({
         ...prevState,
-        general: {
-          ...prevState.general,
-          domicilio: domicilioGeneralSeleccionado === '1' ? value : domicilioGeneralSeleccionado === '2' ? value : domicilioGeneralSeleccionado === '3' ? "" : ""
-        }
+        ultimoDomicilioFamiliar: domicilioGeneralSeleccionado === '1'
+          ? value
+          : domicilioGeneralSeleccionado === '2'
+          ? value
+          : domicilioGeneralSeleccionado === '3'
+          ? ""
+          : ""
       }));
 
     }
@@ -353,7 +369,16 @@ export default function FormDemandaFamiliar({
         current[keys[keys.length - 1]] = caracterValue;
       }
 
-      const updatedErrors = validateFields(updatedState, validationRules, showSnackbar);
+      let updatedErrors = {};
+      const noopSnackbar = () => {};
+
+      if (name === 'actor.curp' || name === 'demandado.curp') {
+        updatedErrors = validateFields(
+          updatedState,
+          { [name]: { validate: validateCurp } },
+          noopSnackbar
+        );
+      }
 
       setErrors(updatedErrors);
 
@@ -363,15 +388,20 @@ export default function FormDemandaFamiliar({
   };
 
   const handleChangeDomicilioGeneral = (e) => {
+
+    
     let value = e.target.value;
 
     setGeneralDomicilioSeleccionado(value);
     setNuevoDocumento(prevState => ({
       ...prevState,
-      general: {
-        ...prevState.general,
-        domicilio: value === '1' ? prevState.actor.domicilio : value === '2' ? prevState.demandado.domicilio : value === '3' ? "" : ""
-      }
+      ultimoDomicilioFamiliar: value === '1'
+        ? prevState.actor.domicilio
+        : value === '2'
+        ? prevState.demandado.domicilio
+        : value === '3'
+        ? ""
+        : ""
     }));
 
   }
@@ -400,7 +430,7 @@ export default function FormDemandaFamiliar({
 
       if ((contieneUnilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Bilateral)")
         || (contieneBilateral && tipoJuicioObject.nombre === "Familiar Oralidad (Divorcio Incausado Unilateral)")) {
-          showSnackbar('No puede agregar dos tipos de juicios de divorcio Incausado', 'error');
+        showSnackbar('No puede agregar dos tipos de juicios de divorcio Incausado', 'error');
         return;
       }
 
@@ -440,15 +470,17 @@ export default function FormDemandaFamiliar({
   }
 
   const handleAddAnexo = () => {
-    setNuevoDocumento(prevState => ({
-      ...prevState,
-      anexos: [...prevState.anexos, '']
-    }));
+    if (nuevoDocumento.anexos.length === 0) {
+      setNuevoDocumento(prevState => ({
+        ...prevState,
+        anexos: [...prevState.anexos, '']
+      }));
 
-    setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[nuevoDocumento.anexos.length];
-      if (lastAnexoRef) lastAnexoRef.focus();
-    }, 0);
+      setTimeout(() => {
+        const lastAnexoRef = anexoRefs.current[nuevoDocumento.anexos.length];
+        if (lastAnexoRef) lastAnexoRef.focus();
+      }, 0);
+    }
   }
 
   const handleAnexoChange = (index, value) => {
@@ -488,10 +520,16 @@ export default function FormDemandaFamiliar({
     }
   }
 
+  const handlePreviewAnexos = () => {
+    const prevAnexos = nuevoDocumento.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+    setPreviewAnexos(prevAnexos);
+
+  }
+
   const formulario = () => {
     return (<>
       <Grid className="box-sombra ">
-        {  selectCambioDemanda?.()  }
+        {selectCambioDemanda?.()}
         <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
         <form>
 
@@ -513,7 +551,7 @@ export default function FormDemandaFamiliar({
                   prefix="actor"
                   errors={errors}
                   formatPhoneCelNumbers={formatPhoneCelNumbers}
-                  disabled={data || isPreviewDemanda ? true : false}
+                  isEditable={isPreviewDemanda}
                 />
 
                 <Grid item xs={12}>
@@ -544,7 +582,9 @@ export default function FormDemandaFamiliar({
                       <TextField
                         label="Nombre"
                         name="general.nombreAbogado"
-                        disabled={!nuevoDocumento.general.tieneAbogado || data || isPreviewDemanda}
+                        InputProps={{
+                          readOnly: isPreviewDemanda,
+                        }}
                         fullWidth
                         value={nuevoDocumento.general.nombreAbogado}
                         onChange={handleInputChange}
@@ -557,7 +597,9 @@ export default function FormDemandaFamiliar({
                       <TextField
                         label="Cédula"
                         name="general.cedulaAbogado"
-                        disabled={!nuevoDocumento.general.tieneAbogado || data || isPreviewDemanda}
+                        InputProps={{
+                          readOnly: isPreviewDemanda,
+                        }}
                         fullWidth
                         value={nuevoDocumento.general.cedulaAbogado}
                         onChange={handleInputChange}
@@ -572,7 +614,9 @@ export default function FormDemandaFamiliar({
                         name="general.correoAbogado"
                         fullWidth
                         value={nuevoDocumento.general.correoAbogado}
-                        disabled={!nuevoDocumento.general.tieneAbogado || data || isPreviewDemanda}
+                        InputProps={{
+                          readOnly: isPreviewDemanda,
+                        }}
                         onChange={handleInputChange}
                         error={!!errors["general.correoAbogado"]}
                         helperText={errors["general.correoAbogado"] || ''}
@@ -588,12 +632,12 @@ export default function FormDemandaFamiliar({
                 data={nuevoDocumento.demandado}
                 handleInputChange={handleInputChange}
                 prefix="demandado"
-                disabled={data || isPreviewDemanda ? true : false}
+                isEditable={isPreviewDemanda}
                 errors={errors}
                 formatPhoneCelNumbers={formatPhoneCelNumbers}
               />
             )}
-
+         
             {tabvalue === 2 && (
               <Grid container spacing={2} mt={2}>
                 {/* Sección de Juicios */}
@@ -610,9 +654,14 @@ export default function FormDemandaFamiliar({
                           key={juzgado.id}
                           id={juzgado.id}
                           label={juzgado.nombre}
-                          disabled={data || isPreviewDemanda}
-                          onDelete={() =>
-                            handleDeleteTiposJuiciosGenerales(juzgado)
+
+                          onDelete={() => {
+                            if (!isPreviewDemanda) {
+                              handleDeleteTiposJuiciosGenerales(juzgado)
+                            }
+                          }
+
+
                           }
                         />
                       ))}
@@ -630,7 +679,7 @@ export default function FormDemandaFamiliar({
                     <Select
                       labelId="select-juzgado-label"
                       value={juzgado}
-                      disabled={data || isPreviewDemanda}
+                      readOnly={isPreviewDemanda}
                       onChange={handleJuzgadoChange}
                       label="Juzgado"
                       fullWidth
@@ -671,25 +720,32 @@ export default function FormDemandaFamiliar({
                   <Typography>
                     Último domicilio familiar
                   </Typography>
-                  <RadioGroup onChange={handleChangeDomicilioGeneral} value={domicilioGeneralSeleccionado}>
+                  <RadioGroup 
+                    onChange={
+                        (item) => {
+                             if (!isPreviewDemanda) {
+                               handleChangeDomicilioGeneral(item)
+                        } }} 
+                    value={domicilioGeneralSeleccionado} >
+
                     <FormControlLabel
                       key={1}
                       value="1"
-                      disabled={data || isPreviewDemanda}
+                      readOnly={isPreviewDemanda}
                       control={<Radio />}
                       label={`Mismo que el domicilio del actor`}
                     />
                     <FormControlLabel
                       key={2}
                       value="2"
-                      disabled={data || isPreviewDemanda}
+                      readOnly={isPreviewDemanda}
                       control={<Radio />}
                       label={`Mismo que el domicilio del demandado`}
                     />
                     <FormControlLabel
                       key={3}
                       value="3"
-                      disabled={data || isPreviewDemanda}
+                      readOnly={isPreviewDemanda}
                       control={<Radio />}
                       label={`Otro domicilio`}
                     />
@@ -697,26 +753,28 @@ export default function FormDemandaFamiliar({
 
                   <TextField
                     label="Domicilio"
-                    name="general.domicilio"
+                    name="ultimoDomicilioFamiliar"
                     onChange={handleInputChange}
                     fullWidth
-                    value={nuevoDocumento.general.domicilio}
-                    disabled={domicilioGeneralSeleccionado !== 3 || isPreviewDemanda}
-                    error={!!errors["general.domicilio"]}
-                    helperText={errors["general.domicilio"] || ''}
+                    value={nuevoDocumento.ultimoDomicilioFamiliar}
+                    InputProps={{
+                      readOnly: (domicilioGeneralSeleccionado !== 3 && isPreviewDemanda) || isPreviewDemanda,
+                    }}
+                    error={!!errors["ultimoDomicilioFamiliar"]}
+                    helperText={errors["ultimoDomicilioFamiliar"] || ''}
                   />
 
                   {nuevoDocumento.general.tiposJuicios.some(item => item.nombre === "Familiar Oralidad (Alimentos)") && (
                     <TextField
                       sx={{ mt: 2 }}
                       label="Domicilio acreedor"
-                      name="general.domicilioAcreedor"
+                      name="domicilioAcreedor"
                       onChange={handleInputChange}
                       fullWidth
-                      value={nuevoDocumento.general.domicilioAcreedor}
+                      value={nuevoDocumento.domicilioAcreedor}
                       disabled={data || isPreviewDemanda}
-                      error={!!errors["general.domicilioAcreedor"]}
-                      helperText={errors["general.domicilioAcreedor"] || ''}
+                      error={!!errors["domicilioAcreedor"]}
+                      helperText={errors["domicilioAcreedor"] || ''}
                     />
                   )}
                 </Grid>
@@ -758,63 +816,46 @@ export default function FormDemandaFamiliar({
 
 
                 {/* Sección de Anexos */}
-                <Grid item xs={12}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                    <Typography >Anexos</Typography>
-                    <Box sx={{ flexGrow: 2 }}>
-                      {nuevoDocumento.anexos.map((anexo, index) => (
-                        <Grid
-                          container
-                          alignItems="center"
-                          key={index}
-                          sx={{ mb: 2 }}
-                        >
-                          <Grid item xs={11}>
-                            <TextField
-                              disabled={isPreviewDemanda}
-                              label={`Anexo ${index + 1}`}
-                              fullWidth
-                              value={anexo}
-                              onChange={(e) => handleAnexoChange(index, e.target.value)}
-                              inputRef={(el) => (anexoRefs.current[index] = el)}
-                              helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
-                              FormHelperTextProps={{
-                                style: {
-                                  color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
-                                },
-                              }}
-                            />
-                          </Grid>
-                          {!isPreviewDemanda && (
-                            <Grid item>
-                              <IconButton
-                                onClick={() => handleRemoveAnexo(index)}
-                              >
-                                <DeleteIcon className='icon-color' />
-                              </IconButton>
-                            </Grid>
-                          )}
 
-                        </Grid>
+                <Divider sx={{ my: 5 }} />
+                { /* ANEXOS */}
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={1} mt={2}>
+                    <Typography>Anexos: </Typography>
+                  </Grid>
+
+                  <Anexo
+                    anexos={nuevoDocumento.anexos}
+                    handleAnexoChange={handleAnexoChange}
+                    handleRemoveAnexo={handleRemoveAnexo}
+                    handleAddAnexo={handleAddAnexo}
+                    anexosErrors={anexosErrors}
+                    anexoRefs={anexoRefs}
+                    isPreviewDemanda={isPreviewDemanda}
+                    handlePreviewAnexos={handlePreviewAnexos}
+                    isEditable={false}
+                  />
+
+                  {nuevoDocumento.anexos.length > 0 && (
+                    <Grid item xs >
+                      <p>Anexos precargados:</p>
+                      {previewAnexos.map((item, index) => (
+                        <TextField
+                          sx={{ mt: 2 }}
+                          label={`Anexo ${index + 1}`}
+                          fullWidth
+                          InputProps={{
+                            readOnly: true,
+                          }}
+                          value={item}
+                        />
                       ))}
-                      {/* Button anexos */}
-                      {!isPreviewDemanda && (
-                        <Grid item xs={12}>
-                          <Button
-                            className="button-validation"
-                            startIcon={<AddCircleOutlineIcon />}
-                            variant="contained"
-                            onClick={handleAddAnexo}
-                          >
-                            Agregar Anexo
-                          </Button>
-                        </Grid>
-                      )}
 
-                    </Box>
-                  </Box>
-
+                    </Grid>
+                  )}
                 </Grid>
+
+
               </Grid>
             )}
           </Grid>
@@ -829,11 +870,11 @@ export default function FormDemandaFamiliar({
   return (
     <>
 
-      { data  && (<Acciones accion1={data ? actualizarAnexos : handleConfirmSave} accion2={handleClose} />) }
+      {data && (<Acciones accion1={data ? actualizarAnexos : handleConfirmSave} accion2={handleClose} />)}
 
       <ConfirmationModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => { setModalOpen(false); isPreviewDemanda(); } }
         onConfirm={handleButtonSave}
         title="¿Generar demanda?"
         message="Se generará una nueva demanda en el sistema con la siguiente."

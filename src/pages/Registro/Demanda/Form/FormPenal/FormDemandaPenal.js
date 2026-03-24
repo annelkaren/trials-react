@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import {  useEffect, useState } from "react";
 import { Grid, Tab, Tabs, Box } from "@mui/material";
 import Glosario from "../../../../../assets/Glosario";
 import General from "./tabs/General";
@@ -6,8 +6,8 @@ import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../DemandaService";
-import keycloakConf from "../../../../../api/keycloakConf";
+import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../../../../shared/services/DemandaService";
+
 import { onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import { downloadPdf } from "../../../../../shared/Util";
 export default function FormDemandaPenal({
@@ -19,11 +19,8 @@ export default function FormDemandaPenal({
   setCerrarFuncion,
   materiaId
 }) {
-  const { getToken } = useContext(keycloakConf);
-  const token = getToken();
-  const { showSnackbar } = useSnackbar();
 
-  
+  const { showSnackbar } = useSnackbar();  
   const [tabvalue, setTabValue] = useState(0);
   const navigate = useNavigate();
   const [tipoParticipantes, setTipoParticipantes] = useState([]);
@@ -73,7 +70,7 @@ export default function FormDemandaPenal({
 
   const obtenerParticipantes = async() => {
     
-    const response = await getTipoParteByTipoJuicio(token, juicioPadreId);
+    const response = await getTipoParteByTipoJuicio(juicioPadreId);
     const participantes = response.filter(item => !item.nombre.includes("-"))
     const roles = response.filter(participante => participante.nombre.includes("-"));
     
@@ -95,7 +92,7 @@ export default function FormDemandaPenal({
 
 
   const obtenerTipoAudiencias = async () => {
-    const response = await getTipoAudiencias(token, materiaId);
+    const response = await getTipoAudiencias(materiaId);
     setTiposAudiencias(response);
   }
 
@@ -165,6 +162,8 @@ export default function FormDemandaPenal({
 
   const handleSave =  async() => {
     // Acción para guardar
+    let anexos = formData.general.anexos.length > 0 ? formData.general.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '') : [];
+
     const data = {
       nombreProvente: formData.general.nombrePromovente,
       apellidoPaternoProvente: formData.general.apellidoPaternoPromovente,
@@ -183,21 +182,20 @@ export default function FormDemandaPenal({
       tipoSolAudiencia: formData.general.tipoSolAudiencia,
       tipoAudiencia: formData.general.tipoAudiencia,
       juezId: formData.general.juez !== "" ? formData.general.juez : null,
-      anexos:formData.general.anexos,
+      anexos: anexos,
       victimas: mapearEstructuraParticipante(formData.participantes["Victimas"]),
       imputados:mapearEstructuraParticipante(formData.participantes["Imputados"]),
       ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio Publico"]),
       terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
     }
-    console.log(data);
     
-    const response = await crearDemandaPenal(token, data);
+    const response = await crearDemandaPenal(data);
 
     if(response.id){
       showSnackbar("Demanda generada con éxito", "success");
       navigate("/api/workflow/demanda");
       try {
-            const sello = await getSello(token, response.id);
+            const sello = await getSello(response.id);
             downloadPdf(sello);
           } catch (error) {
             console.error("Error al generar el sello:", error);

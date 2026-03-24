@@ -1,10 +1,8 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../pages/Bandejas/Recepcion/BandejaService';
-import keycloakConf from "../../api/keycloakConf";
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchDevolverABandeja } from '../../pages/Bandejas/Devueltos/BandejaDevueltosService';
+import { fetchDevolverABandeja } from '../../shared/services/BandejaDevueltosService';
 const style = {
     position: 'absolute',
     top: '50%',
@@ -20,11 +18,11 @@ const style = {
 
 const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, handleRefresh }) => {
     const [motivoPersonalizado, setMotivoPersonalizado] = useState('');
+    // eslint-disable-next-line no-unused-vars
     const [motivo, setMotivo] = useState('');
     const [destino, setDestino] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
-    const { getToken } = useContext(keycloakConf);
     const { showSnackbar } = useSnackbar();
     const destinos = [
     { id: 1, nombre: "Bandeja de entrada", estado:"CAPTURA" },    
@@ -45,7 +43,6 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
         setIsLoading(true);
         setError(null);
         try {
-            const token = getToken();
             const motivoFinal = motivoPersonalizado;
             const estado = destinos.find(d => d.nombre === destino).estado
           
@@ -57,7 +54,7 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
             }
 
          
-            await fetchDevolverABandeja(token, data);
+            await fetchDevolverABandeja(data);
 
             handleSave(motivoFinal);
             handleSaveSuccess();

@@ -1,4 +1,10 @@
-import React, { createContext, useState, useEffect, useCallback } from 'react';
+import React, {
+  createContext,
+  useState,
+  useEffect,
+  useCallback,
+  useRef
+} from 'react';
 import Keycloak from 'keycloak-js';
 
 const keycloakConf = createContext();
@@ -14,18 +20,29 @@ export const KeycloakProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
 
+
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const refreshPromiseRef = useRef(null);
+
   useEffect(() => {
     const initKeycloak = async () => {
       const keycloakInstance = new Keycloak(keycloakConfig);
+
       try {
         const auth = await keycloakInstance.init({ onLoad: 'login-required' });
+        const isLitigante = keycloakInstance.hasRealmRole('LITIGANTE');
+
+        if (isLitigante) {
+          sessionStorage.clear();
+          await keycloakInstance.logout({ redirectUri: window.location.origin });
+          return;
+        }
+
         setKeycloak(keycloakInstance);
         setAuthenticated(auth);
-        if (auth) {
-          console.log('Autenticado con éxito');
-        } else {
-          console.log('No autenticado');
-        }
+
+        if (auth && !isLitigante) console.log('Autenticado con éxito');
+        else console.log('No autenticado');
       } catch (error) {
         console.error(`Error de Keycloak: ${error}`);
       } finally {
@@ -36,10 +53,9 @@ export const KeycloakProvider = ({ children }) => {
     initKeycloak();
   }, []);
 
-  const login = () => {
-    keycloak.login();
-  };
-
+  const login = useCallback(() => {
+    keycloak?.login();
+  }, [keycloak]);
 
   const logout = useCallback(() => {
     if (keycloak) {
@@ -50,29 +66,98 @@ export const KeycloakProvider = ({ children }) => {
     }
   }, [keycloak]);
 
-  const getToken = () => {
-    return keycloak ? keycloak.token : null;
-  };
+  /**
+ * @deprecated Ya no es necesario usarla ya que se instancia la regeneracion de token con axis
+ * Se deja por compatibilidad.
+ */
+  const getToken = useCallback(() => {
+    return keycloak?.token ?? null;
+  }, [keycloak]);
 
+
+  const getClaims = useCallback(() => {
+    return keycloak?.tokenParsed ?? null;
+  }, [keycloak]);
+
+
+  const getFreshToken = useCallback(async (minValiditySeconds = 30) => {
+    if (!keycloak || !keycloak.authenticated) return null;
+
+    try {
+      if (!refreshPromiseRef.current) {
+        refreshPromiseRef.current = keycloak
+          .updateToken(minValiditySeconds)
+          .finally(() => {
+            refreshPromiseRef.current = null;
+          });
+      }
+
+      await refreshPromiseRef.current;
+      return keycloak.token;
+    } catch (e) {
+      setSessionExpired(true);
+      throw e;
+    }
+  }, [keycloak]);
+
+  // ✅ refresh periódico (best-effort)
   useEffect(() => {
+    if (!keycloak) return;
+
     const refreshToken = async () => {
-      if (keycloak) {
-        try {
-          await keycloak.updateToken(30);
-        } catch (error) {
-          console.error('Error actualizando token:', error);
-          logout(); 
-        }
+      try {
+        await keycloak.updateToken(60);
+      } catch (error) {
+        console.error('Error actualizando token:', error);
+        setSessionExpired(true);
       }
     };
-  
-    const intervalId = setInterval(refreshToken, 60000);
+
+    const intervalId = setInterval(refreshToken, 30000);
     return () => clearInterval(intervalId);
-  }, [keycloak, logout]); 
+  }, [keycloak]);
 
   return (
-    <keycloakConf.Provider value={{ authenticated, loading, login, logout, getToken }}>
+    <keycloakConf.Provider value={{
+      authenticated,
+      loading,
+      login,
+      logout,
+
+      // compat
+      getToken,
+
+      // nuevo
+      getClaims,
+      getFreshToken,
+      sessionExpired,
+      setSessionExpired,
+    }}>
       {!loading && children}
+
+      {/* Modal básico opcional. Si ya tienes SnackbarProvider, lo puedes reemplazar */}
+      {sessionExpired && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(0,0,0,.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 9999
+        }}>
+          <div style={{ background: '#fff', padding: 20, borderRadius: 8, minWidth: 320 }}>
+            <h3>Sesión expirada</h3>
+            <p>Tu sesión expiró. Por favor inicia sesión de nuevo.</p>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button onClick={logout}>Salir</button>
+              <button onClick={() => { setSessionExpired(false); login(); }}>
+                Iniciar sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </keycloakConf.Provider>
   );
 };

@@ -1,23 +1,20 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import { Modal, Box, Button, FormControl, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
 import { getAllConceptos } from '../../shared/services/ConceptosService';
-import keycloakConf from '../../api/keycloakConf';
 
-const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
+const RecepcionModal = ({ open, onClose, item,  onSave }) => {
     const [conceptos, setConceptos] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [selectedConcepto, setSelectedConcepto] = useState("");
-    const { getToken } = useContext(keycloakConf);
-
-    const token = getToken();
 
     useEffect(() => {
+
         if (open) {
             const fetchConceptos = async () => {
                 setLoading(true);
                 try {
-                    const data = await getAllConceptos(token, item.carpetaId);
+                    const data = await getAllConceptos(item.carpetaId);
                     setConceptos(data);
                 } catch (err) {
                     setError('Error al cargar conceptos');
@@ -27,26 +24,30 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
             };
 
             fetchConceptos();
-        } else {
-            setSelectedConcepto(1);
         }
-    }, [open, token]);
+
+        setSelectedConcepto(item?.conceptoId || "");
+    }, [open, item]);
 
     const handleChange = (newValue) => {
         setSelectedConcepto(newValue);
     };
 
     const handleReceive = async () => {
-
+        
         const record = {
+            expediente: item.expediente,
+            tipoEntrada: item.tipoEntrada,
+            origen: item.origen,
             idDocumentoRecepcion: item.documentoId,
+            documentoId: item.documentoId,
             idConcepto: selectedConcepto,
-            conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre
+            conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre,
+            idCarpetaRecepcion: item.carpetaId
         };
-        console.log(record);
         
         onSave(record);
-
+        onClose();
     };
 
     if (!item) {
@@ -62,6 +63,12 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
             }}
             aria-labelledby="modal-title"
             aria-describedby="modal-description"
+             onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleReceive();
+                }
+            }}
         >
             <Box sx={{
                 position: 'absolute',
@@ -82,6 +89,10 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                 </Typography>
 
                 <Grid container spacing={2} alignItems="center">
+                    <Grid item xs={12}>
+                        <Typography variant="body1">Confirme que va a recibir la siguiente correspondencia:   <b> {item.expediente } </b></Typography>
+                    </Grid>
+
                     <Grid item xs={3}>
                         <Typography variant="body1">De:</Typography>
                     </Grid>
@@ -90,12 +101,12 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                     </Grid>
 
                     <Grid item xs={3}>
-                        <Typography variant="body1">Motivo turnado:</Typography>
+                        <Typography variant="body1">Motivo de turnado:</Typography>
                     </Grid>
                     <Grid item xs={9}>
                         <FormControl fullWidth variant="outlined" error={!!error}>
                             <Autocomplete
-                                value={conceptos.find(concepto => concepto.id === (selectedConcepto || item.concepto))}
+                                value={conceptos.find(concepto => concepto.id === (selectedConcepto)) || ''}
                                 onChange={(event, newValue) => handleChange(newValue ? newValue.id : null)}
                                 options={conceptos}
                                 getOptionLabel={(option) => option.nombre || ''}
@@ -151,7 +162,7 @@ const RecepcionModal = ({ open, onClose, item, handleRefresh, onSave }) => {
                         className="button-save"
                         onClick={handleReceive}
                     >
-                        Guardar
+                        Recibir
                     </Button>
                 </Box>
             </Box>

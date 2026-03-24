@@ -1,20 +1,8 @@
-import React from 'react';
-import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Stack,
-  Tooltip
-} from '@mui/material';
+import {Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Stack, Tooltip } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import StyledTableRow from 'shared/css/StylesTablesRows';
 
 const BloqueTable = ({
   bloques,

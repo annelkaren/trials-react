@@ -1,10 +1,8 @@
-import { Box, Button, Dialog, DialogActions,
-    DialogContent, DialogTitle, FormControl, Grid,
-    InputLabel, MenuItem, Paper, Select,
-    styled, Table, TableBody, TableCell,
+import {
+    Box, Button, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell,
     TableContainer, TableHead, TableRow, Checkbox
 } from "@mui/material";
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import RefreshButton from "../../../../../components/Button/RefreshButton";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
@@ -12,22 +10,21 @@ import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
 import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
 import { fetchDocumentosAndPiezas } from "../../../../../shared/services/CarpetaService";
-import { getDocumento } from "../../../Entrada/BandejaService";
-import { obtenerOficioCargado } from "../../../../Registro/Oficios/RegistroOficiosService";
-import keycloakConf from "../../../../../api/keycloakConf";
+import { getDocumento } from "../../../../../shared/services/BandejaService";
+import { obtenerOficioCargado } from "../../../../../shared/services/RegistroOficiosService";
+
 import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
 import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { downloadPdf } from "../../../../../shared/Util";
 
-const Documentos = ({  isConsulta }) => {
+const Documentos = ({ isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');
-    const [open, setOpen] = useState(false);
-    const { getToken } = useContext(keycloakConf);
+
     const { showSnackbar } = useSnackbar();
-    const { item } = useItem();
-    
+    const { item, setItem } = useItem();
+
     //variables de documentos
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -35,7 +32,7 @@ const Documentos = ({  isConsulta }) => {
     const [documentosData, setDocumentos] = useState([]);
 
     const navigate = useNavigate();
-    const [tipoDocumentoData, setTipoDocumentos] = useState([
+    const tipoDocumentoData = [
         { id: "ALL", nombre: "General" },
         { id: "PROMO", nombre: "Promoción" },
         { id: "AMPARO", nombre: "Amparo" },
@@ -45,38 +42,29 @@ const Documentos = ({  isConsulta }) => {
         { id: "ACUERDO", nombre: "Acuerdos" },
         { id: "SENTENCIA", nombre: "Sentencia" },
         { id: "EXHORTO", nombre: "Exhortos" }
-    ]);
+    ];
     const [selected, setSelected] = useState([]);
-    const [loading, setLoading] = useState(true);
-
     const [openModalPieza, setOpenModalPieza] = useState(false);
     const [modalDataPieza, setModalDataPieza] = useState([]);
 
-    useEffect(() => {
-        loadDocumentos();
-    }, []);
+    useEffect(() => { loadDocumentos(); }, []);
 
-    const loadDocumentos = async (key=null) => {
-        setLoading(true);
-        //aqui se tiene que remplazaer estos valores estaticos por los que vengan del service que se tiene que crear.
-        const token = getToken();
+    const loadDocumentos = async (key = null) => {
         try {
-            const documentosData = await fetchDocumentosAndPiezas(token, item, key);
+            const documentosData = await fetchDocumentosAndPiezas(item, key);
             setDocumentos(documentosData.content);
             setPageable(documentosData.page)
         } catch (error) {
             console.error(error);
-        } finally {
-            setLoading(false);
         }
     };
 
-    const handleTipoDocumentoChange = (e) => { 
+    const handleTipoDocumentoChange = (e) => {
         const tipoDoc = e.target.value;
-        
+
         setTipoDocumentoSelected(tipoDoc);
 
-        if (tipoDoc==="ALL"){
+        if (tipoDoc === "ALL") {
             loadDocumentos();
             return;
         }
@@ -96,36 +84,13 @@ const Documentos = ({  isConsulta }) => {
         handleOpenModal(data, "pieza");
     }
 
-    const handleAmparo = () => {
-        navigate('/api/workflow/amparo', {
-            state: { item, url: '/api/bandeja/expediente' },
-
-        });
-    }
-
-    const handleOficio = () => {
-        navigate('/api/workflow/oficio', {
-            state: { item }
-        });
-    }
-
-    const handleExhorto = () => {
-        navigate("/api/workflow/exhorto/salida", { state: { item } });
-    };
-
-    const handleOpen = () => {
-        setOpen(true);
-    };
-
-    // Función para cerrar el modal
-    const handleClose = () => {
-        setOpen(false);
-    };
+    const handleAmparo = () => navigate('/api/workflow/amparo', { state: { item, carpetaId: item?.carpetaId, url: '/api/bandeja/expediente', tabnav: 1 } });
+    const handleOficio = () => navigate('/api/workflow/oficio', { state: { item } });
+    const handleExhorto = () => navigate("/api/workflow/exhorto/salida", { state: { item } });
 
     const handleOpenModal = (items, modal = "") => {
         setModalDataPieza(items);
         setOpenModalPieza(true);
-
     };
 
     const handleCloseModal = (event, modal = "") => {
@@ -139,19 +104,31 @@ const Documentos = ({  isConsulta }) => {
 
     };
 
+    const verExpediente = (expediente) => {
+        const itemToOpen = {
+            ...expediente,
+            carpetaId: expediente.id,
+            searchPieza: true,
+            isConsulta: !["ASIGNADO", "DEVUELTO"].includes(expediente.estatus)
+        };
+
+        setItem(itemToOpen);
+        navigate('/api/bandeja/asignados');
+    }
+
     const handlePDF = async (data) => {
-        const token = getToken();
+
         let documento;
 
         try {
 
-            if (data.tipo === "OFICIO"){
-                documento = await obtenerOficioCargado(token, data.id, null);
-            }else if (data.tipo === "ACUERDO"){
-                handleOpen();
+            if (data.tipo === "OFICIO") {
+                documento = await obtenerOficioCargado(data.id);
+            } else if (data.tipo === "ACUERDO") {
+
                 return;
-            }else{
-                documento = await getDocumento(token, data.id);
+            } else {
+                documento = await getDocumento(data.id);
             }
 
             downloadPdf(documento)
@@ -203,7 +180,7 @@ const Documentos = ({  isConsulta }) => {
                     <Select
                         labelId="select-juzgado-label"
                         value={tipoDocumentoSelected || ''}
-                        onChange={(e)=>{handleTipoDocumentoChange(e)}}
+                        onChange={(e) => { handleTipoDocumentoChange(e) }}
                         label="Seleccione una opción"
                         required
                     >
@@ -218,17 +195,24 @@ const Documentos = ({  isConsulta }) => {
 
             <Grid item xs={1}></Grid>
 
-            <Grid item xs={2}>
-                <StyledButtonSave 
-                    variant="contained" 
-                    className="button-save" 
-                    onClick={handlePieza} 
+            {
+                /*
+                 <Grid item xs={2}>
+                <StyledButtonSave
+                    variant="contained"
+                    className="button-save"
+                    onClick={handlePieza}
                     disabled={selected.length === 0 || item.tipoEntrada === "Pieza" || !item.etapaProcesal}
                     title={(selected.length === 0 || item.tipoEntrada === "Pieza" || !item.etapaProcesal ? "Falta seleccionar algún documento" : "")}
                 >
                     Pieza
                 </StyledButtonSave>
             </Grid>
+                
+                */
+
+            }
+
 
             <Grid item xs={2}>
                 <StyledButtonSave
@@ -261,7 +245,7 @@ const Documentos = ({  isConsulta }) => {
                     onClick={handleExhorto}
                     disabled={!item.etapaProcesal || isConsulta}
                     title={(!item.etapaProcesal ? "Falta asignar una etapa procesal al expediente dentro de General/detalle" : "")}
-                    >
+                >
                     Exhorto
                 </StyledButtonSave>
             </Grid>
@@ -295,13 +279,28 @@ const Documentos = ({  isConsulta }) => {
                                     const isItemSelected = isSelected(documento.id);
                                     return (
                                         <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
-                                            selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO" || isConsulta)?'disabled':''}
+                                            selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO" || isConsulta) ? 'disabled' : ''}
                                             onClick={() => {
+
                                                 if (documento.tipo === "AMPARO") {
                                                     navigate('/api/workflow/amparo', {
-                                                        state: { documentoId: documento.id, isEdit: true, expediente: item.expediente}
+                                                        state: {
+                                                            documentoId: documento.id,
+                                                            isEdit: true,
+                                                            expediente: item.expediente,
+                                                            item,
+                                                            carpetaId: item?.carpetaId,
+                                                            url: '/api/bandeja/expediente',
+                                                            tabnav: 1
+                                                        }
                                                     });
                                                 }
+
+
+                                                if (documento.tipoCarpeta === "PIEZA" && documento.tipo.includes('PIEZA')) {
+                                                    verExpediente(documento);
+                                                }
+
                                             }}
                                         >
                                             <TableCell padding="checkbox">
@@ -324,26 +323,27 @@ const Documentos = ({  isConsulta }) => {
                                             <TableCell>{documento.tipo}</TableCell>
                                             <TableCell>{documento.identificador}</TableCell>
                                             <TableCell>{new Date(documento.fechaRegistro).toLocaleString()}</TableCell>
-                                            <TableCell>{documento.observaciones  || documento.estatus}</TableCell>
+                                            <TableCell>{documento.observaciones || documento.estatus}</TableCell>
                                             {item.etapaProcesal && (
-                                            <TableCell>
+                                                <TableCell>
 
-                                                {(documento.ruta || (documento.tipo === 'OFICIO' || documento.tipo === 'ACUERDO')) && (
-                                                    <PictureAsPdfIcon onClick={()=>handlePDF(documento)} />
-                                                )}
+                                                    {(documento.ruta || (documento.tipo === 'OFICIO' || documento.tipo === 'ACUERDO')) && (
+                                                        <PictureAsPdfIcon onClick={() => handlePDF(documento)} />
+                                                    )}
 
-                                                {(documento.tipoCarpeta !== 'PIEZA' && !isConsulta) && (
-                                                    <DriveFolderUploadIcon 
-                                                        onClick={() => {
-                                                            handlePieza(documento.id);
-                                                        }} />
-                                                )}
+                                                    {(documento.tipoCarpeta !== 'PIEZA' && !isConsulta) && (
+                                                        <DriveFolderUploadIcon
+                                                            titleAccess="Crear pieza"
+                                                            onClick={() => {
+                                                                handlePieza(documento.id);
+                                                            }} />
+                                                    )}
 
-                                                {(documento.tipo === 'OFICIO' && !isConsulta) && (
-                                                    <DoNotDisturbAltIcon />
-                                                )}
+                                                    {(documento.tipo === 'OFICIO' && !isConsulta) && (
+                                                        <DoNotDisturbAltIcon />
+                                                    )}
 
-                                            </TableCell>
+                                                </TableCell>
                                             )}
                                         </StyledTableRow>);
                                 })}
@@ -365,16 +365,6 @@ const Documentos = ({  isConsulta }) => {
                     setRowsPerPage={setRowsPerPage}
                 />
             </Paper>
-
-            <Dialog open={open} onClose={handleClose}>
-                <DialogTitle>Modal</DialogTitle>
-                <DialogContent>
-                    CONTENIDO POR CONFIRMAR
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleClose} color="primary">Cerrar</Button>
-                </DialogActions>
-            </Dialog>
 
             <ModalPieza
                 open={openModalPieza}

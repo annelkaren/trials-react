@@ -1,4 +1,3 @@
-import React from 'react';
 import { TextField, InputAdornment, Tooltip } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import { styled } from '@mui/material/styles';
@@ -29,7 +28,7 @@ const SearchInput = ({ value, onChange, placeholder, ariaLabel, tooltipTitle, on
                 onKeyDown={onKeyDown}
                 placeholder={placeholder || "Buscar..."}
                 aria-label={ariaLabel}
-                fullWidth
+                
                 InputProps={{
                     startAdornment: (
                         <InputAdornment position="start">

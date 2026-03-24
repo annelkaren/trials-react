@@ -11,6 +11,7 @@ const Glosario = {
   FechaHora: "Fecha y hora",
   FechaTurnado: "Fecha turnado",
   FechaTermino: "Fecha término", 
+  FechaProrroga: "Fecha prorroga",
   Estatus: "Estado",
   Tipo: "Tipo",
   NumeroOficio: "Número de oficio",
@@ -27,6 +28,7 @@ const Glosario = {
   Direccion: "Dirección",
   Telefono: "Teléfono",
   FechaAlta: "Fecha de alta",
+  FechaRecepcion: "Fecha de recepción",
   Centrotrabajo: "Centro de trabajo",
   CorreoElectronico: "Correo electrónico",
   Sala: "Sala",
@@ -69,7 +71,14 @@ const Glosario = {
   Salida: "Salida",
   Recepcion: "Recepción",
   motivoTurnado: "Motivo de turnado",
-  Devolucion: "Motivo devolución"
+  Devolucion: "Motivo devolución",
+  Numero: "No.",
+  Anexos: "Anexos",
+  Paquete: "Paquete",
+  Urgente: "Urgente",
+  FechaTermino: "Fecha de término",
+  FechaSolicitud: "Fecha de solicitud",
+  TipoNotificacion: "Tipo de notificación"
 };
 
 export default Glosario;

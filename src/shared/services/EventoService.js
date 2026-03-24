@@ -1,15 +1,8 @@
 import axios from "../../api/axiosConfig";
 
-export const createPeriodos = async (token, record) => {
+export const createPeriodos = async (record) => {
 	try {
-		const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/periodos`,
-			record,
-			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			}
-		);
+		const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/periodos`, record);
 		return response.data;
 	} catch (error) {
 		console.error('Error al crear el periodo:', error);
@@ -17,17 +10,9 @@ export const createPeriodos = async (token, record) => {
 	}
 };
 
-export const getEventosGenerales = async (token, page = 0, size = 10) => {
+export const getEventosGenerales = async () => {
 	try {
-		const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/generales`, {
-			params: {
-				page,
-				size,
-			},
-			headers: {
-				Authorization: `Bearer ${token}`,
-			},
-		});
+		const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/generales`);
 		return response.data;
 	} catch (error) {
 		console.error("Error al obtener eventos generales:", error);
@@ -35,31 +20,20 @@ export const getEventosGenerales = async (token, page = 0, size = 10) => {
 	}
 };
 
-export const getEventosOficialiaComun = async (token, page = 0, size = 10) => {
+export const getEventosOficialiaComun = async () => {
 	try {
-		const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/oficialiacomun`, {
-			params: {
-				page,
-				size,
-			},
-			headers: {
-				Authorization: `Bearer ${token}`,
-			},
-		});
+		const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/oficialiacomun`);
 		return response.data;
 	} catch (error) {
-		console.error("Error al obtener eventos de oficialia común:", error);
+		console.error("Error al obtener eventos de oficialia comun:", error);
 		throw error;
 	}
 };
 
-export const deleteEventoById = async (token, id) => {
+export const deleteEventoById = async (id) => {
 	try {
 		const response = await axios.delete(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/${id}`,
 			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
 			}
 		);
 		return response.status;
@@ -69,14 +43,11 @@ export const deleteEventoById = async (token, id) => {
 	}
 };
 
-export const editarEventoPeriodo = async (token, record) => {
+export const editarEventoPeriodo = async (record) => {
 	try {
 		const response = await axios.put(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/editarperiodo`,
 			record,
 			{
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
 			}
 		);
 		return response.data;

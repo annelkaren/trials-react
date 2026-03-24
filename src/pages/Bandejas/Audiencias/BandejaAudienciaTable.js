@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
 import text from '../../../assets/Glosario';
 import DoDisturbAltIcon from '@mui/icons-material/DoDisturbAlt';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ModalDiferirReprogramar from '../../../components/Acciones/ModalDiferirReprogramar';
-import StyledTableRow from '../../../shared/css/StylesTablesRows';
+import StyledTableRow from 'shared/css/StylesTablesRows';
+import PermContactCalendarIcon from '@mui/icons-material/PermContactCalendar';
 
 const BandejaAudienciaTable = ({
     bandejas,
@@ -17,7 +18,6 @@ const BandejaAudienciaTable = ({
     rowsPerPage,
     setRowsPerPage,
     handleRefresh,
-    token,
     isTab,
     isPieza = false,
     isConsulta,
@@ -29,6 +29,7 @@ const BandejaAudienciaTable = ({
     const [selectedId, setSelectedId] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleOpenModal = (id, item) => {
         setSelectedId(id);
@@ -43,14 +44,14 @@ const BandejaAudienciaTable = ({
 
     const handleRowClick = (item) => {
         if (!(isPieza || hasNotEtapaProcesal)) {
-            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab }, isConsulta });
+            navigate(`/api/bandeja/audiencias/vista`, { state: { item, isTab, isConsulta, from: location.pathname } });
         }
     };
 
     return (
         <Box sx={{ width: '100%' }}>
             <Paper sx={{ width: '100%', mb: 2 }}>
-            <PaginationGeneric
+                <PaginationGeneric
                     pageable={pageable}
                     page={page}
                     setPage={setPage}
@@ -91,11 +92,10 @@ const BandejaAudienciaTable = ({
                                         hover
                                         style={{ cursor: 'pointer' }}
                                         onClick={() => handleRowClick(item)}>
+
                                         <TableCell>{item.tipoAudiencia.charAt(0).toUpperCase() + item.tipoAudiencia.slice(1).toLowerCase()}</TableCell>
                                         <TableCell>{item.juez}</TableCell>
-                                        {!isTab && (
-                                            <TableCell>{item.numCarpeta}</TableCell>
-                                        )}
+                                        {!isTab && (<TableCell>{item.numCarpeta}</TableCell>)}
                                         <TableCell>{item.lugar}</TableCell>
                                         {isTab ? (
                                             <>
@@ -109,60 +109,77 @@ const BandejaAudienciaTable = ({
                                         )}
                                         <TableCell>{item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}</TableCell>
                                         {!(isPieza || hasNotEtapaProcesal) && (
-                                        <TableCell>
-                                            {item.estatus === "PROGRAMADA" && (
+                                            <TableCell>
                                                 <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
-                                                    <Tooltip title="Diferir">
-                                                        <CalendarTodayIcon 
-                                                            className='icon-color' 
+                                                    {item.estatus === "PROGRAMADA" && (
+                                                        <>
+                                                            <Tooltip title="Diferir">
+                                                                <CalendarTodayIcon
+                                                                    className='icon-color'
+                                                                    style={{ marginRight: '10px' }}
+                                                                    onClick={(event) => {
+                                                                        event.stopPropagation();
+                                                                        handleOpenModal(item.id, item);
+                                                                    }}
+                                                                    disabled={isConsulta}
+                                                                />
+                                                            </Tooltip>
+                                                            <Tooltip title="Cancelar">
+                                                                <DoDisturbAltIcon
+                                                                    className='icon-color'
+                                                                    style={{ marginRight: '10px' }}
+                                                                    onClick={(event) => {
+                                                                        event.stopPropagation();
+                                                                        onDelete(item.id);
+                                                                    }}
+                                                                    disabled={isConsulta}
+                                                                />
+                                                            </Tooltip>
+                                                        </>
+
+                                                    )}
+                                                    {item.estatus === "DIFERIDA" && (
+                                                        <>
+                                                            <Tooltip title="Reprogramar">
+                                                                <CalendarTodayIcon
+                                                                    className='icon-color'
+                                                                    style={{ marginRight: '10px' }}
+                                                                    onClick={(event) => {
+                                                                        event.stopPropagation();
+                                                                        navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado, from: location.pathname } });
+                                                                    }}
+                                                                    disabled={isConsulta}
+                                                                />
+                                                            </Tooltip>
+                                                            <Tooltip title="Cancelar">
+                                                                <DoDisturbAltIcon
+                                                                    className='icon-color'
+                                                                    style={{ marginRight: '10px' }}
+                                                                    onClick={(event) => {
+                                                                        event.stopPropagation();
+                                                                        onDelete(item.id);
+                                                                    }}
+                                                                    disabled={isConsulta}
+                                                                />
+                                                            </Tooltip>
+                                                        </>
+
+                                                    )}
+
+                                                    <Tooltip title="Asistencia">
+                                                        <PermContactCalendarIcon
+                                                            className='icon-color'
                                                             style={{ marginRight: '10px' }}
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
-                                                                handleOpenModal(item.id, item); 
+                                                                navigate('/api/bandeja/audiencias/asistencia', { state: { item, isTab, itemAsignado, from: location.pathname } });
                                                             }}
                                                             disabled={isConsulta}
                                                         />
                                                     </Tooltip>
-                                                    <Tooltip title="Cancelar">
-                                                        <DoDisturbAltIcon 
-                                                            className='icon-color' 
-                                                            style={{ marginRight: '10px' }}
-                                                            onClick={(event) => {
-                                                                event.stopPropagation();
-                                                                onDelete(item.id);
-                                                            }} 
-                                                            disabled={isConsulta}
-                                                        />
-                                                    </Tooltip>
                                                 </Box>
-                                            )}
-                                            {item.estatus === "DIFERIDA" && (
-                                                <Box display="flex" justifyContent="center" alignItems="center" gap={1}>
-                                                    <Tooltip title="Reprogramar">
-                                                        <CalendarTodayIcon 
-                                                            className='icon-color' 
-                                                            style={{ marginRight: '10px' }}
-                                                            onClick={(event) => {
-                                                                event.stopPropagation();
-                                                                navigate('/api/bandeja/reprogramarAudiencias', { state: { item, isTab, itemAsignado  } });
-                                                            }}
-                                                            disabled={isConsulta}
-                                                        />
-                                                    </Tooltip>
-                                                    <Tooltip title="Cancelar">
-                                                        <DoDisturbAltIcon 
-                                                            className='icon-color' 
-                                                            style={{ marginRight: '10px' }}
-                                                            onClick={(event) => {
-                                                                event.stopPropagation();
-                                                                onDelete(item.id);
-                                                            }} 
-                                                            disabled={isConsulta}
-                                                        />
-                                                    </Tooltip>
-                                                </Box>
-                                            )}
-                                        </TableCell>
+
+                                            </TableCell>
                                         )}
                                     </StyledTableRow>
                                 );
@@ -192,7 +209,6 @@ const BandejaAudienciaTable = ({
                 id={selectedId}
                 item={selectedItem}
                 handleRefresh={handleRefresh}
-                token={token}
                 isTab={isTab}
                 itemAsignado={itemAsignado}
             />

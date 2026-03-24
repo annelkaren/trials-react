@@ -71,7 +71,7 @@ export const SnackbarProvider = ({ children }) => {
                   <div style={{ marginRight: 12 }}>{icon}</div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div style={{ fontWeight: 'bold' }}>{title}</div>
-                    <div style={{ color: 'black' }}>{message}</div>
+                    <div style={{ color: 'black', whiteSpace: 'pre-line' }}>{message}</div>
                   </div>
                 </div>
               }

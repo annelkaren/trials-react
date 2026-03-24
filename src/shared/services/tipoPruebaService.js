@@ -1,12 +1,8 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
-export const fetchTipoPruebas = async (token, carpetaId) => {
+export const fetchTipoPruebas = async (carpetaId) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoPruebas/by-tipo-juicio/${carpetaId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    });
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoPruebas/by-tipo-juicio/${carpetaId}`, {  });
 
     const data = response.data;
     return data;
@@ -16,7 +12,7 @@ export const fetchTipoPruebas = async (token, carpetaId) => {
   }
 };
 
-export const createAudienciaPrueba = async (token, audienciaPruebaRequest, file) => {
+export const createAudienciaPrueba = async (audienciaPruebaRequest, file) => {
   try {
     const formData = new FormData();
     formData.append('audienciaPruebaRequest', JSON.stringify(audienciaPruebaRequest));
@@ -31,9 +27,6 @@ export const createAudienciaPrueba = async (token, audienciaPruebaRequest, file)
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas`,
       formData,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
       }
     );
 

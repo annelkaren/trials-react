@@ -1,16 +1,6 @@
 
-import React from 'react';
-import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Stack,
-  Tooltip,
+import { Box, Paper, Table,
+  TableBody, TableCell, TableContainer, TableHead,  TableRow, Stack, Tooltip
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';

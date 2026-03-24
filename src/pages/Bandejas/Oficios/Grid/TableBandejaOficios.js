@@ -11,13 +11,11 @@ import PrintIcon from "@mui/icons-material/Print";
 import text from "../../../../assets/Glosario";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useNavigate } from "react-router-dom";
-import keycloakConf from "../../../../api/keycloakConf";
-import { useContext } from "react";
-import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../Registro/Oficios/RegistroOficiosService";
+import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../../shared/services/RegistroOficiosService";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import StyledTableRow from "../../../../shared/css/StylesTablesRows";
+import StyledTableRow from "shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "../../../../shared/Util";
+import { downloadPdf } from "shared/Util";
 
 const TableBandejaOficios = ({
   bandejas,
@@ -35,14 +33,12 @@ const TableBandejaOficios = ({
 }) => {
 
   const navigate = useNavigate();
-  const { getToken } = useContext(keycloakConf);
   const { showSnackbar } = useSnackbar();
   //Metodo para mostrar oficio digitalizado
   const handleShowOficio = async (item) => {
 
     try {
-      const token = getToken();
-      let documento = await obtenerOficioCargado(token, item.docId, item.tamanioPapel);
+      let documento = await obtenerOficioCargado(item.docId);
       downloadPdf(documento);
 
     } catch (error) {
@@ -54,8 +50,7 @@ const TableBandejaOficios = ({
   //Metodo para mostrar Acuse
   const handleShowAcuse = async (item) => {
     try {
-      const token = getToken();
-      let documento = await obtenerAcuseCargado(token, item.docId);
+      let documento = await obtenerAcuseCargado(item.docId);
      downloadPdf(documento);
      
     } catch (error) {
@@ -121,6 +116,9 @@ const TableBandejaOficios = ({
                   <TableHead>
                     <TableRow>
                       <TableCell className="table-header">
+                        {text.NoExpediente}
+                      </TableCell>
+                      <TableCell className="table-header">
                         {text.NumeroOficio}
                       </TableCell>
                       <TableCell className="table-header">
@@ -159,6 +157,16 @@ const TableBandejaOficios = ({
                                 : "inherit",
                           }}
                         >
+                          <TableCell
+                              style={{
+                                color:
+                                    item.estatus === "CANCELADO"
+                                        ? "#6e6e6e"
+                                        : "inherit",
+                              }}
+                          >
+                            {item.expediente}
+                          </TableCell>
                           <TableCell
                             style={{
                               color:

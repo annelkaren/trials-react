@@ -1,15 +1,12 @@
-import { useContext, useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Typography, Box, Button, TextField, Select, MenuItem, InputLabel, FormControl, FormHelperText } from "@mui/material";
-import keycloakConf from "../../api/keycloakConf";
 import fetchListTipoPartes from "../../pages/Catalogos/TipoPartes/TipoPartesService";
 import fetchIdentificaciones from "../../shared/services/IdentificacionService";
 import { registrarAsistencia } from "../../shared/services/AsistenciaAudienciaService";
 import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
 
-const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
-  const { getToken } = useContext(keycloakConf);
-  const token = getToken();
+const ModalRegistrarAsistencia = ({ open, onClose, participante, item, refreshParticipantes }) => {
   const [tipos, setTipos] = useState([]);
   const [selectedTipo, setSelectedTipo] = useState("");
   const [documento, setDocumento] = useState([]);
@@ -40,7 +37,7 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
   const loadTipos = async () => {
     if (item) {
       try {
-        const tipos = await fetchListTipoPartes(token, item.idCarpeta);
+        const tipos = await fetchListTipoPartes(item.idCarpeta);
         setTipos(tipos);
       } catch (error) {
         console.error('Error al cargar los tipos de partes:', error);
@@ -50,7 +47,7 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
 
   const loadIdentificaciones = async () => {
     try {
-      const documentosData = await fetchIdentificaciones(token);
+      const documentosData = await fetchIdentificaciones();
       setDocumento(documentosData);
     } catch (error) {
       console.error('Error al obtener los documentos de identificación:', error);
@@ -81,8 +78,8 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
     };
 
     try {
-      await registrarAsistencia(token, asistenciaAudienciaRecord, file);
-      navigate(`/api/bandeja/audiencias`);
+      await registrarAsistencia(asistenciaAudienciaRecord, file);
+      await refreshParticipantes();
       showSnackbar(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
       onClose();
     } catch (error) {
@@ -95,7 +92,8 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item }) => {
   useEffect(() => {
     loadTipos();
     loadIdentificaciones();
-  }, [item, token]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (open) {

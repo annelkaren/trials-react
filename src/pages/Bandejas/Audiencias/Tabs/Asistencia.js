@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconButton, Typography, Tooltip, Checkbox, FormControlLabel, Box } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -7,11 +7,36 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
 import TablaActores from './Tables/TablaActoresAudiencias';
 import InfoIcon from "@mui/icons-material/Info";
+import { useLocation, useNavigate } from "react-router-dom";
+import Acciones from "components/Acciones/Acciones";
+import { fetchParticipantesAudiencia } from "shared/services/AudienciasService";
 
-const Asistencia = ({ item, isConsulta }) => {
+const Asistencia = ({ item, isConsulta, isMercantilOral }) => {
+  const location = useLocation();
+  const finalItem = item ?? location.state?.item;
+  const isItemInProp = item !== undefined;
+  const navigate = useNavigate();
 
   const [filtrarAsistencia, setFiltrarAsistencia] = useState(false);
+  const [participantes, setParticipantes] = useState([]);
 
+
+  useEffect(() => {
+    const audienciaId = finalItem?.id;
+    if (!audienciaId) return;
+
+    getParticipantesAudiencia();
+  }, [finalItem?.id]);
+
+
+  const getParticipantesAudiencia = async () => {
+    try {
+      const response = await fetchParticipantesAudiencia(finalItem.idCarpeta, finalItem.id);
+      setParticipantes(response);
+    } catch (error) {
+      console.log(error);
+    }
+  }
   const groupedByType = (participantes) => {
     return participantes.reduce((acc, participante) => {
       if (!acc[participante.tipoParte]) {
@@ -23,21 +48,44 @@ const Asistencia = ({ item, isConsulta }) => {
   }
 
   const participantesFiltrados = () => {
-    if (!filtrarAsistencia) {
-      return item?.asistenciaPersonaDocumento || [];
-    }
-    return item?.asistenciaPersonaDocumento || [];
+
+    if (!filtrarAsistencia) return participantes;
+
+    return participantes.filter(participante => participante.asistencia === "SI") || [];
   };
 
   const groupedParticipantes = groupedByType(participantesFiltrados());
+  const handleAgregarParticipante = () => {
+    const data = {
+      carpetaId: finalItem.idCarpeta,
+      ...finalItem
+    }
+    
+    navigate("/api/agregar-participante", {
+      state: {
+        item: data,
+        redirectPath: location.pathname,
+        redirectState: location.state,
+        fromAsistencia: true
+      }
+    });
+  };
 
   return <>
+    {!isItemInProp && (
+      <Acciones isVisibleBtn1={false} accion2={() => { navigate('/api/bandeja/audiencias') }} isDisabled={isConsulta} />
+    )}
+
     <Box style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-      <Tooltip title="Participantes" arrow>
-        <IconButton className="icon-color" sx={{ marginRight: 1 }}>
+
+      <Tooltip title="Agregar participante" arrow>
+        <IconButton className="icon-color" sx={{ marginRight: 1 }} onClick={handleAgregarParticipante} disabled={isConsulta}>
           <PersonAddAlt1Icon />
         </IconButton>
       </Tooltip>
+
+
+
       <FormControlLabel
         control={<Checkbox checked={filtrarAsistencia} onChange={(e) => setFiltrarAsistencia(e.target.checked)} />}
         label="Se presentó a la audiencia"
@@ -64,8 +112,10 @@ const Asistencia = ({ item, isConsulta }) => {
               key={`tabla-${tipoParte}`}
               data={participantes}
               tipo={tipoParte}
-              item={item}
+              item={finalItem}
               filtrarAsistencia={filtrarAsistencia}
+              refreshParticipantes={getParticipantesAudiencia}
+              isMercantilOral={isMercantilOral}
             />
           </AccordionDetails>
         </Accordion>

@@ -1,20 +1,21 @@
 import { Box } from "@mui/material";
-import { useNavigate } from "react-router-dom";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../../../api/keycloakConf";
-import { fetchAudienciasGenerales } from "../../../../../shared/AudienciasService";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { fetchAudienciasGenerales } from "shared/services/AudienciasService";
 import BandejaAudienciaTable from '../../../Audiencias/BandejaAudienciaTable'
 import RefreshButton from "../../../../../components/Button/RefreshButton";
 import ButtonAdd from '../../../../../components/Button/ButtonAdd';
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
-import { removeAudiencia } from "../../../../../shared/AudienciasService";
+import { removeAudiencia } from "shared/services/AudienciasService";
 import { useItem } from "../../../../../components/ItemProvider/ItemContext";
+import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 
-const Audiencias = ({  isConsulta }) => {
+const Audiencias = ({  isConsulta=false }) => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [bandejas, setData] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
-    const { getToken } = useContext(keycloakConf);
+
     const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -24,21 +25,19 @@ const Audiencias = ({  isConsulta }) => {
     const [itemToDelete, setItemToDelete] = useState(null);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState('');
-    const [toastMessage, setToastMessage] = useState('');
-    const [toastType, setToastType] = useState('success');
-    const [toastOpen, setToastOpen] = useState(false);
     const [isTab] = useState(false);
+    const { showSnackbar } = useSnackbar();
 
     useEffect(() => {
         loadBandejaAudiencia();
-    }, [getToken, page, rowsPerPage]);
+    }, [page, rowsPerPage]);
 
     const loadBandejaAudiencia = async () => {
         setLoading(true);
-        const token = getToken();
+       
         setSearchQuery(item.expediente);
         try {
-            const bandejaAudienciaData = await fetchAudienciasGenerales(token, page, rowsPerPage, '', item.expediente);
+            const bandejaAudienciaData = await fetchAudienciasGenerales(page, rowsPerPage, '', item.expediente);
             setData(bandejaAudienciaData.content);
             setPageable(bandejaAudienciaData.page);
         } catch (error) {
@@ -61,30 +60,26 @@ const Audiencias = ({  isConsulta }) => {
     };
 
     const handleConfirmDelete = async () => {
-        const token = getToken();
+       
         try {
-            await removeAudiencia(token, itemToDelete);
-            setToastMessage('Registro eliminado con éxito');
-            setToastType('success');
+            await removeAudiencia(itemToDelete);
             await loadBandejaAudiencia();
         } catch (error) {
             console.error('Error eliminando registro:', error);
-            setToastMessage('El registro no fue eliminado');
-            setToastType('error');
+            showSnackbar('El registro no fue eliminado', 'error');
         }
-        setToastOpen(true);
+       
         setDialogOpen(false);
     };
 
-    const handleCloseDialog = () => {
-        setDialogOpen(false);
-    };
+    const handleCloseDialog = () => setDialogOpen(false);
 
     const handleCrearAudiencia = () => {
         navigate("/api/bandeja/audiencias/crearAudiencias", {
             state: {
                 item: item,
-                tabnav: 3
+                tabnav: 3,
+                from: location.pathname
             }
         });
     }
@@ -106,7 +101,6 @@ const Audiencias = ({  isConsulta }) => {
                 {loading ? <p>Cargando ... </p> : (
                     <BandejaAudienciaTable
                         bandejas={bandejas}
-                        token={getToken()}
                         onDelete={handleDelete}
                         loadBandejaAudiencia={loadBandejaAudiencia}
                         pageable={pageable}

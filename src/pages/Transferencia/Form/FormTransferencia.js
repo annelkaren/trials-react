@@ -1,32 +1,15 @@
-import React, { useState, useEffect } from "react";
+import  { useState, useEffect } from "react";
 import {
-  TextField,
-  Divider,
-  FormHelperText,
-  FormControl,
-  Typography,
-  Grid,
-  Select,
-  MenuItem,
-  Box,
-  Table,
-  TableContainer,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow
+  TextField, Divider, FormHelperText, FormControl, Typography, Grid,
+  Select, MenuItem, Box, Table, TableContainer, TableBody, TableCell, TableHead, TableRow
 } from "@mui/material";
-import { useLocation } from "react-router-dom";
-import { TranscribeSharp } from "@mui/icons-material";
 
 export default function FormTransferencia({personalTurnadoOptions, transferencia, setTransferencia, errors, isDisabled}) {
-  const location = useLocation();
 
   const [personaRecibe, setPersonaRecibe] = useState('');
-  const [observaciones, setObservaciones] = useState();
-
   const handleChange = (event) =>{
 
+    // eslint-disable-next-line no-unused-vars
     const { name, value } = event.target;
 
     setPersonaRecibe(value);
@@ -39,6 +22,7 @@ export default function FormTransferencia({personalTurnadoOptions, transferencia
   }
 
   const handleInputChange = (e) => {
+    // eslint-disable-next-line no-unused-vars
     const { name, value } = e.target;
 
     setTransferencia((prevData) => ({
@@ -49,7 +33,8 @@ export default function FormTransferencia({personalTurnadoOptions, transferencia
 
   useEffect(()=>{
     setPersonaRecibe(transferencia.personaRecibeId??'');
-  });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div>

@@ -1,13 +1,11 @@
-import { useState, useContext } from "react";
-import {
-  Box, Paper, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, IconButton
+import { useState } from "react";
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import text from "../../../../../../assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import { deleteParticipante } from "../../../BandejaAsignadosService";
-import keycloakConf from "../../../../../../api/keycloakConf";
+import { deleteParticipante } from "../../../../../../shared/services/BandejaAsignadosService";
+
 import ConfirmationDialog from "../../../../../../components/Alert/ConfirmationDialog";
 import { useNavigate } from 'react-router-dom';
 import NotificationModal from "../../../../../../components/Modal/TipoNotificacion";
@@ -15,10 +13,10 @@ import QuizIcon from '@mui/icons-material/Quiz';
 import { ModalRegistroPrueba } from "../../../../../../components/ModalPruebas/ModalPruebas";
 import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
-const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
+const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const [openTipoPrueba, setOpenTipoPrueba] = useState(false);
-  const { getToken } = useContext(keycloakConf);
+
   const navigate = useNavigate();
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -26,10 +24,13 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
   const [actorToDelete, setActorToDelete] = useState(null);
   const [selectedPersonId, setSelectedPersonId] = useState(null); // Estado para almacenar el ID de la persona seleccionada
   const { showSnackbar } = useSnackbar();
+  const [rowSelected, setRowSelected] = useState({});
   let isEdit = false;
 
-  const handleOpen = (personId) => {
-    setSelectedPersonId(personId);
+  const handleOpen = (persona) => {
+    
+    setRowSelected(persona)
+    setSelectedPersonId(persona.id);
     setOpen(true);
   };
 
@@ -38,7 +39,8 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
     setOpenTipoPrueba(true);
   };
 
-  const handleClose = () => {
+  const handleClose = async() => {
+    await loadInfoExpediente();
     setOpen(false);
     setOpenTipoPrueba(false);
   };
@@ -55,9 +57,9 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
+  
     try {
-      await deleteParticipante(token, actorToDelete);
+      await deleteParticipante(actorToDelete);
       onDelete(actorToDelete);
       showSnackbar("Actor eliminado con éxito", "success");
 
@@ -66,7 +68,6 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
     }
     setDialogOpen(false);
   };
-
 
   const handleCloseDialog = () => setDialogOpen(false);
 
@@ -85,6 +86,7 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
                 <TableRow>
                   <TableCell className="table-header">{text.Nombre}</TableCell>
                   <TableCell className="table-header">{text.Tipo}</TableCell>
+                  <TableCell className="table-header">{text.TipoNotificacion}</TableCell>
                   {!(isPieza || hasNotEtapaProcesal) && (
                     <TableCell className="table-header">{text.Acciones}</TableCell>
                   )}
@@ -100,11 +102,12 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
 
                     <TableCell>{persona.nombre}</TableCell>
                     <TableCell>{tipo}</TableCell>
+                    <TableCell>{persona.notificacionData.tipoNotificacion}</TableCell>
                     {!(isPieza || hasNotEtapaProcesal) && (
                       <TableCell>
                         <IconButton
                           onClick={(e) => {
-                            handleOpen(persona.id);
+                            handleOpen(persona);
                             e.stopPropagation();
                           }}
                         >
@@ -150,13 +153,16 @@ const TablaActores = ({ data, tipo, onDelete, isPieza = false, hasNotEtapaProces
           handleClose={handleClose}
           personId={selectedPersonId}
           isDisabled={isDisabled}
+          rowSelected={rowSelected}
         />
+
         <ModalRegistroPrueba
           open={openTipoPrueba}
           handleClose={handleClose}
           personId={selectedPersonId}
           item={item}
         />
+        
       </Box>
 
       <ConfirmationDialog

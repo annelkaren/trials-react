@@ -1,34 +1,22 @@
-import React, { useState, useContext } from 'react';
-import {
-    Box,
-    Paper,
-    styled,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Tooltip,
-    Checkbox
-} from '@mui/material';
+import React, { useState} from 'react';
+import { Box, Paper, Table, TableBody, TableCell,
+    TableContainer, TableHead, TableRow, Tooltip, Checkbox } from '@mui/material';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
 import NoteIcon from '@mui/icons-material/Note';
 import DescriptionIcon from '@mui/icons-material/Description';
 import AgregarNota from '../ModalesGrid/AgregarNota';
 import { fetchGetAcuerdo } from '../../Asignado/detalle/Tabs/Acuerdo/AcuerdoService';
-import keycloakConf from '../../../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
 import ResumenNotificacionModal from '../ModalesGrid/ResumenNotificacionModal';
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import { updateEstadoNotificaciones, fetchDocumentoActa } from '../../../../shared/services/NotificacionService';
+import { updateEstadoNotificaciones, fetchDocumentoActa } from 'shared/services/NotificacionService';
 import ModalCrearActa from '../../../../components/Modal/ActaMinimaModal';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
-import { downloadPdf } from '../../../../shared/Util';
+import StyledTableRow from 'shared/css/StylesTablesRows';
+import { downloadPdf } from 'shared/Util';
 
 const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -57,7 +45,6 @@ const NotificacionTable = ({
     tipo
 }) => {
 
-    const { getToken } = useContext(keycloakConf);
     const [selected, setSelected] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSummaryOpen, setIsSummaryOpen] = useState(false);
@@ -67,9 +54,8 @@ const NotificacionTable = ({
     const [selectedId, setSelectedId] = useState(null);
     const [selectedItem, setSelectedItem] = useState(null);
     const navigate = useNavigate();
-    const openModal = () => setIsModalActaOpen(true);
     const closeModal = () => setIsModalActaOpen(false);
-    const token = getToken();
+   
     const handleSelectAll = (event) => {
         if (event.target.checked) {
             const allIds = data.map((item) => item.id);
@@ -91,7 +77,7 @@ const NotificacionTable = ({
 
     const handleFile = async (item) => {
     try {
-      const doc = await fetchDocumentoActa(token, item.id);
+      const doc = await fetchDocumentoActa(item.id);
       downloadPdf(doc);
     } catch (error) {
       console.error("Error al generar el documento:", error);
@@ -138,8 +124,7 @@ const NotificacionTable = ({
     //Actualiza status a EN_RUTA para los items seleccionados
     const handleConfirmEnRuta = async () => {
         try {
-            const token = getToken();
-            await updateEstadoNotificaciones(token, selected, "EN_RUTA");
+            await updateEstadoNotificaciones(selected, "EN_RUTA");
             refreshData();
 
             setIsModalDescargarListaOpen(true);
@@ -151,7 +136,7 @@ const NotificacionTable = ({
     const handleShowRegister = async (registro) => {
 
         let isSentencia = registro.tipoDocumento === "SENTENCIA";
-        let data = await fetchGetAcuerdo(getToken(), registro.documentoId);
+        let data = await fetchGetAcuerdo(registro.documentoId);
         let item = { carpetaId: data.carpetaId, routeNotificaciones: true, tipo: tipo, estado: estado }
 
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
@@ -252,7 +237,9 @@ const NotificacionTable = ({
                                                     style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
-                                            <Tooltip title="Notificar">
+                                            {
+                                                /*
+                                                 <Tooltip title="Notificar">
                                                 <PictureAsPdfIcon
                                                     className="icon-color"
                                                     onClick={(e) => {
@@ -263,6 +250,10 @@ const NotificacionTable = ({
                                                     style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
+                                                
+                                                */
+                                            }
+                                           
                                         </TableCell>
                                     </StyledTableRow>
                                 ))}
@@ -346,7 +337,7 @@ const NotificacionTable = ({
                                             <Tooltip title="Ver acta de notificación">
                                                 <DescriptionIcon
                                                     className="icon-color"
-                                                    onClick={null}
+                                                    onClick={ () => {} }
                                                     style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>
@@ -498,7 +489,7 @@ const NotificacionTable = ({
                 setModalOpen={setIsModalActaOpen} // Control modal open state
                 onClose={closeModal} // Control modal close state
                 item={selectedItem}
-                token={token}
+                refreshData={refreshData}
             />
         </Box>
     );

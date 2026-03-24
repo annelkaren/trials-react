@@ -1,25 +1,27 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Acciones from "../../../../components/Acciones/Acciones";
 import { Grid, Tab, Tabs } from "@mui/material";
-import keycloakConf from "../../../../api/keycloakConf";
+
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, digitalizarAcuse, obtenerDatosOficio, publicarOficio } from "../RegistroOficiosService";
+import { actualizarOficio, cancelarOficio, digitalizarAcuse, guardarAnexosOficio, obtenerAnexosOficio, obtenerArchivoAnexoOficio, obtenerDatosOficio, publicarOficio } from "../../../../shared/services/RegistroOficiosService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
 import DigitalizarAcuseModal from "../../../../components/Modal/ModalDigitalizacionAcuse";
+import ModalAnexosOficio from "../../../../components/Modal/ModalAnexosOficio";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 import General from "./Tabs/General";
 import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import { downloadPdf } from "../../../../shared/Util";
 
 const DigitalizacionOficios = () => {
 
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenUploadAcuse, setModalOpenUploadAcuse] = useState(false);
+    const [modalOpenUploadAnexosOficio, setModalOpenUploadAnexosOficio] = useState(false);
     const [tabvalue, setTabValue] = useState(0);
-    const { getToken } = useContext(keycloakConf);
     const [errors, setErrors] = useState({});
 
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
@@ -30,8 +32,6 @@ const DigitalizacionOficios = () => {
     const navigate = useNavigate();
 
     const documentoId = location.state.documentoId || {};
-    
-
     const formatos = { 'general.asunto': onlyAlphaNumericSpace }
 
     const [formData, setFormData] = useState({
@@ -51,6 +51,7 @@ const DigitalizacionOficios = () => {
             estatusAcuse: "",
             fechaEntregaOficio: "",
             acuseFile: "",
+            anexosOficio: [],
             acuseComentario: "",
             textoEditor: "",
             rutaAcuse: ""
@@ -63,8 +64,14 @@ const DigitalizacionOficios = () => {
 
     const loadOficio = async () => {
         try {
-            const token = getToken();
-            const oficio = await obtenerDatosOficio(token, documentoId);
+
+            const oficio = await obtenerDatosOficio(documentoId);
+            let anexosOficio = [];
+            try {
+                anexosOficio = await obtenerAnexosOficio(documentoId);
+            } catch (error) {
+                anexosOficio = [];
+            }
             setFormData((prevState) => ({
                 ...prevState,
                 general: {
@@ -83,6 +90,7 @@ const DigitalizacionOficios = () => {
                     estatusAcuse: oficio.estatusAcuse,
                     fechaEntregaOficio: oficio.fechaEntrega,
                     acuseFile: "",
+                    anexosOficio: anexosOficio || [],
                     acuseComentario: oficio.comentario,
                     textoEditor: oficio.textoEditor,
                     rutaAcuse: oficio.rutaAcuse
@@ -124,8 +132,7 @@ const DigitalizacionOficios = () => {
         };
 
         try {
-            const token = getToken();
-            await actualizarOficio(token, data);
+            await actualizarOficio(data);
             showSnackbar('Información actualizada exitosamente.', 'success', '¡Excelente!');
             return true;
         } catch (error) {
@@ -179,8 +186,8 @@ const DigitalizacionOficios = () => {
         }
 
         try {
-            const token = getToken();
-            const oficio = await publicarOficio(token, documentoId, "S");
+
+            const oficio = await publicarOficio(documentoId, "S");
 
             if (oficio === 1) {
                 setFormData((prevState) => ({
@@ -194,6 +201,7 @@ const DigitalizacionOficios = () => {
             } else {
                 showSnackbar('Ha ocurrido un error', 'error');
             }
+            setModalOpenPublicarOficio(false);
         } catch (error) {
             console.error("Error en el flujo de publicación del oficio:", error);
             showSnackbar("Error inesperado al publicar el oficio.", "error");
@@ -213,12 +221,12 @@ const DigitalizacionOficios = () => {
 
         let errors = validateFields(formTemp, rules, showSnackbar);
 
-        
+
         if (formTemp.estatusAcuse === "CREADO") {
             errors["estatusAcuse"] = "Este campo es obligatorio";
         }
 
-     
+
 
         if (Object.keys(errors).length > 0) {
             setErrors(errors);
@@ -236,8 +244,19 @@ const DigitalizacionOficios = () => {
             comentario: formTemp.acuseComentario
         }
 
+        const fd = new FormData();
+        fd.append("documentoId", String(documentoId));
+        fd.append("file", formTemp.acuseFile); // <- File real
+        fd.append("estado", formTemp.estatusAcuse);
+        fd.append("fechaEntrega", formTemp.fechaEntregaOficio); // "2026-02-18"
+        fd.append("comentario", formTemp.acuseComentario ?? "");
+
+
         try {
-            const digitalizacion = await digitalizarAcuse(getToken(), data);
+            console.log("Enviando: ", data);
+
+            const digitalizacion = await digitalizarAcuse(fd);
+
             if (digitalizacion.rutaArchivo) {
                 showSnackbar('Acuse guardado exitosamente.', 'success', '¡Excelente!');
                 await loadOficio();
@@ -252,6 +271,33 @@ const DigitalizacionOficios = () => {
         setModalOpenUploadAcuse(false);
     };
 
+    const handleSaveAnexosOficio = async (files) => {
+        const fd = new FormData();
+        fd.append("documentoId", String(documentoId));
+        files.forEach((file) => {
+            fd.append("files", file);
+        });
+
+        try {
+            await guardarAnexosOficio(fd);
+            showSnackbar('Anexos del oficio guardados exitosamente.', 'success', '¡Excelente!');
+            await loadOficio();
+            setModalOpenUploadAnexosOficio(false);
+        } catch (error) {
+            showSnackbar("Error al guardar anexos del oficio", "error", "Error al guardar");
+            console.log(error);
+        }
+    };
+
+    const handleObtenerAnexoOficio = async (anexoId) => {
+        try {
+            let documento = await obtenerArchivoAnexoOficio(anexoId);
+            downloadPdf(documento);
+        } catch (error) {
+            showSnackbar("Error al obtener el anexo del oficio", "error");
+        }
+    };
+
 
 
     const handleObtenerAcuseCargado = () => {
@@ -260,9 +306,9 @@ const DigitalizacionOficios = () => {
 
     const handleCancelOficio = async () => {
         try {
-            const token = getToken();
 
-            let response = await cancelarOficio(token, documentoId);
+
+            await cancelarOficio(documentoId);
             showSnackbar('Oficio cancelado exitosamente.', 'success', '¡Excelente!');
             loadOficio();
         } catch (error) {
@@ -277,8 +323,8 @@ const DigitalizacionOficios = () => {
     return <>
         <Acciones accion1={actualizarInformacion} accion2={handleBackBandejaOficios} />
 
-<Grid className="box-sombra">
-<Breadcrumbs istitulo="true" className="box-sombra"/>
+        <Grid className="box-sombra">
+            <Breadcrumbs istitulo="true" className="box-sombra" />
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
                     <Tab className="tab-lowercase" label="General" />
@@ -286,62 +332,70 @@ const DigitalizacionOficios = () => {
                 </Tabs>
             </Grid>
 
-        {tabvalue === 0 && (
-            <General
-                formData={formData}
-                handleInputChange={handleInputChange}
-                setModalOpen={setModalOpen}
-                modalOpenInstitucion={modalOpenInstitucion}
-                setModalOpenInstitucion={setModalOpenInstitucion}
-            />
-        )}
+            {tabvalue === 0 && (
+                <General
+                    formData={formData}
+                    handleInputChange={handleInputChange}
+                    setModalOpen={setModalOpen}
+                    modalOpenInstitucion={modalOpenInstitucion}
+                    setModalOpenInstitucion={setModalOpenInstitucion}
+                />
+            )}
 
-        {tabvalue === 1 && (
-            <Oficio
+            {tabvalue === 1 && (
+                <Oficio
+                    formData={formData}
+                    setFormData={setFormData}
+                    handleInputChange={handleInputChange}
+                    setModalOpenUploadAcuse={setModalOpenUploadAcuse}
+                    setModalOpenUploadAnexosOficio={setModalOpenUploadAnexosOficio}
+                    setModalOpenPublicarOficio={setModalOpenPublicarOficio}
+                    handleObtenerAcuseCargado={handleObtenerAcuseCargado}
+                    handleObtenerAnexoOficio={handleObtenerAnexoOficio}
+                    idDocumento={documentoId}
+                    errors={errors}
+                />
+            )}
+
+
+            { /*  SECCIÓN DE MODALES */}
+            <ConfirmationModal
+                open={modalOpen}
+                onClose={() => setModalOpen(false)}
+                onConfirm={handleCancelOficio}
+                title="¿Cancelar oficio?"
+                message={"Se cancelará el oficio con folio " + formData.general.numeroOficio + " de manera permanente."}
+                confirmationButton="Sí, cancelar oficio"
+                closeButton="No, salir"
+            />
+
+            <ConfirmationModal
+                open={modalOpenPublicarOficio}
+                onClose={() => setModalOpenPublicarOficio(false)}
+                onConfirm={handlePublicarOficio}
+                title="¿Publicar oficio?"
+                message={"Se publicará el oficio."}
+                confirmationButton="Sí, publicar"
+                closeButton="No, salir"
+            />
+
+            <DigitalizarAcuseModal
+                isOpen={modalOpenUploadAcuse}
+                handleClose={() => { setModalOpenUploadAcuse(false); }}
                 formData={formData}
-                setFormData={setFormData}
-                handleInputChange={handleInputChange}
-                setModalOpenUploadAcuse={setModalOpenUploadAcuse}
-                setModalOpenPublicarOficio={setModalOpenPublicarOficio}
-                handleObtenerAcuseCargado={handleObtenerAcuseCargado}
-                idDocumento={documentoId}
+                fileInputRefAcuse={fileInputRefAcuse}
+                handleSaveAcuseFile={handleSaveAcuseFile}
                 errors={errors}
+                setFormData={setFormData}
+            >
+
+            </DigitalizarAcuseModal>
+
+            <ModalAnexosOficio
+                isOpen={modalOpenUploadAnexosOficio}
+                handleClose={() => { setModalOpenUploadAnexosOficio(false); }}
+                handleSaveAnexosOficio={handleSaveAnexosOficio}
             />
-        )}
-
-
-        { /*  SECCIÓN DE MODALES */}
-        <ConfirmationModal
-            open={modalOpen}
-            onClose={() => setModalOpen(false)}
-            onConfirm={handleCancelOficio}
-            title="¿Cancelar oficio?"
-            message={"Se cancelará el oficio con folio " + formData.general.numeroOficio + " de manera permanente."}
-            confirmationButton="Sí, cancelar oficio"
-            closeButton="No, salir"
-        />
-
-        <ConfirmationModal
-            open={modalOpenPublicarOficio}
-            onClose={() => setModalOpenPublicarOficio(false)}
-            onConfirm={handlePublicarOficio}
-            title="¿Publicar oficio?"
-            message={"Se publicará el oficio."}
-            confirmationButton="Sí, publicar"
-            closeButton="No, salir"
-        />
-
-        <DigitalizarAcuseModal
-            isOpen={modalOpenUploadAcuse}
-            handleClose={() => { setModalOpenUploadAcuse(false); }}
-            formData={formData}
-            fileInputRefAcuse={fileInputRefAcuse}
-            handleSaveAcuseFile={handleSaveAcuseFile}
-            errors={errors}
-            setFormData={setFormData}
-        >
-
-        </DigitalizarAcuseModal>
         </Grid>
     </>
 }

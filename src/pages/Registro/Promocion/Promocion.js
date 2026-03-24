@@ -1,20 +1,18 @@
-import React, { useEffect, useState, useContext } from "react";
+import {  useState } from "react";
 import { Grid } from "@mui/material";
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
-import keycloakConf from "../../../api/keycloakConf";
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado } from '../../../shared/services/CarpetaService';
+import {  fetchCarpetaPromSinExpediente } from '../../../shared/services/CarpetaService';
 import { addPromocion } from '../../../shared/services/DocumentoService';
-import { getSello } from '../Demanda/DemandaService';
+import { getSello } from '../../../shared/services/DemandaService';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { convertirExpediente, hasRole } from "../../../shared/Util";
+import { useNavigate } from 'react-router-dom';
 
 
 export default function Promocion() {
-  const { getToken } = useContext(keycloakConf);
-  const [token, setToken] = useState({});
   const { showSnackbar } = useSnackbar();
   const [errorMessages, setErrorMessages] = useState({});
   const [tipoPromocion, setTipoPromocion] = useState({ tipoPromocion: '' });
@@ -22,10 +20,17 @@ export default function Promocion() {
   const [bandValidate, setBandValidate] = useState(false);
   const [anexos, setAnexos] = useState([]);
   const [anexosErrors, setAnexosErrors] = useState([]);
+  const [prioridad, setPrioridad] = useState(false);
 
   const [file, setFile] = useState(null);
   const isOficialia = hasRole("CAPTURISTA,OFICIAL_MAYOR_OFICIALIA");
   const irAruta = isOficialia ? undefined : '/api/bandeja/asignados';
+  const [messageModal, setMessageModal] = useState("");
+  const [titleModal, setTitleModal] = useState("");
+  const [handleAction, setHandleAction] = useState(() => () => { });
+  const navigate = useNavigate();
+
+
   const [formData, setFormData] = useState({
     expediente: '',
     year: '',
@@ -37,20 +42,6 @@ export default function Promocion() {
     actor: '',
     demandado: ''
   });
-
-
-  useEffect(() => {
-    const obtenerDatos = async () => {
-      try {
-        setToken(getToken());
-      } catch (error) {
-        console.error("Error al obtener el token:", error);
-      }
-    };
-
-    obtenerDatos();
-  }, [getToken]);
-
 
   const handleSubmitFEJ = async () => {
     if (bandValidate) {
@@ -79,7 +70,12 @@ export default function Promocion() {
 
       setErrorMessages({});
 
-      setModalOpen(true)
+      setTitleModal("¿Generar promoción?");
+      setMessageModal("Se generará una nueva promoción en el sistema con la información proporcionada.");
+      setHandleAction(() => async () => {
+        await handleConfirm();
+      });
+      setModalOpen(true);
 
     } else {
       const rules = {
@@ -121,14 +117,27 @@ export default function Promocion() {
         "year": Number(formData.year),
         "idJuzgado": formData.juzgado.id
       };
-      const response = await fetchCarpetaActorDemandado(token, data);
-      setCarpeta({
-        idCarpeta: response.idCarpeta,
-        actor: response.actor,
-        demandado: response.demandado
-      });
+      const response = await fetchCarpetaPromSinExpediente(data);
+      if (response.estatusSolicitud === 200 && response.idCarpeta != null) {
+        setCarpeta({
+          idCarpeta: response.idCarpeta,
+          actor: response.actor,
+          demandado: response.demandado
+        });
 
-      setBandValidate(true);
+        setBandValidate(true);
+      } else {
+        setModalOpen(true);
+        setTitleModal("Registrar promoción")
+        setMessageModal(response.mensajeSolicitud);
+
+        setHandleAction(() => () => {
+          navigate('/api/workflow/promocion/sinExpedientes', {
+            state: { formData }
+          });
+        });
+      }
+
 
     } catch (error) {
       setBandValidate(false);
@@ -156,12 +165,11 @@ export default function Promocion() {
     setFile(selectedFile);
   };
   const handleConfirm = async () => {
-    
-    const token = getToken();
     const nuevoDocumento = {
       carpetaId: carpeta.idCarpeta,
       tipoPromocion: tipoPromocion.tipoPromocion,
-      anexos: anexos
+      anexos: anexos.length > 0 ? anexos[0].split(",") : [],
+      prioridad: prioridad ? 'URGENTE' : 'NORMAL'
     };
 
     if (!file && !isOficialia) {
@@ -169,15 +177,15 @@ export default function Promocion() {
       return;
     }
     try {
-      
+
       const archivo = (isOficialia) ? null : file;
       setFile(archivo);
       
-      let  documento = await addPromocion(token, nuevoDocumento, file);
+      let documento = await addPromocion(nuevoDocumento, file);
 
       showSnackbar("Promoción generada con éxito", "success");
 
-      const sello = await getSello(token, documento.id);
+      const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
       link.href = window.URL.createObjectURL(blob);
@@ -195,12 +203,13 @@ export default function Promocion() {
 
   return (
     <>
+
       <ConfirmationModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        onConfirm={handleConfirm}
-        title="¿Generar promoción?"
-        message="Se generará una nueva promoción en el sistema con la información proporcionada."
+        onConfirm={handleAction}
+        title={titleModal}
+        message={messageModal}
         confirmationButton="Sí, generar"
         closeButton="No, cancelar"
       />
@@ -224,6 +233,8 @@ export default function Promocion() {
           errorMessages={errorMessages}
           anexos={anexos}
           setAnexos={setAnexos}
+          prioridad={prioridad}
+          setPrioridad={setPrioridad}
           onFileSelect={handleFileSelect}
           isOficialia={isOficialia}
         />

@@ -1,6 +1,6 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
-export const fetchCatalogo = async (token, catalogo) => {
+export const fetchCatalogo = async (catalogo) => {
     try {
         let url;
 
@@ -31,16 +31,21 @@ export const fetchCatalogo = async (token, catalogo) => {
                 break;
             case 'estadoCivil':
                 url = `/api/workflow/carpeta/enums/catalogoEstadoCivil`;
-            break;
+                break;
+            case 'tipoEntradasBandejaEntrada':
+                url = `/api/workflow/carpeta/enums/tipoEntradasBandejaEntrada`;
+                break;
+             case 'tipoEntrada':
+                url = `/api/workflow/carpeta/enums/tipoEntradas`;
+                break;
+            case 'posicionTrabajo':
+                url = `/api/workflow/carpeta/enums/posicionTrabajo`;
+                break;
             default:
                 throw new Error(`Catálogo desconocido: ${catalogo}`);
         }
 
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + url, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
-        });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + url, { });
 
         return response.data;
     } catch (error) {

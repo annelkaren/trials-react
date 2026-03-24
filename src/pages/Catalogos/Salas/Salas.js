@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import SalaTable from './CRUD/SalaTable';
-import { fetchSalas, deleteSalas } from './SalasService';
-import KeycloakConf from '../../../api/keycloakConf';
+import { fetchSalas, deleteSalas } from 'shared/services/SalasService';
+
 import { Box, Grid } from '@mui/material';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
@@ -15,7 +15,6 @@ const Salas = () => {
   const [salas, setSalas] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
-  const { getToken } = useContext(KeycloakConf);
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -25,12 +24,11 @@ const Salas = () => {
   const { showSnackbar } = useSnackbar();
 
   const navigate = useNavigate();
-  const loadSalas = async () => {
+  const loadSalas = async (key = searchQuery) => {
     setLoading(true);
-    const token = getToken();
 
     try {
-      const salasData = await fetchSalas(token, page, rowsPerPage, '', searchQuery);
+      const salasData = await fetchSalas(page, rowsPerPage, '', key);
       setSalas(salasData.content);
       setPageable(salasData.page)
     } catch (error) {
@@ -42,7 +40,8 @@ const Salas = () => {
 
   useEffect(() => {
     loadSalas();
-  }, [getToken, page, rowsPerPage]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, rowsPerPage]);
 
   const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -51,9 +50,9 @@ const Salas = () => {
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
+    
     try {
-      await deleteSalas(token, itemToDelete);
+      await deleteSalas(itemToDelete);
       setSalas(salas.filter(sala => sala.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'success');
      
@@ -67,9 +66,10 @@ const Salas = () => {
   const handleCloseDialog = () => setDialogOpen(false);
   const handleSearchChange = (event) => setSearchQuery(event.target.value);
 
-  const handleRefresh = (item) => {
+  const handleRefresh = () => {
     setSearchQuery("");
-    loadSalas();
+    setPage(0);
+    loadSalas("");
   };
 
   const handleEditSalas = (sala) => {
@@ -78,7 +78,8 @@ const Salas = () => {
 
   const handleSearchKeyDown = (event) => {
     if (event.key === 'Enter') {
-      loadSalas();
+      setPage(0);
+      loadSalas(searchQuery);
     }
   };
 

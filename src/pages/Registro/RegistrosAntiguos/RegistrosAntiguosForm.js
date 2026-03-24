@@ -4,9 +4,6 @@ import { validateFields } from "../../../components/Alert/ValidationRequired/val
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
-import keycloakConf from "../../../api/keycloakConf";
-import { useContext } from "react";
-
 const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
     const [formData, setFormData] = useState({
         numeroExpediente: "",
@@ -14,7 +11,7 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
     });
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useSnackbar();
-    const { getToken } = useContext(keycloakConf);
+  
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -38,8 +35,8 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
 
         if (Object.keys(validationErrors).length === 0) {
             try {
-                const token = getToken();
-                const response = await fetchCarpetaActorDemandado(token, {
+               
+                await fetchCarpetaActorDemandado( {
                     numExpediente: formData.numeroExpediente,
                     year: formData.anioExpediente,
                 });

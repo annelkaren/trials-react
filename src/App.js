@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import { CssBaseline } from '@mui/material';
 import { RouterProvider } from 'react-router-dom';
 
 import Spinner from './components/Spinner/Spinner';
 import router from './components/Routes';
 import  { setSpinnerCallback } from './api/axiosConfig';
-
+import { esES as coreEsES } from "@mui/material/locale";
+import { esES as gridEsES } from "@mui/x-data-grid";
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 const theme = createTheme({
@@ -145,7 +146,9 @@ const theme = createTheme({
       },
     },
   },
-});
+},
+coreEsES,  
+gridEsES );
 
 const App = () => {
   const [loading, setLoading] = useState(false);

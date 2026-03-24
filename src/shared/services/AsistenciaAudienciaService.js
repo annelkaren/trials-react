@@ -1,6 +1,6 @@
-import axios from "../../api/axiosConfig";
+import axios from "api/axiosConfig";
 
-export const registrarAsistencia = async (token, asistenciaAudienciaRecord, file) => {
+export const registrarAsistencia = async (asistenciaAudienciaRecord, file) => {
   try {
     const formData = new FormData();
 
@@ -15,16 +15,32 @@ export const registrarAsistencia = async (token, asistenciaAudienciaRecord, file
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/registrarasistencia`,
       formData,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
       }
     );
 
     return response.data;
   } catch (error) {
     console.error("Error al registrar asistencia:", error);
+    throw error;
+  }
+};
+
+export const obtenerDocumentoAsistencia = async (personaDocumentoId, audienciaId) => {
+  try {
+    const response = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/documento-identificacion`,
+      {
+        params: {
+          personaDocumentoId,
+          audienciaId,
+        },
+        responseType: "arraybuffer",
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener documento de asistencia:", error);
     throw error;
   }
 };

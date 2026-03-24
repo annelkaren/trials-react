@@ -1,6 +1,6 @@
 // Importa el archivo JSON
 import TipoPartesData from './TipoPartesData.json';
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 
 
@@ -78,23 +78,19 @@ export const deleteTipoPartes = (psid) => {
 
 // Función para generar un UUID (solo para uso local)
 function generateUUID() {
-  // Usa una implementación simple de UUID v4 para generar un nuevo UUID
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    const r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : ((r & 0x3) | 0x8); 
     return v.toString(16);
   });
 }
 
 
-async function fetchListTipoPartes(token, carpetaId) {
+async function fetchListTipoPartes(carpetaId) {
   try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipopartes/${carpetaId}/listar`, 
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
       }
     );
     return response.data;

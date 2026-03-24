@@ -1,17 +1,16 @@
   import { Box, FormControl, InputLabel, Select, MenuItem, TextField, Grid } from '@mui/material';
   import { useEffect, useState } from 'react';
-  import { fetchCatalogo } from '../../../../../../../shared/services/CatalogoListService';
-  import fetchNacionalidades from '../../../../../../../shared/services/NacionalidadesService';
+  import { fetchCatalogo } from 'shared/services/CatalogoListService';
+  import fetchNacionalidades from 'shared/services/NacionalidadesService';
   import validCombinations from './validCombinations';
   import { useLocation } from 'react-router-dom';
   import fetchListTipoPartes from '../../../../../../Catalogos/TipoPartes/TipoPartesService';
-  import { fetchPersonasDocumento } from '../../../../../../Catalogos/Personas/PersonasService';
+  import { fetchPersonasDocumento } from 'shared/services/PersonasService';
  
   const DatosGenerales = ({
     participante, 
     onInputChange, 
     handleFechaNacimientoChange, 
-    token,
     onNombreTipoChange,
     isDisabled
   }) => {
@@ -25,7 +24,7 @@
     const [nacionalidades, setNacionalidades] = useState([]); 
     const [enRepresentacion, setEnRepresentacion] = useState([]); 
     const [tipos, setTipos] = useState([]); 
-    const [errors, setErrors] = useState("");
+    const [errors, setErrors] = useState({});
     
     const curpRegex =
   /^[A-Z]{1}[AEIOU]{1}[A-Z]{2}[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])[HM]{1}[A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[0-9A-Z]{1}[0-9]{1}$/;
@@ -46,10 +45,13 @@
     }, [locationItem]);
 
     const tipoPersona = participante.tipoPersona;
-    const tipo = participante.tipo;
+    const tipoRaw = Array.isArray(participante.tipo)
+      ? participante.tipo[0]
+      : participante.tipo?.id ?? participante.tipo;
+    const tipo = tipoRaw ?? '';
 
     const getNombreTipoById = (id) => {
-      const tipoEncontrado = tipos.find(tipo => tipo.id === id);
+      const tipoEncontrado = tipos.find((tipoItem) => String(tipoItem.id) === String(id));
       return tipoEncontrado ? tipoEncontrado.nombre : 'Tipo no encontrado';
   };
 
@@ -70,7 +72,7 @@
      const loadTipos = async () => {
       if (item) {
         try {
-          const tipos = await fetchListTipoPartes(token, item.carpetaId);
+          const tipos = await fetchListTipoPartes(item.carpetaId);
           setTipos(tipos);
         } catch (error) {
           console.error('Error al cargar los tipos de partes:', error);
@@ -114,7 +116,7 @@
   
   const loadEstadosCivil = async () => {
     try {
-      const estadoCivilData = await fetchCatalogo(token, 'estadoCivil');
+      const estadoCivilData = await fetchCatalogo('estadoCivil');
       setEstadoCivil(estadoCivilData);
     } catch (error) {
       console.error('Error al obtener registros:', error);
@@ -140,13 +142,18 @@
   };
 
     const loadEnRepresentacion = async () => {
-      if (!participante.tipo) {
+      if (!tipo || !item?.carpetaId) {
         setEnRepresentacion([]); 
         return;
       }
 
       try {
-       const data = await fetchPersonasDocumento(token, item.carpetaId, getTipoParte(participante.tipo));
+        const tipoParte = getTipoParte(tipo);
+        if (!tipoParte) {
+          setEnRepresentacion([]);
+          return;
+        }
+        const data = await fetchPersonasDocumento(item.carpetaId, tipoParte);
         setEnRepresentacion(data);
       } catch (error) {
         console.error('Error al cargar enRepresentacion:', error);
@@ -155,7 +162,7 @@
 
     const loadTiposDefensores = async () => {
       try {
-        const tipoDefensorData = await fetchCatalogo(token, "tipoDefensor");
+        const tipoDefensorData = await fetchCatalogo("tipoDefensor");
         setTiposDefensores(tipoDefensorData); 
       } catch (error) {
         console.error('Error al obtener registros:', error);
@@ -164,7 +171,7 @@
 
     const loadNacionalidades = async () => {
       try {
-        const nacionalidadData = await fetchNacionalidades(token);
+        const nacionalidadData = await fetchNacionalidades();
         setNacionalidades(nacionalidadData);
       } catch (error) {
         console.error('Error al obtener nacionalidades:', error);
@@ -181,7 +188,7 @@
   
     useEffect(() => {
       loadEnRepresentacion();
-    }, [participante.tipo, participante.tipoPersona]);
+    }, [tipo, participante.tipoPersona, item?.carpetaId]);
 
     return (
       <Box p={4}>
@@ -191,7 +198,7 @@
               <InputLabel>Tipo</InputLabel>
               <Select
                 name="tipo"
-                value={participante.tipo ?? ''}
+                value={tipos.some((tipoItem) => String(tipoItem.id) === String(tipo)) ? tipo : ''}
                 onChange={(e) => onInputChange('tipo', e.target.value)}
                 label="Tipo"
                 disabled={isDisabled}

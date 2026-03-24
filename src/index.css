@@ -76,3 +76,6 @@ tbody tr:hover {
     padding-top: 10px;
 }
   
+.pac-container {
+  z-index: 2000 !important; /* Asegura que esté por encima de MUI Dialogs */
+}

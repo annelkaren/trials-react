@@ -1,12 +1,9 @@
-import { useState, useEffect, useContext, useRef } from "react";
+import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import {
-  Box, Paper, Table, TableBody,
-  TableCell, TableContainer, TableHead, TableRow, Checkbox,
-  Tooltip,
-  styled,
-  IconButton
+  Box, Paper, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Checkbox, FormControl, InputLabel, Select, MenuItem
 } from "@mui/material";
-import keycloakConf from "../../../../api/keycloakConf";
+
 import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
 import { useNavigate } from "react-router-dom";
 import RefreshButton from "../../../../components/Button/RefreshButton";
@@ -21,10 +18,12 @@ import { useItem } from "../../../../components/ItemProvider/ItemContext";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import StyledTableRow from "../../../../shared/css/StylesTablesRows";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import DownloadIcon from '@mui/icons-material/Download';
-import { downloadPdf } from "../../../../shared/Util";
-import { getReporteTurnado } from "../../Recepcion/BandejaService";
-const TableBandejaAsignados = ({
+import { hasRole } from "../../../../shared/Util";
+import { fetchPersonalTurnado } from "../../../../shared/services/PersonasService";
+import { fetchFiltros } from "../../../../shared/services/BandejaAsignadosService";
+import { loadFromLocalStorage, saveInLocalStorage } from "../../../../shared/LocalStorageUtils";
+import { useLocation } from "react-router-dom";
+const TableBandejaAsignados = forwardRef(({
   bandeja,
   pageable,
   page,
@@ -32,50 +31,95 @@ const TableBandejaAsignados = ({
   rowsPerPage,
   setRowsPerPage,
   loadBandejaAsignados,
-  loading,
   cartItems,
   setCartItems,
   setSearchQuery,
-}) => {
+}, ref) => {
+  const BASE_KEY = "bandejaAsignados";
+  const location = useLocation();
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
-  const [selected, setSelected] = useState([]);
+  const [selectedIds, setSelectedIds] = useState(() => loadFromLocalStorage(BASE_KEY, "selected", []));
   const [openModal, setOpenModal] = useState(false);
   const [modalData, setModalData] = useState([]);
   const [titleDialogConfirm, setTitleDialogConfirm] = useState("");
   const [messageDialogConfirm, setMessageDialogConfirm] = useState("");
   const [buttonOkLabel, setButtonOkLabel] = useState("");
   const [buttonCancelLabel, setButtonCancelLabel] = useState("");
-  const { getToken } = useContext(keycloakConf);
-
+ 
   const [openModalPieza, setOpenModalPieza] = useState(false);
   const [modalDataPieza, setModalDataPieza] = useState([]);
   const [openConfirmPieza, setOpenConfirmPieza] = useState(false);
   const [confirmDataPieza, setConfirmDataPieza] = useState([]);
-  const [token, setToken] = useState({});
-  const { item, setItem } = useItem();
-
-
-  const StyledButton = styled(IconButton)(({ theme }) => ({
-    backgroundColor: '#8c92bc', // Color de fondo del botón
-    color: 'white', // Color del ícono
-    borderRadius: '50%', // Hace que sea circular
-    '&:hover': {
-      backgroundColor: '#afb3d0', // Color al pasar el mouse
-    },
-  }));
+  const { setItem } = useItem();
+  const [personalJuzgado, setPersonalJuzgado] = useState([]);
+  const [personaJuzgadoSelected, setPersonaJuzgado] = useState("");
+  const [tipoEntrada, setTipoEntrada] = useState('');
+  const [tipoBandejaOptions, setTipoBandejaOptions] = useState([]);
 
   useEffect(() => {
-    setToken(getToken());
-  }, [getToken,]);
+    if (hasRole("JUEZ")) {
+      handleFetchPersonalJuzgado();
+    }
+  }, []);
 
-  const isSelected = (carpetaId, tipoEntrada) => {
-    const uniqueId = `${carpetaId}-${tipoEntrada}`;
-    return selected.indexOf(uniqueId) !== -1;
-  };
+  /* Asegura que los checks aparezcan marcados en la página actual */
+  const isSelected = (carpetaId, tipoEntrada) =>
+    selectedIds.includes(`${carpetaId}-${tipoEntrada}`);
+
+  useEffect(() => {
+    loadBandejaAsignados(personaJuzgadoSelected);
+  }, [personaJuzgadoSelected]);
+
+  useEffect(() => {
+    loadTipoEntradas();
+  }, []);
+
+  /* Sincroniza con LS cada vez que cambie */
+  useEffect(() => {
+    saveInLocalStorage(BASE_KEY, "selected", selectedIds);
+  }, [selectedIds]);
+
+
+  // Exponer la función handle de seleccion al componente padre
+  useImperativeHandle(ref, () => ({
+    handleSelectRow
+  }));
+
+  const loadTipoEntradas = async () => {
+
+    try {
+      let response = await fetchFiltros("ASIGNADOS");
+
+      response.push({ clave: '', etiqueta: "Todas" })
+      setTipoBandejaOptions(response);
+    } catch (error) {
+      console.log(error);
+
+    }
+  }
+
+
+  const handleFetchPersonalJuzgado = async () => {
+
+    try {
+      let personal = await fetchPersonalTurnado();
+      personal.push({ id: "", nombre: "Mis asignaciones" })
+      personal.sort((a, b) =>
+        a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })
+      );
+      setPersonalJuzgado(personal);
+
+
+    } catch (error) {
+      console.log(error);
+
+    }
+  }
 
   const handleOpenModal = (items, modal = "") => {
-
+  
+    
     if (modal && modal === "pieza") {
       setModalDataPieza(items);
       setOpenModalPieza(true);
@@ -106,69 +150,99 @@ const TableBandejaAsignados = ({
     }
 
     setOpenModal(false);
-    setCartItems([]);
-  };
 
-  const handleSelectRow = (carpetaId, id, tipoEntrada) => {
-    const uniqueId = `${carpetaId}-${tipoEntrada}`;
-    setSelected((prevSelected) =>
-      prevSelected.includes(uniqueId)
-        ? prevSelected.filter((selectedId) => selectedId !== uniqueId)
-        : [...prevSelected, uniqueId]
-    );
-  };
-
-  const handleSingleTurnar = (id) => {
-    const itemToAdd = bandeja.find((item) => item.carpetaId === id);
-    const isItemInCart = cartItems.some((cartItem) => cartItem.carpetaId === id);
-
-    if (!isItemInCart && itemToAdd) {
-      setCartItems((prevItems) => [...prevItems, itemToAdd]);
-      handleOpenModal([itemToAdd]);
+    if(loadFromLocalStorage(BASE_KEY, "selected", []).length === 0){
+      setSelectedIds([]);
     }
+
+  };
+
+  const handleSelectRow = (item) => {
+    const { carpetaId, tipoEntrada } = item;
+    const uid = `${carpetaId}-${tipoEntrada}`;
+
+    setSelectedIds((prev) => {
+      const yaEstaba = prev.includes(uid);
+      const nuevosIds = yaEstaba
+        ? prev.filter((id) => id !== uid)
+        : [...prev, uid];
+
+      /* --- sincroniza carrito global que vive en el P A D R E --- */
+      setCartItems((prevCart) => {
+        const yaEnCarrito = prevCart.some(
+          (c) => c.carpetaId === carpetaId && c.tipoEntrada === tipoEntrada
+        );
+
+        if (yaEstaba && yaEnCarrito) {
+          // lo quitaron → se elimina del carrito
+          return prevCart.filter(
+            (c) => !(c.carpetaId === carpetaId && c.tipoEntrada === tipoEntrada)
+          );
+        }
+
+        if (!yaEstaba && !yaEnCarrito) {
+          // lo añadieron → se agrega al carrito
+          return [...prevCart, item];
+        }
+
+        return prevCart; // sin cambios
+      });
+
+      return nuevosIds;
+    });
+  };
+
+
+  const handleSingleTurnar = (carpetaId) => {
+    const itemToAdd = bandeja.find((item) => item.carpetaId === carpetaId);
+    handleOpenModal([itemToAdd]);
   };
 
   const handleSelectAll = (event) => {
     if (event.target.checked) {
-      const newSelecteds = bandeja
-        .map((item) => `${item.carpetaId}-${item.tipoEntrada}`)
-        .filter((itemId) => itemId !== null);
-      setSelected(newSelecteds);
+      /* IDs y objetos NUEVOS de la página actual */
+      const nuevosIds = bandeja.map((i) => `${i.carpetaId}-${i.tipoEntrada}`);
+      const nuevosObjs = bandeja.filter(
+        (i) =>
+          !cartItems.some(
+            (c) => c.carpetaId === i.carpetaId && c.tipoEntrada === i.tipoEntrada
+          )
+      );
+
+      setSelectedIds((prev) => [...new Set([...prev, ...nuevosIds])]);
+      setCartItems((prev) => [...prev, ...nuevosObjs]);
     } else {
-      setSelected([]);
+      /* Des‑checkear sólo lo visible */
+      const idsPagina = bandeja.map((i) => `${i.carpetaId}-${i.tipoEntrada}`);
+      setSelectedIds((prev) => prev.filter((id) => !idsPagina.includes(id)));
+      setCartItems((prev) =>
+        prev.filter(
+          (c) =>
+            !idsPagina.includes(`${c.carpetaId}-${c.tipoEntrada}`) // quita los de la página
+        )
+      );
     }
   };
 
-  const handleRefresh = () => {
+
+  const handleRefresh = (tipoEntrada) => {
     setSearchQuery('');
     setPage(0);
-    loadBandejaAsignados();
-
-
-
-
+    loadBandejaAsignados(null, tipoEntrada);
   };
 
   const addToTurnado = () => {
-    const selectedItems = bandeja.filter((item) =>
-      selected.includes(`${item.carpetaId}-${item.tipoEntrada}`)
-    );
-    const newItemsToAdd = selectedItems.filter(
-      (item) => !cartItems.some((cartItem) => cartItem.id === item.id)
-    );
-
-    setCartItems([...cartItems, ...newItemsToAdd]);
-    setSelected([]);
-    if (newItemsToAdd.length > 0) {
-      handleOpenModal(newItemsToAdd);
-    } else {
-      showSnackbar('Seleccione al menos un registro', 'error');
+    if (cartItems.length === 0) {
+      showSnackbar("Selecciona al menos un registro", "error");
+      return;
     }
+    handleOpenModal(cartItems);
   };
+
 
   const handleConfirmPieza = async () => {
     try {
-      await acoplarPieza(token, confirmDataPieza);
+      await acoplarPieza(confirmDataPieza);
 
       if (confirmDataPieza.estatus === "CANCELADO")
         showSnackbar('Pieza cancelada', 'success');
@@ -187,42 +261,51 @@ const TableBandejaAsignados = ({
   }
 
   const verExpediente = (expediente) => {
+
     if (expediente.tipoEntrada !== 'Promocion' && expediente.estatus !== 'Turnado') {
       setItem(expediente);
-      navigate('/api/bandeja/expediente', { state: { item: expediente, tabnav: 0 } });
+      let data = { carpetaId: expediente.carpetaId, tabnav: 0, from: location.pathname };
+      if (personaJuzgadoSelected !== "") {
+        data.isConsulta = true;
+      }
+
+      navigate('/api/bandeja/expediente', { state: data });
     }
   }
 
   const isCarpetaAsignadaPromocion = (carpetaId) => {
     const result = bandeja.find((element) => element.carpetaId === carpetaId && element.tipoEntrada === 'Demanda' && element.estatus === 'Asignado');
-
-    console.log(result);
     return result !== undefined;
   }
 
-    const handleDescargarReporte = async () => {
-      try {
-        const response = await getReporteTurnado(getToken());
-        downloadPdf(response);
-        showSnackbar('Reporte descargado con exito', 'success');
-      } catch (error) {
-        console.log(error);
-        showSnackbar('Ha ocurrido un error', 'error');
-        
-      }
-     
-    }
+  const pageSelectedCount = bandeja.filter((item) =>
+    selectedIds.includes(`${item.carpetaId}-${item.tipoEntrada}`)
+  ).length;
 
   return (
     <>
-      <Box mb={2} display="flex" alignItems="center">
-        <Breadcrumbs istitulo="true" className="title2" />
-        <Box display="flex" alignItems="center" sx={{ marginLeft: 2 }}>
-          <RefreshButton onClick={handleRefresh} />
-        </Box>
+      <Box
+        mb={2}
+        display="flex"
+        flexDirection={{ xs: 'column', md: 'row' }}
+        alignItems={{ xs: 'flex-start', md: 'center' }}
+        justifyContent="space-between"
+        gap={2}
+      >
+        {/* Izquierda: Breadcrumbs + Botones */}
+        <Box
+          display="flex"
+          flexWrap="wrap"
+          alignItems="center"
+          gap={1.5}
+          flexGrow={1}
+        >
+          <Breadcrumbs istitulo="true" className="title2" />
 
-        <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
+          <RefreshButton onClick={handleRefresh} />
+
           <SendButton onClick={addToTurnado} />
+
           <ModalTurnado
             open={openModal}
             onClose={handleCloseModal}
@@ -235,150 +318,191 @@ const TableBandejaAsignados = ({
             data={modalDataPieza}
             handleRefresh={handleRefresh}
           />
+
+          {/* Select de tipo de entrada */}
+          <Select
+            value={tipoEntrada}
+            onChange={(e) => {
+              const nuevoValor = e.target.value;
+              setTipoEntrada(nuevoValor);
+              handleRefresh(nuevoValor);
+            }}
+            displayEmpty
+            inputProps={{ 'aria-label': 'Tipo de Bandeja' }}
+            sx={{
+              minWidth: { xs: '100%', sm: 200 },
+              ml: { md: 'auto' },
+            }}
+          >
+            <MenuItem key={"primary"} disabled value="">
+              <em>Seleccione alguna entrada a visualizar</em>
+            </MenuItem>
+            {tipoBandejaOptions.map((option) => (
+              <MenuItem key={option.clave} value={option.clave}>
+                {option.etiqueta}
+              </MenuItem>
+            ))}
+          </Select>
         </Box>
 
-       {/* boton para el reporte.
-        <Box display="flex" alignItems="center" sx={{ ml: 1 }}>
-          <Tooltip title="descargar reporte">
-            <StyledButton onClick={handleDescargarReporte}>
-              <DownloadIcon />
-            </StyledButton>
-          </Tooltip>
-        </Box>
-       */}
-       
-      </Box>
-      
-      <Box>
-        {loading ? (
-          <p>Cargando ... </p>
-        ) : (
-          <Box sx={{ width: "100%" }}>
-            <Paper sx={{ width: "100%", mb: 2 }}>
-              <PaginationGeneric
-                pageable={pageable}
-                page={page}
-                setPage={setPage}
-                rowsPerPage={rowsPerPage}
-                setRowsPerPage={setRowsPerPage}
-              />
-              <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
-                <Table stickyHeader sx={{ minWidth: 750 }}>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell className="table-header" padding="checkbox">
-                        <Checkbox
-                          indeterminate={
-                            selected.length > 0 &&
-                            selected.length < bandeja.length
-                          }
-                          checked={
-                            bandeja.length > 0 &&
-                            selected.length === bandeja.length
-                          }
-                          onChange={handleSelectAll}
-                        />
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.NoExpediente}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.TipoEntrada}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.Concepto}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.FechaTurnado}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.FechaTermino}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.Estatus}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.Acciones}
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {bandeja.map((item) => {
-                      const isItemSelected = isSelected(item.carpetaId);
-                      return (
-                        <StyledTableRow
-                          key={item.id}
-                          hover
-                          style={{ cursor: "pointer" }}
-                          selected={isSelected(item.carpetaId, item.tipoEntrada)}
-                          onClick={(e) => {
-                            verExpediente(item);
-                          }}
-                        >
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              checked={isSelected(item.carpetaId, item.tipoEntrada)}
-                              disabled={item.estatus === "Turnado"}
-                              onClick={(e) => e.stopPropagation()}
-                              onChange={() => handleSelectRow(item.carpetaId, item.id, item.tipoEntrada)}
-                            />
-                          </TableCell>
-                          <TableCell align="center">
-                            {item.expediente}
-                          </TableCell>
-                          <TableCell align="center">
-                            {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
-                          </TableCell>
-                          <TableCell align="center">{item.concepto}</TableCell>
-                          <TableCell align="center">
-                            {new Date(item.fechaTurnado).toLocaleString()}
-                          </TableCell>
-                          <TableCell align="center">
-                            {item.fechaTermino != null && (new Date(item.fechaTermino).toLocaleString())}
-                            {item.fechaTermino == null && ("-")}
-                          </TableCell>
-                          <TableCell align="center">
-                            {item.estatus}
-                          </TableCell>
-                          <TableCell align="center">
-                            <ButtonsAccionRapida
-                              item={item}
-                              handleSingleTurnar={handleSingleTurnar}
-                              handleOpenModal={handleOpenModal}
-                              handleCloseModal={handleCloseModal}
-                              handleConfirmPieza={handleConfirmPieza}
-                              setMessageDialogPieza={setMessageDialogConfirm}
-                              setTitleDialogConfirm={setTitleDialogConfirm}
-                              setButtonCancelLabel={setButtonCancelLabel}
-                              setButtonOkLabel={setButtonOkLabel}
-                              handleRefresh={handleRefresh}
-                              isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
-                            />
-                          </TableCell>
-                        </StyledTableRow>
-                      );
-                    })}
-                    {bandeja.length === 0 && (
-                      <TableRow>
-                        <TableCell colSpan={8} align="center">
-                          No hay registros disponibles.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-              <PaginationGeneric
-                pageable={pageable}
-                page={page}
-                setPage={setPage}
-                rowsPerPage={rowsPerPage}
-                setRowsPerPage={setRowsPerPage}
-              />
-            </Paper>
+        {/* Derecha: Select del juez (solo si aplica) */}
+        {hasRole("JUEZ") && (
+          <Box
+            sx={{
+              width: { xs: '100%', md: '30%' },
+              mt: { xs: 1, md: 0 },
+            }}
+          >
+            <FormControl fullWidth>
+              <InputLabel id="personal-juzgado-label">Personal del juzgado</InputLabel>
+              <Select
+                labelId="personal-juzgado-label"
+                value={personaJuzgadoSelected}
+                onChange={(e) => setPersonaJuzgado(e.target.value)}
+                label="Personal del juzgado"
+              >
+                {personalJuzgado.map((option) => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.nombre}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
           </Box>
         )}
       </Box>
+
+      <Box sx={{ width: "100%" }}>
+        <Paper sx={{ width: "100%", mb: 2 }}>
+          <PaginationGeneric
+            pageable={pageable}
+            page={page}
+            setPage={setPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
+          />
+          <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
+            <Table stickyHeader sx={{ minWidth: 750 }}>
+              <TableHead>
+                <TableRow>
+                  <TableCell className="table-header" padding="checkbox">
+                    <Checkbox
+                      indeterminate={
+                        pageSelectedCount > 0 && pageSelectedCount < bandeja.length
+                      }
+                      checked={
+                        bandeja.length > 0 && pageSelectedCount === bandeja.length
+                      }
+                      onChange={handleSelectAll}
+                      disabled={personaJuzgadoSelected !== ""}
+                    />
+
+                  </TableCell>
+                  <TableCell className="table-header" align="center">
+                    {text.NoExpediente}
+                  </TableCell>
+                  <TableCell className="table-header" align="center">
+                    {text.TipoEntrada}
+                  </TableCell>
+                  <TableCell className="table-header" align="center">
+                    {text.Concepto}
+                  </TableCell>
+                  <TableCell className="table-header" align="center">
+                    {text.FechaTurnado}
+                  </TableCell>
+                  <TableCell className="table-header" align="center">
+                    {text.FechaTermino}
+                  </TableCell>
+                  <TableCell className="table-header" align="center">
+                    {text.Estatus}
+                  </TableCell>
+                  <TableCell className="table-header" align="center">
+                    {text.Acciones}
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {bandeja.map((item) => {
+                  return (
+                    <StyledTableRow
+                      key={item.movimientoId}
+                      hover
+                      style={{ cursor: "pointer" }}
+                      selected={isSelected(item.carpetaId, item.tipoEntrada)}
+                      onClick={(e) => {
+                        verExpediente(item);
+                      }}
+                    >
+                      <TableCell padding="checkbox">
+                        <Checkbox
+                          checked={isSelected(item.carpetaId, item.tipoEntrada)}
+                          onChange={() => handleSelectRow(item)}
+                          disabled={item.estatus === "Turnado" || personaJuzgadoSelected !== ""}
+                          onClick={(e) => e.stopPropagation()}
+
+                        />
+                      </TableCell>
+                      <TableCell align="center" >
+                        {item.expediente}
+                      </TableCell>
+                      <TableCell align="center" >
+                        {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
+                        {item.tipoPromocion === "CORREO_ELECTRONICO" ? ' Electrónica' : ""}
+                      </TableCell>
+                      <TableCell align="center" >{item.concepto}</TableCell>
+                      <TableCell align="center" >
+                        {new Date(item.fechaTurnado).toLocaleString()}
+                      </TableCell>
+                      <TableCell align="center" >
+                        {item.fechaTermino != null && (new Date(item.fechaTermino).toLocaleString())}
+                        {item.fechaTermino == null && ("-")}
+                      </TableCell>
+                      <TableCell align="center" >
+                        {item.estatus}
+                      </TableCell>
+                      <TableCell >
+
+                        <ButtonsAccionRapida
+                          item={item}
+                          handleSingleTurnar={handleSingleTurnar}
+                          handleOpenModal={handleOpenModal}
+                          handleCloseModal={handleCloseModal}
+                          handleConfirmPieza={handleConfirmPieza}
+                          setMessageDialogPieza={setMessageDialogConfirm}
+                          setTitleDialogConfirm={setTitleDialogConfirm}
+                          setButtonCancelLabel={setButtonCancelLabel}
+                          setButtonOkLabel={setButtonOkLabel}
+                          handleRefresh={handleRefresh}
+                          isCarpetaAsignadaPromocion={isCarpetaAsignadaPromocion}
+                          personaJuzgadoSelected={personaJuzgadoSelected}
+                        />
+
+
+                      </TableCell>
+                    </StyledTableRow>
+                  );
+                })}
+                {bandeja.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={8} align="center">
+                      No hay registros disponibles.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <PaginationGeneric
+            pageable={pageable}
+            page={page}
+            setPage={setPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
+          />
+        </Paper>
+      </Box>
+
       <ConfirmationDialog
         open={openConfirmPieza}
         onClose={(e) => handleCloseModal(e, "confirm")}
@@ -390,6 +514,6 @@ const TableBandejaAsignados = ({
       />
     </>
   );
-};
+});
 
 export default TableBandejaAsignados;

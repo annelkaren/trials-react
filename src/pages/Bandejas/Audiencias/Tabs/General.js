@@ -1,18 +1,19 @@
-import { useContext, useEffect, useState, forwardRef, useImperativeHandle } from "react";
+import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
-import keycloakConf from "../../../../api/keycloakConf";
-import { fetchTipoAudienciasAutocomplete } from "../../../../shared/services/TipoAudienciasService";
-import { fetchSalasbyJuzgado } from "../../../Catalogos/Salas/SalasService";
-import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "../../../../shared/AudienciasService";
+import { fetchTipoAudienciasAutocomplete } from "shared/services/TipoAudienciasService";
+import { fetchSalasbyJuzgado } from "../../../../shared/services/SalasService";
+import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "shared/services/AudienciasService";
 import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
-import { fetchDesahogoAudiencias } from "../../../../shared/services/DesahogoAudienciaService";
-import { useNavigate } from 'react-router-dom';
+import { fetchDesahogoAudiencias } from "shared/services/DesahogoAudienciaService";
+import { useLocation, useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "../../../../shared/Util";
+import { downloadPdf } from "shared/Util";
+import { useItem } from "components/ItemProvider/ItemContext";
+import { tab } from "@testing-library/user-event/dist/tab";
 
 const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
-  const { getToken } = useContext(keycloakConf);
+  const location = useLocation();
   const [tiposAudiencia, setTiposAudiencia] = useState([]);
   const [salas, setSalas] = useState([]);
   const [motivos, setMotivos] = useState([]);
@@ -32,7 +33,6 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const [selectedParteNoPresentada, setSelectedParteNoPresentada] = useState("");
   const { showSnackbar } = useSnackbar();
   const [selectedItem, setSelectedItem] = useState(null);
-  const isTab = false;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     file: "",
@@ -41,6 +41,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
   const navigate = useNavigate();
+  const { item : itemHook, setItem : setItemHook } = useItem();
 
   const handleOpenModal = (id, item) => {
     setSelectedId(id);
@@ -59,9 +60,9 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   };
 
   const handleFileGet = async () => {
-    const token = getToken();
+
     try {
-      const documento = await getActaMinima(token, item.id);
+      const documento = await getActaMinima(item.id);
       downloadPdf(documento);
     } catch (error) {
       console.error("Error al generar el documento:", error);
@@ -71,7 +72,6 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
 
   const handleActualizarAudiencia = async () => {
-    const token = getToken();
 
     const audienciaData = {
       idAudiencia: item?.id,
@@ -94,14 +94,15 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
     dataSend.append("file", formData.file);
     try {
       if (formData.file !== "") {
-        await createActaMinima(token, dataSend, audienciaData.idAudiencia);
+        await createActaMinima(dataSend, audienciaData.idAudiencia);
       }
-      await audienciaTabGeneral(token, audienciaData);
+      await audienciaTabGeneral(audienciaData);
       showSnackbar('Audiencia actualizada con éxito', 'success');
       isTabF ? navigate('/api/bandeja/expediente', {
         state: {
-          item: itemToUse,
-          tabnav: 3
+          carpetaId: itemToUse?.carpetaId || itemToUse?.idCarpeta,
+          tabnav: 3,
+          from: location.state?.from || '/api/bandeja/expediente'
         }
       }) : navigate('/api/bandeja/audiencias');;
     } catch (error) {
@@ -116,21 +117,22 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const handleIniciar = async () => {
     const now = new Date();
     setHoraInicio(now);
-
-    const token = getToken();
     try {
-      await setHoraAudiencia(token, item.id, now.toISOString(), true);
+      await setHoraAudiencia(item.id, now.toISOString(), true);
     } catch (error) {
+      const msg =
+        error?.response?.data?.detail ||
+        error?.response?.data?.message ||
+        "No se pudo iniciar la audiencia.";
+      showSnackbar(msg, "info");
     }
   };
 
   const handleTerminar = async () => {
     const now = new Date();
     setHoraFin(now);
-
-    const token = getToken();
     try {
-      await setHoraAudiencia(token, item.id, now.toISOString(), false);
+      await setHoraAudiencia(item.id, now.toISOString(), false);
     } catch (error) {
     }
   };
@@ -138,66 +140,65 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
   useEffect(() => {
     const loadTiposAudiencia = async () => {
-      const token = getToken();
       try {
-        const data = await fetchTipoAudienciasAutocomplete(token);
+        const data = await fetchTipoAudienciasAutocomplete();
         setTiposAudiencia(data);
       } catch (error) {
       }
     };
     loadTiposAudiencia();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadSalas = async () => {
-      const token = getToken();
+
       try {
-        const data = await fetchSalasbyJuzgado(token, item.id);
+        const data = await fetchSalasbyJuzgado(item.id);
         setSalas(data);
       } catch (error) {
       }
     };
     loadSalas();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadMotivos = async () => {
-      const token = getToken();
+
       try {
-        const data = await fetchAudienciasMotivos(token);
+        const data = await fetchAudienciasMotivos();
         setMotivos(data);
       } catch (error) {
       }
     };
 
     loadMotivos();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadEstatusAudiencias = async () => {
-      const token = getToken();
+
       try {
-        const data = await fetchEstatusAudiencias(token);
+        const data = await fetchEstatusAudiencias();
         setEstatusAudiencias(data);
       } catch (error) {
       }
     };
 
     loadEstatusAudiencias();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     const loadDesahogos = async () => {
-      const token = getToken();
+
       try {
-        const data = await fetchDesahogoAudiencias(token);
+        const data = await fetchDesahogoAudiencias();
         setDesahogos(data);
       } catch (error) {
       }
     };
 
     loadDesahogos();
-  }, [getToken]);
+  }, []);
 
   useEffect(() => {
     if (item) {
@@ -249,6 +250,32 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const handleParteNoPresentadaChange = (event) => {
     setSelectedParteNoPresentada(event.target.value);
   };
+
+  const handleCrearAcuerdo = () => {
+    const carpetaId = itemToUse?.carpetaId || itemToUse?.idCarpeta || item?.carpetaId || item?.idCarpeta;
+    if (!carpetaId) {
+      showSnackbar("No fue posible identificar el expediente de la audiencia.", "error");
+      return;
+    }
+
+    const itemSend = {
+      ...(itemToUse || item),
+      carpetaId
+    };
+
+    setItemHook(itemSend);
+    const DATA_STATE = {
+      carpetaId: itemSend.carpetaId,
+      tabnav: 2,
+      from: location.state?.from || '/api/bandeja/expediente'
+    };
+    navigate('/api/bandeja/expediente', { state: DATA_STATE })
+
+  }
+
+  const handleProgramarNuevaAudiencia = () => {
+    navigate('/api/bandeja/audiencias/crearAudiencias');
+  }
 
   return (
     <Box sx={{ padding: 3 }}>
@@ -326,9 +353,9 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               >
                 Iniciar
               </Button>
-              {horaInicio && (
+              {(item.horaInicioAudiencia || horaInicio) && (
                 <Typography sx={{ marginLeft: 2 }}>
-                  {horaInicio.toLocaleTimeString()}
+                  {item.horaInicioAudiencia || horaInicio.toLocaleTimeString()}
                 </Typography>
               )}
             </Grid>
@@ -344,34 +371,96 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               >
                 Terminar
               </Button>
-              {horaFin && (
+              {(item.horaFinAudiencia || horaFin) && (
                 <Typography sx={{ marginLeft: 2 }}>
-                  {horaFin.toLocaleTimeString()}
+                  {item.horaFinAudiencia || horaFin.toLocaleTimeString()}
                 </Typography>
               )}
             </Grid>
           </Grid>
         </Grid>
 
+        <Typography variant="subtitle1" sx={{ marginBottom: 1 }}>
+          Estatus de la audiencia
+        </Typography>
         <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          <Grid item xs={4}>
-            <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
+          <Grid item xs={8} sx={{ display: "flex", flexDirection: "center" }}>
+            <Select
+              labelId="estatus-audiencia-label"
+              id="estatus-audiencia"
+              value={selectedEstatus}
+              onChange={handleChange}
+              sx={{ width: "100%" }}
+              disabled={fechaAudienciaPasada || isConsulta}
+            >
+              {estatusAudiencias.map((estatus) => (
+                <MenuItem key={estatus} value={estatus}>
+                  {estatus.charAt(0).toUpperCase() + estatus.slice(1).toLowerCase()}
+                </MenuItem>
+              ))}
+            </Select>
+            {selectedEstatus === "DIFERIDA" && (
+              <Grid item xs={6} sx={{ display: "flex", alignItems: "center" }}>
+                <Button
+                  variant="contained"
+                  className="button-save"
+                  onClick={() => handleOpenModal(item.id, item)}
+                  sx={{ marginLeft: 2, nwhiteSpace: "nowrap", padding: "6px 16px" }}
+                  disabled={isConsulta}
+                >
+                  Reprogramar audiencia
+                </Button>
+              </Grid>
+            )}
+            {selectedEstatus === "INCOMPARECENCIA" && (
+              <Select
+                fullWidth
+                value={selectedParteNoPresentada}
+                onChange={handleParteNoPresentadaChange}
+                displayEmpty
+                renderValue={(selected) => {
+                  return selected
+                    ? selected.charAt(0).toUpperCase() + selected.slice(1).toLowerCase()
+                    : "Parte que no se presentó";
+                }}
+                sx={{ marginLeft: 2, width: "300px" }}
+                disabled={isConsulta}
+              >
+                <MenuItem value="ACTOR">Actor</MenuItem>
+                <MenuItem value="DEMANDADO">Demandado</MenuItem>
+                <MenuItem value="AMBOS">Ambos</MenuItem>
+              </Select>
+            )}
+          </Grid>
+        </Grid>
+
+        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
+          
+            {
+              /*
+              <Grid item xs={4}>
+                 <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
               Generar Acta Mínima
             </Button>
-            <ActaMinimaModal
+                        <ActaMinimaModal
               isModalOpen={isModalOpen}
               setModalOpen={setIsModalOpen} // Control modal open state
               onClose={closeModal} // Control modal close state
               handleAceptar={handleFileUploaded} // Handle file upload
             />
           </Grid>
-          <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
+              */
+            }
+           
+
+
+          <Grid item xs={6}>
+            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} onClick={ handleCrearAcuerdo } >
               Crear Acuerdo
             </Button>
           </Grid>
-          <Grid item xs={4}>
-            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} >
+          <Grid item xs={6}>
+            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta}  onClick={ handleProgramarNuevaAudiencia }>
               Programar nueva audiencia
             </Button>
           </Grid>
@@ -417,59 +506,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
           </Grid>
         </Grid>
 
-        <Typography variant="subtitle1" sx={{ marginBottom: 1 }}>
-          Estatus de la audiencia
-        </Typography>
-        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          <Grid item xs={8} sx={{ display: "flex", flexDirection: "center" }}>
-            <Select
-              labelId="estatus-audiencia-label"
-              id="estatus-audiencia"
-              value={selectedEstatus}
-              onChange={handleChange}
-              sx={{ width: "100%" }}
-              disabled={!fechaAudienciaPasada || isConsulta}
-            >
-              {estatusAudiencias.map((estatus) => (
-                <MenuItem key={estatus} value={estatus}>
-                  {estatus.charAt(0).toUpperCase() + estatus.slice(1).toLowerCase()}
-                </MenuItem>
-              ))}
-            </Select>
-            {selectedEstatus === "DIFERIDA" && (
-              <Grid item xs={6} sx={{ display: "flex", alignItems: "center" }}>
-                <Button
-                  variant="contained"
-                  className="button-save"
-                  onClick={() => handleOpenModal(item.id, item)}
-                  sx={{ marginLeft: 2, nwhiteSpace: "nowrap", padding: "6px 16px" }}
-                  disabled={isConsulta}
-                >
-                  Reprogramar audiencia
-                </Button>
-              </Grid>
-            )}
-            {selectedEstatus === "INCOMPARECENCIA" && (
-              <Select
-                fullWidth
-                value={selectedParteNoPresentada}
-                onChange={handleParteNoPresentadaChange}
-                displayEmpty
-                renderValue={(selected) => {
-                  return selected
-                    ? selected.charAt(0).toUpperCase() + selected.slice(1).toLowerCase()
-                    : "Parte que no se presentó";
-                }}
-                sx={{ marginLeft: 2, width: "300px" }}
-                disabled={isConsulta}
-              >
-                <MenuItem value="ACTOR">Actor</MenuItem>
-                <MenuItem value="DEMANDADO">Demandado</MenuItem>
-                <MenuItem value="AMBOS">Ambos</MenuItem>
-              </Select>
-            )}
-          </Grid>
-        </Grid>
+
       </Grid>
       <ModalDiferirReprogramar
         open={modalOpen}
@@ -477,7 +514,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
         id={selectedId}
         item={selectedItem}
         handleRefresh={handleRefresh}
-        token={getToken()}
+
       />
     </Box>
   );

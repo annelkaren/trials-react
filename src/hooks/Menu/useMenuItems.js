@@ -1,22 +1,16 @@
-import { useContext, useEffect, useState } from 'react';
-import axios from 'axios';
-import KeycloakConf from '../../api/keycloakConf';
+import {  useEffect, useState } from 'react';
+import axios from '../../api/axiosConfig';
 
 export default function useMenuItems() {
     const [items, setItems] = useState([]);
     const [cargando, setCargando] = useState(false);
-    const { getToken } = useContext(KeycloakConf);
-
+   
     useEffect(() => {
         const fetchMenuItems = async () => {
             setCargando(true);
             try {
-                const token = getToken();
-                const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/menu`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
+              
+                const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/menu`, {});
                 const menuItems = response.data.map(section => ({
                     ...section,
                     displayName: section.name,
@@ -43,24 +37,18 @@ export default function useMenuItems() {
         }
 
         
-    }, [getToken]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const getPolicies = async () => {
         try {
-            const token = getToken();
-            const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/recursos`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                },
-            });
+           
+            const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/recursos`, {  });
             sessionStorage.setItem("policies", JSON.stringify(response.data));
         } catch (error) {
             console.error('Error al obtener permisos:', error);
         }
     };
-
-
 
     return { items, cargando };
 }

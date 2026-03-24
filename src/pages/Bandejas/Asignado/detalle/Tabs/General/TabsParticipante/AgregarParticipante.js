@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useContext, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Box, Grid, Tabs, Tab } from '@mui/material';
 import DatosGenerales from './DatosGenerales';
 import DatosContacto from './DatosContacto';
 import DatosEstadistica from './DatosEstadisticos';
-import KeycloakConf from '../../../../../../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom'; 
 import Acciones from '../../../../../../../components/Acciones/Acciones';
 import ConfirmationModal from '../../../../../../../components/Modal/ConfirmationModal';
@@ -22,7 +21,7 @@ const AgregarParticipante = () => {
     
     const initialParticipante = {
         datosGenerales: {
-            tipo: [''],
+            tipo: '',
             nombre: '',
             pseudonimo: '',
             nacionalidad: '',
@@ -85,62 +84,38 @@ const AgregarParticipante = () => {
             tieneSeniasParticulares: false,
             perteneceGrupoEtnico: false,
             tieneReligion: false, 
-            tieneDependientes: false,
             hablaLenguaExtranjera: false,
             religion: ''
         }
     };
 
     const [participante, setParticipante] = useState(initialParticipante);    
-    
     const [modalOpen, setModalOpen] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
-    const { getToken } = useContext(KeycloakConf);
-    const token = getToken(); 
-
     const [modalNotificacionOpen, setModalNotificacionOpen] = useState(false);
     const [newParticipantId, setNewParticipantId] = useState(null);
     const [participantCreated, setParticipantCreated] = useState(false);
 
     const location = useLocation();
-    const { participanteId, isEdit, isDisabled } = location.state || {}; 
+    const { participanteId, isEdit, isDisabled, redirectPath, redirectState } = location.state || {};
     const { item } = location.state || {};
     const [nombreTipo, setNombreTipo] = useState('');
     const [errors, setErrors] = useState({});
-    
-    const [currentDateTime, setCurrentDateTime] = useState({
-        date: new Date().toLocaleDateString(),
-        time: new Date().toLocaleTimeString(),
-    });
 
-    const handleChange = (event, newValue) => {
-        if (newValue === 1 && !validateErrors()) {
-            showSnackbar("Complete la información faltante", "error");
+    const handleCloseDialog = () => setOpenDialog(false); 
+
+    const handleCancelClick = () => setOpenDialog(true); 
+
+    const goBackToOrigin = useCallback(() => {
+        if (redirectPath) {
+            navigate(redirectPath, { state: redirectState });
             return;
         }
-        setActiveTab(newValue);
-    };
-
-    const handleCloseDialog = () => {
-        setOpenDialog(false); 
-    };
-
-    const handleTipoChange = (newTipo) => {
-        setParticipante({
-            ...initialParticipante,
-            datosGenerales: {
-                ...initialParticipante.datosGenerales,
-                tipo: newTipo, 
-            }
-        });
-    };
-
-    const handleCancelClick = () => {
-        setOpenDialog(true); 
-    };
+        navigate("/api/bandeja/expediente/", { state: { carpetaId: item?.carpetaId } });
+    }, [navigate, redirectPath, redirectState, item?.carpetaId]);
 
     const handleClose = () => {
-        navigate("/api/bandeja/expediente/", { state: { item } });
+        goBackToOrigin();
     };
 
         const onInputChange = (section, name, value) => {
@@ -258,13 +233,13 @@ const AgregarParticipante = () => {
     const handleConfirm = useCallback(async () => {
             try {
                 if (isEdit && participanteId) {
-                    await updateParticipante(token, participanteId, participante);
+                    await updateParticipante(participanteId, participante);
                    
                     showSnackbar("Participante actualizado con éxito", "success");
-                    navigate("/api/bandeja/expediente/", { state: { item } });
+                    goBackToOrigin();
                 } else {
                     participante.datosGenerales.idCarpeta = item.carpetaId;
-                    const createdParticipant = await addNewParticipant(token, participante);
+                    const createdParticipant = await addNewParticipant(participante);
         
                     if (createdParticipant && createdParticipant.personaDocumentoId) {
                         setNewParticipantId(createdParticipant.personaDocumentoId);
@@ -282,7 +257,7 @@ const AgregarParticipante = () => {
             }
         
         
-    }, [isEdit, token, participante, participanteId, navigate]);
+    }, [isEdit, participante, participanteId, goBackToOrigin, item?.carpetaId]);
     
 
 
@@ -294,22 +269,12 @@ const AgregarParticipante = () => {
     }, [participantCreated, newParticipantId]);
        
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentDateTime({
-                date: new Date().toLocaleDateString(),
-                time: new Date().toLocaleTimeString(),
-            });
-        }, 1000);
-        return () => clearInterval(interval);
-    }, []);    
-
     //EDITAR
     useEffect(() => {
         if (isEdit && participanteId) {
             const fetchParticipant = async () => {
                 try {
-                    const response = await getParticipanteById(token, participanteId);
+                    const response = await getParticipanteById(participanteId);
                     setParticipante(response);
                 } catch (error) {
                     console.error("Error al cargar los datos del participante:", error);
@@ -318,7 +283,7 @@ const AgregarParticipante = () => {
     
             fetchParticipant();
         }
-    }, [isEdit, participanteId, token]);
+    }, [isEdit, participanteId]);
 
     return (
         <Grid container spacing={2} alignItems="center" sx={{ width: '100%' }}>
@@ -331,28 +296,16 @@ const AgregarParticipante = () => {
                     <Tab label="Datos de estadística" />
                 </Tabs>
                 {activeTab === 0 && (
-                    <DatosGenerales token={token}
+                    <DatosGenerales 
                         participante={participante.datosGenerales}
-                        onInputChange={(name, value) => {
-                            onInputChange("datosGenerales", name, value);
-                            if (name === 'tipo') {
-                                setParticipante(prevData => ({
-                                    ...prevData,
-                                    datosGenerales: {
-                                        ...prevData.datosGenerales,
-                                        tipo: value,
-                                    }
-                                }));
-                            }
-                        }}
+                        onInputChange={(name, value) => onInputChange("datosGenerales", name, value)}
                         handleFechaNacimientoChange={handleFechaNacimientoChange}
                         onNombreTipoChange={setNombreTipo}
-                        handleTipoChange={handleTipoChange} 
-                        isDisabled={isDisabled}                        
+                        isDisabled={isDisabled}
                     />
                 )}
                 {activeTab === 1 && (
-                    <DatosContacto token={token}
+                    <DatosContacto
                         participante={participante.datosContacto}
                         onInputChange={(name, value) => onInputChange("datosContacto", name, value)}
                         tipoSeleccionado={participante.datosGenerales.tipoNombre}
@@ -365,7 +318,7 @@ const AgregarParticipante = () => {
                     />
                 )}
                 {activeTab === 2 && (
-                    <DatosEstadistica token={token}
+                    <DatosEstadistica 
                         participante={participante.datosEstadistica}
                         onInputChange={(name, value) => onInputChange("datosEstadistica", name, value)}
                         nombreTipo={nombreTipo} 
@@ -409,6 +362,8 @@ const AgregarParticipante = () => {
                 handleClose={() => setModalNotificacionOpen(false)}
                 personId={newParticipantId}
                 item={item}
+                redirectPath={redirectPath}
+                redirectState={redirectState}
             />
 
         </Grid>
@@ -416,3 +371,4 @@ const AgregarParticipante = () => {
 };
 
 export default AgregarParticipante;
+

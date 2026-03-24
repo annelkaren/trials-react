@@ -2,36 +2,32 @@ import {
   Box, Divider, Modal, IconButton, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, Paper, Grid
 } from "@mui/material";
-
-import { useContext, useEffect, useRef, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import {  useEffect, useRef, useState } from "react";
 import TableBandejaAsignados from "./Grid/TableBandejaAsignados";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { fetchAsignados } from "./BandejaAsignadosService";
+import { fetchAsignados } from "shared/services/BandejaAsignadosService";
 import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import CloseIcon from "@mui/icons-material/Close";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { loadFromLocalStorage, saveInLocalStorage } from "shared/LocalStorageUtils";
+import { useItem } from "../../../components/ItemProvider/ItemContext";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const Bandeja = () => {
   const [bandeja, setData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const { getToken } = useContext(keycloakConf);
-  const [loading, setLoading] = useState(true);
+
   const [pageable, setPageable] = useState([]);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState("");
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState(
-    "Ningun registro seleccionado."
-  );
-  const [toastTitle, setToastTitle] = useState("Seleccione Registros");
-  const [errorMessages, setErrorMessages] = useState({});
   const [cartItems, setCartItems] = useState([]);
   const [isModalOpen, setModalOpen] = useState(false);
-  const { showSnackbar } = useSnackbar();
   const indicadoresRef = useRef();
+  const selecciones = useRef();
+  const BASE_KEY = "bandejaAsignados";
+  const { item } = useItem();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const modalStyle = {
     position: "absolute",
@@ -46,51 +42,69 @@ const Bandeja = () => {
     overflowY: "auto",
   };
 
-  useEffect(() => {
-    loadBandejaAsignados();
-  }, [getToken, page, rowsPerPage]);
-
-  const loadBandejaAsignados = async () => {
+  useEffect( () =>{
+    if(item && item?.searchPieza){
+      navigate('/api/bandeja/expediente', {
+        state: {
+          carpetaId: item.carpetaId,
+          tabnav: 0,
+          isConsulta: item.isConsulta,
+          from: location.pathname
+        }
+      });
     
-    setLoading(true);
-    const token = getToken();
+    }
+    
+  }, [item, navigate, location.pathname]);
+
+  useEffect(() => { loadBandejaAsignados(); }, [page, rowsPerPage]);
+
+  /* ------------------ C A R G A  I N I C I A L ------------------ */
+  useEffect(() => {
+    setCartItems(loadFromLocalStorage(BASE_KEY, "cart", []));
+  }, []);
+
+  /* ------------------ P E R S I S T I R ------------------ */
+  useEffect(() => {
+    saveInLocalStorage(BASE_KEY, "cart", cartItems);
+  }, [cartItems]);
+
+  const loadBandejaAsignados = async (personaId, tipoEntrada) => {
+    const regex = /^[a-zA-Z]\.\d+$/;
+
     try {
       const bandejaData = await fetchAsignados(
-        token,
+        personaId,
         page,
         rowsPerPage,
-        "",
-        searchQuery
+        "fechaAsignacion,desc",
+        searchQuery,
+        tipoEntrada
       );
+
       indicadoresRef.current.loadIndicadores();
       setData(bandejaData.content);
       setPageable(bandejaData.page);
+     if(regex.test(searchQuery) && bandejaData.content.length === 1){
+       selecciones.current.handleSelectRow(bandejaData.content[0])
+      setSearchQuery("");
+       
+      }
     } catch (error) {
       console.error("Error cargando registros:", error);
-    } finally {
-      setLoading(false);
     }
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
 
-  const handleConfirmSalida = async () => {
-    const token = getToken();
-  };
 
-  const handleCloseToast = () => {
-    setToastOpen(false);
-  };
-
-  const handleRemoveFromCart = (movid) => {
-    const updatedCartItems = cartItems.filter((item) => item.movid !== movid);
+  const handleRemoveFromCart = (movimientoId) => {
+    const updatedCartItems = cartItems.filter((item) => item.movimientoId !== movimientoId);
     setCartItems(updatedCartItems);
-    const removedItem = cartItems.find((item) => item.movid === movid);
+    const removedItem = cartItems.find((item) => item.movimientoId === movimientoId);
     if (
       removedItem &&
-      !bandeja.some((item) => item.movid === removedItem.movid)
+      !bandeja.some((item) => item.movimientoId === removedItem.movimientoId)
     ) {
       setData((prevBandejas) => [...prevBandejas, removedItem]);
     }
@@ -98,6 +112,7 @@ const Bandeja = () => {
 
   return (
     <>
+      { /* MODAL CARRITO SALIDA */}
       <Modal
         open={isModalOpen}
         onClose={() => setModalOpen(false)}
@@ -120,12 +135,12 @@ const Bandeja = () => {
                 </TableHead>
                 <TableBody>
                   {cartItems.map((item) => (
-                    <TableRow key={item.movid}>
+                    <TableRow key={item.movimientoId}>
                       <TableCell align="center">{item.folio}</TableCell>
                       <TableCell align="center">{item.expediente}</TableCell>
                       <TableCell align="center">
                         <IconButton
-                          onClick={() => handleRemoveFromCart(item.movid)}
+                          onClick={() => handleRemoveFromCart(item.movimientoId)}
                         >
                           <CloseIcon />
                         </IconButton>
@@ -136,9 +151,7 @@ const Bandeja = () => {
               </Table>
             </TableContainer>
           )}
-          {cartItems.length === 0 ? (
-            <></>
-          ) : (
+          {cartItems.length > 0 && (
             <Box
               sx={{
                 display: "flex",
@@ -149,12 +162,13 @@ const Bandeja = () => {
             >
               <p>Total de registros: {cartItems.length}</p>
             </Box>
-          )}
+          )
+          }
         </Box>
       </Modal>
 
+      {  /* Cerrar, indicadores y campo de busqueda. */}
       <HeaderBandejaAsignados
-        errorMessages={errorMessages}
         loadBandejas={loadBandejaAsignados}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -176,21 +190,17 @@ const Bandeja = () => {
           rowsPerPage={rowsPerPage}
           setRowsPerPage={setRowsPerPage}
           loadBandejaAsignados={loadBandejaAsignados}
-          toastOpen={toastOpen}
-          setToastOpen={setToastOpen}
-          loading={loading}
           cartItems={cartItems}
           setCartItems={setCartItems}
           setSearchQuery={setSearchQuery}
-          setToastMessage={setToastMessage}
-          setToastTitle={setToastTitle}
+          ref={selecciones}
         />
       </Grid>
+
+
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
-        onConfirm={handleConfirmSalida}
-        message={dialogMessage}
         title={"Confirmar salida"}
         btnLeft={"No, cancelar"}
         btnRight={"Sí, dar salida"}

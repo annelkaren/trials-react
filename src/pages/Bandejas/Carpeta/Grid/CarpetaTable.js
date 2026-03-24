@@ -1,30 +1,104 @@
-import React from 'react';
-import {
-    Box, Paper, Table, TableBody, TableCell, TableContainer,
-    TableHead, TableRow, Tooltip } from '@mui/material';
-import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Tooltip } from '@mui/material';
 import ApprovalIcon from '@mui/icons-material/Approval';
 import PrintIcon from '@mui/icons-material/Print';
-import { getCaratula, getSello } from '../../../Registro/Demanda/DemandaService';
-import text from '../../../../assets/Glosario';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import { getCaratula, getSello } from '../../../../shared/services/DemandaService';
 import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { downloadPdf } from '../../../../shared/Util';
+import { downloadPdf } from 'shared/Util';
+import TableMovimientos from '../../../../components/Table/TableMovimientos';
+import useDebounce from '../../../../hooks/useDebounce';
+import { fetchHistorialRegistrosConFiltros } from 'shared/services/CarpetaService';
 
-const CarpetaTable = ({
-    data,
-    token,
-    pageable,
-    page,
-    setPage,
-    rowsPerPage,
-    setRowsPerPage
-}) => {
+const CarpetaTable = () => {
+    // Estado de tabla
+    const [rows, setRows] = useState([]);
+    const [rowCount, setRowCount] = useState(0);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    // paginación v5
+    const [page, setPage] = useState(0);
+    const [pageSize, setPageSize] = useState(25);
+
+    // orden v5
+    const [sortModel, setSortModel] = useState([{ field: 'id', sort: 'desc' }]);
+
+    // filtros del grid v5
+    const [filterModel, setFilterModel] = useState({ items: [] });
+
+    // filtros de barra 
+    const [q, setQ] = useState('');
+    // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
+    const debouncedQ = useDebounce(q, 500);
+
     const { showSnackbar } = useSnackbar();
+
+    const buildServerFiltersFromGrid = (model) => {
+        const parsed = {};
+        (model?.items || []).forEach((it) => {
+            const { columnField, value } = it || {};
+            if (value == null || value === '') return;
+
+            // mapea columna → parámetro del back
+            switch (columnField) {
+                case 'folio':
+                    parsed.folio = value;
+                    break;
+                case 'expediente':
+                    parsed.expediente = value;
+                    break;
+                case 'materia':
+                    parsed.materia = value;
+                    break;
+                case 'tipoEntrada':
+                    parsed.tipoEntrada = value;
+                    break;
+                case 'organoJurisdiccional':
+                    parsed.organoJurisdiccional = value;
+                    break;
+                case 'fechaRegistro':
+                    parsed.fechaRegistro = value;
+                    break;
+
+                default: parsed.q = value;
+            }
+
+        });
+        return parsed;
+    };
+
+    const loadData = useCallback(async () => {
+        setLoading(true);
+        setError('');
+        try {
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
+
+            const { rows: r, total } = await fetchHistorialRegistrosConFiltros({
+                serviceUrl: "/api/workflow/bandeja/historial",
+                page,
+                pageSize,
+                sortModel,
+                filters: {
+                    key: debouncedQ || undefined,
+                    ...serverFiltersFromGrid,
+                },
+            });
+
+            setRows(r);
+            setRowCount(total);
+        } catch (e) {
+            console.error(e);
+            setError('No se pudo cargar la bandeja.');
+        } finally {
+            setLoading(false);
+        }
+    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
+
+    useEffect(() => { loadData(); }, [loadData]);
 
     const handleDownloadSello = async (item) => {
         try {
-            const sello = await getSello(token, item.id);
+            const sello = await getSello(item.documentoId);
             downloadPdf(sello);
         } catch (error) {
             console.error('Error al generar el documento:', error);
@@ -34,87 +108,83 @@ const CarpetaTable = ({
 
     const handleDownloadCaratula = async (item) => {
         try {
-            const sello = await getCaratula(token, item.id);
-            downloadPdf(sello);
+            const caratula = await getCaratula(item.documentoId);
+            downloadPdf(caratula);
         } catch (error) {
             console.error('Error al generar el documento:', error);
             showSnackbar('¡Algo salió mal!', 'error');
         }
     }
 
+    const onRefresh = () => loadData();
+    const actionColumn = useMemo(() => ({
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        flex: 1,
+        renderCell: (params) => (<>
+            <Tooltip title="Impresión de sello">
+                <ApprovalIcon style={{ marginRight: '10px' }} className='icon-color' onClick={() => handleDownloadSello(params.row)} />
+            </Tooltip>
+            <Tooltip title="Impresión de carátula">
+                <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(params.row)} />
+            </Tooltip>
+        </>
 
-    const sortedData = [...data].sort((a, b) => new Date(b.fechaRegistro) - new Date(a.fechaRegistro));
+        )
+    }));
 
-    return (
-        <Box sx={{ width: '100%' }}>
-            <Paper sx={{ width: '100%', mb: 2 }}>
-                <PaginationGeneric
-                    pageable={pageable}
-                    page={page}
-                    setPage={setPage}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
-                <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
-                    <Table stickyHeader sx={{ minWidth: 750 }}>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell className='table-header'>{text.Folio}</TableCell>
-                                <TableCell className='table-header'>{text.NoExpediente}</TableCell>
-                                <TableCell className='table-header'>{text.Estatus}</TableCell>
-                                <TableCell className='table-header'>{text.Mate}</TableCell>
-                                <TableCell className='table-header'>{text.TipoEntrada}</TableCell>
-                                <TableCell className='table-header'>{text.FechaHora}</TableCell>
-                                <TableCell className='table-header'>{text.Acciones}</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {sortedData.map((item, index) => (
-                                <StyledTableRow
-                                    key={index}
-                                    hover
-                                >
-                                    <TableCell>{item.folio}</TableCell>
-                                    <TableCell>{item.expediente }</TableCell>
-                                    <TableCell>
-                                        { item.estaEnJuzgado ? item.estaEnJuzgado :
-                                        item.estatus === "EDICION" ? 'Edición' :
-                                            item.estatus.charAt(0).toUpperCase() + item.estatus.slice(1).toLowerCase()}
-                                    </TableCell>
-                                    <TableCell>{item.materia}</TableCell>
-                                    <TableCell>
-                                    {item.tipoEntrada === "Promocion" ? 'Promoción' : item.tipoEntrada}
-                                    </TableCell>
-                                    <TableCell>{new Date(item.fechaRegistro).toLocaleString()}</TableCell>
-                                    <TableCell align="left">
-                                        <Tooltip title="Impresión de sello">
-                                            <ApprovalIcon style={{ marginRight: '10px' }} className='icon-color' onClick={() => handleDownloadSello(item)} />
-                                        </Tooltip>
-                                        <Tooltip title="Impresión de carátula">
-                                            <PrintIcon className='icon-color' onClick={() => handleDownloadCaratula(item)} />
-                                        </Tooltip>
-                                    </TableCell>
-                                </StyledTableRow>
-                            ))}
-                            {sortedData.length === 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={7} align="center">
-                                        No hay registros disponibles.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-                <PaginationGeneric
-                    pageable={pageable}
-                    page={page}
-                    setPage={setPage}
-                    rowsPerPage={rowsPerPage}
-                    setRowsPerPage={setRowsPerPage}
-                />
-            </Paper>
-        </Box>
+    const extraColumns = [{
+        field: "estaEnJuzgado",
+        headerName: "Estado",
+        sortable: false,
+        filterable: false,
+        flex: 1,
+    }];
+
+    return (<>
+        <TableMovimientos
+            titleTable={"Historial"}
+            onRefresh={onRefresh}
+            q={q}
+            setQ={setQ}
+            rows={rows}
+            rowCount={rowCount}
+            loading={loading}
+            getRowId={(row) => row.movimientoId}
+            page={page}
+            setPage={setPage}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            sortModel={sortModel}
+            setSortModel={setSortModel}
+            filterModel={filterModel}
+            setFilterModel={setFilterModel}
+            errorFetch={error}
+            actionColumn={actionColumn}
+            extraColumns={extraColumns}
+            columns={
+                [{ field: "folio", headerName: "Folio", filterable: true, flex: 1 },
+                { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
+                { field: "estaEnJuzgado", headerName: "Estado", filterable: true, flex: 1 },
+                { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
+                { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, flex: 1 },
+                {
+                    field: "fechaRegistro",
+                    headerName: "Fecha y hora",
+                    filterable: true,
+                    flex: 1,
+                    renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
+                },]
+            }
+
+        // prependColumns={[{ field: 'miExtra', headerName: 'Extra', width: 120 }]}
+        // extraColumns={[{ field: 'otra', headerName: 'Otra', flex: 1 }]}
+        // baseColumnsOptions={{ expediente: { width: 250 } }}
+        />
+    </>
+
     );
 };
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Box,
   Paper,
@@ -11,7 +10,7 @@ import {
 } from '@mui/material';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import StyledTableRow from 'shared/css/StylesTablesRows';
 
 const SalasTable = ({ 
   salas, 
@@ -59,7 +58,7 @@ const SalasTable = ({
                     <TableCell>{sala.juzgado}</TableCell>
                     <TableCell>{sala.bloque.horaInicial + ' - ' + sala.bloque.horaFinal}</TableCell>
                     <TableCell>
-                      {sala.estado == "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
+                      {sala.estado === "ACTIVE" ? <span>Activo</span> : <span>Inactivo</span>}
                     </TableCell>
                    
                   </StyledTableRow>

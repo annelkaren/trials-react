@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import axios from 'axios';
+import axios from '../../api/axiosConfig';
 import { AppBar, Toolbar, Typography, IconButton, Box, Menu, MenuItem, Button } from '@mui/material';
 import { styled } from '@mui/system';
 import AccountCircle from '@mui/icons-material/AccountCircle';
@@ -7,6 +7,7 @@ import keycloakConf from '../../api/keycloakConf';
 import Drawer from '@mui/material/Drawer';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuPJEP from '../Menu/Menu';
+import CambioPaswwordModal from '../Modal/CambioPasswordModal';
 
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
   backgroundColor: '#f5f5f5',
@@ -17,37 +18,33 @@ const StyledAppBar = styled(AppBar)(({ theme }) => ({
 }));
 
 const Header = (props) => {
-  const { getToken, logout } = useContext(keycloakConf);
+  const { getClaims, logout } = useContext(keycloakConf);
 
-  const [anchorEl, setAnchorEl] = useState(null);
+  const claims = getClaims?.();
 
-  const drawerWidth = 240;
-  const token = getToken();
+  const firstName = claims?.given_name ?? 'Nombre no disponible';
+  const lastName = claims?.family_name ?? 'Apellido no disponible';
+  const userEmail = claims?.email ?? 'Correo no disponible';
 
-  const userPayload = token ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1]), c => c.charCodeAt(0)))) : null;
-  const firstName = userPayload ? userPayload.given_name : 'Nombre no disponible';
-  const lastName = userPayload ? userPayload.family_name : 'Apellido no disponible';
-  const userEmail = userPayload ? userPayload.email : 'Correo no disponible';
-  const [centroTrabajo, setCentroTrabajo] = useState("");  
+
+  const [centroTrabajo, setCentroTrabajo] = useState("");
   const { window } = props;
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [isClosing, setIsClosing] = React.useState(false);
+  const [openModalPassword, setOpenModalPassword] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null); 
+  const drawerWidth = 240;
 
   useEffect(() => {
     if (sessionStorage.getItem("centroTrabajo") == null) {
       getCentrosDeTrabajo();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const getCentrosDeTrabajo = async () => {
     try {
-      const token = getToken();
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centroTrabajo/login`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      })
+      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centroTrabajo/login`);
       
       const centroTrabajoTemp = response.data[0].nombre;
       sessionStorage.setItem("centroTrabajo", JSON.stringify(centroTrabajoTemp));
@@ -85,7 +82,7 @@ const Header = (props) => {
   );
   // Remove this const when copying and pasting into your project.
   const container = window !== undefined ? () => window().document.body : undefined;
-  return (
+  return (<>
     <StyledAppBar position="fixed">
       <Drawer
         PaperProps={{
@@ -151,9 +148,15 @@ const Header = (props) => {
           <MenuItem disabled>{userEmail}</MenuItem>
           <MenuItem disabled>{centroTrabajo}</MenuItem>
           <MenuItem>
+            <Button variant="text" onClick={() => setOpenModalPassword(true)}>
+              Cambiar contraseña
+            </Button>
+          </MenuItem>
+          <MenuItem>
             <Button variant="outlined" sx={{ color: '#8c92bc', borderColor: '#8c92bc' }} className="button-save" onClick={() => {
               logout();
               handleClose();
+              localStorage.clear();
             }}>
               Cerrar sesión
             </Button>
@@ -161,6 +164,9 @@ const Header = (props) => {
         </Menu>
       </Toolbar>
     </StyledAppBar>
+    <CambioPaswwordModal open={openModalPassword} onClose={() => setOpenModalPassword(false)} />
+  </>
+
   );
 };
 

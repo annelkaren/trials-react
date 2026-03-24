@@ -1,13 +1,13 @@
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
-import { fetchInstitucionesAutoComplete } from "../../../../Catalogos/Instituciones/institucionService";
+import { fetchInstitucionesAutoComplete } from "../../../../../shared/services/institucionService";
 import FormInstitucion from "../../../../Catalogos/Instituciones/Form/FormInstitucion";
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { useContext, useEffect, useRef, useState } from "react";
-import keycloakConf from "../../../../../api/keycloakConf";
+import { useEffect, useRef, useState } from "react";
+
 const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstitucion, setModalOpenInstitucion }) => {
     const [instituciones, setInstituciones] = useState([]);
     const references = useRef();
-    const { getToken } = useContext(keycloakConf);
+
 
     useEffect(() => {
         loadInstituciones();
@@ -15,8 +15,8 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
     const loadInstituciones = async () => {
         try {
-            const token = getToken();
-            let instituciones = await fetchInstitucionesAutoComplete(token, 0, 20);
+
+            let instituciones = await fetchInstitucionesAutoComplete(0, 20);
             setInstituciones(instituciones.content);
 
         } catch (error) {
@@ -25,7 +25,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
     };
 
-    return(
+    return (
         <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid item xs={4}>
                 <TextField
@@ -72,7 +72,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
             <Grid item xs={4}>
                 <Autocomplete
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado" }
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                     options={
                         [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                             (option, index, self) =>
@@ -140,7 +140,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     label="Asunto"
                     name="general.asunto"
                     multiline
-                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado" }
+                    disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                     variant="outlined"
                     value={formData.general.asunto}
                     onChange={handleInputChange}
@@ -168,14 +168,12 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                 title="Agregar institución"
                 message={
                     <FormInstitucion
-                        token={getToken()}
                         onCancel={async () => {
                             await loadInstituciones();
                             setModalOpenInstitucion(false);
-
                         }
                         }
-                        activeTitle = {false}
+                        activeTitle={false}
                         ref={(el) => { references.current = el; }}
                     />
                 }

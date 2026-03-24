@@ -1,7 +1,5 @@
 
-import React from 'react';
-import { Modal as MuiModal, Box, Typography, Button } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close'; 
+import { Modal as MuiModal, Box, Typography } from '@mui/material';
 
 const style = {
   position: 'absolute',

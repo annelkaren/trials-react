@@ -1,26 +1,36 @@
-import React, { useState, useEffect, useContext } from 'react';
+import  { useState, useEffect } from 'react';
 import { FormControl, Grid, Button, TextField, Autocomplete } from '@mui/material';
-import keycloakConf from '../../api/keycloakConf';
 import { useNavigate } from 'react-router-dom';
 import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
 import Acciones from '../../components/Acciones/Acciones';
 import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
 
-const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setFormData, errorMessages, irAruta, isDisabled, showJuzgado = true, isEditAmparo }) => {
+const FormExpedienteJuzgado = ({
+  handleSubmit,
+  handleValidate,
+  formData,
+  setFormData,
+  errorMessages,
+  irAruta,
+  isDisabled,
+  showJuzgado = true,
+  isEditAmparo,
+  cancelState = null
+}) => {
   const navigate = useNavigate();
   const [juzgados, setJuzgados] = useState([]);
-  const { getToken } = useContext(keycloakConf);
   const mostrarActual = irAruta ? true : false;
 
   useEffect(() => {
     loadJuzgados();
-  }, [getToken]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const loadJuzgados = async () => {
     try {
-      const token = getToken();
-      const juzgados = mostrarActual ? await fetchJuzgadoActual(token) : await fetchJuzgadosAutocomplete(token, 0, 20);
+
+      const juzgados = mostrarActual ? await fetchJuzgadoActual() : await fetchJuzgadosAutocomplete(0, 20);
       setJuzgados(juzgados || []);
       
       if (mostrarActual) {
@@ -44,6 +54,10 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
   const handleCancel = () => {
 
     const ruta = irAruta ? irAruta : '/api/bandeja/entrada';
+    if (cancelState) {
+      navigate(ruta, { state: cancelState });
+      return;
+    }
     navigate(ruta);
   };
 
@@ -66,6 +80,7 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
         handleValidate();
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditAmparo, handleValidate]);
 
   return (
@@ -86,9 +101,6 @@ const FormExpedienteJuzgado = ({ handleSubmit, handleValidate, formData, setForm
                 onChange={handleChange}
                 error={!!errorMessages.expediente}
                 helperText={errorMessages.expediente}
-                onInput={(e) => {
-                  e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');  // Solo permite números
-                }}
                 disabled={isDisabled}
               />
             </FormControl>

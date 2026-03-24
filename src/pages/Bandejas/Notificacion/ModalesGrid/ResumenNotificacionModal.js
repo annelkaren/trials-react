@@ -1,14 +1,7 @@
-import React, { useState, useContext, useEffect } from 'react';
-import {
-  Box,
-  Modal,
-  IconButton,
-  Divider,
-  Typography,
-} from "@mui/material";
+import React, { useState, useEffect } from 'react';
+import { Box, Modal, IconButton, Divider, Typography, } from "@mui/material";
 import CloseIcon from '@mui/icons-material/Close';
-import keycloakConf from '../../../../api/keycloakConf';
-import { getDetalleNotificacion } from '../../../../shared/services/NotificacionService';
+import { getDetalleNotificacion } from 'shared/services/NotificacionService';
 
 const ResumenNotificacionModal = ({
   isModalOpen,
@@ -29,9 +22,7 @@ const ResumenNotificacionModal = ({
     width: '100%',  
   };
 
-  const { getToken } = useContext(keycloakConf);
   const [loading, setLoading] = useState(false);
-  const [nota, setNota] = useState('');
   const [detalle, setDetalle] = useState({
     parte: "",
     nombre: "",
@@ -45,8 +36,7 @@ const ResumenNotificacionModal = ({
  const loadDetalleNotificacion = async () => {
     try {
       setLoading(true);
-      const token = getToken();
-      const data = await getDetalleNotificacion(token, expedienteData.id);
+      const data = await getDetalleNotificacion(expedienteData.id);
       console.log("data", data);
       setDetalle((prevDetalle) => ({
         ...prevDetalle,

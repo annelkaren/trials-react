@@ -1,7 +1,6 @@
-import React, { useEffect, useState, useContext } from 'react';
+import  { useEffect, useState } from 'react';
 import OficialiasTable from './CRUD/OficialiasTable';
-import { fetchOficialias, deleteOficialia, updateOficialia } from './OficialiasService';
-import KeycloakConf from '../../../api/keycloakConf';
+import { fetchOficialias, deleteOficialia, updateOficialia } from 'shared/services/OficialiasService';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
@@ -22,21 +21,19 @@ const Oficialias = () => {
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
   const loadOficialias = async (searchQuery="") => {
     setLoading(true);
-    const token = getToken();
     try {
       const [oficialiasData] = await Promise.all([
-        fetchOficialias(token, page, rowsPerPage,"",searchQuery),
+        fetchOficialias(page, rowsPerPage,"",searchQuery),
       ]);
 
       // Agrupar materias por oficialía
       const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {
-        const { id, nombre, estado, tipoOficialiaNombre, tipoId, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId } = oficialia;
+        const { id, nombre, estado, tipoOficialiaNombre, tipoId, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId, tipoDocumentos  } = oficialia;
 
         if (!acc[id]) {
           acc[id] = {
@@ -50,7 +47,8 @@ const Oficialias = () => {
             tipoOficialiaNombre,
             tipoId,
             juzgadoNombre,
-            juzgadoId
+            juzgadoId,
+            tipoDocumentos: tipoDocumentos || []
           };
         }
 
@@ -79,10 +77,10 @@ const Oficialias = () => {
 
   useEffect(() => {
     loadOficialias();
-  }, [getToken, page, rowsPerPage]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, rowsPerPage]);
 
   const handleDelete = async (oficialia) => {
-    const token = getToken();
     const ids = oficialia.materiaId
       .filter(materiaId => materiaId !== null)
       .map(materiaId => ({ id: materiaId }));
@@ -108,7 +106,7 @@ const Oficialias = () => {
           audit: {},
           "materia": ids
         };
-        await updateOficialia(token, formDataToSubmit);
+        await updateOficialia(formDataToSubmit);
     
         showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
         loadOficialias();
@@ -125,9 +123,8 @@ const Oficialias = () => {
 
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
     try {
-      await deleteOficialia(token, itemToDelete);
+      await deleteOficialia(itemToDelete);
       setOficialias(oficialias.filter(oficialia => oficialia.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'sucess');
       
@@ -141,6 +138,8 @@ const Oficialias = () => {
   const handleRefresh = () => loadOficialias();
 
   const handleEditOficialia = (oficialia) => {
+    console.log("oficialia desde archivo oficialia: ", oficialia);
+    
     navigate('/api/core/oficialias/editar_oficialia', { state: { oficialia } });
   };
 

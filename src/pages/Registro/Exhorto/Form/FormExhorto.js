@@ -1,39 +1,21 @@
-import React, { useState, useEffect, useContext, useRef } from "react";
-import {
-  Box,
-  Button,
-  Grid,
-  TextField,
-  Typography,
-  IconButton,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-} from "@mui/material";
-import {
-  Delete as DeleteIcon,
-  AddCircleOutline as AddCircleOutlineIcon,
-} from "@mui/icons-material";
+import React, { useState, useRef } from "react";
+import { Box, Grid, TextField, Typography  } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSnackbar,
 } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
-import { sendExhorto } from "../ExhortoService.js";
-import KeycloakConf from "../../../../api/keycloakConf";
-import { getSello } from "../../Demanda/DemandaService.js";
+import { sendExhorto } from "../../../../shared/services/ExhortoService.js";
+import { getSello } from "../../../../shared/services/DemandaService.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
-import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs.js";
-
+import { downloadPdf } from "shared/Util.js";
+import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo.js";
 
 function FormularioExhortos() {
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
-
 
   const [formData, setFormData] = useState({
     tipoExhorto: "",
@@ -60,23 +42,7 @@ function FormularioExhortos() {
   const [isEditAnexos, setIsEditAnexos] = useState(false);
   const [isButtonClicked, setIsButtonClicked] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-
-  const [fechaHoraActual, setFechaHoraActual] = useState({
-    fecha: "",
-    hora: "",
-  });
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      setFechaHoraActual({
-        fecha: now.toLocaleDateString(),
-        hora: now.toLocaleTimeString(),
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
+  const [previewAnexos, setPreviewAnexos] = useState([]);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -149,17 +115,19 @@ function FormularioExhortos() {
 
   const handleConfirm = async () => {
     try {
-      const token = getToken();
-      const response = await sendExhorto(token, formData);
+      
+      const payload = {
+        observaciones: formData.observaciones,
+        procedencia: formData.procedencia,
+        tipoExhorto: formData.tipoExhorto,
+        anexos: formData.anexos[0].split(',')
+      }
 
+      const response = await sendExhorto(payload);
       showSnackbar("Exhorto generado con éxito", "success");
 
-      const sello = await getSello(token, response.id);
-      var blob = new Blob([sello], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "sello.pdf";
-      link.click();
+      const sello = await getSello(response.id);
+      downloadPdf(sello, 'sello.pdf');
 
       navigate("/api/bandeja/entrada");
     } catch (error) {
@@ -178,21 +146,33 @@ function FormularioExhortos() {
   };
 
   const handleAnexoChange = (index, value) => {
+
     const newAnexos = [...formData.anexos];
-    newAnexos[index] = value;
+    const newValue = value;
+
+    newAnexos[index] = newValue;
     setFormData({ ...formData, anexos: newAnexos });
 
     const newAnexosErrors = [...anexosErrors];
     newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
+
+
   };
 
   const handleAddAnexo = () => {
-    setFormData({ ...formData, anexos: [...formData.anexos, ""] });
-    setIsButtonClicked(true);
+    if (formData.anexos.length !== 0) return;
+
+    const nextIndex = formData.anexos.length;
+
+    setFormData((prev) => ({
+      ...prev,
+      anexos: [...prev.anexos, ""],
+    }));
+    setAnexosErrors((prev) => [...prev, ""]);
 
     setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[formData.anexos.length];
+      const lastAnexoRef = anexoRefs.current[nextIndex];
       if (lastAnexoRef) lastAnexoRef.focus();
     }, 0);
   };
@@ -200,6 +180,8 @@ function FormularioExhortos() {
   const handleRemoveAnexo = (index) => {
     const newAnexos = formData.anexos.filter((_, i) => i !== index);
     setFormData({ ...formData, anexos: newAnexos });
+    setPreviewAnexos(newAnexos);
+
 
     if (newAnexos.length === 0) {
       setIsButtonClicked(false);
@@ -219,13 +201,19 @@ function FormularioExhortos() {
     });
   };
 
+    const handlePreviewAnexos = () => {
+    const prevAnexos = formData.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+    setPreviewAnexos(prevAnexos);
+
+  }
+
   return (
     <form onSubmit={handleSubmit}>
-      <Grid container> 
+      <Grid container>
         <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
         <Grid className="box-sombra">
-        <Breadcrumbs className="title2" istitulo="true"/>
+          <Breadcrumbs className="title2" istitulo="true" />
           <Box sx={{ p: 3, mx: "auto" }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
@@ -238,63 +226,50 @@ function FormularioExhortos() {
                   touched={touched}
                 />
 
-
-
               </Grid>
-
 
               <Grid item xs={12}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                  <Typography sx={{ minWidth: "150px" }}>
-                    Anexos
-                  </Typography>
-                  <Box sx={{ flexGrow: 2 }}>
-                    {formData.anexos.map((anexo, index) => (
-                      <Grid container key={index} sx={{ mb: 1 }}>
-                        <Grid item xs={11}>
-                          <TextField
-                            label={`Anexo ${index + 1}`}
-                            fullWidth
-                            value={anexo}
-                            onChange={(e) => handleAnexoChange(index, e.target.value)}
-                            inputRef={(el) => (anexoRefs.current[index] = el)}
-                            helperText={anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"}
-                            FormHelperTextProps={{
-                              style: {
-                                color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
-                              },
-                            }}
-                          />
-                        </Grid>
-                        <Grid item>
-                          <IconButton
-                            onClick={() => handleRemoveAnexo(index)}
-                          >
-                            <DeleteIcon className='icon-color'/>
-                          </IconButton>
-                        </Grid>
-                      </Grid>
-                    ))}
 
-                    {/* Button anexos */}
-                    <Grid item xs={12}>
-                      <Button
-                        className='button-validation'
-                        startIcon={<AddCircleOutlineIcon />}
-                        variant="contained"
-                        onClick={handleAddAnexo}
-                      >
-                        Agregar Anexo
-                      </Button>
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={1} mt={2}>
+                    <Typography>Anexos: </Typography>
+                  </Grid>
+
+                  <Anexo
+                    anexos={formData.anexos}
+                    handleAnexoChange={handleAnexoChange}
+                    handleRemoveAnexo={handleRemoveAnexo}
+                    handleAddAnexo={handleAddAnexo}
+                    anexosErrors={anexosErrors}
+                    anexoRefs={anexoRefs}
+                    isPreviewDemanda={false}
+                    handlePreviewAnexos={handlePreviewAnexos}
+                    isEditable={false}
+                  />
+
+                  { formData.anexos.length > 0 && (
+                    <Grid item xs >
+                      <p>Anexos precargados:</p>
+                      {previewAnexos.map((item, index) => (
+                        <TextField
+                          sx={{ mt: 2 }}
+                          label={`Anexo ${index + 1}`}
+                          fullWidth
+                          InputProps={{
+                            readOnly: true,
+                          }}
+                          value={item}
+                        />
+                      ))}
+
                     </Grid>
-                  </Box>
-                </Box>
+                  )}
 
+
+                </Grid>
 
 
               </Grid>
-
-
             </Grid>
           </Box>
         </Grid>

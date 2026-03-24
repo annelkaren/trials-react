@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from 'api/axiosConfig';
 
 const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
 const urlJuiciosDemandas = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/oralidad`;
@@ -33,14 +33,10 @@ export const getAllTipoJuicio = async (token) => {
     }
   }
 
-  export const getAllTipoJuicioDemandasHijos = async (token, tipoJuicioPadreId) => {
+  export const getAllTipoJuicioDemandasHijos = async (tipoJuicioPadreId) => {
     try {
       const url = urlJuicios +  `/${tipoJuicioPadreId}/juicios`;
-      const response = await axios.get( url, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
+      const response = await axios.get(url);
       
       return response.data;
     } catch (error) {
@@ -49,14 +45,23 @@ export const getAllTipoJuicio = async (token) => {
     }
   }
 
-  export const fetchTipoJuicioByMateria = async (token, materiaId) => {
+  export const fetchTipoJuicioByMateria = async (materiaId) => {
     try {
         const response = await axios.get(
-            `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipojuicio/materias/${materiaId}/tipojuicio`, 
+            `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipojuicio/materias/${materiaId}/tipojuicio`);
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener tipos de juicio:', error);
+        throw error;
+    }
+  };
+
+  export const fetchTipoJuicioByTipoJuicioId = async (tipoJuicioHijoId) => {
+    try {
+        const response = await axios.get(
+            `${urlJuicios}/${tipoJuicioHijoId}/juicios`, 
             {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+              
             }
         );
         return response.data;
@@ -66,19 +71,3 @@ export const getAllTipoJuicio = async (token) => {
     }
   };
 
-  export const fetchTipoJuicioByTipoJuicioId = async (token, tipoJuicioHijoId) => {
-    try {
-        const response = await axios.get(
-            `${urlJuicios}/${tipoJuicioHijoId}/juicios`, 
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-            }
-        );
-        return response.data;
-    } catch (error) {
-        console.error('Error al obtener tipos de juicio:', error);
-        throw error;
-    }
-  };

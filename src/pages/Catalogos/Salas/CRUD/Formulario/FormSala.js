@@ -1,138 +1,401 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FormControl, FormLabel, RadioGroup, FormControlLabel, Radio,
-  Select, MenuItem, InputLabel, Grid, TextField,
-  FormHelperText, Checkbox, Autocomplete
+  Autocomplete, Button, Card, CardHeader, Checkbox,
+  Divider, FormControl, FormControlLabel, FormHelperText, FormLabel,
+  Grid, InputLabel, List, ListItemButton, ListItemIcon, ListItemText,
+  MenuItem, Radio, RadioGroup, Select, TextField
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { fetchSalasById, findAllBloques } from '../../SalasService';
+import { fetchSalasById, findAllBloques, create, update } from '../../../../../shared/services/SalasService';
+import { fetchAllJueces, fetchAllJuecesFromSala } from 'shared/services/PersonasService';
+import { fetchJuzgadosAutocomplete } from 'shared/services/JuzgadosService';
+import { findAllSecretariosByJuzgado } from '../../../../../shared/services/SalasService';
+
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { create, update } from '../../SalasService';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchAllJueces } from '../../../Personas/PersonasService';
-import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
+
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import ConfirmationExit from '../../../../../components/Alert/ConfirmationExit';
 
-const FormSala = ({ token, onAdd, onEdit }) => {
+/* ==========================
+   Constantes y helpers
+========================== */
+
+const DEFAULT_JUEZ = { id: '0', nombreCompleto: 'Por asignar' };
+const normalizeId = (id) => (id === null || id === undefined ? '' : String(id));
+
+const buildInitialForm = () => ({
+  id: undefined,
+  nombre: '',
+  estado: 'ACTIVE',
+  juez: DEFAULT_JUEZ,
+  bloque: null,
+  juzgado: null,
+  version: null,
+});
+
+const getSecretarioKey = (s) => normalizeId(s?.personaId ?? s?.id);
+
+
+const pickComparable = (f) => ({
+  nombre: f.nombre ?? '',
+  estado: f.estado ?? '',
+  juezId: f.juez?.id ?? '',
+  bloqueId: f.bloque?.id ?? '',
+  juzgadoId: f.juzgado?.id ?? '',
+  secretariosIds: (f.secretariosIds ?? []).slice().sort(),
+});
+
+const splitByAssigned = (all, assigned) => {
+  const assignedKeys = new Set((assigned || []).map((s) => s.key));
+  const right = (assigned || []).map((s) => ({ ...s }));
+  const left = (all || []).filter((s) => !assignedKeys.has(s.key));
+  return { left, right };
+};
+
+
+/* ==========================
+   Transfer List Secretarios
+========================== */
+
+const not = (a, b) => a.filter((x) => !b.some((y) => y.key === x.key));
+const intersection = (a, b) => a.filter((x) => b.some((y) => y.key === x.key));
+
+
+const SecretariosTransfer = ({
+  left,
+  right,
+  setLeft,
+  setRight,
+  checked,
+  setChecked,
+  titleLeft = 'Disponibles',
+  titleRight = 'Asignados',
+}) => {
+  const leftChecked = intersection(checked, left);
+  const rightChecked = intersection(checked, right);
+
+  const handleToggle = (item) => () => {
+    const exists = checked.some((c) => c.key === item.key);
+    setChecked(exists ? checked.filter((c) => c.key !== item.key) : [...checked, item]);
+  };
+
+  const moveRight = () => {
+    setRight([...right, ...leftChecked]);
+    setLeft(not(left, leftChecked));
+    setChecked(not(checked, leftChecked));
+  };
+
+  const moveLeft = () => {
+    setLeft([...left, ...rightChecked]);
+    setRight(not(right, rightChecked));
+    setChecked(not(checked, rightChecked));
+  };
+
+  const customList = (title, items) => (
+    <Card sx={{ width: '100%', height: 320, overflow: 'auto' }}>
+      <CardHeader sx={{ px: 2, py: 1 }} title={`${title} (${items.length})`} />
+      <Divider />
+      <List dense component="div" role="list">
+        {items.map((item) => (
+          <ListItemButton key={item.key} role="listitem" onClick={handleToggle(item)}>
+            <ListItemIcon>
+              <Checkbox checked={checked.some((c) => c.key === item.key)} tabIndex={-1} disableRipple />
+            </ListItemIcon>
+            <ListItemText primary={item.nombreCompleto ?? item.nombre ?? `ID ${item.id}`} />
+          </ListItemButton>
+        ))}
+      </List>
+    </Card>
+  );
+
+  return (
+    <Grid container spacing={2} alignItems="center">
+      <Grid item xs={12} md={5}>
+        {customList(titleLeft, left)}
+      </Grid>
+
+      <Grid item xs={12} md={2}>
+        <Grid container direction="column" alignItems="center" gap={1}>
+          <Button variant="contained" onClick={moveRight} disabled={leftChecked.length === 0} fullWidth>
+            &gt;
+          </Button>
+          <Button variant="contained" onClick={moveLeft} disabled={rightChecked.length === 0} fullWidth>
+            &lt;
+          </Button>
+        </Grid>
+      </Grid>
+
+      <Grid item xs={12} md={5}>
+        {customList(titleRight, right)}
+      </Grid>
+    </Grid>
+  );
+};
+
+/* ==========================
+   Componente principal
+========================== */
+
+const FormSala = ({ onAdd, onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
-  const [isEdit, setJuzEdit] = useState({
-    isEdit: 0,
-    idJuez: null,
-    nombre: ''
-  });
-  const [formData, setFormData] = useState({
-    nombre: '',
-    estado: '',
-    juez: null,
-    bloque: null,
-    juzgado: null,
-    version: null
-  });
-  const [formDataEdit, setFormDataEdit] = useState({
-    nombre: '',
-    estado: '',
-    juez: null,
-    bloque: null,
-    juzgado: null,
-    version: null
-  });
+
+  const [formData, setFormData] = useState(buildInitialForm);
 
   const [bloques, setBloques] = useState([]);
   const [juzgados, setJuzgados] = useState([]);
-  const [jueces, setJueces] = useState([]);
+  const [jueces, setJueces] = useState([DEFAULT_JUEZ]);
+
+  // Secretarios
+  const [secretarios, setSecretarios] = useState([]); // catálogo completo del juzgado actual
+  const [leftSecretarios, setLeftSecretarios] = useState([]);
+  const [rightSecretarios, setRightSecretarios] = useState([]);
+  const [checkedSecretarios, setCheckedSecretarios] = useState([]);
+
   const [errorMessages, setErrorMessages] = useState({});
   const [dialogMessage, setDialogMessage] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  useEffect(() => {
-    loadBloques();
-    loadJuzgados();
+  const initialSnapshotRef = useRef(null);
 
-    if (onEdit) {
-      getById();
-    } else {
-      resetForm();
-      setFormData((prevData) => ({
-        ...prevData,
-        estado: 'ACTIVE',
-      }));
-      setFormDataEdit((prevData) => ({
-        ...prevData,
-        estado: 'ACTIVE',
-      }));
-    }
-  }, [onEdit, token]);
+  const sortedJuzgados = useMemo(() => {
+    return [...(juzgados || [])].sort((a, b) => (a.materia || '').localeCompare(b.materia || ''));
+  }, [juzgados]);
 
-  const getById = async () => {
-    try {
-      const sala = await fetchSalasById(token, onEdit.id);
-
-      setFormData({
-        id: sala.id,
-        nombre: sala.nombre,
-        estado: sala.estado,
-        juez: sala.juez ? { id: sala.juez.id } : null,
-        bloque: sala.bloque ? { id: sala.bloque.id } : null,
-        juzgado: sala.juzgado ? sala.juzgado : null,
-        version: sala.version
-      });
-      setFormDataEdit({
-        id: sala.id,
-        nombre: sala.nombre,
-        estado: sala.estado,
-        juez: sala.juez ? { id: sala.juez.id } : null,
-        bloque: sala.bloque ? { id: sala.bloque.id } : null,
-        juzgado: sala.juzgado ? sala.juzgado : null,
-        version: sala.version
-      });
-      setJuzEdit({
-        isEdit: 1,
-        idJuez: sala.juez.id,
-        nombre: sala.juez.nombreCompleto,
-      });
-      loadJueces(sala.juzgado.id);
-
-    } catch (error) {
-      console.error('Error al obtener la sala:', error);
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      nombre: '',
-      estado: 'ACTIVE',
-      juez: null,
-      bloque: null,
-      juzgado: null
-    });
-    setErrorMessages({});
-  };
+  /* ====== Cargas ====== */
 
   const loadBloques = async () => {
     try {
-      const bloques = await findAllBloques(token);
-      setBloques(bloques || []);
-    } catch (error) {
-      console.log("Error al obtener los bloques");
+      const data = await findAllBloques();
+      setBloques(data || []);
+    } catch (e) {
+      console.error('Error al obtener los bloques:', e);
+      showSnackbar('Error al cargar bloques', 'error');
+      setBloques([]);
     }
   };
 
   const loadJuzgados = async () => {
     try {
-      const juzgados = await fetchJuzgadosAutocomplete(token, 0, 10, '', '');
-
-      setJuzgados(juzgados || []);
-    } catch (error) {
-      console.log("Error al obtener los Juzgados");
+      const data = await fetchJuzgadosAutocomplete(0, 1000, '', '');
+      const normalized = (data || []).map((j) => ({ ...j, id: normalizeId(j.id) }));
+      setJuzgados(normalized);
+    } catch (e) {
+      console.error('Error al obtener juzgados:', e);
+      showSnackbar('Error al cargar juzgados', 'error');
+      setJuzgados([]);
     }
   };
 
-  const handleSubmit = async (e) => {
+  const loadJueces = async (juzgadoId) => {
+    try {
+      const data = await fetchAllJuecesFromSala(juzgadoId);
+      const normalized = (data || []).map((j) => ({ ...j, id: normalizeId(j.id) }));
+      setJueces([DEFAULT_JUEZ, ...normalized]);
+    } catch (e) {
+      console.error('Error al obtener jueces:', e);
+      showSnackbar('Error al cargar jueces', 'error');
+      setJueces([DEFAULT_JUEZ]);
+    }
+  };
 
-    // Definir las reglas de validación
+  const loadSecretarios = async (juzgadoId) => {
+    try {
+      const data = await findAllSecretariosByJuzgado(juzgadoId);
+      const normalized = (data || []).map((s) => ({
+        ...s,
+        id: normalizeId(s.id),
+        key: getSecretarioKey(s),
+      }));
+
+      setSecretarios(normalized);
+      setLeftSecretarios(normalized);
+      return normalized;
+    } catch (e) {
+      console.error('Error al obtener los secretarios:', e);
+      showSnackbar('Error al cargar secretarios', 'error');
+      setSecretarios([]);
+      setLeftSecretarios([]);
+      return [];
+    }
+  };
+
+  const mapSalaToForm = (sala) => {
+    const juezId = sala?.juez?.id ? normalizeId(sala.juez.id) : DEFAULT_JUEZ.id;
+
+    return {
+      id: sala?.id,
+      nombre: sala?.nombre ?? '',
+      estado: sala?.estado ?? 'ACTIVE',
+      juez: sala?.juez ? { id: juezId } : { id: DEFAULT_JUEZ.id },
+      bloque: sala?.bloque ? { id: normalizeId(sala.bloque.id) } : null,
+      juzgado: sala?.juzgado ? { ...sala.juzgado, id: normalizeId(sala.juzgado.id) } : null,
+      version: sala?.version ?? null,
+
+      // helper solo para snapshot y comparación
+      secretariosIds: (sala?.secretarios || []).map((s) => normalizeId(s.id)),
+    };
+  };
+
+  const getSalaById = async (id) => {
+    const sala = await fetchSalasById(id);
+
+    const juzgadoId = sala?.juzgado?.id ? normalizeId(sala.juzgado.id) : null;
+
+    // Cargar jueces y secretarios del juzgado (y devolver el catálogo para evitar race conditions con setState)
+    if (juzgadoId) {
+      const [, secretariosCatalogo] = await Promise.all([loadJueces(juzgadoId), loadSecretarios(juzgadoId)]);
+      return { sala, secretariosCatalogo };
+    }
+
+    setJueces([DEFAULT_JUEZ]);
+    setSecretarios([]);
+    setLeftSecretarios([]);
+    setRightSecretarios([]);
+
+    return { sala, secretariosCatalogo: [] };
+  };
+
+  const resetForm = () => {
+    const next = buildInitialForm();
+    setFormData(next);
+    setErrorMessages({});
+    setJueces([DEFAULT_JUEZ]);
+
+    setSecretarios([]);
+    setLeftSecretarios([]);
+    setRightSecretarios([]);
+    setCheckedSecretarios([]);
+
+    initialSnapshotRef.current = next;
+  };
+
+  const isDirty = () => {
+    const snap = initialSnapshotRef.current;
+    if (!snap) return false;
+
+    const now = {
+      ...formData,
+      secretariosIds: rightSecretarios.map((s) => normalizeId(s.id)),
+    };
+
+    return JSON.stringify(pickComparable(now)) !== JSON.stringify(pickComparable(snap));
+  };
+
+  /* ====== Init ====== */
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const init = async () => {
+      try {
+        await Promise.all([loadBloques(), loadJuzgados()]);
+
+        if (!isMounted) return;
+
+        if (onEdit) {
+          const { sala, secretariosCatalogo } = await getSalaById(onEdit.id);
+          if (!isMounted) return;
+
+          const nextForm = mapSalaToForm(sala);
+          setFormData(nextForm);
+
+          // split secretarios: catálogo vs asignados
+          const assigned = (sala?.secretarios || []).map((s) => ({
+            ...s,
+            id: normalizeId(s.personaId),
+            personaId: normalizeId(s.personaId),
+            key: getSecretarioKey(s),
+          }));
+
+          const { left, right } = splitByAssigned(secretariosCatalogo, assigned);
+          setLeftSecretarios(left);
+          setRightSecretarios(right);
+          setCheckedSecretarios([]);
+
+          const snap = {
+            ...nextForm,
+            secretariosIds: right.map((s) => normalizeId(s.id)),
+          };
+          initialSnapshotRef.current = snap;
+        } else {
+          const next = buildInitialForm();
+          setFormData(next);
+          initialSnapshotRef.current = next;
+
+          setJueces([DEFAULT_JUEZ]);
+          setSecretarios([]);
+          setLeftSecretarios([]);
+          setRightSecretarios([]);
+          setCheckedSecretarios([]);
+        }
+      } catch (e) {
+        console.error('Error al inicializar formulario:', e);
+        showSnackbar('Error al cargar la información de la sala', 'error');
+      }
+    };
+
+    init();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [onEdit]);
+
+  /* ====== Handlers ====== */
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleBloqueChange = (event) => {
+    const id = normalizeId(event.target.value);
+    setFormData((prev) => ({ ...prev, bloque: id ? { id } : null }));
+  };
+
+  const handleJuzgadoChange = async (_event, item) => {
+    const nextJuzgado = item ?? null;
+
+    // Reset secretarios al cambiar juzgado
+    setCheckedSecretarios([]);
+    setRightSecretarios([]);
+    setLeftSecretarios([]);
+    setSecretarios([]);
+
+    setFormData((prev) => ({
+      ...prev,
+      juzgado: nextJuzgado ? { ...nextJuzgado, id: normalizeId(nextJuzgado.id) } : null,
+      juez: DEFAULT_JUEZ,
+      estado: 'INACTIVE',
+    }));
+
+    if (nextJuzgado?.id) {
+      const juzgadoId = normalizeId(nextJuzgado.id);
+      await Promise.all([loadJueces(juzgadoId), loadSecretarios(juzgadoId)]);
+      // leftSecretarios ya queda con catálogo; right vacío ✅
+    } else {
+      setJueces([DEFAULT_JUEZ]);
+      setSecretarios([]);
+      setLeftSecretarios([]);
+      setRightSecretarios([]);
+    }
+  };
+
+  const handleJuecesChange = (event) => {
+    const juezId = normalizeId(event.target.value) || DEFAULT_JUEZ.id;
+
+    setFormData((prev) => {
+      const nextEstado = juezId === DEFAULT_JUEZ.id ? 'INACTIVE' : prev.estado || 'ACTIVE';
+      return { ...prev, juez: { id: juezId }, estado: nextEstado };
+    });
+  };
+
+  /* ====== Submit/Cancel ====== */
+  const validId = (value) => value === 0  ? null : value;  
+  const handleSubmit = async () => {
     const rules = {
       estado: { required: true },
       juez: { required: true },
@@ -140,136 +403,76 @@ const FormSala = ({ token, onAdd, onEdit }) => {
       juzgado: { required: true },
     };
 
-    // Validar los campos del formulario
     const errors = validateFields(formData, rules, showSnackbar);
-
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
       return;
     }
 
-    let formSend = formData;
+    console.log(rightSecretarios);
+    
 
-    formSend.juzgado = { id: formData.juzgado.id };
-
-    let formDataToSubmit = {
-      ...formData,
-      audit: {}
-
-    };
 
     try {
-      if (formData.id) {
-        await update(token, formDataToSubmit);
+      const payload = {
+        salaId: formData.id || null,
+        bloqueId: formData.bloque?.id ? parseInt(formData.bloque.id)  : null,
+        estado: formData.estado,
+        juezId: formData.juez?.id ?  validId(parseInt(formData.juez.id)) :  null,
+        juzgadoId: formData.juzgado?.id ? parseInt(formData.juzgado.id) : null,
+        secretarios: rightSecretarios.map((s) => parseInt(s.id) ),
+      };
+
+      if (payload.salaId) {
+        await update(payload);
         showSnackbar('Registro actualizado con éxito', 'success');
       } else {
-        await create(token, formDataToSubmit);
+        await create(payload);
         showSnackbar('Registro guardado con éxito', 'success');
       }
 
-      if (onAdd) {
-        onAdd();
+      if (onAdd) onAdd();
+
+      // snapshot actualizado
+      initialSnapshotRef.current = {
+        ...formData,
+        secretariosIds: rightSecretarios.map((s) => normalizeId(s.id)),
+      };
+
+      navigate('/api/core/salas');
+    } catch (e) {
+      if (e.response.status === 409) {
+        showSnackbar(e.response.data.detail, 'info');
+        return
       }
 
-      resetForm();
-    } catch (error) {
-      console.error('Error al guardar el registro:', error);
+      console.error('Error al guardar:', e);
+
       showSnackbar('¡Algo salió mal!', 'error');
     }
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData(prevData => ({
-      ...prevData,
-      [name]: value
-    }));
-  };
-
-  const handleBloqueChange = (event) => {
-    setFormData(prevFormData => ({
-      ...prevFormData,
-      bloque: { id: event.target.value }
-    }));
-  };
-
-  const handleJuzgadoChange = (event, item) => {
-    formData.juez = null;
-    if (item !== null) {
-      loadJueces(item.id)
-    } else {
-      loadJueces(0);
-      //Quitar Juez MenuItem
-      setJuzEdit({
-        isEdit: 0
-      })
-    }
-    setFormData(prevFormData => ({
-      ...prevFormData,
-      juzgado: item
-    }));
-  };
-
-  const loadJueces = async (item) => {
-    try {
-      const jueces = await fetchAllJueces(token, item);
-      setJueces(jueces);
-    } catch (error) {
-      console.error('Error al obtener listado de jueces:', error);
-    }
-  };
-
-
-  const handleJuecesChange = (event) => {
-    setFormData(prevFormData => ({
-      ...prevFormData,
-      juez: { id: event.target.value }
-    }));
-  };
-
-  const handleEstadoChange = (event) => {
-    setFormData(prevFormData => ({
-      ...prevFormData,
-      estado: event.target.value
-    }));
-  };
-
   const handleCancel = () => {
-    // Verificar si alguno de los campos de juez, juzgado o bloque están modificados
-
-    if (
-      (isEdit.isEdit === 0 && formData.juez !== null) ||
-      (isEdit.isEdit === 0 && formData.juzgado !== null) ||
-      (isEdit.isEdit === 0 && formData.bloque !== null) ||
-      (isEdit.isEdit === 1 && formData.bloque.id !== formDataEdit.bloque.id) ||
-      (isEdit.isEdit === 1 && formData.juzgado.id !== formDataEdit.juzgado.id) ||
-      (isEdit.isEdit === 1 && formData.juez.id !== formDataEdit.juez.id)
-    ) {
+    if (isDirty()) {
       setDialogMessage('¿Estás seguro que deseas salir sin guardar los cambios?');
       setDialogOpen(true);
-    } else {
-      navigate('/api/core/salas');
+      return;
     }
-  };
-
-
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  const handleConfirmDelete = async () => {
     navigate('/api/core/salas');
-  }
+  };
+
+  const handleCloseDialog = () => setDialogOpen(false);
+  const handleConfirmExit = () => navigate('/api/core/salas');
+
+  /* ====== Render ====== */
 
   return (
     <form>
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
 
-      <Grid className='box-sombra'>
+      <Grid className="box-sombra">
         <Breadcrumbs istitulo="true" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
-
           {formData.nombre !== '' && (
             <Grid item xs={12} sm={6} md={4}>
               <FormControl fullWidth variant="outlined">
@@ -282,21 +485,19 @@ const FormSala = ({ token, onAdd, onEdit }) => {
                   onChange={handleChange}
                   error={!!errorMessages.nombre}
                   helperText={errorMessages.nombre}
-                  disabled={true}
+                  disabled
                 />
               </FormControl>
             </Grid>
           )}
 
-
           <Grid item xs={12} sm={6} md={4}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
-
               <Autocomplete
-                options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-                getOptionLabel={(option) => (option.nombre)}
-                groupBy={(option) => option.materia}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
+                options={sortedJuzgados}
+                getOptionLabel={(option) => option?.nombre ?? ''}
+                groupBy={(option) => option?.materia ?? ''}
+                isOptionEqualToValue={(option, value) => normalizeId(option?.id) === normalizeId(value?.id)}
                 value={formData?.juzgado}
                 onChange={handleJuzgadoChange}
                 renderInput={(params) => (
@@ -318,40 +519,33 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               <InputLabel id="select-jueces-label">Juez</InputLabel>
               <Select
                 labelId="select-jueces-label"
-                value={formData.juez?.id || ''}
+                value={normalizeId(formData.juez?.id || DEFAULT_JUEZ.id)}
                 onChange={handleJuecesChange}
                 required
                 label="Juez"
               >
-                {jueces.map((juez) => (
-                  <MenuItem key={juez.id} value={juez.id}>
-                    {juez.nombreCompleto}
+                {jueces.map((j) => (
+                  <MenuItem key={j.id} value={normalizeId(j.id)}>
+                    {j.nombreCompleto}
                   </MenuItem>
                 ))}
-                {isEdit.isEdit === 1 && (
-                  <MenuItem key={isEdit.idJuez} value={isEdit.idJuez}>
-                    {isEdit.nombre}
-                  </MenuItem>
-                )}
-
               </Select>
               {errorMessages.juez && <FormHelperText>{errorMessages.juez}</FormHelperText>}
             </FormControl>
           </Grid>
-          {formData.nombre === '' && (
-            <Grid item xs={12} sm={6} md={4}>
-            </Grid>
-          )}
+
+          {formData.nombre === '' && <Grid item xs={12} sm={6} md={4} />}
+
           <Grid item xs={12} sm={6} md={4}>
             <FormControl fullWidth component="fieldset" margin="normal" error={!!errorMessages.bloque}>
               <FormLabel component="legend">Horario</FormLabel>
               <RadioGroup value={formData.bloque?.id || ''} onChange={handleBloqueChange}>
-                {bloques.map((bloque) => (
+                {bloques.map((b) => (
                   <FormControlLabel
-                    key={bloque.id}
-                    value={bloque.id.toString()}
+                    key={b.id}
+                    value={normalizeId(b.id)}
                     control={<Radio />}
-                    label={`${bloque.horaInicial} - ${bloque.horaFinal}`}
+                    label={`${b.horaInicial} - ${b.horaFinal}`}
                   />
                 ))}
               </RadioGroup>
@@ -364,13 +558,16 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               <FormControlLabel
                 control={
                   <Checkbox
-                    checked={formData.estado === "ACTIVE"}
-                    onChange={(event) => handleChange({
-                      target: {
-                        name: 'estado',
-                        value: event.target.checked ? 'ACTIVE' : 'INACTIVE'
-                      }
-                    })}
+                    checked={formData.estado === 'ACTIVE'}
+                    disabled={formData.juez?.id === DEFAULT_JUEZ.id || !formData.juez?.id}
+                    onChange={(event) =>
+                      handleChange({
+                        target: {
+                          name: 'estado',
+                          value: event.target.checked ? 'ACTIVE' : 'INACTIVE',
+                        },
+                      })
+                    }
                     color="primary"
                   />
                 }
@@ -379,15 +576,28 @@ const FormSala = ({ token, onAdd, onEdit }) => {
               {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
             </FormControl>
           </Grid>
+
+          {/* ✅ NUEVO BLOQUE: SECRETARIOS */}
+          <Grid item xs={12}>
+            <FormLabel sx={{ mb: 1, display: 'block' }}>Secretarios</FormLabel>
+
+            <SecretariosTransfer
+              left={leftSecretarios}
+              right={rightSecretarios}
+              setLeft={setLeftSecretarios}
+              setRight={setRightSecretarios}
+              checked={checkedSecretarios}
+              setChecked={setCheckedSecretarios}
+            />
+
+            <FormHelperText sx={{ mt: 1 }}>
+              Los secretarios en “Asignados” quedarán vinculados a la sala 
+            </FormHelperText>
+          </Grid>
         </Grid>
       </Grid>
 
-      <ConfirmationExit
-        open={dialogOpen}
-        onClose={handleCloseDialog}
-        onConfirm={handleConfirmDelete}
-        message={dialogMessage}
-      />
+      <ConfirmationExit open={dialogOpen} onClose={handleCloseDialog} onConfirm={handleConfirmExit} message={dialogMessage} />
     </form>
   );
 };

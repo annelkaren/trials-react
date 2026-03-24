@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useContext } from 'react';
+import { useEffect, useState } from 'react';
 import JuzgadosTable from './CRUD/JuzgadosTable';
-import KeycloakConf from '../../../api/keycloakConf';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
@@ -22,15 +21,15 @@ const Juzgados = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const { getToken } = useContext(KeycloakConf);
+
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
 
   const loadJuzgados = async () => {
     setLoading(true);
-    const token = getToken();
+
     try {
-      const juzgadosData = await fetchJuzgados(token, page, rowsPerPage, '', searchQuery);
+      const juzgadosData = await fetchJuzgados(page, rowsPerPage, '', searchQuery);
       setJuzgados(juzgadosData.content);
       setPageable(juzgadosData.page);
     } catch (error) {
@@ -42,7 +41,8 @@ const Juzgados = () => {
 
   useEffect(() => {
     loadJuzgados();
-  }, [getToken, page, rowsPerPage]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, rowsPerPage]);
 
   const handleDelete = (id) => {
     setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
@@ -51,9 +51,9 @@ const Juzgados = () => {
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
+    
     try {
-      await deleteJuzgado(token, itemToDelete);
+      await deleteJuzgado(itemToDelete);
       setJuzgados(juzgados.filter(juzgado => juzgado.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'success');
     } catch (error) {
@@ -67,7 +67,7 @@ const Juzgados = () => {
     const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
 
     try {
-      await updateStatus(getToken(), item.id, nuevoEstado);
+      await updateStatus(item.id, nuevoEstado);
       showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
       loadJuzgados();
     } catch (error) {

@@ -1,7 +1,6 @@
 
-import React, { useEffect, useState, useContext } from 'react';
-import { findAll, remove } from './SedeService';
-import KeycloakConf from '../../../api/keycloakConf';
+import React, { useEffect, useState } from 'react';
+import { findAll, remove } from 'shared/services/SedeService';
 import { Box, Grid } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
@@ -20,15 +19,14 @@ const Sede = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState('');
   const [itemToDelete, setItemToDelete] = useState(null);
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
 
   const navigate = useNavigate();
   const loadList = async () => {
     setLoading(true);
-    const token = getToken();
+   
     try {
-      const data = await findAll(token, page, rowsPerPage);
+      const data = await findAll(page, rowsPerPage);
       setData(data.content);
       setPageable(data.page);
     } catch (error) {
@@ -40,7 +38,8 @@ const Sede = () => {
 
   useEffect(() => {
     loadList();
-  }, [getToken, page, rowsPerPage]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, rowsPerPage]);
 
 
   const handleDelete = (id) => {
@@ -50,9 +49,8 @@ const Sede = () => {
   };
 
   const handleConfirmDelete = async () => {
-    const token = getToken();
     try {
-      await remove(token, itemToDelete);
+      await remove(itemToDelete);
       setData(sedes.filter(sede => sede.id !== itemToDelete));
       showSnackbar("Registro eliminado con éxito", 'success', '¡Éxito!');
 

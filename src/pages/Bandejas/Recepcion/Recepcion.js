@@ -1,15 +1,13 @@
 import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../api/keycloakConf";
+import { useEffect, useState } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import {  getDocumento } from "../Entrada/BandejaService";
-import {  Link } from "react-router-dom";
+import { getDocumento, getDocumentoByMovimiento } from "shared/services/BandejaService";
+import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
-import { downloadPdf } from "../../../shared/Util";
-const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
-    const { getToken } = useContext(keycloakConf);
-    const { showSnackbar } = useSnackbar();
+import { downloadPdf } from "shared/Util";
 
+const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSave }) => {
+    const { showSnackbar } = useSnackbar();
     const style = {
         position: 'absolute',
         top: '50%',
@@ -23,8 +21,9 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     };
 
     useEffect(() => {
+
         setFormData({
-            id: data?.id || "",
+            documentoId: data?.documentoId || "",
             folio: data?.folio || "",
             expediente: data?.expediente || "",
             tipoEntrada: data?.tipoEntrada || "",
@@ -33,24 +32,29 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
             anexos: data?.anexos || [],
             observaciones: data?.observaciones || "",
             recomendaciones: data?.recomendaciones || "",
+            movimientoId: data?.movimientoId || ""
         })
     }, [data]);
 
     const [formData, setFormData] = useState({});
 
 
-    const handleSubmit = async () => {
+    const handleRecepcionIndividual = () => {
 
         const bodyData = {
-            id: formData.id,
+            expediente: formData.expediente,
+            origen: formData.origen,
+            documentoId: formData.documentoId,
             anexos: formData.anexos,
             observaciones: formData.observaciones,
             recomendaciones: formData.recomendaciones,
+            tipoEntrada: formData.tipoEntrada,
+            movimientoId: formData.movimientoId
         };
 
         onSave(bodyData);
-
-    };
+        onClose();
+    }
 
 
     const setAnexoEstado = (e, anexoId) => {
@@ -74,7 +78,15 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
 
     const handleDownloadDocumento = async () => {
         try {
-            const documento = await getDocumento(getToken(), data.id);
+            let documento;
+            if (data.documentoId) {
+                documento = await getDocumento(data.documentoId);
+            } else if (data.movimientoId) {
+                documento = await getDocumentoByMovimiento(data.movimientoId);
+            } else {
+                showSnackbar("No hay documento disponible para descargar", "warning");
+                return;
+            }
             downloadPdf(documento, 'documento.pdf');
         } catch (error) {
             console.error("Error al generar el documento:", error);
@@ -85,7 +97,12 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
     return (
         <>
             {/* Modal que contiene el contenido principal */}
-            <Modal open={onOpen} onClose={onClose} >
+            <Modal open={onOpen} onClose={onClose} onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleRecepcionIndividual();
+                }
+            }}>
                 <Box sx={style}>
                     <Box display="flex" justifyContent="space-between" alignItems="center">
                         <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
@@ -136,8 +153,8 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
                         <Grid container spacing={2} sx={{ marginTop: 4 }}>
                             <Grid item sm={6}>
                                 {formData?.anexos?.length > 0 && (<>
-                                    <Typography variant="body1">Recepción de anexos</Typography>
-                                    <Card variant="outlined">
+                                    <Typography variant="body1">Recepción de anexos: Total {formData.anexos.length}</Typography>
+                                    <Card variant="outlined" sx={{ height: "220px", overflow: "auto" }} >
                                         {formData.anexos.map((anexo) => (
                                             <Grid item xs={12} key={anexo.id} sx={{ margin: "10px" }}>
                                                 <FormControlLabel
@@ -206,11 +223,16 @@ const Recepcion = ({ item, onOpen, onClose, data, onSave }) => {
                         <Button variant="outlined" className="button-close" onClick={() => { onClose() }} >
                             Cancelar
                         </Button>
-                        <Button variant="contained" className="button-save" style={{ marginLeft: '10px' }} onClick={() => {
-                            handleSubmit();
-                        }}>
-                            Guardar
+
+                        <Button variant="outlined" className="button-close" sx={{ ml: 2 }} onClick={() => devolverCorrespondencia()}
+                        >
+                            Devolver
                         </Button>
+
+                        <Button variant="outlined" className="button-save" sx={{ ml: 2 }} onClick={() => handleRecepcionIndividual()} >
+                            Recibir
+                        </Button>
+
                     </Box>
                 </Box>
 

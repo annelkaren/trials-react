@@ -1,14 +1,15 @@
 import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
 import { useState, useRef } from "react";
-import { createDocument } from "./DigitalizacionService";
+import { createDocument } from "shared/services/DigitalizacionService";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
 import Acciones from "../../../../../components/Acciones/Acciones";
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 
-const Digitalizacion = ({ registro, token, onClose }) => { 
+const Digitalizacion = ({ registro,  onClose }) => { 
+  
   const [formData, setFormData] = useState({
-    id: registro?.id || '',
+    id: registro?.documentoId || '',
     folio: registro?.folio || '',
     expediente: registro?.expediente || '',
     tipo: registro?.tipoEntrada || '',
@@ -30,9 +31,9 @@ const Digitalizacion = ({ registro, token, onClose }) => {
     let dataSend = new FormData();
     
     dataSend.append("file", formData.file);
-
-    try {
-      await createDocument(token, dataSend, formData.id);
+    
+    try {     
+      await createDocument(dataSend, formData.id);
       showSnackbar('Registro guardado con éxito', 'success');
       onClose(); // Cierra el componente al guardar
     } catch (error) {

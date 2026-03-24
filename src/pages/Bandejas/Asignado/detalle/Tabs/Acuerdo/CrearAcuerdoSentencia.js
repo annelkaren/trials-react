@@ -1,5 +1,5 @@
-import { useContext, useEffect, useState } from "react";
-import keycloakConf from "../../../../../../api/keycloakConf";
+import { useEffect, useState } from "react";
+
 import Acciones from "../../../../../../components/Acciones/Acciones";
 import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../../../../components/Alert/ValidationRequired/validationRequired";
@@ -9,12 +9,13 @@ import General from "./Tabs/General";
 import AcuerdoSentenciaTab from "./Tabs/AcuerdoSentenciaTab";
 import { useNavigate, useLocation } from "react-router-dom";
 import { crearAcuerdo, fetchActualizarAcuerdo, fetchActualizarSentencia, crearSentencia, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchPublicarSentencia, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
+import { fetchExpedienteDetalle } from "../../../../../../shared/services/CarpetaService";
 
 const CrearAcuerdo = () => {
 
-    const { getToken } = useContext(keycloakConf);
     const location = useLocation();
     const { item, isSentencia, data, isDisabled  } = location.state || {};
+    const returnFrom = location.state?.from || "/api/bandeja/asignados";
     
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
@@ -55,7 +56,7 @@ const CrearAcuerdo = () => {
     useEffect(() => {
         // Cargar etapas procesales
         loadData({
-            fetchFunction: () => fetchEtapasProcesaes(getToken(), tipoJuicio),
+            fetchFunction: () => fetchEtapasProcesaes(tipoJuicio),
             setFieldState: setEtapasProcesales,
             typeData: "Etapas procesales"
         });
@@ -63,14 +64,14 @@ const CrearAcuerdo = () => {
         if (!isSentencia) {
             // Cargar rubros
             loadData({
-                fetchFunction: () => fetchRubrosAutoComplete(getToken(), 0, 200, item.carpetaId, ""),
+                fetchFunction: () => fetchRubrosAutoComplete(0, 1000, item.carpetaId, ""),
                 setFieldState: setRubros,
                 typeData: "Rubros"
             });
     
             // Cargar tipos de acuerdos
             loadData({
-                fetchFunction: () => fetchTipoAcuerdos(getToken(), item.carpetaId),
+                fetchFunction: () => fetchTipoAcuerdos(item.carpetaId),
                 setFieldState: setTiposAcuerdos,
                 typeData: "Tipos de acuerdos"
             });
@@ -102,13 +103,13 @@ const CrearAcuerdo = () => {
 
 
     const loadPromociones = async () => {        
-        const token = getToken();
+       
         let documentoId = formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId ?  formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId : null;
         let tipoDocumento = isSentencia ? "SENTENCIA" : "ACUERDO";
 
         try {
             
-            let promociones = formdata.general.promocionesRelacionadas.length > 0 ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(token, item.carpetaId, documentoId, tipoDocumento);
+            let promociones = formdata.general.promocionesRelacionadas.length > 0 ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(item.carpetaId, documentoId, tipoDocumento);
 
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
 
@@ -124,6 +125,66 @@ const CrearAcuerdo = () => {
         } catch (error) {
             console.log("Ha ocurrido un error: ", error);
 
+        }
+    }
+
+    const validarDetalleExpedienteAntesDePublicar = async () => {
+        try {
+            const detalle = await fetchExpedienteDetalle(item.carpetaId);
+
+            if (typeof detalle?.detalleCompleto === "boolean") {
+                if (!detalle.detalleCompleto) {
+                    showSnackbar("No es posible publicar el acuerdo: primero llena los detalles del expediente.", "error");
+                    return false;
+                }
+                return true;
+            }
+
+            const camposDetalle = [
+                "asunto",
+                "observaciones",
+                "promovente",
+                "numeroCarpetaInvestigacion",
+                "numeroOficio",
+                "lugarHecho",
+                "fechaHecho",
+                "cantidadPrincipal",
+                "moneda",
+                "numeroHijos",
+                "numeroHijosMenoresEdad",
+                "actaMatrimonio",
+                "lugarRegistroMatrimonio",
+                "entidad",
+                "municipio",
+                "localidad",
+                "fechaRegistro",
+                "horaFormal",
+                "horaMaterial",
+                "lugarDisposicion",
+                "presentacionImputado",
+                "solicitudAudiencia",
+                "fechaPresentacionImputado",
+                "tipoJuicioHijoId",
+                "cujus",
+                "fechaEjecutoria"
+            ];
+
+            const tieneDetalle = camposDetalle.some((campo) => {
+                const valor = detalle?.[campo];
+                if (valor === null || valor === undefined) return false;
+                if (typeof valor === "string") return valor.trim().length > 0;
+                return true;
+            });
+
+            if (!tieneDetalle) {
+                showSnackbar("No es posible publicar el acuerdo: primero llena los detalles del expediente.", "error");
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            showSnackbar("No es posible publicar el acuerdo: primero llena los detalles del expediente.", "error");
+            return false;
         }
     }
 
@@ -157,18 +218,21 @@ const CrearAcuerdo = () => {
 
             let response;
             if (publicar) {
-               
-                response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(getToken(), dataSend);
+                if (isAcuerdo) {
+                    const puedePublicar = await validarDetalleExpedienteAntesDePublicar();
+                    if (!puedePublicar) return;
+                }
+                response = await (isAcuerdo ? fetchPublicarAcuerdo : fetchPublicarSentencia)(dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} publicada con éxito`);
                 navigate('/api/bandeja/expediente', {
-                    state: { item: item, tabnav: 2 }
+                    state: { carpetaId: item?.carpetaId, tabnav: 2, from: returnFrom }
                 })
 
             } else if (isAcuerdo ? formdata.acuerdo.acuerdoId : formdata.acuerdo.sentenciaId) {
-                response = await (isAcuerdo ? fetchActualizarAcuerdo : fetchActualizarSentencia)(getToken(), dataSend);
+                response = await (isAcuerdo ? fetchActualizarAcuerdo : fetchActualizarSentencia)(dataSend);
                 handleSuccess(`${isAcuerdo ? 'Acuerdo' : 'Sentencia'} actualizada con éxito`);
             } else {
-                response = await (isAcuerdo ? crearAcuerdo : crearSentencia)(getToken(), dataSend);
+                response = await (isAcuerdo ? crearAcuerdo : crearSentencia)(dataSend);
                 setFormData((prevState) => ({
                     ...prevState,
                     acuerdo: {
@@ -262,7 +326,7 @@ const CrearAcuerdo = () => {
             })
         }else{
             navigate('/api/bandeja/expediente', {
-                state: { item: item, tabnav: 2 }
+                state: { carpetaId: item?.carpetaId, tabnav: 2, from: returnFrom }
             })
         }
     }

@@ -31,7 +31,8 @@ const validCombinations = {
     "tieneSeniasParticulares",
     "grupoEtnico",
     "datosPrivados",
-    "documentoIdentificacion"
+    "documentoIdentificacion",
+    "posicionTrabajo"
   ], 
   "Actor_moral": [
     "razonSocial",

@@ -1,10 +1,10 @@
-import React, { useState, useContext, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
-import { addDocumento, getSello } from "../DemandaService";
-import KeycloakConf from "../../../../api/keycloakConf";
+import { addDocumento, getSello } from "../../../../shared/services/DemandaService";
+
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNames, allowSpecialCharacters, onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
+import { onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
@@ -38,7 +38,6 @@ export default function FormDemanda({
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
-  const { getToken } = useContext(KeycloakConf);
   const [modalOpen, setModalOpen] = useState(false);
   const [razonEdicion, setRazonEdicion] = useState("");
   const [isEditAnexos, setIsEditAnexos] = useState(false);
@@ -48,6 +47,7 @@ export default function FormDemanda({
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
   const [demandadoFisica, setDemandadoFisica] = useState(initialDemandadoFisica);
   const [demandadoMoral, setDemandadoMoral] = useState(initialDemandadoMoral);
+  const [previewAnexos, setPreviewAnexos] = useState([]);
 
   const [errors, setErrors] = useState({});
   const handleActorToggleChange = (event, newValue) => {
@@ -155,16 +155,19 @@ export default function FormDemanda({
     }
   };
   const handleAddAnexo = () => {
-    setAnexos([...anexos, ""]);
+    if (anexos.length === 0 || isEditable) {
+      setAnexos([...anexos, ""]);
 
-    setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[anexos.length];
-      if (lastAnexoRef) lastAnexoRef.focus();
-    }, 0);
+      setTimeout(() => {
+        const lastAnexoRef = anexoRefs.current[anexos.length];
+        if (lastAnexoRef) lastAnexoRef.focus();
+      }, 0);
+    }
+
   };
 
   const handleAnexoChange = (index, value) => {
-    const newValue = onlyAlphaNumericSpace(value);
+    const newValue = value;
     const newAnexos = [...anexos];
     newAnexos[index] = newValue;
     setAnexos(newAnexos);
@@ -172,19 +175,25 @@ export default function FormDemanda({
     const newAnexosErrors = [...anexosErrors];
     newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
     setAnexosErrors(newAnexosErrors);
+
+
   };
+
+  const handlePreviewAnexos = () => {
+    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
+    setPreviewAnexos(prevAnexos);
+
+  }
 
   const fieldsMap = {
     nombreActor: onlyNames,
     apellidoPaternoActor: onlyNames,
     apellidoMaternoActor: onlyNames,
     pseudonimoActor: onlyNames,
-    nombreActorMoral: allowSpecialCharacters,
     nombreDemandado: onlyNames,
     apellidoPaternoDemandado: onlyNames,
     apellidoMaternoDemandado: onlyNames,
-    pseudonimoDemandado: onlyNames,
-    nombreDemandadoMoral: allowSpecialCharacters,
+    pseudonimoDemandado: onlyNames
   };
 
   const handleInputChange = (e, setStateFunction) => {
@@ -314,22 +323,20 @@ export default function FormDemanda({
   };
 
   const handleConfirm = async () => {
-    const token = await getToken();
-
     // Transformar los datos al formato deseado
     const nuevoDocumento = {
       actor: crearActor(actorTab, actorFisica, actorMoral),
       demandado: crearDemandado(demandadoTab, demandadoFisica, demandadoMoral),
-      anexos: anexos,
+      anexos: previewAnexos,
       tipoJuicioId: tipoDemandaSeleccionada.juicioId,
     };
 
     try {
-      let documento = await addDocumento(token, nuevoDocumento);
+      let documento = await addDocumento( nuevoDocumento);
 
       navigate("/api/workflow/demanda");
       showSnackbar("Demanda generada con éxito", "success");
-      const sello = await getSello(token, documento.id);
+      const sello = await getSello(documento.id);
       var blob = new Blob([sello], { type: "application/pdf" });
       let link = document.createElement("a");
       link.href = window.URL.createObjectURL(blob);
@@ -360,16 +367,14 @@ export default function FormDemanda({
   const handleRemoveAnexo = (index) => {
     const newAnexos = anexos.filter((_, i) => i !== index);
     setAnexos(newAnexos);
+    setPreviewAnexos(newAnexos);
   };
 
   const formulario = () => {
     return <>
-
-
       <Grid className="box-sombra">
 
-        {isEditable && (<Breadcrumbs istitulo="true" className="title2" />)}
-
+       
 
         {!isEditable && (selectCambioDemanda?.())}
 
@@ -379,20 +384,23 @@ export default function FormDemanda({
               <Grid item xs={12} sm={1}>
                 <Typography>Actor: </Typography>
               </Grid>
+             
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    disabled={isPreviewDemanda}
+                    value={actorTab}
+                    color="primary"
+                    disa={isPreviewDemanda}
+                    exclusive
+                    onChange={handleActorToggleChange}
+                    fullWidth
+                  >
+                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
+                </Grid>
+            
 
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={actorTab}
-                  color="primary"
-                  disabled={isPreviewDemanda}
-                  exclusive
-                  onChange={handleActorToggleChange}
-                  fullWidth
-                >
-                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
             </Grid>
 
             {/* FORM ACTOR */}
@@ -414,19 +422,24 @@ export default function FormDemanda({
                 <Typography>Demandado: </Typography>
               </Grid>
 
-              <Grid item xs={4} mb={2} ml={7}>
-                <ToggleButtonGroup
-                  value={demandadoTab}
-                  color="primary"
-                  exclusive
-                  onChange={handleDemandadoTabChange}
-                  disabled={isPreviewDemanda}
-                  fullWidth
-                >
-                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                </ToggleButtonGroup>
-              </Grid>
+             
+                <Grid item xs={4} mb={2} ml={7}>
+                  <ToggleButtonGroup
+                    disabled={isPreviewDemanda}
+                    value={demandadoTab}
+                    color="primary"
+                    exclusive
+                    onChange={handleDemandadoTabChange}
+                    fullWidth
+                  >
+                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                  </ToggleButtonGroup>
+                </Grid>
+            
+
+
+
             </Grid>
 
             <Demandado
@@ -500,7 +513,27 @@ export default function FormDemanda({
                 anexosErrors={anexosErrors}
                 anexoRefs={anexoRefs}
                 isPreviewDemanda={isPreviewDemanda}
+                handlePreviewAnexos={handlePreviewAnexos}
+                isEditable={isEditable}
               />
+
+              {!isEditable && anexos.length > 0 && (
+                <Grid item xs >
+                  <p>Anexos precargados:</p>
+                  {previewAnexos.map((item, index) => (
+                    <TextField
+                      sx={{ mt: 2 }}
+                      label={`Anexo ${index + 1}`}
+                      fullWidth
+                      InputProps={{
+                        readOnly: true,
+                      }}
+                      value={item}
+                    />
+                  ))}
+
+                </Grid>
+              )}
 
 
             </Grid>

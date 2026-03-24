@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import {
   TextField,
   Button,
@@ -14,7 +14,7 @@ import {
 import GenericModal from '../../../../../components/Modal/Modal';
 import { addMateria, updateMateria } from '../../MateriasService';
 
-const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
+const FormMateria = ({ onAddMateria, materiaToEdit, onEdit }) => {
   const [materia, setMateria] = useState({
     id: '',
     nombre: '',
@@ -98,12 +98,12 @@ const FormMateria = ({ token, onAddMateria, materiaToEdit, onEdit }) => {
 
     try {
       if (materia.id) {
-        await updateMateria(token, { ...materiaData, id: materia.id });
+        await updateMateria({ ...materiaData, id: materia.id });
         if (onEdit) {
           onEdit(); // Llama a la función para actualizar la lista (fuerza la recarga)
         }
       } else {
-        await addMateria(token, materiaData);
+        await addMateria(materiaData);
         if (onAddMateria) {
           onAddMateria(); // Actualiza la lista en caso de una nueva materia
         }

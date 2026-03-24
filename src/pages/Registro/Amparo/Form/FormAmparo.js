@@ -1,9 +1,7 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  TextField,Divider,Radio,RadioGroup,
-  FormHelperText,FormControl,Typography,Grid,
-  Select,Box,FormControlLabel,FormLabel,
-  MenuItem,InputLabel
+  TextField, Divider, Radio, RadioGroup, FormHelperText, FormControl, Typography, Grid,
+  Box, FormControlLabel, FormLabel, Autocomplete
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 
@@ -11,60 +9,111 @@ export default function FormAmparo({
   carpeta,
   formAmparoData,
   setFormAmparoData,
-  tribunales,
-  salas,
+  tribunalesFederales,
+  tribunalesColegiados,
   sentidoAmparo,
   sentidoImpugnacion,
   handleRadioTipoAmparo,
   errorMessages,
 }) {
   const location = useLocation();
-  const [tipoAmparo, setTipoAmparo] = useState({tipoAmparo: ''});
+  const [tipoAmparo, setTipoAmparo] = useState({ tipoAmparo: '' });
   const [numeroAmparo, setNumeroAmparo] = useState([]);
   const [listTribunales, setListTribunales] = useState([]);
-  const [tribunalSelect, setTribunalSelect] = useState();
+  const [tribunalSelect, setTribunalSelect] = useState("");
   const [errorFechaTermino, setErrorFechaTermino] = useState("");
   const [errorfechaPresentacion, setErrorFechaPresentacion] = useState("");
-
-
   const { isEdit } = location.state || {};
-  
+
+  useEffect(() => {
+    if (isEdit) return;
+    if (formAmparoData.fechaPresentacion) return;
+
+    const today = new Date().toISOString().split("T")[0];
+    setFormAmparoData((prevData) => ({
+      ...prevData,
+      fechaPresentacion: today,
+    }));
+  }, [isEdit, formAmparoData.fechaPresentacion, setFormAmparoData]);
+
+  useEffect(() => {
+    if (isEdit && formAmparoData.tipoAmparo) {
+      handleRadioTipoAmparo(
+        { carpetaId: carpeta.idCarpeta, clavePieza: formAmparoData.tipoAmparo },
+        setNumeroAmparo
+      );
+    }
+  }, [isEdit, formAmparoData.tipoAmparo]);
+
+  useEffect(() => {
+    if (formAmparoData.tipoAmparo === "AD") {
+      setListTribunales(tribunalesFederales || []);
+      return;
+    }
+
+    if (formAmparoData.tipoAmparo === "AM") {
+      setListTribunales(tribunalesColegiados || []);
+      return;
+    }
+
+    setListTribunales([]);
+  }, [formAmparoData.tipoAmparo, tribunalesFederales, tribunalesColegiados]);
+
+  useEffect(() => {
+    if (formAmparoData.tipoAmparo === "AD") {
+      setTribunalSelect(formAmparoData.tribunalId || "");
+      return;
+    }
+
+    if (formAmparoData.tipoAmparo === "AM") {
+      setTribunalSelect(formAmparoData.salaId || "");
+      return;
+    }
+
+    setTribunalSelect("");
+  }, [formAmparoData.tipoAmparo, formAmparoData.tribunalId, formAmparoData.salaId]);
+
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
-    if (name === 'tipoAmparo'){
-      
+
+
+    if (name === 'tipoAmparo') {
+
       setTipoAmparo({ tipoAmparo: event.target.value });
-      handleRadioTipoAmparo({carpetaId: carpeta.idCarpeta, clavePieza: value}, setNumeroAmparo);
-      
+      handleRadioTipoAmparo({ carpetaId: carpeta.idCarpeta, clavePieza: value }, setNumeroAmparo);
+
       setListTribunales([]);
       setTribunalSelect('');
-      
-      if (value==='AD'){
-        setListTribunales(tribunales);
+
+      if (value === 'AD') {
+        setListTribunales(tribunalesFederales);
       }
 
-      if (value==='AM'){
-        setListTribunales(salas);
+      if (value === 'AM') {
+        setListTribunales(tribunalesColegiados);
       }
-      
-      
+
+
       setFormAmparoData((prevData) => ({
         ...prevData,
         tipoAmparo: value,
+        tribunalId: null,
+        salaId: null,
         impugnacion: null,
         sentidoAmparo: '',
         sentidoImpugnacion: '',
       }));
     }
 
-    if (name === 'fechaPresentacion'){
+    if (name === 'fechaPresentacion') {
       const fechaTermino = new Date(formAmparoData.fechaTermino);
       const fechaPresentacion = new Date(value);
       if (fechaPresentacion > fechaTermino) {
         setErrorFechaPresentacion("La fecha de presentación no puede ser posterior a la de término.");
       } else {
-        setErrorFechaPresentacion(""); // Limpiar el error si es válido
+        setErrorFechaPresentacion("");
         setFormAmparoData((prevData) => ({
           ...prevData,
           fechaPresentacion: value,
@@ -75,12 +124,11 @@ export default function FormAmparo({
     if (name === "fechaTermino") {
       const fechaPresentacion = new Date(formAmparoData.fechaPresentacion);
       const fechaTermino = new Date(value);
-  
-      // Verificar que la fecha término no sea menor que la fecha presentación
+
       if (fechaTermino < fechaPresentacion) {
         setErrorFechaTermino("La fecha de término no puede ser anterior a la de presentación.");
       } else {
-        setErrorFechaTermino(""); // Limpiar el error si es válido
+        setErrorFechaTermino("");
         setFormAmparoData((prevData) => ({
           ...prevData,
           fechaTermino: value,
@@ -88,24 +136,26 @@ export default function FormAmparo({
       }
     }
 
-    if (name === 'impugnacion'){
+    if (name === 'impugnacion') {
       setFormAmparoData((prevData) => ({
         ...prevData,
-       impugnacion: value
+        impugnacion: value
       }));
 
-      if (value === '0'){
+      if (value === '0') {
         setFormAmparoData((prevData) => ({
           ...prevData,
-         sentidoImpugnacion: ''
+          sentidoImpugnacion: ''
         }));
       }
     }
 
-    if (name === 'tribunal'){
+    if (name === 'tribunal') {
       setTribunalSelect(value);
 
-      if (tipoAmparo.tipoAmparo === 'AD'){
+      const tipoAmparoActual = tipoAmparo.tipoAmparo || formAmparoData.tipoAmparo;
+
+      if (tipoAmparoActual === 'AD') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: null,
@@ -113,7 +163,7 @@ export default function FormAmparo({
         }));
       }
 
-      if (tipoAmparo.tipoAmparo === 'AM'){
+      if (tipoAmparoActual === 'AM') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: value,
@@ -122,60 +172,64 @@ export default function FormAmparo({
       }
     }
 
-    if (name === 'sentidoAmparo'){
+    if (name === 'sentidoAmparo') {
       setFormAmparoData((prevData) => ({
         ...prevData,
         sentidoAmparo: value
       }));
     }
 
-    if (name === 'sentidoImpugnacion'){
+    if (name === 'sentidoImpugnacion') {
       setFormAmparoData((prevData) => ({
         ...prevData,
-       sentidoImpugnacion: value
+        sentidoImpugnacion: value
       }));
     }
-    
   };
 
-  const todayDefault = () => {
-    const today = new Date().toISOString().split('T')[0]; 
-    setFormAmparoData((prevData) => ({
-      ...prevData,
-     fechaPresentacion: today
-    }));
-  }
-  useEffect(() => {  
-    if (isEdit && formAmparoData.tipoAmparo) {
-      handleRadioTipoAmparo(
-        { carpetaId: carpeta.idCarpeta, clavePieza: formAmparoData.tipoAmparo },
-        setNumeroAmparo
-      );
-    }
-  }, [isEdit, formAmparoData.tipoAmparo]); 
-
-  useEffect(() => {
-   todayDefault();
-    if (formAmparoData.tipoAmparo){
-      setListTribunales(tribunales);
-    }
-
-    if (formAmparoData.tipoAmparo){
-      setListTribunales(salas);
-    }
-    if (formAmparoData.tribunalId) {
-      setTribunalSelect(formAmparoData.tribunalId);
-    } else if (formAmparoData.salaId) {
-      setTribunalSelect(formAmparoData.salaId);
-    }
-  }, [formAmparoData.tribunalId, formAmparoData.salaId]);
-
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
+    const { value } = e.target;
 
     setFormAmparoData((prevData) => ({
       ...prevData,
       quejoso: value
+    }));
+  }
+
+  const handleTribunalChange = (event, selectedOption) => {
+    const value = selectedOption?.id || '';
+    setTribunalSelect(value);
+
+    const tipoAmparoActual = tipoAmparo.tipoAmparo || formAmparoData.tipoAmparo;
+
+    if (tipoAmparoActual === 'AD') {
+      setFormAmparoData((prevData) => ({
+        ...prevData,
+        salaId: null,
+        tribunalId: value
+      }));
+    }
+
+    if (tipoAmparoActual === 'AM') {
+      setFormAmparoData((prevData) => ({
+        ...prevData,
+        salaId: value,
+        tribunalId: null
+      }));
+    }
+  }
+
+  const handleSentidoAmparoChange = (event, selectedOption) => {
+    setFormAmparoData((prevData) => ({
+      ...prevData,
+      sentidoAmparo: selectedOption?.clave || ''
+    }));
+  }
+
+  const handleSentidoImpugnacionChange = (event, selectedOption) => {
+    setFormAmparoData((prevData) => ({
+      ...prevData,
+      sentidoImpugnacion: selectedOption?.clave || ''
     }));
   }
 
@@ -230,7 +284,7 @@ export default function FormAmparo({
                 )}
               </FormControl>
             </Box>
-            
+
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -239,12 +293,12 @@ export default function FormAmparo({
                 variant="outlined"
               >
                 <TextField
-                name="numero-amparo"
-                label="Número"
-                variant="outlined"
-                fullWidth
-                value={numeroAmparo}
-                disabled
+                  name="numero-amparo"
+                  label="Número"
+                  variant="outlined"
+                  fullWidth
+                  value={numeroAmparo}
+                  InputProps={ {  readOnly:true } }
                 />
               </FormControl>
             </Box>
@@ -266,25 +320,23 @@ export default function FormAmparo({
                   <FormHelperText>{errorMessages.fechaPresentacion}</FormHelperText>
                 )}
                 {errorfechaPresentacion && (
-  <FormHelperText error>{errorfechaPresentacion}</FormHelperText>
-)}
+                  <FormHelperText error>{errorfechaPresentacion}</FormHelperText>
+                )}
               </Grid>
               <Grid item>
-              <TextField
-  label="Fecha término"
-  name="fechaTermino"
-  fullWidth
-  type="date"
-  InputLabelProps={{ shrink: true }}
-  error={!!errorFechaTermino} // Si hay un error, el campo se marca como error
-  value={formAmparoData.fechaTermino}
-  onChange={handleChange}
-/>
-{errorFechaTermino && (
-  <FormHelperText error>{errorFechaTermino}</FormHelperText>
-)}
-
-
+                <TextField
+                  label="Fecha término"
+                  name="fechaTermino"
+                  fullWidth
+                  type="date"
+                  InputLabelProps={{ shrink: true }}
+                  error={!!errorFechaTermino}
+                  value={formAmparoData.fechaTermino}
+                  onChange={handleChange}
+                />
+                {errorFechaTermino && (
+                  <FormHelperText error>{errorFechaTermino}</FormHelperText>
+                )}
               </Grid>
             </Grid>
           </Grid>
@@ -318,13 +370,13 @@ export default function FormAmparo({
         <Grid container spacing={2} sx={{ mt: 2 }}>
           <Grid item xs={12} sm={6} md={3}>
             <TextField
-                label="Quejoso: "
-                name="quejoso"
-                fullWidth
-                InputLabelProps={{ shrink: true }}
-                error={errorMessages.quejoso}
-                value={formAmparoData.quejoso}
-                onChange={(e) => handleInputChange(e)}
+              label="Quejoso: "
+              name="quejoso"
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+              error={errorMessages.quejoso}
+              value={formAmparoData.quejoso}
+              onChange={(e) => handleInputChange(e)}
             />
             {errorMessages.quejoso && (
               <FormHelperText>{errorMessages.quejoso}</FormHelperText>
@@ -332,65 +384,63 @@ export default function FormAmparo({
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth variant="outlined">
-              <InputLabel id="select-tribunal-label">Tribunal</InputLabel>
-              <Select
-                  labelId="select-tribunal-label"
-                  name="tribunal"
-                  value={tribunalSelect || ''}
-                  onChange={handleChange}
-                  label="Tribunal"
-                  error={!!errorMessages.tribunal}
-                  required
-              >
-                  {listTribunales.map((tribunal) => (
-                      <MenuItem key={tribunal.id} value={tribunal.id}>
-                          {tribunal.nombre}
-                      </MenuItem>
-                  ))}
-              </Select>
-              <FormHelperText >{errorMessages.tribunal || ''}</FormHelperText>
+              <Autocomplete
+                options={listTribunales || []}
+                getOptionLabel={(option) => option?.nombre || ''}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                value={listTribunales.find((tribunal) => tribunal.id === tribunalSelect) || null}
+                onChange={handleTribunalChange}
+                name="tribunal-autocomplete"
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Tribunal"
+                    error={!!errorMessages.tribunal}
+                    required
+                  />
+                )}
+              />
+              <FormHelperText>{errorMessages.tribunal || ''}</FormHelperText>
             </FormControl>
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth variant="outlined">
-              <InputLabel id="select-sentido-amapro-label">Sentido de amparo</InputLabel>
-              <Select
-                    labelId="select-sentido-amparo-label"
-                    name="sentidoAmparo"
-                    value={formAmparoData?.sentidoAmparo|| ''}
-                    onChange={handleChange}
+              <Autocomplete
+                options={sentidoAmparo || []}
+                getOptionLabel={(option) => option?.etiqueta || ''}
+                isOptionEqualToValue={(option, value) => option?.clave === value?.clave}
+                value={sentidoAmparo.find((e) => e.clave === formAmparoData?.sentidoAmparo) || null}
+                onChange={handleSentidoAmparoChange}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
                     label="Sentido de amparo"
                     error={!!errorMessages.sentidoAmparo}
                     required
-                >
-                    {sentidoAmparo.map((e) => (
-                        <MenuItem key={e.clave} value={e.clave}>
-                            {e.etiqueta}
-                        </MenuItem>
-                    ))}
-              </Select>
-              <FormHelperText >{errorMessages.sentidoAmparo || ''}</FormHelperText>
+                  />
+                )}
+              />
+              <FormHelperText>{errorMessages.sentidoAmparo || ''}</FormHelperText>
             </FormControl>
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
             <FormControl fullWidth variant="outlined">
-              <InputLabel id="select-sentido-impugnacion-label">Sentido de la impugnación</InputLabel>
-              <Select
-                    labelId="select-sentido-impugnacion-label"
-                    name="sentidoImpugnacion"
-                    value={formAmparoData?.sentidoImpugnacion|| ''}
-                    onChange={handleChange}
+              <Autocomplete
+                options={sentidoImpugnacion || []}
+                getOptionLabel={(option) => option?.etiqueta || ''}
+                isOptionEqualToValue={(option, value) => option?.clave === value?.clave}
+                value={sentidoImpugnacion.find((e) => e.clave === formAmparoData?.sentidoImpugnacion) || null}
+                onChange={handleSentidoImpugnacionChange}
+                disabled={formAmparoData.impugnacion === '0'}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
                     label="Sentido de la impugnación"
                     error={!!errorMessages.sentidoImpugnacion}
-                    disabled={formAmparoData.impugnacion==='0'}
-                    required={formAmparoData.impugnacion==='1'}
-                >
-                    {sentidoImpugnacion.map((e) => (
-                        <MenuItem key={e.clave} value={e.clave}>
-                            {e.etiqueta}
-                        </MenuItem>
-                    ))}
-                </Select>
+                    required={formAmparoData.impugnacion === '1'}
+                  />
+                )}
+              />
               <FormHelperText>{errorMessages.sentidoImpugnacion || ''}</FormHelperText>
             </FormControl>
           </Grid>

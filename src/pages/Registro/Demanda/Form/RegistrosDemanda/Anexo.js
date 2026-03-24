@@ -1,4 +1,3 @@
-import React from 'react';
 import { Grid, TextField, IconButton, Box, Button } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
@@ -10,7 +9,9 @@ const Anexo = ({
   handleAddAnexo,
   anexosErrors,
   anexoRefs,
-  isPreviewDemanda
+  isPreviewDemanda,
+  handlePreviewAnexos,
+  isEditable
 }) => {
   return (
     <Grid item xs={10} mb={2} ml={7}>
@@ -18,11 +19,14 @@ const Anexo = ({
         <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
           <Grid item xs>
             <TextField
-              label={`Anexo ${index + 1}`}
+              label={`Anexos`}
               fullWidth
-              disabled={isPreviewDemanda}
+               InputProps={{
+                  readOnly: isPreviewDemanda,
+                }}
               value={anexo}
               onChange={(e) => handleAnexoChange(index, e.target.value)}
+              onBlur={handlePreviewAnexos}
               inputRef={(el) => (anexoRefs.current[index] = el)}
               helperText={
                 anexosErrors[index] &&
@@ -34,6 +38,10 @@ const Anexo = ({
                 },
               }}
             />
+            {!isEditable && (
+              <p>Separe los anexos por una ',' y asegurese de verificar que se estan registrando correctamente en la parte inferior.</p>
+            )}
+
           </Grid>
 
           {!isPreviewDemanda && (
@@ -43,6 +51,7 @@ const Anexo = ({
               </IconButton>
             </Grid>
           )}
+
 
 
         </Grid>

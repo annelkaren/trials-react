@@ -1,25 +1,39 @@
-import React, { useState, useEffect, useContext } from "react";
-import { Button, Box, Grid, Divider, Typography } from "@mui/material";
-import { fetchExpedienteDetalle, updateDetalleExpediente } from "../../../../../../shared/services/CarpetaService";
+import React, { useState, useEffect } from "react";
+import { Box, Grid, Divider } from "@mui/material";
+import {
+  fetchExpedienteDetalle,
+  fetchInfoExpediente,
+  updateDetalleExpediente,
+} from "../../../../../../shared/services/CarpetaService";
 import { fetchTipoJuicioByTipoJuicioId } from "../../../../../../shared/services/TipoJuicioService";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import KeycloakConf from '../../../../../../api/keycloakConf';
-import DetalleLaboral from './Detalle/Laboral';
-import DetalleMercantilCivil from './Detalle/MercantilCivil';
-import DetalleFamiliar from './Detalle/Familiar';
-import DetalleFamiliarOralidad from './Detalle/FamiliarOralidad';
-import DetallePenal from './Detalle/Penal';
-import DetallePenalOralidad from './Detalle/PenalOralidad';
-import DetalleExhorto from './Detalle/Exhorto';
+import { useItem } from "../../../../../../components/ItemProvider/ItemContext";
+import { isOralSystem, normalizeMateria } from "../../../../../../shared/JuicioResolver";
+
+import DetalleLaboral from "./Detalle/Laboral";
+import DetalleMercantilCivil from "./Detalle/MercantilCivil";
+import DetalleFamiliar from "./Detalle/Familiar";
+import DetalleFamiliarOralidad from "./Detalle/FamiliarOralidad";
+import DetallePenal from "./Detalle/Penal";
+import DetallePenalOralidad from "./Detalle/PenalOralidad";
+import DetalleExhorto from "./Detalle/Exhorto";
+import Acciones from "components/Acciones/Acciones";
 
 const DetalleExpediente = () => {
   const navigate = useNavigate();
-  const { getToken } = useContext(KeycloakConf);
-  const token = getToken(); 
   const location = useLocation();
-  const { item, general, isConsulta } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
+  const { item: itemFromContext } = useItem();
+  const {
+    item: itemFromState,
+    general: generalFromState,
+    isConsulta = false,
+    from,
+  } = location.state || {};
+  const item = itemFromState || itemFromContext;
   const { showSnackbar } = useSnackbar();
+  console.log(location.state);
+
 
   const [formData, setFormData] = useState({
     determinacion: "",
@@ -55,127 +69,182 @@ const DetalleExpediente = () => {
     domicilioAcreedor: "",
     domicilioFamiliar: "",
     domicilioDemandado: "",
-    domicilioMenorEdad: ""
+    domicilioMenorEdad: "",
   });
 
   const [tiposJuicio, setTiposJuicio] = useState([]);
   const [tipoMateria, setTipoMateria] = useState("default");
   const [tipoSistema, setTipoSistema] = useState("");
-  const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
+  const [general, setGeneral] = useState(generalFromState || null);
 
   const renderFields = () => {
     switch (tipoMateria) {
-      case 'penal':
-      case 'justicia para adolescentes':
-        if (tipoSistema === 'oral') 
-          return <DetallePenalOralidad formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
-        return <DetallePenal formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
-      case 'laboral':
-        return <DetalleLaboral formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
-      case 'mercantil':
-        return <DetalleMercantilCivil formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
-      case 'familiar':
-        if (tipoSistema === 'oral') 
-          return <DetalleFamiliarOralidad formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
-        return <DetalleFamiliar formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
-      case 'civil':
-        return <DetalleMercantilCivil formData={formData} setFormData={setFormData} general={general} tiposJuicio={tiposJuicio} isConsulta={isConsulta}/>;
-      case 'exhorto':
-        return <DetalleExhorto formData={formData} setFormData={setFormData} general={general} isConsulta={isConsulta}/>;
-      case 'default':
-        return <></>;
+      case "penal":
+      case "justicia para adolescentes":
+        if (tipoSistema === "oral") {
+          return (
+            <DetallePenalOralidad
+              formData={formData}
+              setFormData={setFormData}
+              general={general}
+              tiposJuicio={tiposJuicio}
+              isConsulta={isConsulta}
+            />
+          );
+        }
+        return (
+          <DetallePenal
+            formData={formData}
+            setFormData={setFormData}
+            general={general}
+            tiposJuicio={tiposJuicio}
+            isConsulta={isConsulta}
+          />
+        );
+      case "laboral":
+        return (
+          <DetalleLaboral
+            formData={formData}
+            setFormData={setFormData}
+            general={general}
+            tiposJuicio={tiposJuicio}
+            isConsulta={isConsulta}
+          />
+        );
+      case "mercantil":
+      case "civil":
+        return (
+          <DetalleMercantilCivil
+            formData={formData}
+            setFormData={setFormData}
+            general={general}
+            tiposJuicio={tiposJuicio}
+            isConsulta={isConsulta}
+          />
+        );
+      case "familiar":
+        if (tipoSistema === "oral") {
+          return (
+            <DetalleFamiliarOralidad
+              formData={formData}
+              setFormData={setFormData}
+              general={general}
+              tiposJuicio={tiposJuicio}
+              isConsulta={isConsulta}
+            />
+          );
+        }
+        return (
+          <DetalleFamiliar
+            formData={formData}
+            setFormData={setFormData}
+            general={general}
+            tiposJuicio={tiposJuicio}
+            isConsulta={isConsulta}
+          />
+        );
+      case "exhorto":
+        return (
+          <DetalleExhorto
+            formData={formData}
+            setFormData={setFormData}
+            general={general}
+            isConsulta={isConsulta}
+          />
+        );
       default:
-        console.log("Revisar tipo de Materia asignada, no coincide con las materias establecidas.");
         return <></>;
     }
   };
 
-  useEffect(() => {
-    loadDetalle();
-    loadTipoJuicio();
-    setTipoMateria(general.materia.toLowerCase());
-    setTipoSistema(general.tipoSistema.toLowerCase());
-  }, [token]);
-    
-  useEffect(() => {
-      const interval = setInterval(() => {
-          const now = new Date();
-          setFechaHoraActual({ fecha: now.toLocaleDateString(), hora: now.toLocaleTimeString() });
-      }, 1000);
-      return () => clearInterval(interval);
-  }, []);
-  
-  const loadDetalle = async () => {
+  const loadGeneral = async () => {
     try {
-      const response = await fetchExpedienteDetalle(token, item.carpetaId);
+      const response = await fetchInfoExpediente(item.carpetaId);
+      setGeneral(response);
+      return response;
+    } catch (error) {
+      console.error("Error al obtener informacion del expediente.", error);
+      showSnackbar("No se pudo cargar la informacion general del expediente.", "error");
+      return null;
+    }
+  };
+
+  const loadDetalle = async (generalData) => {
+    try {
+      const response = await fetchExpedienteDetalle(item.carpetaId);
       setFormData(() => ({
-        ...general,
+        ...generalData,
         ...response,
       }));
-    } catch (error) {
+    } catch (_error) {
       console.error("Error al obtener el detalle del expediente.");
     }
   };
 
-  const loadTipoJuicio = async () => {
+  const loadTipoJuicio = async (generalData) => {
     try {
-      const response = await fetchTipoJuicioByTipoJuicioId(token, general.tipoJuicioId);
+      const response = await fetchTipoJuicioByTipoJuicioId(generalData.tipoJuicioId);
       setTiposJuicio(response);
     } catch (error) {
       console.error("Error al obtener los tipos de oficialia:", error);
     }
   };
 
+  useEffect(() => {
+    const bootstrap = async () => {
+      if (!item?.carpetaId) {
+        navigate("/api/bandeja/asignados", { replace: true });
+        return;
+      }
+
+      const currentGeneral = generalFromState || (await loadGeneral());
+      if (!currentGeneral) {
+        navigate("/api/bandeja/expediente/", {
+          state: { tabnav: 0, isConsulta, from },
+        });
+        return;
+      }
+
+      setTipoMateria(normalizeMateria(currentGeneral.materia));
+      setTipoSistema(isOralSystem(currentGeneral.tipoSistema) ? "oral" : "");
+      await Promise.all([loadDetalle(currentGeneral), loadTipoJuicio(currentGeneral)]);
+    };
+
+    bootstrap();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (formData.tipoJuicioHijoId && typeof formData.tipoJuicioHijoId === "object") {
-      formData.tipoJuicioHijoId = formData.tipoJuicioHijoId.id;
-    }
+    const payload = {
+      ...formData,
+      tipoJuicioHijoId:
+        formData.tipoJuicioHijoId && typeof formData.tipoJuicioHijoId === "object"
+          ? formData.tipoJuicioHijoId.id
+          : formData.tipoJuicioHijoId,
+    };
 
     try {
-      await updateDetalleExpediente(token, formData, item.carpetaId);
-      showSnackbar("Registro actualizado con éxito", "success");
-      navigate("/api/bandeja/expediente/", { state: { item } });
+      await updateDetalleExpediente(payload, item.carpetaId);
+      showSnackbar("Registro actualizado con exito", "success");
+      navigate("/api/bandeja/expediente/", {
+        state: { tabnav: 0, isConsulta, from },
+      });
     } catch (error) {
       console.error("Error al guardar detalle:", error);
-      showSnackbar("¡Algo salió mal!", "error");
+      showSnackbar("Algo salio mal.", "error");
     }
   };
 
   const handleCancel = () => {
-    navigate("/api/bandeja/expediente/", { state: { item } });
+    navigate("/api/bandeja/expediente/", {
+      state: { tabnav: 0, isConsulta, from },
+    });
   };
-
 
   return (
     <form>
       <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={6} md={4}>
-          <Button 
-            type="button" 
-            variant="contained" 
-            onClick={handleSubmit} 
-            className="button-save"
-            disabled={isConsulta}
-          >
-            Guardar
-          </Button>
-          <Button
-            type="button"
-            variant="contained"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: '10px' }}
-          >
-            Cerrar
-          </Button>
-        </Grid>
-        <Grid item xs={12} sm={6} md={8}>
-            <Typography variant="body1" textAlign="right">
-                Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
-            </Typography>
-        </Grid>
+        <Acciones accion1={handleSubmit} accion2={handleCancel} isDisabled={isConsulta} />
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Divider />

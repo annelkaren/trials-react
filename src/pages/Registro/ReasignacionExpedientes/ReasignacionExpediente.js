@@ -1,19 +1,17 @@
 import { Alert, AlertTitle, Autocomplete,  Button,  FormControl, Grid, TextField, Typography } from "@mui/material";
-import { useContext, useEffect, useState } from "react";
-import { fetchJuzgadoAllByEstatusInactiveOrActive } from "../../../shared/services/JuzgadosService";
-import keycloakConf from "../../../api/keycloakConf";
+import { useEffect, useState } from "react";
+import { fetchJuzgadoAllByEstatusInactiveOrActive } from "shared/services/JuzgadosService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
+import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { fetchReactivacionExpediente, fetchReasignarExpediente } from "./ReasignacionExpedienteService";
+import { fetchReactivacionExpediente, fetchReasignarExpediente } from "shared/services/ReasignacionExpedienteService";
 
 const ReasignacionExpediente = () => {
     const [errorMessages, setErrorMessages] = useState([]);
     const { showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
-    const { getToken } = useContext(keycloakConf);
     const [accion, setAccion] = useState();
     const [datosValidacion, setDatosValidacion] = useState({
         expediente: "",
@@ -39,14 +37,13 @@ const ReasignacionExpediente = () => {
 
     const handleValidate = async () => {
         try {
-            const token = getToken();
             const data = {
                 "numExpediente": datosValidacion.expediente,
                 "year": datosValidacion.year,
                 "idJuzgado": datosValidacion.juzgado.id
             }
 
-            const carpeta = await fetchCarpetaActorDemandado(token, data);
+            const carpeta = await fetchCarpetaActorDemandado(data);
             setCarpeta(carpeta);
             showSnackbar("Carpeta encontrada con éxito", "success");
 
@@ -63,10 +60,10 @@ const ReasignacionExpediente = () => {
     }
 
     const handleReasignarExpediente = async () => {
-        const token = getToken();
+       
         const data = { carpetaParentId: carpeta.idCarpeta };
         try{
-            const response = await fetchReasignarExpediente(token, data);
+            const response = await fetchReasignarExpediente(data);
             if(response.carpetaId !== null){
                 showSnackbar("Se ha reasignado el expediente exitosamente", "success");
             }
@@ -79,9 +76,9 @@ const ReasignacionExpediente = () => {
     }
 
     const handleReactivacionExpediente = async () => {
-        const token = getToken();
+        
         try {
-            const response = await fetchReactivacionExpediente(token, carpeta.idCarpeta);
+            const response = await fetchReactivacionExpediente(carpeta.idCarpeta);
             if(response.carpetaId !== null){
                 setCarpeta((prevState) => ({
                     ...prevState,
@@ -97,8 +94,8 @@ const ReasignacionExpediente = () => {
 
     const loadJuzgados = async () => {
         try {
-            const token = getToken();
-            const juzgados = await fetchJuzgadoAllByEstatusInactiveOrActive(token);
+           
+            const juzgados = await fetchJuzgadoAllByEstatusInactiveOrActive();
             setJuzgados(juzgados)
 
         } catch (error) {

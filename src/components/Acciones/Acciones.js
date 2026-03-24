@@ -28,7 +28,6 @@ const Acciones = ({
 }) => {
     // Estado para almacenar la fecha y hora actual
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
-
     // useEffect para actualizar la fecha y hora actual cada segundo
     useEffect(() => {
         if (hasDateAndTime) {
@@ -44,6 +43,7 @@ const Acciones = ({
             return () => clearInterval(interval);
         }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (

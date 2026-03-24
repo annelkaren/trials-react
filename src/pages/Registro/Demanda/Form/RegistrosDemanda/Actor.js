@@ -1,6 +1,6 @@
 import React from 'react';
 import { Grid, TextField } from '@mui/material';
-import { onlyText, allowSpecialCharacters } from '../../../../../components/Caracteres/caracteresEspeciales';
+import { onlyText } from '../../../../../components/Caracteres/caracteresEspeciales';
 
 const Actor = ({
   actorTab,
@@ -14,10 +14,10 @@ const Actor = ({
   materia
 }) => {
 
-  const handleFilteredInputChange = (event, setActorState, fieldName, isPersonaMoral=false) => {
+  const handleFilteredInputChange = (event, setActorState, fieldName, isPersonaMoral = false) => {
 
-    const { value } = event.target;    
-    const filteredValue = isPersonaMoral ? allowSpecialCharacters(value) : onlyText(value); 
+    const { value } = event.target;
+    const filteredValue = isPersonaMoral ? value : onlyText(value);
     handleInputChange({ target: { name: fieldName, value: filteredValue } }, setActorState, fieldName);
   };
 
@@ -32,11 +32,14 @@ const Actor = ({
                 label="Nombre(s)"
                 name="nombreActor"
                 fullWidth
-                value={actorFisica.nombreActor}    
+                value={actorFisica.nombreActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'nombreActor')}
                 error={!!errors.nombreActor}
                 helperText={errors.nombreActor}
-                disabled={isEditable}
+
+                InputProps={{
+                  readOnly: isEditable,
+                }}
               />
             </Grid>
 
@@ -49,7 +52,9 @@ const Actor = ({
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'apellidoPaternoActor')}
                 error={!!errors.apellidoPaternoActor}
                 helperText={errors.apellidoPaternoActor}
-                disabled={isEditable}
+                InputProps={{
+                  readOnly: isEditable,
+                }}
               />
             </Grid>
 
@@ -60,7 +65,9 @@ const Actor = ({
                 fullWidth
                 value={actorFisica.apellidoMaternoActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'apellidoMaternoActor')}
-                disabled={isEditable}
+                 InputProps={{
+                  readOnly: isEditable,
+                }}
               />
             </Grid>
 
@@ -77,7 +84,9 @@ const Actor = ({
               onChange={(e) => handleFilteredInputChange(e, setActorMoral, 'nombreActorMoral', true)}
               error={!!errors.nombreActorMoral}
               helperText={errors.nombreActorMoral}
-              disabled={isEditable}
+               InputProps={{
+                  readOnly: isEditable,
+                }}
             />
           </Grid>
         )}

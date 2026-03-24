@@ -7,7 +7,7 @@ import Home from '../../pages/Home/Home';
 import Personas from '../../pages/Catalogos/Personas/Personas';
 import Oficialias from '../../pages/Catalogos/Oficialias/Oficialias';
 import Salas from '../../pages/Catalogos/Salas/Salas';
-import Digitalizacion from '../../pages/Bandejas/Entrada/AccionesRapidas/Digitalizacion/Digitalizacion'
+import Digitalizacion from '../../pages/Bandejas/Entrada/AccionesRapidas/Digitalizacion/Digitalizacion';
 import Bandeja from '../../pages/Bandejas/Entrada/Bandeja';
 import BandejaSalida from '../../pages/Bandejas/Salida/BandejaSalida';
 import BandejaOficios from '../../pages/Bandejas/Oficios/BandejaOficios';
@@ -22,8 +22,10 @@ import AcuerdoNotificacion from '../../pages/Bandejas/Asignado/detalle/Tabs/Acue
 import CrearAcuerdo from '../../pages/Bandejas/Asignado/detalle/Tabs/Acuerdo/CrearAcuerdoSentencia';
 import FormDemandaPadre from '../../pages/Registro/Demanda/Form/FormDemandaPadre';
 import BandejaEnvios from '../../pages/Bandejas/Envios/BandejaEnvios';
-import GeneradorEtiquetas from '../../pages/Bandejas/Etiquetas/GeneradorEtiquetas';
+import Impresiones from '../../pages/Bandejas/Impresiones/Impresiones';
 import BandejaDevueltos from '../../pages/Bandejas/Devueltos/BandejaDevueltos';
+import Prorrogas from '../../pages/Bandejas/Prorrogas/Prorrogas';
+import Asistencia from 'pages/Bandejas/Audiencias/Tabs/Asistencia';
 
 //Formularios
 import ProtectedRoute from './ProtectedRoute';
@@ -70,12 +72,23 @@ import Transferencia from '../../pages/Transferencia/Transferencia';
 import NotificacionesAcuerdoTable from '../../pages/Bandejas/Asignado/detalle/Tabs/Acuerdo/Notificaciones/NotificacionesAcuerdoTable';
 import FormularioAudiencia from '../../pages/Bandejas/Audiencias/Form/FormAudiencias';
 import Calendarios from '../../pages/Catalogos/Calendarios/Calendarios';
-import ArchivoJudicial  from "../../pages/LibroGobierno/ArchivoJudicial/ArchivoJudicial";
+import ArchivoJudicial from "../../pages/LibroGobierno/ArchivoJudicial/ArchivoJudicial";
 import FormDemandaPenal from '../../pages/Registro/Demanda/Form/FormPenal/FormDemandaPenal';
 import Concepto from '../../pages/Catalogos/Conceptos/Concepto';
 import FormConcepto from '../../pages/Catalogos/Conceptos/Form/FormConcepto';
 import EditConcepto from '../../pages/Catalogos/Conceptos/Form/EditConcepto';
 import ReasignacionExpediente from '../../pages/Registro/ReasignacionExpedientes/ReasignacionExpediente';
+import Estadistica from '../../pages/Estadistica/Estadistica';
+import FormularioMigracion from '../../pages/Registro/Migracion/FormularioMigracion';
+import BandejaMigracion from '../../pages/Bandejas/Migracion/BandejaMigracion';
+import PromocionSinExpediente from '../../pages/Registro/PromocionSInExpediente/PromocionSinExpediente';
+import PromocionSinExpedienteTable from '../../pages/Bandejas/PromocionSinExpediente/PromocionSinExpedienteTable';
+import ArchivoJudicialEnvios from '../../pages/Bandejas/ArchivoJudicial/Envios/Envios';
+import Historico from '../../pages/Bandejas/ArchivoJudicial/Historico/Historico';
+import ArchivoJudicialRecibidos from '../../pages/Bandejas/ArchivoJudicial/Recibidos/Recibidos';
+import ArchivoJudicialSolicitudes from '../../pages/Bandejas/ArchivoJudicial/Solicitudes/Solicitudes';
+import NotificacionesSala from 'pages/Bandejas/NotificacionesSala/NotificacionesSala';
+import CrearNotificacionSala from 'pages/Bandejas/NotificacionesSala/CrearNotificacionSala';
 
 const router = createBrowserRouter([
   {
@@ -516,7 +529,7 @@ const router = createBrowserRouter([
         path: '/api/workflow/exhorto/salida',
         element: (
           <ProtectedRoute>
-            <FormularioExhortoSalida/>
+            <FormularioExhortoSalida />
           </ProtectedRoute>
         ),
       },
@@ -614,7 +627,7 @@ const router = createBrowserRouter([
         path: '/api/core/conceptos',
         element: (
           <ProtectedRoute>
-            <Concepto/>
+            <Concepto />
           </ProtectedRoute>
         )
       },
@@ -623,7 +636,7 @@ const router = createBrowserRouter([
         path: '/api/core/conceptos/crear_conceptos',
         element: (
           <ProtectedRoute>
-            <FormConcepto/>
+            <FormConcepto />
           </ProtectedRoute>
         )
       },
@@ -633,7 +646,7 @@ const router = createBrowserRouter([
         path: '/api/core/conceptos/editar_concepto',
         element: (
           <ProtectedRoute>
-            <EditConcepto/>
+            <EditConcepto />
           </ProtectedRoute>
         )
       },
@@ -670,24 +683,141 @@ const router = createBrowserRouter([
         )
       },
       {
-        path: '/api/workflow/generacionEtiquetas',
-        element:(
+        path: '/api/workflow/impresiones',
+        element: (
           <ProtectedRoute>
-            <GeneradorEtiquetas/>
+            <Impresiones />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/generacionEtiquetas',
+        element: (
+          <ProtectedRoute>
+            <Impresiones />
           </ProtectedRoute>
         )
       },
       {
         path: '/api/bandeja/devueltos',
-        element:(
+        element: (
           <ProtectedRoute>
-            <BandejaDevueltos/>
+            <BandejaDevueltos />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/prorrogas',
+        element: (
+          <ProtectedRoute>
+            <Prorrogas />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/reportes/index',
+        element: (
+          <ProtectedRoute>
+            <Estadistica />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/migracion/expedientes',
+        element: (
+          <ProtectedRoute>
+            <FormularioMigracion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/migracion',
+        element: (
+          <ProtectedRoute>
+            <BandejaMigracion />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/promocion/sinExpedientes',
+        element: (
+          <ProtectedRoute>
+            <PromocionSinExpediente />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/workflow/bandeja/promociones/sinExpedientes',
+        element: (
+          <ProtectedRoute>
+            <PromocionSinExpedienteTable />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/envio',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicialEnvios />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/recibidos',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicialRecibidos />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/solicitudes',
+        element: (
+          <ProtectedRoute>
+            <ArchivoJudicialSolicitudes />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/archivojudicial/bandeja/historico',
+        element: (
+          <ProtectedRoute>
+            <Historico />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/audiencias/asistencia',
+        element: (
+           <ProtectedRoute>
+             <Asistencia />
+           </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/notificaciones/sala',
+        element: (
+          <ProtectedRoute>
+            <NotificacionesSala />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/notificaciones/sala/crear',
+        element: (
+          <ProtectedRoute>
+            <CrearNotificacionSala />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/bandeja/notificaciones/sala/detalle/:id',
+        element: (
+          <ProtectedRoute>
+            <CrearNotificacionSala />
           </ProtectedRoute>
         )
       }
-
-
-
     ],
   },
 ]);

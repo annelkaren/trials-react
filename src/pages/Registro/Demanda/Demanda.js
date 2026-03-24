@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Grid, Button } from '@mui/material';
-import keycloakConf from '../../../api/keycloakConf';
-import { getAllTipoJuicio } from './DemandaService';
+
+import { getAllTipoJuicio } from '../../../shared/services/DemandaService';
 import DemandaTable from './Grid/DemandaTable';
 import SearchInput from '../../../components/Search/SearchInput';
 import { useNavigate } from 'react-router-dom';
@@ -11,68 +11,71 @@ export default function Demanda() {
   const navigate = useNavigate();
   const { setJuicioSeleccionado } = useJuicio();
   const [datosAgrupados, setDatosAgrupados] = useState([]);
-  const [datosTabla, setDatosTabla] = useState([]);
-  const { getToken } = useContext(keycloakConf);
+  const [searchTerm, setSearchTerm] = useState('');
   const [openMaterias, setOpenMaterias] = useState({});
 
   useEffect(() => {
     const obtenerDatos = async () => {
       try {
-        const token = getToken();
-        if (token) {
-          const dataJuicios = await getAllTipoJuicio(token);
+        const dataJuicios = await getAllTipoJuicio();
 
-          const agrupados = dataJuicios.content.reduce((acc, juicio) => {
-            const materia = juicio.materiaRecord.nombre;
-            if (!acc[materia]) {
-              acc[materia] = [];
-            }
-            acc[materia].push(juicio);
-            return acc;
-          }, {});
+        const agrupados = dataJuicios.reduce((acc, juicio) => {
+          const materia = juicio.materiaRecord.nombre;
+          if (!acc[materia]) {
+            acc[materia] = [];
+          }
+          acc[materia].push(juicio);
+          return acc;
+        }, {});
 
-          const datos = Object.entries(agrupados).map(([materia, juicios]) => ({
-            materia,
-            juicios,
-          }));
+        const datos = Object.entries(agrupados).map(([materia, juicios]) => ({
+          materia,
+          juicios,
+        }));
 
-          setDatosAgrupados(datos);
-          setDatosTabla(datos);
-         }
+        setDatosAgrupados(datos);
       } catch (error) {
         console.error('Error al cargar los juicios:', error);
       }
     };
 
     obtenerDatos();
-  }, [getToken]);
+  }, []);
 
-  
-  const onChange = (searchTerm) => {
-    const filteredMaterias = datosAgrupados
-    .map(({ materia, juicios }) => {
-      const filteredItems = juicios.filter((item) =>
-        item.nombre.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-      return {
-        materia,
-        juicios: filteredItems,
-      };
-    })
-    .filter(({ juicios }) => juicios.length > 0);
+  const datosTabla = useMemo(() => {
+    if (!searchTerm.trim()) {
+      return datosAgrupados;
+    }
 
-    setDatosTabla(filteredMaterias);
+    return datosAgrupados
+      .map(({ materia, juicios }) => {
+        const filteredItems = juicios.filter((item) =>
+          item.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+        );
 
-    const nuevasMateriasAbiertas = filteredMaterias.reduce((acc, { materia }) => {
+        return {
+          materia,
+          juicios: filteredItems,
+        };
+      })
+      .filter(({ juicios }) => juicios.length > 0);
+  }, [datosAgrupados, searchTerm]);
+
+  useEffect(() => {
+    if (!searchTerm.trim()) {
+      setOpenMaterias({});
+      return;
+    }
+
+    const nuevasMateriasAbiertas = datosTabla.reduce((acc, { materia }) => {
       acc[materia] = true;
       return acc;
     }, {});
     setOpenMaterias(nuevasMateriasAbiertas);
-  };
+  }, [datosTabla, searchTerm]);
 
   const handleJuicioSeleccionado = (juicio) => {
     setJuicioSeleccionado(juicio);
-    localStorage.setItem('juicioSeleccionado', JSON.stringify(juicio));
   };
 
   return (
@@ -91,7 +94,8 @@ export default function Demanda() {
 
       <Grid item xs={12} sm={6} md={3} >
         <SearchInput
-          onChange = {(e) => onChange(e.target.value)}
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
         />
       </Grid>
     </Grid>

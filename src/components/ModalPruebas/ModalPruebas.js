@@ -1,24 +1,24 @@
-import React, { useEffect, useState, useContext, useRef } from 'react';
+import  { useEffect, useState, useRef } from 'react';
 import { Modal, Box, Typography, TextField, MenuItem, Select, InputLabel, FormControl, IconButton, Button } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { fetchTipoPruebas } from '../../shared/services/tipoPruebaService';
-import keycloakConf from '../../api/keycloakConf';
 import { fetchMateriaPericial } from '../../shared/services/MateriaPericialService';
 import ConfirmationModal from '../Modal/ConfirmationModal';
 import { createAudienciaPrueba } from '../../shared/services/tipoPruebaService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
-export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, item }) => {
+export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, item }) => {
     const [tiposPrueba, setTiposPrueba] = useState([]);
     const [materiasPericiales, setMateriasPericiales] = useState([]);
-    const { getToken } = useContext(keycloakConf);  
+  
+    // eslint-disable-next-line no-unused-vars
     const [error, setError] = useState(null); 
-    const token = getToken();
 
     const fileInputRef = useRef(null);
     const [file, setFile] = useState(null);
     const [openModal, setOpenModal] = useState(false);
     const [formData, setFormData] = useState([]);
+    // eslint-disable-next-line no-unused-vars
     const [showConfirmationModal, setShowConfirmationModal] = useState(false);
     const { showSnackbar } = useSnackbar();
 
@@ -31,7 +31,8 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
           descripcionInstrumento: '',
           absolvente: '',
           objeto: '',
-          descripcionDocumento: ''
+          descripcionDocumento: '',
+          audienciaId: item.id
         });
       }
     }, [modalOpen]); 
@@ -63,9 +64,7 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
   };
   
     
-    const handleCancelClick = () => {
-      handleClose();
-    };
+    const handleCancelClick = () =>  handleClose();
 
     const handleFileChange = (event) => {
       const selectedFile = event.target.files[0];
@@ -89,8 +88,11 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
   
     useEffect(() => {
       const getTipoPruebas = async () => {
+
+        console.log(item);
+        
         try {
-          const data = await fetchTipoPruebas(token, item.carpetaId );
+          const data = await fetchTipoPruebas(item.carpetaId);
           setTiposPrueba(data);
         } catch (err) {
           setError('Error al obtener los tipos de prueba');
@@ -98,12 +100,13 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
       };
   
       getTipoPruebas();
-    }, [token]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
       const getMateriasPericiales = async () => {
         try {
-          const data = await fetchMateriaPericial(token);
+          const data = await fetchMateriaPericial();
           setMateriasPericiales(data);
         } catch (err) {
           setError('Error al obtener la materia pericial');
@@ -111,11 +114,14 @@ export const ModalRegistroPrueba = ({ open: modalOpen, handleClose, personId, it
       };
   
       getMateriasPericiales();
-    }, [token]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleConfirmSave = async () => {
       try {
-        const response = await createAudienciaPrueba(token, formData, file);
+       
+      
+        await createAudienciaPrueba(formData, file);
         showSnackbar('Prueba registrada correctamente', 'success');
         setShowConfirmationModal(false);
         handleClose();

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import  { useState, useRef, useEffect } from "react";
 import { Modal, Box, Button, Typography, Grid, Card,
   CardContent, Tooltip, Radio, RadioGroup, FormControlLabel,
   FormControl, InputLabel, Select, MenuItem, TextField } from "@mui/material";
@@ -12,8 +12,8 @@ const ModalCrearActa = ({
   setModalOpen,
   handleAceptar,
   onClose,
-  token,
   item,
+  refreshData
 }) => {
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -23,10 +23,13 @@ const ModalCrearActa = ({
   const [dialogOpen, setDialogOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
   const reasonsList = [
-    { value: "RAZON_1", label: "Razón 1" },
-    { value: "RAZON_2", label: "Razón 2" },
-    { value: "RAZON_3", label: "Razón 3" },
+    { value: "No se encontró el domicilio", label: "No se encontró el domicilio" },
+    { value: "No se encontró a la persona", label: "No se encontró a la persona" }
   ];
+
+  useEffect(() => {
+    setFile(null);
+  }, [isModalOpen]);
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
@@ -68,10 +71,11 @@ const ModalCrearActa = ({
 
     try {
       // Hacer la solicitud con el FormData
-      const response = await updateEstadoDomicilio(token, notificacionActa, file);
+      await updateEstadoDomicilio(notificacionActa, file);
       showSnackbar('Datos guardados con éxito', 'success');
       handleAceptar?.(notificacionActa);
       setModalOpen(false);
+      refreshData();
     } catch (error) {
       console.error("Error al guardar:", error);
       showSnackbar("¡Algo salió mal al guardar los datos!", "error");
@@ -84,11 +88,6 @@ const ModalCrearActa = ({
     link.href = window.URL.createObjectURL(blob);
     link.download = file.name || "documento.pdf";
     link.click();
-  };
-
-  const handleConfirmDelete = () => {
-    setFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = null;
   };
 
   const handleCloseDialog = () => setModalOpen(false);;
@@ -129,7 +128,7 @@ const ModalCrearActa = ({
             </Typography>
             <FormControl>
               <RadioGroup row value={notificationStatus} onChange={handleRadioChange}>
-                <FormControlLabel value="NOTIFICADOs" control={<Radio />} label="Sí notificado" />
+                <FormControlLabel value="NOTIFICADOS" control={<Radio />} label="Sí notificado" />
                 <FormControlLabel value="NO_NOTIFICACION" control={<Radio />} label="No notificado" />
               </RadioGroup>
             </FormControl>

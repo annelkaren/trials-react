@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Modal, Box, Typography, RadioGroup, FormControlLabel, Radio, Button } from "@mui/material";
-import { diferirAudiencia } from '../../shared/AudienciasService';
+import { diferirAudiencia } from 'shared/services/AudienciasService';
 import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
 
-const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token, isTab, itemAsignado }) => {
+const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, isTab, itemAsignado }) => {
     const [selectedOption, setSelectedOption] = useState("");
     const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
@@ -16,7 +16,7 @@ const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, token
     const handleDiferir = async () => {
         if (selectedOption === "diferir") {
             try {
-                await diferirAudiencia(token, id);
+                await diferirAudiencia(id);
                 showSnackbar('Audiencia diferida con éxito', 'success');
                 handleRefresh();
                 onClose();

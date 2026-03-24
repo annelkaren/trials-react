@@ -1,13 +1,12 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
 import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
-import KeycloakConf from "../../../../api/keycloakConf.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal.js";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
-import { fetchInstitucionesAutoComplete } from "../../../Catalogos/Instituciones/institucionService.js";
+import { fetchInstitucionesAutoComplete } from "../../../../shared/services/institucionService.js";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import { createExhortoSalida } from "../../../../shared/services/DocumentoService";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
@@ -16,7 +15,6 @@ import { validateFields } from "../../../../components/Alert/ValidationRequired/
 function FormularioExhortoSalida() {
   const location = useLocation();
   const { item } = location.state || {}; //item es la info de bandejaAsignado y General es la info de tabGeneral
-  const { getToken } = useContext(KeycloakConf);
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const [destino, setDestino] = useState({});
@@ -68,11 +66,11 @@ function FormularioExhortoSalida() {
   }, []);
 
   const loadDestino = async () => {
-    const token = getToken();
+   
     try {
       const [juzgados, instituciones] = await Promise.all([
-        fetchJuzgadosAutocomplete(token),
-        fetchInstitucionesAutoComplete(token, 0, 20),
+        fetchJuzgadosAutocomplete(),
+        fetchInstitucionesAutoComplete(0, 20),
       ]);
 
       const juzgadosConTipo = juzgados.map((juzgado) => ({
@@ -137,7 +135,7 @@ function FormularioExhortoSalida() {
   //Guardar exhorto de salida
   const handleConfirm = async () => {
     try {
-      const token = getToken();
+     
       const nuevoDocumento = {
         carpetaId: item.carpetaId,
         destino: formData.destino,
@@ -147,11 +145,13 @@ function FormularioExhortoSalida() {
         fechaDevolucion: formData.fechaDevolucion,
       };
 
-      const response = await createExhortoSalida(token, nuevoDocumento, formData.archivo);
+      const response = await createExhortoSalida(nuevoDocumento, formData.archivo);
 
       showSnackbar("Exhorto de salida generado con éxito", "success");
 
-      navigate("/api/bandeja/expediente/", { state: { item, tabnav:1 } });
+      navigate("/api/bandeja/expediente/", {
+        state: { carpetaId: item?.carpetaId, tabnav: 1, from: location.pathname }
+      });
     } catch (error) {
       if (error.response && error.response.data[0]) {
         showSnackbar(error.response.data[0].message, "error");
@@ -184,7 +184,9 @@ function FormularioExhortoSalida() {
     if (hasAnyField) {
       setConfirmClose(true);
     } else {
-      navigate("/api/bandeja/expediente/", { state: { item, tabnav:1 } });
+      navigate("/api/bandeja/expediente/", {
+        state: { carpetaId: item?.carpetaId, tabnav: 1, from: location.pathname }
+      });
     }
   };
 
@@ -353,7 +355,9 @@ function FormularioExhortoSalida() {
       <ConfirmationModal
         open={confirmClose}
         onClose={() => setConfirmClose(false)}
-        onConfirm={() => navigate("/api/bandeja/expediente/", { state: { item, tabnav:1 } })}
+        onConfirm={() => navigate("/api/bandeja/expediente/", {
+          state: { carpetaId: item?.carpetaId, tabnav: 1, from: location.pathname }
+        })}
         title="¿Salir sin generar exhorto de salida?"
         message="Se perderan los datos del exhorto de salida"
         confirmationButton="Sí, salir"

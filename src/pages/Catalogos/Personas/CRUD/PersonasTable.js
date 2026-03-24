@@ -1,19 +1,10 @@
 
-import React from 'react';
-import {
-  Box,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
+import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
 } from '@mui/material';
 import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
 import text from '../../../../assets/Glosario';
-import { formatPhoneCelNumbers } from '../../../../shared/Util';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import { formatPhoneCelNumbers } from 'shared/Util';
+import StyledTableRow from 'shared/css/StylesTablesRows';
 
 const PersonasTable = ({ 
   personas, 

@@ -1,5 +1,4 @@
 import Swal from "sweetalert2";
-import React from "react";
 import { createRoot } from "react-dom/client";
 import CustomButton from "../CustomButton";
 import "../custom-swal.css";

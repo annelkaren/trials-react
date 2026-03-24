@@ -1,9 +1,6 @@
-import React, { useContext } from 'react';
-import KeycloakConf from '../../../../api/keycloakConf';
 import FormListaValor from './FormListaValor';
 
 const CreateListaValor = () => {
-  const { getToken } = useContext(KeycloakConf);
 
   const handleAdd = async () => {
 
@@ -13,7 +10,6 @@ const CreateListaValor = () => {
     <div>
       <h1>Nueva Lista Valor</h1>
       <FormListaValor
-        token={getToken()}
         onAdd={handleAdd}
       />
     </div>
