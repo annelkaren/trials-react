@@ -97,7 +97,7 @@ const ArchivoJudicial = () => {
           </Tooltip>
         )}
 
-        {params.row.estadoCarpeta === 'Archivo judicial' && (
+        {params.row.estadoCarpeta === 'Archivo judicial recibido' && (
           <Tooltip title="Solicitar a archivo judicial">
             <UnarchiveIcon
               style={{ marginRight: '10px', cursor: 'pointer' }}
