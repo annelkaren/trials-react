@@ -271,12 +271,15 @@ const CrearNotificacionSala = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (isDetail) return;
+    if (isDetail || submitting) return;
+
+    setSubmitting(true);
 
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       showSnackbar("Revisa los campos obligatorios.", "error");
+      setSubmitting(false);
       return;
     }
 
@@ -286,10 +289,12 @@ const CrearNotificacionSala = () => {
         if (esInhabil) {
           showSnackbar("La fecha de termino seleccionada es un día inhábil. Por favor seleccione otra.", "error");
           setErrors((prev) => ({ ...prev, fechaTermino: "Día inhábil" }));
+          setSubmitting(false);
           return;
         }
       } catch (error) {
         showSnackbar("No se pudo verificar si la fecha es día inhábil.", "error");
+        setSubmitting(false);
         return;
       }
     }
@@ -313,14 +318,12 @@ const CrearNotificacionSala = () => {
     );
     payload.append("archivo", formData.archivo);
 
-    setSubmitting(true);
     try {
       await createNotificacionSala(payload);
       showSnackbar("Notificacion creada correctamente.", "success");
       goBack();
     } catch (error) {
       showSnackbar("No se pudo crear la notificacion.", "error");
-    } finally {
       setSubmitting(false);
     }
   };
