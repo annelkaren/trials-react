@@ -21,7 +21,6 @@ import {
 } from "../../../shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TOCA_REGEX = /^\d+\/\d{4}$/;
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 const emptyDestinatario = {
@@ -239,8 +238,6 @@ const CrearNotificacionSala = () => {
 
     if (!tocaValue) {
       nextErrors.toca = "Número de toca obligatorio.";
-    } else if (!TOCA_REGEX.test(tocaValue)) {
-      nextErrors.toca = "El número de toca debe tener formato NUMERO/AÑO (ejemplo: 123/2026).";
     }
     if (!formData.salaId) nextErrors.salaId = "Sala obligatoria.";
     if (formData.fechaTermino && formData.fechaTermino < getTodayDateInputValue()) {
