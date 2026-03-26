@@ -81,8 +81,7 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
                                     top: 10,
                                     right: 10,
                                     cursor: "pointer",
-                                    fontWeight: "bold",
-                                    color: "red",
+                                    color: "error.main",
                                     zIndex: 1,
                                 }}
                                 onClick={handleRemoveFile}
@@ -98,7 +97,7 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
                                 <Typography 
                                     variant="body1"
                                     sx={{
-                                    color: 'blue',
+                                    color: 'primary.main',
                                     textDecoration: 'underline',
                                     cursor: 'pointer',
                                     maxWidth: '200px',

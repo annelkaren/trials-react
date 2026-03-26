@@ -50,7 +50,7 @@ const Oficio = ({
                 <Typography
                     variant="body2"
                     sx={{
-                        color: "blue",
+                        color: "primary.main",
                         textDecoration: "underline",
                         cursor: "pointer",
                         "&:hover": { textDecoration: "none" },
@@ -89,7 +89,7 @@ const Oficio = ({
                                     <MenuItem value="o">Oficio</MenuItem>
                                 </Select>
                             </FormControl>
-                            <FormHelperText sx={{ color: 'red' }}>
+                            <FormHelperText sx={{ color: 'error.main' }}>
                                 {errors["oficio.tamanioPapel"] || ''}
                             </FormHelperText>
                         </Grid>
@@ -162,7 +162,7 @@ const Oficio = ({
                             content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
                         }}
                     />
-                    <FormHelperText sx={{ color: 'red' }}>
+                    <FormHelperText sx={{ color: 'error.main' }}>
                         {errors["oficio.textoEditor"] || ''}
                     </FormHelperText>
                     <Button

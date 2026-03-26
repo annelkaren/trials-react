@@ -1,4 +1,4 @@
-import React, { createContext, useState, useMemo, useContext } from 'react';
+import React, { createContext, useState, useMemo, useContext, useEffect } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 const ColorModeContext = createContext({ toggleColorMode: () => {} });
@@ -7,6 +7,10 @@ export const useColorMode = () => useContext(ColorModeContext);
 
 export const ThemeModeProvider = ({ children }) => {
   const [mode, setMode] = useState('dark'); // Default to dark as requested earlier
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', mode);
+  }, [mode]);
 
   const colorMode = useMemo(
     () => ({
@@ -24,14 +28,30 @@ export const ThemeModeProvider = ({ children }) => {
         palette: {
           mode,
           primary: {
-            main: '#3E4068',
+            main: mode === 'light' ? '#3E4068' : '#CDA052',
           },
           secondary: {
-            main: '#CDA052',
+            main: mode === 'light' ? '#CDA052' : '#3E4068',
+          },
+          error: {
+            main: mode === 'light' ? '#D32F2F' : '#F44336',
+          },
+          success: {
+            main: mode === 'light' ? '#2E7D32' : '#66BB6A',
+          },
+          warning: {
+            main: mode === 'light' ? '#ED6C02' : '#FFA726',
+          },
+          info: {
+            main: mode === 'light' ? '#1976D2' : '#29B6F6',
           },
           background: {
             default: mode === 'light' ? '#f5f5f5' : '#191919',
             paper: mode === 'light' ? '#ffffff' : '#1e1e1e',
+          },
+          text: {
+            primary: mode === 'light' ? '#333333' : '#ffffff',
+            secondary: mode === 'light' ? '#6b7280' : '#b0b0b0',
           },
         },
         components: {

@@ -141,7 +141,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                                             e.preventDefault();
                                             handleDownloadDocumento();
                                         }}
-                                        sx={{ textDecoration: "none", color: "blue", cursor: "pointer" }}
+                                        sx={{ textDecoration: "none", color: "primary.main", cursor: "pointer" }}
                                     >
                                         {formData.digitalizacion}
                                     </Link>

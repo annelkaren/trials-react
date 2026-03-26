@@ -211,7 +211,7 @@ const Calendarios = () => {
             descripcion: evento.descripcion,
             fecha: date.toLocaleDateString(),
             filtro: 'General',
-            color: '#ba68c8',
+            color: '#ba68c8', // Keep specific color but maybe move to variable if needed, or use theme.palette.info.main
           });
         }
       });
@@ -232,7 +232,7 @@ const Calendarios = () => {
             descripcion: evento.descripcion,
             fecha: date.toLocaleDateString(),
             filtro: 'Oficialía Común',
-            color: '#4caf50',
+            color: 'success.main',
           });
         }
       });
@@ -345,7 +345,7 @@ const Calendarios = () => {
                     <TableCell
                       key={idx}
                       align="center"
-                      style={{ color: isToday ? '#007bff' : 'inherit', border: '1px solid black', verticalAlign: 'top', position: 'relative', textAlign: 'center' }}
+                      style={{ color: isToday ? 'primary.main' : 'inherit', border: '1px solid rgba(0,0,0,0.12)', verticalAlign: 'top', position: 'relative', textAlign: 'center' }}
                     >
                       {day ? (
                         <span
@@ -418,7 +418,7 @@ const Calendarios = () => {
                           <TableCell
                             key={idx}
                             align="center"
-                            style={{ color: isToday ? '#007bff' : 'inherit', verticalAlign: 'top', position: 'relative', textAlign: 'center', height: idx === 0 || idx === 6 ? '60px' : 'auto' }}
+                            style={{ color: isToday ? 'primary.main' : 'inherit', verticalAlign: 'top', position: 'relative', textAlign: 'center', height: idx === 0 || idx === 6 ? '60px' : 'auto' }}
                           >
                             {day ? (
                               <span

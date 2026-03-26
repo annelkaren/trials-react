@@ -242,7 +242,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
                     </Grid>
 
                     <Grid item xs={12}>
-                        <p style={{ color: '#D32F2F', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
+                        <p style={{ color: 'error.main', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
                             {errorMessages.tipoJuicio}
                         </p>
                         <SelectAllTransferList

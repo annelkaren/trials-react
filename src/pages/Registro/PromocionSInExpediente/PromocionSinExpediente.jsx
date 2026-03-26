@@ -253,7 +253,7 @@ const PromocionSinExpediente = () => {
                                 renderValue={(selected) => {
                                     if (!selected) {
                                         return (
-                                            <span style={{ color: "gray" }}>Selecciona uno</span>
+                                            <span className="text-muted">Selecciona uno</span>
                                         );
                                     }
                                     return selected === "ESCRITO" ? "Escrito" : "Oficio";

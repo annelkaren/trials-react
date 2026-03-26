@@ -130,7 +130,7 @@ const FormListaValor = ({ onAdd, onEdit }) => {
           variant="outlined"
           className="button-close"
           onClick={handleCancel}
-          style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
+          sx={{ ml: 1.5, bgcolor: 'error.main', color: 'white', '&:hover': { bgcolor: '#d32f2f' } }}
         >
           Cancelar
         </Button>

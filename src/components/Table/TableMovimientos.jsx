@@ -1,5 +1,5 @@
 // TableMovimientos.jsx
-import { Box, Divider, Paper, Typography } from "@mui/material";
+import { Divider, Paper, Typography } from "@mui/material";
 import TopBar from "./TopBarTables";
 import { DataGrid } from "@mui/x-data-grid";
 import { useMemo } from "react";
@@ -276,17 +276,17 @@ const TableMovimientos = ({
             },
             // 🔹 Checkbox filas
             "& .MuiCheckbox-root": {
-              color: (theme) => theme.palette.mode === 'light' ? "#4b5563" : "rgba(255,255,255,0.7)", 
+              color: (theme) => theme.palette.text.secondary, 
             },
             "& .MuiCheckbox-root.Mui-checked": {
-              color: "#CDA052", 
+              color: 'primary.main', 
             },
             // 🔹 Checkbox del header
             "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root": {
-              color: "#ffffff", 
+              color: 'inherit', 
             },
             "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root.Mui-checked": {
-              color: "#CDA052", 
+              color: 'primary.main', 
             },
             "& .MuiTablePagination-root": {
               color: "inherit",

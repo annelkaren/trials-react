@@ -114,8 +114,6 @@ const ConfirmationModal = ({
                 onClick={() => setModalOpen(false)}
                 style={{
                   ...buttonStyle,
-                  borderColor: "#3E4068",
-                  color: "#fff",
                 }}
               >
                 {"No, cancelar"}
@@ -127,8 +125,6 @@ const ConfirmationModal = ({
                 }}
                 style={{
                   ...buttonStyle,
-                  borderColor: "#CDA052",
-                  color: "#fff",
                 }}
                 className="button-save"
               >

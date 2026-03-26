@@ -5,11 +5,11 @@ import SearchInput from "../Search/SearchInput";
 import PropTypes from "prop-types";
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: '#CDA052',
+  backgroundColor: theme.palette.primary.main,
   color: 'white',
   borderRadius: '50%',
   '&:hover': {
-    backgroundColor: theme.palette.mode === 'light' ? '#3E4068' : '#b28945',
+    backgroundColor: theme.palette.mode === 'light' ? theme.palette.secondary.main : theme.palette.primary.dark,
   },
 }));
 

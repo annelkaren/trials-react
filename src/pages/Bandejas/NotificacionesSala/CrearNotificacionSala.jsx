@@ -462,7 +462,7 @@ const CrearNotificacionSala = () => {
                     <a
                       href="#"
                       onClick={handleOpenArchivoDetalle}
-                      style={{ color: "#1976d2", textDecoration: "underline" }}
+                      style={{ color: "primary.main", textDecoration: "underline" }}
                     >
                       {detalle?.nombreArchivo || "Ver archivo adjunto"}
                     </a>
@@ -486,7 +486,7 @@ const CrearNotificacionSala = () => {
                       href={previewUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ marginTop: 8, display: "inline-block", color: "#1976d2", textDecoration: "underline" }}
+                      style={{ marginTop: 8, display: "inline-block", color: "primary.main", textDecoration: "underline" }}
                     >
                       {formData.archivo.name}
                     </a>
