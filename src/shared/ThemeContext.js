@@ -1,21 +1,34 @@
 import React, { createContext, useState, useMemo, useContext, useEffect } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { getCookie, setCookie } from './CookieUtils';
 
 const ColorModeContext = createContext({ toggleColorMode: () => {} });
 
 export const useColorMode = () => useContext(ColorModeContext);
 
 export const ThemeModeProvider = ({ children }) => {
-  const [mode, setMode] = useState('dark'); // Default to dark as requested earlier
+  // Inicializar desde la cookie o default 'light'
+  const [mode, setMode] = useState(() => {
+    const savedTheme = getCookie('app-theme');
+    return savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light';
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', mode);
+    // Asegurar que la cookie esté seteada en el primer render si no existía
+    if (!getCookie('app-theme')) {
+        setCookie('app-theme', mode);
+    }
   }, [mode]);
 
   const colorMode = useMemo(
     () => ({
       toggleColorMode: () => {
-        setMode((prevMode) => (prevMode === 'light' ? 'dark' : 'light'));
+        setMode((prevMode) => {
+            const nextMode = prevMode === 'light' ? 'dark' : 'light';
+            setCookie('app-theme', nextMode);
+            return nextMode;
+        });
       },
       mode,
     }),
