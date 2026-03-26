@@ -58,27 +58,25 @@ tbody tr:hover {
     box-shadow: 0px 0px 12px 0px hsl(0deg 0% 0% / 18%);
     padding: 15px;
     margin-bottom: 10px;
-    background-color: white; 
   }
 
 .title1 {
     font-size: 20px;
     margin: 5px; 
     margin-left: 30px;
-    color: rgba(92, 86, 86, 0.861);
+    color: #888;
 }
   
 .title2 {
     font-size: 20px;
     margin: 5px; 
     margin-left: 10px;
-    color: rgba(92, 86, 86, 0.861);
+    color: #888;
 }
 
 .static-buttons {
     position: sticky;
     top: 64px;
-    background-color: white;
     z-index: 2;
     padding-top: 10px;
 }

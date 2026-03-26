@@ -6,9 +6,10 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  bgcolor: 'white',
+  bgcolor: 'background.paper',
+  color: 'text.primary',
   borderRadius: '8px',
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+  boxShadow: 24,
   p: 4,
   maxHeight: '80vh',
   overflowY: 'auto',
@@ -24,7 +25,7 @@ const GenericModal = ({ isOpen, handleClose, title, children }) => {
     >
       <Box sx={style}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
+          <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
             {title}
           </Typography>
         </Box>

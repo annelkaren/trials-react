@@ -9,7 +9,7 @@ const StyledButton = styled(IconButton)(({ theme }) => ({
   color: 'white',
   borderRadius: '50%',
   '&:hover': {
-    backgroundColor: '#afb3d0',
+    backgroundColor: theme.palette.mode === 'light' ? '#3E4068' : '#b28945',
   },
 }));
 

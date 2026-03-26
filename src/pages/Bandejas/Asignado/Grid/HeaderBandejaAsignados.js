@@ -11,29 +11,17 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 
 // Estilo personalizado para los indicadores
 const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: '#fff',
+  backgroundColor: theme.palette.background.paper,
   ...theme.typography.body2,
   padding: theme.spacing(2),
   textAlign: 'center',
   borderRadius: '8px',
-  boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+  boxShadow: theme.palette.mode === 'light' ? '0px 2px 4px rgba(0, 0, 0, 0.1)' : 'none',
   fontWeight: 'bold',
   fontSize: '14px',
   border: '2px solid transparent',
-  "&:nth-of-type(3)": {
-    color: '#CDA052', // Color azul grisáceo
-    borderColor: '#CDA052',
-  },
-  "&:nth-of-type(2)": {
-    color: '#CDA052', // Color azul grisáceo
-    borderColor: '#CDA052',
-  },
-  "&:nth-of-type(1)": {
-    color: '#CDA052', // Color azul grisáceo
-    borderColor: '#CDA052',
-  },
-  "&:nth-of-type(4)": {
-    color: '#CDA052', // Color azul grisáceo
+  color: theme.palette.mode === 'light' ? '#3E4068' : '#fff',
+  "&:nth-of-type(n)": {
     borderColor: '#CDA052',
   },
 }));

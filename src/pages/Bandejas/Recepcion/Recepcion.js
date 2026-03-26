@@ -14,9 +14,10 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
         left: '50%',
         transform: 'translate(-50%, -50%)',
         width: "80%",
-        bgcolor: 'white',
+        bgcolor: 'background.paper',
+        color: 'text.primary',
         borderRadius: '8px',
-        boxShadow: 20,
+        boxShadow: 24,
         p: 4,
     };
 

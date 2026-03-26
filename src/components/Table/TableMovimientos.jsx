@@ -225,11 +225,11 @@ const TableMovimientos = ({
   };
 
   return (
-    <Paper elevation={2} sx={{ p: 2 }}>
+    <Paper sx={{ p: 2 }}>
       <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} actions={actionsTopBar} />
       <Divider sx={{ mb: 2 }} />
 
-      <Box sx={{ height: "60vh", width: "100%", overflow: "auto" }}>
+      <Paper sx={{ height: "60vh", width: "100%", mb: 2, overflow: 'hidden' }}>
         <DataGrid
           rows={rows}
           columns={builtColumns}
@@ -258,65 +258,46 @@ const TableMovimientos = ({
           }}
           sx={{
             borderRadius: 2,
-            boxShadow: "0 3px 20px rgba(0,0,0,0.06)",
+            border: 'none',
             "& .MuiDataGrid-columnHeaders": {
-              bgcolor: "#5E5E68",
-              color: "#fff",
               fontWeight: 700,
               borderTopLeftRadius: 10,
               borderTopRightRadius: 10,
             },
             "& .MuiDataGrid-iconSeparator": { display: "none" },
             "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
-              borderBottom: "1px solid #eee",
+              borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
             },
             "& .MuiDataGrid-row": {
-              backgroundColor: "#FAFAFC",
               cursor: typeCursor,
-            },
-            "& .MuiDataGrid-row:nth-of-type(odd)": {
-              backgroundColor: "#FAFAFC",
-              cursor: typeCursor,
-            },
-            "& .MuiDataGrid-footerContainer": {
-              borderTop: "none",
-              backgroundColor: "#fff",
             },
             "& .MuiButtonBase-root": {
-
-              color: "#fff"
+              color: "inherit"
             },
             // 🔹 Checkbox filas
             "& .MuiCheckbox-root": {
-              color: "#4b5563", // gris oscuro visible
+              color: (theme) => theme.palette.mode === 'light' ? "#4b5563" : "rgba(255,255,255,0.7)", 
             },
             "& .MuiCheckbox-root.Mui-checked": {
-              color: "#19d222", // azul cuando está seleccionado
+              color: "#CDA052", 
             },
             // 🔹 Checkbox del header
             "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root": {
-              color: "#ffffff", // blanco sobre header oscuro
+              color: "#ffffff", 
             },
             "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root.Mui-checked": {
-              color: "#19d222", 
+              color: "#CDA052", 
             },
-             // 🔹 Footer / Paginación
-   
-
-    "& .MuiTablePagination-root": {
-      color: "#374151",
-    },
-
-    "& .MuiIconButton-root": {
-      color: "#374151",
-    },
-
-
-
+            "& .MuiTablePagination-root": {
+              color: "inherit",
+            },
+            "& .MuiIconButton-root": {
+              color: "inherit",
+            },
           }}
           rowHeight={72}
         />
-      </Box>
+      </Paper>
 
       {errorFetch && (
         <Typography variant="body2" color="error" sx={{ mt: 1 }}>

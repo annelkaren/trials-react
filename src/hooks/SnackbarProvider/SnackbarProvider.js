@@ -62,7 +62,7 @@ export const SnackbarProvider = ({ children }) => {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                bgcolor: 'white',
+                bgcolor: 'background.paper',
                 color,
                 borderBottom: `3px solid ${borderColor}`,
               }}
@@ -71,7 +71,7 @@ export const SnackbarProvider = ({ children }) => {
                   <div style={{ marginRight: 12 }}>{icon}</div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div style={{ fontWeight: 'bold' }}>{title}</div>
-                    <div style={{ color: 'black', whiteSpace: 'pre-line' }}>{message}</div>
+                    <div style={{ color: 'inherit', whiteSpace: 'pre-line' }}>{message}</div>
                   </div>
                 </div>
               }

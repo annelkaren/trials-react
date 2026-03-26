@@ -4,15 +4,15 @@ import { styled } from '@mui/material/styles';
 
 const StyledTextField = styled(TextField)(({ theme }) => ({
     '& .MuiOutlinedInput-root': {
-        backgroundColor: 'white',
+        backgroundColor: theme.palette.mode === 'light' ? 'white' : 'rgba(255,255,255,0.05)',
         '& fieldset': {
-            borderColor: theme.palette.primary.main,
+            borderColor: theme.palette.mode === 'light' ? theme.palette.primary.main : '#CDA052',
         },
         '&:hover fieldset': {
-            borderColor: theme.palette.primary.dark,
+            borderColor: '#CDA052',
         },
         '&.Mui-focused fieldset': {
-            borderColor: theme.palette.primary.dark,
+            borderColor: '#CDA052',
         },
     },
 }));

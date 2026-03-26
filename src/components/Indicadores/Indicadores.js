@@ -8,7 +8,7 @@ const Item = styled(Paper)(({ theme }) => ({
     flexDirection: 'column', 
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: theme.palette.background.paper,
     ...theme.typography.body2,
     padding: theme.spacing(2),
     textAlign: 'center',
@@ -18,7 +18,8 @@ const Item = styled(Paper)(({ theme }) => ({
     fontSize: '13px',
     border: '3px solid transparent',
     height: '80px',
-    color: '#3E4068',
+    color: theme.palette.mode === 'light' ? '#3E4068' : '#fff',
+    transition: 'all 0.3s ease',
     "&:nth-of-type(1)": {
         borderColor: '#d30000',
     },
@@ -29,7 +30,7 @@ const Item = styled(Paper)(({ theme }) => ({
         borderColor: '#CDA052',
     },
     "&:nth-of-type(4)": {
-        borderColor: '#666666',
+        borderColor: theme.palette.mode === 'light' ? '#666666' : '#999',
     },
 }));
 

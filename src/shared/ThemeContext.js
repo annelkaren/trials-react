@@ -87,12 +87,42 @@ export const ThemeModeProvider = ({ children }) => {
                 },
               },
             },
-            TableRow: {
+            MuiTable: {
               styleOverrides: {
                 root: {
+                  backgroundColor: 'transparent',
+                },
+              },
+            },
+            MuiTableHead: {
+              styleOverrides: {
+                root: {
+                  backgroundColor: mode === 'light' ? '#5E5E68' : '#3E4068',
+                  '& .MuiTableCell-root': {
+                    color: '#fff',
+                    fontWeight: 700,
+                  },
+                },
+              },
+            },
+            MuiTableRow: {
+              styleOverrides: {
+                root: {
+                  backgroundColor: mode === 'light' ? '#fff' : '#1e1e1e',
+                  '&.Mui-selected': {
+                    backgroundColor: mode === 'light' ? 'rgba(205, 160, 82, 0.12)' : 'rgba(205, 160, 82, 0.2)',
+                  },
                   '&:hover': {
                     backgroundColor: mode === 'light' ? 'rgba(62, 64, 104, 0.05)' : 'rgba(205, 160, 82, 0.08)',
                   },
+                },
+              },
+            },
+            MuiTableCell: {
+              styleOverrides: {
+                root: {
+                  borderBottom: `1px solid ${mode === 'light' ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)'}`,
+                  color: mode === 'light' ? 'rgba(0, 0, 0, 0.87)' : '#fff',
                 },
               },
             },
@@ -111,6 +141,18 @@ export const ThemeModeProvider = ({ children }) => {
                 },
               },
             },
+            MuiPaper: {
+              styleOverrides: {
+                root: {
+                  backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+                  backgroundImage: 'none',
+                  boxShadow: mode === 'light' 
+                    ? '0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12)' 
+                    : '0px 0px 15px -3px rgba(205, 160, 82, 0.4)', // Subtle gold glow
+                  transition: 'box-shadow 0.3s ease-in-out, background-color 0.3s ease-in-out',
+                },
+              },
+            },
             MuiAppBar: {
               styleOverrides: {
                 root: {
@@ -122,6 +164,29 @@ export const ThemeModeProvider = ({ children }) => {
                     borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
                 }
               }
+            },
+            MuiDataGrid: {
+              styleOverrides: {
+                root: {
+                  border: 'none',
+                  '& .MuiDataGrid-row': {
+                    '&:nth-of-type(odd)': {
+                      backgroundColor: mode === 'light' ? '#FAFAFC' : '#252525',
+                    },
+                    '&:nth-of-type(even)': {
+                      backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+                    },
+                  },
+                  '& .MuiDataGrid-columnHeaders': {
+                    backgroundColor: mode === 'light' ? '#5E5E68' : '#3E4068',
+                    color: '#fff',
+                  },
+                  '& .MuiDataGrid-footerContainer': {
+                    backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+                    color: mode === 'light' ? '#374151' : '#fff',
+                  },
+                },
+              },
             }
         }
       }),

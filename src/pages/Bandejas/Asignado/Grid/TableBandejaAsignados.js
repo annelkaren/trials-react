@@ -372,8 +372,8 @@ const TableBandejaAsignados = forwardRef(({
         )}
       </Box>
 
-      <Box sx={{ width: "100%" }}>
-        <Paper sx={{ width: "100%", mb: 2 }}>
+      <Box sx={{ width: "100%", transition: 'all 0.3s ease' }}>
+        <Paper sx={{ width: "100%", mb: 2, bgcolor: 'background.paper' }}>
           <PaginationGeneric
             pageable={pageable}
             page={page}
