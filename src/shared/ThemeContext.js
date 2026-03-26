@@ -97,7 +97,7 @@ export const ThemeModeProvider = ({ children }) => {
             MuiTableHead: {
               styleOverrides: {
                 root: {
-                  backgroundColor: mode === 'light' ? '#5E5E68' : '#3E4068',
+                  backgroundColor: '#3E4068',
                   '& .MuiTableCell-root': {
                     color: '#fff',
                     fontWeight: 700,
@@ -165,6 +165,24 @@ export const ThemeModeProvider = ({ children }) => {
                 }
               }
             },
+            MuiTypography: {
+              styleOverrides: {
+                h4: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 700 },
+                h5: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 700 },
+                h6: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 600 },
+                body1: { color: mode === 'light' ? '#4b5563' : '#ffffff' },
+                body2: { color: mode === 'light' ? '#6b7280' : '#d1d5db' },
+              },
+            },
+            MuiSvgIcon: {
+              styleOverrides: {
+                root: {
+                  // Allow icons to inherit color by default unless explicitly set
+                  // But provide a fallback that looks good in both modes
+                  color: 'inherit',
+                },
+              },
+            },
             MuiDataGrid: {
               styleOverrides: {
                 root: {
@@ -178,7 +196,7 @@ export const ThemeModeProvider = ({ children }) => {
                     },
                   },
                   '& .MuiDataGrid-columnHeaders': {
-                    backgroundColor: mode === 'light' ? '#5E5E68' : '#3E4068',
+                    backgroundColor: '#3E4068',
                     color: '#fff',
                   },
                   '& .MuiDataGrid-footerContainer': {

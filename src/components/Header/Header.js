@@ -95,8 +95,8 @@ const Header = (props) => {
       PaperProps={{
         style: {
           width: drawerWidth,
-          backgroundColor: '#3E4068', // Azul oscuro para el menú lateral
-          color: '#fff',
+          backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e', // Theme-aware
+          color: mode === 'light' ? '#3E4068' : '#fff',
         },
       }}
       container={container}
@@ -119,8 +119,8 @@ const Header = (props) => {
       PaperProps={{
         style: {
           width: drawerWidth,
-          backgroundColor: '#3E4068',
-          color: '#fff',
+          backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+          color: mode === 'light' ? '#3E4068' : '#fff',
         },
       }}
       variant="permanent"

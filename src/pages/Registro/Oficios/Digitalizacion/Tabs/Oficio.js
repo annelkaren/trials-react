@@ -44,7 +44,7 @@ const Oficio = ({
     const renderPdfCard = (label, onClick) => (
         <Card sx={{ width: "100%", maxWidth: 220, mx: "auto" }}>
             <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
-                <PictureAsPdfIcon sx={{ fontSize: 65, color: "black" }} />
+                <PictureAsPdfIcon sx={{ fontSize: 65 }} />
             </Box>
             <CardContent sx={{ pt: 0, textAlign: "center" }}>
                 <Typography

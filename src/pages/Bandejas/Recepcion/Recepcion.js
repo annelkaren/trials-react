@@ -106,7 +106,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
             }}>
                 <Box sx={style}>
                     <Box display="flex" justifyContent="space-between" alignItems="center">
-                        <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
+                        <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
                             Anotaciones
                         </Typography>
                         <IconButton onClick={() => {

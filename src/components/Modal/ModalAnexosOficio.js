@@ -117,7 +117,7 @@ const ModalAnexosOficio = ({ isOpen, handleClose, handleSaveAnexosOficio }) => {
                                         X
                                     </Typography>
                                     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 80 }}>
-                                        <PictureAsPdfIcon sx={{ fontSize: 50, color: 'black' }} />
+                                        <PictureAsPdfIcon sx={{ fontSize: 50 }} />
                                     </Box>
                                     <CardContent sx={{ textAlign: 'center', padding: 1 }}>
                                         <Typography

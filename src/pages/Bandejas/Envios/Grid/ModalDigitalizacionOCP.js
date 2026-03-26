@@ -122,7 +122,7 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                                                 height: 80,
                                             }}
                                         >
-                                            <PictureAsPdfIcon sx={{ fontSize: 50, color: 'black' }} />
+                                            <PictureAsPdfIcon sx={{ fontSize: 50 }} />
                                         </Box>
                                         <CardContent sx={{ textAlign: 'center', padding: 1 }}>
 

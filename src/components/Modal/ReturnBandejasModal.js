@@ -78,7 +78,7 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
         >
             <Box sx={style}>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
+                    <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
                         Devolver a bandeja
                     </Typography>
                     <IconButton onClick={() => {

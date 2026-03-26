@@ -7,6 +7,7 @@ import useMenuItems from '../../hooks/Menu/useMenuItems';
 import Progress from '../Progress/Progress';
 import InicioMenuItem from './InicioMenuItem';
 import logoPJ from '../../assets/images/logo.png';
+import logoPJDorado from '../../assets/images/logo_dorado.png';
 
 // ICONOS
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
@@ -37,7 +38,7 @@ const Menu = () => {
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-        <img src={logoPJ} alt="Logo x" style={{ maxWidth: '80%', height: 'auto' }} />
+        <img src={logoPJDorado} alt="Logo x" style={{ maxWidth: '80%', height: 'auto' }} />
       </Box>
       {/* <Toolbar /> */}
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -64,8 +65,8 @@ const Menu = () => {
                   <ListItemButton
                     onClick={() => handleSectionClick(section.name)}
                     sx={{
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
-                      color: '#fff',
+                      borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+                      color: 'inherit',
                       '&:hover': { backgroundColor: 'rgba(205, 160, 82, 0.1)', color: '#CDA052' },
                     }}
                   >
@@ -84,14 +85,14 @@ const Menu = () => {
                           onClick={() => handleItemClick(item.path)}
                           sx={{
                             pl: 4,
-                            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                            color: '#fff',
+                            borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+                            color: 'inherit',
                             backgroundColor: selectedItem === item.path ? 'rgba(205, 160, 82, 0.15)' : 'transparent',
                             '&.Mui-selected': {
                               backgroundColor: 'rgba(205, 160, 82, 0.25)',
                               '&:hover': { backgroundColor: 'rgba(205, 160, 82, 0.35)' },
                             },
-                            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: '#CDA052' },
+                            '&:hover': { backgroundColor: (theme) => theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.08)', color: '#CDA052' },
                           }}
                         >
                           <ListItemIcon sx={{ color: 'inherit' }}>{item.icon}</ListItemIcon>

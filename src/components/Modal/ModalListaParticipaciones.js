@@ -123,7 +123,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
         }}
       >
         <Box sx={{ position: "absolute", top: 0, right: 0, p: 1 }}>
-          <IconButton onClick={onClose} sx={{ color: "black" }}>
+          <IconButton onClick={onClose} >
             <CloseIcon />
           </IconButton>
         </Box>
