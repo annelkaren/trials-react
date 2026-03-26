@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import TableBandejaOficios from "./Grid/TableBandejaOficios";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
@@ -9,26 +9,68 @@ const Bandeja = () => {
   const [bandejas, setData] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState([]);
+  const [pageable, setPageable] = useState({});
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [sortModel, setSortModel] = useState([]);
+  const [filterModel, setFilterModel] = useState({ items: [] });
   const [modalOpen, setModalOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
   const [idDoc, setIdDoc] = useState({id: 0, folio: ''});
 
-  useEffect(() => {
-    loadBandeja();
-  }, [page, rowsPerPage]);
+  const loadBandeja = useCallback(async () => {
+    const buildServerFiltersFromGrid = (model) => {
+      const parsed = {};
+      (model?.items || []).forEach((it) => {
+        const { columnField, value, operatorValue } = it || {};
+        if (value == null || value === '') return;
 
-  const loadBandeja = async () => {
+        switch (columnField) {
+          case 'expediente':
+            parsed.numExpediente = value;
+            break;
+          case 'folio':
+            parsed.folio = value;
+            break;
+          case 'asunto':
+            parsed.asunto = value;
+            break;
+          case 'fechaEmision':
+            if (operatorValue === 'between') {
+              parsed.fechaEmisionFrom = value[0];
+              parsed.fechaEmisionTo = value[1];
+            } else {
+              parsed.fechaEmisionFrom = value;
+              parsed.fechaEmisionTo = "";
+            }
+            break;
+          case 'fechaEntrega':
+            if (operatorValue === 'between') {
+              parsed.fechaEntregaFrom = value[0];
+              parsed.fechaEntregaTo = value[1];
+            } else {
+              parsed.fechaEntregaFrom = value;
+              parsed.fechaEntregaTo = "";
+            }
+            break;
+          default: break;
+        }
+      });
+      return parsed;
+    };
+
     setLoading(true);
     try {
-      const bandejaData = await fetchOficios(
+      const serverFilters = buildServerFiltersFromGrid(filterModel);
+      const bandejaData = await fetchOficios({
         page,
-        rowsPerPage,
-        "",
-        searchQuery
-      );
+        pageSize: rowsPerPage,
+        sortModel,
+        filters: {
+          q: searchQuery || undefined,
+          ...serverFilters
+        }
+      });
       setData(bandejaData.content);
       setPageable(bandejaData.page);
     } catch (error) {
@@ -36,7 +78,11 @@ const Bandeja = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, sortModel, filterModel, searchQuery]);
+
+  useEffect(() => {
+    loadBandeja();
+  }, [loadBandeja]);
 
   //Cancela Oficio
   const handleConfirm = async () => {
@@ -67,6 +113,10 @@ const Bandeja = () => {
         setIdDoc={setIdDoc}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        sortModel={sortModel}
+        setSortModel={setSortModel}
+        filterModel={filterModel}
+        setFilterModel={setFilterModel}
       />
       </Grid>
 

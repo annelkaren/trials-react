@@ -13,20 +13,25 @@ const SORT_FIELD_MAP = {
   materia: "materia",
   tipoEntrada: "tipoEntrada",
   organoJurisdiccional: "organoJurisdiccional",
-  fechaRegistro: "fechaRegistro"
+  fechaRegistro: "fechaRegistro",
+  dependencia: "dd.dependencia",
+  asunto: "dd.asunto",
+  estatusEtiqueta: "dd.estatus",
+  fechaEmision: "dd.fechaEmision",
+  fechaEntrega: "dd.fechaEntrega"
 }
 
 
 export const fetchRegistrarExpedienteSinAntecedentes = async (payload) => {
 
-    try {
-        const response = await axios.post(urlRegistrarOficioSinExpediente, payload);
-        
-        return response.data;
-    } catch (error) {
-        console.error('Error al guardar promoción: ', error);
-        throw error;
-    }
+  try {
+    const response = await axios.post(urlRegistrarOficioSinExpediente, payload);
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al guardar promoción: ', error);
+    throw error;
+  }
 };
 
 // Función para añadir promocion
@@ -34,41 +39,41 @@ export const addPromocion = async (documentoPromocionRecord, file) => {
   const formData = new FormData();
   formData.append('documentoPromocionRecord', JSON.stringify(documentoPromocionRecord));
   formData.append('file', file);
-    try {
-        const response = await axios.post(urlCarpeta, formData, {
-                
-        });
-        return response.data;
-    } catch (error) {
-        console.error('Error al guardar promoción: ', error);
-        throw error;
-    }
+  try {
+    const response = await axios.post(urlCarpeta, formData, {
+
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al guardar promoción: ', error);
+    throw error;
+  }
 };
 
 // Función para obtener todas las Salidas
 export const fetchSalidas = async (token, page = 0, size = 10, sort = '', key = '') => {
-    try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, { 
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        params: {
-          page,
-          size,
-          sort,
-          key
-        },
-      });
-  
-      return response.data;
-    } catch (error) {
-      console.error('Error al obtener Salidas:', error);
-      throw error;
-    }
-  };
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        page,
+        size,
+        sort,
+        key
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Error al obtener Salidas:', error);
+    throw error;
+  }
+};
 
 //función de lisrar con filtros:
-export const fetchBandejaSalidaConFiltros = async({
+export const fetchBandejaSalidaConFiltros = async ({
   page = 0,
   pageSize = 1,
   sortModel = [],
@@ -91,21 +96,21 @@ export const fetchBandejaSalidaConFiltros = async({
   }
 
   //filtros:
-  const {folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
+  const { folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
 
   if (folio) params.set("folio", folio);
   if (expediente) params.set("expediente", expediente);
-  if(materia) params.set("materia", materia);
-  if(tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if(organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-  if(fechaRegistro) params.set("fechaRegistro", fechaRegistro);
- 
+  if (materia) params.set("materia", materia);
+  if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
+  if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
+  if (fechaRegistro) params.set("fechaRegistro", fechaRegistro);
+
   if (key) params.set("key", key);
 
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/bandeja/salida?${params.toString()}`;
 
-  const { data } = await axios.get(url, { });
+  const { data } = await axios.get(url, {});
 
   const pageMeta = data.page || {};
   const content = Array.isArray(data.content) ? data.content : [];
@@ -126,7 +131,7 @@ export const fetchBandejaSalidaConFiltros = async({
 // Función para dar Salida a TURNADO
 export const turnadoDocumento = async (body) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, body, {     });
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, body, {});
 
     return response.data;
   } catch (error) {
@@ -138,29 +143,29 @@ export const turnadoDocumento = async (body) => {
 
 export const fetchIndicadores = async (isRecepcion) => {
   try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/indicadores`, {
-          params: {
-            isRecepcion,
-          },
-      });
-      
-      return response.data;
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/indicadores`, {
+      params: {
+        isRecepcion,
+      },
+    });
+
+    return response.data;
   } catch (error) {
-      console.error('Error al obtener indicadores:', error);
-      throw error;
+    console.error('Error al obtener indicadores:', error);
+    throw error;
   }
 };
 
 // Cancelar Oficio
-export const cancelOficio = async(documentoId) => {
+export const cancelOficio = async (documentoId) => {
   try {
-     const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficio/${documentoId}`,
+    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficio/${documentoId}`,
       {},
       {
       }
-     );
+    );
 
-     return response.data;
+    return response.data;
   } catch (error) {
     console.log('Error al cancelar el oficio: ', error);
     throw error;
@@ -168,16 +173,45 @@ export const cancelOficio = async(documentoId) => {
 }
 
 // Función para obtener todos los oficios
-export const fetchOficios = async (page = 0, size = 10, sort = '', key = '') => {
-  try {
-    const params = new URLSearchParams();
-        params.append("sort", encodeURI('estatus'));
-        params.append("sort", encodeURI('dd.fechaEmision,desc'));
-        params.append("page", page);
-        params.append("size", size);
-        params.append("key", key);
+export const fetchOficios = async ({
+  page = 0,
+  pageSize = 10,
+  sortModel = [],
+  filters = {},
+}) => {
+  const params = new URLSearchParams();
 
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficios`, { 
+  // Paginación
+  params.set("page", page);
+  params.set("size", pageSize);
+
+  // Orden (Si no hay, usamos defaults)
+  if (Array.isArray(sortModel) && sortModel.length > 0) {
+    sortModel.forEach(({ field, sort }) => {
+      if (!field || !sort) return;
+      const mapped = SORT_FIELD_MAP[field] || field;
+      params.append("sort", `${mapped},${sort}`);
+    });
+  } else {
+    // Defaults originales si no hay ordenamiento del grid
+    params.append("sort", "estatus,asc");
+    params.append("sort", "dd.fechaEmision,desc");
+  }
+
+  // Filtros
+  const { q, numExpediente, folio, asunto, fechaEmisionFrom, fechaEmisionTo, fechaEntregaFrom, fechaEntregaTo } = filters || {};
+
+  if (q) params.set("key", q);
+  if (numExpediente) params.set("expediente", numExpediente);
+  if (folio) params.set("folio", folio);
+  if (asunto) params.set("asunto", asunto);
+  if (fechaEmisionFrom) params.set("fechaEmisionFrom", fechaEmisionFrom);
+  if (fechaEmisionTo) params.set("fechaEmisionTo", fechaEmisionTo);
+  if (fechaEntregaFrom) params.set("fechaEntregaFrom", fechaEntregaFrom);
+  if (fechaEntregaTo) params.set("fechaEntregaTo", fechaEntregaTo);
+
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficios`, {
       params: params,
     });
 
@@ -190,21 +224,21 @@ export const fetchOficios = async (page = 0, size = 10, sort = '', key = '') => 
 
 export const movimientoPersonalJuzgado = async (record) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
-      });
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
+    });
 
-      return response.data;
+    return response.data;
   } catch (error) {
     console.error('Error al realizar movimiento personal en juzgado: ', error);
     throw error;
   }
 };
 
-export const turnadoPersonalJuzgado = async ( records) => {
+export const turnadoPersonalJuzgado = async (records) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, { });
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, {});
 
-      return response.data;
+    return response.data;
   } catch (error) {
     console.error('Error al realizar el turnado del personal juzgado: ', error);
     throw error;
@@ -213,13 +247,13 @@ export const turnadoPersonalJuzgado = async ( records) => {
 
 export const addAmparo = async (data) => {
   try {
-      const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/amparo`, data, {
-              
-      });
-      return response.data;
+    const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/amparo`, data, {
+
+    });
+    return response.data;
   } catch (error) {
-      console.error('Error al guardar el amparo : ', error);
-      throw error;
+    console.error('Error al guardar el amparo : ', error);
+    throw error;
   }
 };
 
@@ -316,13 +350,13 @@ export const updateAnexos = async (id, anexos, motivoEdita) => {
 
 export const fetchInfoPromocion = async (id) => {
   try {
-      const response = await axios.get(`${urlCarpeta}/${id}`, {
-      });
-      
-      return response.data;
+    const response = await axios.get(`${urlCarpeta}/${id}`, {
+    });
+
+    return response.data;
   } catch (error) {
-      console.error('Error al obtener la informacion de la promocion:', error, " con id:", id);
-      throw error;
+    console.error('Error al obtener la informacion de la promocion:', error, " con id:", id);
+    throw error;
   }
 };
 
@@ -336,7 +370,7 @@ export const createExhortoSalida = async (documentoExhortoSalida, file) => {
 
   try {
     const response = await axios.post(urlExhortoSalida, formData, {
-     
+
     });
     return response.data;
   } catch (error) {
@@ -351,7 +385,7 @@ export const createSentenciaPublica = async (idDocumento, file) => {
 
   try {
     await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/sentencia/publica/${idDocumento}`, formData, {
-     
+
     });
   } catch (error) {
     console.error('Error al crear la sentencia pública:', error);
@@ -361,39 +395,39 @@ export const createSentenciaPublica = async (idDocumento, file) => {
 
 export const adjuntarPromocion = async (promocionId) => {
   const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
-  
-  try{
-      const response = await axios.post(url, {}, { });
 
-      return response.data;
+  try {
+    const response = await axios.post(url, {}, {});
+
+    return response.data;
   } catch (error) {
-      console.error('Error al actualizar la pieza:', error);
-      throw error;
+    console.error('Error al actualizar la pieza:', error);
+    throw error;
   }
-  
+
 };
 
 export const getAmparoById = async (id) => {
   try {
-      const response = await axios.get(`${urlGetAmparo}/${id}`, {
-         
-      });
-      return response.data;
+    const response = await axios.get(`${urlGetAmparo}/${id}`, {
+
+    });
+    return response.data;
   } catch (error) {
-      console.error('Error al obtener la informacion del amparo:', error, " con id:", id);
-      throw error;
+    console.error('Error al obtener la informacion del amparo:', error, " con id:", id);
+    throw error;
   }
 };
 
 export const updateAmparo = async (id, formData) => {
   try {
     const response = await axios.put(`${urlUpdateAmparo}/${id}`, formData, {
-      
+
     });
 
     return response.data;
   } catch (error) {
     console.error("Error al actualizar amparo:", error);
-    throw error; 
+    throw error;
   }
 }
