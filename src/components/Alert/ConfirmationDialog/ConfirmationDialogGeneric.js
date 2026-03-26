@@ -37,7 +37,7 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft,
           variant="outlined"
           className="button-close"
           onClick={onClose}
-          style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}
+          style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}
         >
           {btnLeft}
         </Button>
@@ -49,7 +49,7 @@ const ConfirmationDialog = ({ open, onClose, onConfirm, title, message, btnLeft,
               onClose();
             }
           }}
-          style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+          style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
           className="button-save"
         >
           {btnRight}

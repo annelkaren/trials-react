@@ -4,7 +4,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { Tooltip } from '@mui/material';
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
-    backgroundColor: '#636569', // Color de fondo del botón
+    backgroundColor: '#3E4068', // Color de fondo del botón
     color: 'white', // Color del ícono
     borderRadius: '50%', // Hace que sea circular
     '&:hover': {

@@ -264,7 +264,7 @@ const Breadcrumbs = ({ istitulo = false, type = "true", label = "" }) => {
           ) : (
             <Link
               key={breadcrumb.path}
-              style={{ textDecoration: "none", color: "#636569" }}
+              style={{ textDecoration: "none", color: "#3E4068" }}
               to={breadcrumb.path}
             >
               {breadcrumb.label}

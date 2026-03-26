@@ -21,20 +21,20 @@ const Item = styled(Paper)(({ theme }) => ({
   fontSize: '14px',
   border: '2px solid transparent',
   "&:nth-of-type(3)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
+    color: '#CDA052', // Color azul grisáceo
+    borderColor: '#CDA052',
   },
   "&:nth-of-type(2)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
+    color: '#CDA052', // Color azul grisáceo
+    borderColor: '#CDA052',
   },
   "&:nth-of-type(1)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
+    color: '#CDA052', // Color azul grisáceo
+    borderColor: '#CDA052',
   },
   "&:nth-of-type(4)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
+    color: '#CDA052', // Color azul grisáceo
+    borderColor: '#CDA052',
   },
 }));
 
@@ -99,19 +99,19 @@ const HeaderBandejaAsignados = forwardRef((
       <Grid item xs={12} sm={12} md={6}>
         <Stack direction="row" spacing={2}>
           <Item>
-            <div style={{ color: "#636569" }}>Expedientes<br />asignados</div>
+            <div style={{ color: "#3E4068" }}>Expedientes<br />asignados</div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador1}</div>
           </Item>
           <Item>
-            <div style={{ color: "#636569" }}>Término<br /><strong>rebasado</strong></div>
+            <div style={{ color: "#3E4068" }}>Término<br /><strong>rebasado</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
           </Item>
           <Item>
-            <div style={{ color: "#636569" }}>Término<br /><strong>24 hrs</strong></div>
+            <div style={{ color: "#3E4068" }}>Término<br /><strong>24 hrs</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
           </Item>
           <Item>
-            <div style={{ color: "#636569" }}>Término<br /><strong>3 días</strong></div>
+            <div style={{ color: "#3E4068" }}>Término<br /><strong>3 días</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
           </Item>
         </Stack>

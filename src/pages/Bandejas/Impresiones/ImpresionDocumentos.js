@@ -1,4 +1,4 @@
-Ôªøimport {
+import {
   Button,
   Card,
   CardContent,
@@ -44,7 +44,7 @@ const ImpresionDocumentos = () => {
 
   const handleBuscar = async () => {
     if (!form.expediente || !form.year) {
-      showSnackbar("Debe capturar expediente y a√±o", "error");
+      showSnackbar("Debe capturar expediente y aÒo", "error");
       return;
     }
 
@@ -75,7 +75,7 @@ const ImpresionDocumentos = () => {
       const file = await getSelloByDocumentoId(documentoId);
       downloadPdf(file);
     } catch (error) {
-      showSnackbar("No fue posible generar la impresi√≥n del sello", "error");
+      showSnackbar("No fue posible generar la impresiÛn del sello", "error");
     }
   };
 
@@ -84,13 +84,13 @@ const ImpresionDocumentos = () => {
       const file = await getCaratulaByDocumentoId(documentoId);
       downloadPdf(file);
     } catch (error) {
-      showSnackbar("No fue posible generar la car√°tula", "error");
+      showSnackbar("No fue posible generar la car·tula", "error");
     }
   };
 
   const handleImpresionMasiva = async (tipo) => {
     if (!selected.length) {
-      showSnackbar("Seleccione al menos un documento para impresi√≥n masiva", "warning");
+      showSnackbar("Seleccione al menos un documento para impresiÛn masiva", "warning");
       return;
     }
 
@@ -103,8 +103,8 @@ const ImpresionDocumentos = () => {
     if (!ids.length) {
       showSnackbar(
         tipo === "SELLO"
-          ? "Ning√∫n documento seleccionado permite imprimir sello"
-          : "Ning√∫n documento seleccionado permite imprimir car√°tula",
+          ? "Ning˙n documento seleccionado permite imprimir sello"
+          : "Ning˙n documento seleccionado permite imprimir car·tula",
         "info"
       );
       return;
@@ -113,12 +113,12 @@ const ImpresionDocumentos = () => {
     try {
       const file = tipo === "SELLO" ? await printSellosMasivos(ids) : await printCaratulasMasivas(ids);
       downloadPdf(file);
-      showSnackbar(tipo === "SELLO" ? "Se gener√≥ el PDF masivo de sellos" : "Se gener√≥ el PDF masivo de car√°tulas", "success");
+      showSnackbar(tipo === "SELLO" ? "Se generÛ el PDF masivo de sellos" : "Se generÛ el PDF masivo de car·tulas", "success");
     } catch (error) {
       showSnackbar(
         tipo === "SELLO"
-          ? "No fue posible generar la impresi√≥n masiva de sellos"
-          : "No fue posible generar la impresi√≥n masiva de car√°tulas",
+          ? "No fue posible generar la impresiÛn masiva de sellos"
+          : "No fue posible generar la impresiÛn masiva de car·tulas",
         "error"
       );
     }
@@ -144,7 +144,7 @@ const ImpresionDocumentos = () => {
   return (
     <Grid container spacing={2} sx={{ mt: 1 }}>
       <Grid item xs={12}>
-        <Typography variant="h6">Impresi√≥n de documentos</Typography>
+        <Typography variant="h6">ImpresiÛn de documentos</Typography>
       </Grid>
 
       <Grid item xs={12}>
@@ -166,7 +166,7 @@ const ImpresionDocumentos = () => {
               <Grid item md={3} sm={6} xs={12}>
                 <FormControl fullWidth>
                   <TextField
-                    label="A√±o"
+                    label="AÒo"
                     name="year"
                     value={form.year}
                     onChange={(e) => setForm((prev) => ({ ...prev, year: onlyNumbers(e.target.value) }))}
@@ -198,7 +198,7 @@ const ImpresionDocumentos = () => {
               Imprimir sellos seleccionados
             </Button>
             <Button variant="contained" onClick={() => handleImpresionMasiva("CARATULA")} disabled={!selected.length}>
-              Imprimir car√°tulas seleccionadas
+              Imprimir car·tulas seleccionadas
             </Button>
           </CardContent>
         </Card>
@@ -259,7 +259,7 @@ const ImpresionDocumentos = () => {
                         disabled={!canPrintCaratula(doc)}
                         onClick={() => handleImpresionIndividualCaratula(doc.documentoId)}
                       >
-                        Imprimir car√°tula
+                        Imprimir car·tula
                       </Button>
                     </TableCell>
                   </TableRow>

@@ -7,8 +7,8 @@ const Layout = () => {
   return (
     <Box sx={{ display: 'flex' }}>
       <Header />
-      <Box component="main" sx={{ flexGrow: 1, p: 3,  ml: { xs: 0, sm: '240px' }, mt: '64px' }}>
-        <Breadcrumbs /> 
+      <Box component="main" sx={{ flexGrow: 1, p: 3, ml: { xs: 0, sm: '240px' }, mt: '64px' }}>
+        <Breadcrumbs />
         <Outlet />
       </Box>
     </Box>

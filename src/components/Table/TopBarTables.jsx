@@ -5,7 +5,7 @@ import SearchInput from "../Search/SearchInput";
 import PropTypes from "prop-types";
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: '#8c92bc',
+  backgroundColor: '#CDA052',
   color: 'white',
   borderRadius: '50%',
   '&:hover': {

@@ -18,15 +18,15 @@ const Item = styled(Paper)(({ theme }) => ({
     fontSize: '13px',
     border: '3px solid transparent',
     height: '80px',
-    color: '#636569',
+    color: '#3E4068',
     "&:nth-of-type(1)": {
         borderColor: '#d30000',
     },
     "&:nth-of-type(2)": {
-        borderColor: '#95b74b',
+        borderColor: '#CDA052',
     },
     "&:nth-of-type(3)": {
-        borderColor: '#8c92bc',
+        borderColor: '#CDA052',
     },
     "&:nth-of-type(4)": {
         borderColor: '#666666',
@@ -70,11 +70,11 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
                     </Item>
                     <Item>
                         <div>Enviados<br />HOY</div>
-                        <div style={{ fontSize: '18px', color:"#95b74b" }}>{indicadores.indicador2}</div>
+                        <div style={{ fontSize: '18px', color:"#CDA052" }}>{indicadores.indicador2}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />AYER</div>
-                        <div style={{ fontSize: '18px', color:"#8c92bc" }}>{indicadores.indicador3}</div>
+                        <div style={{ fontSize: '18px', color:"#CDA052" }}>{indicadores.indicador3}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HACE 3 DÍAS</div>

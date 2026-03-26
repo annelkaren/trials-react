@@ -42,7 +42,7 @@ const ConfirmAndDownloadListaModal = ({ open, onClose, onConfirm, numRegistros }
             onConfirm();
             onClose();
           }}
-          style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+          style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
           sx= {{mb:1}}
           className="button-save"
         >

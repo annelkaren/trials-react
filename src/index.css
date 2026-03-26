@@ -1,36 +1,43 @@
+:root {
+    --primary-gold: #CDA052;
+    --primary-dark: #3E4068;
+    --gradient-gold: linear-gradient(90deg, #a4641c 0%, #f7db66 100%);
+    --gradient-dark: linear-gradient(90deg, #3e4068 0%, #191919 100%);
+}
+
 .table-header {
-    background-color: #636569 !important;
+    background-color: var(--primary-dark) !important;
     color: #fff !important;
     font-weight: bold !important;
 }
 
 .icon-color {
-    color: #8c92bc !important;
+    color: var(--primary-gold) !important;
 }
 
 .button-save {
-    background-color: #8c92bc !important;
+    background-color: var(--primary-gold) !important;
     color: white !important;
     text-transform: none !important;
 }
 
 .button-save:hover {
-    background-color: #7a7f9e !important;
+    background-color: #b58d46 !important; /* Slightly darker gold */
 }
 
 .button-close {
-    background-color: #636569 !important;
+    background-color: var(--primary-dark) !important;
     color: white !important;
     text-transform: none !important;
 }
 
 .button-close:hover {
-    background-color: #5a5d5f !important;
+    background-color: #2f304f !important; /* Slightly darker blue */
 }
 
 .button-validation {
-    background-color: #C4F45D !important;
-    color: #636569 !important;
+    background-color: var(--primary-gold) !important;
+    color: white !important;
     font-weight: 700 !important;
 }
 

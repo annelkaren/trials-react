@@ -17,11 +17,11 @@ import MenuBookIcon from '@mui/icons-material/MenuBook';
 import OutboxIcon from '@mui/icons-material/Outbox';
 
 const iconMapping = {
-  Cat\u00E1logo: <AutoStoriesIcon style={{ color: '#636569' }} />,
-  Bandeja: <MarkAsUnreadIcon style={{ color: '#636569' }} />,
-  Registro: <DescriptionIcon style={{ color: '#636569' }} />,
-  "Libro de gobierno": <MenuBookIcon style={{ color: '#636569' }} />,
-  Transferencia: <OutboxIcon style={{ color: '#636569' }} />
+  Cat\u00E1logo: <AutoStoriesIcon style={{ color: '#CDA052' }} />,
+  Bandeja: <MarkAsUnreadIcon style={{ color: '#CDA052' }} />,
+  Registro: <DescriptionIcon style={{ color: '#CDA052' }} />,
+  "Libro de gobierno": <MenuBookIcon style={{ color: '#CDA052' }} />,
+  Transferencia: <OutboxIcon style={{ color: '#CDA052' }} />
 };
 
 const Menu = () => {
@@ -37,7 +37,7 @@ const Menu = () => {
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-        <img src={logoPJ} alt="Logo" style={{ maxWidth: '80%', height: 'auto' }} />
+        <img src={logoPJ} alt="Logo x" style={{ maxWidth: '80%', height: 'auto' }} />
       </Box>
       {/* <Toolbar /> */}
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -64,13 +64,14 @@ const Menu = () => {
                   <ListItemButton
                     onClick={() => handleSectionClick(section.name)}
                     sx={{
-                      borderBottom: '1px solid hwb(0deg 26.67% 73.33% / 23%)',
-                      '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
+                      borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
+                      color: '#fff',
+                      '&:hover': { backgroundColor: 'rgba(205, 160, 82, 0.1)', color: '#CDA052' },
                     }}
                   >
-                    <ListItemIcon>{iconMapping[section.name] || <CachedIcon style={{ color: '#636569' }} />}</ListItemIcon>
+                    <ListItemIcon>{iconMapping[section.name] || <CachedIcon style={{ color: '#CDA052' }} />}</ListItemIcon>
                     <ListItemText primary={section.displayName || section.name} />
-                    {expandedSection === section.name ? <ExpandLess /> : <ExpandMore />}
+                    {expandedSection === section.name ? <ExpandLess sx={{ color: '#CDA052' }} /> : <ExpandMore sx={{ color: '#CDA052' }} />}
                   </ListItemButton>
                   <Collapse in={expandedSection === section.name} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding sx={{ p: 0 }}>
@@ -83,12 +84,17 @@ const Menu = () => {
                           onClick={() => handleItemClick(item.path)}
                           sx={{
                             pl: 4,
-                            borderBottom: '1px solid hwb(0deg 26.67% 73.33% / 23%)',
-                            backgroundColor: selectedItem === item.path ? '#2f3a5d' : 'transparent',
-                            '&:hover': { backgroundColor: '#a6a6a6', color: '#fff' },
+                            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                            color: '#fff',
+                            backgroundColor: selectedItem === item.path ? 'rgba(205, 160, 82, 0.15)' : 'transparent',
+                            '&.Mui-selected': {
+                              backgroundColor: 'rgba(205, 160, 82, 0.25)',
+                              '&:hover': { backgroundColor: 'rgba(205, 160, 82, 0.35)' },
+                            },
+                            '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.08)', color: '#CDA052' },
                           }}
                         >
-                          <ListItemIcon>{item.icon}</ListItemIcon>
+                          <ListItemIcon sx={{ color: 'inherit' }}>{item.icon}</ListItemIcon>
                           <ListItemText primary={item.displayName || item.name} />
                         </ListItemButton>
                       ))}
