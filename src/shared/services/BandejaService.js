@@ -29,7 +29,7 @@ export const fetchEntradasConFiltros = async({
     sortModel.forEach(({ field, sort }) => {
       if (!field || !sort) return;
       const mapped = SORT_FIELD_MAP[field] || field;
-      params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
+      params.append("sort", `${mapped},${sort}`); 
     });
   }
 

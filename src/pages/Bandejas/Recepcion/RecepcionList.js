@@ -36,7 +36,7 @@ const RecepcionList = () => {
     const [pageSize, setPageSize] = useState(25);
 
     // orden v5
-    const [sortModel, setSortModel] = useState([{ field: 'id', sort: 'desc' }]);
+    const [sortModel, setSortModel] = useState([{ field: 'fechaHoraEnvio', sort: 'desc' }]);
 
     // filtros del grid v5
     const [filterModel, setFilterModel] = useState({ items: [] });

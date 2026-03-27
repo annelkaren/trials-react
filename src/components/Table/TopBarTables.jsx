@@ -15,6 +15,7 @@ const StyledButton = styled(IconButton)(({ theme }) => ({
 
 const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
   const showSearch = typeof setQ === "function" && q !== undefined && q !== null;
+  const showRefresh = typeof onRefresh === "function";
 
   return (
     <Stack
@@ -28,11 +29,13 @@ const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
           {title}
         </Typography>
 
-        <Tooltip title="Recargar">
-          <StyledButton onClick={onRefresh} aria-label="Recargar">
-            <RefreshIcon />
-          </StyledButton>
-        </Tooltip>
+        {showRefresh && (
+          <Tooltip title="Recargar">
+            <StyledButton onClick={onRefresh} aria-label="Recargar">
+              <RefreshIcon />
+            </StyledButton>
+          </Tooltip>
+        )}
 
         {actions.length > 0 && (
           <Box display="flex" alignItems="center" sx={{ ml: 1, gap: 1 }}>
@@ -83,7 +86,7 @@ const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
 
 TopBar.propTypes = {
   title: PropTypes.string.isRequired,
-  onRefresh: PropTypes.func.isRequired,
+  onRefresh: PropTypes.func,
   q: PropTypes.string,
   setQ: PropTypes.func,
   actions: PropTypes.arrayOf(

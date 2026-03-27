@@ -22,7 +22,7 @@ const BandejaSalida = () => {
   // ---- Parámetros de la tabla (server-side)
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
-  const [sortModel, setSortModel] = useState([]); // [{ field, sort }]
+  const [sortModel, setSortModel] = useState([{ field: "fechaRegistro", sort: "desc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
   const debouncedQ = useDebounce(q, 500);

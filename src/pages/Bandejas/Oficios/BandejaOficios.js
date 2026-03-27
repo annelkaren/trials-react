@@ -12,7 +12,7 @@ const Bandeja = () => {
   const [pageable, setPageable] = useState({});
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
-  const [sortModel, setSortModel] = useState([]);
+  const [sortModel, setSortModel] =  useState([{ field: "fechaEmision", sort: "desc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [modalOpen, setModalOpen] = useState(false);
   const { showSnackbar } = useSnackbar();

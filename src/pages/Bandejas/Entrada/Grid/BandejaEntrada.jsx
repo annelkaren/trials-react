@@ -6,10 +6,8 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import FindInPageIcon from "@mui/icons-material/FindInPage";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import EditNoteIcon from "@mui/icons-material/EditNote";
-import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
-import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn';
-
-//Modulos acciones rapidas
+import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
+import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento } from "shared/services/BandejaService";
@@ -20,80 +18,44 @@ import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 import ConfirmationModal from "components/Modal/ConfirmationModal";
 import { buildDateRangeFromGridItem, DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 
 const BandejaEntrada = ({ setIsDigitalizacion }) => {
-
-    // Estado de tabla
     const [rows, setRows] = useState([]);
     const [rowCount, setRowCount] = useState(0);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-
-    // paginación v5
+    const [error, setError] = useState("");
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(25);
-
-    // orden v5
-    const [sortModel, setSortModel] = useState([{ field: 'id', sort: 'desc' }]);
-
-    // filtros del grid v5
+    const [sortModel, setSortModel] = useState([{ field: "fechaRegistro", sort: "desc" }]);
     const [filterModel, setFilterModel] = useState({ items: [] });
-
-    // filtros de barra 
-    const [q, setQ] = useState('');
-    // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
+    const [q, setQ] = useState("");
     const debouncedQ = useDebounce(q, 500);
-
     const { showSnackbar } = useSnackbar();
-    //States para cambiar a acciones rapidas.
     const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
-
-    //modal redigitalización:
     const [modalRedigitalizacion, setModalRedigitalizacion] = useState(false);
     const [documentoRedigitalizar, setDocumentoRedigitalizar] = useState(null);
     const navigate = useNavigate();
 
-    const buildServerFiltersFromGrid = (model) => {
-        const parsed = {};
-        (model?.items || []).forEach((it) => {
-            const { columnField, value } = it || {};
-            if (value == null || value === '') return;
-
-            // mapea columna → parámetro del back
-            switch (columnField) {
-                case 'folio':
-                    parsed.folio = value;
-                    break;
-                case 'expediente':
-                    parsed.expediente = value;
-                    break;
-                case 'materia':
-                    parsed.materia = value;
-                    break;
-                case 'tipoEntrada':
-                    parsed.tipoEntrada = value;
-                    break;
-                case 'organoJurisdiccional':
-                    parsed.organoJurisdiccional = value;
-                    break;
-                case 'fechaRegistro':
-                    Object.assign(parsed, buildDateRangeFromGridItem(it));
-                    break;
-
-                default: parsed.q = value;
-            }
-
-        });
-        return parsed;
-    };
+    const gridFilterMapping = useMemo(() => ({
+        folio: "folio",
+        expediente: "expediente",
+        materia: "materia",
+        tipoEntrada: "tipoEntrada",
+        organoJurisdiccional: "organoJurisdiccional",
+        fechaRegistro: {
+            type: "dateRange",
+            rangeBuilder: buildDateRangeFromGridItem,
+        },
+    }), []);
 
     const loadData = useCallback(async () => {
         setLoading(true);
-        setError('');
+        setError("");
         try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
 
-            const { rows: r, total } = await fetchEntradasConFiltros({
+            const { rows: fetchedRows, total } = await fetchEntradasConFiltros({
                 page,
                 pageSize,
                 sortModel,
@@ -103,29 +65,29 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                 },
             });
 
-            setRows(r);
+            setRows(fetchedRows);
             setRowCount(total);
         } catch (e) {
             console.error(e);
-            setError('No se pudo cargar la bandeja.');
+            setError("No se pudo cargar la bandeja.");
         } finally {
             setLoading(false);
         }
-    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
+    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
-    useEffect(() => { loadData(); }, [loadData]);
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
 
-    //Metodos para renderizar componentes de acciones rapidas:
     const handleDigitalizacion = (documento) => {
-        setSelectedDigitalizacion(documento); // Al hacer clic, actualiza el registro seleccionado
+        setSelectedDigitalizacion(documento);
         setIsDigitalizacion(true);
     };
 
     const handleEditDemanda = (documentoId, tipoEntrada) => {
-
-        const editarDemandaDocumento = '/api/workflow/demanda/edit';
-        const editarExhorto = '/api/workflow/exhorto/edit';
-        const editarPromocion = '/api/bandeja/entrada/correccion/promocion';
+        const editarDemandaDocumento = "/api/workflow/demanda/edit";
+        const editarExhorto = "/api/workflow/exhorto/edit";
+        const editarPromocion = "/api/bandeja/entrada/correccion/promocion";
 
         const editarRegistros = {
             DEMANDA: () => navigate(editarDemandaDocumento, { state: { documentoId } }),
@@ -133,38 +95,35 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             PROMOCION: () => navigate(editarPromocion, { state: { documentoId } }),
         };
 
-        // Ejecuta la función correspondiente
         const editHandler = editarRegistros[tipoEntrada];
         if (!editHandler) {
             showSnackbar(`No existe ruta de correccion para el tipo de entrada: ${tipoEntrada || "N/A"}.`, "warning");
             return;
         }
-        editHandler();
-    }
 
-    //Metodo para descargar el documento
+        editHandler();
+    };
+
     const handleDownloadDocumento = async (item) => {
         try {
             const documento = await getDocumento(item.documentoId);
-            downloadPdf(documento, 'documento.pdf');
+            downloadPdf(documento, "documento.pdf");
         } catch (error) {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
     };
 
-    //Metodo para descargar sello
     const handleDownloadSello = async (item) => {
         try {
             const sello = await getSello(item.documentoId);
-            downloadPdf(sello, 'sello.pdf');
+            downloadPdf(sello, "sello.pdf");
         } catch (error) {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
     };
 
-    //Metodo para descargar caratula
     const handleDownloadCaratula = async (item) => {
         try {
             const caratula = await getCaratula(item.documentoId);
@@ -185,7 +144,6 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             showSnackbar("¡Algo salió mal!", "error");
         }
     };
-
 
     const handleRedigitalizacion = async () => {
         if (!documentoRedigitalizar?.documentoId) {
@@ -239,15 +197,15 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         headerName: "Acciones",
         sortable: false,
         filterable: false,
-        minWidth: 160, flex: 1,
+        minWidth: 160,
+        flex: 1,
         renderCell: (params) => (
             <Stack direction="row">
-                {/* Digitalización */}
                 {hasRole("DIGITALIZADOR,OFICIAL_MAYOR_OFICIALIA") && (
                     <Tooltip title="Digitalización">
                         {(!params.row.hasFile || params.row.estatus === "DEVUELTO_A_OFICIALIA") && (
                             <PictureAsPdfIcon
-                                style={{ marginRight: '10px', cursor: 'pointer' }}
+                                style={{ marginRight: "10px", cursor: "pointer" }}
                                 className="icon-color"
                                 onClick={(event) => {
                                     event.stopPropagation();
@@ -258,13 +216,12 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     </Tooltip>
                 )}
 
-                {/* Vista previa */}
                 {params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
                     <Tooltip title="Vista previa">
                         <span>
                             {params.row.hasFile && (
                                 <FindInPageIcon
-                                    style={{ marginRight: '10px', cursor: 'pointer' }}
+                                    style={{ marginRight: "10px", cursor: "pointer" }}
                                     className="icon-color"
                                     onClick={(event) => {
                                         event.stopPropagation();
@@ -276,26 +233,26 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     </Tooltip>
                 )}
 
-                {/* Devolución */}
                 {params.row.estatus === "DEVUELTO_A_OFICIALIA" && (
-                    <Tooltip title={
-                        <>
-                            <Typography color="inherit">{params.row.tipoEntrada + ' por corregir'}</Typography>
-                            {params.row.motivoDevolucion}
-                        </>
-                    }>
+                    <Tooltip
+                        title={(
+                            <>
+                                <Typography color="inherit">{params.row.tipoEntrada + " por corregir"}</Typography>
+                                {params.row.motivoDevolucion}
+                            </>
+                        )}
+                    >
                         <PriorityHighIcon
-                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            style={{ marginRight: "10px", cursor: "pointer" }}
                             className="icon-color"
                             onClick={(event) => { event.stopPropagation(); }}
                         />
                     </Tooltip>
                 )}
 
-                {/* Sello */}
                 <Tooltip title="Impresión de sello">
                     <ApprovalIcon
-                        style={{ marginRight: '10px', cursor: 'pointer' }}
+                        style={{ marginRight: "10px", cursor: "pointer" }}
                         className="icon-color"
                         onClick={(event) => {
                             event.stopPropagation();
@@ -304,11 +261,10 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     />
                 </Tooltip>
 
-                {/* Carátula */}
                 <Tooltip title="Impresión de carátula">
                     <span>
                         <PrintIcon
-                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            style={{ marginRight: "10px", cursor: "pointer" }}
                             className="icon-color"
                             onClick={(event) => {
                                 event.stopPropagation();
@@ -318,13 +274,12 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     </span>
                 </Tooltip>
 
-                {/* Salida */}
                 {params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
                     <Tooltip title="Salida">
                         <span>
                             {params.row.selloEstatus === "VALIDO" && params.row.hasFile && (
                                 <SalidaIcon
-                                    style={{ marginRight: '10px', cursor: 'pointer' }}
+                                    style={{ marginRight: "10px", cursor: "pointer" }}
                                     className="icon-color"
                                     onClick={(event) => {
                                         event.stopPropagation();
@@ -336,11 +291,10 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     </Tooltip>
                 )}
 
-                {/* Corrección */}
                 {hasPermission("workflow-editar-demandas", "PATCH") && (
                     <Tooltip title="Corrección">
                         <EditNoteIcon
-                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            style={{ marginRight: "10px", cursor: "pointer" }}
                             className="icon-color"
                             onClick={(event) => {
                                 event.stopPropagation();
@@ -350,11 +304,10 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     </Tooltip>
                 )}
 
-                { /*  AUTORIZAR RE DIGITALIZACIÓN */}
                 {hasRole("OFICIAL_MAYOR_OFICIALIA") && params.row.hasFile && params.row.estatus !== "DEVUELTO_A_OFICIALIA" && (
                     <Tooltip title="Autorizar redigitalización">
                         <AssignmentTurnedInIcon
-                            style={{ marginRight: '10px', cursor: 'pointer' }}
+                            style={{ marginRight: "10px", cursor: "pointer" }}
                             className="icon-color"
                             onClick={(event) => {
                                 event.stopPropagation();
@@ -366,55 +319,55 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                 )}
             </Stack>
         ),
-    }));
+    }), [loadData, navigate, showSnackbar]);
 
-    return (<>
-        {!selectedDigitalizacion ? (
-            <TableMovimientos
-                titleTable={"Bandeja de entrada"}
-                onRefresh={onRefresh}
-                q={q}
-                setQ={setQ}
-                rows={rows}
-                rowCount={rowCount}
-                loading={loading}
-                getRowId={(row) => row.movimientoId}
-                page={page}
-                setPage={setPage}
-                pageSize={pageSize}
-                setPageSize={setPageSize}
-                sortModel={sortModel}
-                setSortModel={setSortModel}
-                filterModel={filterModel}
-                setFilterModel={setFilterModel}
-                errorFetch={error}
-                columns={columns}
-                useLegacyBaseColumns={false}
-                actionColumn={actionColumn}
+    return (
+        <>
+            {!selectedDigitalizacion ? (
+                <TableMovimientos
+                    titleTable="Bandeja de entrada"
+                    onRefresh={onRefresh}
+                    q={q}
+                    setQ={setQ}
+                    rows={rows}
+                    rowCount={rowCount}
+                    loading={loading}
+                    getRowId={(row) => row.movimientoId}
+                    page={page}
+                    setPage={setPage}
+                    pageSize={pageSize}
+                    setPageSize={setPageSize}
+                    sortModel={sortModel}
+                    setSortModel={setSortModel}
+                    filterModel={filterModel}
+                    setFilterModel={setFilterModel}
+                    errorFetch={error}
+                    columns={columns}
+                    useLegacyBaseColumns={false}
+                    actionColumn={actionColumn}
+                />
+            ) : (
+                <Digitalizacion
+                    registro={selectedDigitalizacion}
+                    onClose={() => {
+                        loadData();
+                        setSelectedDigitalizacion(null);
+                        setIsDigitalizacion(false);
+                    }}
+                />
+            )}
+
+            <ConfirmationModal
+                open={modalRedigitalizacion}
+                onClose={() => setModalRedigitalizacion(false)}
+                onConfirm={() => handleRedigitalizacion()}
+                message="¿Esta seguro de autorizar la redigitalización?"
+                title="Autorización de redigitalización"
+                confirmationButton="Autorizar"
+                closeButton="Cerrar"
             />
-
-        ) : (
-            < Digitalizacion
-                registro={selectedDigitalizacion}
-                onClose={() => {
-                    loadData();
-                    setSelectedDigitalizacion(null);
-                    setIsDigitalizacion(false);
-                }}
-            />
-        )}
-
-        <ConfirmationModal
-            open={modalRedigitalizacion}
-            onClose={() => setModalRedigitalizacion(false)}
-            onConfirm={() => handleRedigitalizacion()}
-            message={"¿Esta seguro de autorizar la redigitalización?"}
-            title={"Autorización de redigitalización"}
-            confirmationButton={"Autorizar"}
-            closeButton={"Cerrar"}
-        />
-
-    </>);
+        </>
+    );
 };
 
 export default BandejaEntrada;

@@ -9,9 +9,36 @@ function hasValue(value) {
   return String(value).trim() !== "";
 }
 
-export function buildDateRangeFromGridItem(item) {
+function defaultSerialize(value) {
+  return value || "";
+}
+
+function normalizeDateString(value) {
+  if (value == null) return "";
+
+  const trimmed = String(value).trim();
+  if (!trimmed) return "";
+
+  return trimmed.includes("T") ? trimmed.split("T")[0] : trimmed;
+}
+
+function toDateTimeBoundary(value, boundary) {
+  const datePart = normalizeDateString(value);
+  if (!datePart) return "";
+
+  return boundary === "end"
+    ? `${datePart}T23:59:59.999`
+    : `${datePart}T00:00:00`;
+}
+
+export function buildDateRangeFromGridItem(item, options = {}) {
   const value = item?.value;
   const operatorValue = item?.operatorValue;
+  const {
+    serializeFrom = defaultSerialize,
+    serializeTo = defaultSerialize,
+    sameDayUsesTo = false,
+  } = options;
 
   if (!hasValue(value)) return {};
 
@@ -19,13 +46,23 @@ export function buildDateRangeFromGridItem(item) {
     const from = Array.isArray(value) ? value[0] : null;
     const to = Array.isArray(value) ? value[1] : null;
     return {
-      fechaFrom: from || "",
-      fechaTo: to || "",
+      fechaFrom: from ? serializeFrom(from) : "",
+      fechaTo: to ? serializeTo(to) : "",
     };
   }
 
+  const sameDayValue = Array.isArray(value) ? value[0] || "" : value;
+
   return {
-    fechaFrom: Array.isArray(value) ? value[0] || "" : value,
-    fechaTo: "",
+    fechaFrom: sameDayValue ? serializeFrom(sameDayValue) : "",
+    fechaTo: sameDayUsesTo && sameDayValue ? serializeTo(sameDayValue) : "",
   };
+}
+
+export function buildDateTimeRangeFromGridItem(item) {
+  return buildDateRangeFromGridItem(item, {
+    serializeFrom: (value) => toDateTimeBoundary(value, "start"),
+    serializeTo: (value) => toDateTimeBoundary(value, "end"),
+    sameDayUsesTo: true,
+  });
 }
