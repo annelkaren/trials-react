@@ -19,6 +19,7 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 import ConfirmationModal from "components/Modal/ConfirmationModal";
+import { buildDateRangeFromGridItem, DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
 
 const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
@@ -76,7 +77,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     parsed.organoJurisdiccional = value;
                     break;
                 case 'fechaRegistro':
-                    parsed.fechaRegistro = value;
+                    Object.assign(parsed, buildDateRangeFromGridItem(it));
                     break;
 
                 default: parsed.q = value;
@@ -133,7 +134,12 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         };
 
         // Ejecuta la función correspondiente
-        editarRegistros[tipoEntrada]();
+        const editHandler = editarRegistros[tipoEntrada];
+        if (!editHandler) {
+            showSnackbar(`No existe ruta de correccion para el tipo de entrada: ${tipoEntrada || "N/A"}.`, "warning");
+            return;
+        }
+        editHandler();
     }
 
     //Metodo para descargar el documento
@@ -182,13 +188,51 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
 
     const handleRedigitalizacion = async () => {
-        await autorizarRedigitalizacion(documentoRedigitalizar.documentoId);
-            showSnackbar("Redigitalización autorizada con exito redigitalizado con éxito", "success");
+        if (!documentoRedigitalizar?.documentoId) {
+            showSnackbar("No se encontro el documento para redigitalizar.", "error");
+            setModalRedigitalizacion(false);
+            return;
+        }
+
+        try {
+            await autorizarRedigitalizacion(documentoRedigitalizar.documentoId);
+            showSnackbar("Redigitalizacion autorizada con exito.", "success");
             setIsDigitalizacion(false);
-            loadData();
+            await loadData();
+        } catch (error) {
+            console.error("Error al autorizar redigitalizacion:", error);
+            showSnackbar("No se pudo autorizar la redigitalizacion.", "error");
+        } finally {
+            setModalRedigitalizacion(false);
+            setDocumentoRedigitalizar(null);
+        }
     };
 
     const onRefresh = () => loadData();
+
+    const columns = useMemo(() => ([
+        { field: "folio", headerName: "Folio", minWidth: 90, flex: 0.6, filterable: true },
+        { field: "expediente", headerName: "Expediente", minWidth: 150, flex: 1, filterable: true },
+        { field: "materia", headerName: "Materia", minWidth: 140, flex: 1, filterable: true },
+        { field: "tipoEntrada", headerName: "Tipo de entrada", minWidth: 160, flex: 1, filterable: true },
+        {
+            field: "organoJurisdiccional",
+            headerName: "Organo jurisdiccional",
+            minWidth: 220,
+            flex: 1.4,
+            filterable: true,
+        },
+        {
+            field: "fechaRegistro",
+            headerName: "Fecha y hora",
+            minWidth: 170,
+            flex: 1,
+            type: "dateTime",
+            filterable: true,
+            filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
+            renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
+        },
+    ]), []);
 
     const actionColumn = useMemo(() => ({
         field: "acciones",
@@ -298,7 +342,10 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                         <EditNoteIcon
                             style={{ marginRight: '10px', cursor: 'pointer' }}
                             className="icon-color"
-                            onClick={() => handleEditDemanda(params.row.documentoId, params.row.tipoEntrada)}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                handleEditDemanda(params.row.documentoId, params.row.tipoEntrada);
+                            }}
                         />
                     </Tooltip>
                 )}
@@ -309,7 +356,11 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                         <AssignmentTurnedInIcon
                             style={{ marginRight: '10px', cursor: 'pointer' }}
                             className="icon-color"
-                            onClick={() => { setModalRedigitalizacion(true); setDocumentoRedigitalizar(params.row); }}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                setModalRedigitalizacion(true);
+                                setDocumentoRedigitalizar(params.row);
+                            }}
                         />
                     </Tooltip>
                 )}
@@ -337,6 +388,8 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                 filterModel={filterModel}
                 setFilterModel={setFilterModel}
                 errorFetch={error}
+                columns={columns}
+                useLegacyBaseColumns={false}
                 actionColumn={actionColumn}
             />
 

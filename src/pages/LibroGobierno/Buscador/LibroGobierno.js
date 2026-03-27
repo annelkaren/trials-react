@@ -5,9 +5,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";
-import { dateBetweenOperator } from "components/Table/filtersCustom/operators/dateBetweenOperator";
-import { dateIsSameDayOperator } from "components/Table/filtersCustom/operators/dateIsSameDayOperator";
 import { useSnackbar } from "hooks/SnackbarProvider/SnackbarProvider";
+import { buildDateRangeFromGridItem, DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
 const LibroGobierno = () => {
 
   const location = useLocation();
@@ -38,12 +37,6 @@ const LibroGobierno = () => {
   // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
   const debouncedQ = useDebounce(q, 500);
 
-
-  const fechaHoraOperators = [
-    dateBetweenOperator,
-    dateIsSameDayOperator
-  ];
-
   const columns = useMemo(() => {
     return [
       { field: 'numExpediente', headerName: 'No. Expediente', flex: 1 },
@@ -52,7 +45,7 @@ const LibroGobierno = () => {
         headerName: 'Fecha y hora',
         flex: 1,
         type: "dateTime",
-        filterOperators: fechaHoraOperators,
+        filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
         valueGetter: (params) => params.value,
         renderCell: (params) => params.value ? new Date(params.value).toLocaleString() : null
       },
@@ -68,9 +61,7 @@ const LibroGobierno = () => {
     const parsed = {};
 
     (model?.items || []).forEach((it) => {
-      console.log(it);
-
-      const { columnField, value, operatorValue } = it || {};
+      const { columnField, value } = it || {};
       if (value == null || value === '') return;
 
       // mapea columna → parámetro del back
@@ -79,15 +70,7 @@ const LibroGobierno = () => {
           parsed.numExpediente = value;
           break;
         case 'fechaHora':
-          if (operatorValue === 'between') {
-            parsed.fechaFrom = value[0];
-            parsed.fechaTo = value[1];
-          } else {
-            parsed.fechaFrom = value;
-            parsed.fechaTo = "";
-            //parsed.fechaHora = value;
-          }
-
+          Object.assign(parsed, buildDateRangeFromGridItem(it));
           break;
         case 'tipoJuicio':
           parsed.descripcion = value;
@@ -115,8 +98,6 @@ const LibroGobierno = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
-      console.log(serverFiltersFromGrid);
-
 
       const { rows: r, total } = await fetchLibroGobierno({
         page,

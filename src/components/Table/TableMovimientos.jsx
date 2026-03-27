@@ -59,6 +59,17 @@ function withResponsiveWidths(columns) {
   });
 }
 
+function normalizeFilterModel(model) {
+  const normalizedItems = (model?.items || []).map((it) => ({
+    id: it?.id,
+    columnField: it?.columnField,
+    operatorValue: it?.operatorValue,
+    value: it?.value ?? "",
+  }));
+
+  return { ...model, items: normalizedItems };
+}
+
 const TableMovimientos = ({
   // UI / búsqueda
   titleTable,
@@ -92,6 +103,7 @@ const TableMovimientos = ({
   addColumns = [],
   actionColumn,
   baseColumnsOptions = {},
+  useLegacyBaseColumns = true,
 
   // Si pasa "columns", se usan tal cual (override total)
   columns: legacyColumns,
@@ -112,6 +124,8 @@ const TableMovimientos = ({
 }) => {
   // 1) columnas base ("legacy") internas
   const baseColumns = useMemo(() => {
+    if (!useLegacyBaseColumns) return [];
+
     const c = [
       { field: "folio", headerName: "Folio", minWidth: 90, flex: 0.6, filterable: true },
       { field: "expediente", headerName: "Expediente", filterable: true, minWidth: 150, flex: 1 },
@@ -152,7 +166,7 @@ const TableMovimientos = ({
     }
 
     return withOverrides;
-  }, [baseColumnsOptions, addColumns]);
+  }, [baseColumnsOptions, addColumns, useLegacyBaseColumns]);
 
   // 2) columna de acciones por defecto
   const defaultActionColumn = useMemo(
@@ -171,7 +185,21 @@ const TableMovimientos = ({
   const builtColumns = useMemo(() => {
     // Si pasan columns explícitamente, usamos ese set tal cual
     if (legacyColumns && legacyColumns.length) {
-      return withResponsiveWidths(legacyColumns);
+      const overrideColumns = [...legacyColumns];
+      const actionCol = actionColumn || defaultActionColumn;
+      if (!overrideColumns.some((column) => column?.field === actionCol.field)) {
+        overrideColumns.push(actionCol);
+      }
+
+      return withResponsiveWidths(overrideColumns).map((c) => {
+        if (!c.renderCell && !c.valueGetter && !c.renderEditCell) {
+          return {
+            ...c,
+            renderCell: (params) => <DefaultWrappedCell value={params.value} />,
+          };
+        }
+        return c;
+      });
     }
 
     // Orden final:
@@ -213,6 +241,10 @@ const TableMovimientos = ({
 
   const handleFilterModelChange = (m) => {
     if (typeof setFilterModel === "function") {
+      const prevNormalized = normalizeFilterModel(filterModel);
+      const nextNormalized = normalizeFilterModel(m);
+      if (JSON.stringify(prevNormalized) === JSON.stringify(nextNormalized)) return;
+
       setFilterModel(m);
       if (typeof setPage === "function") setPage(0);
     }
@@ -252,7 +284,6 @@ const TableMovimientos = ({
           disableSelectionOnClick={enableRowSelection}
           selectionModel={enableRowSelection ? selectionModel : []}
           onSelectionModelChange={enableRowSelection ? handleSelectionChange : undefined}
-          showToolbar
           onRowClick={(params) => {
             if (onRowClick) onRowClick(params);
           }}
@@ -309,3 +340,4 @@ const TableMovimientos = ({
 };
 
 export default TableMovimientos;
+

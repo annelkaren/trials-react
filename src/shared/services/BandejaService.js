@@ -34,14 +34,24 @@ export const fetchEntradasConFiltros = async({
   }
 
   //filtros:
-  const {folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
+  const {
+    folio,
+    expediente,
+    materia,
+    tipoEntrada,
+    organoJurisdiccional,
+    fechaFrom,
+    fechaTo,
+    key,
+  } = filters || {};
 
   if (folio) params.set("folio", folio);
   if (expediente) params.set("expediente", expediente);
   if(materia) params.set("materia", materia);
   if(tipoEntrada) params.set("tipoEntrada", tipoEntrada);
   if(organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-  if(fechaRegistro) params.set("fechaRegistro", fechaRegistro);
+  if (fechaFrom) params.set("fechaFrom", fechaFrom);
+  if (fechaTo) params.set("fechaTo", fechaTo);
  
   if (key) params.set("key", key);
 
