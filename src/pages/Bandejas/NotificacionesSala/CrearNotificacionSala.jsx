@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import { Box, Button, CircularProgress, FormControl, Grid, IconButton, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from "@mui/material";
+import { useEffect, useState } from "react";
+import { Box, Button, CircularProgress, FormControl, Grid, IconButton, InputLabel, MenuItem, Paper, Select, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DownloadIcon from "@mui/icons-material/Download";
 import SyncIcon from "@mui/icons-material/Sync";
@@ -44,22 +46,11 @@ const CrearNotificacionSala = () => {
     salaId: "",
     fechaTermino: "",
     contenidoCorreo: "",
-    archivo: null,
+    archivos: [],
     destinatarios: [{ ...emptyDestinatario }],
   });
   const [salas, setSalas] = useState([]);
   const [errors, setErrors] = useState({});
-
-  const previewUrl = useMemo(() => {
-    if (!formData.archivo) return null;
-    return URL.createObjectURL(formData.archivo);
-  }, [formData.archivo]);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) window.URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
 
   const goBack = () => navigate("/api/bandeja/notificaciones/sala");
 
@@ -94,7 +85,7 @@ const CrearNotificacionSala = () => {
           salaId: data?.salaId || "",
           fechaTermino: toDateInputValue(data?.fechaTermino),
           contenidoCorreo: data?.contenidoCorreo || "",
-          archivo: null,
+          archivos: [],
           destinatarios:
             Array.isArray(data?.destinatarios) && data.destinatarios.length > 0
               ? data.destinatarios.map((d) => ({
@@ -200,14 +191,57 @@ const CrearNotificacionSala = () => {
 
   const handleFileChange = (event) => {
     if (isDetail) return;
-    const file = event.target.files?.[0] || null;
-    if (file && file.size > MAX_FILE_SIZE) {
-      setErrors((prev) => ({ ...prev, archivo: "El archivo no debe exceder 50 MB." }));
-      showSnackbar("El archivo no debe exceder 50 MB.", "error");
-      return;
+    const selectedFiles = Array.from(event.target.files || []);
+    if (selectedFiles.length === 0) return;
+
+    const validFiles = [];
+    selectedFiles.forEach((file) => {
+      if (file.type !== "application/pdf") {
+        showSnackbar(`El archivo ${file.name} no es PDF.`, "error");
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE) {
+        showSnackbar(`El archivo ${file.name} no debe exceder 50 MB.`, "error");
+        return;
+      }
+
+      validFiles.push(file);
+    });
+
+    if (validFiles.length > 0) {
+      setFormData((prev) => ({ ...prev, archivos: [...prev.archivos, ...validFiles] }));
+      setErrors((prev) => ({ ...prev, archivos: undefined }));
     }
-    setFormData((prev) => ({ ...prev, archivo: file }));
-    setErrors((prev) => ({ ...prev, archivo: undefined }));
+
+    event.target.value = null;
+  };
+
+  const moveArchivo = (index, direction) => {
+    if (isDetail) return;
+    setFormData((prev) => {
+      const next = [...prev.archivos];
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= next.length) return prev;
+      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+      return { ...prev, archivos: next };
+    });
+  };
+
+  const removeArchivo = (index) => {
+    if (isDetail) return;
+    setFormData((prev) => {
+      const next = prev.archivos.filter((_, i) => i !== index);
+      return { ...prev, archivos: next };
+    });
+  };
+
+  const handleOpenArchivoPreview = (file) => (event) => {
+    event.preventDefault();
+    if (!file) return;
+    const fileUrl = window.URL.createObjectURL(file);
+    window.open(fileUrl, "_blank", "noopener,noreferrer");
+    window.setTimeout(() => window.URL.revokeObjectURL(fileUrl), 30000);
   };
 
   const handleOpenArchivoDetalle = async (event) => {
@@ -244,7 +278,9 @@ const CrearNotificacionSala = () => {
       nextErrors.fechaTermino = "La fecha de termino no puede ser menor al dia de hoy.";
     }
     if (isEditorContentEmpty(formData.contenidoCorreo)) nextErrors.contenidoCorreo = "Contenido del correo obligatorio.";
-    if (!formData.archivo) nextErrors.archivo = "Archivo obligatorio.";
+    if (!Array.isArray(formData.archivos) || formData.archivos.length === 0) {
+      nextErrors.archivos = "Debe adjuntar al menos un archivo.";
+    }
 
     if (!Array.isArray(formData.destinatarios) || formData.destinatarios.length === 0) {
       nextErrors.destinatarios = "Debe registrar al menos un destinatario.";
@@ -313,7 +349,9 @@ const CrearNotificacionSala = () => {
       "notificacionSalaJson",
       new Blob([JSON.stringify(payloadJson)], { type: "application/json" })
     );
-    payload.append("archivo", formData.archivo);
+    formData.archivos.forEach((archivo) => {
+      payload.append("archivos", archivo);
+    });
 
     try {
       await createNotificacionSala(payload);
@@ -475,22 +513,66 @@ const CrearNotificacionSala = () => {
               ) : (
                 <>
                   <Button variant="outlined" component="label" fullWidth sx={{ height: "56px" }}>
-                    {formData.archivo ? "Cambiar archivo" : "Adjuntar archivo"}
-                    <input type="file" hidden onChange={handleFileChange} />
+                    {formData.archivos.length > 0 ? "Agregar archivos" : "Adjuntar archivos"}
+                    <input type="file" hidden multiple accept="application/pdf" onChange={handleFileChange} />
                   </Button>
-                  <Typography variant="body2" color={errors.archivo ? "error" : "text.secondary"} sx={{ mt: 1 }}>
-                    {errors.archivo || formData.archivo?.name || "Adjunta un archivo (maximo 50 MB)."}
+                  <Typography variant="body2" color={errors.archivos ? "error" : "text.secondary"} sx={{ mt: 1 }}>
+                    {errors.archivos || "Adjunta uno o mas PDFs (maximo 50 MB por archivo)."}
                   </Typography>
-                  {!!previewUrl && !!formData.archivo?.name && (
-                    <a
-                      href={previewUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ marginTop: 8, display: "inline-block", color: "primary.main", textDecoration: "underline" }}
-                    >
-                      {formData.archivo.name}
-                    </a>
-                  )}
+                  <Stack spacing={1} sx={{ mt: 1 }}>
+                    {formData.archivos.map((archivo, index) => (
+                      <Stack
+                        key={`${archivo.name}-${archivo.size}-${index}`}
+                        direction={{ xs: "column", sm: "row" }}
+                        spacing={1}
+                        alignItems={{ xs: "flex-start", sm: "center" }}
+                      >
+                        <a
+                          href="#"
+                          onClick={handleOpenArchivoPreview(archivo)}
+                          style={{ color: "#1976d2", textDecoration: "underline" }}
+                        >
+                          {`${index + 1}. ${archivo.name}`}
+                        </a>
+                        <Stack direction="row" spacing={1}>
+                          <Tooltip title="Subir">
+                            <span>
+                              <IconButton
+                                size="small"
+                                onClick={() => moveArchivo(index, -1)}
+                                disabled={index === 0}
+                                aria-label="subir archivo"
+                              >
+                                <ArrowUpwardIcon fontSize="small" />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip title="Bajar">
+                            <span>
+                              <IconButton
+                                size="small"
+                                onClick={() => moveArchivo(index, 1)}
+                                disabled={index === formData.archivos.length - 1}
+                                aria-label="bajar archivo"
+                              >
+                                <ArrowDownwardIcon fontSize="small" />
+                              </IconButton>
+                            </span>
+                          </Tooltip>
+                          <Tooltip title="Eliminar">
+                            <IconButton
+                              size="small"
+                              color="error"
+                              onClick={() => removeArchivo(index)}
+                              aria-label="eliminar archivo"
+                            >
+                              <DeleteOutlineIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </Stack>
+                      </Stack>
+                    ))}
+                  </Stack>
                 </>
               )}
             </Grid>
