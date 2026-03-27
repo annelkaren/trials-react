@@ -1,60 +1,119 @@
 import { Box, Grid } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { fetchAudienciasGenerales, removeAudiencia } from "shared/services/AudienciasService";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { fetchAudienciasGeneralesConFiltros, removeAudiencia } from "shared/services/AudienciasService";
 import BandejaAudienciaTable from "./BandejaAudienciaTable";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import ButtonAdd from '../../../components/Button/ButtonAdd';
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
+import ButtonAdd from "../../../components/Button/ButtonAdd";
+import { buildDateRangeFromGridItem, DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+
+const ESTATUS_AUDIENCIA_OPTIONS = ["PROGRAMADA", "DESAHOGADA", "DESISTIMIENTO", "INCOMPARECENCIA", "DIFERIDA"];
+
 const BandejaAudienciasGenerales = () => {
     const navigate = useNavigate();
-    const [bandejas, setData] = useState([]);
-    const [searchQuery, setSearchQuery] = useState('');
+    const [rows, setRows] = useState([]);
+    const [rowCount, setRowCount] = useState(0);
     const [loading, setLoading] = useState(true);
-    const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [pageSize, setPageSize] = useState(25);
+    const [sortModel, setSortModel] = useState([{ field: "fechaHora", sort: "desc" }]);
+    const [filterModel, setFilterModel] = useState({ items: [] });
+    const [q, setQ] = useState("");
+    const [error, setError] = useState("");
     const [itemToDelete, setItemToDelete] = useState(null);
     const [dialogOpen, setDialogOpen] = useState(false);
-    const [dialogMessage, setDialogMessage] = useState('');
+    const [dialogMessage, setDialogMessage] = useState("");
 
-    useEffect(() => {
-        loadBandejaAudiencia();
-    }, [page, rowsPerPage]);
+    const columns = useMemo(() => ([
+        { field: "tipoAudiencia", headerName: "Tipo", flex: 1, minWidth: 160, filterable: true },
+        { field: "juez", headerName: "Juez", flex: 1.2, minWidth: 220, filterable: true },
+        { field: "numCarpeta", headerName: "No. carpeta", flex: 1, minWidth: 170, filterable: true },
+        { field: "lugar", headerName: "Lugar", flex: 1, minWidth: 180, filterable: true },
+        {
+            field: "fechaHora",
+            headerName: "Fecha y hora",
+            flex: 1,
+            minWidth: 190,
+            type: "dateTime",
+            filterable: true,
+            filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
+            renderCell: (params) => (params.value ? new Date(params.value).toLocaleString() : null),
+        },
+        {
+            field: "estatus",
+            headerName: "Estatus",
+            flex: 1,
+            minWidth: 140,
+            filterable: true,
+            type: "singleSelect",
+            valueOptions: ESTATUS_AUDIENCIA_OPTIONS,
+        },
+    ]), []);
 
-    const loadBandejaAudiencia = async () => {
+    const gridFilterMapping = useMemo(() => ({
+        tipoAudiencia: "tipoAudiencia",
+        juez: "juez",
+        numCarpeta: "numCarpeta",
+        lugar: "lugar",
+        estatus: "estatus",
+        fechaHora: {
+            type: "dateRange",
+            rangeBuilder: (item) => buildDateRangeFromGridItem(item, {
+                serializeFrom: (value) => String(value).split("T")[0],
+                serializeTo: (value) => String(value).split("T")[0],
+            }),
+        },
+    }), []);
+
+    const loadBandejaAudiencia = useCallback(async () => {
         setLoading(true);
+        setError("");
         try {
-            const bandejaAudienciaData = await fetchAudienciasGenerales(page, rowsPerPage, '', searchQuery);
-            setData(bandejaAudienciaData.content);
-            setPageable(bandejaAudienciaData.page);
-        } catch (error) {
-            console.error('Error cargando registros:', error);
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+            const audienciasData = await fetchAudienciasGeneralesConFiltros({
+                page,
+                pageSize,
+                sortModel,
+                filters: {
+                    key: q || undefined,
+                    ...serverFiltersFromGrid,
+                },
+            });
+
+            setRows(audienciasData.rows);
+            setRowCount(audienciasData.total);
+        } catch (loadError) {
+            console.error("Error cargando registros:", loadError);
+            setError("No se pudo cargar la bandeja.");
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, pageSize, sortModel, filterModel, q, gridFilterMapping]);
+
+    useEffect(() => {
+        loadBandejaAudiencia();
+    }, [loadBandejaAudiencia]);
 
     const handleRefresh = () => {
-        setSearchQuery('');
+        setQ("");
         setPage(0);
-        loadBandejaAudiencia();
+        setFilterModel({ items: [] });
     };
+
     const handleDelete = (id) => {
-        setDialogMessage(`La audiencia se eliminará de forma permanente`);
+        setDialogMessage("La audiencia se eliminará de forma permanente");
         setItemToDelete(id);
         setDialogOpen(true);
     };
-
-
 
     const handleConfirmDelete = async () => {
         try {
             await removeAudiencia(itemToDelete);
             await loadBandejaAudiencia();
-        } catch (error) {
-            console.error('Error eliminando registro:', error);
+        } catch (deleteError) {
+            console.error("Error eliminando registro:", deleteError);
         }
 
         setDialogOpen(false);
@@ -63,40 +122,44 @@ const BandejaAudienciasGenerales = () => {
     const handleCloseDialog = () => setDialogOpen(false);
     const handleCrearAudiencia = () => navigate("/api/bandeja/audiencias/crearAudiencias");
 
+    const actionsTopBar = useMemo(() => ([
+        {
+            key: "crear-audiencia",
+            render: () => <ButtonAdd onClick={handleCrearAudiencia} />,
+        },
+    ]), [handleCrearAudiencia]);
+
     return (
         <>
-
             <Grid className="box-sombra">
-                <Box mb={2} display="flex" alignItems="center">
-                    <Box display="flex" alignItems="center" sx={{ mr: 1 }}>
-                        <Grid sx={{ marginRight: 1 }}>
-                            <Breadcrumbs istitulo="true" className="title2" />
-                        </Grid>
-                        <ButtonAdd onClick={handleCrearAudiencia} />
-                    </Box>
-                    <Box display="flex" alignItems="center">
-                        <RefreshButton onClick={handleRefresh} />
-                    </Box>
-                </Box>
+                <Grid sx={{ marginBottom: 2 }}>
+                    <Breadcrumbs istitulo="true" className="title2" />
+                </Grid>
 
                 <Box>
-                    {loading ? <p>Cargando ... </p> : (
-
-                        <BandejaAudienciaTable
-                            bandejas={bandejas}
-                            onDelete={handleDelete}
-                            loadBandejaAudiencia={loadBandejaAudiencia}
-                            pageable={pageable}
-                            page={page}
-                            setPage={setPage}
-                            rowsPerPage={rowsPerPage}
-                            setRowsPerPage={setRowsPerPage}
-                            handleRefresh={handleRefresh}
-                            isTab={false}
-                            isConsulta={false}
-                        />
-
-                    )}
+                    <BandejaAudienciaTable
+                        rows={rows}
+                        rowCount={rowCount}
+                        loading={loading}
+                        page={page}
+                        setPage={setPage}
+                        pageSize={pageSize}
+                        setPageSize={setPageSize}
+                        sortModel={sortModel}
+                        setSortModel={setSortModel}
+                        filterModel={filterModel}
+                        setFilterModel={setFilterModel}
+                        q={q}
+                        setQ={setQ}
+                        onDelete={handleDelete}
+                        handleRefresh={handleRefresh}
+                        errorFetch={error}
+                        columns={columns}
+                        actionsTopBar={actionsTopBar}
+                        isTab={false}
+                        isConsulta={false}
+                        useModernGrid
+                    />
                 </Box>
             </Grid>
             <ConfirmationDialog
@@ -106,7 +169,7 @@ const BandejaAudienciasGenerales = () => {
                 message={dialogMessage}
             />
         </>
-    )
+    );
 };
 
 export default BandejaAudienciasGenerales;
