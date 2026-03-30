@@ -1,5 +1,6 @@
 import { Divider, Paper, Typography } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import { useMemo } from "react";
 import TopBar from "./TopBarTables";
 import { buildLegacyBaseColumns } from "./tableLegacyColumns";
@@ -70,6 +71,8 @@ const TableMovimientos = ({
   onRowClick,
   typeCursor = "default",
 }) => {
+  const localeTextES = esES.components.MuiDataGrid.defaultProps.localeText;
+
   const baseColumns = useMemo(
     () =>
       buildLegacyBaseColumns({
@@ -165,6 +168,7 @@ const TableMovimientos = ({
         <DataGrid
           rows={rows}
           columns={builtColumns}
+          localeText={localeTextES}
           rowCount={rowCount}
           loading={loading}
           getRowId={getRowId || ((row) => row.movimientoId || row.id)}

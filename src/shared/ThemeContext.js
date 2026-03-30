@@ -210,8 +210,7 @@ export const ThemeModeProvider = ({ children }) => {
             MuiSvgIcon: {
               styleOverrides: {
                 root: {
-                  // Allow icons to inherit color by default unless explicitly set
-                  // But provide a fallback that looks good in both modes
+                 
                   color: 'inherit',
                 },
               },
