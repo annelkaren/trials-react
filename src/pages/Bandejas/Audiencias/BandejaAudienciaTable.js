@@ -65,10 +65,12 @@ const BandejaAudienciaTable = ({
         }
     };
 
-    const actionColumn = useMemo(() => {
-        if (isPieza || hasNotEtapaProcesal) return null;
+    const modernColumns = useMemo(() => {
+        const safeColumns = Array.isArray(columns) ? [...columns] : [];
+        if (isPieza || hasNotEtapaProcesal) return safeColumns;
+        if (safeColumns.some((column) => column?.field === "acciones")) return safeColumns;
 
-        return {
+        safeColumns.push({
             field: "acciones",
             headerName: "Acciones",
             sortable: false,
@@ -143,8 +145,10 @@ const BandejaAudienciaTable = ({
                     </Tooltip>
                 </Box>
             ),
-        };
-    }, [hasNotEtapaProcesal, isPieza, isTab, itemAsignado, location.pathname, navigate, onDelete]);
+        });
+
+        return safeColumns;
+    }, [columns, hasNotEtapaProcesal, isPieza, isTab, itemAsignado, location.pathname, navigate, onDelete]);
 
     if (useModernGrid) {
         return (
@@ -167,10 +171,8 @@ const BandejaAudienciaTable = ({
                     filterModel={filterModel}
                     setFilterModel={setFilterModel}
                     errorFetch={errorFetch}
-                    columns={columns}
+                    columns={modernColumns}
                     actionsTopBar={actionsTopBar}
-                    useLegacyBaseColumns={false}
-                    actionColumn={actionColumn}
                     typeCursor={isPieza || hasNotEtapaProcesal ? "default" : "pointer"}
                     onRowClick={(params) => handleRowClick(params.row)}
                 />

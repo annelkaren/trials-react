@@ -168,7 +168,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
     const onRefresh = () => loadData();
 
-    const columns = useMemo(() => ([
+    const baseColumns = useMemo(() => ([
         { field: "folio", headerName: "Folio", minWidth: 90, flex: 0.6, filterable: true },
         { field: "expediente", headerName: "Expediente", minWidth: 150, flex: 1, filterable: true },
         { field: "materia", headerName: "Materia", minWidth: 140, flex: 1, filterable: true },
@@ -192,7 +192,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         },
     ]), []);
 
-    const actionColumn = useMemo(() => ({
+    const accionesColumn = useMemo(() => ({
         field: "acciones",
         headerName: "Acciones",
         sortable: false,
@@ -321,6 +321,8 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         ),
     }), [loadData, navigate, showSnackbar]);
 
+    const columns = useMemo(() => [...baseColumns, accionesColumn], [baseColumns, accionesColumn]);
+
     return (
         <>
             {!selectedDigitalizacion ? (
@@ -343,8 +345,6 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     setFilterModel={setFilterModel}
                     errorFetch={error}
                     columns={columns}
-                    useLegacyBaseColumns={false}
-                    actionColumn={actionColumn}
                 />
             ) : (
                 <Digitalizacion

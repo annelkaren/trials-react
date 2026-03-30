@@ -3,7 +3,6 @@ import { DataGrid } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
 import { useMemo } from "react";
 import TopBar from "./TopBarTables";
-import { buildLegacyBaseColumns } from "./tableLegacyColumns";
 
 function DefaultWrappedCell({ value }) {
   return (
@@ -42,28 +41,17 @@ function normalizeFilterModel(model) {
 const TableMovimientos = ({
   titleTable,
   onRefresh,
-  q,
-  setQ,
+  q, setQ,
   rows,
   rowCount,
   loading,
   getRowId,
-  page,
-  setPage,
-  pageSize,
-  setPageSize,
-  sortModel,
-  setSortModel,
-  filterModel,
-  setFilterModel,
+  page, setPage,
+  pageSize, setPageSize,
+  sortModel, setSortModel,
+  filterModel, setFilterModel,
   errorFetch,
-  prependColumns = [],
-  extraColumns = [],
-  addColumns = [],
-  actionColumn,
-  baseColumnsOptions = {},
-  useLegacyBaseColumns = true,
-  columns: legacyColumns,
+  columns,
   actionsTopBar = [],
   enableRowSelection = false,
   selectionModel,
@@ -73,50 +61,10 @@ const TableMovimientos = ({
 }) => {
   const localeTextES = esES.components.MuiDataGrid.defaultProps.localeText;
 
-  const baseColumns = useMemo(
-    () =>
-      buildLegacyBaseColumns({
-        useLegacyBaseColumns,
-        baseColumnsOptions,
-        addColumns,
-      }),
-    [baseColumnsOptions, addColumns, useLegacyBaseColumns]
-  );
-
-  const defaultActionColumn = useMemo(
-    () => ({
-      field: "acciones",
-      headerName: "Acciones",
-      sortable: false,
-      filterable: false,
-      flex: 1,
-      renderCell: () => null,
-    }),
-    []
-  );
-
   const builtColumns = useMemo(() => {
-    if (legacyColumns && legacyColumns.length) {
-      const overrideColumns = [...legacyColumns];
-      const actionCol = actionColumn || defaultActionColumn;
-      if (!overrideColumns.some((column) => column?.field === actionCol.field)) {
-        overrideColumns.push(actionCol);
-      }
+    const safeColumns = Array.isArray(columns) ? [...columns] : [];
 
-      return withResponsiveWidths(overrideColumns).map((column) => {
-        if (!column.renderCell && !column.valueGetter && !column.renderEditCell) {
-          return {
-            ...column,
-            renderCell: (params) => <DefaultWrappedCell value={params.value} />,
-          };
-        }
-        return column;
-      });
-    }
-
-    const columns = [...prependColumns, ...baseColumns, ...extraColumns, actionColumn || defaultActionColumn];
-
-    return withResponsiveWidths(columns).map((column) => {
+    return withResponsiveWidths(safeColumns).map((column) => {
       if (!column.renderCell && !column.valueGetter && !column.renderEditCell) {
         return {
           ...column,
@@ -125,7 +73,21 @@ const TableMovimientos = ({
       }
       return column;
     });
-  }, [legacyColumns, prependColumns, baseColumns, extraColumns, actionColumn, defaultActionColumn]);
+  }, [columns]);
+
+  if (process.env.NODE_ENV !== "production") {
+    if (!Array.isArray(columns) || columns.length === 0) {
+      console.warn("TableMovimientos: `columns` es requerida y debe ser un arreglo no vacio.");
+    }
+
+    if ((q === undefined || q === null) !== (typeof setQ !== "function")) {
+      console.warn("TableMovimientos: para buscador consistente, envia ambos `q` y `setQ`, o ninguno.");
+    }
+
+    if (enableRowSelection && (typeof setSelectionModel !== "function" || !Array.isArray(selectionModel))) {
+      console.warn("TableMovimientos: con `enableRowSelection`, envia `selectionModel` (array) y `setSelectionModel` (funcion).");
+    }
+  }
 
   const handlePageChange = (newPage) => {
     if (typeof setPage === "function") setPage(newPage);

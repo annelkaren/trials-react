@@ -236,7 +236,6 @@ export default function BandejaMigracion() {
             columns={columns}
             rowCount={rowCount}
             loading={loading}
-            disableRowSelectionOnClick
             getRowId={(row) => row.id}
             page={page}
             setPage={setPage}
@@ -246,6 +245,7 @@ export default function BandejaMigracion() {
             setSortModel={setSortModel}
             filterModel={filterModel}
             setFilterModel={setFilterModel}
+            q={q}
             setQ={setQ}
             onRefresh={onRefresh}
 

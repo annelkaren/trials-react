@@ -131,37 +131,31 @@ const BandejaAudienciasGenerales = () => {
 
     return (
         <>
-            <Grid className="box-sombra">
-                <Grid sx={{ marginBottom: 2 }}>
-                    <Breadcrumbs istitulo="true" className="title2" />
-                </Grid>
 
-                <Box>
-                    <BandejaAudienciaTable
-                        rows={rows}
-                        rowCount={rowCount}
-                        loading={loading}
-                        page={page}
-                        setPage={setPage}
-                        pageSize={pageSize}
-                        setPageSize={setPageSize}
-                        sortModel={sortModel}
-                        setSortModel={setSortModel}
-                        filterModel={filterModel}
-                        setFilterModel={setFilterModel}
-                        q={q}
-                        setQ={setQ}
-                        onDelete={handleDelete}
-                        handleRefresh={handleRefresh}
-                        errorFetch={error}
-                        columns={columns}
-                        actionsTopBar={actionsTopBar}
-                        isTab={false}
-                        isConsulta={false}
-                        useModernGrid
-                    />
-                </Box>
-            </Grid>
+            <BandejaAudienciaTable
+                rows={rows}
+                rowCount={rowCount}
+                loading={loading}
+                page={page}
+                setPage={setPage}
+                pageSize={pageSize}
+                setPageSize={setPageSize}
+                sortModel={sortModel}
+                setSortModel={setSortModel}
+                filterModel={filterModel}
+                setFilterModel={setFilterModel}
+                q={q}
+                setQ={setQ}
+                onDelete={handleDelete}
+                handleRefresh={handleRefresh}
+                errorFetch={error}
+                columns={columns}
+                actionsTopBar={actionsTopBar}
+                isTab={false}
+                isConsulta={false}
+                useModernGrid
+            />
+
             <ConfirmationDialog
                 open={dialogOpen}
                 onClose={handleCloseDialog}

@@ -89,7 +89,22 @@ const CarpetaTable = () => {
 
     const onRefresh = () => loadData();
 
-    const actionColumn = useMemo(() => ({
+    const columns = useMemo(() => ([
+        { field: "folio", headerName: "Folio", filterable: true, flex: 1 },
+        { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
+        { field: "estaEnJuzgado", headerName: "Estado", filterable: true, flex: 1 },
+        { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
+        { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, flex: 1 },
+        {
+            field: "fechaRegistro",
+            headerName: "Fecha y hora",
+            filterable: true,
+            flex: 1,
+            type: "dateTime",
+            filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
+            renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
+        },
+        {
         field: "acciones",
         headerName: "Acciones",
         sortable: false,
@@ -105,15 +120,8 @@ const CarpetaTable = () => {
                 </Tooltip>
             </>
         ),
-    }), []);
-
-    const extraColumns = [{
-        field: "estaEnJuzgado",
-        headerName: "Estado",
-        sortable: false,
-        filterable: false,
-        flex: 1,
-    }];
+    },
+    ]), []);
 
     return (
         <>
@@ -135,24 +143,7 @@ const CarpetaTable = () => {
                 filterModel={filterModel}
                 setFilterModel={setFilterModel}
                 errorFetch={error}
-                actionColumn={actionColumn}
-                extraColumns={extraColumns}
-                columns={[
-                    { field: "folio", headerName: "Folio", filterable: true, flex: 1 },
-                    { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
-                    { field: "estaEnJuzgado", headerName: "Estado", filterable: true, flex: 1 },
-                    { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
-                    { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, flex: 1 },
-                    {
-                        field: "fechaRegistro",
-                        headerName: "Fecha y hora",
-                        filterable: true,
-                        flex: 1,
-                        type: "dateTime",
-                        filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
-                        renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
-                    },
-                ]}
+                columns={columns}
             />
         </>
     );
