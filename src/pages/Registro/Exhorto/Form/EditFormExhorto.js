@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import {  Box, Grid, Typography} from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
-import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
+
 import { getExhortoById } from "../../../../shared/services/ExhortoService.js";
 import { getSello } from "../../../../shared/services/DemandaService.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
@@ -151,7 +151,7 @@ function EditFormExhorto() {
     };
 
     const handleSubmit = async () => {
-        SweetAlertSave.showSuccess();
+      
     };
 
     const handleAnexoChange = (index, value) => {
