@@ -58,7 +58,7 @@ const BandejaEnvios = () => {
 
         <Grid container spacing={2} alignItems="center">
             <Grid item xs={12} sm={12} md={9}>
-                <Breadcrumbs istitulo={true} ></Breadcrumbs>
+                <Breadcrumbs mode="title" ></Breadcrumbs>
             </Grid>
 
             <Grid item xs={12} sm={12} md={3}>

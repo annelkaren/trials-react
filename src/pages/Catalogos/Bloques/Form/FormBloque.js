@@ -157,7 +157,7 @@ const FormBloque = ({onAdd, onEdit}) => {
         <form>
             <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
             <Grid className="box-sombra">
-                <Breadcrumbs istitulo="true" className="box-sombra" />
+                <Breadcrumbs mode="title" className="box-sombra" />
                 <Grid container spacing={2} sx={{ marginTop: 1 }}>
                     <Grid item xs={12} sm={6} md={4}>
                         <Autocomplete

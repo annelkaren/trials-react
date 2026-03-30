@@ -50,7 +50,7 @@ const ArchivoJudicialRecibidos = () => {
                 </Box>
             </Box>
             <Grid className="box-sombra">
-                <Breadcrumbs istitulo="true" className="title2" label="Expedientes en el Archivo Judicial" />
+                <Breadcrumbs mode="title" className="title2" titleOverride="Expedientes en el Archivo Judicial" />
                 <Box>
                     {loading ?
                         <Box

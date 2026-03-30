@@ -471,7 +471,7 @@ const FormSala = ({ onAdd, onEdit }) => {
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
 
       <Grid className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2" />
+        <Breadcrumbs mode="title" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
           {formData.nombre !== '' && (
             <Grid item xs={12} sm={6} md={4}>

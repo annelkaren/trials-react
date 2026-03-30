@@ -213,7 +213,7 @@ function FormularioExhortos() {
         <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
         <Grid className="box-sombra">
-          <Breadcrumbs className="title2" istitulo="true" />
+          <Breadcrumbs className="title2" mode="title" />
           <Box sx={{ p: 3, mx: "auto" }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>

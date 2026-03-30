@@ -170,7 +170,7 @@ const PromocionSinExpediente = () => {
         />
 
         <Grid className="box-sombra">
-            <Breadcrumbs istitulo="true" className="title2"></Breadcrumbs>
+            <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
             <Grid container spacing={2} sx={{ mt: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">

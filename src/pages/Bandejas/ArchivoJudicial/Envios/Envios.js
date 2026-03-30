@@ -97,7 +97,7 @@ const ArchivoJudicialEnvios = () => {
         </Box>
       </Box>
       <Grid className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2" label={'Pendientes de recibir (' + envios.length + ')'} />
+        <Breadcrumbs mode="title" className="title2" titleOverride={'Pendientes de recibir (' + envios.length + ')'} />
         <Box>
           {loading ?
             <Box

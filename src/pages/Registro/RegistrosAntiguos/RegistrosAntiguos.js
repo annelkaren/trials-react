@@ -288,7 +288,7 @@ export default function RegistrosAntiguos({ isEditable }) {
 
       <Acciones accion1={handleButtonClick} accion2={handleClose} />
       <Box className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2" />
+        <Breadcrumbs mode="title" className="title2" />
 
 
         <RegistrosAntiguosForm key={formResetKey} onSubmit={handleFormSubmit} onError={handleError} />

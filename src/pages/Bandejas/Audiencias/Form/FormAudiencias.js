@@ -333,7 +333,7 @@ const FormularioAudiencia = () => {
         <>
             <Acciones accion1={handleCreateAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
             <Grid className="box-sombra">
-                <Breadcrumbs istitulo="true" className="title2" />
+                <Breadcrumbs mode="title" className="title2" />
                 <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
                     {/* Primera mitad */}
                     <Grid item xs={12} sm={6} md={6} p={4}>

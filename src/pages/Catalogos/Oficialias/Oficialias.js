@@ -167,7 +167,7 @@ const Oficialias = () => {
         </Box>
       </Box>
       <Grid className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2"/>
+        <Breadcrumbs mode="title" className="title2"/>
       <Box>
         {loading ? <p>Cargando...</p> : (
           <OficialiasTable

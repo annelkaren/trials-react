@@ -82,7 +82,7 @@ const Prorrogas = () => {
                     <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                         <Box display="flex" alignItems="center">
                             <Grid sx={{ marginRight: 1 }}>
-                                <Breadcrumbs istitulo="true" className="title2" />
+                                <Breadcrumbs mode="title" className="title2" />
                             </Grid>
                             <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
                                 <RefreshButton onClick={handleRefresh} />

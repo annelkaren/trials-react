@@ -300,7 +300,7 @@ const TableBandejaAsignados = forwardRef(({
           gap={1.5}
           flexGrow={1}
         >
-          <Breadcrumbs istitulo="true" className="title2" />
+          <Breadcrumbs mode="title" className="title2" />
 
           <RefreshButton onClick={handleRefresh} />
 

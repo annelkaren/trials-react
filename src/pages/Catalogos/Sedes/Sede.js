@@ -80,7 +80,7 @@ const Sede = () => {
       </Box>
       <Box>
         <Grid className="box-sombra">
-          <Breadcrumbs istitulo="true" className="title2" />
+          <Breadcrumbs mode="title" className="title2" />
           {loading ? <p>Cargando...</p> : (
             <SedeTable
               sedes={sedes}

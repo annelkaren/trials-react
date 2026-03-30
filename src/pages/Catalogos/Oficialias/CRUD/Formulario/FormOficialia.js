@@ -438,7 +438,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaToEdit }) => {
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
 
       <Grid className='box-sombra'>
-        <Breadcrumbs istitulo="true" className="title2" />
+        <Breadcrumbs mode="title" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
           <Grid item xs={4}  >
             <TextField
