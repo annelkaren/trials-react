@@ -1,36 +1,49 @@
-
-import React, { useEffect, useState } from 'react';
-import { findAll, remove } from 'shared/services/SedeService';
-import { Box, Grid } from '@mui/material';
-import { Link, useNavigate } from 'react-router-dom';
-import ButtonAdd from '../../../components/Button/ButtonAdd';
-import SedeTable from './Grid/SedeTable';
-import RefreshButton from '../../../components/Button/RefreshButton';
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Box, Grid, Tooltip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import { findAll, remove } from "shared/services/SedeService";
+import ButtonAdd from "../../../components/Button/ButtonAdd";
+import TableMovimientos from "../../../components/Table/TableMovimientos";
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 
 const Sede = () => {
-  const [sedes, setData] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState([]);
+  const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
+  const [filterModel, setFilterModel] = useState({ items: [] });
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState('');
+  const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
   const { showSnackbar } = useSnackbar();
-
   const navigate = useNavigate();
+
+  const resolveSort = () => {
+    const currentSort = sortModel[0];
+    if (!currentSort?.field || !currentSort?.sort) {
+      return "estado,nombre";
+    }
+
+    return `${currentSort.field},${currentSort.sort}`;
+  };
+
   const loadList = async () => {
     setLoading(true);
-   
+    setErrorFetch("");
+
     try {
-      const data = await findAll(page, rowsPerPage);
-      setData(data.content);
-      setPageable(data.page);
+      const data = await findAll(page, pageSize, resolveSort());
+      setRows(data?.content || []);
+      setRowCount(data?.page?.totalElements || 0);
     } catch (error) {
-      console.error('Error cargando la lista:', error);
+      console.error("Error cargando la lista:", error);
+      setErrorFetch("No fue posible cargar sedes.");
     } finally {
       setLoading(false);
     }
@@ -38,78 +51,150 @@ const Sede = () => {
 
   useEffect(() => {
     loadList();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, rowsPerPage]);
-
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize, sortModel, filterModel]);
 
   const handleDelete = (id) => {
-    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+    setDialogMessage("El registro seleccionado sera permanentemente eliminado del sistema.");
     setItemToDelete(id);
     setDialogOpen(true);
   };
 
   const handleConfirmDelete = async () => {
-    try {
-      await remove(itemToDelete);
-      setData(sedes.filter(sede => sede.id !== itemToDelete));
-      showSnackbar("Registro eliminado con éxito", 'success', '¡Éxito!');
-
-    } catch (error) {
-      console.error('Error eliminando registro:', error);
-      const errorMessage = error.response?.data[0]?.message || 'El registro no fue eliminado';
-      showSnackbar(errorMessage, 'error', '¡Error!');
+    if (!itemToDelete) {
+      setDialogOpen(false);
+      return;
     }
 
+    try {
+      await remove(itemToDelete);
+      showSnackbar("Registro eliminado con exito", "success", "Exito");
+      await loadList();
+    } catch (error) {
+      console.error("Error eliminando registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      showSnackbar(errorMessage, "error", "Error");
+    } finally {
+      setDialogOpen(false);
+      setItemToDelete(null);
+    }
   };
 
   const handleCloseDialog = () => setDialogOpen(false);
-  const handleRefresh = () => loadList();
 
-  const handleEdit = (item) => {
-    navigate('/api/core/sedes/edit', { state: { item } });
+  const handleRefresh = () => {
+    setPage(0);
+    loadList();
   };
+
+  const handleEdit = useCallback((item) => {
+    navigate(`/api/core/sedes/${item.id}/edit`);
+  }, [navigate]);
+
+  const columns = useMemo(
+    () => [
+      { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
+      {
+        field: "direccion",
+        headerName: "Direccion",
+        flex: 1.6,
+        minWidth: 300,
+        valueGetter: (params) => {
+          const domicilio = params?.row?.domicilio || {};
+          return `C. ${domicilio.calle || ""}, No. ${domicilio.exterior || ""}, Col. ${domicilio.colonia || ""}, ${domicilio.estadoRepublica || ""}, CP: ${domicilio.codigoPostal || ""}`;
+        },
+      },
+      { field: "telefono", headerName: "Telefono", flex: 1, minWidth: 160 },
+      {
+        field: "estado",
+        headerName: "Estatus",
+        flex: 1,
+        minWidth: 120,
+        valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+      },
+      {
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        minWidth: 140,
+        renderCell: (params) => (
+          <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
+            <Tooltip title="Editar">
+              <EditIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleEdit(params.row);
+                }}
+              />
+            </Tooltip>
+            <Tooltip title="Eliminar">
+              <DeleteIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleDelete(params.row.id);
+                }}
+              />
+            </Tooltip>
+          </Box>
+        ),
+      },
+    ],
+    [handleEdit]
+  );
+
+  const actionsTopBar = useMemo(
+    () => [
+      {
+        key: "nueva-sede",
+        render: () => <ButtonAdd onClick={() => navigate("/api/core/sedes/new")} />,
+      },
+    ],
+    [navigate]
+  );
 
   return (
     <div>
-      <Box mb={2}>
-        <Link to="/api/core/sedes/add">
-          <ButtonAdd />
-        </Link>
-        &nbsp;
-        <RefreshButton onClick={handleRefresh} />
-      </Box>
-      <Box>
-        <Grid className="box-sombra">
-          <Breadcrumbs mode="title" className="title2" />
-          {loading ? <p>Cargando...</p> : (
-            <SedeTable
-              sedes={sedes}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-              pageable={pageable}
-              page={page}
-              setPage={setPage}
-              rowsPerPage={rowsPerPage}
-              setRowsPerPage={setRowsPerPage}
-            />
-          )}
-        </Grid>
-      </Box>
+      <Grid className="box-sombra">
+       
+        <TableMovimientos
+          titleTable="Sedes"
+          onRefresh={handleRefresh}
+          rows={rows}
+          rowCount={rowCount}
+          loading={loading}
+          page={page}
+          setPage={setPage}
+          pageSize={pageSize}
+          setPageSize={setPageSize}
+          sortModel={sortModel}
+          setSortModel={setSortModel}
+          filterModel={filterModel}
+          setFilterModel={setFilterModel}
+          errorFetch={errorFetch}
+          columns={columns}
+          actionsTopBar={actionsTopBar}
+          getRowId={(row) => row.id}
+          onRowClick={(params) => handleEdit(params.row)}
+          typeCursor="pointer"
+        />
+      </Grid>
 
-      { /* MODAL PARA CONFIRMAR ELIMINACIÓN */}
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
-        title={"¿Eliminar el registro?"}
+        title={"Eliminar el registro?"}
         message={dialogMessage}
         btnLeft={"No, cancelar"}
         btnRight={"Si, eliminar"}
       />
-
     </div>
   );
 };
 
 export default Sede;
-

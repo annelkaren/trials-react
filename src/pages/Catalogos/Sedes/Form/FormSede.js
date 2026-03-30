@@ -18,7 +18,7 @@ import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from 'shared/Util';
 import LaunchIcon from '@mui/icons-material/Launch';
-const FormSede = ({  onAdd, onEdit }) => {
+const FormSede = ({ onAdd, sedeId }) => {
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
@@ -125,22 +125,23 @@ const FormSede = ({  onAdd, onEdit }) => {
 
     useEffect(() => {
         loadDistritos();
-        if (onEdit) {
-            getById();
-        } else {
-            loadEstados();
-            resetForm();
-            setFormData((prevData) => ({
-                ...prevData,
-                estado: 'ACTIVE',
-                domicilio: {
-                    ...prevData.domicilio,
-                    estadoRepublica: prevData.domicilio.estadoRepublica || 'Puebla'
-                }
-            }))
+        if (sedeId) {
+            getById(sedeId);
+            return;
         }
+
+        loadEstados();
+        resetForm();
+        setFormData((prevData) => ({
+            ...prevData,
+            estado: 'ACTIVE',
+            domicilio: {
+                ...prevData.domicilio,
+                estadoRepublica: prevData.domicilio.estadoRepublica || 'Puebla'
+            }
+        }));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [onEdit]);
+    }, [sedeId]);
 
     const loadEstados = async () => {
         try {
@@ -203,7 +204,7 @@ const FormSede = ({  onAdd, onEdit }) => {
     const getById = function (id) {
         const loadbyId = async () => {
             try {
-                const sede = await fetchById(onEdit.id);
+                const sede = await fetchById(id);
                 sede.domicilio = { ...sede.domicilio, audit: {} }
                 setFormData(sede);
                 setImage(sede.photo);
@@ -631,7 +632,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                                 </Typography>
 
                                 <Box sx={{ paddingTop: "20px", display: "flex", justifyContent: "center", alignItems: "center" }}>
-                                    <img src={image} width='260px' />
+                                    <img src={image} width='260px' alt='Fotografia de la sede' />
                                 </Box>
 
                                 <CardContent>

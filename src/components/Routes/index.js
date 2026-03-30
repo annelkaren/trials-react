@@ -215,7 +215,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/sedes/add',
+        path: '/api/core/sedes/new',
         element: (
           <ProtectedRoute>
             <CreateSede />
@@ -223,7 +223,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/sedes/edit',
+        path: '/api/core/sedes/:sedeId/edit',
         element: (
           <ProtectedRoute>
             <EditSede />

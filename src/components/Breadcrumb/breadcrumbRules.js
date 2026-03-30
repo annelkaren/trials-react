@@ -36,11 +36,24 @@ const buildAudienciasTrail = ({ pathname, lastLabel, audienciasLinkDisabled = fa
     : []),
 ];
 
+const isSedeEditPath = (pathname) => /^\/api\/core\/sedes\/[^/]+\/edit$/.test(pathname);
+
 export function applyBreadcrumbRules({ pathname, crumbs, context }) {
   const { juicioSeleccionado, expedienteSeleccionado, numAcuerdo, locationState } = context;
 
   const nextCrumbs = [...crumbs];
   let showTooltip = false;
+
+  if (isSedeEditPath(pathname)) {
+    return {
+      crumbs: [
+        rootCrumb,
+        ...nextCrumbs.filter((crumb) => crumb.path !== rootCrumb.path),
+        { path: pathname, label: "Editar sede", disableLink: true },
+      ],
+      showTooltip,
+    };
+  }
 
   switch (pathname) {
     case "/api/workflow/demanda":
