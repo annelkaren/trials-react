@@ -8,7 +8,7 @@ import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider
 import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 
-const FormBloque = ({onAdd, onEdit}) => {
+const FormBloque = ({onAdd, bloqueId}) => {
     const navigate = useNavigate();
 
     const { showSnackbar } = useSnackbar();
@@ -21,8 +21,8 @@ const FormBloque = ({onAdd, onEdit}) => {
     const [errorMessages, setErrorMessages] = useState({});
 
     useEffect(() => {
-        if (onEdit) {
-            getById();
+        if (bloqueId) {
+            getById(bloqueId);
         } else {
             resetForm();
             setFormData((prevData) => ({
@@ -31,7 +31,7 @@ const FormBloque = ({onAdd, onEdit}) => {
             }))
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [onEdit]);
+    }, [bloqueId]);
 
     const resetForm = () => {
         setFormData({
@@ -66,10 +66,10 @@ const FormBloque = ({onAdd, onEdit}) => {
         return `${hours12}:${minutes} ${amPm}`;
     };
 
-    const getById = function (id) {
+    const getById = (id) => {
         const loadbyId = async () => {
             try {
-                const bloque = await fetchById(onEdit.id);
+                const bloque = await fetchById(id);
                 // Formatea las horas a HH:mm
                 const formattedBloque = {
                     ...bloque,

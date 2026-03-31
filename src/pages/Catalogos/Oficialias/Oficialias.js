@@ -1,199 +1,251 @@
-import  { useEffect, useState } from 'react';
-import OficialiasTable from './CRUD/OficialiasTable';
-import { fetchOficialias, deleteOficialia, updateOficialia } from 'shared/services/OficialiasService';
-import { Box, Grid } from '@mui/material';
-import { Link, useNavigate } from 'react-router-dom';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
-import ButtonAdd from '../../../components/Button/ButtonAdd';
-import RefreshButton from '../../../components/Button/RefreshButton';
-import SearchInput from "../../../components/Search/SearchInput";
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Box, Tooltip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import { fetchOficialias, deleteOficialia, updateOficialia } from "shared/services/OficialiasService";
+import ButtonAdd from "../../../components/Button/ButtonAdd";
+import TableMovimientos from "../../../components/Table/TableMovimientos";
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 
 const Oficialias = () => {
-
-  const [oficialias, setOficialias] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState([]);
+  const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortModel, setSortModel] = useState([]);
+  const [filterModel, setFilterModel] = useState({ items: [] });
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState('');
+  const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const loadOficialias = async (searchQuery="") => {
-    setLoading(true);
-    try {
-      const [oficialiasData] = await Promise.all([
-        fetchOficialias(page, rowsPerPage,"",searchQuery),
-      ]);
+  const gridFilterMapping = useMemo(() => ({
+    nombre: "nombre",
+    domicilio: "domicilio.calle",
+    telefono: "telefono"
+  }), []);
 
-      // Agrupar materias por oficialía
-      const groupedOficialias = oficialiasData.content.reduce((acc, oficialia) => {
-        const { id, nombre, estado, tipoOficialiaNombre, tipoId, materiaNombresList, juzgadoNombre, materiaNombres, materiaId, sedeId, juzgadoId, tipoDocumentos  } = oficialia;
+  const loadList = async () => {
+    setLoading(true);
+    setErrorFetch("");
+
+    try {
+      const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+      const { rows: fetchedRows, total } = await fetchOficialias({
+        page,
+        pageSize,
+        sortModel,
+        filters: {
+          ...serverFiltersFromGrid
+        }
+      });
+
+      // Agrupar materias por oficialía (Mantenido de la versión original)
+      const groupedRows = (fetchedRows || []).reduce((acc, oficialia) => {
+        const { id, materiaNombres, materiaId, domicilio } = oficialia;
+        
+        // Creamos una representación de dirección legible
+        const direccion = domicilio ? `${domicilio.calle || ""} ${domicilio.exterior || ""}, ${domicilio.colonia || ""}` : "";
 
         if (!acc[id]) {
           acc[id] = {
-            id,
-            nombre,
-            estado,
+            ...oficialia,
             materiaNombres: [],
-            materiaNombresList,
-            materiaId: [],
-            sedeId,
-            tipoOficialiaNombre,
-            tipoId,
-            juzgadoNombre,
-            juzgadoId,
-            tipoDocumentos: tipoDocumentos || []
+            materiaId: Array.isArray(materiaId) ? materiaId : [],
+            displayDireccion: direccion.trim() || "N/A"
           };
         }
 
-        if (!acc[id].materiaNombres.includes(materiaNombres)) {
+        if (materiaNombres && !acc[id].materiaNombres.includes(materiaNombres)) {
           acc[id].materiaNombres.push(materiaNombres);
         }
 
-        acc[id].materiaId = materiaId;
         return acc;
       }, {});
 
-      // Convertir el objeto agrupado en un array
-      const result = Object.values(groupedOficialias).map(oficialia => ({
+      const result = Object.values(groupedRows).map(oficialia => ({
         ...oficialia,
         materiaNombresList: oficialia.materiaNombres.join(', ')
       }));
 
-      setOficialias(result);
-      setPageable(oficialiasData.page);
+      setRows(result);
+      setRowCount(total);
     } catch (error) {
-      console.error('Error cargando oficialias:', error);
+      console.error("Error cargando la lista:", error);
+      setErrorFetch("No fue posible cargar oficialías.");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadOficialias();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, rowsPerPage]);
+    loadList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize, sortModel, filterModel]);
 
-  const handleDelete = async (oficialia) => {
-    const ids = oficialia.materiaId
-      .filter(materiaId => materiaId !== null)
-      .map(materiaId => ({ id: materiaId }));
-
-  const nuevoEstado = oficialia.estado === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-  const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
-
-
-    if (ids.length > 0 || oficialia.juzgadoId !== null) {
-      
-      setDialogMessage(`El registro será ${mensajeAccion} en el sistema.`)
-      oficialia.estado = nuevoEstado;
+  const handleDelete = (oficialia) => {
+    // Lógica especial de Oficialías: si tiene materias o juzgado, solo cambia estado
+    const hasAssociations = (Array.isArray(oficialia.materiaId) && oficialia.materiaId.length > 0) || oficialia.juzgadoId !== null;
     
-      try {
-        let formDataToSubmit = {
-          id: oficialia.id,
-          estado: oficialia.estado,
-          nombre: oficialia.nombre,
-          responsable: oficialia.responsable,
-          tipoOficialia: { id: oficialia.tipoId },
-          sede: { id: oficialia.sedeId },
-          juzgado: { id: oficialia.juzgadoId },
-          audit: {},
-          "materia": ids
-        };
-        await updateOficialia(formDataToSubmit);
-    
-        showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
-        loadOficialias();
-      } catch (error) {
-     
-        showSnackbar(`Error al ${mensajeAccion} el registro`, 'error');
-      }
+    if (hasAssociations) {
+      const nuevoEstado = oficialia.estado === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activar' : 'desactivar';
+      setDialogMessage(`El registro será ${mensajeAccion === 'activar' ? 'activado' : 'desactivado'} en el sistema.`);
+      setItemToDelete({ ...oficialia, action: 'toggleStatus', nuevoEstado });
     } else {
-      setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
-      setItemToDelete(oficialia.id);
-      setDialogOpen(true);
+      setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
+      setItemToDelete({ ...oficialia, action: 'delete' });
     }
+    
+    setDialogOpen(true);
   };
 
-
   const handleConfirmDelete = async () => {
-    try {
-      await deleteOficialia(itemToDelete);
-      setOficialias(oficialias.filter(oficialia => oficialia.id !== itemToDelete));
-      showSnackbar('Registro eliminado con éxito', 'sucess');
-      
-    } catch (error) {
-      showSnackbar('El registro no fue eliminado', 'error');
+    if (!itemToDelete) {
+      setDialogOpen(false);
+      return;
     }
-    setDialogOpen(false);
+
+    try {
+      if (itemToDelete.action === 'toggleStatus') {
+        const { id, nombre, responsable, tipoId, sedeId, juzgadoId, materiaId, nuevoEstado } = itemToDelete;
+        const ids = (materiaId || []).filter(mId => mId !== null).map(mId => ({ id: mId }));
+        
+        await updateOficialia({
+          id,
+          nombre,
+          responsable,
+          estado: nuevoEstado,
+          tipoOficialia: { id: tipoId },
+          sede: { id: sedeId },
+          juzgado: { id: juzgadoId },
+          audit: {},
+          materia: ids
+        });
+        showSnackbar(`Registro ${nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado'} con éxito`, "success", "Éxito");
+      } else {
+        await deleteOficialia(itemToDelete.id);
+        showSnackbar("Registro eliminado con éxito", "success", "Éxito");
+      }
+      await loadList();
+    } catch (error) {
+      console.error("Error en acción de eliminación/estado:", error);
+      showSnackbar("No fue posible realizar la acción solicitada", "error", "Error");
+    } finally {
+      setDialogOpen(false);
+      setItemToDelete(null);
+    }
   };
 
   const handleCloseDialog = () => setDialogOpen(false);
-  const handleRefresh = () => loadOficialias();
 
-  const handleEditOficialia = (oficialia) => {
-    console.log("oficialia desde archivo oficialia: ", oficialia);
-    
-    navigate('/api/core/oficialias/editar_oficialia', { state: { oficialia } });
+  const handleRefresh = () => {
+    setPage(0);
+    loadList();
   };
 
+  const handleEdit = useCallback((item) => {
+    navigate(`/api/core/oficialias/${item.id}/editar-oficialia`, { state: { oficialia: item } });
+  }, [navigate]);
+
+  const columns = useMemo(
+    () => [
+      { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
+      { field: "materiaNombresList", headerName: "Materias", flex: 1.5, minWidth: 250 },
+      { field: "displayDireccion", headerName: "Dirección", flex: 1.5, minWidth: 250 },
+      { field: "telefono", headerName: "Teléfono", flex: 0.8, minWidth: 140 },
+      {
+        field: "estado",
+        headerName: "Estatus",
+        flex: 0.7,
+        minWidth: 110,
+        valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+      },
+      {
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        minWidth: 140,
+        renderCell: (params) => (
+          <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
+            <Tooltip title="Editar">
+              <EditIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleEdit(params.row);
+                }}
+              />
+            </Tooltip>
+            <Tooltip title={params.row.estado === "ACTIVE" ? "Desactivar/Eliminar" : "Activar"}>
+              <DeleteIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleDelete(params.row);
+                }}
+              />
+            </Tooltip>
+          </Box>
+        ),
+      },
+    ],
+    [handleEdit]
+  );
+
+  const actionsTopBar = useMemo(
+    () => [
+      {
+        key: "nueva-oficialia",
+        render: () => <ButtonAdd onClick={() => navigate("/api/core/oficialias/crear_oficialia")} />,
+      },
+    ],
+    [navigate]
+  );
+
   return (
-    <div>
-      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center" >
-      <Box ml={2}>
-        <Link to="/api/core/oficialias/crear_oficialia">
-          <ButtonAdd ariaLabel="añadir nueva oficialia" />
-        </Link>
-        &nbsp;
-        <RefreshButton onClick={handleRefresh} />
-        </Box>
-        <Box flexBasis="300px" ml={2}>
-                <SearchInput
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                    }}
-                    placeholder="Buscar..."
-                    ariaLabel="Campo de busqueda para instituciones"
-                    tooltipTitle="Escriba para buscar"
-                    onKeyDown={(e) => e.key === 'Enter' && loadOficialias(searchQuery)}
-                />
-        </Box>
-      </Box>
-      <Grid className="box-sombra">
-        <Breadcrumbs mode="title" className="title2"/>
-      <Box>
-        {loading ? <p>Cargando...</p> : (
-          <OficialiasTable
-            oficialias={oficialias.map(oficialia => ({
-              ...oficialia,
-            }))}
-            onDelete={handleDelete}
-            onEdit={handleEditOficialia}
-            pageable={pageable}
-            page={page}
-            setPage={setPage}
-            rowsPerPage={rowsPerPage}
-            setRowsPerPage={setRowsPerPage}
-          />
-        )}
-      </Box>
-      </Grid>
+    <>
+      <TableMovimientos
+        titleTable="Oficialías"
+        onRefresh={handleRefresh}
+        rows={rows}
+        rowCount={rowCount}
+        loading={loading}
+        page={page}
+        setPage={setPage}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        sortModel={sortModel}
+        setSortModel={setSortModel}
+        filterModel={filterModel}
+        setFilterModel={setFilterModel}
+        errorFetch={errorFetch}
+        columns={columns}
+        actionsTopBar={actionsTopBar}
+        getRowId={(row) => row.id}
+        onRowClick={(params) => handleEdit(params.row)}
+        typeCursor="pointer"
+      />
 
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
+        title={"Confirmar acción"}
         message={dialogMessage}
+        btnLeft={"No, cancelar"}
+        btnRight={"Si, confirmar"}
       />
-
-    </div>
+    </>
   );
 };
 

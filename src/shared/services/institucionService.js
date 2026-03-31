@@ -1,20 +1,54 @@
 import axios from "api/axiosConfig";
-export const fetchInstituciones = async (page = 0, size = 10, sort = '', nombre = '') => {
-  try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, {
-      params: {
-        page,
-        size,
-        sort,
-        nombre
-      },
-    });
+const SORT_FIELD_MAP = {
+  nombre: "nombre",
+  domicilio: "domicilio",
+  telefono: "telefono"
+}
 
-    return response.data;
-  } catch (error) {
-    console.error('Error al listar Instituciones:', error);
-    throw error;
+export const fetchInstituciones = async ({
+  page = 0,
+  pageSize = 10,
+  sortModel = [],
+  filters = {},
+}) => {
+  const params = new URLSearchParams();
+
+  // Paginación
+  params.set("page", page);
+  params.set("size", pageSize);
+
+  // Orden
+  if (Array.isArray(sortModel)) {
+    sortModel.forEach(({ field, sort }) => {
+      if (!field || !sort) return;
+      const mapped = SORT_FIELD_MAP[field] || field;
+      params.append("sort", `${mapped},${sort}`);
+    });
   }
+
+  // Filtros
+  const { nombre, domicilio, telefono } = filters || {};
+  if (nombre) params.set("nombre", nombre);
+  if (domicilio) params.set("domicilio", domicilio);
+  if (telefono) params.set("telefono", telefono);
+
+  const base = process.env.REACT_APP_TRIALS_API_URL;
+  const url = `${base}/api/core/instituciones?${params.toString()}`;
+
+  const { data } = await axios.get(url);
+
+  const pageMeta = data.page || {};
+  const content = Array.isArray(data.content) ? data.content : [];
+
+  return {
+    rows: content,
+    total: pageMeta.totalElements ?? 0,
+    page: pageMeta.number ?? page,
+    pageSize: pageMeta.size ?? pageSize,
+    totalPages:
+      pageMeta.totalPages ??
+      Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
+  };
 };
 
 export const fetchInstitucionesAutoComplete = async (page = 0, size = 10,  nombre = '') => {

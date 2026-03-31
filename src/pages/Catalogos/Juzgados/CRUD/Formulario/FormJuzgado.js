@@ -11,7 +11,7 @@ import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import { fetchSedesDomicilio } from 'shared/services/SedeService';
 import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
 
-const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
+const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
 
@@ -44,8 +44,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     loadSedesAndDomicilios();
     loadJuzgadosPadre();
 
-    if (juzgadoToEdit) {
-      getById();
+    if (juzgadoId) {
+      getById(juzgadoId);
     } else {
       resetForm();
       setJuzgado((prevData) => ({
@@ -53,7 +53,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         estado: 'ACTIVE',
       }));
     }
-  }, [token, onAddJuzgado, juzgadoToEdit]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, onAddJuzgado, juzgadoId]);
 
   const loadMaterias = async () => {
     try {
@@ -100,9 +101,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }, {});
   };
 
-  const getById = async () => {
+  const getById = async (id) => {
     try {
-      const response = await fetchJuzgadoById(juzgadoToEdit.id);
+      const response = await fetchJuzgadoById(id);
       const instancia = response.instanciaJuzgado;
       const mappedInstancia = String(instancia);
 

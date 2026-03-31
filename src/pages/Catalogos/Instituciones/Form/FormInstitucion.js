@@ -1,5 +1,5 @@
 import { Checkbox, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material"
-import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 import { fetchEstados, fetchMunicipiosByEstadoId } from "shared/services/EstadosService";
@@ -9,7 +9,7 @@ import Acciones from "../../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
 import { formatPhoneCelNumbers } from "shared/Util";
 
-const FormInstitucion = forwardRef(({ onAdd, onEdit, onCancel, activeTitle = true }, ref) => {
+const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true }) => {
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
     const [estados, setEstados] = useState([]);
@@ -39,8 +39,8 @@ const FormInstitucion = forwardRef(({ onAdd, onEdit, onCancel, activeTitle = tru
     });
 
     useEffect(() => {
-        if (onEdit) {
-            getById();
+        if (institucionId) {
+            getById(institucionId);
         } else {
             loadEstados();
             resetForm();
@@ -50,12 +50,12 @@ const FormInstitucion = forwardRef(({ onAdd, onEdit, onCancel, activeTitle = tru
             }))
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [onEdit]);
+    }, [institucionId]);
 
-    const getById = async () => {
+    const getById = async (id) => {
         try {
             // Obtener institución
-            const institucion = await fetchById(onEdit.id);
+            const institucion = await fetchById(id);
             institucion.domicilio = { ...institucion.domicilio, audit: {} };
             setFormData(institucion);
 
@@ -238,10 +238,6 @@ const FormInstitucion = forwardRef(({ onAdd, onEdit, onCancel, activeTitle = tru
 
     };
 
-    useImperativeHandle(ref, () => ({
-        guardar: handleSubmit,
-        cancelar: handleCancel
-    }));
 
     return (
         <form>
@@ -453,7 +449,7 @@ const FormInstitucion = forwardRef(({ onAdd, onEdit, onCancel, activeTitle = tru
                 </Grid>
             </Grid>
         </form>
-    )
-});
+    );
+};
 
 export default FormInstitucion;
