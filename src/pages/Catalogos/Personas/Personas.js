@@ -1,191 +1,267 @@
-
-import  { useEffect, useState } from 'react';
-import PersonasTable from './CRUD/PersonasTable';
-import SearchInput from "../../../components/Search/SearchInput"
-import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from 'shared/services/PersonasService';
-import { Box, Button, Grid, TextField, Typography } from '@mui/material';
-import RefreshButton from '../../../components/Button/RefreshButton';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Box, Tooltip, Grid, TextField, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from 'shared/services/PersonasService';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
-import GenericModal from '../../../components/Modal/Modal';
-import { validateCurp } from '../../../components/CURP/validationCurp'
-import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import TableMovimientos from '../../../components/Table/TableMovimientos';
+import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import GenericModal from '../../../components/Modal/Modal';
+import { validateCurp } from '../../../components/CURP/validationCurp';
+import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
+import { formatPhoneCelNumbers } from 'shared/Util';
 
 const Personas = () => {
-  const [personas, setPersonas] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState([]);
+  const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
+  const [filterModel, setFilterModel] = useState({ items: [] });
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState('');
+  const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const { showSnackbar } = useSnackbar();
+  const navigate = useNavigate();
+
   const [isOpen, setIsOpen] = useState(false);
   const [curp, setCurp] = useState('');
-  const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [curpData, setCurpData] = useState();
-  const { showSnackbar } = useSnackbar();
 
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
 
-  const loadPersonas = async (query = "") => {
+  // Mapeo adaptado, se ajustará de acuerdo a cómo la API del back-end maneje los filtros en su momento.
+  const gridFilterMapping = useMemo(() => ({
+    nombre: "nombre",
+    centroTrabajo: "centroTrabajo",
+    email: "email",
+    celular: "celular",
+    estatus: "estatus"
+  }), []);
+
+  const loadList = async () => {
     setLoading(true);
-    
+    setErrorFetch("");
+
     try {
-      const data = await fetchPersonas(page, rowsPerPage, "", query);  // query es el término de búsqueda
+      const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+      // Extraemos la búsqueda general asumiendo que el nombre es la búsqueda por default para query
+      // temporalmente hasta que el back-end soporte los filtros del DataGrid tal como sedes.
+      const query = serverFiltersFromGrid.nombre || "";
       
-      setPersonas(data.content);
+      const data = await fetchPersonas(page, pageSize, sortModel.length ? `${sortModel[0].field},${sortModel[0].sort}` : "", query);
       
-      setPageable(data.page);
+      setRows(data.content || []);
+      setRowCount(data.totalElements || data.page?.totalElements || data.content?.length || 0);
     } catch (error) {
-      console.error('Error cargando personas:', error);
+      console.error("Error cargando personas:", error);
+      setErrorFetch("No fue posible cargar personas.");
     } finally {
-      setLoading(false); 
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadPersonas();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, rowsPerPage]);
+    loadList();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize, sortModel, filterModel]);
 
   const handleDelete = (id) => {
-    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+    setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
     setItemToDelete(id);
     setDialogOpen(true);
   };
 
   const handleConfirmDelete = async () => {
+    if (!itemToDelete) {
+      setDialogOpen(false);
+      return;
+    }
 
     try {
       await deletePersonas(itemToDelete);
-      setPersonas(personas.filter(persona => persona.id !== itemToDelete));
-      showSnackbar('Registro eliminado con éxito', 'success');
+      showSnackbar("Registro eliminado con éxito", "success", "Éxito");
+      await loadList();
     } catch (error) {
-      console.error('Error eliminando registro:', error);
-      showSnackbar('El registro no fue eliminado', 'error');
+      console.error("Error eliminando registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      showSnackbar(errorMessage, "error", "Error");
+    } finally {
+      setDialogOpen(false);
+      setItemToDelete(null);
     }
-    setDialogOpen(false);
   };
 
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
+  const handleCloseDialog = () => setDialogOpen(false);
 
   const handleRefresh = () => {
-    loadPersonas();
+    setPage(0);
+    loadList();
   };
 
   const updateCurp = (event) => {
     setCurp(event.target.value.toUpperCase());
   };
 
-  const handleEditPersona = (item) => {
+  const handleEdit = useCallback((item) => {
     navigate('/api/core/personal/edit', { state: { item } });
-  };
+  }, [navigate]);
 
-  const findByCurp = () => {
+  const findByCurp = async () => {
     if (!validateCurp(curp)) {
       showSnackbar('CURP con formato incorrecto', 'error');
       return;
     }
 
-    const findByCurp = async () => {
-      try {
-        setCurpData(await fetchPersonaByCurp(curp) );
-        setModalOpen(true);
-      } catch (error) {
-        navigate('/api/core/personal/edit', { state: { item: curp } });
-        console.log('No se encontró la curp registrada', error);
-      }
-    };
-    findByCurp();
+    try {
+      const result = await fetchPersonaByCurp(curp);
+      setCurpData(result);
+      setModalOpen(true);
+    } catch (error) {
+      navigate('/api/core/personal/edit', { state: { item: curp } });
+      console.log('No se encontró la curp registrada', error);
+    }
   };
 
   const handleConfirm = async () => {
     setModalOpen(false);
-    setSearchQuery("");
     navigate('/api/core/personal/edit', { state: { item: curpData } });
   };
 
-  return (
-    <div>
-      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-      <Box display="flex" alignItems="center">
-        <ButtonAdd onClick={handleOpen} />
-        &nbsp;
-        <RefreshButton onClick={handleRefresh} />
-        </Box>
-        <Box flexBasis="300px" ml={2}>
-                <SearchInput
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                    }}
-                    placeholder="Buscar..."
-                    ariaLabel="Campo de busqueda para personas"
-                    tooltipTitle="Escriba para buscar"
-                    onKeyDown={(e) => e.key === 'Enter' && loadPersonas(searchQuery)}
-                />
-            </Box>
-      </Box>
-      <Box>
-        <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Buscar por CURP"} >
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <TextField
-                name="curp"
-                label="CURP"
-                variant="outlined"
-                onChange={updateCurp}
-                fullWidth
-                value={curp}
-                inputProps={{ style: { textTransform: 'uppercase' } }}
+  const columns = useMemo(
+    () => [
+      { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
+      { field: "centroTrabajo", headerName: "Centro de trabajo", flex: 1.5, minWidth: 220 },
+      { field: "email", headerName: "Correo Electrónico", flex: 1.5, minWidth: 220 },
+      { 
+        field: "celular", 
+        headerName: "Teléfono", 
+        flex: 1, 
+        minWidth: 150,
+        valueFormatter: (params) => formatPhoneCelNumbers(params.value)
+      },
+      {
+        field: "estatus",
+        headerName: "Estatus",
+        flex: 1,
+        minWidth: 120,
+        valueGetter: (params) => (params?.row?.estatus === "ACTIVE" ? "Activo" : "Inactivo"),
+      },
+      {
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        minWidth: 140,
+        renderCell: (params) => (
+          <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
+            <Tooltip title="Editar">
+              <EditIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleEdit(params.row);
+                }}
               />
-              <Typography mt={2}> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">www.gob.mx/curp/</a></Typography>
-            </Grid>
-            
-            <Grid item xs={12}>
-              <Button
-                className='button-validation'
-                type="button"
-                variant="contained"
-                color="success"
-                onClick={findByCurp}
-              >
-                Validar
-              </Button>
-            </Grid>
+            </Tooltip>
+            <Tooltip title="Eliminar">
+              <DeleteIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleDelete(params.row.id);
+                }}
+              />
+            </Tooltip>
+          </Box>
+        ),
+      },
+    ],
+    [handleEdit]
+  );
+
+  const actionsTopBar = useMemo(
+    () => [
+      {
+        key: "nueva-persona",
+        render: () => <ButtonAdd onClick={handleOpen} />,
+      },
+    ],
+    []
+  );
+
+  return (
+    <>
+      <TableMovimientos
+        titleTable="Personas"
+        onRefresh={handleRefresh}
+        rows={rows}
+        rowCount={rowCount}
+        loading={loading}
+        page={page}
+        setPage={setPage}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        sortModel={sortModel}
+        setSortModel={setSortModel}
+        filterModel={filterModel}
+        setFilterModel={setFilterModel}
+        errorFetch={errorFetch}
+        columns={columns}
+        actionsTopBar={actionsTopBar}
+        getRowId={(row) => row.id}
+        onRowClick={(params) => handleEdit(params.row)}
+        typeCursor="pointer"
+      />
+
+      <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Buscar por CURP"} >
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <TextField
+              name="curp"
+              label="CURP"
+              variant="outlined"
+              onChange={updateCurp}
+              fullWidth
+              value={curp}
+              inputProps={{ style: { textTransform: 'uppercase' } }}
+            />
+            <Typography mt={2}>
+              Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">www.gob.mx/curp/</a>
+            </Typography>
           </Grid>
-        </GenericModal>
-        <Grid className="box-sombra">
-        <Breadcrumbs mode="title" className="title2"/>
-        {loading ? <p>Cargando...</p> : (
-          <PersonasTable
-            personas={personas}
-            onDelete={handleDelete}
-            onEdit={handleEditPersona} // Pasamos la función de editar
-            pageable={pageable}
-            page={page}
-            setPage={setPage}
-            rowsPerPage={rowsPerPage}
-            setRowsPerPage={setRowsPerPage}
-          />
-        )}
+          
+          <Grid item xs={12}>
+            <Button
+              className='button-validation'
+              type="button"
+              variant="contained"
+              color="success"
+              onClick={findByCurp}
+            >
+              Validar
+            </Button>
+          </Grid>
         </Grid>
-      </Box>
+      </GenericModal>
 
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
+        title={"¿Eliminar el registro?"}
         message={dialogMessage}
+        btnLeft={"No, cancelar"}
+        btnRight={"Sí, eliminar"}
       />
 
       <ConfirmationModal
@@ -197,8 +273,7 @@ const Personas = () => {
         confirmationButton="Sí, cargar"
         closeButton="No, cancelar"
       />
-
-    </div>
+    </>
   );
 };
 
