@@ -101,8 +101,8 @@ const Institucion = () => {
   const columns = useMemo(
     () => [
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
-      { field: "domicilio", headerName: "Direccion", flex: 1.6, minWidth: 300 },
-      { field: "telefono", headerName: "Telefono", flex: 1, minWidth: 160 },
+      { field: "domicilio", headerName: "Dirección", flex: 1.6, minWidth: 300 },
+      { field: "telefono", headerName: "Teléfono", flex: 1, minWidth: 160 },
       {
         field: "acciones",
         headerName: "Acciones",

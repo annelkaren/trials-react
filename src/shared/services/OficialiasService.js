@@ -2,31 +2,69 @@ import axios from "api/axiosConfig";
 
 const SORT_FIELD_MAP = {
   nombre: "nombre",
-  domicilio: "domicilio.calle",
+  materia: "materia",
+  direccion: "domicilio.calle",
   telefono: "telefono",
+  estatus: "estatus",
 };
 
-export const fetchOficialias = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
-  try {
-    const sort = sortModel.length > 0 
-      ? `${SORT_FIELD_MAP[sortModel[0].field] || sortModel[0].field},${sortModel[0].sort}` 
-      : "";
+export const fetchOficialias = async (
+  {
+    page = 0,
+    pageSize = 25,
+    sortModel = [],
+    filters = {}
+  }) => {
 
-    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/oficialias`, {
-      params: {
-        page,
-        size: pageSize,
-        sort,
-        ...filters,
-      },
-    });
+  try {
+
+    const params = new URLSearchParams();
+
+    // Paginación
+    params.set("page", page);
+    params.set("size", pageSize);
+
+
+    // Orden (puede haber múltiples)
+    if (Array.isArray(sortModel)) {
+      sortModel.forEach(({ field, sort }) => {
+        if (!field || !sort) return;
+        const mapped = SORT_FIELD_MAP[field] || field;
+        params.append("sort", `${mapped},${sort}`);
+      });
+    }
+
+    //filtros:
+    const {
+      nombre,
+      materia,
+      direccion,
+      telefono,
+      estatus
+    } = filters || {};
+
+    if (nombre) params.set("nombre", nombre);
+    if (materia) params.set("materia", materia);
+    if (direccion) params.set("direccion", direccion);
+    if (telefono) params.set("telefono", telefono);
+    if (estatus) params.set("estatus", estatus);
+
+    const base = process.env.REACT_APP_TRIALS_API_URL;
+    const url = `${base}/api/core/oficialias?${params.toString()}`;
+
+    const { data } = await axios.get(url);
+
+    const pageMeta = data.page || {};
+    const content = Array.isArray(data.content) ? data.content : [];
 
     return {
-      rows: response.data.content,
-      total: response.data.page?.totalElements || 0,
-      page: response.data.page?.number || 0,
-      pageSize: response.data.page?.size || 25,
-      totalPages: response.data.page?.totalPages || 0,
+      rows: content,
+      total: pageMeta.totalElements ?? 0,
+      page: pageMeta.number ?? page,
+      pageSize: pageMeta.size ?? pageSize,
+      totalPages:
+        pageMeta.totalPages ??
+        Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
     };
   } catch (error) {
     console.error("Error al listar oficialias:", error);
@@ -36,52 +74,52 @@ export const fetchOficialias = async ({ page = 0, pageSize = 25, sortModel = [],
 
 
 export const fetchOficialiasById = async (id) => {
-    try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
-          
-        });
-        return response.data; 
-    } catch (error) {
-        console.error('Error al listar oficialias:', error);
-        throw error;
-    }
+  try {
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
+
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error al listar oficialias:', error);
+    throw error;
+  }
 };
 
 // Función para agregar una nueva oficialia
 export const addOficialia = async (nuevaOficialia) => {
-    try {
+  try {
 
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, nuevaOficialia, {
-        });
+    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, nuevaOficialia, {
+    });
 
-        return response.data; // Devuelve la respuesta al agregar un juzgado
-    } catch (error) {
-        console.error('Error al agregar oficialia:', error);
-        throw error;
-    }
+    return response.data; // Devuelve la respuesta al agregar un juzgado
+  } catch (error) {
+    console.error('Error al agregar oficialia:', error);
+    throw error;
+  }
 };
 
 // Función para actualizar una oficialia
 export const updateOficialia = async (oficialia) => {
-    try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, oficialia, {
-        });
-        return response.data; // Devuelve la respuesta de la API
-    } catch (error) {
-        console.error('Error al actualizar oficialia:', error);
-        throw error;
-    }
+  try {
+    const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, oficialia, {
+    });
+    return response.data; // Devuelve la respuesta de la API
+  } catch (error) {
+    console.error('Error al actualizar oficialia:', error);
+    throw error;
+  }
 };
 
 // Función para eliminar una oficialia
 export const deleteOficialia = async (id) => {
-    try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
-        });
+  try {
+    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
+    });
 
-        return response.data; // Devuelve información sobre la eliminación
-    } catch (error) {
-        console.error('Error al eliminar oficialia:', error);
-        throw error;
-    }
+    return response.data; // Devuelve información sobre la eliminación
+  } catch (error) {
+    console.error('Error al eliminar oficialia:', error);
+    throw error;
+  }
 };

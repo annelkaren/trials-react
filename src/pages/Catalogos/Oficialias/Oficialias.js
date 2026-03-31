@@ -17,7 +17,7 @@ const Oficialias = () => {
   const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
-  const [sortModel, setSortModel] = useState([]);
+  const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
@@ -27,8 +27,10 @@ const Oficialias = () => {
 
   const gridFilterMapping = useMemo(() => ({
     nombre: "nombre",
-    domicilio: "domicilio.calle",
-    telefono: "telefono"
+    materia: "materia",
+    direccion: "direccion",
+    telefono: "telefono",
+    estatus: "estatus"
   }), []);
 
   const loadList = async () => {
@@ -46,35 +48,7 @@ const Oficialias = () => {
         }
       });
 
-      // Agrupar materias por oficialía (Mantenido de la versión original)
-      const groupedRows = (fetchedRows || []).reduce((acc, oficialia) => {
-        const { id, materiaNombres, materiaId, domicilio } = oficialia;
-        
-        // Creamos una representación de dirección legible
-        const direccion = domicilio ? `${domicilio.calle || ""} ${domicilio.exterior || ""}, ${domicilio.colonia || ""}` : "";
-
-        if (!acc[id]) {
-          acc[id] = {
-            ...oficialia,
-            materiaNombres: [],
-            materiaId: Array.isArray(materiaId) ? materiaId : [],
-            displayDireccion: direccion.trim() || "N/A"
-          };
-        }
-
-        if (materiaNombres && !acc[id].materiaNombres.includes(materiaNombres)) {
-          acc[id].materiaNombres.push(materiaNombres);
-        }
-
-        return acc;
-      }, {});
-
-      const result = Object.values(groupedRows).map(oficialia => ({
-        ...oficialia,
-        materiaNombresList: oficialia.materiaNombres.join(', ')
-      }));
-
-      setRows(result);
+      setRows(fetchedRows);
       setRowCount(total);
     } catch (error) {
       console.error("Error cargando la lista:", error);
@@ -92,7 +66,7 @@ const Oficialias = () => {
   const handleDelete = (oficialia) => {
     // Lógica especial de Oficialías: si tiene materias o juzgado, solo cambia estado
     const hasAssociations = (Array.isArray(oficialia.materiaId) && oficialia.materiaId.length > 0) || oficialia.juzgadoId !== null;
-    
+
     if (hasAssociations) {
       const nuevoEstado = oficialia.estado === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
       const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activar' : 'desactivar';
@@ -102,7 +76,7 @@ const Oficialias = () => {
       setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
       setItemToDelete({ ...oficialia, action: 'delete' });
     }
-    
+
     setDialogOpen(true);
   };
 
@@ -116,7 +90,7 @@ const Oficialias = () => {
       if (itemToDelete.action === 'toggleStatus') {
         const { id, nombre, responsable, tipoId, sedeId, juzgadoId, materiaId, nuevoEstado } = itemToDelete;
         const ids = (materiaId || []).filter(mId => mId !== null).map(mId => ({ id: mId }));
-        
+
         await updateOficialia({
           id,
           nombre,
@@ -157,9 +131,9 @@ const Oficialias = () => {
   const columns = useMemo(
     () => [
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
-      { field: "materiaNombresList", headerName: "Materias", flex: 1.5, minWidth: 250 },
-      { field: "displayDireccion", headerName: "Dirección", flex: 1.5, minWidth: 250 },
-      { field: "telefono", headerName: "Teléfono", flex: 0.8, minWidth: 140 },
+      { field: "materiaNombres", headerName: "Materias", flex: 1.5, minWidth: 250 },
+      { field: "tipoOficialiaNombre", headerName: "tipo", flex: 0.8, minWidth: 140 },
+      { field: "juzgadoNombre", headerName: "juzgado", flex: 0.8, minWidth: 140 },
       {
         field: "estado",
         headerName: "Estatus",
