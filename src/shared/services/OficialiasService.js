@@ -2,10 +2,10 @@ import axios from "api/axiosConfig";
 
 const SORT_FIELD_MAP = {
   nombre: "nombre",
-  materia: "materia",
-  direccion: "domicilio.calle",
-  telefono: "telefono",
-  estatus: "estatus",
+  direccion: "sede.domicilio.calle",
+  telefono: "sede.telefono",
+  estatus: "estado",
+  tipoOficialiaNombre: "tipoOficialia.nombre",
 };
 
 export const fetchOficialias = async (

@@ -131,9 +131,9 @@ const Oficialias = () => {
   const columns = useMemo(
     () => [
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
-      { field: "materiaNombres", headerName: "Materias", flex: 1.5, minWidth: 250 },
+      { field: "materiaNombres", headerName: "Materias", flex: 1.5, minWidth: 250, sortable: false },
       { field: "tipoOficialiaNombre", headerName: "tipo", flex: 0.8, minWidth: 140 },
-      { field: "juzgadoNombre", headerName: "juzgado", flex: 0.8, minWidth: 140 },
+      { field: "juzgadoNombre", headerName: "juzgado", flex: 0.8, minWidth: 140, sortable: false },
       {
         field: "estado",
         headerName: "Estatus",
