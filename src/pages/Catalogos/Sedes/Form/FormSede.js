@@ -6,7 +6,8 @@ import {
     Typography,
     Box,
     Button,
-    Card
+    Card,
+    Paper
 } from '@mui/material';
 import { create, fetchById, update } from 'shared/services/SedeService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
@@ -338,7 +339,7 @@ const FormSede = ({ onAdd, sedeId }) => {
     return (
         <form>
             <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
-            <Grid className='box-sombra'>
+            <Paper sx={{ width: '100%', p:2, mt: 4 }}>
                 <Breadcrumbs mode="title" className="title2" />
                 <Grid container spacing={2} sx={{ marginTop: 1 }}>
                     <Grid item xs={12} sm={6} md={4}>
@@ -653,7 +654,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                         )}
                     </Grid>
                 </Grid>
-            </Grid>
+            </Paper>
         </form>
     );
 }

@@ -8,6 +8,7 @@ import ButtonAdd from "../../../components/Button/ButtonAdd";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 
 const Sede = () => {
   const [rows, setRows] = useState([]);
@@ -24,23 +25,31 @@ const Sede = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const resolveSort = () => {
-    const currentSort = sortModel[0];
-    if (!currentSort?.field || !currentSort?.sort) {
-      return "estado,nombre";
-    }
+  const gridFilterMapping = useMemo(() => ({
+    nombre: "nombre",
+    direccion: "direccion",
+    telefono: "telefono",
+    estatus: "estatus"
+  }), []);
 
-    return `${currentSort.field},${currentSort.sort}`;
-  };
 
   const loadList = async () => {
     setLoading(true);
     setErrorFetch("");
 
     try {
-      const data = await findAll(page, pageSize, resolveSort());
-      setRows(data?.content || []);
-      setRowCount(data?.page?.totalElements || 0);
+      const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+      const { rows: fetchedRows, total } = await findAll({
+        page,
+        pageSize,
+        sortModel,
+        filters: {
+          ...serverFiltersFromGrid
+        }
+      })
+
+      setRows(fetchedRows);
+      setRowCount(total);
     } catch (error) {
       console.error("Error cargando la lista:", error);
       setErrorFetch("No fue posible cargar sedes.");
@@ -88,7 +97,7 @@ const Sede = () => {
   };
 
   const handleEdit = useCallback((item) => {
-    navigate(`/api/core/sedes/${item.id}/edit`);
+    navigate(`/api/core/sedes/${item.id}/editar-sede`);
   }, [navigate]);
 
   const columns = useMemo(
@@ -151,38 +160,36 @@ const Sede = () => {
     () => [
       {
         key: "nueva-sede",
-        render: () => <ButtonAdd onClick={() => navigate("/api/core/sedes/new")} />,
+        render: () => <ButtonAdd onClick={() => navigate("/api/core/sedes/crear-sede")} />,
       },
     ],
     [navigate]
   );
 
   return (
-    <div>
-      <Grid className="box-sombra">
-       
-        <TableMovimientos
-          titleTable="Sedes"
-          onRefresh={handleRefresh}
-          rows={rows}
-          rowCount={rowCount}
-          loading={loading}
-          page={page}
-          setPage={setPage}
-          pageSize={pageSize}
-          setPageSize={setPageSize}
-          sortModel={sortModel}
-          setSortModel={setSortModel}
-          filterModel={filterModel}
-          setFilterModel={setFilterModel}
-          errorFetch={errorFetch}
-          columns={columns}
-          actionsTopBar={actionsTopBar}
-          getRowId={(row) => row.id}
-          onRowClick={(params) => handleEdit(params.row)}
-          typeCursor="pointer"
-        />
-      </Grid>
+    <>
+      <TableMovimientos
+        titleTable="Sedes"
+        onRefresh={handleRefresh}
+        rows={rows}
+        rowCount={rowCount}
+        loading={loading}
+        page={page}
+        setPage={setPage}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        sortModel={sortModel}
+        setSortModel={setSortModel}
+        filterModel={filterModel}
+        setFilterModel={setFilterModel}
+        errorFetch={errorFetch}
+        columns={columns}
+        actionsTopBar={actionsTopBar}
+        getRowId={(row) => row.id}
+        onRowClick={(params) => handleEdit(params.row)}
+        typeCursor="pointer"
+      />
+
 
       <ConfirmationDialog
         open={dialogOpen}
@@ -193,7 +200,7 @@ const Sede = () => {
         btnLeft={"No, cancelar"}
         btnRight={"Si, eliminar"}
       />
-    </div>
+    </>
   );
 };
 

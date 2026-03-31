@@ -2,7 +2,7 @@ import React, { createContext, useState, useMemo, useContext, useEffect } from '
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { getCookie, setCookie } from './CookieUtils';
 
-const ColorModeContext = createContext({ toggleColorMode: () => {} });
+const ColorModeContext = createContext({ toggleColorMode: () => { } });
 
 export const useColorMode = () => useContext(ColorModeContext);
 
@@ -17,7 +17,7 @@ export const ThemeModeProvider = ({ children }) => {
     document.documentElement.setAttribute('data-theme', mode);
     // Asegurar que la cookie esté seteada en el primer render si no existía
     if (!getCookie('app-theme')) {
-        setCookie('app-theme', mode);
+      setCookie('app-theme', mode);
     }
   }, [mode]);
 
@@ -25,9 +25,9 @@ export const ThemeModeProvider = ({ children }) => {
     () => ({
       toggleColorMode: () => {
         setMode((prevMode) => {
-            const nextMode = prevMode === 'light' ? 'dark' : 'light';
-            setCookie('app-theme', nextMode);
-            return nextMode;
+          const nextMode = prevMode === 'light' ? 'dark' : 'light';
+          setCookie('app-theme', nextMode);
+          return nextMode;
         });
       },
       mode,
@@ -68,176 +68,180 @@ export const ThemeModeProvider = ({ children }) => {
           },
         },
         components: {
-            MuiOutlinedInput: {
-              styleOverrides: {
-                root: {
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    borderColor: mode === 'light' ? '#3E4068' : '#CDA052',
-                    borderWidth: '2px',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#CDA052',
-                  },
-                },
-              },
-            },
-            MuiInputLabel: {
-              styleOverrides: {
-                root: {
-                  '&.Mui-focused': {
-                    color: '#CDA052',
-                  },
-                },
-              },
-            },
-            MuiTabs: {
-              styleOverrides: {
-                root: {
-                  borderBottom: `1px solid ${mode === 'light' ? 'rgba(62, 64, 104, 0.2)' : 'rgba(205, 160, 82, 0.2)'}`,
-                  boxShadow: '0px 0.5px 1px rgba(134, 134, 134, 0.74)',
-                },
-              },
-            },
-            MuiTab: {
-              styleOverrides: {
-                root: {
-                  border: `2px solid ${mode === 'light' ? 'rgba(62, 64, 104, 0.1)' : 'rgba(205, 160, 82, 0.1)'}`,
-                  marginRight: '8px',
-                  fontWeight: 500,
-                  color: mode === 'light' ? '#3E4068' : '#fff',
-                  padding: '6px 12px',
-                  borderTopLeftRadius: '4px',
-                  borderTopRightRadius: '4px',
-                  '&.Mui-selected': {
-                    color: '#CDA052',
-                    fontWeight: 750,
-                    border: '2px solid #CDA052',
-                    backgroundColor: mode === 'light' ? 'rgba(205, 160, 82, 0.05)' : 'rgba(205, 160, 82, 0.1)',
-                  },
-                  '&:hover': {
-                    backgroundColor: 'rgba(62, 64, 104, 0.1)',
-                  },
-                },
-              },
-            },
-            MuiTable: {
-              styleOverrides: {
-                root: {
-                  backgroundColor: 'transparent',
-                },
-              },
-            },
-            MuiTableHead: {
-              styleOverrides: {
-                root: {
-                  backgroundColor: '#3E4068',
-                  '& .MuiTableCell-root': {
-                    color: '#fff',
-                    fontWeight: 700,
-                  },
-                },
-              },
-            },
-            MuiTableRow: {
-              styleOverrides: {
-                root: {
-                  backgroundColor: mode === 'light' ? '#fff' : '#1e1e1e',
-                  '&.Mui-selected': {
-                    backgroundColor: mode === 'light' ? 'rgba(205, 160, 82, 0.12)' : 'rgba(205, 160, 82, 0.2)',
-                  },
-                  '&:hover': {
-                    backgroundColor: mode === 'light' ? 'rgba(62, 64, 104, 0.05)' : 'rgba(205, 160, 82, 0.08)',
-                  },
-                },
-              },
-            },
-            MuiTableCell: {
-              styleOverrides: {
-                root: {
-                  borderBottom: `1px solid ${mode === 'light' ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)'}`,
-                  color: mode === 'light' ? 'rgba(0, 0, 0, 0.87)' : '#fff',
-                },
-              },
-            },
-            MuiButton: {
-              styleOverrides: {
-                root: {
-                  borderRadius: '8px',
-                  textTransform: 'none',
-                  fontWeight: 600,
+          MuiOutlinedInput: {
+            styleOverrides: {
+              root: {
+                '& .MuiOutlinedInput-notchedOutline': {
                   borderColor: mode === 'light' ? '#3E4068' : '#CDA052',
-                  color: mode === 'light' ? '#3E4068' : '#CDA052',
-                  '&:hover': {
-                    backgroundColor: mode === 'light' ? '#3E4068' : '#CDA052',
-                    color: '#fff',
-                  },
+                  borderWidth: '2px',
+                },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#CDA052',
                 },
               },
             },
-            MuiPaper: {
-              styleOverrides: {
-                root: {
-                  backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
-                  backgroundImage: 'none',
-                  boxShadow: mode === 'light' 
-                    ? '0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12)' 
-                    : '0px 0px 15px -3px rgba(205, 160, 82, 0.4)', // Subtle gold glow
-                  transition: 'box-shadow 0.3s ease-in-out, background-color 0.3s ease-in-out',
+          },
+          MuiInputLabel: {
+            styleOverrides: {
+              root: {
+                '&.Mui-focused': {
+                  color: '#CDA052',
                 },
               },
             },
-            MuiAppBar: {
-              styleOverrides: {
-                root: {
-                    backgroundColor: mode === 'light' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(62, 64, 104, 0.7)',
-                    color: mode === 'light' ? '#3E4068' : '#fff',
-                    backdropFilter: 'blur(10px)',
-                    WebkitBackdropFilter: 'blur(10px)',
-                    boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-                }
+          },
+          MuiTabs: {
+            styleOverrides: {
+              root: {
+                borderBottom: `1px solid ${mode === 'light' ? 'rgba(62, 64, 104, 0.2)' : 'rgba(205, 160, 82, 0.2)'}`,
+                boxShadow: '0px 0.5px 1px rgba(134, 134, 134, 0.74)',
+              },
+            },
+          },
+          MuiTab: {
+            styleOverrides: {
+              root: {
+                border: `2px solid ${mode === 'light' ? 'rgba(62, 64, 104, 0.1)' : 'rgba(205, 160, 82, 0.1)'}`,
+                marginRight: '8px',
+                fontWeight: 500,
+                color: mode === 'light' ? '#3E4068' : '#fff',
+                padding: '6px 12px',
+                borderTopLeftRadius: '4px',
+                borderTopRightRadius: '4px',
+                '&.Mui-selected': {
+                  color: '#CDA052',
+                  fontWeight: 750,
+                  border: '2px solid #CDA052',
+                  backgroundColor: mode === 'light' ? 'rgba(205, 160, 82, 0.05)' : 'rgba(205, 160, 82, 0.1)',
+                },
+                '&:hover': {
+                  backgroundColor: 'rgba(62, 64, 104, 0.1)',
+                },
+              },
+            },
+          },
+          MuiTable: {
+            styleOverrides: {
+              root: {
+                backgroundColor: 'transparent',
+              },
+            },
+          },
+          MuiTableHead: {
+            styleOverrides: {
+              root: {
+                backgroundColor: '#3E4068',
+                '& .MuiTableCell-root': {
+                  color: '#fff',
+                  fontWeight: 700,
+                },
+              },
+            },
+          },
+          MuiTableRow: {
+            styleOverrides: {
+              root: {
+                backgroundColor: mode === 'light' ? '#fff' : '#1e1e1e',
+                '&.Mui-selected': {
+                  backgroundColor: mode === 'light' ? 'rgba(205, 160, 82, 0.12)' : 'rgba(205, 160, 82, 0.2)',
+                },
+                '&:hover': {
+                  backgroundColor: mode === 'light' ? 'rgba(62, 64, 104, 0.05)' : 'rgba(205, 160, 82, 0.08)',
+                },
+              },
+            },
+          },
+          MuiTableCell: {
+            styleOverrides: {
+              root: {
+                borderBottom: `1px solid ${mode === 'light' ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)'}`,
+                color: mode === 'light' ? 'rgba(0, 0, 0, 0.87)' : '#fff',
+              },
+            },
+          },
+          MuiButton: {
+            styleOverrides: {
+              root: {
+                borderRadius: '8px',
+                textTransform: 'none',
+                fontWeight: 600,
+                borderColor: mode === 'light' ? '#3E4068' : '#CDA052',
+                color: mode === 'light' ? '#3E4068' : '#CDA052',
+                '&:hover': {
+                  backgroundColor: mode === 'light' ? '#3E4068' : '#CDA052',
+                  color: '#fff',
+                },
+              },
+            },
+          },
+          MuiPaper: {
+            styleOverrides: {
+              root: {
+                backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+                backgroundImage: 'none',
+                boxShadow: mode === 'light'
+                  ? '0px 2px 1px -1px rgba(0,0,0,0.2), 0px 1px 1px 0px rgba(0,0,0,0.14), 0px 1px 3px 0px rgba(0,0,0,0.12)'
+                  : '0px 0px 15px -3px rgba(205, 160, 82, 0.4)', // Subtle gold glow
+                transition: 'box-shadow 0.3s ease-in-out, background-color 0.3s ease-in-out',
+              },
+            },
+          },
+          MuiAppBar: {
+            styleOverrides: {
+              root: {
+                backgroundColor: mode === 'light' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(62, 64, 104, 0.7)',
+                color: mode === 'light' ? '#3E4068' : '#fff',
+                backdropFilter: 'blur(10px)',
+                WebkitBackdropFilter: 'blur(10px)',
+                boxShadow: '0 4px 30px rgba(0, 0, 0, 0.1)',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
               }
-            },
-            MuiTypography: {
-              styleOverrides: {
-                h4: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 700 },
-                h5: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 700 },
-                h6: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 600 },
-                body1: { color: mode === 'light' ? '#4b5563' : '#ffffff' },
-                body2: { color: mode === 'light' ? '#6b7280' : '#d1d5db' },
-              },
-            },
-            MuiSvgIcon: {
-              styleOverrides: {
-                root: {
-                 
-                  color: 'inherit',
-                },
-              },
-            },
-            MuiDataGrid: {
-              styleOverrides: {
-                root: {
-                  border: 'none',
-                  '& .MuiDataGrid-row': {
-                    '&:nth-of-type(odd)': {
-                      backgroundColor: mode === 'light' ? '#FAFAFC' : '#252525',
-                    },
-                    '&:nth-of-type(even)': {
-                      backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
-                    },
-                  },
-                  '& .MuiDataGrid-columnHeaders': {
-                    backgroundColor: '#3E4068',
-                    color: '#fff',
-                  },
-                  '& .MuiDataGrid-footerContainer': {
-                    backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
-                    color: mode === 'light' ? '#374151' : '#fff',
-                  },
-                },
-              },
             }
+          },
+          MuiTypography: {
+            styleOverrides: {
+              h4: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 700 },
+              h5: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 700 },
+              h6: { color: mode === 'light' ? '#333' : '#fff', fontWeight: 600 },
+              body1: { color: mode === 'light' ? '#4b5563' : '#ffffff' },
+              body2: { color: mode === 'light' ? '#6b7280' : '#d1d5db' },
+            },
+          },
+          MuiSvgIcon: {
+            styleOverrides: {
+              root: {
+
+                color: 'inherit',
+              },
+            },
+          },
+          MuiDataGrid: {
+            styleOverrides: {
+              root: {
+                border: 'none',
+                '& .MuiDataGrid-row': {
+                  '&:nth-of-type(odd)': {
+                    backgroundColor: mode === 'light' ? '#FAFAFC' : '#252525',
+                  },
+                  '&:nth-of-type(even)': {
+                    backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+                  },
+                },
+                '& .MuiDataGrid-columnHeaders': {
+                  backgroundColor: mode === 'light' ? '#3E4068' : '#CDA052',
+                  color: '#fff',
+                },
+                '& .MuiDataGrid-columnHeaderTitle': {
+                  fontWeight: 'bold',
+                },
+                '& .MuiDataGrid-footerContainer': {
+                  backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+                  color: mode === 'light' ? '#374151' : '#fff',
+
+                },
+              },
+            },
+          }
         }
       }),
     [mode]

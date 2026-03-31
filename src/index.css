@@ -3,6 +3,7 @@
     --primary-dark: #3E4068;
     --gradient-gold: linear-gradient(90deg, #a4641c 0%, #f7db66 100%);
     --gradient-dark: linear-gradient(90deg, #3e4068 0%, #191919 100%);
+    --icons-tables: #3e4068;
 
     /* Semantic Colors (Light Default) */
     --color-error: #D32F2F;
@@ -20,6 +21,7 @@
     --color-info: #29B6F6;
     --color-text-primary: #ffffff;
     --color-text-secondary: #b0b0b0;
+    --icons-tables: #CDA052;
 }
 
 .text-error { color: var(--color-error) !important; }
@@ -36,7 +38,7 @@
 }
 
 .icon-color {
-    color: var(--primary-gold) !important;
+    color: var(--icons-tables) !important;
 }
 
 .button-save {
@@ -107,4 +109,31 @@ tbody tr:hover {
   
 .pac-container {
   z-index: 2000 !important; /* Asegura que esté por encima de MUI Dialogs */
+}
+
+.glass {
+  position: relative;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(2px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 2rem;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2), 
+              inset 0 4px 20px rgba(255, 255, 255, 0.3);
+}
+
+.glass::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2rem;
+  backdrop-filter: blur(1px);
+  box-shadow: inset -10px -8px 0px -11px rgba(255, 255, 255, 1),
+              inset 0px -9px 0px -8px rgba(255, 255, 255, 1);
+  opacity: 0.6;
+  z-index: -1;
+  filter: blur(1px) drop-shadow(10px 4px 6px black) brightness(115%);
 }

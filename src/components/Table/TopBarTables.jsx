@@ -18,68 +18,115 @@ const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
   const showRefresh = typeof onRefresh === "function";
 
   return (
-    <Stack
-      direction={{ xs: "column", sm: "row" }}
-      alignItems={{ xs: "stretch", sm: "center" }}
-      justifyContent="space-between"
-      sx={{ mb: 1, gap: 1 }}
-    >
-      <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ rowGap: 1 }}>
-        <Typography variant="h6" fontWeight={700} sx={{ whiteSpace: "nowrap" }}>
-          {title}
-        </Typography>
+    <Stack sx={{ mb: 1, gap: 1 }}>
+      {/* FILA 1: TÍTULO */}
+      <Typography
+        variant="h6"
+        fontWeight={700}
+        sx={{ whiteSpace: "nowrap" }}
+      >
+        {title}
+      </Typography>
 
-        {showRefresh && (
-          <Tooltip title="Recargar">
-            <StyledButton onClick={onRefresh} aria-label="Recargar">
-              <RefreshIcon />
-            </StyledButton>
-          </Tooltip>
-        )}
+      {/* FILA 2: ACCIONES (IZQ) + SEARCH (DER) */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        sx={{ gap: 1 }}
+      >
+        {/* IZQUIERDA: ACCIONES */}
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          flexWrap="wrap"
+          sx={{ rowGap: 1 }}
+        >
+          {showRefresh && (
+            <Tooltip title="Recargar" >
+              <StyledButton onClick={onRefresh} aria-label="Recargar">
+                <RefreshIcon />
+              </StyledButton>
+            </Tooltip>
+          )}
 
-        {actions.length > 0 && (
-          <Box display="flex" alignItems="center" sx={{ ml: 1, gap: 1 }}>
-            {actions.map((action, idx) => {
-              const { key, render, icon, label = "Accion", onClick, disabled, sx } = action || {};
+          {actions.length > 0 && (
+            <Box display="flex" alignItems="center" sx={{ gap: 1 }}>
+              {actions.map((action, idx) => {
+                const {
+                  key,
+                  render,
+                  icon,
+                  label = "Acción",
+                  onClick,
+                  disabled,
+                  sx,
+                } = action || {};
 
-              if (typeof render === "function") {
-                return <Box key={key ?? idx}>{render()}</Box>;
+                if (typeof render === "function") {
+                  return <Box key={key ?? idx}>{render()}</Box>;
+                }
+
+                const isDisabled =
+                  Boolean(disabled) || typeof onClick !== "function";
+
+                return (
+                  <Tooltip key={key ?? idx} title={label}>
+                    <span>
+                      <StyledButton
+                        onClick={onClick}
+                        aria-label={label}
+                        disabled={isDisabled}
+                        sx={sx}
+                      >
+                        {icon}
+                      </StyledButton>
+                    </span>
+                  </Tooltip>
+                );
+              })}
+            </Box>
+          )}
+        </Stack>
+
+        {/* DERECHA: SEARCH */}
+        {showSearch && (
+          <Box
+            sx={{
+              width: {
+                xs: "100%",  // móvil: ocupa toda la fila
+                sm: "auto",  // desktop: tamaño natural
+              },
+            }}
+          >
+            <SearchInput
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar..."
+              ariaLabel="Campo de búsqueda"
+              tooltipTitle="Escriba para buscar"
+              sx={{
+                width: {
+                  xs: "100%",
+                  sm: 200,
+                  md: 240,
+                },
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              }}
+              onKeyDown={(e) =>
+                e.key === "Enter" && setQ(e.target.value)
               }
-
-              const isDisabled = Boolean(disabled) || typeof onClick !== "function";
-
-              return (
-                <Tooltip key={key ?? idx} title={label}>
-                  <span>
-                    <StyledButton onClick={onClick} aria-label={label} disabled={isDisabled} sx={sx}>
-                      {icon}
-                    </StyledButton>
-                  </span>
-                </Tooltip>
-              );
-            })}
+            />
           </Box>
         )}
       </Stack>
-
-      {showSearch && (
-        <SearchInput
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar..."
-          ariaLabel="Campo de busqueda"
-          tooltipTitle="Escriba para buscar"
-          sx={{ width: { xs: "100%", sm: 200, md: 240 } }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
-          }}
-          onKeyDown={(e) => e.key === "Enter" && setQ(e.target.value)}
-        />
-      )}
     </Stack>
   );
 };
