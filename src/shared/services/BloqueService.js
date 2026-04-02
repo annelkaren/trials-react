@@ -1,9 +1,9 @@
 import axios from "api/axiosConfig";
 
 const SORT_FIELD_MAP = {
-  horaInicial: "horaInicial",
-  horaFinal: "horaFinal",
-  estatus: "estatus"
+    horaInicial: "horaInicial",
+    horaFinal: "horaFinal",
+    estatus: "estatus"
 }
 
 export const findAll = async ({
@@ -12,6 +12,7 @@ export const findAll = async ({
     sortModel = [],
     filters = {},
 }) => {
+
     const params = new URLSearchParams();
 
     // Paginación
@@ -20,19 +21,15 @@ export const findAll = async ({
 
     // Orden (puede haber múltiples)
     if (Array.isArray(sortModel)) {
-      sortModel.forEach(({ field, sort }) => {
-        if (!field || !sort) return;
-        const mapped = SORT_FIELD_MAP[field] || field;
-        params.append("sort", `${mapped},${sort}`);
-      });
+        sortModel.forEach(({ field, sort }) => {
+            if (!field || !sort) return;
+            const mapped = SORT_FIELD_MAP[field] || field;
+            params.append("sort", `${mapped},${sort}`);
+        });
     }
 
     //filtros:
-    const {
-      horaInicial,
-      horaFinal,
-      estatus
-    } = filters || {};
+    const { horaInicial, horaFinal, estatus } = filters || {};
 
     if (horaInicial) params.set("horaInicial", horaInicial);
     if (horaFinal) params.set("horaFinal", horaFinal);
@@ -47,19 +44,19 @@ export const findAll = async ({
     const content = Array.isArray(data.content) ? data.content : [];
 
     return {
-      rows: content,
-      total: pageMeta.totalElements ?? 0,
-      page: pageMeta.number ?? page,
-      pageSize: pageMeta.size ?? pageSize,
-      totalPages:
-        pageMeta.totalPages ??
-        Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
+        rows: content,
+        total: pageMeta.totalElements ?? 0,
+        page: pageMeta.number ?? page,
+        pageSize: pageMeta.size ?? pageSize,
+        totalPages:
+            pageMeta.totalPages ??
+            Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
     };
 };
 
 export const create = async (data) => {
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques`, data, { });
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques`, data, {});
 
         return response.data;
     } catch (error) {
@@ -71,7 +68,7 @@ export const create = async (data) => {
 
 export const update = async (data) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques`, data, { });
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques`, data, {});
         return response.data;
     } catch (error) {
         console.error('Error al actualizar el registro:', error);
@@ -81,7 +78,7 @@ export const update = async (data) => {
 
 export const remove = async (id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques/${id}`, { });
+        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques/${id}`, {});
         return response.data;
     } catch (error) {
         console.error('Error al eliminar el registro:', error);
@@ -92,7 +89,7 @@ export const remove = async (id) => {
 export const fetchById = async (id) => {
     try {
         const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques/${id}`, {
-            
+
         });
         return response.data;
     } catch (error) {

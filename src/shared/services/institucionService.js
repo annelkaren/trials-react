@@ -1,16 +1,18 @@
 import axios from "api/axiosConfig";
 const SORT_FIELD_MAP = {
   nombre: "nombre",
-  domicilio: "domicilio",
-  telefono: "telefono"
+  domicilio: "domicilio.calle",
+  telefono: "telefono",
+  estatus: "estatus"
 }
 
 export const fetchInstituciones = async ({
   page = 0,
-  pageSize = 10,
+  pageSize = 25,
   sortModel = [],
   filters = {},
 }) => {
+
   const params = new URLSearchParams();
 
   // Paginación
@@ -27,10 +29,11 @@ export const fetchInstituciones = async ({
   }
 
   // Filtros
-  const { nombre, domicilio, telefono } = filters || {};
+  const { nombre, domicilio, telefono, estatus } = filters || {};
   if (nombre) params.set("nombre", nombre);
   if (domicilio) params.set("domicilio", domicilio);
   if (telefono) params.set("telefono", telefono);
+  if(estatus) params.set("estatus", estatus);
 
   const base = process.env.REACT_APP_TRIALS_API_URL;
   const url = `${base}/api/core/instituciones?${params.toString()}`;

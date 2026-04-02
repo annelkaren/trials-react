@@ -35,18 +35,12 @@ export const fetchOficialias = async (
     }
 
     //filtros:
-    const {
-      nombre,
-      materia,
-      direccion,
-      telefono,
-      estatus
-    } = filters || {};
+    const { nombre, materia, tipo, juzgado, estatus } = filters || {};
 
     if (nombre) params.set("nombre", nombre);
     if (materia) params.set("materia", materia);
-    if (direccion) params.set("direccion", direccion);
-    if (telefono) params.set("telefono", telefono);
+    if (tipo) params.set("tipo", tipo);
+    if (juzgado) params.set("juzgado", juzgado);
     if (estatus) params.set("estatus", estatus);
 
     const base = process.env.REACT_APP_TRIALS_API_URL;

@@ -17,7 +17,7 @@ const Institucion = () => {
   const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
-  const [sortModel, setSortModel] = useState([]);
+  const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
@@ -103,6 +103,7 @@ const Institucion = () => {
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
       { field: "domicilio", headerName: "Dirección", flex: 1.6, minWidth: 300 },
       { field: "telefono", headerName: "Teléfono", flex: 1, minWidth: 160 },
+      { field: "estado", headerName: "Estatus", flex: 1, minWidth: 160, renderCell: (params) => params.value === "ACTIVE" ? "Activo" : "Inactivo" },
       {
         field: "acciones",
         headerName: "Acciones",

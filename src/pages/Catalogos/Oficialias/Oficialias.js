@@ -29,7 +29,8 @@ const Oficialias = () => {
     nombre: "nombre",
     materia: "materia",
     direccion: "direccion",
-    telefono: "telefono",
+    tipo: "tipo",
+    juzgado: "juzgado",
     estatus: "estatus"
   }), []);
 

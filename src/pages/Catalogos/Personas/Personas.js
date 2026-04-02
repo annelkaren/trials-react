@@ -37,7 +37,6 @@ const Personas = () => {
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
 
-  // Mapeo adaptado, se ajustará de acuerdo a cómo la API del back-end maneje los filtros en su momento.
   const gridFilterMapping = useMemo(() => ({
     nombre: "nombre",
     centroTrabajo: "centroTrabajo",
@@ -52,14 +51,15 @@ const Personas = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-      // Extraemos la búsqueda general asumiendo que el nombre es la búsqueda por default para query
-      // temporalmente hasta que el back-end soporte los filtros del DataGrid tal como sedes.
-      const query = serverFiltersFromGrid.nombre || "";
-      
-      const data = await fetchPersonas(page, pageSize, sortModel.length ? `${sortModel[0].field},${sortModel[0].sort}` : "", query);
-      
-      setRows(data.content || []);
-      setRowCount(data.totalElements || data.page?.totalElements || data.content?.length || 0);
+      const { rows: fetchedRows, total } = await fetchPersonas({
+        page,
+        pageSize,
+        sortModel,
+        filters: { ...serverFiltersFromGrid }
+      });
+
+      setRows(fetchedRows);
+      setRowCount(total);
     } catch (error) {
       console.error("Error cargando personas:", error);
       setErrorFetch("No fue posible cargar personas.");

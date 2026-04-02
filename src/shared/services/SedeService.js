@@ -31,12 +31,7 @@ export const findAll = async ({
     }
 
     //filtros:
-    const {
-        nombre,
-        direccion,
-        telefono,
-        estatus
-    } = filters || {};
+    const { nombre, direccion, telefono, estatus } = filters || {};
 
     if (nombre) params.set("nombre", nombre);
     if (direccion) params.set("direccion", direccion);
@@ -50,7 +45,6 @@ export const findAll = async ({
 
     const pageMeta = data.page || {};
     const content = Array.isArray(data.content) ? data.content : [];
-
 
     return {
         rows: content,

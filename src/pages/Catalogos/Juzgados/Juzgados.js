@@ -19,7 +19,7 @@ const Juzgados = () => {
   const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(25);
-  const [sortModel, setSortModel] = useState([]);
+  const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
@@ -30,7 +30,7 @@ const Juzgados = () => {
   const gridFilterMapping = useMemo(() => ({
     nombre: "nombre",
     materia: "materia.nombre",
-    estado: "estado"
+    estatus: "estatus"
   }), []);
 
   const loadList = async () => {
@@ -121,7 +121,7 @@ const Juzgados = () => {
         headerName: "Materia",
         flex: 1,
         minWidth: 150,
-        valueGetter: (params) => params.row?.materia?.nombre || "N/A"
+        valueGetter: (params) => params.row?.materia || "N/A"
       },
       {
         field: "estado",
@@ -148,27 +148,7 @@ const Juzgados = () => {
                 }}
               />
             </Tooltip>
-            <Tooltip title={params.row.estado === "ACTIVE" ? "Desactivar" : "Activar"}>
-              {params.row.estado === "ACTIVE" ? (
-                <ToggleOnIcon
-                  className="icon-color"
-                  sx={{ cursor: "pointer", color: "green" }}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    handleUpdateStatus(params.row);
-                  }}
-                />
-              ) : (
-                <ToggleOffIcon
-                  className="icon-color"
-                  sx={{ cursor: "pointer", color: "gray" }}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    handleUpdateStatus(params.row);
-                  }}
-                />
-              )}
-            </Tooltip>
+    
             <Tooltip title="Eliminar">
               <DeleteIcon
                 className="icon-color"

@@ -30,7 +30,7 @@ const Salas = () => {
     juez: "juez",
     juzgado: "juzgado",
     horario: "horario",
-    estado: "estado"
+    estatus: "estatus"
   }), []);
 
   const loadList = async () => {
@@ -39,12 +39,15 @@ const Salas = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-      const query = serverFiltersFromGrid.nombre || "";
-      
-      const salasData = await fetchSalas(page, pageSize, sortModel.length ? `${sortModel[0].field},${sortModel[0].sort}` : "", query);
-      
-      setRows(salasData.content || []);
-      setRowCount(salasData.totalElements || salasData.page?.totalElements || salasData.content?.length || 0);
+      const { rows: fetchedRows, total } = await fetchSalas({
+        page,
+        pageSize,
+        sortModel,
+        filters: { ...serverFiltersFromGrid }
+      });
+
+      setRows(fetchedRows);
+      setRowCount(total);
     } catch (error) {
       console.error("Error cargando salas:", error);
       setErrorFetch("No fue posible cargar salas.");
@@ -69,7 +72,7 @@ const Salas = () => {
       setDialogOpen(false);
       return;
     }
-    
+
     try {
       await deleteSalas(itemToDelete);
       showSnackbar("Registro eliminado con éxito", "success", "Éxito");
@@ -106,10 +109,10 @@ const Salas = () => {
         flex: 1,
         minWidth: 150,
         valueGetter: (params) => {
-            if(params?.row?.bloque) {
-                return `${params.row.bloque.horaInicial} - ${params.row.bloque.horaFinal}`;
-            }
-            return "";
+          if (params?.row?.bloque) {
+            return `${params.row.bloque.horaInicial} - ${params.row.bloque.horaFinal}`;
+          }
+          return "";
         }
       },
       {

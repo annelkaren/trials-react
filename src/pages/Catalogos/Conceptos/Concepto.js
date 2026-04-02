@@ -17,7 +17,7 @@ export default function Concepto() {
     const [errorFetch, setErrorFetch] = useState("");
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(25);
-    const [sortModel, setSortModel] = useState([{ field: "concepto", sort: "asc" }]);
+    const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
     const [filterModel, setFilterModel] = useState({ items: [] });
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState("");
@@ -26,7 +26,7 @@ export default function Concepto() {
     const navigate = useNavigate();
 
     const gridFilterMapping = useMemo(() => ({
-        concepto: "concepto",
+        nombre: "nombre",
         dias: "dias",
         nombreTipoJuicio: "nombreTipoJuicio",
         estado: "estado"
@@ -38,12 +38,15 @@ export default function Concepto() {
 
         try {
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-            const query = serverFiltersFromGrid.concepto || "";
+            const { rows: fetchedRows, total } = await getConceptos({
+                page,
+                pageSize,
+                sortModel,
+                filters: { ...serverFiltersFromGrid }
+            });
 
-            const conceptosData = await getConceptos(page, pageSize, sortModel.length ? `${sortModel[0].field},${sortModel[0].sort}` : "", query);
-            
-            setRows(conceptosData.content || []);
-            setRowCount(conceptosData.totalElements || conceptosData.page?.totalElements || conceptosData.content?.length || 0);
+            setRows(fetchedRows);
+            setRowCount(total);
         } catch (error) {
             console.error('Error cargando los motivos de turnado:', error);
             setErrorFetch("No fue posible cargar los conceptos.");

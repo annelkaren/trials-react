@@ -1,57 +1,94 @@
 import axios from "api/axiosConfig";
 
-export const getConceptos = async (page = 0, size = 25, sort = '', key = '') => {
-    try {
-        const params = new URLSearchParams();
-        params.append("sort", 'estado');
-        params.append("sort", 'nombre');
-        params.append("page", page);
-        params.append("size", size);
-        params.append("key", key);
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/registros`, {
-           params: params,
-        });
+const SORT_FIELD_MAP = {
+    nombre: "nombre",
+    dias: "dias",
+    nombreTipoJuicio: "nombreTipoJuicio",
+    estado: "estado"
+}
 
-        return response.data;
-    } catch (error) {
-        console.error('Error al listar conceptos:', error);
-        throw error;
+export const getConceptos = async ({
+    page = 0,
+    pageSize = 25,
+    sortModel = [],
+    filters = {},
+}) => {
+
+    const params = new URLSearchParams();
+
+    // Paginación
+    params.set("page", page);
+    params.set("size", pageSize);
+
+    // Orden (puede haber múltiples)
+    if (Array.isArray(sortModel)) {
+        sortModel.forEach(({ field, sort }) => {
+            if (!field || !sort) return;
+            const mapped = SORT_FIELD_MAP[field] || field;
+            params.append("sort", `${mapped},${sort}`);
+        });
     }
+
+    //filtros:
+    const { nombre, dias, nombreTipoJuicio, estado } = filters || {};
+
+    if (nombre) params.set("nombre", nombre);
+    if (dias) params.set("dias", dias);
+    if (nombreTipoJuicio) params.set("nombreTipoJuicio", nombreTipoJuicio);
+    if (estado) params.set("estado", estado);
+
+    const base = process.env.REACT_APP_TRIALS_API_URL;
+    const url = `${base}/api/core/conceptos/registros?${params.toString()}`;
+
+    const { data } = await axios.get(url);
+
+    const pageMeta = data.page || {};
+    const content = Array.isArray(data.content) ? data.content : [];
+
+    return {
+        rows: content,
+        total: pageMeta.totalElements ?? 0,
+        page: pageMeta.number ?? page,
+        pageSize: pageMeta.size ?? pageSize,
+        totalPages:
+            pageMeta.totalPages ??
+            Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
+    };
 };
 
 
 export const createConceptos = async (nuevoConcepto) => {
     try {
-  
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, { });
-  
-      return response.data;
+
+        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {});
+
+        return response.data;
     } catch (error) {
-      console.error('Error al agregar concepto:', error);
-      throw error;
+        console.error('Error al agregar concepto:', error);
+        throw error;
     }
-  };
+};
 
 
-  export const updateStatusConcepto = async (id, status) => {
+export const updateStatusConcepto = async (id, status) => {
     try {
         const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}/status/${status}`,
-         {},
-         {
-         }
+            {},
+            {
+            }
         );
-   
+
         return response.data;
-     } catch (error) {
-       console.log('Error al actualizar el estado del concepto: ', error);
-       
-     }
+    } catch (error) {
+        console.log('Error al actualizar el estado del concepto: ', error);
+
+    }
 };
 
 
 export const deleteConcepto = async (id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}`, {  });
+        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}`, {});
 
         return response.data;
     } catch (error) {
@@ -63,9 +100,9 @@ export const deleteConcepto = async (id) => {
 
 export const findByConceptoId = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/conceptoJuicio/${id}`, {    });
+        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/conceptoJuicio/${id}`, {});
 
-        return response.data; 
+        return response.data;
     } catch (error) {
         console.error('Error al obtener concepto', error);
         throw error;
@@ -73,13 +110,13 @@ export const findByConceptoId = async (id) => {
 };
 
 export const updateConceptos = async (nuevoConcepto) => {
-  
+
     try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {  });
-  
-      return response.data;
+        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {});
+
+        return response.data;
     } catch (error) {
-      console.error('Error al agregar concepto:', error);
-      throw error;
+        console.error('Error al agregar concepto:', error);
+        throw error;
     }
-  };
+};
