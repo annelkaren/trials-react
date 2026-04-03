@@ -35,8 +35,9 @@ export const fetchOficialias = async (
     }
 
     //filtros:
-    const { nombre, materia, tipo, juzgado, estatus } = filters || {};
+    const { key, nombre, materia, tipo, juzgado, estatus } = filters || {};
 
+    if (key) params.set("key", key);
     if (nombre) params.set("nombre", nombre);
     if (materia) params.set("materia", materia);
     if (tipo) params.set("tipo", tipo);

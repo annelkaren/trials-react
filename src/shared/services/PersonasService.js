@@ -66,8 +66,9 @@ export const fetchPersonas = async ({
   }
 
   //filtros:
-  const { nombre, centroTrabajo, email, celular, estatus } = filters || {};
+  const { key, nombre, centroTrabajo, email, celular, estatus } = filters || {};
 
+  if(key) params.set("key", key);
   if(nombre) params.set("nombre", nombre);
   if(centroTrabajo) params.set("centroTrabajo", centroTrabajo);
   if(email) params.set("email", email);

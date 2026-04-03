@@ -9,6 +9,7 @@ import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 import GenericModal from '../../../components/Modal/Modal';
 import { validateCurp } from '../../../components/CURP/validationCurp';
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
@@ -23,6 +24,8 @@ const Personas = () => {
   const [pageSize, setPageSize] = useState(25);
   const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -45,7 +48,7 @@ const Personas = () => {
     estatus: "estatus"
   }), []);
 
-  const loadList = async () => {
+  const loadList = useCallback(async () => {
     setLoading(true);
     setErrorFetch("");
 
@@ -55,7 +58,10 @@ const Personas = () => {
         page,
         pageSize,
         sortModel,
-        filters: { ...serverFiltersFromGrid }
+        filters: {
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
+        }
       });
 
       setRows(fetchedRows);
@@ -66,12 +72,11 @@ const Personas = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize, sortModel, filterModel]);
+  }, [loadList]);
 
   const handleDelete = (id) => {
     setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
@@ -204,6 +209,8 @@ const Personas = () => {
       <TableMovimientos
         titleTable="Personas"
         onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
         rows={rows}
         rowCount={rowCount}
         loading={loading}

@@ -9,6 +9,7 @@ import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 
 const Salas = () => {
   const [rows, setRows] = useState([]);
@@ -19,6 +20,8 @@ const Salas = () => {
   const [pageSize, setPageSize] = useState(25);
   const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -33,7 +36,7 @@ const Salas = () => {
     estatus: "estatus"
   }), []);
 
-  const loadList = async () => {
+  const loadList = useCallback(async () => {
     setLoading(true);
     setErrorFetch("");
 
@@ -43,7 +46,10 @@ const Salas = () => {
         page,
         pageSize,
         sortModel,
-        filters: { ...serverFiltersFromGrid }
+        filters: {
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
+        }
       });
 
       setRows(fetchedRows);
@@ -54,12 +60,11 @@ const Salas = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize, sortModel, filterModel]);
+  }, [loadList]);
 
   const handleDelete = (id) => {
     setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
@@ -172,6 +177,8 @@ const Salas = () => {
       <TableMovimientos
         titleTable="Salas"
         onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
         rows={rows}
         rowCount={rowCount}
         loading={loading}

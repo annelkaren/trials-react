@@ -9,6 +9,7 @@ import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 
 const Oficialias = () => {
   const [rows, setRows] = useState([]);
@@ -19,6 +20,8 @@ const Oficialias = () => {
   const [pageSize, setPageSize] = useState(25);
   const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -34,7 +37,7 @@ const Oficialias = () => {
     estatus: "estatus"
   }), []);
 
-  const loadList = async () => {
+  const loadList = useCallback(async () => {
     setLoading(true);
     setErrorFetch("");
 
@@ -45,7 +48,8 @@ const Oficialias = () => {
         pageSize,
         sortModel,
         filters: {
-          ...serverFiltersFromGrid
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
         }
       });
 
@@ -57,12 +61,11 @@ const Oficialias = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize, sortModel, filterModel]);
+  }, [loadList]);
 
   const handleDelete = (oficialia) => {
     // Lógica especial de Oficialías: si tiene materias o juzgado, solo cambia estado
@@ -192,6 +195,8 @@ const Oficialias = () => {
       <TableMovimientos
         titleTable="Oficialías"
         onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
         rows={rows}
         rowCount={rowCount}
         loading={loading}

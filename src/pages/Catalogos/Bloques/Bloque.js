@@ -9,6 +9,7 @@ import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 
 const Bloque = () => {
   const [rows, setRows] = useState([]);
@@ -19,6 +20,8 @@ const Bloque = () => {
   const [pageSize, setPageSize] = useState(25);
   const [sortModel, setSortModel] = useState([]);
   const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -31,7 +34,7 @@ const Bloque = () => {
     estatus: "estatus"
   }), []);
 
-  const loadList = async () => {
+  const loadList = useCallback(async () => {
     setLoading(true);
     setErrorFetch("");
 
@@ -42,9 +45,10 @@ const Bloque = () => {
         pageSize,
         sortModel,
         filters: {
-          ...serverFiltersFromGrid
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
         }
-      })
+      });
 
       setRows(fetchedRows);
       setRowCount(total);
@@ -54,12 +58,11 @@ const Bloque = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize, sortModel, filterModel]);
+  }, [loadList]);
 
   const handleDelete = (id) => {
     setDialogMessage("El registro seleccionado sera permanentemente eliminado del sistema.");
@@ -159,6 +162,8 @@ const Bloque = () => {
       <TableMovimientos
         titleTable="Bloques"
         onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
         rows={rows}
         rowCount={rowCount}
         loading={loading}

@@ -29,8 +29,9 @@ export const fetchJuzgados = async ({
         });
     }
 
-    const { nombre, materia, estatus } = filters || {};
+    const { key, nombre, materia, estatus } = filters || {};
 
+    if (key) params.set("key", key);
     if (nombre) params.set("nombre", nombre);
     if (materia) params.set("materia", materia);
     if (estatus) params.set("estatus", estatus);

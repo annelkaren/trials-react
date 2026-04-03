@@ -29,8 +29,9 @@ export const findAll = async ({
     }
 
     //filtros:
-    const { horaInicial, horaFinal, estatus } = filters || {};
+    const { key, horaInicial, horaFinal, estatus } = filters || {};
 
+    if (key) params.set("key", key);
     if (horaInicial) params.set("horaInicial", horaInicial);
     if (horaFinal) params.set("horaFinal", horaFinal);
     if (estatus) params.set("estatus", estatus);

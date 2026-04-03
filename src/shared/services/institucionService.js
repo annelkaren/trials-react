@@ -29,7 +29,8 @@ export const fetchInstituciones = async ({
   }
 
   // Filtros
-  const { nombre, domicilio, telefono, estatus } = filters || {};
+  const { key, nombre, domicilio, telefono, estatus } = filters || {};
+  if (key) params.set("key", key);
   if (nombre) params.set("nombre", nombre);
   if (domicilio) params.set("domicilio", domicilio);
   if (telefono) params.set("telefono", telefono);

@@ -11,6 +11,7 @@ import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 
 const Juzgados = () => {
   const [rows, setRows] = useState([]);
@@ -21,6 +22,8 @@ const Juzgados = () => {
   const [pageSize, setPageSize] = useState(25);
   const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -33,7 +36,7 @@ const Juzgados = () => {
     estatus: "estatus"
   }), []);
 
-  const loadList = async () => {
+  const loadList = useCallback(async () => {
     setLoading(true);
     setErrorFetch("");
 
@@ -44,7 +47,8 @@ const Juzgados = () => {
         pageSize,
         sortModel,
         filters: {
-          ...serverFiltersFromGrid
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
         }
       });
 
@@ -56,12 +60,11 @@ const Juzgados = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadList();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, pageSize, sortModel, filterModel]);
+  }, [loadList]);
 
   const handleDelete = (id) => {
     setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
@@ -182,6 +185,8 @@ const Juzgados = () => {
       <TableMovimientos
         titleTable="Órganos jurisdiccionales"
         onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
         rows={rows}
         rowCount={rowCount}
         loading={loading}

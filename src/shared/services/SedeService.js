@@ -31,8 +31,9 @@ export const findAll = async ({
     }
 
     //filtros:
-    const { nombre, direccion, telefono, estatus } = filters || {};
+    const { key, nombre, direccion, telefono, estatus } = filters || {};
 
+    if (key) params.set("key", key);
     if (nombre) params.set("nombre", nombre);
     if (direccion) params.set("direccion", direccion);
     if (telefono) params.set("telefono", telefono);

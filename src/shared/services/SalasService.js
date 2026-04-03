@@ -31,8 +31,9 @@ export const fetchSalas = async ({
   }
 
   // Filtros
-  const { nombre, juez, juzgado, horario, estatus } = filters || {};
+  const { key, nombre, juez, juzgado, horario, estatus } = filters || {};
 
+  if (key) params.set("key", key);
   if (nombre) params.set("nombre", nombre);
   if (juez) params.set("juez", juez);
   if (juzgado) params.set("juzgado", juzgado);
