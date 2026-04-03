@@ -1,9 +1,9 @@
 import axios from "api/axiosConfig";
 
 const SORT_FIELD_MAP = {
-    nombre: "nombre",
+    concepto: "nombre",
     dias: "dias",
-    nombreTipoJuicio: "nombreTipoJuicio",
+    nombreTipoJuicio: "tipoJuicio.nombre",
     estado: "estado"
 }
 
@@ -30,8 +30,9 @@ export const getConceptos = async ({
     }
 
     //filtros:
-    const { nombre, dias, nombreTipoJuicio, estado } = filters || {};
+    const { key, nombre, dias, nombreTipoJuicio, estado } = filters || {};
 
+    if (key) params.set("key", key);
     if (nombre) params.set("nombre", nombre);
     if (dias) params.set("dias", dias);
     if (nombreTipoJuicio) params.set("nombreTipoJuicio", nombreTipoJuicio);

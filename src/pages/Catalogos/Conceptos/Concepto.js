@@ -9,6 +9,7 @@ import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from '../../../hooks/useDebounce';
 
 export default function Concepto() {
     const [rows, setRows] = useState([]);
@@ -19,6 +20,8 @@ export default function Concepto() {
     const [pageSize, setPageSize] = useState(25);
     const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
     const [filterModel, setFilterModel] = useState({ items: [] });
+    const [q, setQ] = useState("");
+    const debouncedQ = useDebounce(q, 500);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState("");
     const [itemToDelete, setItemToDelete] = useState(null);
@@ -26,13 +29,13 @@ export default function Concepto() {
     const navigate = useNavigate();
 
     const gridFilterMapping = useMemo(() => ({
-        nombre: "nombre",
+        concepto: "nombre",
         dias: "dias",
-        nombreTipoJuicio: "nombreTipoJuicio",
+        nombreTipoJuicio: "tipoJuicio.nombre",
         estado: "estado"
     }), []);
 
-    const loadConceptos = async () => {
+    const loadConceptos = useCallback(async () => {
         setLoading(true);
         setErrorFetch("");
 
@@ -42,7 +45,10 @@ export default function Concepto() {
                 page,
                 pageSize,
                 sortModel,
-                filters: { ...serverFiltersFromGrid }
+                filters: {
+                    key: debouncedQ || undefined,
+                    ...serverFiltersFromGrid,
+                }
             });
 
             setRows(fetchedRows);
@@ -53,12 +59,11 @@ export default function Concepto() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
     useEffect(() => {
         loadConceptos();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [page, pageSize, sortModel, filterModel]);
+    }, [loadConceptos]);
 
     const handleRefresh = () => {
         setPage(0);
@@ -172,6 +177,8 @@ export default function Concepto() {
             <TableMovimientos
                 titleTable="Motivos de Turnado"
                 onRefresh={handleRefresh}
+                q={q}
+                setQ={setQ}
                 rows={rows}
                 rowCount={rowCount}
                 loading={loading}
