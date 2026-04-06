@@ -3,7 +3,7 @@ import PaginationGeneric from "../../../../components/Pagination/PaginationGener
 import Glosario from "../../../../assets/Glosario";
 import { downloadPdf, hasRole } from "../../../../shared/Util";
 import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, obtenerAcuseDocumentoOCP } from "shared/services/BandejaEnviosService";
 import ModalCambioEstatusEnvios from "./ModalCambioEstatusEnvios";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
@@ -55,11 +55,9 @@ const TableBandejaEnvios = ({
     }, []);
 
     const handleCambioEstatusOCP = (item) => {
-        console.log(item);
 
         //Obtenemos el estatus del registro seleccionado y basado en eso filtramos solo los estatus posteriores para evitar que camie a un estatus inferior.  
         const estatusRegistro = estatusGenerales.find(estatus => estatus.nombre === item.estatusEnvio);
-        console.log(estatusRegistro);
 
         const estatusDisponiblesPorRegistro = estatusGenerales.filter(estatus => estatus.id > estatusRegistro.id);
         setEstatusDisponibles(estatusDisponiblesPorRegistro)
@@ -123,7 +121,7 @@ const TableBandejaEnvios = ({
             estadoEnvio: 'ENVIADO',
             mensajero: null
         }
-       
+
         try {
             const response = await cambioEstatusBandejaEnviados(data);
             if (response.estatus === 200) {
