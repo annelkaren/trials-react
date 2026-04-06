@@ -58,6 +58,8 @@ const TableMovimientos = ({
   setSelectionModel,
   onRowClick,
   typeCursor = "default",
+  clientSide = false,
+  isRowSelectable,
 }) => {
   const localeTextES = esES.components.MuiDataGrid.defaultProps.localeText;
 
@@ -131,17 +133,20 @@ const TableMovimientos = ({
           rows={rows}
           columns={builtColumns}
           localeText={localeTextES}
-          rowCount={rowCount}
+          {...(!clientSide && { rowCount })}
           loading={loading}
           getRowId={getRowId || ((row) => row.movimientoId || row.id)}
-          paginationMode="server"
-          sortingMode="server"
-          filterMode="server"
-          page={page}
-          onPageChange={handlePageChange}
-          pageSize={pageSize}
-          onPageSizeChange={handlePageSizeChange}
+          paginationMode={clientSide ? "client" : "server"}
+          sortingMode={clientSide ? "client" : "server"}
+          filterMode={clientSide ? "client" : "server"}
+          {...(!clientSide && {
+            page,
+            onPageChange: handlePageChange,
+            pageSize,
+            onPageSizeChange: handlePageSizeChange,
+          })}
           rowsPerPageOptions={[5, 10, 20, 25, 50]}
+          isRowSelectable={isRowSelectable}
           sortModel={sortModel}
           onSortModelChange={handleSortModelChange}
           filterModel={filterModel}

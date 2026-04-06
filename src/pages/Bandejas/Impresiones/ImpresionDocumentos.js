@@ -2,20 +2,14 @@ import {
   Button,
   Card,
   CardContent,
-  Checkbox,
   FormControl,
   Grid,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   TextField,
+  Tooltip,
   Typography,
+  useTheme,
 } from "@mui/material";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { downloadPdf } from "shared/Util";
@@ -26,6 +20,11 @@ import {
   printCaratulasMasivas,
   printSellosMasivos,
 } from "shared/services/DocumentoService";
+import TableMovimientos from "../../../components/Table/TableMovimientos";
+import ApprovalIcon from "@mui/icons-material/Approval";
+import PrintIcon from "@mui/icons-material/Print";
+import { useColorMode } from "shared/ThemeContext";
+
 
 const ImpresionDocumentos = () => {
   const [form, setForm] = useState({ expediente: "", year: "" });
@@ -34,17 +33,15 @@ const ImpresionDocumentos = () => {
   const [selected, setSelected] = useState([]);
   const [expedienteCompleto, setExpedienteCompleto] = useState("");
   const { showSnackbar } = useSnackbar();
+  const { mode, toggleColorMode } = useColorMode();
 
-  const canPrintSello = (doc) => doc.puedeImprimirSello && !doc.esPieza;
-  const canPrintCaratula = (doc) => doc.puedeImprimirCaratula;
-
-  const documentosImprimibles = useMemo(() => {
-    return documentos.filter((doc) => canPrintSello(doc) || canPrintCaratula(doc));
-  }, [documentos]);
+  const canPrintSello = useCallback((doc) => doc.puedeImprimirSello && !doc.esPieza, []);
+  const canPrintCaratula = useCallback((doc) => doc.puedeImprimirCaratula, []);
+  const isSelectable = useCallback((doc) => canPrintSello(doc) || canPrintCaratula(doc), [canPrintSello, canPrintCaratula]);
 
   const handleBuscar = async () => {
     if (!form.expediente || !form.year) {
-      showSnackbar("Debe capturar expediente y aÒo", "error");
+      showSnackbar("Debe capturar expediente y a√±o", "error");
       return;
     }
 
@@ -64,7 +61,7 @@ const ImpresionDocumentos = () => {
     }
   };
 
-  const handleImpresionIndividualSello = async (documentoId) => {
+  const handleImpresionIndividualSello = useCallback(async (documentoId) => {
     const documento = documentos.find((doc) => doc.documentoId === documentoId);
     if (!documento || !canPrintSello(documento)) {
       showSnackbar("No es posible imprimir sello para piezas", "warning");
@@ -75,22 +72,22 @@ const ImpresionDocumentos = () => {
       const file = await getSelloByDocumentoId(documentoId);
       downloadPdf(file);
     } catch (error) {
-      showSnackbar("No fue posible generar la impresiÛn del sello", "error");
+      showSnackbar("No fue posible generar la impresi√≥n del sello", "error");
     }
-  };
+  }, [documentos, canPrintSello, showSnackbar]);
 
-  const handleImpresionIndividualCaratula = async (documentoId) => {
+  const handleImpresionIndividualCaratula = useCallback(async (documentoId) => {
     try {
       const file = await getCaratulaByDocumentoId(documentoId);
       downloadPdf(file);
     } catch (error) {
-      showSnackbar("No fue posible generar la car·tula", "error");
+      showSnackbar("No fue posible generar la car√°tula", "error");
     }
-  };
+  }, [showSnackbar]);
 
   const handleImpresionMasiva = async (tipo) => {
     if (!selected.length) {
-      showSnackbar("Seleccione al menos un documento para impresiÛn masiva", "warning");
+      showSnackbar("Seleccione al menos un documento para impresi√≥n masiva", "warning");
       return;
     }
 
@@ -103,8 +100,8 @@ const ImpresionDocumentos = () => {
     if (!ids.length) {
       showSnackbar(
         tipo === "SELLO"
-          ? "Ning˙n documento seleccionado permite imprimir sello"
-          : "Ning˙n documento seleccionado permite imprimir car·tula",
+          ? "Ning√∫n documento seleccionado permite imprimir sello"
+          : "Ning√∫n documento seleccionado permite imprimir car√°tula",
         "info"
       );
       return;
@@ -113,38 +110,55 @@ const ImpresionDocumentos = () => {
     try {
       const file = tipo === "SELLO" ? await printSellosMasivos(ids) : await printCaratulasMasivas(ids);
       downloadPdf(file);
-      showSnackbar(tipo === "SELLO" ? "Se generÛ el PDF masivo de sellos" : "Se generÛ el PDF masivo de car·tulas", "success");
+      showSnackbar(tipo === "SELLO" ? "Se gener√≥ el PDF masivo de sellos" : "Se gener√≥ el PDF masivo de car√°tulas", "success");
     } catch (error) {
       showSnackbar(
         tipo === "SELLO"
-          ? "No fue posible generar la impresiÛn masiva de sellos"
-          : "No fue posible generar la impresiÛn masiva de car·tulas",
+          ? "No fue posible generar la impresi√≥n masiva de sellos"
+          : "No fue posible generar la impresi√≥n masiva de car√°tulas",
         "error"
       );
     }
   };
 
-  const isSelectable = (doc) => canPrintSello(doc) || canPrintCaratula(doc);
+  const columns = useMemo(() => [
+    { field: "documentoId", headerName: "ID Documento", flex: 1 },
+    { field: "expediente", headerName: "Expediente", flex: 1, valueGetter: (p) => p.row.expediente || "-" },
+    { field: "folio", headerName: "Folio", flex: 1, valueGetter: (p) => p.row.folio || "-" },
+    { field: "tipoEntrada", headerName: "Tipo entrada", flex: 1, valueGetter: (p) => p.row.tipoEntrada || "-" },
+    { field: "tipoPieza", headerName: "Tipo pieza", flex: 1, valueGetter: (p) => p.row.esPieza ? p.row.tipoPieza || "Pieza" : "-" },
+    {
+      field: "fechaRegistro",
+      headerName: "Fecha registro",
+      flex: 1,
+      valueGetter: (p) => p.row.fechaRegistro ? new Date(p.row.fechaRegistro).toLocaleString() : "-",
+    },
+    {
+      field: "acciones",
+      headerName: "Acciones",
+      flex: 2,
+      sortable: false,
+      filterable: false,
+      renderCell: (p) => (
+        <>
 
-  const toggleOne = (documentoId) => {
-    setSelected((prev) =>
-      prev.includes(documentoId) ? prev.filter((id) => id !== documentoId) : [...prev, documentoId]
-    );
-  };
+          <Tooltip title="Impresi√≥n de sello">
+            <ApprovalIcon style={{ marginRight: "10px", cursor: "pointer" }} className="icon-color" onClick={() => handleImpresionIndividualSello(p.row.documentoId)} />
+          </Tooltip>
+          <Tooltip title="Impresi√≥n de car√°tula">
+            <PrintIcon style={{ cursor: "pointer" }} className="icon-color" onClick={() => handleImpresionIndividualCaratula(p.row.documentoId)} />
+          </Tooltip>
 
-  const toggleAll = () => {
-    const allIds = documentosImprimibles.map((doc) => doc.documentoId);
-    if (allIds.length === selected.length) {
-      setSelected([]);
-      return;
-    }
-    setSelected(allIds);
-  };
+
+        </>
+      ),
+    },
+  ], [canPrintSello, canPrintCaratula, handleImpresionIndividualSello, handleImpresionIndividualCaratula]);
 
   return (
     <Grid container spacing={2} sx={{ mt: 1 }}>
       <Grid item xs={12}>
-        <Typography variant="h6">ImpresiÛn de documentos</Typography>
+        <Typography variant="h6">Impresi√≥n de documentos</Typography>
       </Grid>
 
       <Grid item xs={12}>
@@ -166,7 +180,7 @@ const ImpresionDocumentos = () => {
               <Grid item md={3} sm={6} xs={12}>
                 <FormControl fullWidth>
                   <TextField
-                    label="AÒo"
+                    label="A√±o"
                     name="year"
                     value={form.year}
                     onChange={(e) => setForm((prev) => ({ ...prev, year: onlyNumbers(e.target.value) }))}
@@ -185,93 +199,37 @@ const ImpresionDocumentos = () => {
         </Card>
       </Grid>
 
-      {!!expedienteCompleto && (
-        <Grid item xs={12}>
-          <Typography variant="body2">Expediente: {expedienteCompleto}</Typography>
-        </Grid>
-      )}
 
       <Grid item xs={12}>
         <Card>
           <CardContent sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
-            <Button variant="contained" onClick={() => handleImpresionMasiva("SELLO")} disabled={!selected.length}>
+            <Button className={mode === 'light' ? 'button-close' : 'button-save'} onClick={() => handleImpresionMasiva("SELLO")} disabled={!selected.length}>
               Imprimir sellos seleccionados
             </Button>
-            <Button variant="contained" onClick={() => handleImpresionMasiva("CARATULA")} disabled={!selected.length}>
-              Imprimir car·tulas seleccionadas
+            <Button className={mode === 'light' ? 'button-close' : 'button-save'} onClick={() => handleImpresionMasiva("CARATULA")} disabled={!selected.length}>
+              Imprimir car√°tulas seleccionadas
             </Button>
           </CardContent>
         </Card>
       </Grid>
 
       <Grid item xs={12}>
-        <TableContainer component={Paper}>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell padding="checkbox">
-                  <Checkbox
-                    checked={documentosImprimibles.length > 0 && selected.length === documentosImprimibles.length}
-                    indeterminate={selected.length > 0 && selected.length < documentosImprimibles.length}
-                    onChange={toggleAll}
-                  />
-                </TableCell>
-                <TableCell>ID Documento</TableCell>
-                <TableCell>Expediente</TableCell>
-                <TableCell>Folio</TableCell>
-                <TableCell>Tipo entrada</TableCell>
-                <TableCell>Tipo pieza</TableCell>
-                <TableCell>Fecha registro</TableCell>
-                <TableCell>Acciones</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {documentos.map((doc) => {
-                const imprimible = isSelectable(doc);
-                return (
-                  <TableRow key={doc.documentoId}>
-                    <TableCell padding="checkbox">
-                      <Checkbox
-                        disabled={!imprimible}
-                        checked={selected.includes(doc.documentoId)}
-                        onChange={() => toggleOne(doc.documentoId)}
-                      />
-                    </TableCell>
-                    <TableCell>{doc.documentoId}</TableCell>
-                    <TableCell>{doc.expediente || "-"}</TableCell>
-                    <TableCell>{doc.folio || "-"}</TableCell>
-                    <TableCell>{doc.tipoEntrada || "-"}</TableCell>
-                    <TableCell>{doc.esPieza ? doc.tipoPieza || "Pieza" : "-"}</TableCell>
-                    <TableCell>
-                      {doc.fechaRegistro ? new Date(doc.fechaRegistro).toLocaleString() : "-"}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        size="small"
-                        disabled={!canPrintSello(doc)}
-                        onClick={() => handleImpresionIndividualSello(doc.documentoId)}
-                        sx={{ mr: 1 }}
-                      >
-                        Imprimir sello
-                      </Button>
-                      <Button
-                        size="small"
-                        disabled={!canPrintCaratula(doc)}
-                        onClick={() => handleImpresionIndividualCaratula(doc.documentoId)}
-                      >
-                        Imprimir car·tula
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <TableMovimientos
+          titleTable="Documentos"
+          rows={documentos}
+          columns={columns}
+          getRowId={(row) => row.documentoId}
+          clientSide
+          loading={loading}
+          enableRowSelection
+          selectionModel={selected}
+          setSelectionModel={setSelected}
+          isRowSelectable={(params) => isSelectable(params.row)}
+          actionsTopBar={[]}
+        />
       </Grid>
     </Grid>
   );
 };
 
 export default ImpresionDocumentos;
-
