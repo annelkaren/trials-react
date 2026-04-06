@@ -11,9 +11,9 @@ const SORT_FIELD_MAP = {
 
 
 //función de lisrar con filtros:
-export const fetchEntradasConFiltros = async({
+export const fetchEntradasConFiltros = async ({
   page = 0,
-  pageSize = 1,
+  pageSize = 25,
   sortModel = [],
   filters = {},
 }) => {
@@ -29,30 +29,21 @@ export const fetchEntradasConFiltros = async({
     sortModel.forEach(({ field, sort }) => {
       if (!field || !sort) return;
       const mapped = SORT_FIELD_MAP[field] || field;
-      params.append("sort", `${mapped},${sort}`); 
+      params.append("sort", `${mapped},${sort}`);
     });
   }
 
   //filtros:
-  const {
-    folio,
-    expediente,
-    materia,
-    tipoEntrada,
-    organoJurisdiccional,
-    fechaFrom,
-    fechaTo,
-    key,
-  } = filters || {};
+  const { folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaFrom, fechaTo, key } = filters || {};
 
   if (folio) params.set("folio", folio);
   if (expediente) params.set("expediente", expediente);
-  if(materia) params.set("materia", materia);
-  if(tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if(organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
+  if (materia) params.set("materia", materia);
+  if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
+  if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
   if (fechaFrom) params.set("fechaFrom", fechaFrom);
   if (fechaTo) params.set("fechaTo", fechaTo);
- 
+
   if (key) params.set("key", key);
 
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
@@ -80,7 +71,7 @@ export const fetchEntradasConFiltros = async({
 export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key = '', tipoEntrada) => {
   sort = "fechaAsignacion,desc";
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada`, { 
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -88,7 +79,7 @@ export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key =
         page,
         size,
         sort,
-        key, 
+        key,
         tipoEntrada
       },
     });
@@ -102,26 +93,26 @@ export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key =
 
 
 
-export const getDocumento = async(documentoId) =>{
- 
+export const getDocumento = async (documentoId) => {
+
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`,{
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`, {
       responseType: 'arraybuffer',
-     
+
     });
 
-    
+
     return response.data;
 
   } catch (error) {
     console.log('Error al descargar el documento: ', error);
-    
-    
+
+
   }
 
 }
 
-export const getDocumentoByMovimiento = async(movimientoId) =>{
+export const getDocumentoByMovimiento = async (movimientoId) => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/movimiento/${movimientoId}`, {
       responseType: 'arraybuffer',
@@ -133,47 +124,47 @@ export const getDocumentoByMovimiento = async(movimientoId) =>{
 }
 
 
-export const UpdateEstatus = async(token, documentoId, status) => {
+export const UpdateEstatus = async (token, documentoId, status) => {
   try {
-     const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,
+    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,
       {},
       {
         headers: {
           Authorization: `Bearer ${token}`,
         }
       }
-     );
+    );
 
-     return response.data;
+    return response.data;
   } catch (error) {
     console.log('Error al actualizar el estado del documento: ', error);
-    
+
   }
 }
 
 
-export const UpdateEstatusAnexos = async( data) => {
+export const UpdateEstatusAnexos = async (data) => {
   try {
     const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion/`, data,
-     {
-     }
+      {
+      }
     );
 
     return response.data;
- } catch (error) {
-   console.log('Error al actualizar el estado del documento: ', error);
-   throw error;
-  } 
+  } catch (error) {
+    console.log('Error al actualizar el estado del documento: ', error);
+    throw error;
+  }
 }
 
-export const fetchListaEstrado = async ( page = 0, size = 25, sort = '', searchQuery = '') => {
+export const fetchListaEstrado = async (page = 0, size = 25, sort = '', searchQuery = '') => {
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado`, {
       params: {
-        page,           
-        size,           
-        sort, 
-        searchQuery     
+        page,
+        size,
+        sort,
+        searchQuery
       },
     });
 
@@ -188,24 +179,24 @@ export const obtenerAcuerdoCargado = async (documentoId) => {
 
   try {
 
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${documentoId}`, {
-          responseType: 'arraybuffer',
-         
-      });
+    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${documentoId}`, {
+      responseType: 'arraybuffer',
 
-      return response.data;
+    });
+
+    return response.data;
 
   } catch (error) {
-      console.error("Error al obtener el oficio: ", error)
+    console.error("Error al obtener el oficio: ", error)
   }
 }
 
-export const autorizarRedigitalizacion = async(documentoId) => {
+export const autorizarRedigitalizacion = async (documentoId) => {
   try {
-      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/redigitalizacion/${documentoId}`);
+    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/redigitalizacion/${documentoId}`);
 
-     return response.data;
+    return response.data;
   } catch (error) {
-    
+
   }
 }
