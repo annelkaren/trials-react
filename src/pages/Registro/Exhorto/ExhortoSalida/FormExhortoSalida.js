@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
-import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
+
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal.js";
 import Acciones from "../../../../components/Acciones/Acciones.js";
 import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
@@ -165,7 +165,7 @@ function FormularioExhortoSalida() {
   
   //VERIFICAR SI AUN SE USA SWEETALERT:
   const handleSubmit = async () => {
-    SweetAlertSave.showSuccess();
+  
   };
 
   const handleClose = async () => {

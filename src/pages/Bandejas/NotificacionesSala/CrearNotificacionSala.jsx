@@ -500,7 +500,7 @@ const CrearNotificacionSala = () => {
                     <a
                       href="#"
                       onClick={handleOpenArchivoDetalle}
-                      style={{ color: "#1976d2", textDecoration: "underline" }}
+                      style={{ color: "primary.main", textDecoration: "underline" }}
                     >
                       {detalle?.nombreArchivo || "Ver archivo adjunto"}
                     </a>

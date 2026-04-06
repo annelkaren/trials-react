@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSnackbar,
 } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
-import SweetAlertSave from "../../../../components/Alert/SweetAlertSave/SweetAlertSave.js";
+
 import { sendExhorto } from "../../../../shared/services/ExhortoService.js";
 import { getSello } from "../../../../shared/services/DemandaService.js";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
@@ -142,7 +142,7 @@ function FormularioExhortos() {
   };
 
   const handleSubmit = async () => {
-    SweetAlertSave.showSuccess();
+   
   };
 
   const handleAnexoChange = (index, value) => {
@@ -213,7 +213,7 @@ function FormularioExhortos() {
         <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
         <Grid className="box-sombra">
-          <Breadcrumbs className="title2" istitulo="true" />
+          <Breadcrumbs className="title2" mode="title" />
           <Box sx={{ p: 3, mx: "auto" }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>

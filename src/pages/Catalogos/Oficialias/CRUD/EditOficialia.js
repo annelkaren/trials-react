@@ -1,21 +1,22 @@
-import { useLocation, useNavigate } from 'react-router-dom';
-import FormOficialia from './Formulario/FormOficialia';
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import FormOficialia from "./Formulario/FormOficialia";
 
 const EditOficialia = () => {
+    const { oficialiaId } = useParams();
     const location = useLocation();
-    const { oficialia } = location.state || {};
-  
-
+    const stateId = location.state?.oficialia?.id;
+    const resolvedOficialiaId = oficialiaId || stateId;
+   
     const navigate = useNavigate();
-    
+
     return (
         <div>
-            {oficialia ? (
+            {resolvedOficialiaId ? (
                 <FormOficialia
                     onAddOficialia={async () => {
-                        navigate('/api/core/oficialias');
+                        navigate('/api/core/oficialias')
                     }}
-                    oficialiaToEdit={oficialia}
+                    oficialiaId={resolvedOficialiaId}
                 />
             ) : (
                 <p>No se encontró la oficialía.</p>

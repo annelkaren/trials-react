@@ -25,7 +25,7 @@ const ConfirmAndDownloadListaModal = ({ open, onClose, onConfirm, numRegistros }
       disableEscapeKeyDown
     >
       <Box display="flex" justifyContent="space-between" alignItems="center">
-        <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333', mt:3, ml:3 }}>
+        <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', mt:3, ml:3 }}>
           <strong>Éxito</strong></Typography>
         <IconButton onClick={onClose} sx={{ mt:3, mr:3 }}>
           <CloseIcon />
@@ -42,7 +42,7 @@ const ConfirmAndDownloadListaModal = ({ open, onClose, onConfirm, numRegistros }
             onConfirm();
             onClose();
           }}
-          style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+          style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
           sx= {{mb:1}}
           className="button-save"
         >

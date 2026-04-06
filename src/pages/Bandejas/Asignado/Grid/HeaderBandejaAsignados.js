@@ -11,30 +11,18 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 
 // Estilo personalizado para los indicadores
 const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: '#fff',
+  backgroundColor: theme.palette.background.paper,
   ...theme.typography.body2,
   padding: theme.spacing(2),
   textAlign: 'center',
   borderRadius: '8px',
-  boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.1)',
+  boxShadow: theme.palette.mode === 'light' ? '0px 2px 4px rgba(0, 0, 0, 0.1)' : 'none',
   fontWeight: 'bold',
   fontSize: '14px',
   border: '2px solid transparent',
-  "&:nth-of-type(3)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
-  },
-  "&:nth-of-type(2)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
-  },
-  "&:nth-of-type(1)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
-  },
-  "&:nth-of-type(4)": {
-    color: '#8c92bc', // Color azul grisáceo
-    borderColor: '#8c92bc',
+  color: theme.palette.mode === 'light' ? '#3E4068' : '#fff',
+  "&:nth-of-type(n)": {
+    borderColor: '#CDA052',
   },
 }));
 
@@ -99,19 +87,19 @@ const HeaderBandejaAsignados = forwardRef((
       <Grid item xs={12} sm={12} md={6}>
         <Stack direction="row" spacing={2}>
           <Item>
-            <div style={{ color: "#636569" }}>Expedientes<br />asignados</div>
+            <div style={{ color: "#3E4068" }}>Expedientes<br />asignados</div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador1}</div>
           </Item>
           <Item>
-            <div style={{ color: "#636569" }}>Término<br /><strong>rebasado</strong></div>
+            <div style={{ color: "#3E4068" }}>Término<br /><strong>rebasado</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
           </Item>
           <Item>
-            <div style={{ color: "#636569" }}>Término<br /><strong>24 hrs</strong></div>
+            <div style={{ color: "#3E4068" }}>Término<br /><strong>24 hrs</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
           </Item>
           <Item>
-            <div style={{ color: "#636569" }}>Término<br /><strong>3 días</strong></div>
+            <div style={{ color: "#3E4068" }}>Término<br /><strong>3 días</strong></div>
             <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
           </Item>
         </Stack>

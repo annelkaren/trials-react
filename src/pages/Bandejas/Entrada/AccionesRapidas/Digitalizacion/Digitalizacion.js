@@ -139,7 +139,7 @@ const Digitalizacion = ({ registro,  onClose }) => {
                 </Typography>
 
                 <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 100 }}>
-                  <PictureAsPdfIcon sx={{ fontSize: 80, color: "black" }} />
+                  <PictureAsPdfIcon sx={{ fontSize: 80 }} />
                 </Box>
 
                 <CardContent>

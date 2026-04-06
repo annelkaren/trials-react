@@ -1,4 +1,4 @@
-﻿import { Alert, Card, CardContent, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
+import { Alert, Card, CardContent, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
 import { useState } from "react";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import CanvasGeneradorEtiquetas from "./CanvasGeneradorEtiquetas";
@@ -19,7 +19,7 @@ const Impresiones = () => {
   return (
     <>
       <Grid container spacing={2} sx={{ mt: 2 }}>
-        <Breadcrumbs istitulo="true" className="title" />
+        <Breadcrumbs mode="title" className="title" />
 
         <Grid item xs={12}>
           <Card>
@@ -27,16 +27,16 @@ const Impresiones = () => {
               <Grid container spacing={2}>
                 <Grid item lg={6} md={6} sm={12}>
                   <FormControl fullWidth variant="outlined">
-                    <InputLabel id="select-print-module-label">Tipo de impresión:</InputLabel>
+                    <InputLabel id="select-print-module-label">Tipo de impresi�n:</InputLabel>
                     <Select
                       labelId="select-print-module-label"
-                      label="Tipo de impresión"
+                      label="Tipo de impresi�n"
                       name="moduloImpresion"
                       value={moduloImpresion}
                       onChange={(e) => setModuloImpresion(e.target.value)}
                     >
                       <MenuItem value={MODULOS_IMPRESION.ETIQUETAS}>Etiquetas</MenuItem>
-                      <MenuItem value={MODULOS_IMPRESION.DOCUMENTOS}>Documentos (sello y carátula)</MenuItem>
+                      <MenuItem value={MODULOS_IMPRESION.DOCUMENTOS}>Documentos (sello y car�tula)</MenuItem>
                     </Select>
                   </FormControl>
                 </Grid>
@@ -63,16 +63,16 @@ const Impresiones = () => {
                   <Grid container spacing={2}>
                     <Grid item lg={6} md={6} sm={12}>
                       <FormControl fullWidth variant="outlined">
-                        <InputLabel id="select-type-label">Tipo de generación:</InputLabel>
+                        <InputLabel id="select-type-label">Tipo de generaci�n:</InputLabel>
                         <Select
                           labelId="select-type-label"
-                          label="Tipo de generación"
+                          label="Tipo de generaci�n"
                           name="tipoGeneracionName"
                           value={tipoGeneracionEtiquetas}
                           onChange={(e) => setTipoGeneracionEtiquetas(e.target.value)}
                         >
                           <MenuItem key={1} value={1}>
-                            Generación etiquetas números continuos (Ejemplo 000001 - 000030)
+                            Generaci�n etiquetas n�meros continuos (Ejemplo 000001 - 000030)
                           </MenuItem>
                           <MenuItem key={2} value={2}>Generar etiquetas individuales</MenuItem>
                         </Select>

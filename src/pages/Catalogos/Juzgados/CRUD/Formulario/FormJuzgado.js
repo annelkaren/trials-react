@@ -11,7 +11,7 @@ import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import { fetchSedesDomicilio } from 'shared/services/SedeService';
 import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
 
-const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
+const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
 
@@ -44,8 +44,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     loadSedesAndDomicilios();
     loadJuzgadosPadre();
 
-    if (juzgadoToEdit) {
-      getById();
+    if (juzgadoId) {
+      getById(juzgadoId);
     } else {
       resetForm();
       setJuzgado((prevData) => ({
@@ -53,7 +53,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
         estado: 'ACTIVE',
       }));
     }
-  }, [token, onAddJuzgado, juzgadoToEdit]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, onAddJuzgado, juzgadoId]);
 
   const loadMaterias = async () => {
     try {
@@ -100,9 +101,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     }, {});
   };
 
-  const getById = async () => {
+  const getById = async (id) => {
     try {
-      const response = await fetchJuzgadoById(juzgadoToEdit.id);
+      const response = await fetchJuzgadoById(id);
       const instancia = response.instanciaJuzgado;
       const mappedInstancia = String(instancia);
 
@@ -342,7 +343,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
     <form onSubmit={handleSubmit}>
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
       <Grid className='box-sombra'>
-        <Breadcrumbs istitulo="true" className="title2" />
+        <Breadcrumbs mode="title" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
           <Grid item xs={12} sm={6} md={4}>
             <TextField
@@ -508,7 +509,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoToEdit }) => {
 
           {juzgado.instanciaJuzgado !== 3 && (
             <Grid item xs={12} sm={12} md={12}>
-              <p style={{ color: '#D32F2F', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
+              <p style={{ color: 'error.main', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
                 {errorMessages.tipoJuicio}
               </p>
               <SelectAllTransferList

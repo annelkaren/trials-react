@@ -37,7 +37,7 @@ const ConfirmationModal = ({ open, onClose, onConfirm, message, title, confirmat
           variant="outlined"
           className="button-close"
           onClick={onClose}
-          style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}
+          style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}
         >
           {closeButton}
         </Button>
@@ -47,7 +47,7 @@ const ConfirmationModal = ({ open, onClose, onConfirm, message, title, confirmat
             onConfirm();
           }}
           className="button-save"
-          style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+          style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
         >
           {confirmationButton}
         </Button>

@@ -1,23 +1,24 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import FormSede from './FormSede';
 
 const EditSede = () => {
+  const { sedeId } = useParams();
   const location = useLocation();
-  const { item } = location.state || {};
+  const stateId = location.state?.item?.id;
+  const resolvedSedeId = sedeId || stateId;
   const navigate = useNavigate();
 
   return (
     <div>
-      {item ? (
+      {resolvedSedeId ? (
         <FormSede
-       
           onAdd={async () => {
             navigate('/api/core/sedes');
           }}
-          onEdit={item}
+          sedeId={resolvedSedeId}
         />
       ) : (
-        <p>No se encontró el registro.</p>
+        <p>No se encontro el registro.</p>
       )}
     </div>
   );

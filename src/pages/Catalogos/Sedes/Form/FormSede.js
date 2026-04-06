@@ -6,7 +6,8 @@ import {
     Typography,
     Box,
     Button,
-    Card
+    Card,
+    Paper
 } from '@mui/material';
 import { create, fetchById, update } from 'shared/services/SedeService';
 import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
@@ -18,7 +19,7 @@ import Acciones from '../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from 'shared/Util';
 import LaunchIcon from '@mui/icons-material/Launch';
-const FormSede = ({  onAdd, onEdit }) => {
+const FormSede = ({ onAdd, sedeId }) => {
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
@@ -125,22 +126,23 @@ const FormSede = ({  onAdd, onEdit }) => {
 
     useEffect(() => {
         loadDistritos();
-        if (onEdit) {
-            getById();
-        } else {
-            loadEstados();
-            resetForm();
-            setFormData((prevData) => ({
-                ...prevData,
-                estado: 'ACTIVE',
-                domicilio: {
-                    ...prevData.domicilio,
-                    estadoRepublica: prevData.domicilio.estadoRepublica || 'Puebla'
-                }
-            }))
+        if (sedeId) {
+            getById(sedeId);
+            return;
         }
+
+        loadEstados();
+        resetForm();
+        setFormData((prevData) => ({
+            ...prevData,
+            estado: 'ACTIVE',
+            domicilio: {
+                ...prevData.domicilio,
+                estadoRepublica: prevData.domicilio.estadoRepublica || 'Puebla'
+            }
+        }));
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [onEdit]);
+    }, [sedeId]);
 
     const loadEstados = async () => {
         try {
@@ -203,7 +205,7 @@ const FormSede = ({  onAdd, onEdit }) => {
     const getById = function (id) {
         const loadbyId = async () => {
             try {
-                const sede = await fetchById(onEdit.id);
+                const sede = await fetchById(id);
                 sede.domicilio = { ...sede.domicilio, audit: {} }
                 setFormData(sede);
                 setImage(sede.photo);
@@ -337,8 +339,8 @@ const FormSede = ({  onAdd, onEdit }) => {
     return (
         <form>
             <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
-            <Grid className='box-sombra'>
-                <Breadcrumbs istitulo="true" className="title2" />
+            <Paper sx={{ width: '100%', p:2, mt: 4 }}>
+                <Breadcrumbs mode="title" className="title2" />
                 <Grid container spacing={2} sx={{ marginTop: 1 }}>
                     <Grid item xs={12} sm={6} md={4}>
                         <TextField
@@ -622,8 +624,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                                         top: 10,
                                         right: 10,
                                         cursor: "pointer",
-                                        fontWeight: "bold",
-                                        color: "red",
+                                        color: "error.main",
                                         zIndex: 1,
                                     }}
                                     onClick={handleRemoveFile}
@@ -632,14 +633,14 @@ const FormSede = ({  onAdd, onEdit }) => {
                                 </Typography>
 
                                 <Box sx={{ paddingTop: "20px", display: "flex", justifyContent: "center", alignItems: "center" }}>
-                                    <img src={image} width='260px' />
+                                    <img src={image} width='260px' alt='Fotografia de la sede' />
                                 </Box>
 
                                 <CardContent>
                                     <Typography
                                         variant="body1"
                                         sx={{
-                                            color: 'blue',
+                                            color: 'primary.main',
                                             textDecoration: 'underline',
                                             cursor: 'pointer'
                                         }}
@@ -653,7 +654,7 @@ const FormSede = ({  onAdd, onEdit }) => {
                         )}
                     </Grid>
                 </Grid>
-            </Grid>
+            </Paper>
         </form>
     );
 }

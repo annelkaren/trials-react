@@ -1,28 +1,28 @@
-import { useLocation, useNavigate } from 'react-router-dom'; 
-import FormJuzgado from './Formulario/FormJuzgado'; 
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import FormJuzgado from "./Formulario/FormJuzgado";
 
 const EditJuzgado = () => {
-  const location = useLocation();
-  const { juzgado } = location.state || {};
+    const { juzgadoId } = useParams();
+    const location = useLocation();
+    const stateId = location.state?.juzgado?.id;
+    const resolvedJuzgadoId = juzgadoId || stateId;
+   
+    const navigate = useNavigate();
 
-  
-  const navigate = useNavigate(); // Inicializa useNavigate
-
-  return (
-    <div>
-      {juzgado ? (
-        <FormJuzgado
-          onAddJuzgado={async () => { // Maneja la finalización de la edición
-            // Aquí, después de actualizar el juzgado, redireccionamos
-            navigate('/api/core/juzgados'); // Redirigir a la ruta de juzgados
-          }}
-          juzgadoToEdit={juzgado}
-        />
-      ) : (
-        <p>No se encontró el registro.</p>
-      )}
-    </div>
-  );
-};
+    return (
+        <div>
+            {resolvedJuzgadoId ? (
+                <FormJuzgado
+                    onAddJuzgado={async () => {
+                        navigate('/api/core/juzgados')
+                    }}
+                    juzgadoId={resolvedJuzgadoId}
+                />
+            ) : (
+                <p>No se encontró el juzgado.</p>
+            )}
+        </div>
+    );
+}
 
 export default EditJuzgado;

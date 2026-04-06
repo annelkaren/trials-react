@@ -14,9 +14,10 @@ const ResumenNotificacionModal = ({
     top: '50%',
     left: '50%',
     transform: 'translate(-50%, -50%)',
-    bgcolor: 'white',
+    bgcolor: 'background.paper',
+    color: 'text.primary',
     borderRadius: '8px',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+    boxShadow: 24,
     p: 2,
     maxWidth: '700px',
     width: '100%',  
@@ -60,7 +61,7 @@ const ResumenNotificacionModal = ({
         {loading ? <p>Cargando...</p> : (
           <>
             <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
+              <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
                 Expediente: <strong>{expedienteData.expediente || 'N/A'}</strong></Typography>
               <IconButton onClick={() => setModalOpen(false)}>
                 <CloseIcon />

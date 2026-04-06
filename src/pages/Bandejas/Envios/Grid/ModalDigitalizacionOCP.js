@@ -122,7 +122,7 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                                                 height: 80,
                                             }}
                                         >
-                                            <PictureAsPdfIcon sx={{ fontSize: 50, color: 'black' }} />
+                                            <PictureAsPdfIcon sx={{ fontSize: 50 }} />
                                         </Box>
                                         <CardContent sx={{ textAlign: 'center', padding: 1 }}>
 
@@ -155,7 +155,7 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                     variant="outlined"
                     className="button-close"
                     onClick={onClose}
-                    style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}
+                    style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}
                 >
                     Cancelar
                 </Button>
@@ -172,7 +172,7 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                         })
                     }}
                     className="button-save"
-                    style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+                    style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
                 >
                     Digitalizar
                 </Button>

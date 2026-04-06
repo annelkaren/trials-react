@@ -1,19 +1,21 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import FormBloque from './FormBloque';
 
 const EditBloque = () => {
+  const { bloqueId } = useParams();
   const location = useLocation();
-  const { item } = location.state || {};
+  const stateId = location.state?.item?.id;
+  const resolvedBloqueId = bloqueId || stateId;
   const navigate = useNavigate();
 
   return (
     <div>
-      {item ? (
+      {resolvedBloqueId ? (
         <FormBloque
           onAdd={async () => {
             navigate('/api/core/bloques');
           }}
-          onEdit={item}
+          bloqueId={resolvedBloqueId}
         />
       ) : (
         <p>No se encontró el registro.</p>

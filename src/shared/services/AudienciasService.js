@@ -21,6 +21,77 @@ export const fetchAudienciasGenerales = async (page = 0, size = 20, sort = '', k
   }
 };
 
+const SORT_FIELD_MAP_AUDIENCIAS = {
+  tipoAudiencia: "tipoAudiencia",
+  juez: "juez",
+  numCarpeta: "numCarpeta",
+  lugar: "lugar",
+  fechaHora: "fechaHora",
+  estatus: "estatus",
+};
+
+export const fetchAudienciasGeneralesConFiltros = async ({
+  page = 0,
+  pageSize = 20,
+  sortModel = [],
+  filters = {},
+}) => {
+  try {
+    const params = new URLSearchParams();
+
+    params.set("page", page);
+    params.set("size", pageSize);
+
+    if (Array.isArray(sortModel)) {
+      sortModel.forEach(({ field, sort }) => {
+        if (!field || !sort) return;
+        const mapped = SORT_FIELD_MAP_AUDIENCIAS[field] || field;
+        params.append("sort", `${mapped},${sort}`);
+      });
+    }
+
+    const {
+      key,
+      tipoAudiencia,
+      juez,
+      numCarpeta,
+      lugar,
+      estatus,
+      fechaFrom,
+      fechaTo,
+    } = filters || {};
+
+    if (key) params.set("key", key);
+    if (tipoAudiencia) params.set("tipoAudiencia", tipoAudiencia);
+    if (juez) params.set("juez", juez);
+    if (numCarpeta) params.set("numCarpeta", numCarpeta);
+    if (lugar) params.set("lugar", lugar);
+    if (estatus) params.set("estatus", estatus);
+    if (fechaFrom) params.set("fechaFrom", fechaFrom);
+    if (fechaTo) params.set("fechaTo", fechaTo);
+
+    const { data } = await axios.get(
+      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales?${params.toString()}`
+    );
+
+    const pageMeta = data.page || {};
+    const content = Array.isArray(data.content) ? data.content : [];
+
+    return {
+      rows: content,
+      total: pageMeta.totalElements ?? 0,
+      page: pageMeta.number ?? page,
+      pageSize: pageMeta.size ?? pageSize,
+      totalPages:
+        pageMeta.totalPages ??
+        Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
+    };
+  } catch (error) {
+    console.error("Error al obtener audiencias generales:", error);
+    throw error;
+  }
+};
+
 
 export const removeAudiencia = async (id) => {
   try {

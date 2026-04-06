@@ -45,7 +45,7 @@ const BandejaDevueltosTable = ({
     return (
         <Box sx={{ width: '100%' }}>
             <Grid className="box-sombra">
-                <Breadcrumbs istitulo="true" className="title2" />
+                <Breadcrumbs mode="title" className="title2" />
                 <Paper sx={{ width: '100%', mb: 2 }}>
                     <PaginationGeneric
                         pageable={pageable}

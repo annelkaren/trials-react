@@ -194,10 +194,10 @@ const CambioPasswordModal = ({ open, onClose }) => {
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose}  variant="outlined" className="button-close" style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}>
+        <Button onClick={handleClose}  variant="outlined" className="button-close" style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}>
           Cancelar
         </Button>
-        <Button onClick={handleUpdate}  className="button-save"  variant="outlined" style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+        <Button onClick={handleUpdate}  className="button-save"  variant="outlined" style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
           >
           Actualizar
         </Button>

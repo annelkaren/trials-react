@@ -47,7 +47,7 @@ const ListaEstrado = () => {
       <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
         <Box display="flex" alignItems="center">
         <Grid sx={{marginRight:1}}>
-            <Breadcrumbs istitulo="true"/>
+            <Breadcrumbs mode="title"/>
           </Grid>
           &nbsp;
         </Box>

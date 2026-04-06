@@ -88,7 +88,7 @@ const BandejaSalidaTable = ({
   return (
     <>
       <Box mb={2} display="flex" alignItems="center">
-          <Breadcrumbs istitulo="true" className="title2"/>
+          <Breadcrumbs mode="title" className="title2"/>
         <Box display="flex" alignItems="center" sx={{marginLeft:1}}>
           <RefreshButton onClick={loadBandejaSalida} />
         </Box>

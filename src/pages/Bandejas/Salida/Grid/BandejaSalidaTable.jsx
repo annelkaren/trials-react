@@ -2,6 +2,7 @@ import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 import { useMemo } from "react";
 import { Tooltip } from "@mui/material";
+import { getBaseMovimientosColumns } from "../../../../components/Table/tableLegacyColumns";
 
 const BandejaSalidaTable = ({
   // datos
@@ -42,21 +43,27 @@ const BandejaSalidaTable = ({
     },
   ];
 
-   const actionColumn = useMemo(() => ({
-    field: "acciones",
-    headerName: "Acciones",
-    sortable: false,
-    filterable: false,
-    flex: 1,
-    renderCell: (params) => (
-      <Tooltip title="Agregar al carrito">
-        <AddShoppingCartIcon
-          className="icon-color"
-          onClick={() => onAddSingleToCart(params.row.movimientoId)}
-        />
-      </Tooltip>
-    ),
-  }), [rows]);
+  const columns = useMemo(
+    () => [
+      ...getBaseMovimientosColumns(),
+      {
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        flex: 1,
+        renderCell: (params) => (
+          <Tooltip title="Agregar al carrito">
+            <AddShoppingCartIcon
+              className="icon-color"
+              onClick={() => onAddSingleToCart(params.row.movimientoId)}
+            />
+          </Tooltip>
+        ),
+      },
+    ],
+    [onAddSingleToCart]
+  );
 
   return (
     <TableMovimientos
@@ -69,10 +76,10 @@ const BandejaSalidaTable = ({
 
       // DataGrid data
       rows={rows}
+      columns={columns}
       rowCount={rowCount}
       loading={loading}
       errorFetch={error}
-      actionColumn={actionColumn}
 
       // server-side params (TableMovimientos espera setters directos)
       page={page}

@@ -159,7 +159,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/oficialias/editar_oficialia', // La ruta para editar un juzgado
+        path: '/api/core/oficialias/:oficialiaId/editar-oficialia',
         element: (
           <ProtectedRoute>
             <EditOficialia />
@@ -175,7 +175,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/juzgados/editar_juzgado', // La ruta para editar un juzgado
+        path: '/api/core/juzgados/:juzgadoId/editar-juzgado',
         element: (
           <ProtectedRoute>
             <EditJuzgado />
@@ -215,7 +215,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/sedes/add',
+        path: '/api/core/sedes/crear-sede',
         element: (
           <ProtectedRoute>
             <CreateSede />
@@ -223,7 +223,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/sedes/edit',
+        path: '/api/core/sedes/:sedeId/editar-sede',
         element: (
           <ProtectedRoute>
             <EditSede />
@@ -356,7 +356,7 @@ const router = createBrowserRouter([
         )
       },
       {
-        path: '/api/core/instituciones/editar_institucion',
+        path: '/api/core/instituciones/:institucionId/editar-institucion',
         element: (
           <ProtectedRoute>
             <EditInstitucion />
@@ -389,7 +389,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/api/core/bloques/edit',
+        path: '/api/core/bloques/:bloqueId/editar-bloque',
         element: (
           <ProtectedRoute>
             <EditBloque />

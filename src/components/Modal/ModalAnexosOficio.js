@@ -11,7 +11,8 @@ const style = {
     left: '50%',
     transform: 'translate(-50%, -50%)',
     width: 700,
-    bgcolor: 'white',
+    bgcolor: 'background.paper',
+    color: 'text.primary',
     borderRadius: '8px',
     boxShadow: 24,
     p: 4,
@@ -116,7 +117,7 @@ const ModalAnexosOficio = ({ isOpen, handleClose, handleSaveAnexosOficio }) => {
                                         X
                                     </Typography>
                                     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 80 }}>
-                                        <PictureAsPdfIcon sx={{ fontSize: 50, color: 'black' }} />
+                                        <PictureAsPdfIcon sx={{ fontSize: 50 }} />
                                     </Box>
                                     <CardContent sx={{ textAlign: 'center', padding: 1 }}>
                                         <Typography

@@ -121,7 +121,7 @@ const AcuerdoSentenciaTab = ({
                     {formData.acuerdo.acuerdoPublicado === "S" && (
                         <Card sx={{ maxWidth: 130, margin: "0 auto", position: "relative" }}>
                             <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
-                                <PictureAsPdfIcon sx={{ fontSize: 75, color: "black" }} />
+                                <PictureAsPdfIcon sx={{ fontSize: 75 }} />
                             </Box>
                             <CardContent>
                                 <a href="#" onClick={() => { }}>acuerdo.pdf</a>

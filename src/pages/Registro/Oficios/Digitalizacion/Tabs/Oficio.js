@@ -44,13 +44,13 @@ const Oficio = ({
     const renderPdfCard = (label, onClick) => (
         <Card sx={{ width: "100%", maxWidth: 220, mx: "auto" }}>
             <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
-                <PictureAsPdfIcon sx={{ fontSize: 65, color: "black" }} />
+                <PictureAsPdfIcon sx={{ fontSize: 65 }} />
             </Box>
             <CardContent sx={{ pt: 0, textAlign: "center" }}>
                 <Typography
                     variant="body2"
                     sx={{
-                        color: "blue",
+                        color: "primary.main",
                         textDecoration: "underline",
                         cursor: "pointer",
                         "&:hover": { textDecoration: "none" },
@@ -89,7 +89,7 @@ const Oficio = ({
                                     <MenuItem value="o">Oficio</MenuItem>
                                 </Select>
                             </FormControl>
-                            <FormHelperText sx={{ color: 'red' }}>
+                            <FormHelperText sx={{ color: 'error.main' }}>
                                 {errors["oficio.tamanioPapel"] || ''}
                             </FormHelperText>
                         </Grid>
@@ -162,7 +162,7 @@ const Oficio = ({
                             content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
                         }}
                     />
-                    <FormHelperText sx={{ color: 'red' }}>
+                    <FormHelperText sx={{ color: 'error.main' }}>
                         {errors["oficio.textoEditor"] || ''}
                     </FormHelperText>
                     <Button

@@ -77,7 +77,7 @@ const ModalCambioEstatusEnvios = ({
                     variant="outlined"
                     className="button-close"
                     onClick={onClose}
-                    style={{ ...buttonStyle, borderColor: '#636569', color: '#fff' }}
+                    style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}
                 >
                     Cancelar
                 </Button>
@@ -88,7 +88,7 @@ const ModalCambioEstatusEnvios = ({
                         onClose();
                     }}
                     className="button-save"
-                    style={{ ...buttonStyle, borderColor: '#8c92bc', color: '#fff' }}
+                    style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
                 >
                     Actualizar estatus
                 </Button>

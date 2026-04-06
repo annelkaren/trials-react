@@ -1,148 +1,211 @@
-import  { useEffect, useState } from 'react';
-import { Box, Grid } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Box, Tooltip, Stack } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import DeleteIcon from "@mui/icons-material/Delete";
+import CheckIcon from '@mui/icons-material/Check';
+import { getConceptos, deleteConcepto, updateStatusConcepto } from 'shared/services/ConceptoService';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
-import RefreshButton from '../../../components/Button/RefreshButton';
-import { Link, useNavigate } from 'react-router-dom';
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import ConceptoTable from './Grid/ConceptoTable';
-import SearchInput from '../../../components/Search/SearchInput';
-import { getConceptos,deleteConcepto, updateStatusConcepto } from 'shared/services/ConceptoService';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
+import TableMovimientos from '../../../components/Table/TableMovimientos';
+import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from '../../../hooks/useDebounce';
 
 export default function Concepto() {
-    const [conceptos, setConceptos] = useState([]);
-    const [pageable, setPageable] = useState([]);
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(25);
+    const [rows, setRows] = useState([]);
+    const [rowCount, setRowCount] = useState(0);
     const [loading, setLoading] = useState(true);
-
-    const [searchQuery, setSearchQuery] = useState('');
+    const [errorFetch, setErrorFetch] = useState("");
+    const [page, setPage] = useState(0);
+    const [pageSize, setPageSize] = useState(25);
+    const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
+    const [filterModel, setFilterModel] = useState({ items: [] });
+    const [q, setQ] = useState("");
+    const debouncedQ = useDebounce(q, 500);
     const [dialogOpen, setDialogOpen] = useState(false);
-    const [dialogMessage, setDialogMessage] = useState('');
+    const [dialogMessage, setDialogMessage] = useState("");
     const [itemToDelete, setItemToDelete] = useState(null);
     const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
 
-    const loadConceptos = async () => {
+    const gridFilterMapping = useMemo(() => ({
+        concepto: "nombre",
+        dias: "dias",
+        nombreTipoJuicio: "tipoJuicio.nombre",
+        estado: "estado"
+    }), []);
+
+    const loadConceptos = useCallback(async () => {
         setLoading(true);
-       
+        setErrorFetch("");
+
         try {
-            const conceptosData = await getConceptos(page, rowsPerPage, '', searchQuery);
-            setConceptos(conceptosData.content);
-            setPageable(conceptosData.page);
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+            const { rows: fetchedRows, total } = await getConceptos({
+                page,
+                pageSize,
+                sortModel,
+                filters: {
+                    key: debouncedQ || undefined,
+                    ...serverFiltersFromGrid,
+                }
+            });
+
+            setRows(fetchedRows);
+            setRowCount(total);
         } catch (error) {
             console.error('Error cargando los motivos de turnado:', error);
+            setErrorFetch("No fue posible cargar los conceptos.");
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
     useEffect(() => {
         loadConceptos();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [page, rowsPerPage]);
+    }, [loadConceptos]);
 
     const handleRefresh = () => {
-        setSearchQuery('');
+        setPage(0);
         loadConceptos();
     };
 
-    const handleSearchKeyDown = (event) => {
-        if (event.key === 'Enter') {
-            loadConceptos();
-        }
-    };
-
-    const handleSearchChange = (event) => setSearchQuery(event.target.value);
-
     const handleDelete = (id) => {
-        setDialogMessage(`El motivo de turnado seleccionado será permanentemente eliminado.`);
+        setDialogMessage("El motivo de turnado seleccionado será permanentemente eliminado.");
         setItemToDelete(id);
         setDialogOpen(true);
     };
 
     const handleConfirmDelete = async () => {
-        try {
-            await deleteConcepto(itemToDelete);
-            setConceptos(conceptos.filter(concepto => concepto.id !== itemToDelete));
-            showSnackbar('Registro eliminado con éxito', 'success');
-        } catch (error) {
-            showSnackbar(error.response?.data?.[0]?.message || 'Error al eliminar el registro', 'error');
+        if (!itemToDelete) {
+            setDialogOpen(false);
+            return;
         }
 
-        setDialogOpen(false);
+        try {
+            await deleteConcepto(itemToDelete);
+            showSnackbar('Registro eliminado con éxito', 'success', 'Éxito');
+            await loadConceptos();
+        } catch (error) {
+            showSnackbar(error.response?.data?.[0]?.message || 'Error al eliminar el registro', 'error', 'Error');
+        } finally {
+            setDialogOpen(false);
+            setItemToDelete(null);
+        }
     };
 
     const handleCloseDialog = () => setDialogOpen(false);
 
     const handleUpdateStatus = async (item) => {
         const nuevoEstado = item.estado === 'ACTIVE' ? 1 : 0;
-        const mensajeAccion = nuevoEstado === 'ACTIVE' ? 'activado' : 'desactivado';
+        const mensajeAccion = nuevoEstado === 1 ? 'desactivado' : 'activado';
 
         try {
             await updateStatusConcepto(item.id, nuevoEstado);
-            showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success');
-            loadConceptos();
+            showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success', 'Éxito');
+            await loadConceptos();
         } catch (error) {
-            showSnackbar(`Error al ${mensajeAccion} el registro`);
+            showSnackbar(`Error al ${mensajeAccion} el registro`, 'error', 'Error');
         }
-
     };
 
-    const handleEditConcepto = (concepto) => {
+    const handleEditConcepto = useCallback((concepto) => {
         navigate('/api/core/conceptos/editar_concepto', { state: { concepto } });
-    };
+    }, [navigate]);
+
+    const columns = useMemo(
+        () => [
+            { field: "concepto", headerName: "Motivo Turnado", flex: 1.5, minWidth: 200 },
+            { field: "dias", headerName: "Días", flex: 1, minWidth: 100 },
+            { field: "nombreTipoJuicio", headerName: "Juicio", flex: 1.5, minWidth: 200 },
+            {
+                field: "estado",
+                headerName: "Estatus",
+                flex: 1,
+                minWidth: 120,
+                valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+            },
+            {
+                field: "acciones",
+                headerName: "Acciones",
+                sortable: false,
+                filterable: false,
+                minWidth: 140,
+                renderCell: (params) => (
+                    <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
+                        <Stack direction="row" spacing={1}>
+                            <Tooltip title="Eliminar">
+                                <DeleteIcon
+                                    className="icon-color"
+                                    sx={{ cursor: "pointer" }}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleDelete(params.row.id);
+                                    }}
+                                />
+                            </Tooltip>
+                            <Tooltip title={params.row.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
+                                <CheckIcon
+                                    className="icon-color"
+                                    sx={{ cursor: "pointer" }}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        handleUpdateStatus(params.row);
+                                    }}
+                                />
+                            </Tooltip>
+                        </Stack>
+                    </Box>
+                ),
+            },
+        ],
+        []
+    );
+
+    const actionsTopBar = useMemo(
+        () => [
+            {
+                key: "nuevo-concepto",
+                render: () => <ButtonAdd onClick={() => navigate("/api/core/conceptos/crear_conceptos")} />,
+            },
+        ],
+        [navigate]
+    );
 
     return (
         <>
-            <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-                <Box display="flex" alignItems="center">
-                    <Link to="/api/core/conceptos/crear_conceptos">
-                        <ButtonAdd ariaLabel="añadir nuevo motivo de turnado" />
-                    </Link>
-                    &nbsp;
-                    <RefreshButton onClick={handleRefresh} />
-                </Box>
-
-                <Box flexBasis="300px" ml={2}>
-                    <SearchInput
-                        value={searchQuery}
-                        onChange={handleSearchChange}
-                        placeholder="Buscar..."
-                        ariaLabel="Campo de búsqueda para motivos de turnado"
-                        tooltipTitle="Escriba para buscar"
-                        onKeyDown={handleSearchKeyDown}
-                    />
-                </Box>
-            </Box>
-            <Grid className="box-sombra">
-                <Breadcrumbs istitulo="true" className="title2" />
-                <Box>
-                    {loading ? (
-                        <p>Cargando ...</p>
-                    ) : (
-                        <ConceptoTable
-                            conceptos={conceptos}
-                            onDelete={handleDelete}
-                            pageable={pageable}
-                            page={page}
-                            setPage={setPage}
-                            rowsPerPage={rowsPerPage}
-                            setRowsPerPage={setRowsPerPage}
-                            onUpdateStatus={handleUpdateStatus}
-                            onEdit={handleEditConcepto}
-
-                        />
-                    )}
-                </Box>
-            </Grid>
+            <TableMovimientos
+                titleTable="Motivos de Turnado"
+                onRefresh={handleRefresh}
+                q={q}
+                setQ={setQ}
+                rows={rows}
+                rowCount={rowCount}
+                loading={loading}
+                page={page}
+                setPage={setPage}
+                pageSize={pageSize}
+                setPageSize={setPageSize}
+                sortModel={sortModel}
+                setSortModel={setSortModel}
+                filterModel={filterModel}
+                setFilterModel={setFilterModel}
+                errorFetch={errorFetch}
+                columns={columns}
+                actionsTopBar={actionsTopBar}
+                getRowId={(row) => row.id}
+                onRowClick={(params) => handleEditConcepto(params.row)}
+                typeCursor="pointer"
+            />
 
             <ConfirmationDialog
                 open={dialogOpen}
                 onClose={handleCloseDialog}
                 onConfirm={handleConfirmDelete}
+                title={"¿Eliminar el registro?"}
                 message={dialogMessage}
+                btnLeft={"No, cancelar"}
+                btnRight={"Sí, eliminar"}
             />
         </>
     );

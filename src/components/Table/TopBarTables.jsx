@@ -1,137 +1,152 @@
-import { IconButton, InputAdornment, Stack, styled, Tooltip, Typography, Box } from "@mui/material";
-import RefreshIcon from '@mui/icons-material/Refresh';
-import SearchIcon from '@mui/icons-material/Search';
-import SearchInput from "../Search/SearchInput";
+import { Box, IconButton, InputAdornment, Stack, styled, Tooltip, Typography } from "@mui/material";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import SearchIcon from "@mui/icons-material/Search";
 import PropTypes from "prop-types";
+import SearchInput from "../Search/SearchInput";
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: '#8c92bc',
-  color: 'white',
-  borderRadius: '50%',
-  '&:hover': {
-    backgroundColor: '#afb3d0',
+  backgroundColor: theme.palette.primary.main,
+  color: "white",
+  borderRadius: "50%",
+  "&:hover": {
+    backgroundColor: theme.palette.mode === "light" ? theme.palette.secondary.main : theme.palette.primary.dark,
   },
 }));
 
-/**
- * props:
- * - title: string
- * - onRefresh: function
- * - q, setQ: estado de la búsqueda
- * - actions: [
- *     {
- *       key?: string,            // opcional, si no se pasa usamos el índice
- *       icon?: ReactNode,        // ícono a mostrar (si no usas render)
- *       label?: string,          // tooltip + aria-label
- *       onClick?: function,      // handler
- *       disabled?: bool,         // opcional
- *       sx?: object,             // estilos opcionales
- *       render?: () => ReactNode // si lo pasas, ignora icon/onClick y renderiza lo que tú quieras
- *     }
- *   ]
- */
 const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
+  const showSearch = typeof setQ === "function" && q !== undefined && q !== null;
+  const showRefresh = typeof onRefresh === "function";
+
   return (
-    <Stack
-      direction={{ xs: "column", sm: "row" }}
-      alignItems={{ xs: "stretch", sm: "center" }}
-      justifyContent="space-between"
-      sx={{ mb: 1, gap: 1 }}
-    >
-
-      {/* Lado izquierdo: Título + botones */}
-      <Stack
-        direction="row"
-        spacing={1}
-        alignItems="center"
-        flexWrap="wrap"
-        sx={{ rowGap: 1 }}
+    <Stack sx={{ mb: 1, gap: 1 }}>
+      {/* FILA 1: TÍTULO */}
+      <Typography
+        variant="h6"
+        fontWeight={700}
+        sx={{ whiteSpace: "nowrap" }}
       >
-        <Typography
-          variant="h6"
-          fontWeight={700}
-          sx={{ whiteSpace: "nowrap" }}
+        {title}
+      </Typography>
+
+      {/* FILA 2: ACCIONES (IZQ) + SEARCH (DER) */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        sx={{ gap: 1 }}
+      >
+        {/* IZQUIERDA: ACCIONES */}
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          flexWrap="wrap"
+          sx={{ rowGap: 1 }}
         >
-          {title}
-        </Typography>
+          {showRefresh && (
+            <Tooltip title="Recargar" >
+              <StyledButton onClick={onRefresh} aria-label="Recargar">
+                <RefreshIcon />
+              </StyledButton>
+            </Tooltip>
+          )}
 
-        {/* Botón fijo de recargar */}
-        <Tooltip title="Recargar">
-          <StyledButton onClick={onRefresh} aria-label="Recargar">
-            <RefreshIcon />
-          </StyledButton>
-        </Tooltip>
+          {actions.length > 0 && (
+            <Box display="flex" alignItems="center" sx={{ gap: 1 }}>
+              {actions.map((action, idx) => {
+                const {
+                  key,
+                  render,
+                  icon,
+                  label = "Acción",
+                  onClick,
+                  disabled,
+                  sx,
+                } = action || {};
 
-        {/* Contenedor flexible para N acciones adicionales */}
-        {actions.length > 0 && (
-          <Box display="flex" alignItems="center" sx={{ ml: 1, gap: 1 }}>
-            {actions.map((action, idx) => {
-              const {
-                key,
-                render,
-                icon,
-                label = 'Acción',
-                onClick,
-                disabled,
-                sx
-              } = action || {};
-              // Si te pasan un render, úsalo tal cual
-              if (typeof render === 'function') {
-                return <Box key={key ?? idx}>{render()}</Box>;
+                if (typeof render === "function") {
+                  return <Box key={key ?? idx}>{render()}</Box>;
+                }
+
+                const isDisabled =
+                  Boolean(disabled) || typeof onClick !== "function";
+
+                return (
+                  <Tooltip key={key ?? idx} title={label}>
+                    <span>
+                      <StyledButton
+                        onClick={onClick}
+                        aria-label={label}
+                        disabled={isDisabled}
+                        sx={sx}
+                      >
+                        {icon}
+                      </StyledButton>
+                    </span>
+                  </Tooltip>
+                );
+              })}
+            </Box>
+          )}
+        </Stack>
+
+        {/* DERECHA: SEARCH */}
+        {showSearch && (
+          <Box
+            sx={{
+              width: {
+                xs: "100%",  // móvil: ocupa toda la fila
+                sm: "auto",  // desktop: tamaño natural
+              },
+            }}
+          >
+            <SearchInput
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar..."
+              ariaLabel="Campo de búsqueda"
+              tooltipTitle="Escriba para buscar"
+              sx={{
+                width: {
+                  xs: "100%",
+                  sm: 200,
+                  md: 240,
+                },
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              }}
+              onKeyDown={(e) =>
+                e.key === "Enter" && setQ(e.target.value)
               }
-            
-              return (
-                <Tooltip key={key ?? idx} title={label}>
-                  <StyledButton
-                    onClick={onClick}
-                    aria-label={label}
-                    disabled={disabled}
-                    sx={sx}
-                  >
-                    {icon}
-                  </StyledButton>
-                </Tooltip>
-              );
-            })}
+            />
           </Box>
         )}
       </Stack>
-
-      {/* Lado derecho: búsqueda */}
-      <SearchInput
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Buscar..."
-        ariaLabel="Campo de búsqueda"
-        tooltipTitle="Escriba para buscar"
-        sx={{ width: { xs: "100%", sm: 200, md: 240 } }}
-        InputProps={{
-          startAdornment: (
-            <InputAdornment position="start">
-              <SearchIcon />
-            </InputAdornment>
-          ),
-        }}
-        onKeyDown={(e) => e.key === 'Enter' && setQ(e.target.value)}
-      />
     </Stack>
   );
 };
 
 TopBar.propTypes = {
   title: PropTypes.string.isRequired,
-  onRefresh: PropTypes.func.isRequired,
-  q: PropTypes.string.isRequired,
-  setQ: PropTypes.func.isRequired,
-  actions: PropTypes.arrayOf(PropTypes.shape({
-    key: PropTypes.string,
-    icon: PropTypes.node,
-    label: PropTypes.string,
-    onClick: PropTypes.func,
-    disabled: PropTypes.bool,
-    sx: PropTypes.object,
-    render: PropTypes.func,
-  })),
+  onRefresh: PropTypes.func,
+  q: PropTypes.string,
+  setQ: PropTypes.func,
+  actions: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.string,
+      icon: PropTypes.node,
+      label: PropTypes.string,
+      onClick: PropTypes.func,
+      disabled: PropTypes.bool,
+      sx: PropTypes.object,
+      render: PropTypes.func,
+    })
+  ),
 };
 
 export default TopBar;

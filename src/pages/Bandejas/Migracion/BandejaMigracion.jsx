@@ -100,7 +100,7 @@ export default function BandejaMigracion() {
 
                             <Tooltip title="Eliminar">
                                 <HighlightOffIcon
-                                    style={{ marginRight: '10px', color: 'red' }}
+                                    style={{ marginRight: '10px', color: 'error.main' }}
 
                                     onClick={(e) => {
                                         e.stopPropagation();
@@ -229,29 +229,28 @@ export default function BandejaMigracion() {
 
 
     return (<>
-        <Paper elevation={2} sx={{ p: 2 }}>
-            <TableMovimientos
-                titleTable={"Bandeja de migración"}
-                rows={rows}
-                columns={columns}
-                rowCount={rowCount}
-                loading={loading}
-                disableRowSelectionOnClick
-                getRowId={(row) => row.id}
-                page={page}
-                setPage={setPage}
-                pageSize={pageSize}
-                setPageSize={setPageSize}
-                sortModel={sortModel}
-                setSortModel={setSortModel}
-                filterModel={filterModel}
-                setFilterModel={setFilterModel}
-                setQ={setQ}
-                onRefresh={onRefresh}
 
+        <TableMovimientos
+            titleTable={"Bandeja de migración"}
+            rows={rows}
+            columns={columns}
+            rowCount={rowCount}
+            loading={loading}
+            getRowId={(row) => row.id}
+            page={page}
+            setPage={setPage}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            sortModel={sortModel}
+            setSortModel={setSortModel}
+            filterModel={filterModel}
+            setFilterModel={setFilterModel}
+            q={q}
+            setQ={setQ}
+            onRefresh={onRefresh}
 
-            />
-        </Paper>
+        />
+
 
         <ModalTurnadoMigracion
             openModal={openModal}

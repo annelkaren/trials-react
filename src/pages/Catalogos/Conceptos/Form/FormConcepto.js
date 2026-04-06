@@ -165,7 +165,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
             <Acciones accion1={handleSubmit} accion2={() => navigate('/api/core/conceptos')} hasDateAndTime={false}  />
 
             <Grid className='box-sombra'>
-                <Breadcrumbs istitulo="true" className="title2" />
+                <Breadcrumbs mode="title" className="title2" />
 
                 <Grid container spacing={2} sx={{ marginTop: 1 }}>
                     <Grid item xs={12} sm={6} md={4}>
@@ -242,7 +242,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
                     </Grid>
 
                     <Grid item xs={12}>
-                        <p style={{ color: '#D32F2F', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
+                        <p style={{ color: 'error.main', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
                             {errorMessages.tipoJuicio}
                         </p>
                         <SelectAllTransferList

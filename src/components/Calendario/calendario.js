@@ -5,6 +5,8 @@ import "react-big-calendar/lib/css/react-big-calendar.css";
 import "moment/locale/es";
 import { Button } from "@mui/material";
 
+import { useTheme } from "@mui/material/styles";
+
 // Asegurarse de que Moment esté configurado en español
 moment.locale('es');  // Esto configura los días y meses en español
 
@@ -12,6 +14,7 @@ moment.locale('es');  // Esto configura los días y meses en español
 const localizer = momentLocalizer(moment);
 
 const CalendarComponent = ({ events }) => {
+  const theme = useTheme();
   // Estado para controlar la vista activa del calendario
   const [view, setView] = useState("week"); // Estado inicial en vista "week"
 
@@ -21,7 +24,8 @@ const CalendarComponent = ({ events }) => {
     padding: "10px",
     borderRadius: "10px",
     boxShadow: "0 4px 10px rgba(2, 2, 2, 0.1)",
-    backgroundColor: "#fff",
+    backgroundColor: theme.palette.background.paper,
+    color: theme.palette.text.primary,
   };
 
   // Barra de navegación personalizada

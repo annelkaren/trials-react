@@ -300,7 +300,7 @@ const TableBandejaAsignados = forwardRef(({
           gap={1.5}
           flexGrow={1}
         >
-          <Breadcrumbs istitulo="true" className="title2" />
+          <Breadcrumbs mode="title" className="title2" />
 
           <RefreshButton onClick={handleRefresh} />
 
@@ -372,8 +372,8 @@ const TableBandejaAsignados = forwardRef(({
         )}
       </Box>
 
-      <Box sx={{ width: "100%" }}>
-        <Paper sx={{ width: "100%", mb: 2 }}>
+      <Box sx={{ width: "100%", transition: 'all 0.3s ease' }}>
+        <Paper sx={{ width: "100%", mb: 2, bgcolor: 'background.paper' }}>
           <PaginationGeneric
             pageable={pageable}
             page={page}

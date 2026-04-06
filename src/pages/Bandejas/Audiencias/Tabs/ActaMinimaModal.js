@@ -85,7 +85,8 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
     left: '50%',
     transform: 'translate(-50%, -50%)',
     width: 400,
-    bgcolor: 'white',
+    bgcolor: 'background.paper',
+    color: 'text.primary',
     borderRadius: '8px',
     boxShadow: 24,
     p: 4,
@@ -129,7 +130,7 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
                 X
               </Typography>
               <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: 80 }}>
-                <PictureAsPdfIcon sx={{ fontSize: 60, color: "black" }} />
+                <PictureAsPdfIcon sx={{ fontSize: 60 }} />
               </Box>
               <CardContent sx={{ padding: 1 }}>
                 <Typography

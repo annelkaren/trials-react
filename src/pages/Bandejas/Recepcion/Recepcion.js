@@ -14,9 +14,10 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
         left: '50%',
         transform: 'translate(-50%, -50%)',
         width: "80%",
-        bgcolor: 'white',
+        bgcolor: 'background.paper',
+        color: 'text.primary',
         borderRadius: '8px',
-        boxShadow: 20,
+        boxShadow: 24,
         p: 4,
     };
 
@@ -105,7 +106,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
             }}>
                 <Box sx={style}>
                     <Box display="flex" justifyContent="space-between" alignItems="center">
-                        <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold', color: '#333' }}>
+                        <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
                             Anotaciones
                         </Typography>
                         <IconButton onClick={() => {
@@ -140,7 +141,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                                             e.preventDefault();
                                             handleDownloadDocumento();
                                         }}
-                                        sx={{ textDecoration: "none", color: "blue", cursor: "pointer" }}
+                                        sx={{ textDecoration: "none", color: "primary.main", cursor: "pointer" }}
                                     >
                                         {formData.digitalizacion}
                                     </Link>

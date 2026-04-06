@@ -17,7 +17,7 @@ import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
 import { fetchCatalogo } from '../../../../../shared/services/CatalogoListService';
 
-const FormOficialia = ({ onAddOficialia, oficialiaToEdit }) => {
+const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
 
@@ -54,35 +54,33 @@ const FormOficialia = ({ onAddOficialia, oficialiaToEdit }) => {
     loadSedesAndDomicilios();
     loadTipoOficialia();
 
-    if (oficialiaToEdit) {
-      getOficialiaById();
-      getJuzgadoByOficialiaId();
-        
-      setTiposDocumentosSeleccionados(oficialiaToEdit.tipoDocumentos);
+    if (oficialiaId) {
+      const fetchData = async () => {
+        try {
+          const oficialia = await fetchOficialiasById(oficialiaId);
+          const juzgadosRelacionados = await fetchJuzgadoByOficialiaId(oficialiaId);
+          
+          if (juzgadosRelacionados && juzgadosRelacionados.length > 0) {
+            setJuzgadosSeleccionados(juzgadosRelacionados);
+          }
 
-      if (oficialiaToEdit.tipo && oficialiaToEdit.tipo.nombre === "Mayor") {
-        setFormData(prevData => ({
-          ...prevData,
-          materiaNombres: oficialiaToEdit.materiaNombres ? [oficialiaToEdit.materiaNombres[0]] : [],
-          materiaId: oficialiaToEdit.materiaId ? [oficialiaToEdit.materiaId[0]] : [],
-        }));
-        setJuzgadosSeleccionados(prevJuzgados =>
-          prevJuzgados.length > 0 ? [prevJuzgados[0]] : []
-        );
-      } else {
+          // Nota: La oficialía del backend trae tipoDocumentos como string separado por comas
+          setFormData(prevData => ({
+            ...prevData,
+            ...oficialia,
+            sede: oficialia.sede || { id: oficialia.sedeId },
+            tipo: oficialia.tipo || { id: '', nombre: '' },
+            materiaNombres: oficialia.materiaNombres || [],
+            materiaId: oficialia.materiaId || [],
+            juzgadoId: juzgadosRelacionados.map(j => j.id)
+          }));
 
-        setFormData(prevData => ({
-          ...prevData,
-          ...oficialiaToEdit,
-          sede: oficialiaToEdit.sede || { id: oficialiaToEdit.sedeId },
-          tipo: oficialiaToEdit.tipo || { id: '', nombre: '' },
-          materiaNombres: oficialiaToEdit.materiaNombres || [],
-          materiaId: oficialiaToEdit.materiaId || [],
-          juzgadoId: oficialiaToEdit.juzgadoId || ''
-        }));
-
-       
-      }
+        } catch (error) {
+          console.error("Error al cargar datos de la oficialía:", error);
+          showSnackbar("Error al cargar los datos de la oficialía", "error");
+        }
+      };
+      fetchData();
     } else {
       setFormData((prevData) => ({
         ...prevData,
@@ -90,7 +88,16 @@ const FormOficialia = ({ onAddOficialia, oficialiaToEdit }) => {
       }));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [oficialiaToEdit]);
+  }, [oficialiaId]);
+
+  // Nuevo useEffect para sincronizar tiposDocumentos cuando cargue el catálogo
+  useEffect(() => {
+    if (formData.tiposDocumentos && tiposDocumentos.length > 0) {
+      const clavesList = formData.tiposDocumentos.split(',').map(s => s.trim()).filter(Boolean);
+      const seleccionados = tiposDocumentos.filter(doc => clavesList.includes(doc.clave));
+      setTiposDocumentosSeleccionados(seleccionados);
+    }
+  }, [formData.tiposDocumentos, tiposDocumentos]);
 
   useEffect(() => {
     const loadTiposDocumentos = async () => {
@@ -202,45 +209,6 @@ const FormOficialia = ({ onAddOficialia, oficialiaToEdit }) => {
   };
 
 
-  const getOficialiaById = function () {
-    const loadbyId = async () => {
-      try {
-        const oficialia = await fetchOficialiasById(oficialiaToEdit.id);
-        setFormData(prevFormData => ({
-          ...prevFormData,
-          id: oficialia.id,
-          nombre: oficialia.nombre,
-          tipo: oficialia.tipo
-        }));
-
-        getJuzgadoByOficialiaId();
-
-      } catch (error) {
-        console.error('Error al obtener oficialia:', error);
-      }
-    }
-    loadbyId();
-
-  }
-
-
-  const getJuzgadoByOficialiaId = function () {
-    const loadJuzgados = async () => {
-      try {
-        const juzgados = await fetchJuzgadoByOficialiaId(oficialiaToEdit.id);
-        if (juzgados && juzgados.length > 0) {
-          setJuzgadosSeleccionados(juzgados);
-          setFormData(prevFormData => ({
-            ...prevFormData,
-            juzgadoId: juzgados.map(juzgado => juzgado.id)
-          }));
-        }
-      } catch (error) {
-        console.error('Error al obtener los juzgados:', error);
-      }
-    }
-    loadJuzgados();
-  }
 
 
 
@@ -438,7 +406,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaToEdit }) => {
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
 
       <Grid className='box-sombra'>
-        <Breadcrumbs istitulo="true" className="title2" />
+        <Breadcrumbs mode="title" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
           <Grid item xs={4}  >
             <TextField

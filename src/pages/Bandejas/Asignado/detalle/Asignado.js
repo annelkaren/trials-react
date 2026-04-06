@@ -144,7 +144,7 @@ const Asignado = () => {
             <Acciones accion2={accion2} toolTip={toolTips} isDisabled={isConsulta} isVisibleBtn1={false} />
 
             <Grid className="box-sombra">
-                <Breadcrumbs istitulo="true" className="title2" />
+                <Breadcrumbs mode="title" className="title2" />
                 <Grid item xs={12} sx={{ marginBottom: 4 }}>
                     {!isCentroTrabajo("Oficialía Común de Partes") && (<>
                         <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">

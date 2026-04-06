@@ -324,7 +324,7 @@ const DigitalizacionOficios = () => {
         <Acciones accion1={actualizarInformacion} accion2={handleBackBandejaOficios} />
 
         <Grid className="box-sombra">
-            <Breadcrumbs istitulo="true" className="box-sombra" />
+            <Breadcrumbs mode="title" className="box-sombra" />
             <Grid item xs={8}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
                     <Tab className="tab-lowercase" label="General" />

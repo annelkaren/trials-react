@@ -1,101 +1,198 @@
-import { useEffect, useState } from 'react';
-import { findAll, remove } from 'shared/services/BloqueService';
-import { Box, Grid } from '@mui/material';
-import { Link, useNavigate } from 'react-router-dom';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
-import ButtonAdd from '../../../components/Button/ButtonAdd';
-import BloqueTable from './Grid/BloqueTable';
-import RefreshButton from '../../../components/Button/RefreshButton';
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Box, Tooltip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import { findAll, remove } from "shared/services/BloqueService";
+import ButtonAdd from "../../../components/Button/ButtonAdd";
+import TableMovimientos from "../../../components/Table/TableMovimientos";
+import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 
 const Bloque = () => {
-  const [bloques, setData] = useState([]);
+  const [rows, setRows] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState([]);
+  const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortModel, setSortModel] = useState([]);
+  const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState('');
+  const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
   const { showSnackbar } = useSnackbar();
-
   const navigate = useNavigate();
-  const loadList = async () => {
+
+  const gridFilterMapping = useMemo(() => ({
+    horaInicial: "horaInicial",
+    horaFinal: "horaFinal",
+    estatus: "estatus"
+  }), []);
+
+  const loadList = useCallback(async () => {
     setLoading(true);
+    setErrorFetch("");
+
     try {
-      const data = await findAll(page, rowsPerPage);
-      setData(data.content);
-      setPageable(data.page);
+      const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+      const { rows: fetchedRows, total } = await findAll({
+        page,
+        pageSize,
+        sortModel,
+        filters: {
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
+        }
+      });
+
+      setRows(fetchedRows);
+      setRowCount(total);
     } catch (error) {
-      console.error('Error cargando la lista:', error);
+      console.error("Error cargando la lista:", error);
+      setErrorFetch("No fue posible cargar bloques.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadList();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, rowsPerPage]);
+  }, [loadList]);
 
   const handleDelete = (id) => {
-    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+    setDialogMessage("El registro seleccionado sera permanentemente eliminado del sistema.");
     setItemToDelete(id);
     setDialogOpen(true);
   };
 
   const handleConfirmDelete = async () => {
+    if (!itemToDelete) {
+      setDialogOpen(false);
+      return;
+    }
+
     try {
       await remove(itemToDelete);
-      setData(bloques.filter(bloque => bloque.id !== itemToDelete));
-      showSnackbar('Registro eliminado con éxito', 'success');
+      showSnackbar("Registro eliminado con exito", "success", "Exito");
+      await loadList();
     } catch (error) {
-      console.error('Error eliminando registro:', error);
-      showSnackbar('El registro no fue eliminado', 'error');
+      console.error("Error eliminando registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      showSnackbar(errorMessage, "error", "Error");
+    } finally {
+      setDialogOpen(false);
+      setItemToDelete(null);
     }
-    setDialogOpen(false);
   };
 
   const handleCloseDialog = () => setDialogOpen(false);
-  const handleRefresh = () => loadList();
-  const handleEdit = (item) => navigate('/api/core/bloques/edit', { state: { item } });
+
+  const handleRefresh = () => {
+    setPage(0);
+    loadList();
+  };
+
+  const handleEdit = useCallback((item) => {
+    navigate(`/api/core/bloques/${item.id}/editar-bloque`, { state: { item } });
+  }, [navigate]);
+
+  const columns = useMemo(
+    () => [
+      { field: "horaInicial", headerName: "Hora Inicial", flex: 1, minWidth: 150 },
+      { field: "horaFinal", headerName: "Hora Final", flex: 1, minWidth: 150 },
+      {
+        field: "estado",
+        headerName: "Estatus",
+        flex: 1,
+        minWidth: 120,
+        valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+      },
+      {
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        minWidth: 140,
+        renderCell: (params) => (
+          <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
+            <Tooltip title="Editar">
+              <EditIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleEdit(params.row);
+                }}
+              />
+            </Tooltip>
+            <Tooltip title="Eliminar">
+              <DeleteIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleDelete(params.row.id);
+                }}
+              />
+            </Tooltip>
+          </Box>
+        ),
+      },
+    ],
+    [handleEdit]
+  );
+
+  const actionsTopBar = useMemo(
+    () => [
+      {
+        key: "nuevo-bloque",
+        render: () => <ButtonAdd onClick={() => navigate("/api/core/bloques/add")} />,
+      },
+    ],
+    [navigate]
+  );
 
   return (
-    <div>
-      <Box mb={2}>
-        <Link to="/api/core/bloques/add">
-          <ButtonAdd />
-        </Link>
-        &nbsp;
-        <RefreshButton onClick={handleRefresh} />
-      </Box>
+    <>
+      <TableMovimientos
+        titleTable="Bloques"
+        onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
+        rows={rows}
+        rowCount={rowCount}
+        loading={loading}
+        page={page}
+        setPage={setPage}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        sortModel={sortModel}
+        setSortModel={setSortModel}
+        filterModel={filterModel}
+        setFilterModel={setFilterModel}
+        errorFetch={errorFetch}
+        columns={columns}
+        actionsTopBar={actionsTopBar}
+        getRowId={(row) => row.id}
+        onRowClick={(params) => handleEdit(params.row)}
+        typeCursor="pointer"
+      />
 
-      <Grid className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2" />
-        <Box>
-          {loading ? <p>Cargando...</p> : (
-            <BloqueTable
-              bloques={bloques}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-              pageable={pageable}
-              page={page}
-              setPage={setPage}
-              rowsPerPage={rowsPerPage}
-              setRowsPerPage={setRowsPerPage}
-            />
-          )}
-        </Box>
-      </Grid>
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
+        title={"Eliminar el registro?"}
         message={dialogMessage}
+        btnLeft={"No, cancelar"}
+        btnRight={"Si, eliminar"}
       />
-
-    </div>
+    </>
   );
 };
 

@@ -105,7 +105,7 @@ const ReasignacionExpediente = () => {
 
     return <>
         <Grid className="box-sombra">
-            <Breadcrumbs istitulo="true" className="title2"></Breadcrumbs>
+            <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
             <Grid container spacing={1} sx={{ marginTop: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">
@@ -187,7 +187,7 @@ const ReasignacionExpediente = () => {
                         <Typography>Actor: </Typography>
                     </Grid>
                     <Grid item xs={12} sm={6} md={10}>
-                        <Typography style={{ color: "gray" }}>
+                        <Typography color="textSecondary">
                             {carpeta.actor}
                         </Typography>
                     </Grid>
@@ -195,7 +195,7 @@ const ReasignacionExpediente = () => {
                         <Typography>Demandado: </Typography>
                     </Grid>
                     <Grid item xs={12} sm={6} md={10}>
-                        <Typography style={{ color: "gray" }}>
+                        <Typography color="textSecondary">
                             {carpeta.demandado || ""}
                         </Typography>
                     </Grid>

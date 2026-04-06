@@ -1,135 +1,212 @@
-import  { useEffect, useState } from 'react';
-import SalaTable from './CRUD/SalaTable';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Box, Tooltip } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
 import { fetchSalas, deleteSalas } from 'shared/services/SalasService';
-
-import { Box, Grid } from '@mui/material';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
-import RefreshButton from '../../../components/Button/RefreshButton';
-import { Link, useNavigate } from 'react-router-dom';
-import SearchInput from '../../../components/Search/SearchInput';
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import TableMovimientos from '../../../components/Table/TableMovimientos';
+import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 
 const Salas = () => {
-  const [salas, setSalas] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [rows, setRows] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState([]);
+  const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
+  const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState('');
+  const [dialogMessage, setDialogMessage] = useState("");
   const [itemToDelete, setItemToDelete] = useState(null);
   const { showSnackbar } = useSnackbar();
-
   const navigate = useNavigate();
-  const loadSalas = async (key = searchQuery) => {
+
+  const gridFilterMapping = useMemo(() => ({
+    nombre: "nombre",
+    juez: "juez",
+    juzgado: "juzgado",
+    horario: "horario",
+    estatus: "estatus"
+  }), []);
+
+  const loadList = useCallback(async () => {
     setLoading(true);
+    setErrorFetch("");
 
     try {
-      const salasData = await fetchSalas(page, rowsPerPage, '', key);
-      setSalas(salasData.content);
-      setPageable(salasData.page)
+      const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+      const { rows: fetchedRows, total } = await fetchSalas({
+        page,
+        pageSize,
+        sortModel,
+        filters: {
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
+        }
+      });
+
+      setRows(fetchedRows);
+      setRowCount(total);
     } catch (error) {
-      console.error('Error cargando salas:', error);
+      console.error("Error cargando salas:", error);
+      setErrorFetch("No fue posible cargar salas.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
-    loadSalas();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, rowsPerPage]);
+    loadList();
+  }, [loadList]);
 
   const handleDelete = (id) => {
-    setDialogMessage(`El registro seleccionado será permanentemente eliminado del sistema.`);
+    setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
     setItemToDelete(id);
     setDialogOpen(true);
   };
 
   const handleConfirmDelete = async () => {
-    
+    if (!itemToDelete) {
+      setDialogOpen(false);
+      return;
+    }
+
     try {
       await deleteSalas(itemToDelete);
-      setSalas(salas.filter(sala => sala.id !== itemToDelete));
-      showSnackbar('Registro eliminado con éxito', 'success');
-     
+      showSnackbar("Registro eliminado con éxito", "success", "Éxito");
+      await loadList();
     } catch (error) {
-      console.error('Error eliminando registro:', error);
-      showSnackbar('El registro no fue eliminado', 'error');
+      console.error("Error eliminando registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      showSnackbar(errorMessage, "error", "Error");
+    } finally {
+      setDialogOpen(false);
+      setItemToDelete(null);
     }
-    setDialogOpen(false);
   };
 
   const handleCloseDialog = () => setDialogOpen(false);
-  const handleSearchChange = (event) => setSearchQuery(event.target.value);
 
   const handleRefresh = () => {
-    setSearchQuery("");
     setPage(0);
-    loadSalas("");
+    loadList();
   };
 
-  const handleEditSalas = (sala) => {
+  const handleEdit = useCallback((sala) => {
     navigate('/api/core/salas/editar_salas', { state: { sala } });
-  };
+  }, [navigate]);
 
-  const handleSearchKeyDown = (event) => {
-    if (event.key === 'Enter') {
-      setPage(0);
-      loadSalas(searchQuery);
-    }
-  };
+  const columns = useMemo(
+    () => [
+      { field: "nombre", headerName: "Sala", flex: 1, minWidth: 150 },
+      { field: "juez", headerName: "Juez", flex: 1.5, minWidth: 200 },
+      { field: "juzgado", headerName: "Juzgado", flex: 1.5, minWidth: 200 },
+      {
+        field: "horario",
+        headerName: "Horario",
+        flex: 1,
+        minWidth: 150,
+        valueGetter: (params) => {
+          if (params?.row?.bloque) {
+            return `${params.row.bloque.horaInicial} - ${params.row.bloque.horaFinal}`;
+          }
+          return "";
+        }
+      },
+      {
+        field: "estado",
+        headerName: "Estatus",
+        flex: 1,
+        minWidth: 120,
+        valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+      },
+      {
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        minWidth: 140,
+        renderCell: (params) => (
+          <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
+            <Tooltip title="Editar">
+              <EditIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleEdit(params.row);
+                }}
+              />
+            </Tooltip>
+            <Tooltip title="Eliminar">
+              <DeleteIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleDelete(params.row.id);
+                }}
+              />
+            </Tooltip>
+          </Box>
+        ),
+      },
+    ],
+    [handleEdit]
+  );
+
+  const actionsTopBar = useMemo(
+    () => [
+      {
+        key: "nueva-sala",
+        render: () => <ButtonAdd onClick={() => navigate("/api/core/salas/crear_salas")} />,
+      },
+    ],
+    [navigate]
+  );
 
   return (
     <>
-      <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
-        <Box display="flex" alignItems="center">
-          <Link to="/api/core/salas/crear_salas">
-            <ButtonAdd ariaLabel="añadir nueva sala" />
-          </Link>
-          &nbsp;
-          <RefreshButton onClick={handleRefresh} />
-        </Box>
-
-        <Box flexBasis="300px" ml={2}>
-          <SearchInput
-            value={searchQuery}
-            onChange={handleSearchChange}
-            placeholder="Buscar..."
-            ariaLabel="Campo de busqueda para salas"
-            tooltipTitle="Escriba para buscar"
-            onKeyDown={handleSearchKeyDown}
-          />
-        </Box>
-      </Box>
-      <Grid className="box-sombra">
-        <Breadcrumbs istitulo="true" className="title2" />
-        <Box>
-          {loading ? <p>Cargando ...</p> : (
-            <SalaTable
-              salas={salas}
-              onDelete={handleDelete}
-              onEdit={handleEditSalas}
-              pageable={pageable}
-              page={page}
-              setPage={setPage}
-              rowsPerPage={rowsPerPage}
-              setRowsPerPage={setRowsPerPage}
-            />
-          )}
-        </Box>
-      </Grid>
+      <TableMovimientos
+        titleTable="Salas"
+        onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
+        rows={rows}
+        rowCount={rowCount}
+        loading={loading}
+        page={page}
+        setPage={setPage}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        sortModel={sortModel}
+        setSortModel={setSortModel}
+        filterModel={filterModel}
+        setFilterModel={setFilterModel}
+        errorFetch={errorFetch}
+        columns={columns}
+        actionsTopBar={actionsTopBar}
+        getRowId={(row) => row.id}
+        onRowClick={(params) => handleEdit(params.row)}
+        typeCursor="pointer"
+      />
 
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmDelete}
+        title={"¿Eliminar el registro?"}
         message={dialogMessage}
+        btnLeft={"No, cancelar"}
+        btnRight={"Sí, eliminar"}
       />
-
     </>
   );
 };

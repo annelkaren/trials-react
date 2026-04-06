@@ -25,11 +25,11 @@ const Prorrogas = () => {
   
     const [data, setData] = useState([]);
     const StyledButton = styled(IconButton)(({ theme }) => ({
-        backgroundColor: '#8c92bc', // Color de fondo del botón
+        backgroundColor: theme.palette.primary.main, // Color de fondo del botón
         color: 'white', // Color del ícono
         borderRadius: '50%', // Hace que sea circular
         '&:hover': {
-            backgroundColor: '#afb3d0', // Color al pasar el mouse
+            backgroundColor: theme.palette.primary.light, // Color al pasar el mouse
         },
     }));
 
@@ -82,7 +82,7 @@ const Prorrogas = () => {
                     <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                         <Box display="flex" alignItems="center">
                             <Grid sx={{ marginRight: 1 }}>
-                                <Breadcrumbs istitulo="true" className="title2" />
+                                <Breadcrumbs mode="title" className="title2" />
                             </Grid>
                             <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
                                 <RefreshButton onClick={handleRefresh} />
