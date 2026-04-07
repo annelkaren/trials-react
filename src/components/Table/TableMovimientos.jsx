@@ -1,5 +1,5 @@
 import { Divider, Paper, Typography } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import { DataGrid, getGridStringOperators } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
 import { useMemo } from "react";
 import TopBar from "./TopBarTables";
@@ -38,6 +38,9 @@ function normalizeFilterModel(model) {
   return { ...model, items: normalizedItems };
 }
 
+const DATE_TYPES = new Set(["date", "dateTime", "fecha"]);
+const CONTAINS_ONLY = getGridStringOperators().filter((op) => op.value === "contains");
+
 const TableMovimientos = ({
   titleTable,
   onRefresh,
@@ -67,13 +70,27 @@ const TableMovimientos = ({
     const safeColumns = Array.isArray(columns) ? [...columns] : [];
 
     return withResponsiveWidths(safeColumns).map((column) => {
-      if (!column.renderCell && !column.valueGetter && !column.renderEditCell) {
+      const shouldInjectContains =
+        column.filterable !== false &&
+        !DATE_TYPES.has(column.type) &&
+        !column.filterOperators;
+
+      const columnWithOperator = shouldInjectContains
+        ? { ...column, filterOperators: CONTAINS_ONLY }
+        : column;
+
+      if (
+        !columnWithOperator.renderCell &&
+        !columnWithOperator.valueGetter &&
+        !columnWithOperator.renderEditCell
+      ) {
         return {
-          ...column,
+          ...columnWithOperator,
           renderCell: (params) => <DefaultWrappedCell value={params.value} />,
         };
       }
-      return column;
+
+      return columnWithOperator;
     });
   }, [columns]);
 

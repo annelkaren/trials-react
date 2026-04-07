@@ -10,6 +10,7 @@ import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/Con
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from '../../../hooks/useDebounce';
+import { buildSelectEnumOperator } from 'components/Table/filtersCustom/operators/selectEnumOperator';
 
 export default function Concepto() {
     const [rows, setRows] = useState([]);
@@ -32,7 +33,7 @@ export default function Concepto() {
         concepto: "nombre",
         dias: "dias",
         nombreTipoJuicio: "tipoJuicio.nombre",
-        estado: "estado"
+        estado: "estatus"
     }), []);
 
     const loadConceptos = useCallback(async () => {
@@ -123,6 +124,12 @@ export default function Concepto() {
                 headerName: "Estatus",
                 flex: 1,
                 minWidth: 120,
+                filterOperators: [
+                    buildSelectEnumOperator([
+                        { label: "Activo", value: "ACTIVE" },
+                        { label: "Inactivo", value: "INACTIVE" },
+                    ]),
+                ],
                 valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
             },
             {
