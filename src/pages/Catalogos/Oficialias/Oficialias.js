@@ -10,6 +10,7 @@ import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/Con
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from "../../../hooks/useDebounce";
+import { buildSelectEnumOperator } from "components/Table/filtersCustom/operators/selectEnumOperator";
 
 const Oficialias = () => {
   const [rows, setRows] = useState([]);
@@ -136,13 +137,19 @@ const Oficialias = () => {
     () => [
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
       { field: "materiaNombres", headerName: "Materias", flex: 1.5, minWidth: 250, sortable: false },
-      { field: "tipoOficialiaNombre", headerName: "tipo", flex: 0.8, minWidth: 140 },
-      { field: "juzgadoNombre", headerName: "juzgado", flex: 0.8, minWidth: 140, sortable: false },
+      { field: "tipoOficialiaNombre", headerName: "Tipo", flex: 0.8, minWidth: 140 },
+      { field: "juzgadoNombre", headerName: "Juzgado", flex: 0.8, minWidth: 140, sortable: false },
       {
         field: "estado",
         headerName: "Estatus",
         flex: 0.7,
         minWidth: 110,
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Activo", value: "ACTIVE" },
+            { label: "Inactivo", value: "INACTIVE" },
+          ]),
+        ],
         valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
       },
       {

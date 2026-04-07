@@ -4,7 +4,7 @@ import axios from "../../api/axiosConfig";
 const SORT_FIELD_MAP = {
     nombre: "nombre",
     materia: "materia.nombre",
-    estado: "estado",
+    estatus: "estatus",
 };
 
 // Función para obtener todos los juzgados

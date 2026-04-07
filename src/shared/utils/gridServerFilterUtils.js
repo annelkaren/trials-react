@@ -36,6 +36,8 @@ export function buildServerFiltersFromGrid(filterModel, mappingConfig = {}, opti
   const parsed = {};
 
   (filterModel?.items || []).forEach((item) => {
+    console.log(item);
+
     const columnField = item?.columnField;
     if (!columnField || !hasMeaningfulValue(item?.value)) return;
 
@@ -54,6 +56,7 @@ export function buildServerFiltersFromGrid(filterModel, mappingConfig = {}, opti
       parsed[fallbackKey] = item.value;
     }
   });
+  console.log(parsed);
 
   return parsed;
 }

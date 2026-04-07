@@ -10,6 +10,7 @@ import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/Con
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from "../../../hooks/useDebounce";
+import { buildSelectEnumOperator } from "components/Table/filtersCustom/operators/selectEnumOperator";
 
 const Institucion = () => {
   const [rows, setRows] = useState([]);
@@ -31,7 +32,8 @@ const Institucion = () => {
   const gridFilterMapping = useMemo(() => ({
     nombre: "nombre",
     domicilio: "domicilio",
-    telefono: "telefono"
+    telefono: "telefono",
+    estado: "estatus"
   }), []);
 
   const loadList = useCallback(async () => {
@@ -106,7 +108,17 @@ const Institucion = () => {
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
       { field: "domicilio", headerName: "Dirección", flex: 1.6, minWidth: 300 },
       { field: "telefono", headerName: "Teléfono", flex: 1, minWidth: 160 },
-      { field: "estado", headerName: "Estatus", flex: 1, minWidth: 160, renderCell: (params) => params.value === "ACTIVE" ? "Activo" : "Inactivo" },
+      {
+        field: "estado", headerName: "Estatus", flex: 1,
+        minWidth: 160,
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Activo", value: "ACTIVE" },
+            { label: "Inactivo", value: "INACTIVE" },
+          ]),
+        ],
+        renderCell: (params) => params.value === "ACTIVE" ? "Activo" : "Inactivo"
+      },
       {
         field: "acciones",
         headerName: "Acciones",

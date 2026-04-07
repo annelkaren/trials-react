@@ -1,6 +1,6 @@
 import axios from "api/axiosConfig";
 import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
-
+const base = process.env.REACT_APP_TRIALS_API_URL;
 const SORT_FIELD_MAP = {
     nombre: "nombre",
     direccion: "domicilio.calle",
@@ -10,7 +10,6 @@ const SORT_FIELD_MAP = {
 
 export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
     const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SORT_FIELD_MAP });
-    const base = process.env.REACT_APP_TRIALS_API_URL;
     const { data } = await axios.get(`${base}/api/core/sedes?${params.toString()}`);
     return parsePagedResponse(data, page, pageSize);
 };

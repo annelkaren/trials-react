@@ -10,6 +10,7 @@ import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/Con
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from "../../../hooks/useDebounce";
+import { buildSelectEnumOperator } from "components/Table/filtersCustom/operators/selectEnumOperator";
 
 const Sede = () => {
   const [rows, setRows] = useState([]);
@@ -32,7 +33,7 @@ const Sede = () => {
     nombre: "nombre",
     direccion: "direccion",
     telefono: "telefono",
-    estatus: "estatus"
+    estado: "estatus"
   }), []);
 
 
@@ -108,7 +109,7 @@ const Sede = () => {
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
       {
         field: "direccion",
-        headerName: "Direccion",
+        headerName: "Dirección",
         flex: 1.6,
         minWidth: 300,
         valueGetter: (params) => {
@@ -116,13 +117,19 @@ const Sede = () => {
           return `C. ${domicilio.calle || ""}, No. ${domicilio.exterior || ""}, Col. ${domicilio.colonia || ""}, ${domicilio.estadoRepublica || ""}, CP: ${domicilio.codigoPostal || ""}`;
         },
       },
-      { field: "telefono", headerName: "Telefono", flex: 1, minWidth: 160 },
+      { field: "telefono", headerName: "Teléfono", flex: 1, minWidth: 160 },
       {
         field: "estado",
         headerName: "Estatus",
         flex: 1,
         minWidth: 120,
         valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Activo", value: "ACTIVE" },
+            { label: "Inactivo", value: "INACTIVE" },
+          ]),
+        ],
       },
       {
         field: "acciones",

@@ -4,7 +4,7 @@ const SORT_FIELD_MAP = {
     concepto: "nombre",
     dias: "dias",
     nombreTipoJuicio: "tipoJuicio.nombre",
-    estado: "estado"
+    estatus: "estatus"
 }
 
 export const getConceptos = async ({
@@ -30,13 +30,13 @@ export const getConceptos = async ({
     }
 
     //filtros:
-    const { key, nombre, dias, nombreTipoJuicio, estado } = filters || {};
+    const { key, nombre, dias, nombreTipoJuicio, estatus } = filters || {};
 
     if (key) params.set("key", key);
     if (nombre) params.set("nombre", nombre);
     if (dias) params.set("dias", dias);
     if (nombreTipoJuicio) params.set("nombreTipoJuicio", nombreTipoJuicio);
-    if (estado) params.set("estado", estado);
+    if (estatus) params.set("estatus", estatus);
 
     const base = process.env.REACT_APP_TRIALS_API_URL;
     const url = `${base}/api/core/conceptos/registros?${params.toString()}`;

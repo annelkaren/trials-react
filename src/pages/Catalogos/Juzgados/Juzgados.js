@@ -3,8 +3,6 @@ import { Box, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import ToggleOnIcon from '@mui/icons-material/ToggleOn';
-import ToggleOffIcon from '@mui/icons-material/ToggleOff';
 import { fetchJuzgados, deleteJuzgado, updateStatus } from "shared/services/JuzgadosService";
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
@@ -12,6 +10,7 @@ import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/Con
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from "../../../hooks/useDebounce";
+import { buildSelectEnumOperator } from "components/Table/filtersCustom/operators/selectEnumOperator";
 
 const Juzgados = () => {
   const [rows, setRows] = useState([]);
@@ -33,7 +32,7 @@ const Juzgados = () => {
   const gridFilterMapping = useMemo(() => ({
     nombre: "nombre",
     materia: "materia.nombre",
-    estatus: "estatus"
+    estado: "estatus"
   }), []);
 
   const loadList = useCallback(async () => {
@@ -131,6 +130,12 @@ const Juzgados = () => {
         headerName: "Estatus",
         flex: 0.8,
         minWidth: 120,
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Activo", value: "ACTIVE" },
+            { label: "Inactivo", value: "INACTIVE" },
+          ]),
+        ],
         valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
       },
       {
@@ -151,7 +156,7 @@ const Juzgados = () => {
                 }}
               />
             </Tooltip>
-    
+
             <Tooltip title="Eliminar">
               <DeleteIcon
                 className="icon-color"

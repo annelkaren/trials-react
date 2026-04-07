@@ -10,6 +10,7 @@ import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/Con
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from "../../../hooks/useDebounce";
+import { buildSelectEnumOperator } from 'components/Table/filtersCustom/operators/selectEnumOperator';
 
 const Salas = () => {
   const [rows, setRows] = useState([]);
@@ -33,7 +34,7 @@ const Salas = () => {
     juez: "juez",
     juzgado: "juzgado",
     horario: "horario",
-    estatus: "estatus"
+    estado: "estatus"
   }), []);
 
   const loadList = useCallback(async () => {
@@ -125,6 +126,12 @@ const Salas = () => {
         headerName: "Estatus",
         flex: 1,
         minWidth: 120,
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Activo", value: "ACTIVE" },
+            { label: "Inactivo", value: "INACTIVE" },
+          ]),
+        ],
         valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
       },
       {

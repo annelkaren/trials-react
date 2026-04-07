@@ -14,6 +14,7 @@ import GenericModal from '../../../components/Modal/Modal';
 import { validateCurp } from '../../../components/CURP/validationCurp';
 import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
 import { formatPhoneCelNumbers } from 'shared/Util';
+import { buildSelectEnumOperator } from 'components/Table/filtersCustom/operators/selectEnumOperator';
 
 const Personas = () => {
   const [rows, setRows] = useState([]);
@@ -145,10 +146,10 @@ const Personas = () => {
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
       { field: "centroTrabajo", headerName: "Centro de trabajo", flex: 1.5, minWidth: 220 },
       { field: "email", headerName: "Correo Electrónico", flex: 1.5, minWidth: 220 },
-      { 
-        field: "celular", 
-        headerName: "Teléfono", 
-        flex: 1, 
+      {
+        field: "celular",
+        headerName: "Teléfono",
+        flex: 1,
         minWidth: 150,
         valueFormatter: (params) => formatPhoneCelNumbers(params.value)
       },
@@ -157,6 +158,12 @@ const Personas = () => {
         headerName: "Estatus",
         flex: 1,
         minWidth: 120,
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Activo", value: "ACTIVE" },
+            { label: "Inactivo", value: "INACTIVE" },
+          ]),
+        ],
         valueGetter: (params) => (params?.row?.estatus === "ACTIVE" ? "Activo" : "Inactivo"),
       },
       {
@@ -246,7 +253,7 @@ const Personas = () => {
               Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">www.gob.mx/curp/</a>
             </Typography>
           </Grid>
-          
+
           <Grid item xs={12}>
             <Button
               className='button-validation'
