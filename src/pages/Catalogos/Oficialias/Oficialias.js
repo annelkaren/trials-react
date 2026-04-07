@@ -3,7 +3,7 @@ import { Box, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchOficialias, deleteOficialia, updateOficialia } from "shared/services/OficialiasService";
+import { findAll, deleteOficialia, updateOficialia } from "shared/services/OficialiasService";
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -31,11 +31,10 @@ const Oficialias = () => {
 
   const gridFilterMapping = useMemo(() => ({
     nombre: "nombre",
-    materia: "materia",
-    direccion: "direccion",
-    tipo: "tipo",
-    juzgado: "juzgado",
-    estatus: "estatus"
+    materiaNombres: "materia",
+    tipoOficialiaNombre: "tipo",
+    juzgadoNombre: "juzgado",
+    estado: "estatus",
   }), []);
 
   const loadList = useCallback(async () => {
@@ -44,7 +43,7 @@ const Oficialias = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-      const { rows: fetchedRows, total } = await fetchOficialias({
+      const { rows: fetchedRows, total } = await findAll({
         page,
         pageSize,
         sortModel,

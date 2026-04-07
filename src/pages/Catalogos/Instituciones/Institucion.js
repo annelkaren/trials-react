@@ -3,7 +3,7 @@ import { Box, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchInstituciones, remove } from "shared/services/institucionService";
+import { findAll, remove } from "shared/services/institucionService";
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -42,7 +42,7 @@ const Institucion = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-      const { rows: fetchedRows, total } = await fetchInstituciones({
+      const { rows: fetchedRows, total } = await findAll({
         page,
         pageSize,
         sortModel,

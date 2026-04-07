@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { fetchEscolaridades } from 'shared/services/EscolaridadesService';
 import { fetchEstadoCivil } from 'shared/services/EstadoCivilService';
-import { fetchJuzgados } from 'shared/services/JuzgadosService';
+import { fetchJuzgadosAutocomplete } from 'shared/services/JuzgadosService';
 import { fetchEstados, fetchMunicipiosByEstadoId } from 'shared/services/EstadosService';
 import { fetchRoles, fetchRolesByUserId } from 'shared/services/RolesService';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
@@ -181,7 +181,7 @@ const FormPersona = ({ onEdit }) => {
 
   const loadJuzgados = async () => {
     try {
-      const juzgadosData = await fetchJuzgados();
+      const juzgadosData = await fetchJuzgadosAutocomplete(0, 100);
       setJuzgados(juzgadosData.content);
     } catch (error) {
       console.error('Error al obtener registros:', error);

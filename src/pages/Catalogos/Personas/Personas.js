@@ -3,7 +3,7 @@ import { Box, Tooltip, Grid, TextField, Typography, Button } from '@mui/material
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchPersonaByCurp, fetchPersonas, deletePersonas } from 'shared/services/PersonasService';
+import { fetchPersonaByCurp, findAll, deletePersonas } from 'shared/services/PersonasService';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -55,7 +55,7 @@ const Personas = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-      const { rows: fetchedRows, total } = await fetchPersonas({
+      const { rows: fetchedRows, total } = await findAll({
         page,
         pageSize,
         sortModel,
