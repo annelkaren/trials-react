@@ -11,6 +11,7 @@ import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento } from "shared/services/BandejaService";
+
 import { getCaratula, getSello, salidaDocumento } from "../../../../shared/services/DemandaService";
 import { downloadPdf, hasPermission, hasRole } from "shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
@@ -37,7 +38,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
     const [documentoRedigitalizar, setDocumentoRedigitalizar] = useState(null);
     const navigate = useNavigate();
 
-    const gridFilterMapping = useMemo(() => ({
+    const GRID_FILTER_MAPPING = {
         folio: "folio",
         expediente: "expediente",
         materia: "materia",
@@ -47,13 +48,13 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             type: "dateRange",
             rangeBuilder: buildDateRangeFromGridItem,
         },
-    }), []);
+    };
 
     const loadData = useCallback(async () => {
         setLoading(true);
         setError("");
         try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, GRID_FILTER_MAPPING);
 
             const { rows: fetchedRows, total } = await fetchEntradasConFiltros({
                 page,
@@ -73,18 +74,18 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         } finally {
             setLoading(false);
         }
-    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
+    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
 
     useEffect(() => {
         loadData();
     }, [loadData]);
 
-    const handleDigitalizacion = (documento) => {
+    const handleDigitalizacion = useCallback((documento) => {
         setSelectedDigitalizacion(documento);
         setIsDigitalizacion(true);
-    };
+    }, [setIsDigitalizacion]);
 
-    const handleEditDemanda = (documentoId, tipoEntrada) => {
+    const handleEditDemanda = useCallback((documentoId, tipoEntrada) => {
         const editarDemandaDocumento = "/api/workflow/demanda/edit";
         const editarExhorto = "/api/workflow/exhorto/edit";
         const editarPromocion = "/api/bandeja/entrada/correccion/promocion";
@@ -102,9 +103,9 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         }
 
         editHandler();
-    };
+    }, [navigate, showSnackbar]);
 
-    const handleDownloadDocumento = async (item) => {
+    const handleDownloadDocumento = useCallback(async (item) => {
         try {
             const documento = await getDocumento(item.documentoId);
             downloadPdf(documento, "documento.pdf");
@@ -112,9 +113,9 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
-    };
+    }, [showSnackbar]);
 
-    const handleDownloadSello = async (item) => {
+    const handleDownloadSello = useCallback(async (item) => {
         try {
             const sello = await getSello(item.documentoId);
             downloadPdf(sello, "sello.pdf");
@@ -122,9 +123,9 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
-    };
+    }, [showSnackbar]);
 
-    const handleDownloadCaratula = async (item) => {
+    const handleDownloadCaratula = useCallback(async (item) => {
         try {
             const caratula = await getCaratula(item.documentoId);
             downloadPdf(caratula, "caratula.pdf");
@@ -132,9 +133,9 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
-    };
+    }, [showSnackbar]);
 
-    const handleSalida = async (item) => {
+    const handleSalida = useCallback(async (item) => {
         try {
             await salidaDocumento(item.documentoId, 1);
             showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
@@ -143,7 +144,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             console.error("Error al cambiar status:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
-    };
+    }, [loadData, showSnackbar]);
 
     const handleRedigitalizacion = async () => {
         if (!documentoRedigitalizar?.documentoId) {
@@ -155,7 +156,6 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         try {
             await autorizarRedigitalizacion(documentoRedigitalizar.documentoId);
             showSnackbar("Redigitalizacion autorizada con exito.", "success");
-            setIsDigitalizacion(false);
             await loadData();
         } catch (error) {
             console.error("Error al autorizar redigitalizacion:", error);
@@ -165,8 +165,6 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             setDocumentoRedigitalizar(null);
         }
     };
-
-    const onRefresh = () => loadData();
 
     const baseColumns = useMemo(() => ([
         { field: "folio", headerName: "Folio", minWidth: 90, flex: 0.6, filterable: true },
@@ -319,7 +317,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                 )}
             </Stack>
         ),
-    }), [loadData, navigate, showSnackbar]);
+    }), [handleDigitalizacion, handleEditDemanda, handleDownloadDocumento, handleDownloadSello, handleDownloadCaratula, handleSalida, loadData]);
 
     const columns = useMemo(() => [...baseColumns, accionesColumn], [baseColumns, accionesColumn]);
 
@@ -328,7 +326,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             {!selectedDigitalizacion ? (
                 <TableMovimientos
                     titleTable="Bandeja de entrada"
-                    onRefresh={onRefresh}
+                    onRefresh={loadData}
                     q={q}
                     setQ={setQ}
                     rows={rows}

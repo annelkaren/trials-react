@@ -1,4 +1,5 @@
 import axios from "api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
 
 const SORT_FIELD_MAP = {
   expediente: "expediente",
@@ -6,89 +7,14 @@ const SORT_FIELD_MAP = {
   materia: "materia",
   tipoEntrada: "tipoEntrada",
   organoJurisdiccional: "organoJurisdiccional",
-  fechaRegistro: "fechaRegistro"
-}
+  fechaRegistro: "fechaRegistro",
+};
 
-
-//función de lisrar con filtros:
-export const fetchEntradasConFiltros = async ({
-  page = 0,
-  pageSize = 25,
-  sortModel = [],
-  filters = {},
-}) => {
-
-  const params = new URLSearchParams();
-
-  // Paginación
-  params.set("page", page);
-  params.set("size", pageSize);
-
-  // Orden (puede haber múltiples)
-  if (Array.isArray(sortModel)) {
-    sortModel.forEach(({ field, sort }) => {
-      if (!field || !sort) return;
-      const mapped = SORT_FIELD_MAP[field] || field;
-      params.append("sort", `${mapped},${sort}`);
-    });
-  }
-
-  //filtros:
-  const { folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaFrom, fechaTo, key } = filters || {};
-
-  if (folio) params.set("folio", folio);
-  if (expediente) params.set("expediente", expediente);
-  if (materia) params.set("materia", materia);
-  if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-  if (fechaFrom) params.set("fechaFrom", fechaFrom);
-  if (fechaTo) params.set("fechaTo", fechaTo);
-
-  if (key) params.set("key", key);
-
+export const fetchEntradasConFiltros = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
+  const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SORT_FIELD_MAP });
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
-  const url = `${base}/api/workflow/bandeja/entrada?${params.toString()}`;
-
-  const { data } = await axios.get(url);
-
-  const pageMeta = data.page || {};
-  const content = Array.isArray(data.content) ? data.content : [];
-
-  return {
-    rows: content, // DataGrid requiere 'id'
-    total: pageMeta.totalElements ?? 0,
-    page: pageMeta.number ?? page, // 0-based
-    pageSize: pageMeta.size ?? pageSize,
-    totalPages:
-      pageMeta.totalPages ??
-      Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
-  };
-
-}
-
-
-// Función para obtener todas las entradas
-export const fetchEntradas = async (token, page = 0, size = 10, sort = '', key = '', tipoEntrada) => {
-  sort = "fechaAsignacion,desc";
-  try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      params: {
-        page,
-        size,
-        sort,
-        key,
-        tipoEntrada
-      },
-    });
-
-    return response.data;
-  } catch (error) {
-    console.error('Error al listar salas:', error);
-    throw error;
-  }
+  const { data } = await axios.get(`${base}/api/workflow/bandeja/entrada?${params.toString()}`);
+  return parsePagedResponse(data, page, pageSize);
 };
 
 
@@ -123,24 +49,6 @@ export const getDocumentoByMovimiento = async (movimientoId) => {
   }
 }
 
-
-export const UpdateEstatus = async (token, documentoId, status) => {
-  try {
-    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        }
-      }
-    );
-
-    return response.data;
-  } catch (error) {
-    console.log('Error al actualizar el estado del documento: ', error);
-
-  }
-}
 
 
 export const UpdateEstatusAnexos = async (data) => {
