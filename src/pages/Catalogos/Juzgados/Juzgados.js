@@ -3,7 +3,7 @@ import { Box, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchJuzgados, deleteJuzgado, updateStatus } from "shared/services/JuzgadosService";
+import { findAll, deleteJuzgado, updateStatus } from "shared/services/JuzgadosService";
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -41,7 +41,7 @@ const Juzgados = () => {
 
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-      const { rows: fetchedRows, total } = await fetchJuzgados({
+      const { rows: fetchedRows, total } = await findAll({
         page,
         pageSize,
         sortModel,

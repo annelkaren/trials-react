@@ -3,7 +3,7 @@ import { Box, Tooltip, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import CheckIcon from '@mui/icons-material/Check';
-import { getConceptos, deleteConcepto, updateStatusConcepto } from 'shared/services/ConceptoService';
+import { findAll, deleteConcepto, updateStatusConcepto } from 'shared/services/ConceptoService';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -19,7 +19,7 @@ export default function Concepto() {
     const [errorFetch, setErrorFetch] = useState("");
     const [page, setPage] = useState(0);
     const [pageSize, setPageSize] = useState(25);
-    const [sortModel, setSortModel] = useState([{ field: "nombre", sort: "asc" }]);
+    const [sortModel, setSortModel] = useState([{ field: "concepto", sort: "asc" }]);
     const [filterModel, setFilterModel] = useState({ items: [] });
     const [q, setQ] = useState("");
     const debouncedQ = useDebounce(q, 500);
@@ -42,7 +42,7 @@ export default function Concepto() {
 
         try {
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-            const { rows: fetchedRows, total } = await getConceptos({
+            const { rows: fetchedRows, total } = await findAll({
                 page,
                 pageSize,
                 sortModel,
