@@ -1,124 +1,93 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import TableBandejaOficios from "./Grid/TableBandejaOficios";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchOficios, cancelOficio } from "../../../shared/services/DocumentoService";
-import { Grid } from "@mui/material";
+import { fetchOficios, cancelOficio, GRID_CONFIG } from "../../../shared/services/DocumentoService";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useDebounce from "../../../hooks/useDebounce";
 
 const Bandeja = () => {
-  const [bandejas, setData] = useState([]);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [rows, setRows] = useState([]);
+  const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [pageable, setPageable] = useState({});
+  const [errorFetch, setErrorFetch] = useState("");
   const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(25);
-  const [sortModel, setSortModel] =  useState([{ field: "fechaEmision", sort: "desc" }]);
+  const [pageSize, setPageSize] = useState(25);
+  const [sortModel, setSortModel] = useState([{ field: "fechaEmision", sort: "desc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
+  const [q, setQ] = useState("");
+  const debouncedQ = useDebounce(q, 500);
   const [modalOpen, setModalOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
-  const [idDoc, setIdDoc] = useState({id: 0, folio: ''});
+  const [idDoc, setIdDoc] = useState({ id: 0, folio: '' });
+
+  const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
   const loadBandeja = useCallback(async () => {
-    const buildServerFiltersFromGrid = (model) => {
-      const parsed = {};
-      (model?.items || []).forEach((it) => {
-        const { columnField, value, operatorValue } = it || {};
-        if (value == null || value === '') return;
-
-        switch (columnField) {
-          case 'expediente':
-            parsed.numExpediente = value;
-            break;
-          case 'folio':
-            parsed.folio = value;
-            break;
-          case 'asunto':
-            parsed.asunto = value;
-            break;
-          case 'fechaEmision':
-            if (operatorValue === 'between') {
-              parsed.fechaEmisionFrom = value[0];
-              parsed.fechaEmisionTo = value[1];
-            } else {
-              parsed.fechaEmisionFrom = value;
-              parsed.fechaEmisionTo = "";
-            }
-            break;
-          case 'fechaEntrega':
-            if (operatorValue === 'between') {
-              parsed.fechaEntregaFrom = value[0];
-              parsed.fechaEntregaTo = value[1];
-            } else {
-              parsed.fechaEntregaFrom = value;
-              parsed.fechaEntregaTo = "";
-            }
-            break;
-          default: break;
-        }
-      });
-      return parsed;
-    };
-
     setLoading(true);
+    setErrorFetch("");
     try {
-      const serverFilters = buildServerFiltersFromGrid(filterModel);
-      const bandejaData = await fetchOficios({
+      const serverFilters = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+      const { rows: fetchedRows, total } = await fetchOficios({
         page,
-        pageSize: rowsPerPage,
+        pageSize,
         sortModel,
         filters: {
-          q: searchQuery || undefined,
-          ...serverFilters
-        }
+          key: debouncedQ || undefined,
+          ...serverFilters,
+        },
       });
-      setData(bandejaData.content);
-      setPageable(bandejaData.page);
+      setRows(fetchedRows);
+      setRowCount(total);
     } catch (error) {
       console.error("Error cargando registros:", error);
+      setErrorFetch("No fue posible cargar los oficios.");
     } finally {
       setLoading(false);
     }
-  }, [page, rowsPerPage, sortModel, filterModel, searchQuery]);
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadBandeja();
   }, [loadBandeja]);
 
-  //Cancela Oficio
+  const handleRefresh = () => {
+    setPage(0);
+    loadBandeja();
+  };
+
   const handleConfirm = async () => {
-   
     try {
       await cancelOficio(idDoc.id);
       loadBandeja();
-      showSnackbar("Oficio "+ idDoc.folio +" cancelado con éxito", "success");
+      showSnackbar("Oficio " + idDoc.folio + " cancelado con éxito", "success");
     } catch (error) {
       showSnackbar("Error al cancelar el oficio: " + idDoc.folio, "error");
     }
-    setIdDoc({id: 0, folio: ''});
-  }
+    setIdDoc({ id: 0, folio: '' });
+  };
 
   return (
     <>
-    <Grid className="box-sombra">
       <TableBandejaOficios
-        bandejas={bandejas}
-        pageable={pageable}
+        rows={rows}
+        rowCount={rowCount}
         page={page}
         setPage={setPage}
-        rowsPerPage={rowsPerPage}
-        setRowsPerPage={setRowsPerPage}
-        loadBandeja={loadBandeja}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        onRefresh={handleRefresh}
         loading={loading}
+        errorFetch={errorFetch}
         setModalOpen={setModalOpen}
         setIdDoc={setIdDoc}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
+        q={q}
+        setQ={setQ}
         sortModel={sortModel}
         setSortModel={setSortModel}
         filterModel={filterModel}
         setFilterModel={setFilterModel}
       />
-      </Grid>
 
       <ConfirmationModal
         open={modalOpen}

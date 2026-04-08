@@ -1,4 +1,6 @@
 import axios from "api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
 
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
 const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
@@ -19,7 +21,32 @@ const SORT_FIELD_MAP = {
   estatusEtiqueta: "dd.estatus",
   fechaEmision: "dd.fechaEmision",
   fechaEntrega: "dd.fechaEntrega"
-}
+};
+
+export const GRID_CONFIG = {
+  sortFieldMap: SORT_FIELD_MAP,
+  filterMapping: {
+    expediente: "expediente",
+    folio: "folio",
+    asunto: "asunto",
+    dependencia: "dependencia",
+    estatusEtiqueta: "estatus",
+    fechaEmision: {
+      type: "dateRange",
+      rangeBuilder: (item) => {
+        const { fechaFrom, fechaTo } = buildDateRangeFromGridItem(item);
+        return { fechaEmisionFrom: fechaFrom, fechaEmisionTo: fechaTo };
+      },
+    },
+    fechaEntrega: {
+      type: "dateRange",
+      rangeBuilder: (item) => {
+        const { fechaFrom, fechaTo } = buildDateRangeFromGridItem(item);
+        return { fechaEntregaFrom: fechaFrom, fechaEntregaTo: fechaTo };
+      },
+    },
+  },
+};
 
 
 export const fetchRegistrarExpedienteSinAntecedentes = async (payload) => {
@@ -179,43 +206,20 @@ export const fetchOficios = async ({
   sortModel = [],
   filters = {},
 }) => {
-  const params = new URLSearchParams();
-
-  // Paginación
-  params.set("page", page);
-  params.set("size", pageSize);
-
-  // Orden (Si no hay, usamos defaults)
-  if (Array.isArray(sortModel) && sortModel.length > 0) {
-    sortModel.forEach(({ field, sort }) => {
-      if (!field || !sort) return;
-      const mapped = SORT_FIELD_MAP[field] || field;
-      params.append("sort", `${mapped},${sort}`);
-    });
-  } else {
-    // Defaults originales si no hay ordenamiento del grid
-    params.append("sort", "estatus,asc");
-    params.append("sort", "dd.fechaEmision,desc");
-  }
-
-  // Filtros
-  const { q, numExpediente, folio, asunto, fechaEmisionFrom, fechaEmisionTo, fechaEntregaFrom, fechaEntregaTo } = filters || {};
-
-  if (q) params.set("key", q);
-  if (numExpediente) params.set("expediente", numExpediente);
-  if (folio) params.set("folio", folio);
-  if (asunto) params.set("asunto", asunto);
-  if (fechaEmisionFrom) params.set("fechaEmisionFrom", fechaEmisionFrom);
-  if (fechaEmisionTo) params.set("fechaEmisionTo", fechaEmisionTo);
-  if (fechaEntregaFrom) params.set("fechaEntregaFrom", fechaEntregaFrom);
-  if (fechaEntregaTo) params.set("fechaEntregaTo", fechaEntregaTo);
+  const params = buildPagedParams({
+    page,
+    pageSize,
+    sortModel,
+    filters,
+    sortFieldMap: GRID_CONFIG.sortFieldMap,
+  });
 
   try {
     const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficios`, {
-      params: params,
+      params,
     });
 
-    return response.data;
+    return parsePagedResponse(response.data, page, pageSize);
   } catch (error) {
     console.error('Error al obtener los oficios:', error);
     throw error;
