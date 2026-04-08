@@ -3,7 +3,7 @@ import { Box, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { findAll, remove } from "shared/services/BloqueService";
+import { findAll, remove, GRID_CONFIG } from "shared/services/BloqueService";
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -11,6 +11,7 @@ import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from "../../../hooks/useDebounce";
 import { buildSelectEnumOperator } from "components/Table/filtersCustom/operators/selectEnumOperator";
+import { timeOperator } from "components/Table/filtersCustom/operators/timeOperator";
 
 const Bloque = () => {
   const [rows, setRows] = useState([]);
@@ -29,11 +30,7 @@ const Bloque = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const gridFilterMapping = useMemo(() => ({
-    horaInicial: "horaInicial",
-    horaFinal: "horaFinal",
-    estado: "estatus"
-  }), []);
+  const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -104,8 +101,8 @@ const Bloque = () => {
 
   const columns = useMemo(
     () => [
-      { field: "horaInicial", headerName: "Hora Inicial", flex: 1, minWidth: 150 },
-      { field: "horaFinal", headerName: "Hora Final", flex: 1, minWidth: 150 },
+      { field: "horaInicial", headerName: "Hora Inicial", flex: 1, minWidth: 150, filterOperators: [timeOperator] },
+      { field: "horaFinal", headerName: "Hora Final", flex: 1, minWidth: 150, filterOperators: [timeOperator] },
       {
         field: "estado",
         headerName: "Estatus",

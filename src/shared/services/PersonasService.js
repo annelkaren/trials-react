@@ -2,12 +2,23 @@ import axios from "api/axiosConfig";
 import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
 
 const base = process.env.REACT_APP_TRIALS_API_URL;
-const SORT_FIELD_MAP = {
+
+// Base común: gridFilterMapping del DataGrid
+const FILTER_MAPPING = {
   nombre: "nombre",
   centroTrabajo: "centroTrabajo",
   email: "email",
   celular: "celular",
-  estatus: "estatus",
+  estatus: "estatus"
+};
+
+// SORT_FIELD_MAP idéntico a filterMapping (100% igual)
+const SORT_FIELD_MAP = { ...FILTER_MAPPING };
+
+// Objeto centralizado con ambas configuraciones
+const GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING,
+  sortFieldMap: SORT_FIELD_MAP
 };
 
 // Función para obtener todos los juzgados
@@ -160,3 +171,6 @@ export const fetchPersonasDocumento = async (carpetaId, tipoParte) => {
     throw error;
   }
 };
+
+// Exportar GRID_CONFIG para que las páginas lo importe n
+export { GRID_CONFIG };

@@ -3,7 +3,7 @@ import { Box, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { findAll, deleteSalas } from 'shared/services/SalasService';
+import { findAll, deleteSalas, GRID_CONFIG } from 'shared/services/SalasService';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -11,6 +11,7 @@ import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import useDebounce from "../../../hooks/useDebounce";
 import { buildSelectEnumOperator } from 'components/Table/filtersCustom/operators/selectEnumOperator';
+import { timeRangeOperator } from 'components/Table/filtersCustom/operators/timeRangeOperator';
 
 const Salas = () => {
   const [rows, setRows] = useState([]);
@@ -29,13 +30,7 @@ const Salas = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const gridFilterMapping = useMemo(() => ({
-    nombre: "nombre",
-    juez: "juez",
-    juzgado: "juzgado",
-    horario: "horario",
-    estado: "estatus"
-  }), []);
+  const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -114,6 +109,7 @@ const Salas = () => {
         headerName: "Horario",
         flex: 1,
         minWidth: 150,
+        filterOperators: [timeRangeOperator],
         valueGetter: (params) => {
           if (params?.row?.bloque) {
             return `${params.row.bloque.horaInicial} - ${params.row.bloque.horaFinal}`;

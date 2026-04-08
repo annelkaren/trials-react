@@ -2,14 +2,28 @@ import axios from "api/axiosConfig";
 import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
 
 const base = process.env.REACT_APP_TRIALS_API_URL;
-const SORT_FIELD_MAP = {
+
+// Base común: gridFilterMapping del DataGrid
+const FILTER_MAPPING = {
     nombre: "nombre",
-    materia: "materia.nombre",
-    estatus: "estatus",
+    materia: "materia",
+    estado: "estatus"  // Frontend "estado" → Backend "estatus"
+};
+
+// SORT_FIELD_MAP heredando la base
+const SORT_FIELD_MAP = {
+    ...FILTER_MAPPING,
+    estatus: "estatus"  // Sort key es "estatus" (distinto de filter key "estado")
+};
+
+// Objeto centralizado con ambas configuraciones
+const GRID_CONFIG = {
+    filterMapping: FILTER_MAPPING,
+    sortFieldMap: SORT_FIELD_MAP
 };
 
 export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
-    const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SORT_FIELD_MAP });
+    const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
     const { data } = await axios.get(`${base}/api/core/juzgados?${params.toString()}`);
     return parsePagedResponse(data, page, pageSize);
 };
@@ -196,3 +210,6 @@ export const fetchJuzgadosActive = async () => {
         throw error;
     }
 };
+
+// Exportar GRID_CONFIG para que las páginas lo importe n
+export { GRID_CONFIG };

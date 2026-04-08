@@ -2,16 +2,33 @@ import axios from "api/axiosConfig";
 import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
 
 const base = process.env.REACT_APP_TRIALS_API_URL;
-const SORT_FIELD_MAP = {
+
+// Base común: gridFilterMapping del DataGrid
+const FILTER_MAPPING = {
   nombre: "nombre",
+  materiaNombres: "materia",
+  tipoOficialiaNombre: "tipo",
+  juzgadoNombre: "juzgado",
+  estado: "estatus"  // Frontend "estado" → Backend "estatus"
+};
+
+// SORT_FIELD_MAP heredando la base y sobrescribiendo solo lo diferente
+const SORT_FIELD_MAP = {
+  ...FILTER_MAPPING,
   direccion: "sede.domicilio.calle",
   telefono: "sede.telefono",
   estatus: "estado",
-  tipoOficialiaNombre: "tipoOficialia.nombre",
+  tipoOficialiaNombre: "tipoOficialia.nombre"
+};
+
+// Objeto centralizado con ambas configuraciones
+const GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING,
+  sortFieldMap: SORT_FIELD_MAP
 };
 
 export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
-  const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SORT_FIELD_MAP });
+  const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
   const { data } = await axios.get(`${base}/api/core/oficialias?${params.toString()}`);
   return parsePagedResponse(data, page, pageSize);
 };
@@ -67,3 +84,6 @@ export const deleteOficialia = async (id) => {
     throw error;
   }
 };
+
+// Exportar GRID_CONFIG para que las páginas lo importe n
+export { GRID_CONFIG };
