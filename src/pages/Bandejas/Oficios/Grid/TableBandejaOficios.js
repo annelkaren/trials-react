@@ -12,20 +12,22 @@ import TableMovimientos from "components/Table/TableMovimientos";
 import { useMemo, useCallback } from "react";
 import { dateBetweenOperator } from "components/Table/filtersCustom/operators/dateBetweenOperator";
 import { dateIsSameDayOperator } from "components/Table/filtersCustom/operators/dateIsSameDayOperator";
+import { buildSelectEnumOperator } from "components/Table/filtersCustom/operators/selectEnumOperator";
 
 const TableBandejaOficios = ({
-  bandejas,
-  pageable,
+  rows,
+  rowCount,
   page,
   setPage,
-  rowsPerPage,
-  setRowsPerPage,
-  loadBandeja,
+  pageSize,
+  setPageSize,
+  onRefresh,
   loading,
+  errorFetch,
   setModalOpen,
   setIdDoc,
-  searchQuery,
-  setSearchQuery,
+  q,
+  setQ,
   sortModel,
   setSortModel,
   filterModel,
@@ -77,29 +79,37 @@ const TableBandejaOficios = ({
       { field: 'folio', headerName: 'Número de Oficio', flex: 0.8, filterable: true },
       { field: 'dependencia', headerName: 'Dependencia', flex: 1.2, filterable: true },
       { field: 'asunto', headerName: 'Asunto', flex: 1.5, filterable: true },
-      { 
-        field: 'estatusEtiqueta', 
-        headerName: 'Estatus', 
-        flex: 0.7, 
+      {
+        field: 'estatusEtiqueta',
+        headerName: 'Estatus',
+        flex: 0.7,
         filterable: true,
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Con acuse", value: "CON_ACUSE" },
+            { label: "Cancelado", value: "CANCELADO" },
+            { label: "Creado", value: "CREADO" },
+            { label: "Publicado", value: "PUBLICADO" }
+          ]),
+        ],
         renderCell: (params) => (
           <span style={{ color: params.row.estatus === "CANCELADO" ? "#6e6e6e" : "inherit" }}>
             {params.value}
           </span>
         )
       },
-      { 
-        field: 'fechaEmision', 
-        headerName: 'Fecha Emisión', 
-        flex: 1, 
+      {
+        field: 'fechaEmision',
+        headerName: 'Fecha Emisión',
+        flex: 1,
         type: 'dateTime',
         filterOperators: fechaOperators,
         renderCell: (params) => params.value ? new Date(params.value).toLocaleString() : ''
       },
-      { 
-        field: 'fechaEntrega', 
-        headerName: 'Fecha Entrega', 
-        flex: 1, 
+      {
+        field: 'fechaEntrega',
+        headerName: 'Fecha Entrega',
+        flex: 1,
         type: 'dateTime',
         filterOperators: fechaOperators,
         renderCell: (params) => params.value ? new Date(params.value).toLocaleString() : ''
@@ -160,17 +170,18 @@ const TableBandejaOficios = ({
   return (
     <TableMovimientos
       titleTable="Bandeja de oficios"
-      onRefresh={loadBandeja}
-      q={searchQuery}
-      setQ={setSearchQuery}
-      rows={bandejas}
-      rowCount={pageable?.totalElements || 0}
+      onRefresh={onRefresh}
+      q={q}
+      setQ={setQ}
+      rows={rows}
+      rowCount={rowCount}
       loading={loading}
+      errorFetch={errorFetch}
       getRowId={(row) => row.docId}
       page={page}
       setPage={setPage}
-      pageSize={rowsPerPage}
-      setPageSize={setRowsPerPage}
+      pageSize={pageSize}
+      setPageSize={setPageSize}
       sortModel={sortModel}
       setSortModel={setSortModel}
       filterModel={filterModel}
