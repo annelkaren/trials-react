@@ -1,15 +1,30 @@
 import axios from "api/axiosConfig";
 import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
 const base = process.env.REACT_APP_TRIALS_API_URL;
-const SORT_FIELD_MAP = {
+
+// Base común: gridFilterMapping del DataGrid (keys = field de columnas)
+const FILTER_MAPPING = {
     nombre: "nombre",
-    direccion: "domicilio.calle",
+    direccion: "direccion",  // Filtro usa "direccion"
     telefono: "telefono",
-    estatus: "estatus",
+    estado: "estatus"        // Frontend "estado" → Backend "estatus"
+};
+
+// SORT_FIELD_MAP heredando la base y sobrescribiendo solo lo diferente
+const SORT_FIELD_MAP = {
+    ...FILTER_MAPPING,       // Hereda configuración de filtro
+    direccion: "domicilio.calle",  // Sort usa nested path (distinto de filter)
+    estatus: "estatus"       // Sort key es "estatus" (distinto de filter key "estado")
+};
+
+// Objeto centralizado con ambas configuraciones
+const GRID_CONFIG = {
+    filterMapping: FILTER_MAPPING,
+    sortFieldMap: SORT_FIELD_MAP
 };
 
 export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
-    const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SORT_FIELD_MAP });
+    const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
     const { data } = await axios.get(`${base}/api/core/sedes?${params.toString()}`);
     return parsePagedResponse(data, page, pageSize);
 };
@@ -88,3 +103,6 @@ export const fetchSedesDomicilio = async (page = 0, size = 25, sort = '') => {
         throw error;
     }
 };
+
+// Exportar GRID_CONFIG para que las páginas lo importen
+export { GRID_CONFIG };

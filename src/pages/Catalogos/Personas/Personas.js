@@ -3,7 +3,7 @@ import { Box, Tooltip, Grid, TextField, Typography, Button } from '@mui/material
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchPersonaByCurp, findAll, deletePersonas } from 'shared/services/PersonasService';
+import { fetchPersonaByCurp, findAll, deletePersonas, GRID_CONFIG } from 'shared/services/PersonasService';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -41,13 +41,7 @@ const Personas = () => {
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
 
-  const gridFilterMapping = useMemo(() => ({
-    nombre: "nombre",
-    centroTrabajo: "centroTrabajo",
-    email: "email",
-    celular: "celular",
-    estatus: "estatus"
-  }), []);
+  const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
   const loadList = useCallback(async () => {
     setLoading(true);

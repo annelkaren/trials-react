@@ -3,7 +3,7 @@ import { Box, Tooltip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { findAll, deleteOficialia, updateOficialia } from "shared/services/OficialiasService";
+import { findAll, deleteOficialia, updateOficialia, GRID_CONFIG } from "shared/services/OficialiasService";
 import ButtonAdd from "../../../components/Button/ButtonAdd";
 import TableMovimientos from "../../../components/Table/TableMovimientos";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -29,13 +29,7 @@ const Oficialias = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const gridFilterMapping = useMemo(() => ({
-    nombre: "nombre",
-    materiaNombres: "materia",
-    tipoOficialiaNombre: "tipo",
-    juzgadoNombre: "juzgado",
-    estado: "estatus",
-  }), []);
+  const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
   const loadList = useCallback(async () => {
     setLoading(true);

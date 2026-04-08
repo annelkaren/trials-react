@@ -3,7 +3,7 @@ import { Box, Tooltip, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import CheckIcon from '@mui/icons-material/Check';
-import { findAll, deleteConcepto, updateStatusConcepto } from 'shared/services/ConceptoService';
+import { findAll, deleteConcepto, updateStatusConcepto, GRID_CONFIG } from 'shared/services/ConceptoService';
 import ButtonAdd from '../../../components/Button/ButtonAdd';
 import TableMovimientos from '../../../components/Table/TableMovimientos';
 import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -29,12 +29,7 @@ export default function Concepto() {
     const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
 
-    const gridFilterMapping = useMemo(() => ({
-        concepto: "nombre",
-        dias: "dias",
-        nombreTipoJuicio: "tipoJuicio.nombre",
-        estado: "estatus"
-    }), []);
+    const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
     const loadConceptos = useCallback(async () => {
         setLoading(true);
