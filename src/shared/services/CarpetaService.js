@@ -1,4 +1,7 @@
 import axios from "api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
 const urlCarpetaPromSinExpediente = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/promocion-sin-expediente`;
 const urlCarpetaHistorial = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
@@ -12,21 +15,25 @@ const SORT_FIELD_MAP = {
     fechaRegistro: "fechaRegistro"
 }
 
-const SORT_FIELD_MAP_LIBRO_GOBIERNO = {
-    expediente: "expediente",
-    folio: "folio",
-    materia: "materia",
-    tipoEntrada: "tipoEntrada",
-    organoJurisdiccional: "organoJurisdiccional",
-    fechaRegistro: "fechaRegistro"
-}
+// --- Libro de Gobierno ---
+const FILTER_MAPPING_LIBRO_GOBIERNO = {
+    numExpediente: "numExpediente",
+    fechaHora: { type: "dateRange", rangeBuilder: buildDateRangeFromGridItem },
+    tipoJuicio: "descripcion",
+    actor: "actor",
+    demandado: "demandado",
+    cujus: "cujus",
+};
 
-const appendFilters = (params, filters, allowedFilterKeys) => {
-    Object.entries(filters || {}).forEach(([key, val]) => {
-        if (!allowedFilterKeys.has(key)) return;
-        if (val === undefined || val === null || val === "") return;
-        params.set(key, String(val));
-    });
+const SORT_FIELD_MAP_LIBRO_GOBIERNO = {
+    ...FILTER_MAPPING_LIBRO_GOBIERNO,
+    fechaHora: "fechaHora",   // sort usa campo plano, no el objeto dateRange
+    tipoJuicio: "descripcion",
+};
+
+export const LIBRO_GOBIERNO_GRID_CONFIG = {
+    filterMapping: FILTER_MAPPING_LIBRO_GOBIERNO,
+    sortFieldMap: SORT_FIELD_MAP_LIBRO_GOBIERNO,
 };
 
 //CARPETA   
@@ -41,8 +48,6 @@ export const fetchCarpetaActorDemandado = async (data) => {
         throw error;
     }
 };
-
-
 
 export const fetchCarpetaPromSinExpediente = async (data) => {
     try {
@@ -203,56 +208,11 @@ export const acoplarPieza = async (data) => {
 
 };
 
-export const fetchLibroGobierno = async ({
-    page = 0,
-    pageSize = 1,
-    sortModel = [],
-    filters = {},
-}) => {
-    try {
-        const params = new URLSearchParams();
-
-        //Paginación:
-        params.set("page", page);
-        params.set("size", pageSize);
-
-        //Sort 
-        if (Array.isArray(sortModel)) {
-            sortModel.forEach(({ field, sort }) => {
-                if (!field || !sort) return;
-                const mapped = SORT_FIELD_MAP_LIBRO_GOBIERNO[field] || field;
-                params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
-            });
-        }
-
-        //Filtros:
-        const ALLOWED_FILTER_KEYS = new Set([
-            "key", "numExpediente", "fechaHora", "fechaFrom",
-            "fechaTo", "descripcion", "actor", "demandado", "cujus"]);
-
-        appendFilters(params, filters, ALLOWED_FILTER_KEYS);
-
-        const base = process.env.REACT_APP_TRIALS_API_URL || "";
-        const url = `${base}/api/workflow/carpeta/librogobierno?${params.toString()}`;
-
-        const { data } = await axios.get(url);
-        const pageMeta = data.page || {};
-        const content = Array.isArray(data.content) ? data.content : [];
-
-        return {
-            rows: content,
-            total: pageMeta.totalElements ?? 0,
-            page: pageMeta.number ?? page,
-            pageSize: pageMeta.size ?? pageSize,
-            totalPages:
-                pageMeta.totalPages ??
-                Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
-        };
-
-    } catch (error) {
-        console.error('Error al obtener el libro de gobierno:', error);
-        throw error;
-    }
+export const fetchLibroGobierno = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
+    const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: LIBRO_GOBIERNO_GRID_CONFIG.sortFieldMap });
+    const base = process.env.REACT_APP_TRIALS_API_URL || "";
+    const { data } = await axios.get(`${base}/api/workflow/carpeta/librogobierno?${params.toString()}`);
+    return parsePagedResponse(data, page, pageSize);
 };
 
 export const fetchCarpetaSentencia = async (data) => {
