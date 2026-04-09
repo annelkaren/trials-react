@@ -1,4 +1,28 @@
 import axios from "api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+
+// FILTER_MAPPING: column field → parámetro backend
+// Nota: "concepto" y "fechaHoraEnvio" tienen nombres distintos en backend para filter vs sort
+const FILTER_MAPPING = {
+  folio: "folio",
+  expediente: "expediente",
+  tipoEntrada: "tipoEntrada",
+  origen: "origen",
+  concepto: "motivoTurnado",       // filter: column "concepto" → backend "motivoTurnado"
+  fechaHoraEnvio: "fechaFrom",     // filter: column "fechaHoraEnvio" → backend "fechaFrom"
+};
+
+// SORT_FIELD_MAP: sort usa los nombres reales del campo en BD, distintos a los params de filter
+const SORT_FIELD_MAP = {
+  ...FILTER_MAPPING,
+  concepto: "concepto",            // sort usa el campo real, no "motivoTurnado"
+  fechaHoraEnvio: "fechaHoraEnvio", // sort usa el campo real, no "fechaFrom"
+};
+
+export const GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING,
+  sortFieldMap: SORT_FIELD_MAP,
+};
 
 export const fetchList = async (page = 0, size = 10, sort = '', key = '', tipoEntrada
 ) => {
@@ -20,60 +44,13 @@ export const fetchList = async (page = 0, size = 10, sort = '', key = '', tipoEn
   }
 };
 
-export const fetchListConFiltros = async ({
-  page = 0,
-  pageSize = 1,
-  sortModel = [],
-  filters = {},
-}) => {
-  const SORT_FIELD_MAP = {
-    folio: "folio",
-    expediente: "expediente",
-    tipoEntrada: "tipoEntrada",
-    origen: "origen",
-    concepto: "concepto",
-    fechaHoraEnvio: "fechaHoraEnvio"
-  }
-  const params = new URLSearchParams();
-
-  // Paginación
-  params.set("page", page);
-  params.set("size", pageSize);
-
-  // Orden (puede haber múltiples)
-  if (Array.isArray(sortModel)) {
-    sortModel.forEach(({ field, sort }) => {
-      if (!field || !sort) return;
-      const mapped = SORT_FIELD_MAP[field] || field;
-      params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
-    });
-  }
-
-  //filtros:
-  const { folio, expediente, origen, tipoEntrada, concepto, fechaHoraEnvio, key } = filters || {};
-  if (folio) params.set("folio", folio);
-  if (expediente) params.set("expediente", expediente);
-  if (origen) params.set("origen", origen);
-  if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if (concepto) params.set("motivoTurnado", concepto);
-  if (fechaHoraEnvio) params.set("fechaFrom", fechaHoraEnvio);
-  if (key) params.set("key", key);
+export const fetchListConFiltros = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
+  const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
   const url = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion?${params.toString()}`;
-  const { data } = await axios.get(url, {});
-
-  const pageMeta = data.page || {};
-  const content = Array.isArray(data.content) ? data.content : [];
-  const contentWithId = content.map((it) => ({ id: crypto.randomUUID(), ...it }))
-  
-    return {
-    rows: contentWithId, // DataGrid requiere 'id'
-    total: pageMeta.totalElements ?? 0,
-    page: pageMeta.number ?? page, // 0-based
-    pageSize: pageMeta.size ?? pageSize,
-    totalPages:
-      pageMeta.totalPages ??
-      Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
-  };
+  const { data } = await axios.get(url);
+  const result = parsePagedResponse(data, page, pageSize);
+  // El backend no devuelve id propio; se asigna uno temporal para el DataGrid
+  return { ...result, rows: result.rows.map((it) => ({ id: crypto.randomUUID(), ...it })) };
 };
 
 export const fetchMotivosDevolucion = async () => {

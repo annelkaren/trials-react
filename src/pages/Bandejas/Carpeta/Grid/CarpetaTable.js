@@ -7,8 +7,8 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 import { downloadPdf } from "shared/Util";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 import useDebounce from "../../../../hooks/useDebounce";
-import { fetchHistorialRegistrosConFiltros } from "shared/services/CarpetaService";
-import { buildDateTimeRangeFromGridItem, DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
+import { fetchHistorialRegistrosConFiltros, HISTORIAL_GRID_CONFIG } from "shared/services/CarpetaService";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 
 const CarpetaTable = () => {
@@ -24,17 +24,7 @@ const CarpetaTable = () => {
     const debouncedQ = useDebounce(q, 500);
     const { showSnackbar } = useSnackbar();
 
-    const gridFilterMapping = useMemo(() => ({
-        folio: "folio",
-        expediente: "expediente",
-        materia: "materia",
-        tipoEntrada: "tipoEntrada",
-        organoJurisdiccional: "organoJurisdiccional",
-        fechaRegistro: {
-            type: "dateRange",
-            rangeBuilder: buildDateTimeRangeFromGridItem,
-        },
-    }), []);
+    const gridFilterMapping = useMemo(() => HISTORIAL_GRID_CONFIG.filterMapping, []);
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -43,7 +33,6 @@ const CarpetaTable = () => {
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
 
             const { rows: fetchedRows, total } = await fetchHistorialRegistrosConFiltros({
-                serviceUrl: "/api/workflow/bandeja/historial",
                 page,
                 pageSize,
                 sortModel,
@@ -87,7 +76,7 @@ const CarpetaTable = () => {
         }
     };
 
-    const onRefresh = () => loadData();
+    const onRefresh = () => { setPage(0); loadData(); };
 
     const columns = useMemo(() => ([
         { field: "folio", headerName: "Folio", filterable: true, flex: 1 },

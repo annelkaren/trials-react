@@ -7,8 +7,9 @@ import HeaderBandejaSalida from "./Grid/HeaderBandejaSalida";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import useDebounce from "../../../hooks/useDebounce";
 
-// Servicios 
-import { fetchBandejaSalidaConFiltros, turnadoDocumento } from "../../../shared/services/DocumentoService";
+// Servicios
+import { fetchBandejaSalidaConFiltros, turnadoDocumento, SALIDA_GRID_CONFIG } from "../../../shared/services/DocumentoService";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
 
 const BandejaSalida = () => {
@@ -43,34 +44,23 @@ const BandejaSalida = () => {
   // ---- Snackbar
   const { showSnackbar } = useSnackbar();
 
-  // Mapear filtros del DataGrid a filtros del backend
-  const serverFiltersFromGrid = useMemo(() => {
-    const out = {};
-    (filterModel?.items || []).forEach(({ columnField, value }) => {
-      if (value !== undefined && value !== null && value !== "") {
-        out[columnField] = value;
-      }
-    });
-    if (debouncedQ) out.key = debouncedQ; // búsqueda libre
-    return out;
-  }, [filterModel, debouncedQ]);
+  const gridFilterMapping = useMemo(() => SALIDA_GRID_CONFIG.filterMapping, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const payload = {
+      const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
+      const { rows: fetchedRows, total } = await fetchBandejaSalidaConFiltros({
         page,
         pageSize,
         sortModel,
-        filters: serverFiltersFromGrid,
-      };
-
-      const res = await fetchBandejaSalidaConFiltros(payload);
-      const r = res?.r ?? res?.data ?? res?.rows ?? [];
-      const total = res?.total ?? res?.rowCount ?? 0;
-
-      setRows(r);
+        filters: {
+          key: debouncedQ || undefined,
+          ...serverFiltersFromGrid,
+        },
+      });
+      setRows(fetchedRows);
       setRowCount(total);
     } catch (e) {
       console.error(e);
@@ -78,9 +68,14 @@ const BandejaSalida = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, sortModel, serverFiltersFromGrid]);
+  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleRefresh = useCallback(() => {
+    setPage(0);
     loadData();
   }, [loadData]);
 
@@ -203,7 +198,7 @@ const BandejaSalida = () => {
         onSortModelChange={setSortModel}
         onFilterModelChange={setFilterModel}
         onSearchChange={setQ}
-        onRefresh={loadData}
+        onRefresh={handleRefresh}
 
         // selección & acciones de carrito controladas por el padre
         selectionModel={selectionModel}
