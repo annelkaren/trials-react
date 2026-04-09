@@ -13,7 +13,6 @@ import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import ButtonsAccionRapida from "./Grid/ButtonsAccionRapida";
 import ModalTurnado from "../../../components/ModalTurnarPersonalJuzgado/ModalTurnar";
 import ModalPieza from "../../../components/ModalPieza/ModalPieza";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import SendButton from "../../../components/Button/SendButton";
 
 import { fetchAsignados, fetchFiltros } from "shared/services/BandejaAsignadosService";
@@ -86,7 +85,7 @@ const Bandeja = () => {
   const [tipoBandejaOptions, setTipoBandejaOptions] = useState([]);
 
   const indicadoresRef = useRef();
-  const { item } = useItem();
+  const { item, setItem } = useItem();
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const location = useLocation();
@@ -302,6 +301,7 @@ const Bandeja = () => {
   const verExpediente = useCallback(
     (expediente) => {
       if (expediente.tipoEntrada !== "Promocion" && expediente.estatus !== "Turnado") {
+        setItem(expediente);
         const data = {
           carpetaId: expediente.carpetaId,
           tabnav: 0,
