@@ -1,12 +1,12 @@
 import { Box, Divider } from "@mui/material";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchLibroGobierno } from "../../../shared/services/CarpetaService";
+import { fetchLibroGobierno, LIBRO_GOBIERNO_GRID_CONFIG } from "../../../shared/services/CarpetaService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";
 import { useSnackbar } from "hooks/SnackbarProvider/SnackbarProvider";
-import { buildDateRangeFromGridItem, DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 
 const LibroGobierno = () => {
@@ -42,17 +42,7 @@ const LibroGobierno = () => {
     { field: "cujus", headerName: "Cujus", flex: 1 },
   ]), []);
 
-  const gridFilterMapping = useMemo(() => ({
-    numExpediente: "numExpediente",
-    fechaHora: {
-      type: "dateRange",
-      rangeBuilder: buildDateRangeFromGridItem,
-    },
-    tipoJuicio: "descripcion",
-    actor: "actor",
-    demandado: "demandado",
-    cujus: "cujus",
-  }), []);
+  const gridFilterMapping = useMemo(() => LIBRO_GOBIERNO_GRID_CONFIG.filterMapping, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -85,8 +75,9 @@ const LibroGobierno = () => {
     loadData();
   }, [loadData]);
 
-  const refreshData = async () => {
-    await loadData();
+  const refreshData = () => {
+    setPage(0);
+    loadData();
   };
 
   const verExpediente = (expediente) => {

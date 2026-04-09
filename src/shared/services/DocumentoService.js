@@ -48,6 +48,23 @@ export const GRID_CONFIG = {
   },
 };
 
+// --- Bandeja Salida ---
+const FILTER_MAPPING_SALIDA = {
+  folio: "folio",
+  expediente: "expediente",
+  materia: "materia",
+  tipoEntrada: "tipoEntrada",
+  organoJurisdiccional: "organoJurisdiccional",
+  fechaRegistro: "fechaRegistro",
+};
+
+export const SALIDA_GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING_SALIDA,
+  sortFieldMap: {
+    ...FILTER_MAPPING_SALIDA, // todos los campos son directos, sin path anidado
+  },
+};
+
 
 export const fetchRegistrarExpedienteSinAntecedentes = async (payload) => {
 
@@ -99,60 +116,12 @@ export const fetchSalidas = async (token, page = 0, size = 10, sort = '', key = 
   }
 };
 
-//función de lisrar con filtros:
-export const fetchBandejaSalidaConFiltros = async ({
-  page = 0,
-  pageSize = 1,
-  sortModel = [],
-  filters = {},
-}) => {
-
-  const params = new URLSearchParams();
-
-  // Paginación
-  params.set("page", page);
-  params.set("size", pageSize);
-
-  // Orden (puede haber múltiples)
-  if (Array.isArray(sortModel)) {
-    sortModel.forEach(({ field, sort }) => {
-      if (!field || !sort) return;
-      const mapped = SORT_FIELD_MAP[field] || field;
-      params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
-    });
-  }
-
-  //filtros:
-  const { folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaRegistro, key } = filters || {};
-
-  if (folio) params.set("folio", folio);
-  if (expediente) params.set("expediente", expediente);
-  if (materia) params.set("materia", materia);
-  if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-  if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-  if (fechaRegistro) params.set("fechaRegistro", fechaRegistro);
-
-  if (key) params.set("key", key);
-
+export const fetchBandejaSalidaConFiltros = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
+  const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SALIDA_GRID_CONFIG.sortFieldMap });
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
-  const url = `${base}/api/workflow/bandeja/salida?${params.toString()}`;
-
-  const { data } = await axios.get(url, {});
-
-  const pageMeta = data.page || {};
-  const content = Array.isArray(data.content) ? data.content : [];
-
-  return {
-    rows: content.map((it) => ({ id: it.idMigracion, ...it })), // DataGrid requiere 'id'
-    total: pageMeta.totalElements ?? 0,
-    page: pageMeta.number ?? page, // 0-based
-    pageSize: pageMeta.size ?? pageSize,
-    totalPages:
-      pageMeta.totalPages ??
-      Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
-  };
-
-}
+  const { data } = await axios.get(`${base}/api/workflow/bandeja/salida?${params.toString()}`);
+  return parsePagedResponse(data, page, pageSize);
+};
 
 
 // Función para dar Salida a TURNADO

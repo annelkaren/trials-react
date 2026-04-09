@@ -1,32 +1,50 @@
 import axios from "api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import { buildDateRangeFromGridItem, buildDateTimeRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+
 const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
 const urlCarpetaPromSinExpediente = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/promocion-sin-expediente`;
 const urlCarpetaHistorial = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
 
-const SORT_FIELD_MAP = {
-    expediente: "expediente",
+// --- Historial de registros ---
+const FILTER_MAPPING_HISTORIAL = {
     folio: "folio",
+    expediente: "expediente",
     materia: "materia",
     tipoEntrada: "tipoEntrada",
     organoJurisdiccional: "organoJurisdiccional",
-    fechaRegistro: "fechaRegistro"
-}
+    fechaRegistro: { type: "dateRange", rangeBuilder: buildDateTimeRangeFromGridItem },
+};
+
+const SORT_FIELD_MAP_HISTORIAL = {
+    ...FILTER_MAPPING_HISTORIAL,
+    fechaRegistro: "fechaRegistro", // sort usa campo plano, no el objeto dateRange
+};
+
+export const HISTORIAL_GRID_CONFIG = {
+    filterMapping: FILTER_MAPPING_HISTORIAL,
+    sortFieldMap: SORT_FIELD_MAP_HISTORIAL,
+};
+
+// --- Libro de Gobierno ---
+const FILTER_MAPPING_LIBRO_GOBIERNO = {
+    numExpediente: "numExpediente",
+    fechaHora: { type: "dateRange", rangeBuilder: buildDateRangeFromGridItem },
+    tipoJuicio: "descripcion",
+    actor: "actor",
+    demandado: "demandado",
+    cujus: "cujus",
+};
 
 const SORT_FIELD_MAP_LIBRO_GOBIERNO = {
-    expediente: "expediente",
-    folio: "folio",
-    materia: "materia",
-    tipoEntrada: "tipoEntrada",
-    organoJurisdiccional: "organoJurisdiccional",
-    fechaRegistro: "fechaRegistro"
-}
+    ...FILTER_MAPPING_LIBRO_GOBIERNO,
+    fechaHora: "fechaHora",   // sort usa campo plano, no el objeto dateRange
+    tipoJuicio: "descripcion",
+};
 
-const appendFilters = (params, filters, allowedFilterKeys) => {
-    Object.entries(filters || {}).forEach(([key, val]) => {
-        if (!allowedFilterKeys.has(key)) return;
-        if (val === undefined || val === null || val === "") return;
-        params.set(key, String(val));
-    });
+export const LIBRO_GOBIERNO_GRID_CONFIG = {
+    filterMapping: FILTER_MAPPING_LIBRO_GOBIERNO,
+    sortFieldMap: SORT_FIELD_MAP_LIBRO_GOBIERNO,
 };
 
 //CARPETA   
@@ -41,8 +59,6 @@ export const fetchCarpetaActorDemandado = async (data) => {
         throw error;
     }
 };
-
-
 
 export const fetchCarpetaPromSinExpediente = async (data) => {
     try {
@@ -203,56 +219,11 @@ export const acoplarPieza = async (data) => {
 
 };
 
-export const fetchLibroGobierno = async ({
-    page = 0,
-    pageSize = 1,
-    sortModel = [],
-    filters = {},
-}) => {
-    try {
-        const params = new URLSearchParams();
-
-        //Paginación:
-        params.set("page", page);
-        params.set("size", pageSize);
-
-        //Sort 
-        if (Array.isArray(sortModel)) {
-            sortModel.forEach(({ field, sort }) => {
-                if (!field || !sort) return;
-                const mapped = SORT_FIELD_MAP_LIBRO_GOBIERNO[field] || field;
-                params.append("sort", `${mapped},${sort}`); // ej: estatus,asc
-            });
-        }
-
-        //Filtros:
-        const ALLOWED_FILTER_KEYS = new Set([
-            "key", "numExpediente", "fechaHora", "fechaFrom",
-            "fechaTo", "descripcion", "actor", "demandado", "cujus"]);
-
-        appendFilters(params, filters, ALLOWED_FILTER_KEYS);
-
-        const base = process.env.REACT_APP_TRIALS_API_URL || "";
-        const url = `${base}/api/workflow/carpeta/librogobierno?${params.toString()}`;
-
-        const { data } = await axios.get(url);
-        const pageMeta = data.page || {};
-        const content = Array.isArray(data.content) ? data.content : [];
-
-        return {
-            rows: content,
-            total: pageMeta.totalElements ?? 0,
-            page: pageMeta.number ?? page,
-            pageSize: pageMeta.size ?? pageSize,
-            totalPages:
-                pageMeta.totalPages ??
-                Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
-        };
-
-    } catch (error) {
-        console.error('Error al obtener el libro de gobierno:', error);
-        throw error;
-    }
+export const fetchLibroGobierno = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
+    const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: LIBRO_GOBIERNO_GRID_CONFIG.sortFieldMap });
+    const base = process.env.REACT_APP_TRIALS_API_URL || "";
+    const { data } = await axios.get(`${base}/api/workflow/carpeta/librogobierno?${params.toString()}`);
+    return parsePagedResponse(data, page, pageSize);
 };
 
 export const fetchCarpetaSentencia = async (data) => {
@@ -345,60 +316,17 @@ export const findAllHistorialRegistroOficialias = async (token, page = 0, size =
     }
 };
 
-//función de lisrar con filtros:
-export const fetchHistorialRegistrosConFiltros = async ({
-    serviceUrl,
-    page = 0,
-    pageSize = 1,
-    sortModel = [],
-    filters = {},
-}) => {
-
-    const params = new URLSearchParams();
-
-    // Paginación
-    params.set("page", page);
-    params.set("size", pageSize);
-
-    // Orden (puede haber múltiples)
-    if (Array.isArray(sortModel)) {
-        sortModel.forEach(({ field, sort }) => {
-            if (!field || !sort) return;
-            const mapped = SORT_FIELD_MAP[field] || field;
-            params.append("sort", `${mapped},${sort} `); // ej: estatus,asc
-        });
-    }
-
-    //filtros:
-    const { folio, expediente, materia, tipoEntrada, organoJurisdiccional, fechaFrom, fechaTo, key } = filters || {};
-
-    if (folio) params.set("folio", folio);
-    if (expediente) params.set("expediente", expediente);
-    if (materia) params.set("materia", materia);
-    if (tipoEntrada) params.set("tipoEntrada", tipoEntrada);
-    if (organoJurisdiccional) params.set("organoJurisdiccional", organoJurisdiccional);
-    if (fechaFrom) params.set("fechaFrom", fechaFrom);
-    if (fechaTo) params.set("fechaTo", fechaTo);
-
-    if (key) params.set("key", key);
-
+const fetchHistorialBase = async ({ url, page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
+    const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: HISTORIAL_GRID_CONFIG.sortFieldMap });
     const base = process.env.REACT_APP_TRIALS_API_URL || "";
-    const url = `${base}${serviceUrl}?${params.toString()}`;
+    const { data } = await axios.get(`${base}${url}?${params.toString()}`);
+    const result = parsePagedResponse(data, page, pageSize);
+    return { ...result, rows: result.rows.map((it) => ({ id: it.idMigracion, ...it })) };
+};
 
-    const { data } = await axios.get(url, {});
+export const fetchHistorialRegistrosConFiltros = ({ page, pageSize, sortModel, filters }) =>
+    fetchHistorialBase({ url: "/api/workflow/bandeja/historial", page, pageSize, sortModel, filters });
 
-    const pageMeta = data.page || {};
-    const content = Array.isArray(data.content) ? data.content : [];
-
-    return {
-        rows: content.map((it) => ({ id: it.idMigracion, ...it })), // DataGrid requiere 'id'
-        total: pageMeta.totalElements ?? 0,
-        page: pageMeta.number ?? page, // 0-based
-        pageSize: pageMeta.size ?? pageSize,
-        totalPages:
-            pageMeta.totalPages ??
-            Math.ceil((pageMeta.totalElements || 0) / (pageMeta.size || pageSize)),
-    };
-
-}
+export const fetchHistorialArchivoJudicial = ({ page, pageSize, sortModel, filters }) =>
+    fetchHistorialBase({ url: "/api/workflow/archivojudicial/historico", page, pageSize, sortModel, filters });
 

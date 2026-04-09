@@ -1,6 +1,7 @@
 import { Box, Tooltip } from "@mui/material";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchAnexosDocumento, fetchListConFiltros } from "shared/services/BandejaRecepcionService";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchAnexosDocumento, fetchListConFiltros, GRID_CONFIG } from "shared/services/BandejaRecepcionService";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
 import TableMovimientos from "components/Table/TableMovimientos";
 import useDebounce from "hooks/useDebounce";
@@ -183,46 +184,13 @@ const RecepcionList = () => {
     ]
 
 
-    const buildServerFiltersFromGrid = (model) => {
-        const parsed = {};
-        (model?.items || []).forEach((it) => {
-            const { columnField, value } = it || {};
-            if (value == null || value === '') return;
-
-            // mapea columna → parámetro del back
-            switch (columnField) {
-                case 'folio':
-                    parsed.folio = value;
-                    break;
-                case 'expediente':
-                    parsed.expediente = value;
-                    break;
-                case 'tipoEntrada':
-                    parsed.tipoEntrada = value;
-                    break;
-                case 'origen':
-                    parsed.origen = value;
-                    break;
-                case 'concepto':
-                    parsed.concepto = value;
-                    break;
-                case 'fechaHoraEnvio':
-                    parsed.fechaHoraEnvio = value;
-                    break;
-
-                default: parsed.q = value;
-            }
-
-        });
-        return parsed;
-    };
+    const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
     const loadBandejas = useCallback(async () => {
-
         setLoading(true);
         setError('');
         try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
             const { rows, total } = await fetchListConFiltros({
                 page,
                 pageSize,
@@ -232,7 +200,6 @@ const RecepcionList = () => {
                     ...serverFiltersFromGrid,
                 },
             });
-
 
             if (rows.length === 1 && expresionQR.test(q)) {
                 const item = rows[0];
@@ -247,7 +214,7 @@ const RecepcionList = () => {
         } finally {
             setLoading(false);
         }
-    }, [page, pageSize, sortModel, filterModel, debouncedQ])
+    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping])
 
     useEffect(() => { loadBandejas(); }, [loadBandejas]);
     const handleRefresh = () => {

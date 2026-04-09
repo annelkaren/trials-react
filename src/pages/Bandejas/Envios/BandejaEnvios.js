@@ -1,6 +1,6 @@
 import { Tooltip } from "@mui/material"
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, fetchGetBandejaSalida, fetchGetMensajeros, obtenerAcuseDocumentoOCP } from "shared/services/BandejaEnviosService";
+import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, fetchGetBandejaSalida, fetchGetMensajeros, obtenerAcuseDocumentoOCP, GRID_CONFIG } from "shared/services/BandejaEnviosService";
 
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import useDebounce from "hooks/useDebounce";
@@ -45,12 +45,7 @@ const BandejaEnvios = () => {
     const [q, setQ] = useState("");
     const debouncedQ = useDebounce(q, 500);
 
-    const gridFilterMapping = useMemo(() => ({
-        folio: "folio",
-        remitente: "remitente",
-        destinatario: "destinatario",
-        estatus: "estatus"
-    }), []);
+    const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
     const estatusGenerales = [
         { id: 1, value: "ENVIADO", nombre: "Enviado a la OCP" },
@@ -94,6 +89,11 @@ const BandejaEnvios = () => {
     useEffect(() => {
         loadMensajeros();
     }, []);
+
+    const handleRefresh = useCallback(() => {
+        setPage(0);
+        loadList();
+    }, [loadList]);
 
 
     const loadMensajeros = async () => {
@@ -284,7 +284,7 @@ const BandejaEnvios = () => {
 
         <TableMovimientos
             titleTable="Bandeja de envios"
-            onRefresh={loadList}
+            onRefresh={handleRefresh}
             q={q}
             setQ={setQ}
             rows={rows}

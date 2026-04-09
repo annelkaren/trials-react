@@ -1,17 +1,28 @@
 import axios from "api/axiosConfig";
 import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
 
-const SORT_FIELD_MAP = {
-  expediente: "expediente",
+const FILTER_MAPPING = {
   folio: "folio",
+  expediente: "expediente",
   materia: "materia",
   tipoEntrada: "tipoEntrada",
   organoJurisdiccional: "organoJurisdiccional",
-  fechaRegistro: "fechaRegistro",
+  fechaRegistro: { type: "dateRange", rangeBuilder: buildDateRangeFromGridItem },
+};
+
+const SORT_FIELD_MAP = {
+  ...FILTER_MAPPING,
+  fechaRegistro: "fechaRegistro", // sort usa campo plano, no el objeto dateRange
+};
+
+export const GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING,
+  sortFieldMap: SORT_FIELD_MAP,
 };
 
 export const fetchEntradasConFiltros = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
-  const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SORT_FIELD_MAP });
+  const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
   const base = process.env.REACT_APP_TRIALS_API_URL || "";
   const { data } = await axios.get(`${base}/api/workflow/bandeja/entrada?${params.toString()}`);
   return parsePagedResponse(data, page, pageSize);

@@ -142,7 +142,7 @@ const TableMovimientos = ({
 
   return (
     <Paper sx={{ p: 2 }}>
-      <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} actions={actionsTopBar}  />
+      <TopBar title={titleTable} onRefresh={onRefresh} q={q} setQ={setQ} actions={actionsTopBar} />
       <Divider sx={{ mb: 2 }} />
 
       <Paper sx={{ height: "60vh", width: "100%", mb: 2, overflow: "hidden" }}>

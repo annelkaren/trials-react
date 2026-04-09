@@ -1,10 +1,5 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import {
-  Box, CircularProgress, Grid,
-  Button, Stack, Paper
-} from "@mui/material";
-import { useNavigate } from "react-router-dom";
-import SearchInput from "../../../../components/Search/SearchInput";
+import { Box, CircularProgress, Stack, Paper } from "@mui/material";
 import { fetchIndicadores } from '../../../../shared/services/DocumentoService';
 import { styled } from '@mui/material/styles';
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
@@ -26,13 +21,7 @@ const Item = styled(Paper)(({ theme }) => ({
   },
 }));
 
-const HeaderBandejaAsignados = forwardRef((
-  {
-    loadBandejas,
-    searchQuery,
-    setSearchQuery
-  }, ref) => {
-  const navigate = useNavigate();
+const HeaderBandejaAsignados = forwardRef((_, ref) => {
   const [indicadores, setIndicadores] = useState(null);
   const { showSnackbar } = useSnackbar();
 
@@ -58,8 +47,6 @@ const HeaderBandejaAsignados = forwardRef((
 
   }, []);
 
-  const handleCancel = () => navigate("/");
-
   if (!indicadores) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '30%' }}>
@@ -69,54 +56,33 @@ const HeaderBandejaAsignados = forwardRef((
   }
 
   return (
-    <Grid container spacing={2} alignItems="center">
-      {/* Botón de cerrar */}
-      <Grid item xs={12} sm={12} md={2}>
-        <Button
-          className="button-close"
-          variant="contained"
-          color="error"
-          onClick={handleCancel}
-          sx={{ marginLeft: '10px' }}
-        >
-          Cerrar
-        </Button>
-      </Grid>
-
-      {/* Indicadores */}
-      <Grid item xs={12} sm={12} md={6}>
-        <Stack direction="row" spacing={2}>
-          <Item>
-            <div style={{ color: "#3E4068" }}>Expedientes<br />asignados</div>
-            <div style={{ fontSize: '24px' }}>{indicadores.indicador1}</div>
-          </Item>
-          <Item>
-            <div style={{ color: "#3E4068" }}>Término<br /><strong>rebasado</strong></div>
-            <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
-          </Item>
-          <Item>
-            <div style={{ color: "#3E4068" }}>Término<br /><strong>24 hrs</strong></div>
-            <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
-          </Item>
-          <Item>
-            <div style={{ color: "#3E4068" }}>Término<br /><strong>3 días</strong></div>
-            <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
-          </Item>
-        </Stack>
-      </Grid>
-
-      {/* Campo de búsqueda */}
-      <Grid item xs={12} sm={12} md={4}>
-        <SearchInput
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Buscar..."
-          ariaLabel="Campo de búsqueda para bandeja de asignados"
-          tooltipTitle="Escriba para buscar"
-          onKeyDown={(e) => e.key === "Enter" && loadBandejas()}
-        />
-      </Grid>
-    </Grid>
+    <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+      <Stack
+        direction="row"
+        spacing={2}
+        flexWrap="wrap"
+        useFlexGap
+        justifyContent="center"
+        alignItems="center"
+      >
+        <Item sx={{ minWidth: 120 }}>
+          <div>Expedientes<br />asignados</div>
+          <div style={{ fontSize: '24px' }}>{indicadores.indicador1}</div>
+        </Item>
+        <Item sx={{ minWidth: 120 }}>
+          <div>Término<br /><strong>rebasado</strong></div>
+          <div style={{ fontSize: '24px' }}>{indicadores.indicador2}</div>
+        </Item>
+        <Item sx={{ minWidth: 120 }}>
+          <div>Término<br /><strong>24 hrs</strong></div>
+          <div style={{ fontSize: '24px' }}>{indicadores.indicador3}</div>
+        </Item>
+        <Item sx={{ minWidth: 120 }}>
+          <div>Término<br /><strong>3 días</strong></div>
+          <div style={{ fontSize: '24px' }}>{indicadores.indicador4}</div>
+        </Item>
+      </Stack>
+    </Box>
   );
 });
 

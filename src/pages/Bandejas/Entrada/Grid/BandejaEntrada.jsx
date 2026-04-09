@@ -10,7 +10,7 @@ import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento } from "shared/services/BandejaService";
+import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento, GRID_CONFIG } from "shared/services/BandejaService";
 
 import { getCaratula, getSello, salidaDocumento } from "../../../../shared/services/DemandaService";
 import { downloadPdf, hasPermission, hasRole } from "shared/Util";
@@ -18,7 +18,7 @@ import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider
 import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 import ConfirmationModal from "components/Modal/ConfirmationModal";
-import { buildDateRangeFromGridItem, DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 
 const BandejaEntrada = ({ setIsDigitalizacion }) => {
@@ -38,23 +38,13 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
     const [documentoRedigitalizar, setDocumentoRedigitalizar] = useState(null);
     const navigate = useNavigate();
 
-    const GRID_FILTER_MAPPING = {
-        folio: "folio",
-        expediente: "expediente",
-        materia: "materia",
-        tipoEntrada: "tipoEntrada",
-        organoJurisdiccional: "organoJurisdiccional",
-        fechaRegistro: {
-            type: "dateRange",
-            rangeBuilder: buildDateRangeFromGridItem,
-        },
-    };
+    const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
     const loadData = useCallback(async () => {
         setLoading(true);
         setError("");
         try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, GRID_FILTER_MAPPING);
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
 
             const { rows: fetchedRows, total } = await fetchEntradasConFiltros({
                 page,
@@ -74,9 +64,14 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         } finally {
             setLoading(false);
         }
-    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
+    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
     useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    const handleRefresh = useCallback(() => {
+        setPage(0);
         loadData();
     }, [loadData]);
 
@@ -326,7 +321,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             {!selectedDigitalizacion ? (
                 <TableMovimientos
                     titleTable="Bandeja de entrada"
-                    onRefresh={loadData}
+                    onRefresh={handleRefresh}
                     q={q}
                     setQ={setQ}
                     rows={rows}
