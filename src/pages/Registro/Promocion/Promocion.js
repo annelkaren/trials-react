@@ -1,5 +1,5 @@
 import {  useState } from "react";
-import { Grid } from "@mui/material";
+import { Grid, Box, Typography, Divider } from "@mui/material";
 import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
@@ -214,30 +214,39 @@ export default function Promocion() {
         closeButton="No, cancelar"
       />
 
-      <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado
-          handleSubmit={handleSubmitFEJ}
-          handleValidate={handleValidateFEJ}
-          formData={formData}
-          setFormData={setFormData}
-          errorMessages={errorMessages}
-          irAruta={irAruta}
-          isDisabled={bandValidate}
-        />
+      <Grid container sx={{ mt: 2 }}>
+        <Grid item xs={12}>
+          <FormExpedienteJuzgado
+            handleSubmit={handleSubmitFEJ}
+            handleValidate={handleValidateFEJ}
+            formData={formData}
+            setFormData={setFormData}
+            errorMessages={errorMessages}
+            irAruta={irAruta}
+            isDisabled={bandValidate}
+          />
+        </Grid>
       </Grid>
+
       {bandValidate && (
-        <FormPromocion
-          carpeta={carpeta}
-          tipoPromocion={tipoPromocion}
-          setTipoPromocion={setTipoPromocion}
-          errorMessages={errorMessages}
-          anexos={anexos}
-          setAnexos={setAnexos}
-          prioridad={prioridad}
-          setPrioridad={setPrioridad}
-          onFileSelect={handleFileSelect}
-          isOficialia={isOficialia}
-        />
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold', mt: 1 }}>
+            Información de la Promoción
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
+          <FormPromocion
+            carpeta={carpeta}
+            tipoPromocion={tipoPromocion}
+            setTipoPromocion={setTipoPromocion}
+            errorMessages={errorMessages}
+            anexos={anexos}
+            setAnexos={setAnexos}
+            prioridad={prioridad}
+            setPrioridad={setPrioridad}
+            onFileSelect={handleFileSelect}
+            isOficialia={isOficialia}
+          />
+        </Box>
       )}
     </>
   );

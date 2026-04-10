@@ -236,11 +236,6 @@ const FormularioAudiencia = () => {
         }
     }
 
-
-    const getDataCarpeta = () => {
-
-    }
-
     const handleCancel = () => {
         item ? navigate('/api/bandeja/expediente', {
             state: {
@@ -304,9 +299,9 @@ const FormularioAudiencia = () => {
                 descripcion: formData.descripcion
             }
             console.log("Data a enviar: ", dataSend);
-            
+
             try {
-            
+
                 const response = await createAudiencia(dataSend);
                 if (response.audienciaId) {
                     showSnackbar("Audiencia creada exitosamente.", "success", "Audiencia creada");

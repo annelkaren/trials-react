@@ -371,36 +371,40 @@ export default function FormDemanda({
   };
 
   const formulario = () => {
-    return <>
-      <Grid className="box-sombra">
+    return (
+      <Box sx={{ width: '100%' }}>
+        <form onSubmit={handleSubmit}>
+          
+          <Box className="card-form">
+            <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+              Datos del Actor
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
 
-       
+            {!isEditable && (
+              <Box sx={{ mb: 3 }}>
+                {selectCambioDemanda?.()}
+              </Box>
+            )}
 
-        {!isEditable && (selectCambioDemanda?.())}
-
-        <form onSubmit={handleSubmit} disabled>
-          <Grid sx={{ mt: 4 }}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1}>
-                <Typography>Actor: </Typography>
+            <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+              <Grid item xs={12} sm={2}>
+                <Typography fontWeight="bold">Tipo de Actor: </Typography>
               </Grid>
              
-                <Grid item xs={4} mb={2} ml={7}>
-                  <ToggleButtonGroup
-                    disabled={isPreviewDemanda}
-                    value={actorTab}
-                    color="primary"
-                    disa={isPreviewDemanda}
-                    exclusive
-                    onChange={handleActorToggleChange}
-                    fullWidth
-                  >
-                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                  </ToggleButtonGroup>
-                </Grid>
-            
-
+              <Grid item xs={12} sm={6}>
+                <ToggleButtonGroup
+                  disabled={isPreviewDemanda}
+                  value={actorTab}
+                  color="primary"
+                  exclusive
+                  onChange={handleActorToggleChange}
+                  fullWidth
+                >
+                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                </ToggleButtonGroup>
+              </Grid>
             </Grid>
 
             {/* FORM ACTOR */}
@@ -414,32 +418,32 @@ export default function FormDemanda({
               errors={errors}
               isEditable={isEditable || isPreviewDemanda}
             />
-            {/* FORM DEMANDADO */}
-            <Divider sx={{ my: 5 }} />
+          </Box>
 
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1}>
-                <Typography>Demandado: </Typography>
+          <Box className="card-form">
+            <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+              Datos del Demandado
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
+
+            <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+              <Grid item xs={12} sm={2}>
+                <Typography fontWeight="bold">Tipo de Demandado: </Typography>
               </Grid>
-
              
-                <Grid item xs={4} mb={2} ml={7}>
-                  <ToggleButtonGroup
-                    disabled={isPreviewDemanda}
-                    value={demandadoTab}
-                    color="primary"
-                    exclusive
-                    onChange={handleDemandadoTabChange}
-                    fullWidth
-                  >
-                    <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
-                    <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
-                  </ToggleButtonGroup>
-                </Grid>
-            
-
-
-
+              <Grid item xs={12} sm={6}>
+                <ToggleButtonGroup
+                  disabled={isPreviewDemanda}
+                  value={demandadoTab}
+                  color="primary"
+                  exclusive
+                  onChange={handleDemandadoTabChange}
+                  fullWidth
+                >
+                  <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
+                  <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
+                </ToggleButtonGroup>
+              </Grid>
             </Grid>
 
             <Demandado
@@ -452,18 +456,22 @@ export default function FormDemanda({
               errors={errors}
               isEditable={isEditable || isPreviewDemanda}
             />
+          </Box>
 
-            {/* MOTIVO EDICIÓN */}
+          {/* MOTIVO EDICIÓN */}
 
-            {isEditRoute && isDemandaDataComplete && (
-              <Grid item xs={12}>
-                <Divider sx={{ my: 5 }} />
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={1}>
-                    <Typography>Motivo edición: </Typography>
-                  </Grid>
+          {isEditRoute && isDemandaDataComplete && (
+            <Box className="card-form">
+              <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                Motivo de Edición
+              </Typography>
+              <Divider sx={{ mb: 3 }} />
+              <Grid container spacing={2} alignItems="center">
+                <Grid item xs={12} sm={2}>
+                  <Typography fontWeight="bold">Razón: </Typography>
+                </Grid>
 
-                  <Grid item xs={10} mb={2} ml={7}>
+                <Grid item xs={12} sm={10}>
                     <TextField
                       multiline
                       placeholder="Motivo edición"
@@ -493,16 +501,19 @@ export default function FormDemanda({
                     />
                   </Grid>
                 </Grid>
-              </Grid>
-            )}
+            </Box>
+          )}
 
-            <Divider sx={{ my: 5 }} />
-            {/*  */}
+          <Box className="card-form">
+            <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+              Anexos y Archivos
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
 
             {/* ANEXOS */}
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={1} mt={2}>
-                <Typography>Anexos: </Typography>
+            <Grid container spacing={2} alignItems="center">
+              <Grid item xs={12} sm={2} sx={{ mt: 1 }}>
+                <Typography fontWeight="bold">Lista de Anexos: </Typography>
               </Grid>
 
               <Anexo
@@ -517,33 +528,36 @@ export default function FormDemanda({
                 isEditable={isEditable}
               />
 
-              {!isEditable && anexos.length > 0 && (
-                <Grid item xs >
-                  <p>Anexos precargados:</p>
-                  {previewAnexos.map((item, index) => (
-                    <TextField
-                      sx={{ mt: 2 }}
-                      label={`Anexo ${index + 1}`}
-                      fullWidth
-                      InputProps={{
-                        readOnly: true,
-                      }}
-                      value={item}
-                    />
-                  ))}
-
+              {!isEditable && anexos.length > 0 && previewAnexos.length > 0 && (
+                <Grid item xs={12} sx={{ mt: 2 }}>
+                  <Divider sx={{ mb: 2 }} />
+                  <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                    Anexos precargados:
+                  </Typography>
+                  <Grid container spacing={2}>
+                    {previewAnexos.map((item, index) => (
+                      <Grid item xs={12} sm={6} md={4} key={index}>
+                        <TextField
+                          label={`Anexo ${index + 1}`}
+                          fullWidth
+                          InputProps={{ readOnly: true }}
+                          value={item}
+                          variant="filled"
+                        />
+                      </Grid>
+                    ))}
+                  </Grid>
                 </Grid>
               )}
 
-
             </Grid>
-          </Grid>
+          </Box>
 
         </form>
 
-      </Grid>
-    </>
-  }
+      </Box>
+    );
+  };
 
 
 

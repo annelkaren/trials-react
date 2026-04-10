@@ -105,8 +105,8 @@ export default function FormDemandaPadre() {
 
   const renderComponentChangeDemanda = () => {
     return (
-      <Grid container spacing={2}>
-        <Grid item xs={3} sm={3} md={3}>
+      <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+        <Grid item xs={10} sm={8} md={6}>
           <Autocomplete
             options={tiposDemandasOrdenados}
             getOptionLabel={(option) => option.nombreJuicio || ""}
@@ -119,7 +119,7 @@ export default function FormDemandaPadre() {
           />
         </Grid>
 
-        <Grid item xs={1} sm={1} md={1}>
+        <Grid item xs={2} sm={4} md={2}>
           <Button onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}>
             <EditIcon />
           </Button>

@@ -1,5 +1,6 @@
 import { Box, Button, Typography, Grid } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useColorMode } from "shared/ThemeContext";
 
 /**
  * Componente `Acciones` que muestra dos botones (con funcionalidad opcional) y la fecha y hora actual.
@@ -28,6 +29,8 @@ const Acciones = ({
 }) => {
     // Estado para almacenar la fecha y hora actual
     const [fechaHoraActual, setFechaHoraActual] = useState({ fecha: '', hora: '' });
+    const { mode, toggleColorMode } = useColorMode();
+
     // useEffect para actualizar la fecha y hora actual cada segundo
     useEffect(() => {
         if (hasDateAndTime) {
@@ -43,7 +46,7 @@ const Acciones = ({
             return () => clearInterval(interval);
         }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
@@ -52,15 +55,24 @@ const Acciones = ({
             <Box
                 sx={{
                     display: "flex", // Usa un layout flexible
+                    flexDirection: { xs: "column", sm: "row" }, // Apila en columna en móvil
+                    gap: { xs: 2, sm: 0 }, // Separador en móvil
                     justifyContent: "space-between", // Distribuye elementos uniformemente
                     alignItems: "center", // Alinea elementos verticalmente
                     mb: 1, // Margen inferior
                     pb: 1.5, // Padding inferior
-                    borderBottom: "1px solid #e0e0e0", // Línea separadora
+                    pt: 1.5, // Padding superior para balancear el glassmorphism
+                    px: 2, // Padding horizontal
+                    borderRadius: "8px", // Esquinas redondeadas suaves
+                    borderBottom: mode === "light" ? "1px solid rgba(0,0,0,0.1)" : "1px solid rgba(255,255,255,0.1)", // Línea separadora adaptativa
+
+                    backdropFilter: "blur(12px)", // Filtro de desenfoque
+                    boxShadow: mode === "light" ? "0 4px 6px rgba(0, 0, 0, 0.05)" : "0 4px 6px rgba(0, 0, 0, 0.5)", // Sombra sutil
+                    transition: "all 0.3s ease-in-out", // Transición suave entre modos
                 }}
             >
                 {/* Sección de botones */}
-                <Box>
+                <Box sx={{ display: 'flex', width: { xs: '100%', sm: 'auto' }, justifyContent: { xs: 'center', sm: 'flex-start' } }}>
                     {isVisibleBtn1 && (
                         <Button
                             type="button"
@@ -94,12 +106,29 @@ const Acciones = ({
                         sm={6}
                         md={6}
                         container
-                        justifyContent="flex-end" // Alinea a la derecha
+                        justifyContent={{ xs: "center", sm: "flex-end" }} // Centrado en móvil, a la derecha en escritorio
                         alignItems="center" // Centra verticalmente
                     >
-                        {/* Muestra la fecha y hora actual */}
-                        <Typography variant="body1" sx={{ mr: 2 }} style={{ border: '2px solid #3E4068', padding: '10px', borderRadius: '4px' }} >
-                            Fecha: {fechaHoraActual.fecha} | Hora: {fechaHoraActual.hora}
+                        {/* Muestra la fecha y hora actual con estilo badge */}
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                mr: 2,
+                                px: 2,
+                                py: 1,
+                                borderRadius: "8px",
+                                backgroundColor: mode === "light" ? "rgba(0, 0, 0, 0.04)" : "rgba(255, 255, 255, 0.08)",
+                                color: mode === "light" ? "text.primary" : "#ffffff",
+                                fontWeight: 500,
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                transition: "all 0.3s ease-in-out"
+                            }}
+                        >
+                            <span style={{ opacity: mode === "light" ? 0.6 : 0.9 }}>Fecha:</span> {fechaHoraActual.fecha}
+                            <span style={{ opacity: mode === "light" ? 0.3 : 0.5, margin: '0 4px' }}>|</span>
+                            <span style={{ opacity: mode === "light" ? 0.6 : 0.9 }}>Hora:</span> {fechaHoraActual.hora}
                         </Typography>
 
                         {/* Renderiza el tooltip si está definido */}

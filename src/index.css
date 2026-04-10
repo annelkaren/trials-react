@@ -24,12 +24,29 @@
     --icons-tables: #CDA052;
 }
 
-.text-error { color: var(--color-error) !important; }
-.text-success { color: var(--color-success) !important; }
-.text-warning { color: var(--color-warning) !important; }
-.text-info { color: var(--color-info) !important; }
-.text-muted { color: var(--color-text-secondary) !important; }
-.text-primary { color: var(--color-text-primary) !important; }
+.text-error {
+    color: var(--color-error) !important;
+}
+
+.text-success {
+    color: var(--color-success) !important;
+}
+
+.text-warning {
+    color: var(--color-warning) !important;
+}
+
+.text-info {
+    color: var(--color-info) !important;
+}
+
+.text-muted {
+    color: var(--color-text-secondary) !important;
+}
+
+.text-primary {
+    color: var(--color-text-primary) !important;
+}
 
 .table-header {
     background-color: var(--primary-dark) !important;
@@ -48,7 +65,8 @@
 }
 
 .button-save:hover {
-    background-color: #b58d46 !important; /* Slightly darker gold */
+    background-color: #b58d46 !important;
+    /* Slightly darker gold */
 }
 
 .button-close {
@@ -58,7 +76,8 @@
 }
 
 .button-close:hover {
-    background-color: #2f304f !important; /* Slightly darker blue */
+    background-color: #2f304f !important;
+    /* Slightly darker blue */
 }
 
 .button-validation {
@@ -70,32 +89,34 @@
 * {
     font-family: 'Montserrat', sans-serif !important;
 }
+
 .tab-lowercase {
     text-transform: none !important;
 }
+
 /* index.css */
 tbody tr:hover {
-  background-color: rgba(99, 101, 105, 0.416) !important;
-  cursor: pointer !important;
+    background-color: rgba(99, 101, 105, 0.416) !important;
+    cursor: pointer !important;
 }
 
 .box-sombra {
-    border-radius: 5px; 
+    border-radius: 5px;
     box-shadow: 0px 0px 12px 0px hsl(0deg 0% 0% / 18%);
     padding: 15px;
     margin-bottom: 10px;
-  }
+}
 
 .title1 {
     font-size: 20px;
-    margin: 5px; 
+    margin: 5px;
     margin-left: 30px;
     color: #888;
 }
-  
+
 .title2 {
     font-size: 20px;
-    margin: 5px; 
+    margin: 5px;
     margin-left: 10px;
     color: #888;
 }
@@ -103,37 +124,106 @@ tbody tr:hover {
 .static-buttons {
     position: sticky;
     top: 64px;
-    z-index: 2;
-    padding-top: 10px;
+    z-index: 100; /* Incrementado para evitar que el calendario se ponga encima */
 }
-  
+
 .pac-container {
-  z-index: 2000 !important; /* Asegura que esté por encima de MUI Dialogs */
+    z-index: 2000 !important;
+    /* Asegura que esté por encima de MUI Dialogs */
 }
 
 .glass {
-  position: relative;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(2px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 2rem;
-  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2), 
-              inset 0 4px 20px rgba(255, 255, 255, 0.3);
+    position: relative;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(2px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 2rem;
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2),
+        inset 0 4px 20px rgba(255, 255, 255, 0.3);
 }
 
 .glass::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2rem;
-  backdrop-filter: blur(1px);
-  box-shadow: inset -10px -8px 0px -11px rgba(255, 255, 255, 1),
-              inset 0px -9px 0px -8px rgba(255, 255, 255, 1);
-  opacity: 0.6;
-  z-index: -1;
-  filter: blur(1px) drop-shadow(10px 4px 6px black) brightness(115%);
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2rem;
+    backdrop-filter: blur(1px);
+    box-shadow: inset -10px -8px 0px -11px rgba(255, 255, 255, 1),
+        inset 0px -9px 0px -8px rgba(255, 255, 255, 1);
+    opacity: 0.6;
+    z-index: -1;
+    filter: blur(1px) drop-shadow(10px 4px 6px black) brightness(115%);
+}
+
+/* --- Ajustes para React Big Calendar en Modo Oscuro --- */
+[data-theme='dark'] .rbc-today {
+    background-color: rgba(205, 160, 82, 0.2) !important; /* Dorado sutil para destacar el día actual sin perder la letra */
+}
+
+[data-theme='dark'] .rbc-off-range-bg {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+}
+
+[data-theme='dark'] .rbc-time-content,
+[data-theme='dark'] .rbc-time-header,
+[data-theme='dark'] .rbc-month-view,
+[data-theme='dark'] .rbc-month-row,
+[data-theme='dark'] .rbc-day-bg,
+[data-theme='dark'] .rbc-header,
+[data-theme='dark'] .rbc-timeslot-group,
+[data-theme='dark'] .rbc-time-slot,
+[data-theme='dark'] .rbc-agenda-view table.rbc-agenda-table,
+[data-theme='dark'] .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme='dark'] .rbc-button-link {
+    color: #ffffff !important;
+}
+
+/* --- Form Cards & Glassmorphism Design --- */
+.card-form {
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    transition: all 0.3s ease;
+}
+
+[data-theme='dark'] .card-form {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='light'] .card-form {
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Material-UI Textfield Enhancements for Dark Mode */
+[data-theme='dark'] .MuiOutlinedInput-root {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    transition: background-color 0.3s ease;
+}
+
+[data-theme='dark'] .MuiOutlinedInput-root:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme='dark'] .MuiOutlinedInput-root.Mui-focused {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+[data-theme='dark'] .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-color: var(--primary-gold) !important;
+    border-width: 2px !important;
+}
+
+[data-theme='dark'] .MuiInputLabel-root.Mui-focused {
+    color: var(--primary-gold) !important;
 }

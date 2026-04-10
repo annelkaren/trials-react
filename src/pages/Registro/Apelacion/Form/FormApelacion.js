@@ -207,7 +207,7 @@ export default function FormApelacion({
             isEditable={true}
           />
 
-          { anexos.length > 0 && (
+          {anexos.length > 0 && (
             <Grid item xs >
               <p>Anexos precargados:</p>
               {previewAnexos.map((item, index) => (

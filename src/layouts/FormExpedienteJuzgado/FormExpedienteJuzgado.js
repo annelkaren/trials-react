@@ -1,5 +1,5 @@
-import  { useState, useEffect } from 'react';
-import { FormControl, Grid, Button, TextField, Autocomplete } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { FormControl, Grid, Button, TextField, Autocomplete, Box, Typography, Divider } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
 import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
@@ -24,7 +24,7 @@ const FormExpedienteJuzgado = ({
 
   useEffect(() => {
     loadJuzgados();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadJuzgados = async () => {
@@ -32,7 +32,7 @@ const FormExpedienteJuzgado = ({
 
       const juzgados = mostrarActual ? await fetchJuzgadoActual() : await fetchJuzgadosAutocomplete(0, 20);
       setJuzgados(juzgados || []);
-      
+
       if (mostrarActual) {
         setFormData(prevFormData => ({
           ...prevFormData,
@@ -80,16 +80,23 @@ const FormExpedienteJuzgado = ({
         handleValidate();
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEditAmparo, handleValidate]);
 
   return (
     <form>
       <Acciones textoBoton1={"Guardar"} accion1={handleSubmit} accion2={handleCancel} />
 
-      <Grid className="box-sombra">
+      <Box sx={{ mb: 2, px: 1 }}>
         <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
-        <Grid container spacing={2} sx={{ marginTop: 1 }}>
+      </Box>
+
+      <Box className="card-form">
+        <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+          Búsqueda de Expediente
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
+        <Grid container spacing={2}>
           <Grid item xs={12} sm={6} md={4}>
             <FormControl fullWidth variant="outlined">
               <TextField
@@ -148,7 +155,7 @@ const FormExpedienteJuzgado = ({
             )}
           </Grid>
           {!isDisabled && (
-            <Grid container spacing={2} sx={{ marginTop: 2, marginBottom: 6, marginLeft: 1 }} >
+            <Grid container spacing={2} sx={{ mt: 2, ml: 0, mb: 1 }} >
               <Grid item xs={12}>
                 <Button
                   className='button-validation'
@@ -162,7 +169,7 @@ const FormExpedienteJuzgado = ({
             </Grid>
           )}
         </Grid>
-      </Grid>
+      </Box>
 
     </form>
   );

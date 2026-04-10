@@ -27,7 +27,7 @@ const Actor = ({
       <Grid ml={7} item xs={10}>
         {actorTab === 0 && (
           <Grid container spacing={2}>
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Nombre(s)"
                 name="nombreActor"
@@ -43,7 +43,7 @@ const Actor = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido paterno"
                 name="apellidoPaternoActor"
@@ -58,7 +58,7 @@ const Actor = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido materno"
                 name="apellidoMaternoActor"

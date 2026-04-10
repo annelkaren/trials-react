@@ -89,7 +89,7 @@ export default function General({
         { /* formulario principal */}
         <Grid container spacing={2} rowSpacing={4}>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.nombrePromovente || ""}
@@ -102,7 +102,7 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.apellidoPaternoPromovente || ""}
@@ -115,7 +115,7 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.apellidoMaternoPromovente || ""}
@@ -129,7 +129,7 @@ export default function General({
             </Grid>
 
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth error={!!errors["general.tipoJuzgado"]}>
                     <InputLabel id="demo-simple-select-label">Tipo Juzgado</InputLabel>
                     <Select
@@ -149,7 +149,7 @@ export default function General({
             </Grid>
 
             {formData.general.tipoJuzgado === "2" && (
-                <Grid item xs={4}>
+                <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth error={!!errors["general.juez"]}>
                         <InputLabel id="demo-simple-select-label">Jueces</InputLabel>
                         <Select
@@ -169,7 +169,7 @@ export default function General({
             )}
 
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.numOficio || ""}
@@ -182,7 +182,7 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.numCarpetaInv || ""}
@@ -195,7 +195,7 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.lugarHecho || ""}
@@ -208,7 +208,7 @@ export default function General({
                 </FormControl>
             </Grid>
 
-            <Grid item xs={materia === "Penal" ? 2 : 4}>
+            <Grid item xs={6} md={materia === "Penal" ? 2 : 4}>
                 <FormControl fullWidth>
                     <TextField
                         value={formData?.general?.fechaHecho || ""}
@@ -224,7 +224,7 @@ export default function General({
             </Grid>
 
             {materia === "Penal" && (
-                <Grid item xs={2}>
+                <Grid item xs={6} md={2}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.fechaPresentacion || ""}
@@ -243,7 +243,7 @@ export default function General({
             { /* campos validos unicamente para tipo de juicio expedientillo de control judicial, expedientillo de control de actos de investigación */}
             {(nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación") && (
                 <>
-                    <Grid item xs={2}>
+                    <Grid item xs={6} md={2}>
                         <FormControl fullWidth>
                             <TextField
                                 value={formData?.general?.horaFormal || ""}
@@ -258,7 +258,7 @@ export default function General({
                         </FormControl>
                     </Grid>
 
-                    <Grid item xs={2}>
+                    <Grid item xs={6} md={2}>
                         <FormControl fullWidth>
                             <TextField
                                 value={formData?.general?.horaMaterial || ""}
@@ -273,7 +273,7 @@ export default function General({
                         </FormControl>
                     </Grid>
 
-                    <Grid item xs={4}>
+                    <Grid item xs={12} sm={6} md={4}>
                         <FormControl fullWidth>
                             <TextField
                                 value={formData?.general?.lugarDisposicion || ""}
@@ -288,7 +288,7 @@ export default function General({
                 </>)}
 
             {nombreJuicio === "Causas Penales por Orden De Aprehensión" && (
-                <Grid item xs={4}>
+                <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth error={!!errors["general.tipoSolAudiencia"]} >
                         <InputLabel id="demo-simple-select-label">Tipo de solicitud de audiencia</InputLabel>
                         <Select
@@ -308,7 +308,7 @@ export default function General({
             )}
 
             { /* CAMPO PARA SELECCIONAR EL TIPO DE AUDIENCIA */}
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
                 <Autocomplete
                     fullWidth
                     options={tiposAudiencias}
