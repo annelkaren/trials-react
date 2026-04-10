@@ -60,6 +60,7 @@ const breadcrumbConfig = {
   "/api/bandeja/devueltos": "Bandeja devueltos",
   "/api/bandeja/prorrogas": "Solicitudes de prórroga",
   "/api/workflow/promocion/sinExpedientes": "Promociones sin expediente",
+  "/api/bandeja/notificaciones/sala": "Rastreo e-mail",
 };
 
 export default breadcrumbConfig;

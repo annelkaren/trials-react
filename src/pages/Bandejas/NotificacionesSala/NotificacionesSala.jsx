@@ -45,32 +45,32 @@ const NotificacionesSala = () => {
     (filterModel?.items || []).forEach(({ columnField, value, operatorValue }) => {
       if (value !== undefined && value !== null && value !== "") {
         switch (columnField) {
-            case "numeroExpediente":
-                out.numeroExpediente = value;
-                break;
-            case "resumenDestinatarios":
-                out.nombreDestinatario = value;
-                break;
-            case "fechaEnvio":
-                if (operatorValue === 'between') {
-                    out.fechaEnvioFrom = formatDateTimeParam(value[0], false);
-                    out.fechaEnvioTo = formatDateTimeParam(value[1], true);
-                } else {
-                    out.fechaEnvioFrom = formatDateTimeParam(value, false);
-                    out.fechaEnvioTo = formatDateTimeParam(value, true);
-                }
-                break;
-            case "fechaTermino":
-                if (operatorValue === 'between') {
-                    out.fechaTerminoFrom = formatDateTimeParam(value[0], false);
-                    out.fechaTerminoTo = formatDateTimeParam(value[1], true);
-                } else {
-                    out.fechaTerminoFrom = formatDateTimeParam(value, false);
-                    out.fechaTerminoTo = formatDateTimeParam(value, true);
-                }
-                break;
-            default:
-                out[columnField] = value;
+          case "numeroExpediente":
+            out.numeroExpediente = value;
+            break;
+          case "resumenDestinatarios":
+            out.nombreDestinatario = value;
+            break;
+          case "fechaEnvio":
+            if (operatorValue === 'between') {
+              out.fechaEnvioFrom = formatDateTimeParam(value[0], false);
+              out.fechaEnvioTo = formatDateTimeParam(value[1], true);
+            } else {
+              out.fechaEnvioFrom = formatDateTimeParam(value, false);
+              out.fechaEnvioTo = formatDateTimeParam(value, true);
+            }
+            break;
+          case "fechaTermino":
+            if (operatorValue === 'between') {
+              out.fechaTerminoFrom = formatDateTimeParam(value[0], false);
+              out.fechaTerminoTo = formatDateTimeParam(value[1], true);
+            } else {
+              out.fechaTerminoFrom = formatDateTimeParam(value, false);
+              out.fechaTerminoTo = formatDateTimeParam(value, true);
+            }
+            break;
+          default:
+            out[columnField] = value;
         }
       }
     });
@@ -118,13 +118,13 @@ const NotificacionesSala = () => {
   ];
 
   const columns = [
-    { field: "numeroExpediente", headerName: "Numero de toca", flex: 1.2 },
+    { field: "numeroExpediente", headerName: "Número de toca", flex: 1.2 },
     { field: "nombreSala", headerName: "Nombre de sala", flex: 1 },
     { field: "resumenDestinatarios", headerName: "Destinatarios", flex: 1.3 },
     { field: "totalDestinatarios", headerName: "Total", width: 120 },
     {
       field: "fechaEnvio",
-      headerName: "Fecha de envio",
+      headerName: "Fecha de envío",
       flex: 1,
       type: "dateTime",
       filterOperators: fechaHoraOperators,
@@ -172,7 +172,7 @@ const NotificacionesSala = () => {
   return (
     <Stack spacing={2}>
       <TableMovimientos
-        titleTable="Notificaciones enviadas"
+        titleTable="Rastreo e-mail"
         onRefresh={loadData}
         q={q}
         setQ={setQ}

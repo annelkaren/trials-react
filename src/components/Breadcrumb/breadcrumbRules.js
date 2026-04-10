@@ -55,8 +55,24 @@ export function applyBreadcrumbRules({ pathname, crumbs, context }) {
     };
   }
 
+  if (pathname.startsWith("/api/bandeja/notificaciones/sala")) {
+    const salaCrumbs = [
+      rootCrumb,
+      { path: "/api/bandeja/notificaciones/sala", label: "Rastreo e-mail", disableLink: pathname === "/api/bandeja/notificaciones/sala" }
+    ];
+    
+    if (pathname.includes("/crear")) {
+      salaCrumbs.push({ path: pathname, label: "Crear notificación", disableLink: true });
+    } else if (pathname.includes("/detalle")) {
+      salaCrumbs.push({ path: pathname, label: "Detalle", disableLink: true });
+    }
+    
+    return { crumbs: salaCrumbs, showTooltip };
+  }
+
   switch (pathname) {
     case "/api/workflow/demanda":
+
       return {
         crumbs: buildDemandasTrail({ pathname, demandasLinkDisabled: true }),
         showTooltip,
