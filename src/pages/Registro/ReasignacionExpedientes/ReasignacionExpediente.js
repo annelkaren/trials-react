@@ -1,4 +1,4 @@
-import { Alert, AlertTitle, Autocomplete,  Button,  FormControl, Grid, TextField, Typography } from "@mui/material";
+import { Alert, AlertTitle, Autocomplete,  Button,  FormControl, Grid, TextField, Typography, Box, Divider } from "@mui/material";
 import { useEffect, useState } from "react";
 import { fetchJuzgadoAllByEstatusInactiveOrActive } from "shared/services/JuzgadosService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
@@ -104,9 +104,16 @@ const ReasignacionExpediente = () => {
     };
 
     return <>
-        <Grid className="box-sombra">
-            <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
-            <Grid container spacing={1} sx={{ marginTop: 1 }}>
+            <Box sx={{ mb: 2, px: 1 }}>
+                <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
+            </Box>
+
+        <Box className="card-form">
+            <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                Búsqueda de Expediente
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
+            <Grid container spacing={2} sx={{ marginTop: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
@@ -168,7 +175,7 @@ const ReasignacionExpediente = () => {
                 </Grid>
             </Grid>
 
-            <Grid container spacing={1} sx={{ marginTop: 2, marginBottom: 6 }} >
+            <Grid container spacing={2} sx={{ marginTop: 2, marginBottom: 1 }} >
                 <Grid item xs={12}>
                     <Button
                         className='button-validation'
@@ -180,9 +187,15 @@ const ReasignacionExpediente = () => {
                     </Button>
                 </Grid>
             </Grid>
+        </Box>
 
-            {Object.keys(carpeta).length > 0 && (<>
-                <Grid container spacing={1} sx={{ marginTop: 2 }}>
+        {Object.keys(carpeta).length > 0 && (
+            <Box className="card-form">
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Información y Acciones del Expediente
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Grid container spacing={2} sx={{ marginTop: 1, alignItems: 'center' }}>
                     <Grid item xs={12} sm={6} md={2}>
                         <Typography>Actor: </Typography>
                     </Grid>
@@ -249,10 +262,8 @@ const ReasignacionExpediente = () => {
                     </Grid>
                 </Grid>
 
-            </>)}
-
-
-        </Grid>
+            </Box>
+        )}
 
         <ConfirmationModal
             open={modalOpen}

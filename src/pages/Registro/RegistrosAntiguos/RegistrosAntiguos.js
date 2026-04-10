@@ -287,14 +287,19 @@ export default function RegistrosAntiguos({ isEditable }) {
     <>
 
       <Acciones accion1={handleButtonClick} accion2={handleClose} />
-      <Box className="box-sombra">
+      <Box sx={{ mb: 2, px: 1 }}>
         <Breadcrumbs mode="title" className="title2" />
+      </Box>
 
-
+      <Box className="card-form">
+        <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+          Información del Expediente Antiguo
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
         <RegistrosAntiguosForm key={formResetKey} onSubmit={handleFormSubmit} onError={handleError} />
+      </Box>
 
-
-        <ConfirmationModal
+      <ConfirmationModal
           open={modalOpen && !isEditAnexos}
           onClose={() => setModalOpen(false)}
           onConfirm={handleConfirm}
@@ -307,27 +312,33 @@ export default function RegistrosAntiguos({ isEditable }) {
         <>
           <form onSubmit={handleSubmit}>
 
-            {!isError ? (<Grid sx={{ mt: 4 }} >
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={1}>
-                  <Typography>Actor: </Typography>
-                </Grid>
+            {!isError ? (
+              <>
+                <Box className="card-form">
+                  <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Datos del Actor
+                  </Typography>
+                  <Divider sx={{ mb: 3 }} />
+                  <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
+                    <Grid item xs={12} sm={2}>
+                      <Typography fontWeight="bold">Tipo de Actor: </Typography>
+                    </Grid>
 
-                <Grid item xs={4} mb={2} ml={7}>
-                  <ToggleButtonGroup
-                    value={actorTab}
-                    color="primary"
-                    exclusive
-                    onChange={handleActorToggleChange}
-                    fullWidth
-                  >
-                    <ToggleButton value={0}>Persona física</ToggleButton>
-                    <ToggleButton value={1}>Persona moral</ToggleButton>
-                  </ToggleButtonGroup>
-                </Grid>
-              </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <ToggleButtonGroup
+                        value={actorTab}
+                        color="primary"
+                        exclusive
+                        onChange={handleActorToggleChange}
+                        fullWidth
+                      >
+                        <ToggleButton value={0}>Persona física</ToggleButton>
+                        <ToggleButton value={1}>Persona moral</ToggleButton>
+                      </ToggleButtonGroup>
+                    </Grid>
+                  </Grid>
 
-              {/* FORM ACTOR */}
+                  {/* FORM ACTOR */}
               <Actor
                 actorTab={actorTab}
                 actorFisica={actorFisica}
@@ -338,15 +349,19 @@ export default function RegistrosAntiguos({ isEditable }) {
                 errors={errors}
                 isEditable={isError}
               />
-              {/* FORM DEMANDADO */}
-              <Divider sx={{ my: 5 }} />
+            </Box>
 
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={1}>
-                  <Typography>Demandado: </Typography>
+            <Box className="card-form">
+              <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                Datos del Demandado
+              </Typography>
+              <Divider sx={{ mb: 3 }} />
+              <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
+                <Grid item xs={12} sm={2}>
+                  <Typography fontWeight="bold">Tipo de Demandado: </Typography>
                 </Grid>
 
-                <Grid item xs={4} mb={2} ml={7}>
+                <Grid item xs={12} sm={6}>
                   <ToggleButtonGroup
                     value={demandadoTab}
                     color="primary"
@@ -370,16 +385,18 @@ export default function RegistrosAntiguos({ isEditable }) {
                 errors={errors}
                 isEditable={isError}
               />
+            </Box>
 
-
-
-              <Divider sx={{ my: 5 }} />
-              {/*  */}
+            <Box className="card-form">
+              <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                Anexos y Documento del Expediente
+              </Typography>
+              <Divider sx={{ mb: 3 }} />
 
               {/* ANEXOS */}
-              <Grid container spacing={12}>
-                <Grid item xs={12} sm={1} mt={2}>
-                  <Typography>Anexos: </Typography>
+              <Grid container spacing={2} alignItems="center">
+                <Grid item xs={12} sm={2}>
+                  <Typography fontWeight="bold">Lista de Anexos: </Typography>
                 </Grid>
 
                 <Anexo
@@ -414,19 +431,21 @@ export default function RegistrosAntiguos({ isEditable }) {
 
               </Grid>
 
-              <Divider sx={{ my: 5 }} />
+              <Divider sx={{ my: 4 }} />
 
-
-              <Grid container spacing={12}>
-
-                <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
-                <DigitalizarDemanda onFileSelect={handleFileSelect} />
+              <Grid container spacing={2} alignItems="center">
+                <Grid item xs={12} sm={3}>
+                  <Typography fontWeight="bold">Cargar Archivo del Expediente: </Typography>
+                </Grid>
+                <Grid item xs={12} sm={9}>
+                  <DigitalizarDemanda onFileSelect={handleFileSelect} />
+                </Grid>
               </Grid>
-            </Grid>) : (<Grid></Grid>)}
+            </Box>
+            </>) : null}
 
           </form>
         </>
-      </Box>
     </>
   );
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Box, Grid, TextField, Typography  } from "@mui/material";
+import { Box, Grid, TextField, Typography, Divider  } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSnackbar,
@@ -209,31 +209,41 @@ function FormularioExhortos() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Grid container>
+      <Box sx={{ width: '100%' }}>
         <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
-        <Grid className="box-sombra">
+        <Box sx={{ mb: 2, px: 1 }}>
           <Breadcrumbs className="title2" mode="title" />
-          <Box sx={{ p: 3, mx: "auto" }}>
-            <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <CamposExhorto
-                  formData={formData}
-                  handleTipoExhortoChange={handleTipoExhortoChange}
-                  handleChange={handleChange}
-                  tiposExhortos={tiposExhortos}
-                  errors={errors}
-                  touched={touched}
-                />
+        </Box>
 
-              </Grid>
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            Información del Exhorto
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <CamposExhorto
+                formData={formData}
+                handleTipoExhortoChange={handleTipoExhortoChange}
+                handleChange={handleChange}
+                tiposExhortos={tiposExhortos}
+                errors={errors}
+                touched={touched}
+              />
+            </Grid>
+          </Grid>
+        </Box>
 
-              <Grid item xs={12}>
-
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={1} mt={2}>
-                    <Typography>Anexos: </Typography>
-                  </Grid>
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            Anexos del Exhorto
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
+          <Grid container spacing={2} alignItems="center">
+            <Grid item xs={12} sm={2} sx={{ mt: 1 }}>
+              <Typography fontWeight="bold">Lista de Anexos: </Typography>
+            </Grid>
 
                   <Anexo
                     anexos={formData.anexos}
@@ -247,33 +257,32 @@ function FormularioExhortos() {
                     isEditable={false}
                   />
 
-                  { formData.anexos.length > 0 && (
-                    <Grid item xs >
-                      <p>Anexos precargados:</p>
-                      {previewAnexos.map((item, index) => (
-                        <TextField
-                          sx={{ mt: 2 }}
-                          label={`Anexo ${index + 1}`}
-                          fullWidth
-                          InputProps={{
-                            readOnly: true,
-                          }}
-                          value={item}
-                        />
-                      ))}
-
+                  { formData.anexos.length > 0 && previewAnexos.length > 0 && (
+                    <Grid item xs={12} sx={{ mt: 2 }}>
+                      <Divider sx={{ mb: 2 }} />
+                      <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                        Anexos precargados:
+                      </Typography>
+                      <Grid container spacing={2}>
+                        {previewAnexos.map((item, index) => (
+                          <Grid item xs={12} sm={6} md={4} key={index}>
+                            <TextField
+                              label={`Anexo ${index + 1}`}
+                              fullWidth
+                              InputProps={{ readOnly: true }}
+                              value={item}
+                              variant="filled"
+                            />
+                          </Grid>
+                        ))}
+                      </Grid>
                     </Grid>
                   )}
 
 
-                </Grid>
-
-
-              </Grid>
-            </Grid>
-          </Box>
-        </Grid>
-      </Grid>
+          </Grid>
+        </Box>
+      </Box>
 
       <ConfirmationModal
         open={modalOpen && !isEditAnexos}

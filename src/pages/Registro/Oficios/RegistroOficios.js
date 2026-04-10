@@ -1,9 +1,9 @@
-import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
+import { onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { fetchAllInstituciones } from "shared/services/institucionService";
 import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -98,10 +98,10 @@ const RegistroOficios = () => {
 
     const loadInstituciones = async () => {
         try {
-            
+
             let instituciones = await fetchAllInstituciones();
             console.log(instituciones);
-            
+
             setInstituciones(instituciones);
 
         } catch (error) {
@@ -111,6 +111,7 @@ const RegistroOficios = () => {
     };
 
     const handleToggleChange = useCallback((event, newAlignment) => {
+
         if (newAlignment) {
             setFormData({
                 ...formdata,
@@ -170,7 +171,7 @@ const RegistroOficios = () => {
         item ? navigate('/api/bandeja/expediente', {
             state: {
                 carpetaId: item?.carpetaId,
-                tabnav: 1, 
+                tabnav: 1,
                 from: location.pathname
             }
         }) : navigate('/api/bandeja/oficios');
@@ -274,111 +275,125 @@ const RegistroOficios = () => {
     return (
         <>
             <Acciones accion1={validacionCampos} accion2={handleCerrar} />
-            <Grid container spacing={1} sx={{ marginTop: 2 }} className="box-sombra">
 
-                <Grid item xs={12} sm={12} mb={2}>
-                    <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}
-                    >
-                        {juzgados.length < 2 && (
-                            <FormLabel component="legend"><h2 >Tipo de oficio:</h2></FormLabel>
-                        )}
-                        <ToggleButtonGroup
-                            color="primary"
-                            value={formdata.tipoOficio}
-                            exclusive
-                            onChange={handleToggleChange}
-                            aria-label="Tipo de oficio"
-                        >
+            <Box className="card-form" sx={{ mt: 2 }}>
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Creación de oficios
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Grid container spacing={2}>
+
+                    <Grid item xs={12} sm={12} mb={2}>
+                        <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}>
                             {juzgados.length < 2 && (
-                                <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
+                                <FormLabel component="legend" sx={{ mb: 1 }}>
+                                    <Typography variant="body1" fontWeight="bold">Tipo de oficio:</Typography>
+                                </FormLabel>
                             )}
-                            {!item && (
-                                <ToggleButton value="administrativo">Administrativo</ToggleButton>
-                            )
-                            }
-
-                        </ToggleButtonGroup>
-                        {errors.tipoOficio && <FormHelperText>{errors.tipoOficio}</FormHelperText>}
-                    </FormControl>
-                </Grid>
-
-                {formdata.tipoOficio === "jurisdiccional" && (
-                    <>
-                        <Grid item xs={12} sm={4}>
-                            <TextField
-                                label="Número de expediente"
-                                variant="outlined"
-                                name="numeroExpediente"
-                                value={formdata.numeroExpediente}
-                                onChange={handleInputChange}
-                                disabled={formdata.tipoOficio === "administrativo" || item}
-                                fullWidth
-                                error={!!errors.numeroExpediente}
-                                helperText={errors.numeroExpediente}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={4}>
-                            <TextField
-                                label="Año de expediente"
-                                variant="outlined"
-                                name="anioExpediente"
-                                inputProps={{
-                                    maxLength: 4,
-                                }}
-                                value={formdata.anioExpediente}
-                                onChange={handleInputChange}
-                                disabled={formdata.tipoOficio === "administrativo" || item}
-                                fullWidth
-                                error={!!errors.anioExpediente}
-                                helperText={errors.anioExpediente}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={4}>
-                            <Autocomplete
-                                options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-                                getOptionLabel={(option) => option.nombre}
-                                groupBy={(option) => option.materia}
-                                value={formdata?.juzgado || null}
-                                onChange={handleJuzgadoChange}
-                                disabled={juzgados.length === 1}
-                                renderInput={(params) => (
-                                    <TextField
-                                        {...params}
-                                        label="Juzgado"
-                                        variant="outlined"
-                                        error={!!errors.juzgado}
-                                        helperText={errors.juzgado}
-                                    />
-                                )}
-                            />
-                        </Grid>
-
-
-                        <Grid item xs={12} mb={4}>
-                            <Button
-                                className='button-validation'
-                                variant="contained"
+                            <ToggleButtonGroup
                                 color="primary"
-                                onClick={handleValidate}
-                                disabled={item}
+                                value={formdata.tipoOficio}
+                                exclusive
+                                onChange={handleToggleChange}
+                                aria-label="Tipo de oficio"
                             >
-                                Validar
-                            </Button>
-                        </Grid>
-                    </>
-                )}
+                                {juzgados.length < 2 && (
+                                    <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
+                                )}
+                                {!item && (
+                                    <ToggleButton value="administrativo">Administrativo</ToggleButton>
+                                )
+                                }
 
-                {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && Object.keys(carpeta).length > 0)) && (
+                            </ToggleButtonGroup>
+                            {errors.tipoOficio && <FormHelperText>{errors.tipoOficio}</FormHelperText>}
+                        </FormControl>
+                    </Grid>
 
-                    <>
+                    {formdata.tipoOficio === "jurisdiccional" && (
+                        <>
+                            <Grid item xs={12} sm={4}>
+                                <TextField
+                                    label="Número de expediente"
+                                    variant="outlined"
+                                    name="numeroExpediente"
+                                    value={formdata.numeroExpediente}
+                                    onChange={handleInputChange}
+                                    disabled={formdata.tipoOficio === "administrativo" || item}
+                                    fullWidth
+                                    error={!!errors.numeroExpediente}
+                                    helperText={errors.numeroExpediente}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={4}>
+                                <TextField
+                                    label="Año de expediente"
+                                    variant="outlined"
+                                    name="anioExpediente"
+                                    inputProps={{
+                                        maxLength: 4,
+                                    }}
+                                    value={formdata.anioExpediente}
+                                    onChange={handleInputChange}
+                                    disabled={formdata.tipoOficio === "administrativo" || item}
+                                    fullWidth
+                                    error={!!errors.anioExpediente}
+                                    helperText={errors.anioExpediente}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Autocomplete
+                                    options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+                                    getOptionLabel={(option) => option.nombre}
+                                    groupBy={(option) => option.materia}
+                                    value={formdata?.juzgado || null}
+                                    onChange={handleJuzgadoChange}
+                                    disabled={juzgados.length === 1}
+                                    renderInput={(params) => (
+                                        <TextField
+                                            {...params}
+                                            label="Juzgado"
+                                            variant="outlined"
+                                            error={!!errors.juzgado}
+                                            helperText={errors.juzgado}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+
+                            <Grid item xs={12} mb={4}>
+                                <Button
+                                    className='button-validation'
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleValidate}
+                                    disabled={item}
+                                >
+                                    Validar
+                                </Button>
+                            </Grid>
+                        </>
+                    )}
+
+                </Grid>
+            </Box>
+
+            {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && Object.keys(carpeta).length > 0)) && (
+                <Box className="card-form">
+                    <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                        Destino y Contenido del Oficio
+                    </Typography>
+                    <Divider sx={{ mb: 3 }} />
+                    <Grid container spacing={2}>
                         <Grid item xs={12} sm={8}>
                             <Autocomplete
                                 options={
                                     [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                                         (option, index, self) =>
-                                            index === self.findIndex((o) => o.id === option.id) 
+                                            index === self.findIndex((o) => o.id === option.id)
                                     )
                                 }
                                 getOptionLabel={(option) => option.nombre}
@@ -397,7 +412,7 @@ const RegistroOficios = () => {
                                     const filtered = options.filter((option) =>
                                         option.nombre.toLowerCase().includes(state.inputValue.toLowerCase())
                                     );
-                                    
+
                                     if (!filtered.some((option) => option.id === 'otra')) {
                                         filtered.unshift({ id: 'otra', nombre: 'Registrar nueva' });
                                     }
@@ -451,12 +466,9 @@ const RegistroOficios = () => {
                                 inputProps={{ maxLength: 150 }}
                             />
                         </Grid>
-
-
-                    </>
-                )}
-
-            </Grid>
+                    </Grid>
+                </Box>
+            )}
 
             {  /*  Seccion de modales */}
             <ConfirmationDialog
@@ -467,14 +479,14 @@ const RegistroOficios = () => {
                 title="Agregar institución"
                 message={
                     <FormInstitucion
-                       
+
                         onCancel={async () => {
                             await loadInstituciones();
                             setModalOpenInstitucion(false);
 
                         }
                         }
-                        activeTitle = {false}
+                        activeTitle={false}
                         ref={(el) => { references.current = el; }}
                     />
                 }

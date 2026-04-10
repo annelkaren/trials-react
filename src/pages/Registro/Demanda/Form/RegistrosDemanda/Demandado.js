@@ -30,7 +30,7 @@ const Demandado = ({
       <Grid ml={7} item xs={10}>
         {demandadoTab === 0 && (
           <Grid container spacing={2}>
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Nombre(s)"
                 name="nombreDemandado"
@@ -47,7 +47,7 @@ const Demandado = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido paterno"
                 name="apellidoPaternoDemandado"
@@ -64,7 +64,7 @@ const Demandado = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido materno"
                 name="apellidoMaternoDemandado"
