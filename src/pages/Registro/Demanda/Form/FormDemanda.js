@@ -27,7 +27,9 @@ export default function FormDemanda({
   onSave,
   setSaveLocalStorage,
   setCerrarFuncion,
-  tipoDemandaSeleccionada
+  tipoDemandaSeleccionada,
+  isPreviewDemanda: isPreviewDemandaProp,
+  setIsPreviewDemanda: setIsPreviewDemandaProp
 }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -39,7 +41,11 @@ export default function FormDemanda({
   const [modalOpen, setModalOpen] = useState(false);
   const [razonEdicion, setRazonEdicion] = useState("");
   const [isEditAnexos, setIsEditAnexos] = useState(false);
-  const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
+  const [isPreviewDemanda, setIsPreviewDemandaLocal] = useState(false);
+
+  // Usar el valor del padre si está disponible
+  const effectiveIsPreview = isPreviewDemandaProp !== undefined ? isPreviewDemandaProp : isPreviewDemanda;
+  const effectiveSetIsPreview = setIsPreviewDemandaProp || setIsPreviewDemandaLocal;
 
   const [actorFisica, setActorFisica] = useState(initialActorFisica);
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
@@ -259,14 +265,14 @@ export default function FormDemanda({
     if (!validateAnexos(showSnackbar)) return;
 
     setIsEditAnexos(false);
-    setIsPreviewDemanda(true);
+    effectiveSetIsPreview(true);
     setModalOpen(true);
   };
 
   const handleSubmitEdicion = () => {
     if (!validateForm()) return;
 
-    setIsPreviewDemanda(true);
+    effectiveSetIsPreview(true);
     setIsEditAnexos(true);
     setModalOpen(true);
   };
@@ -349,7 +355,7 @@ export default function FormDemanda({
 
               <Grid item xs={12} sm={6}>
                 <ToggleButtonGroup
-                  disabled={isPreviewDemanda}
+                  disabled={effectiveIsPreview}
                   value={actorTab}
                   color="primary"
                   exclusive
@@ -380,7 +386,7 @@ export default function FormDemanda({
               setActorFisica={setActorFisica}
               setActorMoral={setActorMoral}
               errors={errors}
-              isEditable={isEditable || isPreviewDemanda}
+              isEditable={isEditable || effectiveIsPreview}
             />
           </Box>
 
@@ -397,7 +403,7 @@ export default function FormDemanda({
 
               <Grid item xs={12} sm={6}>
                 <ToggleButtonGroup
-                  disabled={isPreviewDemanda}
+                  disabled={effectiveIsPreview}
                   value={demandadoTab}
                   color="primary"
                   exclusive
@@ -427,7 +433,7 @@ export default function FormDemanda({
               setDemandadoFisica={setDemandadoFisica}
               setDemandadoMoral={setDemandadoMoral}
               errors={errors}
-              isEditable={isEditable || isPreviewDemanda}
+              isEditable={isEditable || effectiveIsPreview}
             />
           </Box>
 
@@ -449,7 +455,7 @@ export default function FormDemanda({
                     multiline
                     placeholder="Motivo edición"
                     fullWidth
-                    disabled={isPreviewDemanda}
+                    disabled={effectiveIsPreview}
                     variant="outlined"
                     value={razonEdicion}
                     onChange={(e) => {
@@ -496,7 +502,7 @@ export default function FormDemanda({
                 handleAddAnexo={handleAddAnexo}
                 anexosErrors={anexosErrors}
                 anexoRefs={anexoRefs}
-                isPreviewDemanda={isPreviewDemanda}
+                isPreviewDemanda={effectiveIsPreview}
                 handlePreviewAnexos={handlePreviewAnexos}
                 isEditable={isEditable}
               />
@@ -541,7 +547,7 @@ export default function FormDemanda({
 
       <ConfirmationModal
         open={modalOpen && !isEditAnexos}
-        onClose={() => { setModalOpen(false); setIsPreviewDemanda(false); }}
+        onClose={() => { setModalOpen(false); effectiveSetIsPreview(false); }}
         onConfirm={handleConfirm}
         title="¿Generar demanda?"
         message="Se registrará la demanda en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer."

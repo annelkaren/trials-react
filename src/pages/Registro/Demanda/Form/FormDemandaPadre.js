@@ -28,9 +28,10 @@ export default function FormDemandaPadre() {
   const [tipoDemandaSeleccionada, setTipoDemandaSeleccionada] = useState(null);
   const [tiposDemandas, setTiposDemandas] = useState([]);
   const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(false);
-  const [guardarFuncion, setGuardarFuncion] = useState(() => () => {});
-  const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => () => {});
-  const [cerrarFuncion, setCerrarFuncion] = useState(() => () => {});
+  const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
+  const [guardarFuncion, setGuardarFuncion] = useState(() => () => { });
+  const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => () => { });
+  const [cerrarFuncion, setCerrarFuncion] = useState(() => () => { });
 
   const juicioIdFromRoute = location.state?.juicioId;
 
@@ -122,6 +123,8 @@ export default function FormDemandaPadre() {
         setSaveLocalStorage={setSaveLocalStorage}
         setCerrarFuncion={setCerrarFuncion}
         tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+        isPreviewDemanda={isPreviewDemanda}
+        setIsPreviewDemanda={setIsPreviewDemanda}
       />
     );
 
@@ -133,6 +136,8 @@ export default function FormDemandaPadre() {
         setSaveLocalStorage={setSaveLocalStorage}
         setCerrarFuncion={setCerrarFuncion}
         tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+        isPreviewDemanda={isPreviewDemanda}
+        setIsPreviewDemanda={setIsPreviewDemanda}
       />
     );
 
@@ -171,39 +176,61 @@ export default function FormDemandaPadre() {
     <>
       <Acciones accion1={handleButtonClick} accion2={handleButtonClickClose} />
 
-      <Box className="card-form">
-        <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+      <Box
+        className="card-form"
+        sx={{
+          mb: 3,
+          pb: 2,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+        }}
+      >
+        <Typography
+          variant="subtitle1"
+          sx={{
+            fontWeight: 500,
+            color: 'text.secondary',
+            mb: 1.5,
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+            fontSize: '0.75rem',
+          }}
+        >
           Tipo de demanda
         </Typography>
-        <Divider sx={{ mb: 3 }} />
         <Grid container spacing={2} alignItems="center">
-          <Grid item xs={10} sm={8} md={6}>
+          <Grid item xs={10} sm={8} md={5}>
             <Autocomplete
               options={tiposDemandasOrdenados}
               getOptionLabel={(option) => option.nombreJuicio || ""}
               groupBy={(option) => option.nombreMateria}
               value={tipoDemandaSeleccionada}
               onChange={handleChangeTipoDemanda}
-              disabled={enableChangeTipoDemanda}
+              disabled={!enableChangeTipoDemanda || isPreviewDemanda}
               disableClearable
+              size="small"
               renderInput={(params) => (
                 <TextField {...params} label="Tipo de juicio" variant="outlined" />
               )}
             />
           </Grid>
-          <Grid item xs={2} sm={4} md={2}>
-            <Tooltip title={enableChangeTipoDemanda ? "Cambiar tipo de demanda" : "Bloquear selección"}>
+          <Grid item xs={2} sm={4} md={1}>
+            <Tooltip title={isPreviewDemanda ? "No se puede cambiar en vista previa" : !enableChangeTipoDemanda ? "Permitir cambiar tipo de demanda" : "Bloquear selección"}>
               <Button
                 aria-label="Cambiar tipo de demanda"
                 onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}
+                size="small"
+                disabled={isPreviewDemanda}
               >
-                <EditIcon />
+                <EditIcon fontSize="small" />
               </Button>
             </Tooltip>
           </Grid>
-          {!enableChangeTipoDemanda && (
+          {enableChangeTipoDemanda && !isPreviewDemanda && (
             <Grid item xs={12}>
-              <Alert severity="warning" sx={{ mt: 1 }}>
+              <Alert severity="warning" sx={{ mt: 1 }} variant="standard">
                 Cambiar el tipo de demanda puede borrar los datos ya ingresados.
               </Alert>
             </Grid>

@@ -170,7 +170,7 @@ export default function FormApelacion({
         {/* Documentos de soporte */}
         <Box className="card-form">
           <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
-            Documentos de soporte
+            Anexos
           </Typography>
           <Divider sx={{ mb: 3 }} />
           <Grid container spacing={2}>

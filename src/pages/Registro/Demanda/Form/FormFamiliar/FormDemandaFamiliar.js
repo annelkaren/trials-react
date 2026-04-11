@@ -23,7 +23,9 @@ export default function FormDemandaFamiliar({
   juicioId,
   setSaveLocalStorage,
   setCerrarFuncion,
-  tipoDemandaSeleccionada
+  tipoDemandaSeleccionada,
+  isPreviewDemanda: isPreviewDemandaProp,
+  setIsPreviewDemanda: setIsPreviewDemandaProp
 }) {
 
   const navigate = useNavigate();
@@ -36,7 +38,10 @@ export default function FormDemandaFamiliar({
   const [errors, setErrors] = useState({});
   const { showSnackbar } = useSnackbar();
   const [motivoEdicion, setMotivoEdicion] = useState("");
-  const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
+  const [isPreviewDemanda, setIsPreviewDemandaLocal] = useState(false);
+
+  const effectiveIsPreview = isPreviewDemandaProp !== undefined ? isPreviewDemandaProp : isPreviewDemanda;
+  const effectiveSetIsPreview = setIsPreviewDemandaProp || setIsPreviewDemandaLocal;
   const [nuevoDocumento, setNuevoDocumento] = useState({
     actor: {
       nombre: data?.actor.nombre || "",
@@ -285,7 +290,7 @@ export default function FormDemandaFamiliar({
     } catch (error) {
       showSnackbar(error.response.data[0].message, 'error');
     }
-    setIsPreviewDemanda(false);
+    effectiveSetIsPreview(false);
     localStorage.removeItem('formDemanda');
     setModalOpen(false);
 
@@ -311,7 +316,7 @@ export default function FormDemandaFamiliar({
         setTabValue(3);
         return;
       }
-      setIsPreviewDemanda(true);
+      effectiveSetIsPreview(true);
       setModalOpen(true);
     }
   }
@@ -328,10 +333,10 @@ export default function FormDemandaFamiliar({
         ultimoDomicilioFamiliar: domicilioGeneralSeleccionado === '1'
           ? value
           : domicilioGeneralSeleccionado === '2'
-          ? value
-          : domicilioGeneralSeleccionado === '3'
-          ? ""
-          : ""
+            ? value
+            : domicilioGeneralSeleccionado === '3'
+              ? ""
+              : ""
       }));
 
     }
@@ -365,7 +370,7 @@ export default function FormDemandaFamiliar({
       }
 
       let updatedErrors = {};
-      const noopSnackbar = () => {};
+      const noopSnackbar = () => { };
 
       if (name === 'actor.curp' || name === 'demandado.curp') {
         updatedErrors = validateFields(
@@ -384,7 +389,7 @@ export default function FormDemandaFamiliar({
 
   const handleChangeDomicilioGeneral = (e) => {
 
-    
+
     let value = e.target.value;
 
     setGeneralDomicilioSeleccionado(value);
@@ -393,10 +398,10 @@ export default function FormDemandaFamiliar({
       ultimoDomicilioFamiliar: value === '1'
         ? prevState.actor.domicilio
         : value === '2'
-        ? prevState.demandado.domicilio
-        : value === '3'
-        ? ""
-        : ""
+          ? prevState.demandado.domicilio
+          : value === '3'
+            ? ""
+            : ""
     }));
 
   }
@@ -529,14 +534,14 @@ export default function FormDemandaFamiliar({
                   prefix="actor"
                   errors={errors}
                   formatPhoneCelNumbers={formatPhoneCelNumbers}
-                  isEditable={isPreviewDemanda}
+                  isEditable={effectiveIsPreview}
                 />
 
                 <Grid item xs={12}>
                   <FormControlLabel
                     control={
                       <Checkbox
-                        disabled={data || isPreviewDemanda ? true : false}
+                        disabled={data || effectiveIsPreview ? true : false}
                         checked={nuevoDocumento.general.tieneAbogado === 1}
                         onChange={(e) =>
                           setNuevoDocumento((prevState) => ({
@@ -560,7 +565,7 @@ export default function FormDemandaFamiliar({
                       <TextField
                         label="Nombre del abogado"
                         name="general.nombreAbogado"
-                        InputProps={{ readOnly: isPreviewDemanda }}
+                        InputProps={{ readOnly: effectiveIsPreview }}
                         fullWidth
                         value={nuevoDocumento.general.nombreAbogado}
                         onChange={handleInputChange}
@@ -573,7 +578,7 @@ export default function FormDemandaFamiliar({
                       <TextField
                         label="Cédula profesional"
                         name="general.cedulaAbogado"
-                        InputProps={{ readOnly: isPreviewDemanda }}
+                        InputProps={{ readOnly: effectiveIsPreview }}
                         fullWidth
                         value={nuevoDocumento.general.cedulaAbogado}
                         onChange={handleInputChange}
@@ -588,7 +593,7 @@ export default function FormDemandaFamiliar({
                         name="general.correoAbogado"
                         fullWidth
                         value={nuevoDocumento.general.correoAbogado}
-                        InputProps={{ readOnly: isPreviewDemanda }}
+                        InputProps={{ readOnly: effectiveIsPreview }}
                         onChange={handleInputChange}
                         error={!!errors["general.correoAbogado"]}
                         helperText={errors["general.correoAbogado"] || ''}
@@ -604,7 +609,7 @@ export default function FormDemandaFamiliar({
                 data={nuevoDocumento.demandado}
                 handleInputChange={handleInputChange}
                 prefix="demandado"
-                isEditable={isPreviewDemanda}
+                isEditable={effectiveIsPreview}
                 errors={errors}
                 formatPhoneCelNumbers={formatPhoneCelNumbers}
               />
@@ -631,7 +636,7 @@ export default function FormDemandaFamiliar({
                           id={juzgado.id}
                           label={juzgado.nombre}
                           onDelete={() => {
-                            if (!isPreviewDemanda) {
+                            if (!effectiveIsPreview) {
                               handleDeleteTiposJuiciosGenerales(juzgado);
                             }
                           }}
@@ -658,7 +663,7 @@ export default function FormDemandaFamiliar({
                     <Select
                       labelId="select-juzgado-label"
                       value={juzgado}
-                      readOnly={isPreviewDemanda}
+                      readOnly={effectiveIsPreview}
                       onChange={handleJuzgadoChange}
                       label="Juzgado"
                       fullWidth
@@ -696,15 +701,15 @@ export default function FormDemandaFamiliar({
                   </Typography>
                   <RadioGroup
                     onChange={(item) => {
-                      if (!isPreviewDemanda) {
+                      if (!effectiveIsPreview) {
                         handleChangeDomicilioGeneral(item);
                       }
                     }}
                     value={domicilioGeneralSeleccionado}
                   >
-                    <FormControlLabel key={1} value="1" readOnly={isPreviewDemanda} control={<Radio />} label="Mismo que el domicilio del actor" />
-                    <FormControlLabel key={2} value="2" readOnly={isPreviewDemanda} control={<Radio />} label="Mismo que el domicilio del demandado" />
-                    <FormControlLabel key={3} value="3" readOnly={isPreviewDemanda} control={<Radio />} label="Otro domicilio" />
+                    <FormControlLabel key={1} value="1" readOnly={effectiveIsPreview} control={<Radio />} label="Mismo que el domicilio del actor" />
+                    <FormControlLabel key={2} value="2" readOnly={effectiveIsPreview} control={<Radio />} label="Mismo que el domicilio del demandado" />
+                    <FormControlLabel key={3} value="3" readOnly={effectiveIsPreview} control={<Radio />} label="Otro domicilio" />
                   </RadioGroup>
 
                   <TextField
@@ -714,7 +719,7 @@ export default function FormDemandaFamiliar({
                     fullWidth
                     value={nuevoDocumento.ultimoDomicilioFamiliar}
                     InputProps={{
-                      readOnly: (domicilioGeneralSeleccionado !== '3' && isPreviewDemanda) || isPreviewDemanda,
+                      readOnly: (domicilioGeneralSeleccionado !== '3' && effectiveIsPreview) || effectiveIsPreview,
                     }}
                     error={!!errors["ultimoDomicilioFamiliar"]}
                     helperText={errors["ultimoDomicilioFamiliar"] || ''}
@@ -728,7 +733,7 @@ export default function FormDemandaFamiliar({
                       onChange={handleInputChange}
                       fullWidth
                       value={nuevoDocumento.domicilioAcreedor}
-                      disabled={data || isPreviewDemanda}
+                      disabled={data || effectiveIsPreview}
                       error={!!errors["domicilioAcreedor"]}
                       helperText={errors["domicilioAcreedor"] || ''}
                     />
@@ -744,7 +749,7 @@ export default function FormDemandaFamiliar({
                     <Grid item xs={12}>
                       <TextField
                         label="Motivo de edición"
-                        disabled={isPreviewDemanda}
+                        disabled={effectiveIsPreview}
                         name="motivoEdicion"
                         onChange={(e) => { setMotivoEdicion(e.target.value); }}
                         fullWidth
@@ -766,7 +771,7 @@ export default function FormDemandaFamiliar({
                   handleAddAnexo={handleAddAnexo}
                   anexosErrors={anexosErrors}
                   anexoRefs={anexoRefs}
-                  isPreviewDemanda={isPreviewDemanda}
+                  isPreviewDemanda={effectiveIsPreview}
                   handlePreviewAnexos={handlePreviewAnexos}
                   isEditable={false}
                 />
@@ -806,7 +811,7 @@ export default function FormDemandaFamiliar({
 
       <ConfirmationModal
         open={modalOpen}
-        onClose={() => { setModalOpen(false); setIsPreviewDemanda(false); }}
+        onClose={() => { setModalOpen(false); effectiveSetIsPreview(false); }}
         onConfirm={handleButtonSave}
         title="¿Generar demanda?"
         message="Se registrará la demanda en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer."
