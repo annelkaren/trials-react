@@ -1,10 +1,11 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import {
   TextField, Divider, Typography, Grid,
   Box, Card, List, ListItemButton, ListItemIcon, ListItemText, Checkbox,
 } from "@mui/material";
 import { onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
 import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
+import { useAnexos } from "hooks/useAnexos";
 
 export default function FormApelacion({
   carpeta,
@@ -20,42 +21,15 @@ export default function FormApelacion({
   anexos,
   setAnexos
 }) {
-
-  const anexoRefs = useRef([]);
-  const [anexosErrors, setAnexosErrors] = useState([]);
-  const [previewAnexos, setPreviewAnexos] = useState([]);
-
-  const [isButtonClicked, setIsButtonClicked] = useState(false);
-  const handleAddAnexo = () => {
-    if (anexos.length === 0) {
-      setAnexos([...anexos, ""]);
-
-      setTimeout(() => {
-        const lastAnexoRef = anexoRefs.current[anexos.length];
-        if (lastAnexoRef) lastAnexoRef.focus();
-      }, 0);
-    }
-
-  };
-
-  const handleAnexoChange = (index, value) => {
-    const newValue = value;
-    const newAnexos = [...anexos];
-    newAnexos[index] = newValue;
-    setAnexos(newAnexos);
-
-    const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-    setAnexosErrors(newAnexosErrors);
-
-
-  };
-
-  const handleRemoveAnexo = (index) => {
-    const newAnexos = anexos.filter((_, i) => i !== index);
-    setAnexos(newAnexos);
-    setPreviewAnexos(newAnexos);
-  };
+  const {
+    anexosErrors,
+    previewAnexos,
+    anexoRefs,
+    handleAnexoChange,
+    handleAddAnexo,
+    handleRemoveAnexo,
+    handlePreviewAnexos,
+  } = useAnexos(anexos, setAnexos);
 
   const handleActorCheckboxChange = (id) => {
     setSelectedActorCheckboxes((prev) =>
@@ -94,139 +68,147 @@ export default function FormApelacion({
   const isActorSelected = selectedActorCheckboxes.length > 0;
   const isDemandadoSelected = selectedDemandadoCheckboxes.length > 0;
 
-
-  const handlePreviewAnexos = () => {
-    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
-    setPreviewAnexos(prevAnexos);
-
-  }
-
   return (
     <div>
       <form>
-        <Grid container spacing={1} sx={{ marginTop: 2 }} className="box-sombra">
-          <Grid item xs={12} sm={6} md={2}>
-            <Typography>Actor: </Typography>
+        {/* Referencia del expediente */}
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            Datos del Expediente
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
+          <Grid container spacing={1}>
+            <Grid item xs={12} sm={6} md={2}>
+              <Typography fontWeight="bold">Actor</Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} md={10}>
+              <Typography sx={{ color: "var(--color-text-secondary)" }}>{carpeta.actor}</Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} md={2}>
+              <Typography fontWeight="bold">Demandado</Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} md={10}>
+              <Typography sx={{ color: "var(--color-text-secondary)" }}>{carpeta.demandado || ''}</Typography>
+            </Grid>
           </Grid>
-          <Grid item xs={12} sm={6} md={10}>
-            <Typography style={{ color: 'gray' }}>{carpeta.actor}</Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={2}>
-            <Typography >Demandado: </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={10}>
-            <Typography style={{ color: 'gray' }}>{carpeta.demandado || ''}</Typography>
-          </Grid>
-        </Grid>
-
-        <Box sx={{ marginTop: 2, marginBottom: 2 }}>
-          <Divider />
         </Box>
 
-        <Grid container spacing={2} sx={{ mt: 4 }}>
-          <Grid item xs={6}>
-            <Card>
-              <Typography sx={{ padding: 2 }}>Actores</Typography>
-              <List dense component="div" role="list">
-                {actores.map((actor) => (
-                  <ListItemButton key={actor.tiposPartesId}>
-                    <ListItemIcon>
-                      <Checkbox
-                        checked={selectedActorCheckboxes.includes(actor.tiposPartesId)}
-                        tabIndex={-1}
-                        disableRipple
-                        onChange={() => handleActorCheckboxChange(actor.tiposPartesId)}
-                        disabled={isDemandadoSelected}
-                      />
-                    </ListItemIcon>
-                    <ListItemText primary={`${actor.nombre} ${actor.apellidoPaterno || ''} ${actor.apellidoMaterno || ''}`.trim()} />
-                  </ListItemButton>
-                ))}
-              </List>
-            </Card>
-          </Grid>
+        {/* ¿Quién interpone la apelación? */}
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            ¿Quién interpone la apelación?
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
 
-          <Grid item xs={6}>
-            <Card>
-              <Typography sx={{ padding: 2 }}>Demandados</Typography>
-              <List dense component="div" role="list">
-                {demandados.map((demandado) => (
-                  <ListItemButton key={demandado.tiposPartesId}>
-                    <ListItemIcon>
-                      <Checkbox
-                        checked={selectedDemandadoCheckboxes.includes(demandado.tiposPartesId)}
-                        tabIndex={-1}
-                        disableRipple
-                        onChange={() => handleDemandadoCheckboxChange(demandado.tiposPartesId)}
-                        disabled={isActorSelected}
-                      />
-                    </ListItemIcon>
-                    <ListItemText primary={`${demandado.nombre} ${demandado.apellidoPaterno || ''} ${demandado.apellidoMaterno || ''}`.trim()} />
-                  </ListItemButton>
-                ))}
-              </List>
-            </Card>
-          </Grid>
-        </Grid>
-
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Otro nombre actor"
-              fullWidth
-              value={otroNombreActor}
-              onChange={handleOtroNombreActorChange}
-              disabled={isDemandadoSelected || otroNombreDemandado}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              label="Otro nombre demandado"
-              fullWidth
-              value={otroNombreDemandado}
-              onChange={handleOtroNombreDemandadoChange}
-              disabled={isActorSelected || otroNombreActor}
-            />
-          </Grid>
-        </Grid>
-
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-          <Grid item xs={12} sm={1} mt={2}>
-            <Typography>Anexos: </Typography>
-          </Grid>
-
-          <Anexo
-            anexos={anexos}
-            handleAnexoChange={handleAnexoChange}
-            handleRemoveAnexo={handleRemoveAnexo}
-            handleAddAnexo={handleAddAnexo}
-            anexosErrors={anexosErrors}
-            anexoRefs={anexoRefs}
-            isPreviewDemanda={false}
-            handlePreviewAnexos={handlePreviewAnexos}
-            isEditable={true}
-          />
-
-          {anexos.length > 0 && (
-            <Grid item xs >
-              <p>Anexos precargados:</p>
-              {previewAnexos.map((item, index) => (
-                <TextField
-                  sx={{ mt: 2 }}
-                  label={`Anexo ${index + 1}`}
-                  fullWidth
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  value={item}
-                />
-              ))}
-
+          <Grid container spacing={2}>
+            {/* Columna Actor */}
+            <Grid item xs={12} sm={6}>
+              <Card>
+                <Typography sx={{ padding: 2, fontWeight: 'bold' }}>Actores</Typography>
+                <List dense component="div" role="list">
+                  {actores.map((actor) => (
+                    <ListItemButton key={actor.tiposPartesId}>
+                      <ListItemIcon>
+                        <Checkbox
+                          checked={selectedActorCheckboxes.includes(actor.tiposPartesId)}
+                          tabIndex={-1}
+                          disableRipple
+                          onChange={() => handleActorCheckboxChange(actor.tiposPartesId)}
+                          disabled={isDemandadoSelected}
+                        />
+                      </ListItemIcon>
+                      <ListItemText primary={`${actor.nombre} ${actor.apellidoPaterno || ''} ${actor.apellidoMaterno || ''}`.trim()} />
+                    </ListItemButton>
+                  ))}
+                </List>
+              </Card>
+              <TextField
+                label="Otro nombre actor"
+                fullWidth
+                sx={{ mt: 2 }}
+                value={otroNombreActor}
+                onChange={handleOtroNombreActorChange}
+                disabled={isDemandadoSelected || otroNombreDemandado}
+                helperText="Si ninguno de la lista aplica, escribe el nombre aquí."
+              />
             </Grid>
-          )}
 
+            {/* Columna Demandado */}
+            <Grid item xs={12} sm={6}>
+              <Card>
+                <Typography sx={{ padding: 2, fontWeight: 'bold' }}>Demandados</Typography>
+                <List dense component="div" role="list">
+                  {demandados.map((demandado) => (
+                    <ListItemButton key={demandado.tiposPartesId}>
+                      <ListItemIcon>
+                        <Checkbox
+                          checked={selectedDemandadoCheckboxes.includes(demandado.tiposPartesId)}
+                          tabIndex={-1}
+                          disableRipple
+                          onChange={() => handleDemandadoCheckboxChange(demandado.tiposPartesId)}
+                          disabled={isActorSelected}
+                        />
+                      </ListItemIcon>
+                      <ListItemText primary={`${demandado.nombre} ${demandado.apellidoPaterno || ''} ${demandado.apellidoMaterno || ''}`.trim()} />
+                    </ListItemButton>
+                  ))}
+                </List>
+              </Card>
+              <TextField
+                label="Otro nombre demandado"
+                fullWidth
+                sx={{ mt: 2 }}
+                value={otroNombreDemandado}
+                onChange={handleOtroNombreDemandadoChange}
+                disabled={isActorSelected || otroNombreActor}
+                helperText="Si ninguno de la lista aplica, escribe el nombre aquí."
+              />
+            </Grid>
+          </Grid>
+        </Box>
 
-        </Grid>
+        {/* Documentos de soporte */}
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            Documentos de soporte
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
+          <Grid container spacing={2}>
+            <Anexo
+              anexos={anexos}
+              handleAnexoChange={handleAnexoChange}
+              handleRemoveAnexo={handleRemoveAnexo}
+              handleAddAnexo={handleAddAnexo}
+              anexosErrors={anexosErrors}
+              anexoRefs={anexoRefs}
+              isPreviewDemanda={false}
+              handlePreviewAnexos={handlePreviewAnexos}
+              isEditable={true}
+            />
+
+            {previewAnexos.length > 0 && (
+              <Grid item xs={12} sx={{ mt: 2 }}>
+                <Divider sx={{ mb: 2 }} />
+                <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                  Vista previa de anexos:
+                </Typography>
+                <Grid container spacing={2}>
+                  {previewAnexos.map((item, index) => (
+                    <Grid item xs={12} sm={6} md={4} key={index}>
+                      <TextField
+                        label={`Anexo ${index + 1}`}
+                        fullWidth
+                        InputProps={{ readOnly: true }}
+                        value={item}
+                        variant="filled"
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+              </Grid>
+            )}
+          </Grid>
+        </Box>
       </form>
     </div>
   );

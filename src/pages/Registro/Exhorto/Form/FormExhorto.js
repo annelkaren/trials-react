@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { Box, Grid, TextField, Typography, Divider  } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -13,6 +13,7 @@ import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
 import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs.js";
 import { downloadPdf } from "shared/Util.js";
 import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo.js";
+import { useAnexos } from "hooks/useAnexos.js";
 
 function FormularioExhortos() {
   const { showSnackbar } = useSnackbar();
@@ -23,9 +24,6 @@ function FormularioExhortos() {
     observaciones: "",
     anexos: [],
   });
-
-  const anexoRefs = useRef([]);
-  const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [errors, setErrors] = useState({
     tipoExhorto: false,
@@ -39,13 +37,25 @@ function FormularioExhortos() {
     observaciones: false,
   });
 
-  const [isEditAnexos, setIsEditAnexos] = useState(false);
-  const [isButtonClicked, setIsButtonClicked] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [previewAnexos, setPreviewAnexos] = useState([]);
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Adaptador: el hook trabaja con estado externo de anexos dentro de formData
+  const setAnexos = (newAnexos) =>
+    setFormData((prev) => ({ ...prev, anexos: newAnexos }));
+
+  const {
+    anexosErrors,
+    previewAnexos,
+    anexoRefs,
+    handleAnexoChange,
+    handleAddAnexo,
+    handleRemoveAnexo,
+    handlePreviewAnexos,
+    validateAnexos,
+  } = useAnexos(formData.anexos, setAnexos);
 
   const tiposExhortos = [
     "Exhorto",
@@ -61,6 +71,15 @@ function FormularioExhortos() {
       ...formData,
       [name]: value,
     });
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    setErrors((prev) => ({
+      ...prev,
+      [name]: !formData[name],
+    }));
   };
 
   const validateForm = () => {
@@ -96,26 +115,14 @@ function FormularioExhortos() {
     const isValid = validateForm();
     if (!isValid) return;
 
-    const newAnexosErrors = formData.anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
-    setAnexosErrors(newAnexosErrors);
-
-    const errors = newAnexosErrors.filter((error) => error !== "");
-    if (errors.length === 1) {
-      const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
-      showSnackbar(errorMessage, "error");
-      return;
-    } else if (errors.length > 0) {
-      const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
-      showSnackbar(errorMessage, "error");
-      return;
-    }
+    if (!validateAnexos(showSnackbar)) return;
 
     setModalOpen(true);
   };
 
   const handleConfirm = async () => {
     try {
-      
+
       const payload = {
         observaciones: formData.observaciones,
         procedencia: formData.procedencia,
@@ -141,54 +148,7 @@ function FormularioExhortos() {
     }
   };
 
-  const handleSubmit = async () => {
-   
-  };
-
-  const handleAnexoChange = (index, value) => {
-
-    const newAnexos = [...formData.anexos];
-    const newValue = value;
-
-    newAnexos[index] = newValue;
-    setFormData({ ...formData, anexos: newAnexos });
-
-    const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-    setAnexosErrors(newAnexosErrors);
-
-
-  };
-
-  const handleAddAnexo = () => {
-    if (formData.anexos.length !== 0) return;
-
-    const nextIndex = formData.anexos.length;
-
-    setFormData((prev) => ({
-      ...prev,
-      anexos: [...prev.anexos, ""],
-    }));
-    setAnexosErrors((prev) => [...prev, ""]);
-
-    setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[nextIndex];
-      if (lastAnexoRef) lastAnexoRef.focus();
-    }, 0);
-  };
-
-  const handleRemoveAnexo = (index) => {
-    const newAnexos = formData.anexos.filter((_, i) => i !== index);
-    setFormData({ ...formData, anexos: newAnexos });
-    setPreviewAnexos(newAnexos);
-
-
-    if (newAnexos.length === 0) {
-      setIsButtonClicked(false);
-    }
-  };
-
-  const isEditRoute = location.pathname === "/api/workflow/exhorto";
+  const handleSubmit = async () => {};
 
   const handleClose = async () => {
     navigate("/api/bandeja/entrada");
@@ -200,12 +160,6 @@ function FormularioExhortos() {
       tipoExhorto: event.target.value,
     });
   };
-
-    const handlePreviewAnexos = () => {
-    const prevAnexos = formData.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
-    setPreviewAnexos(prevAnexos);
-
-  }
 
   return (
     <form onSubmit={handleSubmit}>
@@ -227,6 +181,7 @@ function FormularioExhortos() {
                 formData={formData}
                 handleTipoExhortoChange={handleTipoExhortoChange}
                 handleChange={handleChange}
+                handleBlur={handleBlur}
                 tiposExhortos={tiposExhortos}
                 errors={errors}
                 touched={touched}
@@ -257,11 +212,11 @@ function FormularioExhortos() {
                     isEditable={false}
                   />
 
-                  { formData.anexos.length > 0 && previewAnexos.length > 0 && (
+                  {previewAnexos.length > 0 && (
                     <Grid item xs={12} sx={{ mt: 2 }}>
                       <Divider sx={{ mb: 2 }} />
                       <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
-                        Anexos precargados:
+                        Vista previa de anexos:
                       </Typography>
                       <Grid container spacing={2}>
                         {previewAnexos.map((item, index) => (
@@ -285,12 +240,12 @@ function FormularioExhortos() {
       </Box>
 
       <ConfirmationModal
-        open={modalOpen && !isEditAnexos}
+        open={modalOpen}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title="¿Generar exhorto?"
-        message="Se generará un nuevo exhorto en el sistema."
-        confirmationButton="Sí, generar"
+        message="Se registrará el exhorto en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer."
+        confirmationButton="Sí, generar exhorto"
         closeButton="No, cancelar"
       />
     </form>

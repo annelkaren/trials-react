@@ -55,15 +55,20 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           name={`${prefix}.curp`}
           onChange={handleInputChange}
           fullWidth
-          inputProps={{
-            maxLength: 19
-          }}
+          inputProps={{ maxLength: 19 }}
           value={data.curp}
-          InputProps={{
-            readOnly: isEditable,
-          }}
+          InputProps={{ readOnly: isEditable }}
           error={!!errors[`${prefix}.curp`]}
-          helperText={errors[`${prefix}.curp`] || ''}
+          helperText={
+            errors[`${prefix}.curp`] || (
+              <span>
+                Consulta la CURP en{' '}
+                <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">
+                  www.gob.mx/curp
+                </a>
+              </span>
+            )
+          }
         />
       </Grid>
 

@@ -220,6 +220,7 @@ const FormularioAudiencia = () => {
                     Tipo audiencia: ${audiencia.tipoAudiencia}`;
 
                     showSnackbar(texto, 'error', 'Error, ya existe una audiencia programada');
+                    setCarpeta({ idCarpeta: 0, actor: '', demandado: '' });
                     return;
                 }
 
@@ -230,7 +231,7 @@ const FormularioAudiencia = () => {
                 });
 
             } catch (error) {
-                setCarpeta({});
+                setCarpeta({ idCarpeta: 0, actor: '', demandado: '' });
                 showSnackbar('Expediente inexistente.', 'error', 'Error en la validación');
             }
         }
@@ -357,7 +358,7 @@ const FormularioAudiencia = () => {
                                             disabled={item != null}
                                             onChange={handleChange}
                                             error={!!errorMessages.expediente}
-                                            helperText={errorMessages.expediente}
+                                            helperText={item != null ? "Pre-cargado desde el expediente seleccionado." : errorMessages.expediente}
                                             onInput={(e) => {
                                                 e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, '');
                                             }}
@@ -376,7 +377,7 @@ const FormularioAudiencia = () => {
                                             value={formData?.year || ''}
                                             onChange={handleChange}
                                             error={!!errorMessages.year}
-                                            helperText={errorMessages.year}
+                                            helperText={item != null ? "Pre-cargado desde el expediente seleccionado." : errorMessages.year}
                                             onInput={(e) => {
                                                 e.target.value = e.target.value.replace(/[^0-9]/g, '');
                                             }}
@@ -400,7 +401,7 @@ const FormularioAudiencia = () => {
                                                 label="Juzgado"
                                                 variant="outlined"
                                                 error={!!errorMessages.juzgado}
-                                                helperText={errorMessages.juzgado}
+                                                helperText={item != null ? "Pre-cargado desde el expediente seleccionado." : errorMessages.juzgado}
                                             />
                                         )}
                                     />
@@ -649,7 +650,7 @@ const FormularioAudiencia = () => {
                                                 name="descripcion"
                                                 multiline
                                                 rows={4}
-                                                label="Notas adicionales"
+                                                label="Notas adicionales (Opcional)"
                                                 placeholder="Añade observaciones relevantes sobre esta audiencia..."
                                                 variant="outlined"
                                                 fullWidth

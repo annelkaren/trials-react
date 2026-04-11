@@ -370,9 +370,9 @@ export default function Amparo() {
         onConfirm={handleConfirm}
         title={isEdit ? "¿Actualizar amparo?" : "¿Generar amparo?"}
         message={isEdit
-          ? "Se actualizarán los datos del amparo en el sistema."
-          : "Se generará un nuevo amparo en el sistema con la información proporcionada."}
-        confirmationButton={"Sí, generar"}
+          ? "Se actualizarán los datos del amparo en el sistema. Esta acción no se puede deshacer."
+          : "Se registrará el amparo en el sistema con la información proporcionada. Esta acción no se puede deshacer."}
+        confirmationButton={isEdit ? "Sí, actualizar amparo" : "Sí, generar amparo"}
         closeButton="No, cancelar"
       />
 
@@ -383,7 +383,7 @@ export default function Amparo() {
         onConfirm={handleConfirmAmparoSN}
         title={"¿Esta tratando de registrar un amparo sin antecedente?"}
         message={"Si continua generará un nuevo expediente para relacionar al amparo en el sistema, por favor seleccione el tipo de jucio y confirme si desea continuar."}
-        confirmationButton={"Sí, generar"}
+        confirmationButton={"Sí, generar expediente"}
         closeButton="No, cancelar"
         formulario={formulario}
         variant="medium"

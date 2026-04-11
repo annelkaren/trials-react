@@ -35,6 +35,7 @@ const Demandado = ({
                 label="Nombre(s)"
                 name="nombreDemandado"
                 fullWidth
+                required={!isEditable}
                 value={demandadoFisica.nombreDemandado}
                 onChange={(e) =>
                   handleFilteredInputChange(e, setDemandadoFisica, 'nombreDemandado')
@@ -52,6 +53,7 @@ const Demandado = ({
                 label="Apellido paterno"
                 name="apellidoPaternoDemandado"
                 fullWidth
+                required={!isEditable}
                 value={demandadoFisica.apellidoPaternoDemandado}
                 onChange={(e) =>
                   handleFilteredInputChange(e, setDemandadoFisica, 'apellidoPaternoDemandado')
@@ -88,15 +90,16 @@ const Demandado = ({
               label="Nombre"
               name="nombreDemandadoMoral"
               fullWidth
+              required={!isEditable}
               value={demandadoMoral.nombreDemandadoMoral}
               onChange={(e) =>
                 handleFilteredInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral', true)
               }
               error={!!errors.nombreDemandadoMoral}
               helperText={errors.nombreDemandadoMoral}
-               InputProps={{
-                  readOnly: isEditable,
-                }}
+              InputProps={{
+                readOnly: isEditable,
+              }}
             />
           </Grid>
         )}

@@ -114,7 +114,12 @@ export default function Participantes({
     return (<>
         <Box display="flex" alignItems="center" justifyContent="space-between">
             <Tooltip title="Agregar participante">
-                <IconButton className="icon-color" onClick={handleNewParticipante} >
+                <IconButton
+                    aria-label="Agregar participante"
+                    className="icon-color"
+                    onClick={handleNewParticipante}
+                    sx={{ p: 1.5 }}
+                >
                     <PersonAddIcon />
                 </IconButton>
             </Tooltip>
@@ -157,10 +162,12 @@ export default function Participantes({
                                                     <TableCell>{item.rolStr}</TableCell>
                                                     <TableCell>
                                                         <IconButton
+                                                            aria-label="Eliminar participante"
                                                             onClick={(event) => {
                                                                 event.stopPropagation();
                                                                 handleRemoveParticipante(item, indexElement);
                                                             }}
+                                                            sx={{ p: 1.5 }}
                                                         >
                                                             <DeleteIcon className="icon-color" />
                                                         </IconButton>
@@ -170,7 +177,11 @@ export default function Participantes({
                                         ) : (
                                             <TableRow>
                                                 <TableCell colSpan={6} align="center">
-                                                    No hay participantes.
+                                                    <Typography variant="body2" color="textSecondary" sx={{ py: 1 }}>
+                                                        No hay participantes en esta categoría. Usa el botón{' '}
+                                                        <PersonAddIcon fontSize="small" sx={{ verticalAlign: 'middle' }} />{' '}
+                                                        de arriba para agregar. Se requieren al menos Victimas, Imputados y Ministerio Público.
+                                                    </Typography>
                                                 </TableCell>
                                             </TableRow>
                                         )}

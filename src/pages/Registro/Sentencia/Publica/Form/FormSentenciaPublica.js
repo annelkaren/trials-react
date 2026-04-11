@@ -46,7 +46,7 @@ export default function FormSentenciaPublica({
       <form>
         <Grid container spacing={1} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={1}>
-            <Typography>Actor: </Typography>
+            <Typography fontWeight="bold">Actor</Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={2}>
             <Typography>
@@ -54,7 +54,7 @@ export default function FormSentenciaPublica({
             </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={1}>
-            <Typography>Demandado: </Typography>
+            <Typography fontWeight="bold">Demandado</Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={2}>
             <Typography>

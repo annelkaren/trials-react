@@ -1,26 +1,28 @@
-import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
+import { Autocomplete, Box, Button, CircularProgress, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { fetchAllInstituciones } from "shared/services/institucionService";
-import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion";
 import { generarFolio } from "shared/services/RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchJuzgadosAutocomplete } from "shared/services/JuzgadosService";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { useCarpetaSearch } from "../../../hooks/useCarpetaSearch";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
+    const [loadingJuzgados, setLoadingJuzgados] = useState(false);
+    const [loadingInstituciones, setLoadingInstituciones] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useSnackbar();
 
-    const [carpeta, setCarpeta] = useState({});
+    const { carpeta, setCarpeta, buscarCarpeta, resetCarpeta } = useCarpetaSearch(showSnackbar);
     const references = useRef(); //refierencias hacia las importaciones
     const [juzgados, setjuzgados] = useState([]);
     const location = useLocation();
@@ -52,7 +54,8 @@ const RegistroOficios = () => {
 
 
     const loadJuzgados = async () => {
-        const response = await fetchJuzgadosAutocomplete(0, 10, '', '');
+        setLoadingJuzgados(true);
+        const response = await fetchJuzgadosAutocomplete(0, 10, '', '').finally(() => setLoadingJuzgados(false));
         let tipoJuicio = "";
 
         setjuzgados(response);
@@ -93,21 +96,19 @@ const RegistroOficios = () => {
             fechaEmision: ""
         }));
 
-        setCarpeta({});
+        resetCarpeta();
     }
 
     const loadInstituciones = async () => {
+        setLoadingInstituciones(true);
         try {
-
             let instituciones = await fetchAllInstituciones();
-            console.log(instituciones);
-
             setInstituciones(instituciones);
-
         } catch (error) {
             console.log("Error al obtener las instituciones");
+        } finally {
+            setLoadingInstituciones(false);
         }
-
     };
 
     const handleToggleChange = useCallback((event, newAlignment) => {
@@ -141,6 +142,13 @@ const RegistroOficios = () => {
             const { [name]: _, ...rest } = prevErrors;
             return rest;
         });
+    };
+
+    const handleBlur = (e) => {
+        const { name, value } = e.target;
+        if (!value || !value.trim()) {
+            setErrors((prev) => ({ ...prev, [name]: "Este campo es requerido" }));
+        }
     };
 
     const handlerSave = async () => {
@@ -188,26 +196,16 @@ const RegistroOficios = () => {
         setErrors(errores);
 
         if (Object.keys(errores).length === 0) {
-            const data = {
-                "numExpediente": formdata.numeroExpediente,
-                "year": formdata.anioExpediente,
-                "idJuzgado": formdata.juzgado.id
-            }
-
-            try {
-                const response = await fetchCarpetaActorDemandado(data)
-                setCarpeta({
-                    idCarpeta: response.idCarpeta,
-                    actor: response.actor,
-                    demandado: response.demandado
-                });
-                if (imprimirMensaje) {
-                    showSnackbar("Expediente encontrado", "success", "Validación exitosa");
-                    todayDefault();
-                }
-            } catch (error) {
-                setCarpeta({});
-                showSnackbar('Expediente inexistente.', 'error', 'Error en la validación');
+            const result = await buscarCarpeta(
+                {
+                    numExpediente: formdata.numeroExpediente,
+                    year: formdata.anioExpediente,
+                    idJuzgado: formdata.juzgado.id,
+                },
+                { silent: !imprimirMensaje }
+            );
+            if (result && imprimirMensaje) {
+                todayDefault();
             }
         }
     }
@@ -296,6 +294,15 @@ const RegistroOficios = () => {
                                 exclusive
                                 onChange={handleToggleChange}
                                 aria-label="Tipo de oficio"
+                                sx={{
+                                    '& .MuiToggleButton-root.Mui-selected': {
+                                        backgroundColor: 'var(--primary-gold)',
+                                        color: '#fff',
+                                        fontWeight: 'bold',
+                                        borderColor: 'var(--primary-gold)',
+                                        '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
+                                    },
+                                }}
                             >
                                 {juzgados.length < 2 && (
                                     <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
@@ -317,6 +324,7 @@ const RegistroOficios = () => {
                                     label="Número de expediente"
                                     variant="outlined"
                                     name="numeroExpediente"
+                                    required
                                     value={formdata.numeroExpediente}
                                     onChange={handleInputChange}
                                     disabled={formdata.tipoOficio === "administrativo" || item}
@@ -331,6 +339,7 @@ const RegistroOficios = () => {
                                     label="Año de expediente"
                                     variant="outlined"
                                     name="anioExpediente"
+                                    required
                                     inputProps={{
                                         maxLength: 4,
                                     }}
@@ -351,13 +360,25 @@ const RegistroOficios = () => {
                                     value={formdata?.juzgado || null}
                                     onChange={handleJuzgadoChange}
                                     disabled={juzgados.length === 1}
+                                    loading={loadingJuzgados}
+                                    loadingText="Cargando juzgados..."
                                     renderInput={(params) => (
                                         <TextField
                                             {...params}
                                             label="Juzgado"
                                             variant="outlined"
+                                            required
                                             error={!!errors.juzgado}
                                             helperText={errors.juzgado}
+                                            InputProps={{
+                                                ...params.InputProps,
+                                                endAdornment: (
+                                                    <>
+                                                        {loadingJuzgados ? <CircularProgress size={18} /> : null}
+                                                        {params.InputProps.endAdornment}
+                                                    </>
+                                                ),
+                                            }}
                                         />
                                     )}
                                 />
@@ -381,7 +402,7 @@ const RegistroOficios = () => {
                 </Grid>
             </Box>
 
-            {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && Object.keys(carpeta).length > 0)) && (
+            {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && carpeta !== null)) && (
                 <Box className="card-form">
                     <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
                         Destino y Contenido del Oficio
@@ -418,13 +439,25 @@ const RegistroOficios = () => {
                                     }
                                     return filtered;
                                 }}
+                                loading={loadingInstituciones}
+                                loadingText="Cargando dependencias..."
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
-                                        label="Seleccione una dependencia"
+                                        label="Dependencia destinataria"
                                         variant="outlined"
+                                        required
                                         error={!!errors.institucionId}
                                         helperText={errors.institucionId}
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: (
+                                                <>
+                                                    {loadingInstituciones ? <CircularProgress size={18} /> : null}
+                                                    {params.InputProps.endAdornment}
+                                                </>
+                                            ),
+                                        }}
                                     />
                                 )}
                             />
@@ -437,8 +470,10 @@ const RegistroOficios = () => {
                                 label="Fecha de emisión"
                                 type="date"
                                 name="fechaEmision"
+                                required
                                 value={formdata.fechaEmision}
                                 onChange={handleInputChange}
+                                onBlur={handleBlur}
                                 InputLabelProps={{
                                     shrink: true,
                                 }}
@@ -452,10 +487,12 @@ const RegistroOficios = () => {
                             <TextField
                                 label="Asunto"
                                 name="asunto"
+                                required
                                 fullWidth
                                 variant="outlined"
                                 value={formdata.asunto}
                                 onChange={handleInputChange}
+                                onBlur={handleBlur}
                                 error={!!errors.asunto}
                                 helperText={
                                     <Box display="flex" justifyContent="space-between">

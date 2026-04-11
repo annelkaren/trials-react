@@ -210,7 +210,7 @@ export default function Promocion() {
         onConfirm={handleAction}
         title={titleModal}
         message={messageModal}
-        confirmationButton="Sí, generar"
+        confirmationButton="Sí, generar promoción"
         closeButton="No, cancelar"
       />
 

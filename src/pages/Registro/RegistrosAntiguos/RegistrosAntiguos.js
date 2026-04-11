@@ -1,4 +1,5 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
+import { useAnexos } from "hooks/useAnexos";
 import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider, TextField } from "@mui/material";
 import { getSello } from "../../../shared/services/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
@@ -30,12 +31,22 @@ import Acciones from "../../../components/Acciones/Acciones";
 export default function RegistrosAntiguos({ isEditable }) {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
-  const anexoRefs = useRef([]);
-  const [anexosErrors, setAnexosErrors] = useState([]);
 
   const [actorTab, setActorTab] = useState(0);
   const [demandadoTab, setDemandadoTab] = useState(0);
   const [anexos, setAnexos] = useState([]);
+
+  const {
+    anexosErrors,
+    previewAnexos,
+    anexoRefs,
+    handleAnexoChange,
+    handleAddAnexo,
+    handleRemoveAnexo,
+    handlePreviewAnexos,
+    setAnexosErrors,
+    setPreviewAnexos,
+  } = useAnexos(anexos, setAnexos);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [isEditAnexos, setIsEditAnexos] = useState(false);
@@ -58,7 +69,6 @@ export default function RegistrosAntiguos({ isEditable }) {
 
   const [formData, setFormData] = useState(null);
   const [errors, setErrors] = useState({});
-  const [previewAnexos, setPreviewAnexos] = useState([]);
   const [formResetKey, setFormResetKey] = useState(0);
 
   const resetDemandaState = () => {
@@ -91,32 +101,6 @@ export default function RegistrosAntiguos({ isEditable }) {
 
   const handleDemandadoTabChange = (event, newValue) => {
     setDemandadoTab(newValue);
-  };
-
-  const handleAddAnexo = () => {
-
-    if (anexos.length === 0 || isEditable) {
-      setAnexos([...anexos, ""]);
-
-      setTimeout(() => {
-        const lastAnexoRef = anexoRefs.current[anexos.length];
-        if (lastAnexoRef) lastAnexoRef.focus();
-      }, 0);
-    }
-
-  };
-
-  const handleAnexoChange = (index, value) => {
-    const newValue = value;
-    const newAnexos = [...anexos];
-    newAnexos[index] = newValue;
-    setAnexos(newAnexos);
-
-    const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-    setAnexosErrors(newAnexosErrors);
-
-
   };
 
   const fieldsMap = {
@@ -271,18 +255,6 @@ export default function RegistrosAntiguos({ isEditable }) {
     navigate("/home");
   };
 
-  const handleRemoveAnexo = (index) => {
-    const newAnexos = anexos.filter((_, i) => i !== index);
-    setAnexos(newAnexos);
-    setPreviewAnexos(newAnexos);
-  };
-
-  const handlePreviewAnexos = () => {
-    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
-    setPreviewAnexos(prevAnexos);
-
-  }
-
   return (
     <>
 
@@ -305,7 +277,7 @@ export default function RegistrosAntiguos({ isEditable }) {
           onConfirm={handleConfirm}
           title="¿Generar demanda?"
           message="Se generará una nueva demanda en el sistema."
-          confirmationButton="Sí, generar"
+          confirmationButton="Sí, generar registro"
           closeButton="No, cancelar"
         />
 
@@ -321,7 +293,7 @@ export default function RegistrosAntiguos({ isEditable }) {
                   <Divider sx={{ mb: 3 }} />
                   <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
                     <Grid item xs={12} sm={2}>
-                      <Typography fontWeight="bold">Tipo de Actor: </Typography>
+                      <Typography fontWeight="bold">Tipo de Actor</Typography>
                     </Grid>
 
                     <Grid item xs={12} sm={6}>
@@ -331,6 +303,15 @@ export default function RegistrosAntiguos({ isEditable }) {
                         exclusive
                         onChange={handleActorToggleChange}
                         fullWidth
+                        sx={{
+                          '& .MuiToggleButton-root.Mui-selected': {
+                            backgroundColor: 'var(--primary-gold)',
+                            color: '#fff',
+                            fontWeight: 'bold',
+                            borderColor: 'var(--primary-gold)',
+                            '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
+                          },
+                        }}
                       >
                         <ToggleButton value={0}>Persona física</ToggleButton>
                         <ToggleButton value={1}>Persona moral</ToggleButton>
@@ -358,7 +339,7 @@ export default function RegistrosAntiguos({ isEditable }) {
               <Divider sx={{ mb: 3 }} />
               <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
                 <Grid item xs={12} sm={2}>
-                  <Typography fontWeight="bold">Tipo de Demandado: </Typography>
+                  <Typography fontWeight="bold">Tipo de Demandado</Typography>
                 </Grid>
 
                 <Grid item xs={12} sm={6}>
@@ -368,6 +349,15 @@ export default function RegistrosAntiguos({ isEditable }) {
                     exclusive
                     onChange={handleDemandadoTabChange}
                     fullWidth
+                    sx={{
+                      '& .MuiToggleButton-root.Mui-selected': {
+                        backgroundColor: 'var(--primary-gold)',
+                        color: '#fff',
+                        fontWeight: 'bold',
+                        borderColor: 'var(--primary-gold)',
+                        '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
+                      },
+                    }}
                   >
                     <ToggleButton value={0}>Persona física</ToggleButton>
                     <ToggleButton value={1}>Persona moral</ToggleButton>
@@ -411,21 +401,25 @@ export default function RegistrosAntiguos({ isEditable }) {
                   isEditable={isEditable}
                 />
 
-                {!isEditable && anexos.length > 0 && (
-                  <Grid item xs >
-                    <p>Anexos precargados:</p>
-                    {previewAnexos.map((item, index) => (
-                      <TextField
-                        sx={{ mt: 2 }}
-                        label={`Anexo ${index + 1}`}
-                        fullWidth
-                        InputProps={{
-                          readOnly: true,
-                        }}
-                        value={item}
-                      />
-                    ))}
-
+                {!isEditable && previewAnexos.length > 0 && (
+                  <Grid item xs={12} sx={{ mt: 2 }}>
+                    <Divider sx={{ mb: 2 }} />
+                    <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                      Vista previa de anexos:
+                    </Typography>
+                    <Grid container spacing={2}>
+                      {previewAnexos.map((item, index) => (
+                        <Grid item xs={12} sm={6} md={4} key={index}>
+                          <TextField
+                            label={`Anexo ${index + 1}`}
+                            fullWidth
+                            InputProps={{ readOnly: true }}
+                            value={item}
+                            variant="filled"
+                          />
+                        </Grid>
+                      ))}
+                    </Grid>
                   </Grid>
                 )}
 

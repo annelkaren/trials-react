@@ -348,7 +348,7 @@ function FormularioExhortoSalida() {
         onConfirm={handleConfirm}
         title="¿Generar exhorto de salida?"
         message="Se generará un nuevo exhorto de salida en el sistema."
-        confirmationButton="Sí, generar"
+        confirmationButton="Sí, generar exhorto"
         closeButton="No, cancelar"
       />
 

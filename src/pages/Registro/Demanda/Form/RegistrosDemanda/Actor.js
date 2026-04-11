@@ -32,11 +32,11 @@ const Actor = ({
                 label="Nombre(s)"
                 name="nombreActor"
                 fullWidth
+                required={!isEditable}
                 value={actorFisica.nombreActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'nombreActor')}
                 error={!!errors.nombreActor}
                 helperText={errors.nombreActor}
-
                 InputProps={{
                   readOnly: isEditable,
                 }}
@@ -48,6 +48,7 @@ const Actor = ({
                 label="Apellido paterno"
                 name="apellidoPaternoActor"
                 fullWidth
+                required={!isEditable}
                 value={actorFisica.apellidoPaternoActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'apellidoPaternoActor')}
                 error={!!errors.apellidoPaternoActor}
@@ -65,7 +66,7 @@ const Actor = ({
                 fullWidth
                 value={actorFisica.apellidoMaternoActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'apellidoMaternoActor')}
-                 InputProps={{
+                InputProps={{
                   readOnly: isEditable,
                 }}
               />
@@ -80,13 +81,14 @@ const Actor = ({
               label="Nombre"
               name="nombreActorMoral"
               fullWidth
+              required={!isEditable}
               value={actorMoral.nombreActorMoral}
               onChange={(e) => handleFilteredInputChange(e, setActorMoral, 'nombreActorMoral', true)}
               error={!!errors.nombreActorMoral}
               helperText={errors.nombreActorMoral}
-               InputProps={{
-                  readOnly: isEditable,
-                }}
+              InputProps={{
+                readOnly: isEditable,
+              }}
             />
           </Grid>
         )}

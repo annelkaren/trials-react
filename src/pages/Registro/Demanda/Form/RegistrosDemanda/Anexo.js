@@ -1,4 +1,4 @@
-import { Grid, TextField, IconButton, Box, Button } from '@mui/material';
+import { Grid, TextField, IconButton, Box, Button, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 
@@ -14,46 +14,45 @@ const Anexo = ({
   isEditable
 }) => {
   return (
-    <Grid item xs={10} mb={2} ml={7}>
+    <Grid item xs={12} mb={2}>
       {anexos.map((anexo, index) => (
-        <Grid container alignItems="center" key={index} sx={{ mt: 2 }}>
+        <Grid container alignItems="flex-start" key={index} sx={{ mt: 2 }}>
           <Grid item xs>
             <TextField
-              label={`Anexos`}
+              label="Anexos"
+              placeholder="Ej: Identificación oficial, CURP"
               fullWidth
-               InputProps={{
-                  readOnly: isPreviewDemanda,
-                }}
+              InputProps={{
+                readOnly: isPreviewDemanda,
+              }}
               value={anexo}
               onChange={(e) => handleAnexoChange(index, e.target.value)}
               onBlur={handlePreviewAnexos}
               inputRef={(el) => (anexoRefs.current[index] = el)}
               helperText={
-                anexosErrors[index] &&
-                "El anexo debe tener al menos 3 caracteres"
+                anexosErrors[index]
+                  ? "Describe el anexo brevemente (mínimo 3 caracteres). Ej: 'Contrato de servicios'"
+                  : "Escribe los nombres separados por coma. La vista previa se actualiza en tiempo real."
               }
               FormHelperTextProps={{
-                style: {
-                  color: anexosErrors[index] !== "" ? "#d32f2f" : "inherit",
+                sx: {
+                  color: anexosErrors[index] ? "var(--color-error)" : "var(--color-text-secondary)",
                 },
               }}
             />
-            {!isEditable && (
-              <p>Separe los anexos por una ',' y asegurese de verificar que se estan registrando correctamente en la parte inferior.</p>
-            )}
-
           </Grid>
 
           {!isPreviewDemanda && (
             <Grid item>
-              <IconButton onClick={() => handleRemoveAnexo(index)}>
+              <IconButton
+                aria-label="Eliminar anexo"
+                onClick={() => handleRemoveAnexo(index)}
+                sx={{ p: 1.5, mt: 0.5 }}
+              >
                 <DeleteIcon className='icon-color' />
               </IconButton>
             </Grid>
           )}
-
-
-
         </Grid>
       ))}
       {!isPreviewDemanda && (
@@ -71,7 +70,6 @@ const Anexo = ({
           </Box>
         </Grid>
       )}
-
     </Grid>
   );
 };

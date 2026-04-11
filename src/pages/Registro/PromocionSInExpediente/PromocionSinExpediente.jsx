@@ -1,5 +1,5 @@
 import { Autocomplete, Box, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Acciones from "../../../components/Acciones/Acciones";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
@@ -11,6 +11,7 @@ import { validateFields } from "../../../components/Alert/ValidationRequired/val
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import Anexo from "../Demanda/Form/RegistrosDemanda/Anexo";
+import { useAnexos } from "../../../hooks/useAnexos";
 
 const PromocionSinExpediente = () => {
     const navigate = useNavigate();
@@ -19,12 +20,18 @@ const PromocionSinExpediente = () => {
     const [errorMessages, setErrorMessages] = useState({});
     const [juzgados, setJuzgados] = useState([]);
     const [anexos, setAnexos] = useState([]);
-    const anexoRefs = useRef([]);
-    const [anexosErrors, setAnexosErrors] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [prioridad, setPrioridad] = useState(false);
-    const [previewAnexos, setPreviewAnexos] = useState([]);
 
+    const {
+        anexosErrors,
+        previewAnexos,
+        anexoRefs,
+        handleAnexoChange,
+        handleAddAnexo,
+        handleRemoveAnexo,
+        handlePreviewAnexos,
+    } = useAnexos(anexos, setAnexos);
 
     const [formData, setFormData] = useState({
         tipoPromocion: '',
@@ -49,51 +56,6 @@ const PromocionSinExpediente = () => {
 
         setErrorMessages({});
         setModalOpen(true);
-    }
-
-    const handlePreviewAnexos = () => {
-        const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
-        setPreviewAnexos(prevAnexos);
-
-    }
-
-    const handleAddAnexo = () => {
-        if (anexos.length === 0) {
-            setAnexos([...anexos, ""]);
-
-            setTimeout(() => {
-                const lastAnexoRef = anexoRefs.current[anexos.length];
-                if (lastAnexoRef) lastAnexoRef.focus();
-            }, 0);
-        }
-
-    };
-
-    const handleAnexoChange = (index, value) => {
-        const newValue = value;
-        const newAnexos = [...anexos];
-        newAnexos[index] = newValue;
-        setAnexos(newAnexos);
-
-        const newAnexosErrors = [...anexosErrors];
-        newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-        setAnexosErrors(newAnexosErrors);
-
-
-    };
-
-    const handleRemoveAnexo = (index) => {
-        const newAnexos = anexos.filter((_, i) => i !== index);
-        setAnexos(newAnexos);
-    };
-
-    const loadJuzgados = async () => {
-        try {
-            const juzgados = await fetchJuzgadosAutocomplete(0, 200);
-            setJuzgados(juzgados || []);
-        } catch (error) {
-            console.log("Error al obtener los Juzgados");
-        }
     }
 
     const clearFields = () => {
@@ -144,6 +106,15 @@ const PromocionSinExpediente = () => {
         setModalOpen(false);
     };
 
+    const loadJuzgados = async () => {
+        try {
+            const juzgados = await fetchJuzgadosAutocomplete(0, 200);
+            setJuzgados(juzgados || []);
+        } catch (error) {
+            console.log("Error al obtener los Juzgados");
+        }
+    }
+
     useEffect(() => {
         loadJuzgados();
         showSnackbar("Para completar el registro, ingrese el tipo de promoción", "info");
@@ -164,8 +135,8 @@ const PromocionSinExpediente = () => {
             onClose={() => setModalOpen(false)}
             onConfirm={handleConfirm}
             title="¿Generar promoción?"
-            message="Se generará una nueva promoción en el sistema con la información proporcionada."
-            confirmationButton="Sí, generar"
+            message="Se registrará la promoción en el sistema con la información proporcionada. Esta acción no se puede deshacer."
+            confirmationButton="Sí, generar promoción"
             closeButton="No, cancelar"
         />
 
@@ -203,7 +174,7 @@ const PromocionSinExpediente = () => {
                             error={!!errorMessages.year}
                             helperText={errorMessages.year}
                             onInput={(e) => {
-                                e.target.value = e.target.value.replace(/[^0-9]/g, '');  // Solo permite números
+                                e.target.value = e.target.value.replace(/[^0-9]/g, '');
                             }}
                             inputProps={{ maxLength: 4 }}
                         />

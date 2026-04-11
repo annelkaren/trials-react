@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React from "react";
 import {
   TextField, Divider, Select, MenuItem, FormHelperText,
   FormControl, Typography, Grid, Box, InputLabel, Checkbox,
@@ -6,6 +6,7 @@ import {
 } from "@mui/material";
 import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
 import DigitalizarDemanda from "pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
+import { useAnexos } from "hooks/useAnexos";
 
 export default function FormPromocion({
   carpeta,
@@ -19,44 +20,15 @@ export default function FormPromocion({
   onFileSelect,
   isOficialia
 }) {
-  const [isButtonClicked, setIsButtonClicked] = useState(false);
-  const anexoRefs = useRef([]);
-  const [anexosErrors, setAnexosErrors] = useState([]);
-  const [previewAnexos, setPreviewAnexos] = useState([]);
-
-
-  const handleAddAnexo = () => {
-    if (anexos.length === 0) {
-      setAnexos([...anexos, ""]);
-
-      setTimeout(() => {
-        const lastAnexoRef = anexoRefs.current[anexos.length];
-        if (lastAnexoRef) lastAnexoRef.focus();
-      }, 0);
-    }
-
-  };
-
-  const handleAnexoChange = (index, value) => {
-    const newValue = value;
-    const newAnexos = [...anexos];
-    newAnexos[index] = newValue;
-    setAnexos(newAnexos);
-
-    const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-    setAnexosErrors(newAnexosErrors);
-
-
-  };
-  const handleRemoveAnexo = (index) => {
-    const newAnexos = anexos.filter((_, i) => i !== index);
-    setAnexos(newAnexos);
-
-    if (newAnexos.length === 0) {
-      setIsButtonClicked(false);
-    }
-  };
+  const {
+    anexosErrors,
+    previewAnexos,
+    anexoRefs,
+    handleAnexoChange,
+    handleAddAnexo,
+    handleRemoveAnexo,
+    handlePreviewAnexos,
+  } = useAnexos(anexos, setAnexos);
 
   const handleChange = (event) => {
     setTipoPromocion((prev) => ({ ...prev, tipoPromocion: event.target.value, prioridad }));
@@ -68,29 +40,23 @@ export default function FormPromocion({
     setTipoPromocion((prev) => ({ ...prev, urgente: checked }));
   };
 
-  const handlePreviewAnexos = () => {
-    const prevAnexos = anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
-    setPreviewAnexos(prevAnexos);
-
-  }
-
   return (
     <div>
       <form>
         <Grid container spacing={1} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography>Actor: </Typography>
+            <Typography fontWeight="bold">Actor</Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography style={{ color: "gray" }}>
+            <Typography sx={{ color: "var(--color-text-secondary)" }}>
               {carpeta.actor}
             </Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={2}>
-            <Typography>Demandado: </Typography>
+            <Typography fontWeight="bold">Demandado</Typography>
           </Grid>
           <Grid item xs={12} sm={6} md={10}>
-            <Typography style={{ color: "gray" }}>
+            <Typography sx={{ color: "var(--color-text-secondary)" }}>
               {carpeta.demandado || ""}
             </Typography>
           </Grid>
@@ -102,11 +68,11 @@ export default function FormPromocion({
 
         <Grid container spacing={2} sx={{ marginTop: 2 }}>
           <Grid item xs={12} sm={6} md={4}>
-           
+
               <Typography variant="body1" sx={{ mb:2 }}> Tipo promoción </Typography>
-              
+
               <FormControl fullWidth variant="outlined" error={!!errorMessages.tipoPromocion}  sx={{ mb:2 }}>
-                
+
                 <InputLabel id="select-tipo-promocion-label"></InputLabel>
                 <Select
                   labelId="select-tipo-promocion-label"
@@ -119,7 +85,7 @@ export default function FormPromocion({
                   renderValue={(selected) => {
                     if (!selected) {
                       return (
-                        <span style={{ color: "gray" }}>Selecciona uno</span>
+                        <span className="text-muted">Selecciona uno</span>
                       );
                     }
                     return selected === "ESCRITO" ? "Escrito" : "Oficio";
@@ -128,7 +94,7 @@ export default function FormPromocion({
                   <MenuItem value="ESCRITO">Escrito</MenuItem>
                   <MenuItem value="OFICIO">Oficio</MenuItem>
                 </Select>
-                
+
                 {errorMessages.tipoPromocion && (
                   <FormHelperText>{errorMessages.tipoPromocion}</FormHelperText>
                 )}
@@ -138,12 +104,11 @@ export default function FormPromocion({
                 control={<Checkbox checked={prioridad} onChange={handleUrgenteChange} />}
                 label="Urgente"
               />
-           
+
           </Grid>
         </Grid>
 
         <Divider sx={{ my: 5 }} />
-        {/*  */}
 
         {/* ANEXOS */}
         <Grid container spacing={2}>
@@ -163,21 +128,25 @@ export default function FormPromocion({
             isEditable={false}
           />
 
-          {anexos.length > 0 && (
-            <Grid item xs >
-              <p>Anexos precargados:</p>
-              {previewAnexos.map((item, index) => (
-                <TextField
-                  sx={{ mt: 2 }}
-                  label={`Anexo ${index + 1}`}
-                  fullWidth
-                  InputProps={{
-                    readOnly: true,
-                  }}
-                  value={item}
-                />
-              ))}
-
+          {previewAnexos.length > 0 && (
+            <Grid item xs={12} sx={{ mt: 2 }}>
+              <Divider sx={{ mb: 2 }} />
+              <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                Vista previa de anexos:
+              </Typography>
+              <Grid container spacing={2}>
+                {previewAnexos.map((item, index) => (
+                  <Grid item xs={12} sm={6} md={4} key={index}>
+                    <TextField
+                      label={`Anexo ${index + 1}`}
+                      fullWidth
+                      InputProps={{ readOnly: true }}
+                      value={item}
+                      variant="filled"
+                    />
+                  </Grid>
+                ))}
+              </Grid>
             </Grid>
           )}
 

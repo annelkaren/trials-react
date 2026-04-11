@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { Autocomplete, Button, Grid, TextField } from "@mui/material";
+import { Alert, Autocomplete, Box, Button, Divider, Grid, TextField, Tooltip, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import FormDemanda from "./FormDemanda";
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
@@ -27,7 +27,7 @@ export default function FormDemandaPadre() {
 
   const [tipoDemandaSeleccionada, setTipoDemandaSeleccionada] = useState(null);
   const [tiposDemandas, setTiposDemandas] = useState([]);
-  const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(true);
+  const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(false);
   const [guardarFuncion, setGuardarFuncion] = useState(() => () => {});
   const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => () => {});
   const [cerrarFuncion, setCerrarFuncion] = useState(() => () => {});
@@ -103,30 +103,6 @@ export default function FormDemandaPadre() {
     });
   };
 
-  const renderComponentChangeDemanda = () => {
-    return (
-      <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-        <Grid item xs={10} sm={8} md={6}>
-          <Autocomplete
-            options={tiposDemandasOrdenados}
-            getOptionLabel={(option) => option.nombreJuicio || ""}
-            groupBy={(option) => option.nombreMateria}
-            value={tipoDemandaSeleccionada}
-            onChange={handleChangeTipoDemanda}
-            disabled={enableChangeTipoDemanda}
-            disableClearable
-            renderInput={(params) => <TextField {...params} variant="standard" />}
-          />
-        </Grid>
-
-        <Grid item xs={2} sm={4} md={2}>
-          <Button onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}>
-            <EditIcon />
-          </Button>
-        </Grid>
-      </Grid>
-    );
-  };
 
   const renderComponenteDemanda = () => {
     if (!tipoDemandaSeleccionada) {
@@ -143,7 +119,6 @@ export default function FormDemandaPadre() {
         juicioId={juicioId}
         nombre={nombreJuicio}
         materia={materia}
-        selectCambioDemanda={renderComponentChangeDemanda}
         setSaveLocalStorage={setSaveLocalStorage}
         setCerrarFuncion={setCerrarFuncion}
         tipoDemandaSeleccionada={tipoDemandaSeleccionada}
@@ -154,7 +129,6 @@ export default function FormDemandaPadre() {
       <FormDemandaFamiliar
         onSave={setGuardarFuncion}
         juicioId={juicioId}
-        selectCambioDemanda={renderComponentChangeDemanda}
         handleEditDemanda={false}
         setSaveLocalStorage={setSaveLocalStorage}
         setCerrarFuncion={setCerrarFuncion}
@@ -196,6 +170,47 @@ export default function FormDemandaPadre() {
   return (
     <>
       <Acciones accion1={handleButtonClick} accion2={handleButtonClickClose} />
+
+      <Box className="card-form">
+        <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+          Tipo de demanda
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={10} sm={8} md={6}>
+            <Autocomplete
+              options={tiposDemandasOrdenados}
+              getOptionLabel={(option) => option.nombreJuicio || ""}
+              groupBy={(option) => option.nombreMateria}
+              value={tipoDemandaSeleccionada}
+              onChange={handleChangeTipoDemanda}
+              disabled={enableChangeTipoDemanda}
+              disableClearable
+              renderInput={(params) => (
+                <TextField {...params} label="Tipo de juicio" variant="outlined" />
+              )}
+            />
+          </Grid>
+          <Grid item xs={2} sm={4} md={2}>
+            <Tooltip title={enableChangeTipoDemanda ? "Cambiar tipo de demanda" : "Bloquear selección"}>
+              <Button
+                aria-label="Cambiar tipo de demanda"
+                onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}
+              >
+                <EditIcon />
+              </Button>
+            </Tooltip>
+          </Grid>
+          {!enableChangeTipoDemanda && (
+            <Grid item xs={12}>
+              <Alert severity="warning" sx={{ mt: 1 }}>
+                Cambiar el tipo de demanda puede borrar los datos ya ingresados.
+              </Alert>
+            </Grid>
+          )}
+        </Grid>
+      </Box>
+
       {renderComponenteDemanda()}
     </>
   );

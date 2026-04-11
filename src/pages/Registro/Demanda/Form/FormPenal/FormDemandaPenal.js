@@ -1,13 +1,12 @@
 import {  useEffect, useState } from "react";
-import { Grid, Tab, Tabs, Box } from "@mui/material";
-import Glosario from "../../../../../assets/Glosario";
+import { Box, Divider, Grid, Tab, Tabs, Typography } from "@mui/material";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../../../../shared/services/DemandaService";
-
+import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
 import { onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import { downloadPdf } from "../../../../../shared/Util";
 export default function FormDemandaPenal({
@@ -20,8 +19,9 @@ export default function FormDemandaPenal({
   materiaId
 }) {
 
-  const { showSnackbar } = useSnackbar();  
+  const { showSnackbar } = useSnackbar();
   const [tabvalue, setTabValue] = useState(0);
+  const [closeModalOpen, setCloseModalOpen] = useState(false);
   const navigate = useNavigate();
   const [tipoParticipantes, setTipoParticipantes] = useState([]);
   const [rolesParticipantes, setRolesParticipantes] = useState([]);
@@ -259,7 +259,11 @@ export default function FormDemandaPenal({
   
 
   const handleClose = () => {
-    // Acción para cerrar
+    setCloseModalOpen(true);
+  };
+
+  const handleConfirmClose = () => {
+    setCloseModalOpen(false);
     navigate('/api/workflow/demanda');
   };
 
@@ -296,8 +300,21 @@ export default function FormDemandaPenal({
     <>
       { /* <Acciones accion1={handleValidateFields} accion2={handleClose}  />  */ }
 
-      <Box className="box-sombra" sx={{ padding: 4 }}>
-        <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
+      <ConfirmationModal
+        open={closeModalOpen}
+        onClose={() => setCloseModalOpen(false)}
+        onConfirm={handleConfirmClose}
+        title="¿Cancelar registro?"
+        message="Si sales ahora perderás todos los datos ingresados en este formulario."
+        confirmationButton="Sí, cancelar"
+        closeButton="No, seguir editando"
+      />
+
+      <Box className="card-form">
+        <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+          {nombreJuicio}
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
         <form>
           <Grid container spacing={2} sx={{ overflowY: "auto" }}>
             {/* Tabs */}

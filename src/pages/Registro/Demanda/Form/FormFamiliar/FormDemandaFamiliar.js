@@ -1,5 +1,7 @@
-import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Typography } from "@mui/material";
-import {  useEffect, useState, useRef } from "react";
+import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Tooltip, Typography } from "@mui/material";
+import ErrorIcon from "@mui/icons-material/Error";
+import { useEffect, useState } from "react";
+import { useAnexos } from "../../../../../hooks/useAnexos";
 import ActorDemandadoForm from "./ActorDemandadoForm";
 import { useNavigate } from 'react-router-dom';
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
@@ -11,7 +13,6 @@ import { addDocumento } from "../../../../../shared/services/DemandaService";
 import { getAllTipoJuicioDemandasHijos } from "shared/services/TipoJuicioService";
 import { getSello } from "../../../../../shared/services/DemandaService";
 import Acciones from "../../../../../components/Acciones/Acciones";
-import Glosario from "../../../../../assets/Glosario";
 import { formatPhoneCelNumbers } from "../../../../../shared/Util";
 import Anexo from "../RegistrosDemanda/Anexo";
 
@@ -20,7 +21,6 @@ export default function FormDemandaFamiliar({
   handleEditDemanda,
   onSave,
   juicioId,
-  selectCambioDemanda,
   setSaveLocalStorage,
   setCerrarFuncion,
   tipoDemandaSeleccionada
@@ -29,17 +29,14 @@ export default function FormDemandaFamiliar({
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [tabvalue, setTabValue] = useState(0);
-  const [domicilioGeneralSeleccionado, setGeneralDomicilioSeleccionado] = useState('');
+  const [domicilioGeneralSeleccionado, setGeneralDomicilioSeleccionado] = useState('3');
   const [juzgados, setJuzgados] = useState([]);
   const [juzgado, setjuzgado] = useState("");
 
   const [errors, setErrors] = useState({});
   const { showSnackbar } = useSnackbar();
-  const anexoRefs = useRef([]);
-  const [anexosErrors, setAnexosErrors] = useState([]);
   const [motivoEdicion, setMotivoEdicion] = useState("");
   const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
-  const [previewAnexos, setPreviewAnexos] = useState([]);
   const [nuevoDocumento, setNuevoDocumento] = useState({
     actor: {
       nombre: data?.actor.nombre || "",
@@ -172,6 +169,19 @@ export default function FormDemandaFamiliar({
     }
   };
 
+  // Adaptador: el hook trabaja con setAnexos(array), nosotros actualizamos el estado anidado
+  const setAnexos = (next) => setNuevoDocumento(prev => ({ ...prev, anexos: next }));
+
+  const {
+    anexosErrors,
+    previewAnexos,
+    anexoRefs,
+    handleAnexoChange,
+    handleAddAnexo,
+    handleRemoveAnexo,
+    handlePreviewAnexos,
+    validateAnexos,
+  } = useAnexos(nuevoDocumento.anexos, setAnexos);
 
   const fieldsMap = {
     'actor.nombre': onlyNames,
@@ -258,13 +268,10 @@ export default function FormDemandaFamiliar({
   };
 
   const handleButtonSave = async () => {
-    
-    const data = nuevoDocumento;
-    data.anexos = data.anexos.length > 0 ? data.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '') : [];
-    console.log(data);
+    const data = { ...nuevoDocumento, anexos: previewAnexos };
 
     try {
-      let documento = await addDocumento(nuevoDocumento);
+      let documento = await addDocumento(data);
 
       showSnackbar('Demanda generada con éxito', 'success');
 
@@ -298,27 +305,15 @@ export default function FormDemandaFamiliar({
   const handleTabChange = (event, newValue) => { setTabValue(newValue); };
 
   const handleConfirmSave = async () => {
-
     const validacion = await validacionCampos();
     if (validacion) {
-      const newAnexosErrors = nuevoDocumento.anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
-      setAnexosErrors(newAnexosErrors);
-
-      const errors = newAnexosErrors.filter((error) => error !== "");
-      if (errors.length === 1) {
-        const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
-        showSnackbar(errorMessage, "error");
-        return;
-      } else if (errors.length > 0) {
-        const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
-        showSnackbar(errorMessage, "error");
+      if (!validateAnexos(showSnackbar)) {
+        setTabValue(3);
         return;
       }
-
       setIsPreviewDemanda(true);
       setModalOpen(true);
     }
-
   }
 
   const handleInputChange = (event) => {
@@ -469,47 +464,6 @@ export default function FormDemandaFamiliar({
     }));
   }
 
-  const handleAddAnexo = () => {
-    if (nuevoDocumento.anexos.length === 0) {
-      setNuevoDocumento(prevState => ({
-        ...prevState,
-        anexos: [...prevState.anexos, '']
-      }));
-
-      setTimeout(() => {
-        const lastAnexoRef = anexoRefs.current[nuevoDocumento.anexos.length];
-        if (lastAnexoRef) lastAnexoRef.focus();
-      }, 0);
-    }
-  }
-
-  const handleAnexoChange = (index, value) => {
-    const newValue = value
-    const newAnexo = nuevoDocumento.anexos;
-
-    newAnexo[index] = newValue;
-
-    setNuevoDocumento(prevState => ({
-      ...prevState,
-      anexos: newAnexo
-    }));
-
-    const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-    setAnexosErrors(newAnexosErrors);
-
-  }
-
-  const handleRemoveAnexo = (index) => {
-
-    const newAnexos = nuevoDocumento.anexos.filter((_, i) => i !== index);
-
-    setNuevoDocumento(prevState => ({
-      ...prevState,
-      anexos: newAnexos
-    }));
-  }
-
   const actualizarAnexos = () => {
     if (motivoEdicion) {
       handleEditDemanda(nuevoDocumento.anexos, motivoEdicion);
@@ -520,28 +474,52 @@ export default function FormDemandaFamiliar({
     }
   }
 
-  const handlePreviewAnexos = () => {
-    const prevAnexos = nuevoDocumento.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '');
-    setPreviewAnexos(prevAnexos);
-
-  }
+  const tieneErroresActor = Object.keys(errors).some(k =>
+    k.startsWith('actor.') || k === 'general.nombreAbogado' || k === 'general.cedulaAbogado' || k === 'general.correoAbogado'
+  );
+  const tieneErroresDemandado = Object.keys(errors).some(k => k.startsWith('demandado.'));
+  const tieneErroresGeneral = Object.keys(errors).some(k =>
+    k === 'ultimoDomicilioFamiliar' || k === 'domicilioAcreedor' || k === 'tipoJucios'
+  );
 
   const formulario = () => {
-    return (<>
-      <Grid className="box-sombra ">
-        {selectCambioDemanda?.()}
-        <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
+    return (
+      <Box className="card-form">
+        <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+          {tipoDemandaSeleccionada?.nombreJuicio}
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
         <form>
-
-          <Grid container spacing={2} sx={{ padding: 4, flex: 1, overflowY: "auto" }}>
-            <Grid item xs={8}>
-              <Tabs value={tabvalue} onChange={handleTabChange}>
-                <Tab label="Actor" />
-                <Tab label="Demandado" />
-                <Tab label="General" />
+          <Grid container spacing={2} sx={{ flex: 1, overflowY: "auto" }}>
+            <Grid item xs={12}>
+              <Tabs value={tabvalue} onChange={handleTabChange} variant="scrollable" scrollButtons="auto">
+                <Tab
+                  label={
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      Actor
+                      {tieneErroresActor && <ErrorIcon color="error" fontSize="small" />}
+                    </Box>
+                  }
+                />
+                <Tab
+                  label={
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      Demandado
+                      {tieneErroresDemandado && <ErrorIcon color="error" fontSize="small" />}
+                    </Box>
+                  }
+                />
+                <Tab
+                  label={
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      General
+                      {tieneErroresGeneral && <ErrorIcon color="error" fontSize="small" />}
+                    </Box>
+                  }
+                />
+                <Tab label="Documentos" />
               </Tabs>
             </Grid>
-            <Grid item xs={4}></Grid>
 
             {tabvalue === 0 && (
               <>
@@ -580,11 +558,9 @@ export default function FormDemandaFamiliar({
                   <>
                     <Grid item xs={4}>
                       <TextField
-                        label="Nombre"
+                        label="Nombre del abogado"
                         name="general.nombreAbogado"
-                        InputProps={{
-                          readOnly: isPreviewDemanda,
-                        }}
+                        InputProps={{ readOnly: isPreviewDemanda }}
                         fullWidth
                         value={nuevoDocumento.general.nombreAbogado}
                         onChange={handleInputChange}
@@ -595,11 +571,9 @@ export default function FormDemandaFamiliar({
 
                     <Grid item xs={4}>
                       <TextField
-                        label="Cédula"
+                        label="Cédula profesional"
                         name="general.cedulaAbogado"
-                        InputProps={{
-                          readOnly: isPreviewDemanda,
-                        }}
+                        InputProps={{ readOnly: isPreviewDemanda }}
                         fullWidth
                         value={nuevoDocumento.general.cedulaAbogado}
                         onChange={handleInputChange}
@@ -610,13 +584,11 @@ export default function FormDemandaFamiliar({
 
                     <Grid item xs={4}>
                       <TextField
-                        label="Correo"
+                        label="Correo del abogado"
                         name="general.correoAbogado"
                         fullWidth
                         value={nuevoDocumento.general.correoAbogado}
-                        InputProps={{
-                          readOnly: isPreviewDemanda,
-                        }}
+                        InputProps={{ readOnly: isPreviewDemanda }}
                         onChange={handleInputChange}
                         error={!!errors["general.correoAbogado"]}
                         helperText={errors["general.correoAbogado"] || ''}
@@ -637,44 +609,51 @@ export default function FormDemandaFamiliar({
                 formatPhoneCelNumbers={formatPhoneCelNumbers}
               />
             )}
-         
+
             {tabvalue === 2 && (
               <Grid container spacing={2} mt={2}>
                 {/* Sección de Juicios */}
                 <Grid item xs={12} md={6}>
-                  <Box paddingBottom={2}>
-                    <Typography>Juicios</Typography>
-                    <Paper
-                      elevation={1}
-                      sx={{ padding: 2, flex: 1, overflowY: "auto" }}
-                    >
-                      {nuevoDocumento.general.tiposJuicios.map((juzgado) => (
+                  <Typography fontWeight="bold" gutterBottom>Juicios seleccionados</Typography>
+                  <Paper
+                    elevation={1}
+                    sx={{ padding: 2, minHeight: 64, flex: 1, overflowY: "auto", mb: 2 }}
+                  >
+                    {nuevoDocumento.general.tiposJuicios.length === 0 ? (
+                      <Typography variant="body2" color="textSecondary">
+                        Ningún juicio seleccionado aún. Usa el selector de abajo para agregar.
+                      </Typography>
+                    ) : (
+                      nuevoDocumento.general.tiposJuicios.map((juzgado) => (
                         <Chip
                           sx={{ mx: 1, mb: 1 }}
                           key={juzgado.id}
                           id={juzgado.id}
                           label={juzgado.nombre}
-
                           onDelete={() => {
                             if (!isPreviewDemanda) {
-                              handleDeleteTiposJuiciosGenerales(juzgado)
+                              handleDeleteTiposJuiciosGenerales(juzgado);
                             }
-                          }
-
-
-                          }
+                          }}
                         />
-                      ))}
-                    </Paper>
-                  </Box>
+                      ))
+                    )}
+                  </Paper>
 
-                  <Typography>Juicios a tramitar</Typography>
+                  <Tooltip title="Divorcio unilateral y bilateral son mutuamente excluyentes." placement="top">
+                    <Typography fontWeight="bold" gutterBottom sx={{ cursor: 'help', textDecoration: 'underline dotted' }}>
+                      Juicios a tramitar
+                    </Typography>
+                  </Tooltip>
+                  <Typography variant="body2" color="textSecondary" gutterBottom>
+                    Selecciona uno o más juicios. Puedes combinar tipos compatibles.
+                  </Typography>
 
                   <FormControl
                     fullWidth
-                    error={!!errors.tipoJucios} // Cambia el color del borde y texto si hay un error
+                    error={!!errors.tipoJucios}
                     required
-                    variant="outlined" // Asegura que tenga el estilo "outlined"
+                    variant="outlined"
                   >
                     <Select
                       labelId="select-juzgado-label"
@@ -691,16 +670,14 @@ export default function FormDemandaFamiliar({
                           : () => "Seleccionar juicio"
                       }
                     >
-                      {/* Opciones de juzgados */}
                       {juzgados.map((juzgado) => (
                         <MenuItem key={juzgado.id} value={juzgado.id}>
                           {juzgado.nombre}
                         </MenuItem>
                       ))}
                     </Select>
-                    <FormHelperText>{errors?.tipoJucios || "Selecciona un juicio"}</FormHelperText>
+                    <FormHelperText>{errors?.tipoJucios || ""}</FormHelperText>
                   </FormControl>
-
                 </Grid>
 
                 {/* Divider Vertical */}
@@ -708,47 +685,26 @@ export default function FormDemandaFamiliar({
                   <Divider
                     orientation="vertical"
                     flexItem
-                    sx={{
-                      display: { xs: "none", md: "block" },
-                      height: "100%",
-                    }}
+                    sx={{ display: { xs: "none", md: "block" }, height: "100%" }}
                   />
                 </Grid>
 
                 {/* Último domicilio familiar */}
                 <Grid item xs={12} md={5}>
-                  <Typography>
+                  <Typography fontWeight="bold" gutterBottom>
                     Último domicilio familiar
                   </Typography>
-                  <RadioGroup 
-                    onChange={
-                        (item) => {
-                             if (!isPreviewDemanda) {
-                               handleChangeDomicilioGeneral(item)
-                        } }} 
-                    value={domicilioGeneralSeleccionado} >
-
-                    <FormControlLabel
-                      key={1}
-                      value="1"
-                      readOnly={isPreviewDemanda}
-                      control={<Radio />}
-                      label={`Mismo que el domicilio del actor`}
-                    />
-                    <FormControlLabel
-                      key={2}
-                      value="2"
-                      readOnly={isPreviewDemanda}
-                      control={<Radio />}
-                      label={`Mismo que el domicilio del demandado`}
-                    />
-                    <FormControlLabel
-                      key={3}
-                      value="3"
-                      readOnly={isPreviewDemanda}
-                      control={<Radio />}
-                      label={`Otro domicilio`}
-                    />
+                  <RadioGroup
+                    onChange={(item) => {
+                      if (!isPreviewDemanda) {
+                        handleChangeDomicilioGeneral(item);
+                      }
+                    }}
+                    value={domicilioGeneralSeleccionado}
+                  >
+                    <FormControlLabel key={1} value="1" readOnly={isPreviewDemanda} control={<Radio />} label="Mismo que el domicilio del actor" />
+                    <FormControlLabel key={2} value="2" readOnly={isPreviewDemanda} control={<Radio />} label="Mismo que el domicilio del demandado" />
+                    <FormControlLabel key={3} value="3" readOnly={isPreviewDemanda} control={<Radio />} label="Otro domicilio" />
                   </RadioGroup>
 
                   <TextField
@@ -758,7 +714,7 @@ export default function FormDemandaFamiliar({
                     fullWidth
                     value={nuevoDocumento.ultimoDomicilioFamiliar}
                     InputProps={{
-                      readOnly: (domicilioGeneralSeleccionado !== 3 && isPreviewDemanda) || isPreviewDemanda,
+                      readOnly: (domicilioGeneralSeleccionado !== '3' && isPreviewDemanda) || isPreviewDemanda,
                     }}
                     error={!!errors["ultimoDomicilioFamiliar"]}
                     helperText={errors["ultimoDomicilioFamiliar"] || ''}
@@ -779,106 +735,82 @@ export default function FormDemandaFamiliar({
                   )}
                 </Grid>
 
-                {/* Divider Horizontal */}
-                <Grid item xs={12}>
-                  <Divider
-                    orientation="horizontal"
-                    flexItem
-                    sx={{ mt: 2, width: "100%" }}
-                  />
-                </Grid>
-
-                { /*  MOTIVO ACTUALIZACIÓN ANEXOS  */}
+                {/* Motivo de edición */}
                 {data && (
                   <>
+                    <Grid item xs={12}>
+                      <Divider sx={{ mt: 2, mb: 2, width: "100%" }} />
+                    </Grid>
                     <Grid item xs={12}>
                       <TextField
                         label="Motivo de edición"
                         disabled={isPreviewDemanda}
                         name="motivoEdicion"
-                        onChange={(e) => {
-                          setMotivoEdicion(e.target.value);
-                        }}
+                        onChange={(e) => { setMotivoEdicion(e.target.value); }}
                         fullWidth
                         value={motivoEdicion}
                       />
                     </Grid>
-
-                    <Grid item xs={12}>
-                      <Divider
-                        orientation="horizontal"
-                        flexItem
-                        sx={{ mb: 2, width: "100%" }}
-                      />
-                    </Grid>
                   </>
                 )}
+              </Grid>
+            )}
 
+            {/* Tab 3: Documentos — Anexos */}
+            {tabvalue === 3 && (
+              <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Anexo
+                  anexos={nuevoDocumento.anexos}
+                  handleAnexoChange={handleAnexoChange}
+                  handleRemoveAnexo={handleRemoveAnexo}
+                  handleAddAnexo={handleAddAnexo}
+                  anexosErrors={anexosErrors}
+                  anexoRefs={anexoRefs}
+                  isPreviewDemanda={isPreviewDemanda}
+                  handlePreviewAnexos={handlePreviewAnexos}
+                  isEditable={false}
+                />
 
-                {/* Sección de Anexos */}
-
-                <Divider sx={{ my: 5 }} />
-                { /* ANEXOS */}
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={1} mt={2}>
-                    <Typography>Anexos: </Typography>
-                  </Grid>
-
-                  <Anexo
-                    anexos={nuevoDocumento.anexos}
-                    handleAnexoChange={handleAnexoChange}
-                    handleRemoveAnexo={handleRemoveAnexo}
-                    handleAddAnexo={handleAddAnexo}
-                    anexosErrors={anexosErrors}
-                    anexoRefs={anexoRefs}
-                    isPreviewDemanda={isPreviewDemanda}
-                    handlePreviewAnexos={handlePreviewAnexos}
-                    isEditable={false}
-                  />
-
-                  {nuevoDocumento.anexos.length > 0 && (
-                    <Grid item xs >
-                      <p>Anexos precargados:</p>
+                {previewAnexos.length > 0 && (
+                  <Grid item xs={12} sx={{ mt: 2 }}>
+                    <Divider sx={{ mb: 2 }} />
+                    <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                      Vista previa de anexos:
+                    </Typography>
+                    <Grid container spacing={2}>
                       {previewAnexos.map((item, index) => (
-                        <TextField
-                          sx={{ mt: 2 }}
-                          label={`Anexo ${index + 1}`}
-                          fullWidth
-                          InputProps={{
-                            readOnly: true,
-                          }}
-                          value={item}
-                        />
+                        <Grid item xs={12} sm={6} md={4} key={index}>
+                          <TextField
+                            label={`Anexo ${index + 1}`}
+                            fullWidth
+                            InputProps={{ readOnly: true }}
+                            value={item}
+                            variant="filled"
+                          />
+                        </Grid>
                       ))}
-
                     </Grid>
-                  )}
-                </Grid>
-
-
+                  </Grid>
+                )}
               </Grid>
             )}
           </Grid>
         </form>
-        <Grid item sm={12} mt={2}>
-          <Typography> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
-        </Grid>
-      </Grid>
-    </>)
+      </Box>
+    );
   }
 
   return (
     <>
-
-      {data && (<Acciones accion1={data ? actualizarAnexos : handleConfirmSave} accion2={handleClose} />)}
+      {data && <Acciones accion1={actualizarAnexos} accion2={handleClose} />}
 
       <ConfirmationModal
         open={modalOpen}
-        onClose={() => { setModalOpen(false); isPreviewDemanda(); } }
+        onClose={() => { setModalOpen(false); setIsPreviewDemanda(false); }}
         onConfirm={handleButtonSave}
         title="¿Generar demanda?"
-        message="Se generará una nueva demanda en el sistema con la siguiente."
-        confirmationButton="Sí, generar"
+        message="Se registrará la demanda en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer."
+        confirmationButton="Sí, generar demanda"
         closeButton="No, cancelar"
         formulario={formulario}
       />
