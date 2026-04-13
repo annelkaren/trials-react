@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { addDocumento, getSello } from "../../../../shared/services/DemandaService";
+import { downloadPdf } from "../../../../shared/Util";
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
@@ -19,6 +20,8 @@ import { crearActor, crearDemandado } from "./RegistrosDemanda/DemandaUtils/docu
 // states
 import { initialActorFisica, initialActorMoral, initialDemandadoFisica, initialDemandadoMoral } from "./RegistrosDemanda/DemandaUtils/initialStates";
 import Acciones from "../../../../components/Acciones/Acciones";
+import AnexosPreview from "../../../../components/Anexos/AnexosPreview";
+import { toggleButtonGroupGoldSx } from "../../../../shared/css/toggleStyles";
 
 export default function FormDemanda({
   isEditable,
@@ -43,9 +46,9 @@ export default function FormDemanda({
   const [isEditAnexos, setIsEditAnexos] = useState(false);
   const [isPreviewDemanda, setIsPreviewDemandaLocal] = useState(false);
 
-  // Usar el valor del padre si está disponible
-  const effectiveIsPreview = isPreviewDemandaProp !== undefined ? isPreviewDemandaProp : isPreviewDemanda;
-  const effectiveSetIsPreview = setIsPreviewDemandaProp || setIsPreviewDemandaLocal;
+  // Si el padre provee las props las usa; si no (ej: EditFormDemanda), usa el estado local
+  const effectiveIsPreview = isPreviewDemandaProp ?? isPreviewDemanda;
+  const effectiveSetIsPreview = setIsPreviewDemandaProp ?? setIsPreviewDemandaLocal;
 
   const [actorFisica, setActorFisica] = useState(initialActorFisica);
   const [actorMoral, setActorMoral] = useState(initialActorMoral);
@@ -106,14 +109,20 @@ export default function FormDemanda({
     }
   }, [demandaData]);
 
+  // Refs para que el padre siempre invoque la versión más reciente de cada handler
+  // sin necesidad de re-registrar en cada cambio de estado del formulario
+  // Las asignaciones .current van después de que las funciones estén definidas (ver más abajo)
+  const handleButtonClickRef = useRef(null);
+  const saveInStorageRef = useRef(null);
+  const handleCloseRef = useRef(null);
+
   useEffect(() => {
     if (!isEditable) {
-      onSave(() => handleButtonClick);
-      setSaveLocalStorage(() => saveInStorage);
-      setCerrarFuncion(() => handleClose);
+      onSave(() => () => handleButtonClickRef.current?.());
+      setSaveLocalStorage(() => () => saveInStorageRef.current?.());
+      setCerrarFuncion(() => () => handleCloseRef.current?.());
     }
-
-  }, [onSave, setSaveLocalStorage, anexos, actorTab, demandadoTab, actorFisica, actorMoral, demandadoFisica, demandadoMoral])
+  }, [isEditable, onSave, setSaveLocalStorage, setCerrarFuncion])
 
 
   useEffect(() => {
@@ -306,21 +315,15 @@ export default function FormDemanda({
     try {
       let documento = await addDocumento(nuevoDocumento);
 
-      navigate("/api/workflow/demanda");
-      showSnackbar("Demanda generada con éxito", "success");
       const sello = await getSello(documento.id);
-      var blob = new Blob([sello], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "sello.pdf";
-      link.click();
+      downloadPdf(sello);
+
+      showSnackbar("Demanda generada con éxito", "success");
+      navigate("/api/workflow/demanda");
       localStorage.removeItem("formDemanda");
     } catch (error) {
-      if (error.response && error.response.data[0]) {
-        showSnackbar(error.response.data[0].message, "error");
-      } else {
-        showSnackbar("¡Algo salió mal!", "error");
-      }
+      const message = error?.response?.data?.[0]?.message ?? "¡Algo salió mal!";
+      showSnackbar(message, "error");
     }
 
     setModalOpen(false);
@@ -336,6 +339,10 @@ export default function FormDemanda({
     localStorage.removeItem('formDemanda');
   };
 
+  // Actualizar refs en cada render para que el padre siempre tenga la versión más reciente
+  handleButtonClickRef.current = handleButtonClick;
+  saveInStorageRef.current = saveInStorage;
+  handleCloseRef.current = handleClose;
 
   const formulario = () => {
     return (
@@ -361,15 +368,7 @@ export default function FormDemanda({
                   exclusive
                   onChange={handleActorToggleChange}
                   fullWidth
-                  sx={{
-                    '& .MuiToggleButton-root.Mui-selected': {
-                      backgroundColor: 'var(--primary-gold)',
-                      color: '#fff',
-                      fontWeight: 'bold',
-                      borderColor: 'var(--primary-gold)',
-                      '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
-                    },
-                  }}
+                  sx={toggleButtonGroupGoldSx}
                 >
                   <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
                   <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
@@ -409,15 +408,7 @@ export default function FormDemanda({
                   exclusive
                   onChange={handleDemandadoTabChange}
                   fullWidth
-                  sx={{
-                    '& .MuiToggleButton-root.Mui-selected': {
-                      backgroundColor: 'var(--primary-gold)',
-                      color: '#fff',
-                      fontWeight: 'bold',
-                      borderColor: 'var(--primary-gold)',
-                      '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
-                    },
-                  }}
+                  sx={toggleButtonGroupGoldSx}
                 >
                   <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
                   <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
@@ -507,27 +498,7 @@ export default function FormDemanda({
                 isEditable={isEditable}
               />
 
-              {!isEditable && previewAnexos.length > 0 && (
-                <Grid item xs={12} sx={{ mt: 2 }}>
-                  <Divider sx={{ mb: 2 }} />
-                  <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
-                    Vista previa de anexos:
-                  </Typography>
-                  <Grid container spacing={2}>
-                    {previewAnexos.map((item, index) => (
-                      <Grid item xs={12} sm={6} md={4} key={index}>
-                        <TextField
-                          label={`Anexo ${index + 1}`}
-                          fullWidth
-                          InputProps={{ readOnly: true }}
-                          value={item}
-                          variant="filled"
-                        />
-                      </Grid>
-                    ))}
-                  </Grid>
-                </Grid>
-              )}
+              {!isEditable && <AnexosPreview previewAnexos={previewAnexos} />}
 
             </Grid>
           </Box>

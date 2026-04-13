@@ -1,6 +1,6 @@
 import { Autocomplete, Box, Button, CircularProgress, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
 import { onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
@@ -12,6 +12,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { fetchJuzgadosAutocomplete } from "shared/services/JuzgadosService";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { useCarpetaSearch } from "../../../hooks/useCarpetaSearch";
+import { toggleButtonGroupGoldSx } from "../../../shared/css/toggleStyles";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
@@ -24,7 +25,11 @@ const RegistroOficios = () => {
 
     const { carpeta, setCarpeta, buscarCarpeta, resetCarpeta } = useCarpetaSearch(showSnackbar);
     const references = useRef(); //refierencias hacia las importaciones
-    const [juzgados, setjuzgados] = useState([]);
+    const [juzgados, setJuzgados] = useState([]);
+    const sortedJuzgados = useMemo(
+        () => [...juzgados].sort((a, b) => a.materia.localeCompare(b.materia)),
+        [juzgados]
+    );
     const location = useLocation();
     const navigate = useNavigate();
     const { item } = location.state || {};
@@ -58,7 +63,7 @@ const RegistroOficios = () => {
         const response = await fetchJuzgadosAutocomplete(0, 10, '', '').finally(() => setLoadingJuzgados(false));
         let tipoJuicio = "";
 
-        setjuzgados(response);
+        setJuzgados(response);
 
         if (response.length === 1 || item) {
             handleJuzgadoChange('', response[0]);
@@ -112,16 +117,11 @@ const RegistroOficios = () => {
     };
 
     const handleToggleChange = useCallback((event, newAlignment) => {
-
         if (newAlignment) {
-            setFormData({
-                ...formdata,
-                tipoOficio: newAlignment
-            });
+            setFormData(prev => ({ ...prev, tipoOficio: newAlignment }));
             todayDefault();
         }
-
-    }, [formdata]);
+    }, []);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -170,7 +170,8 @@ const RegistroOficios = () => {
                 }
             }) : limpiarFormulario();
         } catch (error) {
-
+            const message = error?.response?.data?.[0]?.message ?? "Error al generar el oficio. Intente de nuevo.";
+            showSnackbar(message, "error");
         }
     };
 
@@ -294,15 +295,7 @@ const RegistroOficios = () => {
                                 exclusive
                                 onChange={handleToggleChange}
                                 aria-label="Tipo de oficio"
-                                sx={{
-                                    '& .MuiToggleButton-root.Mui-selected': {
-                                        backgroundColor: 'var(--primary-gold)',
-                                        color: '#fff',
-                                        fontWeight: 'bold',
-                                        borderColor: 'var(--primary-gold)',
-                                        '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
-                                    },
-                                }}
+                                sx={toggleButtonGroupGoldSx}
                             >
                                 {juzgados.length < 2 && (
                                     <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
@@ -354,7 +347,7 @@ const RegistroOficios = () => {
 
                             <Grid item xs={12} sm={6} md={4}>
                                 <Autocomplete
-                                    options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+                                    options={sortedJuzgados}
                                     getOptionLabel={(option) => option.nombre}
                                     groupBy={(option) => option.materia}
                                     value={formdata?.juzgado || null}

@@ -17,8 +17,7 @@ export default function FormAmparo({
   errorMessages,
 }) {
   const location = useLocation();
-  const [tipoAmparo, setTipoAmparo] = useState({ tipoAmparo: '' });
-  const [numeroAmparo, setNumeroAmparo] = useState([]);
+  const [numeroAmparo, setNumeroAmparo] = useState("");
   const [listTribunales, setListTribunales] = useState([]);
   const [tribunalSelect, setTribunalSelect] = useState("");
   const [errorFechaTermino, setErrorFechaTermino] = useState("");
@@ -82,7 +81,6 @@ export default function FormAmparo({
 
     if (name === 'tipoAmparo') {
 
-      setTipoAmparo({ tipoAmparo: event.target.value });
       handleRadioTipoAmparo({ carpetaId: carpeta.idCarpeta, clavePieza: value }, setNumeroAmparo);
 
       setListTribunales([]);
@@ -154,9 +152,7 @@ export default function FormAmparo({
     if (name === 'tribunal') {
       setTribunalSelect(value);
 
-      const tipoAmparoActual = tipoAmparo.tipoAmparo || formAmparoData.tipoAmparo;
-
-      if (tipoAmparoActual === 'AD') {
+      if (formAmparoData.tipoAmparo === 'AD') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: null,
@@ -164,7 +160,7 @@ export default function FormAmparo({
         }));
       }
 
-      if (tipoAmparoActual === 'AM') {
+      if (formAmparoData.tipoAmparo === 'AM') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: value,
@@ -205,9 +201,7 @@ export default function FormAmparo({
     const value = selectedOption?.id || '';
     setTribunalSelect(value);
 
-    const tipoAmparoActual = tipoAmparo.tipoAmparo || formAmparoData.tipoAmparo;
-
-    if (tipoAmparoActual === 'AD') {
+    if (formAmparoData.tipoAmparo === 'AD') {
       setFormAmparoData((prevData) => ({
         ...prevData,
         salaId: null,
@@ -215,7 +209,7 @@ export default function FormAmparo({
       }));
     }
 
-    if (tipoAmparoActual === 'AM') {
+    if (formAmparoData.tipoAmparo === 'AM') {
       setFormAmparoData((prevData) => ({
         ...prevData,
         salaId: value,

@@ -4,6 +4,7 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import ErrorBoundary from '../../../components/ErrorBoundary/ErrorBoundary';
 import { fetchCarpetaActorDemandado } from 'shared/services/CarpetaService';
 import { fetchAllTribunales } from 'shared/services/institucionService';
 import { fetchCatalogos } from "shared/services/CarpetaService";
@@ -390,32 +391,34 @@ export default function Amparo() {
         width={"100%"}
       />
 
-      <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado
-          isEditAmparo={isEdit}
-          handleSubmit={handleSubmitFEJ}
-          handleValidate={handleValidateFEJ}
-          formData={formData}
-          setFormData={setFormData}
-          errorMessages={errorMessages}
-          irAruta={irAruta}
-          cancelState={returnState}
-          isDisabled={bandValidate}
-        />
-      </Grid>
-      {bandValidate && (
-        <FormAmparo
-          carpeta={carpeta}
-          formAmparoData={formAmparoData}
-          setFormAmparoData={setFormAmparoData}
-          tribunalesFederales={tribunalesFederales}
-          tribunalesColegiados={tribunalesColegiados}
-          sentidoAmparo={sentidoAmparo}
-          sentidoImpugnacion={sentidoImpugnacion}
-          handleRadioTipoAmparo={handleRadioTipoAmparo}
-          errorMessages={errorMessages}
-        />
-      )}
+      <ErrorBoundary>
+        <Grid item xs={12} sm={6} md={6}>
+          <FormExpedienteJuzgado
+            isEditAmparo={isEdit}
+            handleSubmit={handleSubmitFEJ}
+            handleValidate={handleValidateFEJ}
+            formData={formData}
+            setFormData={setFormData}
+            errorMessages={errorMessages}
+            irAruta={irAruta}
+            cancelState={returnState}
+            isDisabled={bandValidate}
+          />
+        </Grid>
+        {bandValidate && (
+          <FormAmparo
+            carpeta={carpeta}
+            formAmparoData={formAmparoData}
+            setFormAmparoData={setFormAmparoData}
+            tribunalesFederales={tribunalesFederales}
+            tribunalesColegiados={tribunalesColegiados}
+            sentidoAmparo={sentidoAmparo}
+            sentidoImpugnacion={sentidoImpugnacion}
+            handleRadioTipoAmparo={handleRadioTipoAmparo}
+            errorMessages={errorMessages}
+          />
+        )}
+      </ErrorBoundary>
     </>
 
   );

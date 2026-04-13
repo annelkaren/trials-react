@@ -1,14 +1,18 @@
 
-import {  useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { Autocomplete, Button, FormControl, Grid, TextField, Typography, Box, Divider } from "@mui/material";
 import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "../../../shared/services/formularioMigracionService";
 
 const FormularioMigracion = () => {
-    const [errorMessages, setErrorMessages] = useState([]);
+    const [errorMessages, setErrorMessages] = useState({});
     const { showSnackbar } = useSnackbar();
     const [juzgados, setJuzgados] = useState([]);
+    const sortedJuzgados = useMemo(
+        () => [...juzgados].sort((a, b) => a.descripcion.localeCompare(b.descripcion)),
+        [juzgados]
+    );
     const [datosValidacion, setDatosValidacion] = useState({
         expediente: "",
         year: "",
@@ -51,8 +55,8 @@ const FormularioMigracion = () => {
             setUbicacion(expediente.ubicaciones);
 
         } catch (error) {
-            const errorMessage = error.response.data[0].message;
-            showSnackbar(errorMessage ? errorMessage : "Error al obtener la carpeta", "error");
+            const errorMessage = error?.response?.data?.[0]?.message ?? "Error al obtener la carpeta";
+            showSnackbar(errorMessage, "error");
 
         }
     }
@@ -69,11 +73,8 @@ const FormularioMigracion = () => {
             }));
 
         } catch (error) {
-            const errorMessage = error.response.data[0].message;
-            if (errorMessage) {
-                showSnackbar(errorMessage ? errorMessage : "No se puede determinar la clave de su juzgado", "error", "Ha ocurrido un error")
-            }
-            console.log("Error al obtener los Juzgados");
+            const errorMessage = error?.response?.data?.[0]?.message ?? "No se puede determinar la clave de su juzgado";
+            showSnackbar(errorMessage, "error", "Ha ocurrido un error");
         }
 
     };
@@ -152,7 +153,7 @@ const FormularioMigracion = () => {
 
                 <Grid item xs={12} sm={6} md={4}>
                     <Autocomplete
-                        options={juzgados.sort((a, b) => a.descripcion.localeCompare(b.descripcion))}
+                        options={sortedJuzgados}
                         getOptionLabel={(option) => option.descripcion || ''}
                         isOptionEqualToValue={(option, value) => option.codigo === value?.codigo}
                         value={juzgados.find(j => j.codigo === datosValidacion?.juzgado) || null}
@@ -175,7 +176,6 @@ const FormularioMigracion = () => {
                                 helperText={errorMessages.juzgado}
                             />
                         )}
-                        getOptionKey={(option) => option.idJuzgado} // Este es solo si usas un lib personalizado; React lo maneja internamente en MUI
                     />
 
 
@@ -205,7 +205,7 @@ const FormularioMigracion = () => {
                 
                 <Grid container spacing={2} sx={{ mb: 3 }}>
                     {actores.map((a, index) => (
-                        <Grid item xs={12} sm={6} key={index}>
+                        <Grid item xs={12} sm={6} key={`${a.tipo}-${a.nombre}-${index}`}>
                             {a.tipo === "A" && (
                                 <Box>
                                     <Typography variant="subtitle2" color="textSecondary">Actor</Typography>

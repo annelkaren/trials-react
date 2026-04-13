@@ -1,9 +1,10 @@
 import React from "react";
 import {
-  TextField, Divider, Select, MenuItem, FormHelperText,
+  Divider, Select, MenuItem, FormHelperText,
   FormControl, Typography, Grid, Box, InputLabel, Checkbox,
   FormControlLabel
 } from "@mui/material";
+import AnexosPreview from "components/Anexos/AnexosPreview";
 import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
 import DigitalizarDemanda from "pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
 import { useAnexos } from "hooks/useAnexos";
@@ -128,27 +129,7 @@ export default function FormPromocion({
             isEditable={false}
           />
 
-          {previewAnexos.length > 0 && (
-            <Grid item xs={12} sx={{ mt: 2 }}>
-              <Divider sx={{ mb: 2 }} />
-              <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
-                Vista previa de anexos:
-              </Typography>
-              <Grid container spacing={2}>
-                {previewAnexos.map((item, index) => (
-                  <Grid item xs={12} sm={6} md={4} key={index}>
-                    <TextField
-                      label={`Anexo ${index + 1}`}
-                      fullWidth
-                      InputProps={{ readOnly: true }}
-                      value={item}
-                      variant="filled"
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-            </Grid>
-          )}
+          <AnexosPreview previewAnexos={previewAnexos} />
 
           {!isOficialia && (
             <Grid container spacing={12} >

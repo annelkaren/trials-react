@@ -39,13 +39,13 @@ export default function EditFormDemanda() {
     if (documentoId) {
       try {
         await updateAnexos(documentoId, anexos, razonEdicion);
-        showSnackbar('Registro actualizado con éxito', 'success');
         const sello = await getSello(documentoId);
-        var blob = new Blob([sello], { type: "application/pdf" });
-        let link = document.createElement("a");
+        const blob = new Blob([sello], { type: "application/pdf" });
+        const link = document.createElement("a");
         link.href = window.URL.createObjectURL(blob);
         link.target = "sello.pdf";
         link.click();
+        showSnackbar('Registro actualizado con éxito', 'success');
 
       } catch (error) {
         showSnackbar('¡Algo salió mal!', 'error');

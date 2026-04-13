@@ -8,7 +8,7 @@ import { fetchReactivacionExpediente, fetchReasignarExpediente } from "shared/se
 import { useCarpetaSearch } from "../../../hooks/useCarpetaSearch";
 
 const ReasignacionExpediente = () => {
-    const [errorMessages, setErrorMessages] = useState([]);
+    const [errorMessages, setErrorMessages] = useState({});
     const { showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
