@@ -23,6 +23,107 @@ import {
 } from "../../../shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Tarjeta individual de destinatario — extraída de CrearNotificacionSala para reducir profundidad de JSX.
+const DestinatarioItem = ({
+  destinatario,
+  index,
+  isDetail,
+  errors,
+  onFieldChange,
+  onRemove,
+  canRemove,
+  onDownloadAcuseVisualizacion,
+  onDownloadAcuseNoEntregada,
+  onVerifyStatus,
+  verifyingDestinatarioId,
+}) => (
+  <Paper variant="outlined" sx={{ p: 2 }}>
+    <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+      <Typography variant="body1">Destinatario {index + 1}</Typography>
+      {!isDetail && (
+        <IconButton onClick={onRemove} disabled={!canRemove}>
+          <DeleteOutlineIcon />
+        </IconButton>
+      )}
+    </Stack>
+
+    <Grid container spacing={2}>
+      <Grid item xs={12} md={4}>
+        <TextField
+          fullWidth required label="Nombre destinatario"
+          value={destinatario.nombreDestinatario}
+          onChange={onFieldChange("nombreDestinatario")}
+          error={Boolean(errors[`destinatario_${index}_nombreDestinatario`])}
+          helperText={errors[`destinatario_${index}_nombreDestinatario`]}
+          InputProps={{ readOnly: isDetail }}
+        />
+      </Grid>
+      <Grid item xs={12} md={4}>
+        <TextField
+          fullWidth required label="Correo electronico"
+          value={destinatario.correoElectronico}
+          onChange={onFieldChange("correoElectronico")}
+          error={Boolean(errors[`destinatario_${index}_correoElectronico`])}
+          helperText={errors[`destinatario_${index}_correoElectronico`]}
+          InputProps={{ readOnly: isDetail }}
+        />
+      </Grid>
+      <Grid item xs={12} md={4}>
+        <TextField
+          fullWidth required label="Tipo de parte"
+          value={destinatario.tipoParte}
+          onChange={onFieldChange("tipoParte")}
+          error={Boolean(errors[`destinatario_${index}_tipoParte`])}
+          helperText={errors[`destinatario_${index}_tipoParte`]}
+          InputProps={{ readOnly: isDetail }}
+        />
+      </Grid>
+
+      {isDetail && destinatario.fechaEntrega && (
+        <Grid item xs={12} md={4}>
+          <TextField fullWidth label="Fecha entrega" value={destinatario.fechaEntrega} InputProps={{ readOnly: true }} />
+        </Grid>
+      )}
+      {isDetail && destinatario.fechaLectura && (
+        <Grid item xs={12} md={4}>
+          <TextField fullWidth label="Fecha lectura" value={destinatario.fechaLectura} InputProps={{ readOnly: true }} />
+        </Grid>
+      )}
+      {isDetail && destinatario.fechaVisualizacion && (
+        <Grid item xs={12} md={4}>
+          <TextField fullWidth label="Fecha visualizacion enlace" value={destinatario.fechaVisualizacion} InputProps={{ readOnly: true }} />
+        </Grid>
+      )}
+      {isDetail && (
+        <Grid item xs={12} md={4}>
+          <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onDownloadAcuseVisualizacion}>
+            Descargar acuse
+          </Button>
+        </Grid>
+      )}
+      {isDetail && destinatario.estadoEnvioCorreo === "NO_ENTREGADO" && !destinatario.fechaLectura && (
+        <Grid item xs={12} md={4}>
+          <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onDownloadAcuseNoEntregada}>
+            Descargar acuse no entregada
+          </Button>
+        </Grid>
+      )}
+      {isDetail && (
+        <Grid item xs={12} md={4}>
+          <Button
+            variant="outlined"
+            startIcon={verifyingDestinatarioId === destinatario.id ? <CircularProgress size={20} /> : <SyncIcon />}
+            onClick={onVerifyStatus}
+            disabled={verifyingDestinatarioId === destinatario.id}
+          >
+            {verifyingDestinatarioId === destinatario.id ? "Verificando..." : "Verificar estatus"}
+          </Button>
+        </Grid>
+      )}
+    </Grid>
+  </Paper>
+);
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 const emptyDestinatario = {
@@ -597,128 +698,20 @@ const CrearNotificacionSala = () => {
 
           <Stack spacing={2}>
             {formData.destinatarios.map((destinatario, index) => (
-              <Paper key={`destinatario-${index}`} variant="outlined" sx={{ p: 2 }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                  <Typography variant="body1">Destinatario {index + 1}</Typography>
-                  {!isDetail && (
-                    <IconButton
-                      onClick={() => removeDestinatario(index)}
-                      disabled={formData.destinatarios.length === 1}
-                    >
-                      <DeleteOutlineIcon />
-                    </IconButton>
-                  )}
-                </Stack>
-
-                <Grid container spacing={2}>
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      required
-                      label="Nombre destinatario"
-                      value={destinatario.nombreDestinatario}
-                      onChange={handleDestinatarioChange(index, "nombreDestinatario")}
-                      error={Boolean(errors[`destinatario_${index}_nombreDestinatario`])}
-                      helperText={errors[`destinatario_${index}_nombreDestinatario`]}
-                      InputProps={{ readOnly: isDetail }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      required
-                      label="Correo electronico"
-                      value={destinatario.correoElectronico}
-                      onChange={handleDestinatarioChange(index, "correoElectronico")}
-                      error={Boolean(errors[`destinatario_${index}_correoElectronico`])}
-                      helperText={errors[`destinatario_${index}_correoElectronico`]}
-                      InputProps={{ readOnly: isDetail }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={4}>
-                    <TextField
-                      fullWidth
-                      required
-                      label="Tipo de parte"
-                      value={destinatario.tipoParte}
-                      onChange={handleDestinatarioChange(index, "tipoParte")}
-                      error={Boolean(errors[`destinatario_${index}_tipoParte`])}
-                      helperText={errors[`destinatario_${index}_tipoParte`]}
-                      InputProps={{ readOnly: isDetail }}
-                    />
-                  </Grid>
-
-                  {isDetail && destinatario.fechaEntrega && (
-                    <Grid item xs={12} md={4}>
-                      <TextField
-                        fullWidth
-                        label="Fecha entrega"
-                        value={destinatario.fechaEntrega}
-                        InputProps={{ readOnly: true }}
-                      />
-                    </Grid>
-                  )}
-
-                  {isDetail && destinatario.fechaLectura && (
-                    <Grid item xs={12} md={4}>
-                      <TextField
-                        fullWidth
-                        label="Fecha lectura"
-                        value={destinatario.fechaLectura}
-                        InputProps={{ readOnly: true }}
-                      />
-                    </Grid>
-                  )}
-
-                  {isDetail && destinatario.fechaVisualizacion && (
-                    <Grid item xs={12} md={4}>
-                      <TextField
-                        fullWidth
-                        label="Fecha visualizacion enlace"
-                        value={destinatario.fechaVisualizacion}
-                        InputProps={{ readOnly: true }}
-                      />
-                    </Grid>
-                  )}
-
-                  {isDetail && (
-                    <Grid item xs={12} md={4}>
-                      <Button
-                        variant="outlined"
-                        startIcon={<DownloadIcon />}
-                        onClick={() => handleDownloadAcuseVisualizacion(destinatario)}
-                      >
-                        Descargar acuse
-                      </Button>
-                    </Grid>
-                  )}
-
-                  {isDetail && destinatario.estadoEnvioCorreo === "NO_ENTREGADO" && !destinatario.fechaLectura && (
-                    <Grid item xs={12} md={4}>
-                      <Button
-                        variant="outlined"
-                        startIcon={<DownloadIcon />}
-                        onClick={() => handleDownloadAcuseNoEntregada(destinatario)}
-                      >
-                        Descargar acuse no entregada
-                      </Button>
-                    </Grid>
-                  )}
-
-                  {isDetail && (
-                    <Grid item xs={12} md={4}>
-                      <Button
-                        variant="outlined"
-                        startIcon={verifyingDestinatarioId === destinatario.id ? <CircularProgress size={20} /> : <SyncIcon />}
-                        onClick={() => handleVerifyStatus(destinatario)}
-                        disabled={verifyingDestinatarioId === destinatario.id}
-                      >
-                        {verifyingDestinatarioId === destinatario.id ? "Verificando..." : "Verificar estatus"}
-                      </Button>
-                    </Grid>
-                  )}
-                </Grid>
-              </Paper>
+              <DestinatarioItem
+                key={`destinatario-${index}`}
+                destinatario={destinatario}
+                index={index}
+                isDetail={isDetail}
+                errors={errors}
+                onFieldChange={(field) => handleDestinatarioChange(index, field)}
+                onRemove={() => removeDestinatario(index)}
+                canRemove={formData.destinatarios.length > 1}
+                onDownloadAcuseVisualizacion={() => handleDownloadAcuseVisualizacion(destinatario)}
+                onDownloadAcuseNoEntregada={() => handleDownloadAcuseNoEntregada(destinatario)}
+                onVerifyStatus={() => handleVerifyStatus(destinatario)}
+                verifyingDestinatarioId={verifyingDestinatarioId}
+              />
             ))}
           </Stack>
         </Paper>

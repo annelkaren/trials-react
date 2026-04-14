@@ -4,6 +4,7 @@ import { validateFields } from '../../../components/Alert/ValidationRequired/val
 import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
 import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import ErrorBoundary from '../../../components/ErrorBoundary/ErrorBoundary';
 import { fetchCarpetaActorDemandado } from 'shared/services/CarpetaService';
 import { fetchAllTribunales } from 'shared/services/institucionService';
 import { fetchCatalogos } from "shared/services/CarpetaService";
@@ -370,9 +371,9 @@ export default function Amparo() {
         onConfirm={handleConfirm}
         title={isEdit ? "¿Actualizar amparo?" : "¿Generar amparo?"}
         message={isEdit
-          ? "Se actualizarán los datos del amparo en el sistema."
-          : "Se generará un nuevo amparo en el sistema con la información proporcionada."}
-        confirmationButton={"Sí, generar"}
+          ? "Se actualizarán los datos del amparo en el sistema. Esta acción no se puede deshacer."
+          : "Se registrará el amparo en el sistema con la información proporcionada. Esta acción no se puede deshacer."}
+        confirmationButton={isEdit ? "Sí, actualizar amparo" : "Sí, generar amparo"}
         closeButton="No, cancelar"
       />
 
@@ -383,39 +384,41 @@ export default function Amparo() {
         onConfirm={handleConfirmAmparoSN}
         title={"¿Esta tratando de registrar un amparo sin antecedente?"}
         message={"Si continua generará un nuevo expediente para relacionar al amparo en el sistema, por favor seleccione el tipo de jucio y confirme si desea continuar."}
-        confirmationButton={"Sí, generar"}
+        confirmationButton={"Sí, generar expediente"}
         closeButton="No, cancelar"
         formulario={formulario}
         variant="medium"
         width={"100%"}
       />
 
-      <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado
-          isEditAmparo={isEdit}
-          handleSubmit={handleSubmitFEJ}
-          handleValidate={handleValidateFEJ}
-          formData={formData}
-          setFormData={setFormData}
-          errorMessages={errorMessages}
-          irAruta={irAruta}
-          cancelState={returnState}
-          isDisabled={bandValidate}
-        />
-      </Grid>
-      {bandValidate && (
-        <FormAmparo
-          carpeta={carpeta}
-          formAmparoData={formAmparoData}
-          setFormAmparoData={setFormAmparoData}
-          tribunalesFederales={tribunalesFederales}
-          tribunalesColegiados={tribunalesColegiados}
-          sentidoAmparo={sentidoAmparo}
-          sentidoImpugnacion={sentidoImpugnacion}
-          handleRadioTipoAmparo={handleRadioTipoAmparo}
-          errorMessages={errorMessages}
-        />
-      )}
+      <ErrorBoundary>
+        <Grid item xs={12} sm={6} md={6}>
+          <FormExpedienteJuzgado
+            isEditAmparo={isEdit}
+            handleSubmit={handleSubmitFEJ}
+            handleValidate={handleValidateFEJ}
+            formData={formData}
+            setFormData={setFormData}
+            errorMessages={errorMessages}
+            irAruta={irAruta}
+            cancelState={returnState}
+            isDisabled={bandValidate}
+          />
+        </Grid>
+        {bandValidate && (
+          <FormAmparo
+            carpeta={carpeta}
+            formAmparoData={formAmparoData}
+            setFormAmparoData={setFormAmparoData}
+            tribunalesFederales={tribunalesFederales}
+            tribunalesColegiados={tribunalesColegiados}
+            sentidoAmparo={sentidoAmparo}
+            sentidoImpugnacion={sentidoImpugnacion}
+            handleRadioTipoAmparo={handleRadioTipoAmparo}
+            errorMessages={errorMessages}
+          />
+        )}
+      </ErrorBoundary>
     </>
 
   );

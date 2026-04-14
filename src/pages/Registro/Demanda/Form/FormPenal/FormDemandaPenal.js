@@ -1,13 +1,14 @@
 import {  useEffect, useState } from "react";
-import { Grid, Tab, Tabs, Box } from "@mui/material";
-import Glosario from "../../../../../assets/Glosario";
+import { Box, Divider, Grid, Tab, Tabs, Typography } from "@mui/material";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
 import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
+import { handleFirstErrorTab } from '../../../../../shared/utils/validationUtils';
+import { TIPOS_JUICIO } from '../../../../../shared/constants/tiposJuicio';
 import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
 import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../../../../shared/services/DemandaService";
-
+import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
 import { onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
 import { downloadPdf } from "../../../../../shared/Util";
 export default function FormDemandaPenal({
@@ -20,8 +21,9 @@ export default function FormDemandaPenal({
   materiaId
 }) {
 
-  const { showSnackbar } = useSnackbar();  
+  const { showSnackbar } = useSnackbar();
   const [tabvalue, setTabValue] = useState(0);
+  const [closeModalOpen, setCloseModalOpen] = useState(false);
   const navigate = useNavigate();
   const [tipoParticipantes, setTipoParticipantes] = useState([]);
   const [rolesParticipantes, setRolesParticipantes] = useState([]);
@@ -81,8 +83,7 @@ export default function FormDemandaPenal({
    
     setFormData(prevState => ({
       ...prevState,
-        ...prevState.general,
-        participantes: participantesState
+      participantes: participantesState
     }));
     
     setRolesParticipantes(roles);
@@ -112,23 +113,20 @@ export default function FormDemandaPenal({
       "general.lugarHecho": { required: true },
       "general.fechaHecho": { required: true },
       "general.fechaPresentacion": { required: materia === "Penal" },
-      "general.horaFormal": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
-      "general.horaMaterial": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
-      "general.lugarDisposicion": { required: nombreJuicio === "Expedientillo de Control Judicial" || nombreJuicio === "Expedientillo de Control De Actos De Investigación" },
-      "general.tipoSolAudiencia": { required: nombreJuicio === "Causas Penales por Orden De Aprehensión" },
+      "general.horaFormal": { required: nombreJuicio === TIPOS_JUICIO.CONTROL_JUDICIAL || nombreJuicio === TIPOS_JUICIO.CONTROL_ACTOS },
+      "general.horaMaterial": { required: nombreJuicio === TIPOS_JUICIO.CONTROL_JUDICIAL || nombreJuicio === TIPOS_JUICIO.CONTROL_ACTOS },
+      "general.lugarDisposicion": { required: nombreJuicio === TIPOS_JUICIO.CONTROL_JUDICIAL || nombreJuicio === TIPOS_JUICIO.CONTROL_ACTOS },
+      "general.tipoSolAudiencia": { required: nombreJuicio === TIPOS_JUICIO.CAUSAS_APREHENSION },
       "general.juez": { required: formData.general.tipoJuzgado === "2" },
       "general.tipoAudiencia": { required: true }
     }
  
     
     let errores = validateFields(formData, rulesFields, showSnackbar);
-    
-    if (Object.keys(errores).length > 0) {
-      let inputName = Object.keys(errores)[0];
-      let [tab, campo] = inputName.split(".");
-      setErrors(errores);
-      handleTabChange(this, tabs[tab]);
 
+    if (Object.keys(errores).length > 0) {
+      setErrors(errores);
+      handleFirstErrorTab(errores, tabs, handleTabChange);
       return false;
     }
 
@@ -153,7 +151,7 @@ export default function FormDemandaPenal({
     for (const tipo of tiposParticipantes) {
       if (formData.participantes[tipo].length === 0 || formData.participantes[tipo] === 0) {
         showSnackbar(mensajes[tipo], "error", "error");
-        handleTabChange(this, 1);
+        handleTabChange(null, 1);
         return false;
       }
     }
@@ -259,7 +257,11 @@ export default function FormDemandaPenal({
   
 
   const handleClose = () => {
-    // Acción para cerrar
+    setCloseModalOpen(true);
+  };
+
+  const handleConfirmClose = () => {
+    setCloseModalOpen(false);
     navigate('/api/workflow/demanda');
   };
 
@@ -294,10 +296,21 @@ export default function FormDemandaPenal({
 
   return (
     <>
-      { /* <Acciones accion1={handleValidateFields} accion2={handleClose}  />  */ }
+      <ConfirmationModal
+        open={closeModalOpen}
+        onClose={() => setCloseModalOpen(false)}
+        onConfirm={handleConfirmClose}
+        title="¿Cancelar registro?"
+        message="Si sales ahora perderás todos los datos ingresados en este formulario."
+        confirmationButton="Sí, cancelar"
+        closeButton="No, seguir editando"
+      />
 
-      <Box className="box-sombra" sx={{ padding: 4 }}>
-        <h3 className="title1">{Glosario.oralidadFamiliar}</h3>
+      <Box className="card-form">
+        <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+          {nombreJuicio}
+        </Typography>
+        <Divider sx={{ mb: 3 }} />
         <form>
           <Grid container spacing={2} sx={{ overflowY: "auto" }}>
             {/* Tabs */}

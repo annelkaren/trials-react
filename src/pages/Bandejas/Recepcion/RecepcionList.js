@@ -93,7 +93,6 @@ const RecepcionList = () => {
             handleRefresh();
             showSnackbar('Recepción de correspondencia realizada con éxito', 'success');
         } catch (error) {
-            console.log("Error al recepcionar la conrrespondencia ", error);
             showSnackbar("Ha ocurrido un error", "error");
 
         }
@@ -114,8 +113,6 @@ const RecepcionList = () => {
             showSnackbar("Correspondencia recibida correctamente.", "success");
             handleRefresh();
         } catch (error) {
-            console.log("Error al recepcionar la correspondencia: ", error);
-
             showSnackbar("Ha ocurrido error", "error");
         }
 

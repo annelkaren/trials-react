@@ -12,9 +12,9 @@ const AnexosExhorto = ({
   anexoRefs,
 }) => {
   return (
-    <Grid item xs={10} mb={2} ml={7}>
-      
-     
+    <Grid item xs={12} mb={2}>
+
+
         {formData.anexos.map((anexo, index) => (
           <Grid container key={index} sx={{ mb: 1 }}>
             <Grid item xs={11}>
@@ -25,7 +25,9 @@ const AnexosExhorto = ({
                 onChange={(e) => handleAnexoChange(index, e.target.value)}
                 inputRef={(el) => (anexoRefs.current[index] = el)}
                 helperText={
-                  anexosErrors[index] && "El anexo debe tener al menos 3 caracteres"
+                  anexosErrors[index]
+                    ? "Describe el anexo brevemente (mínimo 3 caracteres). Ej: 'Contrato de servicios'"
+                    : "Escribe los nombres separados por coma."
                 }
                 FormHelperTextProps={{
                   style: {
@@ -35,7 +37,11 @@ const AnexosExhorto = ({
               />
             </Grid>
             <Grid item>
-              <IconButton onClick={() => handleRemoveAnexo(index)} color="error">
+              <IconButton
+                aria-label="Eliminar anexo"
+                onClick={() => handleRemoveAnexo(index)}
+                sx={{ p: 1.5 }}
+              >
                 <DeleteIcon className='icon-color' />
               </IconButton>
             </Grid>

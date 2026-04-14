@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Acciones from "../../../../components/Acciones/Acciones";
-import { Autocomplete, Button, Grid, TextField } from "@mui/material";
+import { Alert, Autocomplete, Box, Button, Divider, Grid, TextField, Tooltip, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import FormDemanda from "./FormDemanda";
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
@@ -27,10 +27,11 @@ export default function FormDemandaPadre() {
 
   const [tipoDemandaSeleccionada, setTipoDemandaSeleccionada] = useState(null);
   const [tiposDemandas, setTiposDemandas] = useState([]);
-  const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(true);
-  const [guardarFuncion, setGuardarFuncion] = useState(() => () => {});
-  const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => () => {});
-  const [cerrarFuncion, setCerrarFuncion] = useState(() => () => {});
+  const [enableChangeTipoDemanda, setEnableChangeTipoDemanda] = useState(false);
+  const [isPreviewDemanda, setIsPreviewDemanda] = useState(false);
+  const [guardarFuncion, setGuardarFuncion] = useState(() => () => { });
+  const [saveDemandaLocalStorage, setSaveLocalStorage] = useState(() => () => { });
+  const [cerrarFuncion, setCerrarFuncion] = useState(() => () => { });
 
   const juicioIdFromRoute = location.state?.juicioId;
 
@@ -103,30 +104,6 @@ export default function FormDemandaPadre() {
     });
   };
 
-  const renderComponentChangeDemanda = () => {
-    return (
-      <Grid container spacing={2}>
-        <Grid item xs={3} sm={3} md={3}>
-          <Autocomplete
-            options={tiposDemandasOrdenados}
-            getOptionLabel={(option) => option.nombreJuicio || ""}
-            groupBy={(option) => option.nombreMateria}
-            value={tipoDemandaSeleccionada}
-            onChange={handleChangeTipoDemanda}
-            disabled={enableChangeTipoDemanda}
-            disableClearable
-            renderInput={(params) => <TextField {...params} variant="standard" />}
-          />
-        </Grid>
-
-        <Grid item xs={1} sm={1} md={1}>
-          <Button onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}>
-            <EditIcon />
-          </Button>
-        </Grid>
-      </Grid>
-    );
-  };
 
   const renderComponenteDemanda = () => {
     if (!tipoDemandaSeleccionada) {
@@ -143,10 +120,11 @@ export default function FormDemandaPadre() {
         juicioId={juicioId}
         nombre={nombreJuicio}
         materia={materia}
-        selectCambioDemanda={renderComponentChangeDemanda}
         setSaveLocalStorage={setSaveLocalStorage}
         setCerrarFuncion={setCerrarFuncion}
         tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+        isPreviewDemanda={isPreviewDemanda}
+        setIsPreviewDemanda={setIsPreviewDemanda}
       />
     );
 
@@ -154,11 +132,12 @@ export default function FormDemandaPadre() {
       <FormDemandaFamiliar
         onSave={setGuardarFuncion}
         juicioId={juicioId}
-        selectCambioDemanda={renderComponentChangeDemanda}
         handleEditDemanda={false}
         setSaveLocalStorage={setSaveLocalStorage}
         setCerrarFuncion={setCerrarFuncion}
         tipoDemandaSeleccionada={tipoDemandaSeleccionada}
+        isPreviewDemanda={isPreviewDemanda}
+        setIsPreviewDemanda={setIsPreviewDemanda}
       />
     );
 
@@ -196,6 +175,69 @@ export default function FormDemandaPadre() {
   return (
     <>
       <Acciones accion1={handleButtonClick} accion2={handleButtonClickClose} />
+
+      <Box
+        className="card-form"
+        sx={{
+          mb: 3,
+          pb: 2,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+        }}
+      >
+        <Typography
+          variant="subtitle1"
+          sx={{
+            fontWeight: 500,
+            color: 'text.secondary',
+            mb: 1.5,
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+            fontSize: '0.75rem',
+          }}
+        >
+          Tipo de demanda
+        </Typography>
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={10} sm={8} md={5}>
+            <Autocomplete
+              options={tiposDemandasOrdenados}
+              getOptionLabel={(option) => option.nombreJuicio || ""}
+              groupBy={(option) => option.nombreMateria}
+              value={tipoDemandaSeleccionada}
+              onChange={handleChangeTipoDemanda}
+              disabled={!enableChangeTipoDemanda || isPreviewDemanda}
+              disableClearable
+              size="small"
+              renderInput={(params) => (
+                <TextField {...params} label="Tipo de juicio" variant="outlined" />
+              )}
+            />
+          </Grid>
+          <Grid item xs={2} sm={4} md={1}>
+            <Tooltip title={isPreviewDemanda ? "No se puede cambiar en vista previa" : !enableChangeTipoDemanda ? "Permitir cambiar tipo de demanda" : "Bloquear selección"}>
+              <Button
+                aria-label="Cambiar tipo de demanda"
+                onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}
+                size="small"
+                disabled={isPreviewDemanda}
+              >
+                <EditIcon fontSize="small" />
+              </Button>
+            </Tooltip>
+          </Grid>
+          {enableChangeTipoDemanda && !isPreviewDemanda && (
+            <Grid item xs={12}>
+              <Alert severity="warning" sx={{ mt: 1 }} variant="standard">
+                Cambiar el tipo de demanda puede borrar los datos ya ingresados.
+              </Alert>
+            </Grid>
+          )}
+        </Grid>
+      </Box>
+
       {renderComponenteDemanda()}
     </>
   );

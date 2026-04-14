@@ -30,11 +30,12 @@ const Demandado = ({
       <Grid ml={7} item xs={10}>
         {demandadoTab === 0 && (
           <Grid container spacing={2}>
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Nombre(s)"
                 name="nombreDemandado"
                 fullWidth
+                required={!isEditable}
                 value={demandadoFisica.nombreDemandado}
                 onChange={(e) =>
                   handleFilteredInputChange(e, setDemandadoFisica, 'nombreDemandado')
@@ -47,11 +48,12 @@ const Demandado = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido paterno"
                 name="apellidoPaternoDemandado"
                 fullWidth
+                required={!isEditable}
                 value={demandadoFisica.apellidoPaternoDemandado}
                 onChange={(e) =>
                   handleFilteredInputChange(e, setDemandadoFisica, 'apellidoPaternoDemandado')
@@ -64,7 +66,7 @@ const Demandado = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido materno"
                 name="apellidoMaternoDemandado"
@@ -88,15 +90,16 @@ const Demandado = ({
               label="Nombre"
               name="nombreDemandadoMoral"
               fullWidth
+              required={!isEditable}
               value={demandadoMoral.nombreDemandadoMoral}
               onChange={(e) =>
                 handleFilteredInputChange(e, setDemandadoMoral, 'nombreDemandadoMoral', true)
               }
               error={!!errors.nombreDemandadoMoral}
               helperText={errors.nombreDemandadoMoral}
-               InputProps={{
-                  readOnly: isEditable,
-                }}
+              InputProps={{
+                readOnly: isEditable,
+              }}
             />
           </Grid>
         )}

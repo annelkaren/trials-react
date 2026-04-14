@@ -22,6 +22,7 @@ import { loadFromLocalStorage, saveInLocalStorage } from "shared/LocalStorageUti
 import { useItem } from "../../../components/ItemProvider/ItemContext";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { hasRole } from "shared/Util";
+import { formatDate } from "shared/utils/dateUtils";
 import useDebounce from "../../../hooks/useDebounce";
 import text from "../../../assets/Glosario";
 
@@ -145,7 +146,7 @@ const Bandeja = () => {
         const autoItem = bandejaData.content[0];
         setSelectionModel([autoItem.movimientoId]);
         setCartItems((prev) =>
-          prev.some((c) => c.movimientoId === autoItem.movimientoId)
+          prev.some((cartItem) => cartItem.movimientoId === autoItem.movimientoId)
             ? prev
             : [...prev, autoItem]
         );
@@ -202,11 +203,11 @@ const Bandeja = () => {
       const removed = selectionModel.filter((id) => !newModel.includes(id));
       setSelectionModel(newModel);
       setCartItems((prev) => {
-        const updated = prev.filter((c) => !removed.includes(c.movimientoId));
+        const updated = prev.filter((cartItem) => !removed.includes(cartItem.movimientoId));
         const toAdd = rows.filter(
-          (r) =>
-            added.includes(r.movimientoId) &&
-            !updated.some((c) => c.movimientoId === r.movimientoId)
+          (row) =>
+            added.includes(row.movimientoId) &&
+            !updated.some((cartItem) => cartItem.movimientoId === row.movimientoId)
         );
         return [...updated, ...toAdd];
       });
@@ -215,7 +216,7 @@ const Bandeja = () => {
   );
 
   const handleRemoveFromCart = (movimientoId) => {
-    setCartItems((prev) => prev.filter((c) => c.movimientoId !== movimientoId));
+    setCartItems((prev) => prev.filter((cartItem) => cartItem.movimientoId !== movimientoId));
     setSelectionModel((prev) => prev.filter((id) => id !== movimientoId));
   };
 
@@ -253,7 +254,7 @@ const Bandeja = () => {
   /* ---------- turnado ---------- */
   const handleSingleTurnar = useCallback(
     (carpetaId) => {
-      const itemToAdd = rows.find((r) => r.carpetaId === carpetaId);
+      const itemToAdd = rows.find((row) => row.carpetaId === carpetaId);
       handleOpenModal([itemToAdd]);
     },
     [rows, handleOpenModal]
@@ -268,7 +269,7 @@ const Bandeja = () => {
   };
 
   /* ---------- pieza ---------- */
-  const handleConfirmPieza = async () => {
+  const handleConfirmPieza = useCallback(async () => {
     try {
       await acoplarPieza(confirmDataPieza);
       if (confirmDataPieza.estatus === "CANCELADO")
@@ -284,7 +285,7 @@ const Bandeja = () => {
         showSnackbar("¡Algo salió mal!", "error");
       }
     }
-  };
+  }, [confirmDataPieza, showSnackbar, handleRefresh]);
 
   const isCarpetaAsignadaPromocion = useCallback(
     (carpetaId) =>
@@ -339,10 +340,7 @@ const Bandeja = () => {
         flex: 1,
         minWidth: 180,
         sortable: true,
-        valueGetter: (params) =>
-          params?.row?.fechaTurnado
-            ? new Date(params.row.fechaTurnado).toLocaleString()
-            : "-",
+        valueGetter: (params) => formatDate(params?.row?.fechaTurnado),
       },
       {
         field: "fechaTermino",
@@ -350,10 +348,7 @@ const Bandeja = () => {
         flex: 1,
         minWidth: 180,
         sortable: true,
-        valueGetter: (params) =>
-          params?.row?.fechaTermino
-            ? new Date(params.row.fechaTermino).toLocaleString()
-            : "-",
+        valueGetter: (params) => formatDate(params?.row?.fechaTermino),
       },
       { field: "estatus", headerName: text.Estatus, flex: 0.8, minWidth: 120 },
       {

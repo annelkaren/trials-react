@@ -99,7 +99,7 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
                             {isMercantilOral() && (
                               <>
                                 <Tooltip title="Pruebas" arrow>
-                                  <IconButton className="icon-color" onClick={() => { console.log(item); setModalPruebas(true); }}>
+                                  <IconButton className="icon-color" onClick={() => setModalPruebas(true)}>
                                     <ChatBubbleIcon />
                                   </IconButton>
                                 </Tooltip>

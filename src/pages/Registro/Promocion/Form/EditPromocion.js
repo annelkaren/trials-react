@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Grid, Typography, Box, Divider, Select, FormControl, InputLabel, MenuItem, TextField, Button,  } from "@mui/material";
 import IconButton from '@mui/material/IconButton';
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -10,6 +10,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
 import { getSello } from "../../../../shared/services/DemandaService";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { useAnexos } from "../../../../hooks/useAnexos";
 
 export default function EditPromocion() {
   const location = useLocation();
@@ -18,12 +19,20 @@ export default function EditPromocion() {
   const [errorMessages, setErrorMessages] = useState({});
   const [modalOpen, setModalOpen] = useState(false);
   const [anexos, setAnexos] = useState([]);
-  const [anexosErrors, setAnexosErrors] = useState([]);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
-  const anexoRefs = useRef([]);
   const irAruta = '/api/bandeja/entrada';
   const { showSnackbar } = useSnackbar();
+
+  // Usa el hook para handleAdd, handleRemove y el estado de errores.
+  // handleAnexoChange es personalizado aquí porque requiere onlyAlphaNumericSpace.
+  const {
+    anexosErrors,
+    setAnexosErrors,
+    anexoRefs,
+    handleAddAnexo,
+    handleRemoveAnexo,
+  } = useAnexos(anexos, setAnexos);
 
   const [formData, setFormData] = useState({
     expediente: "",
@@ -37,7 +46,6 @@ export default function EditPromocion() {
   }, []);
 
   const loadInfoPromocion = async () => {
-    
       try {
         const response = await fetchInfoPromocion(documentoId);
         const updatedResponse = {
@@ -45,7 +53,7 @@ export default function EditPromocion() {
           year: response.year
         };
         setFormData(prevFormData => ({
-          ...prevFormData, 
+          ...prevFormData,
           ...updatedResponse
         }));
         setAnexos(response.anexos || []);
@@ -63,7 +71,7 @@ export default function EditPromocion() {
       }));
       return;
     }
-  
+
     setModalOpen(true);
   };
 
@@ -73,7 +81,7 @@ export default function EditPromocion() {
       try {
         await updateAnexos(documentoId, anexos, formData?.razonEdicion);
         showSnackbar('Registro actualizado con éxito', 'success');
-        
+
         const sello = await getSello(documentoId);
         var blob = new Blob([sello], { type: "application/pdf" });
         let link = document.createElement("a");
@@ -96,32 +104,18 @@ export default function EditPromocion() {
     }));
   };
 
-  const handleRemoveAnexo = (index) => {
-    const newAnexos = anexos.filter((_, i) => i !== index);
-    setAnexos(newAnexos);
-  };
-
-  const handleAddAnexo = () => {
-    setAnexos([...anexos, ""]);
-
-    setTimeout(() => {
-      const lastAnexoRef = anexoRefs.current[anexos.length];
-      if (lastAnexoRef) lastAnexoRef.focus();
-    }, 0);
-  };
-
+  // Mantiene sanitización alfanumérica específica de este formulario
   const handleAnexoChange = (index, value) => {
-    const newValue = onlyAlphaNumericSpace(value);
-    const newAnexos = [...anexos];
-    newAnexos[index] = newValue;
-    setAnexos(newAnexos);
+    const sanitized = onlyAlphaNumericSpace(value);
+    const next = [...anexos];
+    next[index] = sanitized;
+    setAnexos(next);
 
-    const newAnexosErrors = [...anexosErrors];
-    newAnexosErrors[index] =
-      value.length >= 3
-        ? ""
-        : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-    setAnexosErrors(newAnexosErrors);
+    const nextErrors = [...anexosErrors];
+    nextErrors[index] = sanitized.length >= 3
+      ? ""
+      : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
+    setAnexosErrors(nextErrors);
   };
 
   return (
@@ -136,7 +130,7 @@ export default function EditPromocion() {
         onConfirm={handleConfirm}
         title="¿Actualizar anexos?"
         message="Se actualizarán los anexos con el motivo de la edición en el sistema."
-        confirmationButton="Sí, actualizar"
+        confirmationButton="Sí, actualizar promoción"
         closeButton="No, cancelar"
       />
 
@@ -153,16 +147,16 @@ export default function EditPromocion() {
 
       <Grid container spacing={1} sx={{ marginTop: 2 }}>
         <Grid item xs={12} sm={6} md={2}>
-          <Typography>Actor: </Typography>
+          <Typography fontWeight="bold">Actor</Typography>
         </Grid>
         <Grid item xs={12} sm={6} md={10}>
-          <Typography style={{ color: "gray" }}>{formData.actor}</Typography>
+          <Typography sx={{ color: "var(--color-text-secondary)" }}>{formData.actor}</Typography>
         </Grid>
         <Grid item xs={12} sm={6} md={2}>
-          <Typography>Demandado: </Typography>
+          <Typography fontWeight="bold">Demandado</Typography>
         </Grid>
         <Grid item xs={12} sm={6} md={10}>
-          <Typography style={{ color: "gray" }}>
+          <Typography sx={{ color: "var(--color-text-secondary)" }}>
             {formData.demandado || ""}
           </Typography>
         </Grid>
@@ -190,7 +184,7 @@ export default function EditPromocion() {
                 renderValue={(selected) => {
                   if (!selected) {
                     return (
-                      <span style={{ color: "gray" }}>Selecciona uno</span>
+                      <span className="text-muted">Selecciona uno</span>
                     );
                   }
                   return selected === "ESCRITO" ? "Escrito" : "Oficio";
@@ -216,12 +210,12 @@ export default function EditPromocion() {
               <TextField
                 name={"razonEdicion"}
                 multiline
-                placeholder="Motivo edición"
+                placeholder="Describe brevemente el motivo de la edición..."
                 fullWidth
                 variant="outlined"
                 value={formData?.razonEdicion}
                 onChange={handleChange}
-                error={!!errors.razonEdicion} 
+                error={!!errors.razonEdicion}
                 helperText={
                   <Box display="flex" justifyContent="space-between">
                     <span>{errors.razonEdicion}</span>
@@ -229,7 +223,7 @@ export default function EditPromocion() {
                   </Box>
                 }
                 inputProps={{ maxLength: 150 }}
-                required={true} 
+                required={true}
               />
             </Box>
           </Box>
@@ -259,15 +253,17 @@ export default function EditPromocion() {
                         "El anexo debe tener al menos 3 caracteres"
                       }
                       FormHelperTextProps={{
-                        style: {
-                          color: anexosErrors[index] ? "#d32f2f" : "inherit",
+                        sx: {
+                          color: anexosErrors[index] ? "var(--color-error)" : "inherit",
                         },
                       }}
                     />
                   </Grid>
                   <Grid item>
                     <IconButton
+                      aria-label="Eliminar anexo"
                       onClick={() => handleRemoveAnexo(index)}
+                      sx={{ p: 1.5 }}
                     >
                       <DeleteIcon className='icon-color' />
                     </IconButton>

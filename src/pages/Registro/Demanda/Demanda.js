@@ -6,6 +6,7 @@ import DemandaTable from './Grid/DemandaTable';
 import SearchInput from '../../../components/Search/SearchInput';
 import { useNavigate } from 'react-router-dom';
 import { useJuicio } from '../../../components/Breadcrumb/JuicioContext';
+import ErrorBoundary from '../../../components/ErrorBoundary/ErrorBoundary';
 
 export default function Demanda() {
   const navigate = useNavigate();
@@ -100,13 +101,15 @@ export default function Demanda() {
       </Grid>
     </Grid>
     
-    <Box   sx={{ padding: 3 }}>
-      <DemandaTable
-          datos={datosTabla}
-          openMaterias={openMaterias}
-          setOpenMaterias={setOpenMaterias}
-          onJuicioSeleccionado={handleJuicioSeleccionado}
-      />
+    <Box sx={{ padding: 3 }}>
+      <ErrorBoundary>
+        <DemandaTable
+            datos={datosTabla}
+            openMaterias={openMaterias}
+            setOpenMaterias={setOpenMaterias}
+            onJuicioSeleccionado={handleJuicioSeleccionado}
+        />
+      </ErrorBoundary>
     </Box>
     </>
   );

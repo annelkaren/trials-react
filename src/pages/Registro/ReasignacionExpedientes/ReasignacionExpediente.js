@@ -1,24 +1,25 @@
-import { Alert, AlertTitle, Autocomplete,  Button,  FormControl, Grid, TextField, Typography } from "@mui/material";
+import { Alert, AlertTitle, Autocomplete, Button, CircularProgress, FormControl, Grid, TextField, Typography, Box, Divider } from "@mui/material";
 import { useEffect, useState } from "react";
 import { fetchJuzgadoAllByEstatusInactiveOrActive } from "shared/services/JuzgadosService";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import { fetchReactivacionExpediente, fetchReasignarExpediente } from "shared/services/ReasignacionExpedienteService";
+import { useCarpetaSearch } from "../../../hooks/useCarpetaSearch";
 
 const ReasignacionExpediente = () => {
-    const [errorMessages, setErrorMessages] = useState([]);
+    const [errorMessages, setErrorMessages] = useState({});
     const { showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState(false);
     const [juzgados, setJuzgados] = useState([]);
+    const [loadingJuzgados, setLoadingJuzgados] = useState(false);
     const [accion, setAccion] = useState();
     const [datosValidacion, setDatosValidacion] = useState({
         expediente: "",
         year: "",
         juzgado: ""
     });
-    const [carpeta, setCarpeta] = useState({});
+    const { carpeta, setCarpeta, buscarCarpeta } = useCarpetaSearch(showSnackbar);
 
     useEffect(() => {
         loadJuzgados();
@@ -36,22 +37,15 @@ const ReasignacionExpediente = () => {
     }
 
     const handleValidate = async () => {
-        try {
-            const data = {
-                "numExpediente": datosValidacion.expediente,
-                "year": datosValidacion.year,
-                "idJuzgado": datosValidacion.juzgado.id
-            }
-
-            const carpeta = await fetchCarpetaActorDemandado(data);
-            setCarpeta(carpeta);
-            showSnackbar("Carpeta encontrada con éxito", "success");
-
-        } catch (error) {
-            console.log("Error al obtener la carpeta");
-            showSnackbar("Error al obtener la carpeta", "error");
-
+        if (!datosValidacion.juzgado?.id) {
+            showSnackbar("Seleccione un juzgado antes de validar.", "error");
+            return;
         }
+        await buscarCarpeta({
+            numExpediente: datosValidacion.expediente,
+            year: datosValidacion.year,
+            idJuzgado: datosValidacion.juzgado.id,
+        });
     }
 
     const handleConfirmReasignarExpediente =  (e) => {
@@ -93,27 +87,36 @@ const ReasignacionExpediente = () => {
     }
 
     const loadJuzgados = async () => {
+        setLoadingJuzgados(true);
         try {
-           
             const juzgados = await fetchJuzgadoAllByEstatusInactiveOrActive();
-            setJuzgados(juzgados)
-
+            setJuzgados(juzgados);
         } catch (error) {
             console.log("Error al obtener los Juzgados");
+        } finally {
+            setLoadingJuzgados(false);
         }
     };
 
     return <>
-        <Grid className="box-sombra">
-            <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
-            <Grid container spacing={1} sx={{ marginTop: 1 }}>
+            <Box sx={{ mb: 2, px: 1 }}>
+                <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
+            </Box>
+
+        <Box className="card-form">
+            <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                Búsqueda de Expediente
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
+            <Grid container spacing={2} sx={{ marginTop: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             name="expediente"
-                            label="Expediente"
+                            label="Número de expediente"
                             variant="outlined"
                             fullWidth
+                            required
                             value={datosValidacion?.expediente || ''}
                             onChange={handleChangeFieldsValidation}
                             error={!!errorMessages?.expediente}
@@ -130,6 +133,7 @@ const ReasignacionExpediente = () => {
                             label="Año"
                             variant="outlined"
                             fullWidth
+                            required
                             value={datosValidacion?.year || ''}
                             onChange={handleChangeFieldsValidation}
                             error={!!errorMessages.year}
@@ -153,14 +157,26 @@ const ReasignacionExpediente = () => {
                                 value: value
                             }
                         })}
+                        loading={loadingJuzgados}
+                        loadingText="Cargando juzgados..."
                         renderInput={(params) => (
                             <TextField
                                 {...params}
                                 label="Juzgado"
                                 name="juzgado"
                                 variant="outlined"
+                                required
                                 error={!!errorMessages.juzgado}
                                 helperText={errorMessages.juzgado}
+                                InputProps={{
+                                    ...params.InputProps,
+                                    endAdornment: (
+                                        <>
+                                            {loadingJuzgados ? <CircularProgress size={18} /> : null}
+                                            {params.InputProps.endAdornment}
+                                        </>
+                                    ),
+                                }}
                             />
                         )}
                     />
@@ -168,7 +184,7 @@ const ReasignacionExpediente = () => {
                 </Grid>
             </Grid>
 
-            <Grid container spacing={1} sx={{ marginTop: 2, marginBottom: 6 }} >
+            <Grid container spacing={2} sx={{ marginTop: 2, marginBottom: 1 }} >
                 <Grid item xs={12}>
                     <Button
                         className='button-validation'
@@ -180,11 +196,17 @@ const ReasignacionExpediente = () => {
                     </Button>
                 </Grid>
             </Grid>
+        </Box>
 
-            {Object.keys(carpeta).length > 0 && (<>
-                <Grid container spacing={1} sx={{ marginTop: 2 }}>
+        {carpeta !== null && (
+            <Box className="card-form">
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Información y Acciones del Expediente
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Grid container spacing={2} sx={{ marginTop: 1, alignItems: 'center' }}>
                     <Grid item xs={12} sm={6} md={2}>
-                        <Typography>Actor: </Typography>
+                        <Typography fontWeight="bold">Actor</Typography>
                     </Grid>
                     <Grid item xs={12} sm={6} md={10}>
                         <Typography color="textSecondary">
@@ -192,7 +214,7 @@ const ReasignacionExpediente = () => {
                         </Typography>
                     </Grid>
                     <Grid item xs={12} sm={6} md={2}>
-                        <Typography>Demandado: </Typography>
+                        <Typography fontWeight="bold">Demandado</Typography>
                     </Grid>
                     <Grid item xs={12} sm={6} md={10}>
                         <Typography color="textSecondary">
@@ -249,10 +271,8 @@ const ReasignacionExpediente = () => {
                     </Grid>
                 </Grid>
 
-            </>)}
-
-
-        </Grid>
+            </Box>
+        )}
 
         <ConfirmationModal
             open={modalOpen}

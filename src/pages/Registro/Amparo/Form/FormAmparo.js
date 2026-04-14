@@ -17,12 +17,12 @@ export default function FormAmparo({
   errorMessages,
 }) {
   const location = useLocation();
-  const [tipoAmparo, setTipoAmparo] = useState({ tipoAmparo: '' });
-  const [numeroAmparo, setNumeroAmparo] = useState([]);
+  const [numeroAmparo, setNumeroAmparo] = useState("");
   const [listTribunales, setListTribunales] = useState([]);
   const [tribunalSelect, setTribunalSelect] = useState("");
   const [errorFechaTermino, setErrorFechaTermino] = useState("");
   const [errorfechaPresentacion, setErrorFechaPresentacion] = useState("");
+  const [quejosoTouched, setQuejosoTouched] = useState(false);
   const { isEdit } = location.state || {};
 
   useEffect(() => {
@@ -81,7 +81,6 @@ export default function FormAmparo({
 
     if (name === 'tipoAmparo') {
 
-      setTipoAmparo({ tipoAmparo: event.target.value });
       handleRadioTipoAmparo({ carpetaId: carpeta.idCarpeta, clavePieza: value }, setNumeroAmparo);
 
       setListTribunales([]);
@@ -153,9 +152,7 @@ export default function FormAmparo({
     if (name === 'tribunal') {
       setTribunalSelect(value);
 
-      const tipoAmparoActual = tipoAmparo.tipoAmparo || formAmparoData.tipoAmparo;
-
-      if (tipoAmparoActual === 'AD') {
+      if (formAmparoData.tipoAmparo === 'AD') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: null,
@@ -163,7 +160,7 @@ export default function FormAmparo({
         }));
       }
 
-      if (tipoAmparoActual === 'AM') {
+      if (formAmparoData.tipoAmparo === 'AM') {
         setFormAmparoData((prevData) => ({
           ...prevData,
           salaId: value,
@@ -194,15 +191,17 @@ export default function FormAmparo({
       ...prevData,
       quejoso: value
     }));
-  }
+  };
+
+  const handleBlurQuejoso = () => {
+    setQuejosoTouched(true);
+  };
 
   const handleTribunalChange = (event, selectedOption) => {
     const value = selectedOption?.id || '';
     setTribunalSelect(value);
 
-    const tipoAmparoActual = tipoAmparo.tipoAmparo || formAmparoData.tipoAmparo;
-
-    if (tipoAmparoActual === 'AD') {
+    if (formAmparoData.tipoAmparo === 'AD') {
       setFormAmparoData((prevData) => ({
         ...prevData,
         salaId: null,
@@ -210,7 +209,7 @@ export default function FormAmparo({
       }));
     }
 
-    if (tipoAmparoActual === 'AM') {
+    if (formAmparoData.tipoAmparo === 'AM') {
       setFormAmparoData((prevData) => ({
         ...prevData,
         salaId: value,
@@ -236,32 +235,36 @@ export default function FormAmparo({
   return (
     <div>
       <form>
-        <Grid container spacing={1} sx={{ marginTop: 2 }}>
-          <Grid item xs={12} sm={6} md={2}>
-            <Typography>Actor: </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={10}>
-            <Typography style={{ color: "gray" }}>
-              {carpeta.actor}
-            </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={2}>
-            <Typography>Demandado: </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={10}>
-            <Typography style={{ color: "gray" }}>
-              {carpeta.demandado || ""}
-            </Typography>
-          </Grid>
-        </Grid>
+        {/* Card 1: Datos del Amparo */}
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            Datos del Amparo
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
 
-        <Box sx={{ marginTop: 2, marginBottom: 2 }}>
-          <Divider />
-        </Box>
+          <Grid container spacing={1} sx={{ mb: 2 }}>
+            <Grid item xs={12} sm={6} md={2}>
+              <Typography fontWeight="bold">Actor</Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} md={10}>
+              <Typography sx={{ color: "var(--color-text-secondary)" }}>
+                {carpeta.actor}
+              </Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} md={2}>
+              <Typography fontWeight="bold">Demandado</Typography>
+            </Grid>
+            <Grid item xs={12} sm={6} md={10}>
+              <Typography sx={{ color: "var(--color-text-secondary)" }}>
+                {carpeta.demandado || ""}
+              </Typography>
+            </Grid>
+          </Grid>
 
-        <Grid container spacing={2} sx={{ marginTop: 2 }}>
-          <Grid item xs={12} sm={6} md={3}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+          <Divider sx={{ mb: 3 }} />
+
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={3}>
               <FormControl
                 fullWidth
                 variant="outlined"
@@ -283,65 +286,141 @@ export default function FormAmparo({
                   <FormHelperText>{errorMessages.tipoAmparo}</FormHelperText>
                 )}
               </FormControl>
-            </Box>
+            </Grid>
 
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <FormControl
-                fullWidth
+            <Grid item xs={12} sm={6} md={3}>
+              <TextField
+                name="numero-amparo"
+                label="Número"
                 variant="outlined"
-              >
-                <TextField
-                  name="numero-amparo"
-                  label="Número"
-                  variant="outlined"
-                  fullWidth
-                  value={numeroAmparo}
-                  InputProps={ {  readOnly:true } }
-                />
-              </FormControl>
-            </Box>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <Grid container direction="column" spacing={2}>
-              <Grid item>
-                <TextField
-                  label="Fecha de presentación: "
-                  name="fechaPresentacion"
-                  fullWidth
-                  type="date"
-                  InputLabelProps={{ shrink: true }}
-                  error={errorMessages.fechaPresentacion}
-                  value={formAmparoData.fechaPresentacion}
-                  onChange={handleChange}
-                />
-                {errorMessages.fechaPresentacion && (
-                  <FormHelperText>{errorMessages.fechaPresentacion}</FormHelperText>
-                )}
-                {errorfechaPresentacion && (
-                  <FormHelperText error>{errorfechaPresentacion}</FormHelperText>
-                )}
-              </Grid>
-              <Grid item>
-                <TextField
-                  label="Fecha término"
-                  name="fechaTermino"
-                  fullWidth
-                  type="date"
-                  InputLabelProps={{ shrink: true }}
-                  error={!!errorFechaTermino}
-                  value={formAmparoData.fechaTermino}
-                  onChange={handleChange}
-                />
-                {errorFechaTermino && (
-                  <FormHelperText error>{errorFechaTermino}</FormHelperText>
-                )}
+                fullWidth
+                value={numeroAmparo}
+                InputProps={{ readOnly: true }}
+                helperText="Se genera automáticamente según el tipo de amparo."
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <Grid container direction="column" spacing={2}>
+                <Grid item>
+                  <TextField
+                    label="Fecha de presentación"
+                    name="fechaPresentacion"
+                    fullWidth
+                    required
+                    type="date"
+                    InputLabelProps={{ shrink: true }}
+                    error={errorMessages.fechaPresentacion}
+                    value={formAmparoData.fechaPresentacion}
+                    onChange={handleChange}
+                  />
+                  {errorMessages.fechaPresentacion && (
+                    <FormHelperText>{errorMessages.fechaPresentacion}</FormHelperText>
+                  )}
+                  {errorfechaPresentacion && (
+                    <FormHelperText error>{errorfechaPresentacion}</FormHelperText>
+                  )}
+                </Grid>
+                <Grid item>
+                  <TextField
+                    label="Fecha término"
+                    name="fechaTermino"
+                    fullWidth
+                    required
+                    type="date"
+                    InputLabelProps={{ shrink: true }}
+                    error={!!errorFechaTermino}
+                    value={formAmparoData.fechaTermino}
+                    onChange={handleChange}
+                  />
+                  {errorFechaTermino && (
+                    <FormHelperText error>{errorFechaTermino}</FormHelperText>
+                  )}
+                </Grid>
               </Grid>
             </Grid>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+        </Box>
+
+        {/* Card 2: Demandante */}
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            Demandante
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={6}>
+              <TextField
+                label="Quejoso"
+                name="quejoso"
+                fullWidth
+                required
+                InputLabelProps={{ shrink: true }}
+                error={errorMessages.quejoso || (quejosoTouched && !formAmparoData.quejoso)}
+                helperText={
+                  errorMessages.quejoso ||
+                  (quejosoTouched && !formAmparoData.quejoso ? "Este campo es requerido" : `${(formAmparoData.quejoso || '').length}/150 caracteres`)
+                }
+                inputProps={{ maxLength: 150 }}
+                value={formAmparoData.quejoso}
+                onChange={(e) => handleInputChange(e)}
+                onBlur={handleBlurQuejoso}
+              />
+            </Grid>
+          </Grid>
+        </Box>
+
+        {/* Card 3: Tribunal y Resolución */}
+        <Box className="card-form">
+          <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+            Tribunal y Resolución
+          </Typography>
+          <Divider sx={{ mb: 3 }} />
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth variant="outlined">
+                <Autocomplete
+                  options={listTribunales || []}
+                  getOptionLabel={(option) => option?.nombre || ''}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  value={listTribunales.find((tribunal) => tribunal.id === tribunalSelect) || null}
+                  onChange={handleTribunalChange}
+                  name="tribunal-autocomplete"
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Tribunal"
+                      error={!!errorMessages.tribunal}
+                      required
+                    />
+                  )}
+                />
+                <FormHelperText>{errorMessages.tribunal || ''}</FormHelperText>
+              </FormControl>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth variant="outlined">
+                <Autocomplete
+                  options={sentidoAmparo || []}
+                  getOptionLabel={(option) => option?.etiqueta || ''}
+                  isOptionEqualToValue={(option, value) => option?.clave === value?.clave}
+                  value={sentidoAmparo.find((e) => e.clave === formAmparoData?.sentidoAmparo) || null}
+                  onChange={handleSentidoAmparoChange}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Sentido de amparo"
+                      error={!!errorMessages.sentidoAmparo}
+                      required
+                    />
+                  )}
+                />
+                <FormHelperText>{errorMessages.sentidoAmparo || ''}</FormHelperText>
+              </FormControl>
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={3}>
               <FormControl
                 fullWidth
                 variant="outlined"
@@ -363,88 +442,31 @@ export default function FormAmparo({
                   <FormHelperText>{errorMessages.impugnacion}</FormHelperText>
                 )}
               </FormControl>
-            </Box>
-          </Grid>
-        </Grid>
+            </Grid>
 
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-          <Grid item xs={12} sm={6} md={3}>
-            <TextField
-              label="Quejoso: "
-              name="quejoso"
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-              error={errorMessages.quejoso}
-              value={formAmparoData.quejoso}
-              onChange={(e) => handleInputChange(e)}
-            />
-            {errorMessages.quejoso && (
-              <FormHelperText>{errorMessages.quejoso}</FormHelperText>
-            )}
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth variant="outlined">
+                <Autocomplete
+                  options={sentidoImpugnacion || []}
+                  getOptionLabel={(option) => option?.etiqueta || ''}
+                  isOptionEqualToValue={(option, value) => option?.clave === value?.clave}
+                  value={sentidoImpugnacion.find((e) => e.clave === formAmparoData?.sentidoImpugnacion) || null}
+                  onChange={handleSentidoImpugnacionChange}
+                  disabled={formAmparoData.impugnacion === '0'}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Sentido de la impugnación"
+                      error={!!errorMessages.sentidoImpugnacion}
+                      required={formAmparoData.impugnacion === '1'}
+                    />
+                  )}
+                />
+                <FormHelperText>{errorMessages.sentidoImpugnacion || ''}</FormHelperText>
+              </FormControl>
+            </Grid>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth variant="outlined">
-              <Autocomplete
-                options={listTribunales || []}
-                getOptionLabel={(option) => option?.nombre || ''}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                value={listTribunales.find((tribunal) => tribunal.id === tribunalSelect) || null}
-                onChange={handleTribunalChange}
-                name="tribunal-autocomplete"
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Tribunal"
-                    error={!!errorMessages.tribunal}
-                    required
-                  />
-                )}
-              />
-              <FormHelperText>{errorMessages.tribunal || ''}</FormHelperText>
-            </FormControl>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth variant="outlined">
-              <Autocomplete
-                options={sentidoAmparo || []}
-                getOptionLabel={(option) => option?.etiqueta || ''}
-                isOptionEqualToValue={(option, value) => option?.clave === value?.clave}
-                value={sentidoAmparo.find((e) => e.clave === formAmparoData?.sentidoAmparo) || null}
-                onChange={handleSentidoAmparoChange}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Sentido de amparo"
-                    error={!!errorMessages.sentidoAmparo}
-                    required
-                  />
-                )}
-              />
-              <FormHelperText>{errorMessages.sentidoAmparo || ''}</FormHelperText>
-            </FormControl>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth variant="outlined">
-              <Autocomplete
-                options={sentidoImpugnacion || []}
-                getOptionLabel={(option) => option?.etiqueta || ''}
-                isOptionEqualToValue={(option, value) => option?.clave === value?.clave}
-                value={sentidoImpugnacion.find((e) => e.clave === formAmparoData?.sentidoImpugnacion) || null}
-                onChange={handleSentidoImpugnacionChange}
-                disabled={formAmparoData.impugnacion === '0'}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Sentido de la impugnación"
-                    error={!!errorMessages.sentidoImpugnacion}
-                    required={formAmparoData.impugnacion === '1'}
-                  />
-                )}
-              />
-              <FormHelperText>{errorMessages.sentidoImpugnacion || ''}</FormHelperText>
-            </FormControl>
-          </Grid>
-        </Grid>
+        </Box>
       </form>
     </div>
   );

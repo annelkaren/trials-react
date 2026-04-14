@@ -4,7 +4,7 @@ import TableMovimientos from '../../../../components/Table/TableMovimientos';
 import useDebounce from '../../../../hooks/useDebounce';
 import { fetchHistorialArchivoJudicial } from 'shared/services/CarpetaService';
 
-const HistoricoTable = ({ token }) => {
+const HistoricoTable = () => {
     // Estado de tabla
     const [rows, setRows] = useState([]);
     const [rowCount, setRowCount] = useState(0);
@@ -95,7 +95,7 @@ const HistoricoTable = ({ token }) => {
         } finally {
             setLoading(false);
         }
-    }, [token, page, pageSize, sortModel, filterModel, debouncedQ]);
+    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
 
     useEffect(() => { loadData(); }, [loadData]);
 

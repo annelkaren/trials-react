@@ -27,27 +27,28 @@ const Actor = ({
       <Grid ml={7} item xs={10}>
         {actorTab === 0 && (
           <Grid container spacing={2}>
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Nombre(s)"
                 name="nombreActor"
                 fullWidth
+                required={!isEditable}
                 value={actorFisica.nombreActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'nombreActor')}
                 error={!!errors.nombreActor}
                 helperText={errors.nombreActor}
-
                 InputProps={{
                   readOnly: isEditable,
                 }}
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido paterno"
                 name="apellidoPaternoActor"
                 fullWidth
+                required={!isEditable}
                 value={actorFisica.apellidoPaternoActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'apellidoPaternoActor')}
                 error={!!errors.apellidoPaternoActor}
@@ -58,14 +59,14 @@ const Actor = ({
               />
             </Grid>
 
-            <Grid item xs={4}>
+            <Grid item xs={12} sm={6} md={4}>
               <TextField
                 label="Apellido materno"
                 name="apellidoMaternoActor"
                 fullWidth
                 value={actorFisica.apellidoMaternoActor}
                 onChange={(e) => handleFilteredInputChange(e, setActorFisica, 'apellidoMaternoActor')}
-                 InputProps={{
+                InputProps={{
                   readOnly: isEditable,
                 }}
               />
@@ -80,13 +81,14 @@ const Actor = ({
               label="Nombre"
               name="nombreActorMoral"
               fullWidth
+              required={!isEditable}
               value={actorMoral.nombreActorMoral}
               onChange={(e) => handleFilteredInputChange(e, setActorMoral, 'nombreActorMoral', true)}
               error={!!errors.nombreActorMoral}
               helperText={errors.nombreActorMoral}
-               InputProps={{
-                  readOnly: isEditable,
-                }}
+              InputProps={{
+                readOnly: isEditable,
+              }}
             />
           </Grid>
         )}

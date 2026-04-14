@@ -123,8 +123,7 @@ const CrearAcuerdo = () => {
 
             setPromociones(promociones);
         } catch (error) {
-            console.log("Ha ocurrido un error: ", error);
-
+            // error silenciado
         }
     }
 

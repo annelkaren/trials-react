@@ -21,7 +21,6 @@ const TablaDetallesPruebas = ({
   const [selectedValues, setSelectedValues] = useState({});
 
   const handleRadioChange = async (event, rowId) => {
-    console.log(rows);
     const status = event.target.value;
     setSelectedValues((prev) => ({
       ...prev,

@@ -14,6 +14,7 @@ const CamposExhorto = ({
     formData,
     handleTipoExhortoChange,
     handleChange,
+    handleBlur,
     tiposExhortos,
     errors,
     touched,
@@ -25,11 +26,11 @@ const CamposExhorto = ({
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <Typography sx={{ minWidth: "150px" }}>Tipo</Typography>
 
-                <FormControl fullWidth  disabled={isDisabled}>
-                    <InputLabel>Tipo</InputLabel>
+                <FormControl fullWidth required disabled={isDisabled}>
+                    <InputLabel>Tipo *</InputLabel>
                     <Select
                         value={formData.tipoExhorto}
-                        label="Tipo"
+                        label="Tipo *"
                         onChange={handleTipoExhortoChange}
                     >
                         {tiposExhortos.map((tipo) => (
@@ -43,10 +44,10 @@ const CamposExhorto = ({
                         ))}
                     </Select>
                     <Typography
-                        color="red"
                         variant="caption"
                         sx={{
                             display: errors.tipoExhorto && touched.tipoExhorto ? "block" : "none",
+                            color: "var(--color-error)",
                         }}
                     >
                         *Campo requerido
@@ -64,19 +65,21 @@ const CamposExhorto = ({
                     fullWidth
                     label="Procedencia"
                     name="procedencia"
+                    required
                     value={formData.procedencia}
                     onChange={handleChange}
-                    placeholder="Procedencia"
+                    onBlur={handleBlur}
+                    placeholder="Ciudad o juzgado de origen"
                     error={errors.procedencia && touched.procedencia}
                     helperText={
-                        errors.procedencia && touched.procedencia ? "*Campo requerido" : ""
+                        errors.procedencia && touched.procedencia ? "Campo requerido" : ""
                     }
                     InputProps={{
-                        style: {
+                        sx: {
                             color:
                                 errors.procedencia && touched.procedencia
-                                    ? "red"
-                                    : "black",
+                                    ? "var(--color-error)"
+                                    : "var(--color-text-primary)",
                         },
                     }}
                 />
@@ -89,12 +92,14 @@ const CamposExhorto = ({
                 <Typography sx={{ minWidth: "150px" }}>Observaciones</Typography>
                 <TextField
                     fullWidth
-                    label="Observaciones"
+                    label="Observaciones (Opcional)"
                     name="observaciones"
                     value={formData.observaciones}
                     onChange={handleChange}
                     disabled={isDisabled}
-                    placeholder="Observaciones"
+                    placeholder="Notas adicionales sobre el exhorto"
+                    inputProps={{ maxLength: 300 }}
+                    helperText={`${(formData.observaciones || '').length}/300 caracteres`}
                 />
             </Box>
         </Grid>

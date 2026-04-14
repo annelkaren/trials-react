@@ -11,6 +11,7 @@ import useDebounce from "../../../hooks/useDebounce";
 import { fetchBandejaSalidaConFiltros, turnadoDocumento, SALIDA_GRID_CONFIG } from "../../../shared/services/DocumentoService";
 import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
+import { downloadPdf } from "../../../shared/Util";
 
 const BandejaSalida = () => {
  
@@ -80,18 +81,18 @@ const BandejaSalida = () => {
   }, [loadData]);
 
   // ocultar en tabla lo que está en carrito
-  const cartIdSet = useMemo(() => new Set(cartItems.map(i => i.movimientoId)), [cartItems]);
+  const cartIdSet = useMemo(() => new Set(cartItems.map(item => item.movimientoId)), [cartItems]);
   const visibleRows = useMemo(
-    () => rows.filter(r => !cartIdSet.has(r.movimientoId)),
+    () => rows.filter(row => !cartIdSet.has(row.movimientoId)),
     [rows, cartIdSet]
   );
 
   // ---- Carrito: agregar seleccionados desde la tabla (se ocultan al instante)
   const handleAddSelectedToCart = useCallback(() => {
     if (!selectionModel?.length) return;
-    const selected = visibleRows.filter((r) => selectionModel.includes(r.movimientoId));
+    const selected = visibleRows.filter((row) => selectionModel.includes(row.movimientoId));
     const newOnes = selected.filter(
-      (item) => !cartItems.some((c) => c.movimientoId === item.movimientoId)
+      (item) => !cartItems.some((cartItem) => cartItem.movimientoId === item.movimientoId)
     );
     if (newOnes.length) {
       setCartItems((prev) => [...prev, ...newOnes]);
@@ -103,9 +104,9 @@ const BandejaSalida = () => {
   // ---- Carrito: agregar por fila individual
   const handleAddSingleToCart = useCallback(
     (movimientoId) => {
-      const itemToAdd = rows.find((r) => r.movimientoId === movimientoId);
+      const itemToAdd = rows.find((row) => row.movimientoId === movimientoId);
       if (!itemToAdd) return;
-      const exists = cartItems.some((c) => c.movimientoId === movimientoId);
+      const exists = cartItems.some((cartItem) => cartItem.movimientoId === movimientoId);
       if (!exists) {
         setCartItems((prev) => [...prev, itemToAdd]);
         showSnackbar(`Registro ${movimientoId} agregado al carrito`, "success");
@@ -135,15 +136,7 @@ const BandejaSalida = () => {
     }
 
     try {
-      const response = await turnadoDocumento( body);
-      
-      let pdf = await getReporteMovimiento(response);
-      var blob = new Blob([pdf], { type: "application/pdf" });
-      let link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-      link.target = "ReporteMovimientoSalida.pdf";
-      link.click();
-
+      const response = await turnadoDocumento(body);
 
       // Remover definitivamente de la tabla los IDs enviados
       const ids = new Set(idList);
@@ -155,6 +148,15 @@ const BandejaSalida = () => {
       showSnackbar("Envío de carrito exitoso", "success");
 
       await loadData();
+
+      // La generación del PDF es opcional — si falla no revierte el turnadoDocumento
+      try {
+        const pdf = await getReporteMovimiento(response);
+        downloadPdf(pdf, "ReporteMovimientoSalida.pdf");
+      } catch (pdfError) {
+        console.error("Error al generar el reporte de movimiento:", pdfError);
+        showSnackbar("Salida registrada, pero no se pudo generar el reporte PDF", "warning");
+      }
     } catch (error) {
       console.error("Error al dar salida a carrito:", error);
       showSnackbar("¡Algo salió mal al confirmar la salida!", "error");

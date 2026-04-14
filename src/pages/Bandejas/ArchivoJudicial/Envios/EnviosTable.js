@@ -37,11 +37,11 @@ const EnviosTable = ({
     const handleSelectAll = (event) => {
         if (event.target.checked) {
             /* IDs y objetos NUEVOS de la página actual */
-            const nuevosIds = envios.map((i) => `${i.id}-${i.tipo}`);
+            const nuevosIds = envios.map((envio) => `${envio.id}-${envio.tipo}`);
             setSelectedIds((prev) => [...new Set([...prev, ...nuevosIds])]);
         } else {
             /* Des‑checkear sólo lo visible */
-            const idsPagina = envios.map((i) => `${i.id}-${i.tipo}`);
+            const idsPagina = envios.map((envio) => `${envio.id}-${envio.tipo}`);
             setSelectedIds((prev) => prev.filter((id) => !idsPagina.includes(id)));
         }
     };
@@ -98,7 +98,6 @@ const EnviosTable = ({
                         <TableBody>
 
                             {envios.map((item, index) => {
-                                const isItemSelected = isSelected(item.id);
                                 return (
                                     <StyledTableRow
                                         key={item.id}

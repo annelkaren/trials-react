@@ -173,7 +173,6 @@ const AgregarParticipante = () => {
                 if (value && typeof value === 'object' && value.id) {
                     acc[key] = value.id; 
                 } else if (Array.isArray(value)) {
-                    console.log(item);
                     acc[key] = value.map(item => item && typeof item === 'object' && item.id ? item.id : item);
                 } else {
                     acc[key] = value;

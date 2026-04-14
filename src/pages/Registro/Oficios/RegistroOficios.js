@@ -1,28 +1,35 @@
-import { Autocomplete, Box, Button, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { Autocomplete, Box, Button, CircularProgress, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
 import Acciones from "../../../components/Acciones/Acciones";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import {  onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
+import { onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
 import { fetchAllInstituciones } from "shared/services/institucionService";
-import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
 import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion";
 import { generarFolio } from "shared/services/RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchJuzgadosAutocomplete } from "shared/services/JuzgadosService";
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { useCarpetaSearch } from "../../../hooks/useCarpetaSearch";
+import { toggleButtonGroupGoldSx } from "../../../shared/css/toggleStyles";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
+    const [loadingJuzgados, setLoadingJuzgados] = useState(false);
+    const [loadingInstituciones, setLoadingInstituciones] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalOpenInstitucion, setModalOpenInstitucion] = useState(false);
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useSnackbar();
 
-    const [carpeta, setCarpeta] = useState({});
+    const { carpeta, setCarpeta, buscarCarpeta, resetCarpeta } = useCarpetaSearch(showSnackbar);
     const references = useRef(); //refierencias hacia las importaciones
-    const [juzgados, setjuzgados] = useState([]);
+    const [juzgados, setJuzgados] = useState([]);
+    const sortedJuzgados = useMemo(
+        () => [...juzgados].sort((a, b) => a.materia.localeCompare(b.materia)),
+        [juzgados]
+    );
     const location = useLocation();
     const navigate = useNavigate();
     const { item } = location.state || {};
@@ -52,10 +59,11 @@ const RegistroOficios = () => {
 
 
     const loadJuzgados = async () => {
-        const response = await fetchJuzgadosAutocomplete(0, 10, '', '');
+        setLoadingJuzgados(true);
+        const response = await fetchJuzgadosAutocomplete(0, 10, '', '').finally(() => setLoadingJuzgados(false));
         let tipoJuicio = "";
 
-        setjuzgados(response);
+        setJuzgados(response);
 
         if (response.length === 1 || item) {
             handleJuzgadoChange('', response[0]);
@@ -93,33 +101,27 @@ const RegistroOficios = () => {
             fechaEmision: ""
         }));
 
-        setCarpeta({});
+        resetCarpeta();
     }
 
     const loadInstituciones = async () => {
+        setLoadingInstituciones(true);
         try {
-            
             let instituciones = await fetchAllInstituciones();
-            console.log(instituciones);
-            
             setInstituciones(instituciones);
-
         } catch (error) {
             console.log("Error al obtener las instituciones");
+        } finally {
+            setLoadingInstituciones(false);
         }
-
     };
 
     const handleToggleChange = useCallback((event, newAlignment) => {
         if (newAlignment) {
-            setFormData({
-                ...formdata,
-                tipoOficio: newAlignment
-            });
+            setFormData(prev => ({ ...prev, tipoOficio: newAlignment }));
             todayDefault();
         }
-
-    }, [formdata]);
+    }, []);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -142,6 +144,13 @@ const RegistroOficios = () => {
         });
     };
 
+    const handleBlur = (e) => {
+        const { name, value } = e.target;
+        if (!value || !value.trim()) {
+            setErrors((prev) => ({ ...prev, [name]: "Este campo es requerido" }));
+        }
+    };
+
     const handlerSave = async () => {
         try {
             let dataSend = {
@@ -161,7 +170,8 @@ const RegistroOficios = () => {
                 }
             }) : limpiarFormulario();
         } catch (error) {
-
+            const message = error?.response?.data?.[0]?.message ?? "Error al generar el oficio. Intente de nuevo.";
+            showSnackbar(message, "error");
         }
     };
 
@@ -170,7 +180,7 @@ const RegistroOficios = () => {
         item ? navigate('/api/bandeja/expediente', {
             state: {
                 carpetaId: item?.carpetaId,
-                tabnav: 1, 
+                tabnav: 1,
                 from: location.pathname
             }
         }) : navigate('/api/bandeja/oficios');
@@ -187,26 +197,16 @@ const RegistroOficios = () => {
         setErrors(errores);
 
         if (Object.keys(errores).length === 0) {
-            const data = {
-                "numExpediente": formdata.numeroExpediente,
-                "year": formdata.anioExpediente,
-                "idJuzgado": formdata.juzgado.id
-            }
-
-            try {
-                const response = await fetchCarpetaActorDemandado(data)
-                setCarpeta({
-                    idCarpeta: response.idCarpeta,
-                    actor: response.actor,
-                    demandado: response.demandado
-                });
-                if (imprimirMensaje) {
-                    showSnackbar("Expediente encontrado", "success", "Validación exitosa");
-                    todayDefault();
-                }
-            } catch (error) {
-                setCarpeta({});
-                showSnackbar('Expediente inexistente.', 'error', 'Error en la validación');
+            const result = await buscarCarpeta(
+                {
+                    numExpediente: formdata.numeroExpediente,
+                    year: formdata.anioExpediente,
+                    idJuzgado: formdata.juzgado.id,
+                },
+                { silent: !imprimirMensaje }
+            );
+            if (result && imprimirMensaje) {
+                todayDefault();
             }
         }
     }
@@ -274,111 +274,140 @@ const RegistroOficios = () => {
     return (
         <>
             <Acciones accion1={validacionCampos} accion2={handleCerrar} />
-            <Grid container spacing={1} sx={{ marginTop: 2 }} className="box-sombra">
 
-                <Grid item xs={12} sm={12} mb={2}>
-                    <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}
-                    >
-                        {juzgados.length < 2 && (
-                            <FormLabel component="legend"><h2 >Tipo de oficio:</h2></FormLabel>
-                        )}
-                        <ToggleButtonGroup
-                            color="primary"
-                            value={formdata.tipoOficio}
-                            exclusive
-                            onChange={handleToggleChange}
-                            aria-label="Tipo de oficio"
-                        >
+            <Box className="card-form" sx={{ mt: 2 }}>
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Creación de oficios
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Grid container spacing={2}>
+
+                    <Grid item xs={12} sm={12} mb={2}>
+                        <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}>
                             {juzgados.length < 2 && (
-                                <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
+                                <FormLabel component="legend" sx={{ mb: 1 }}>
+                                    <Typography variant="body1" fontWeight="bold">Tipo de oficio:</Typography>
+                                </FormLabel>
                             )}
-                            {!item && (
-                                <ToggleButton value="administrativo">Administrativo</ToggleButton>
-                            )
-                            }
-
-                        </ToggleButtonGroup>
-                        {errors.tipoOficio && <FormHelperText>{errors.tipoOficio}</FormHelperText>}
-                    </FormControl>
-                </Grid>
-
-                {formdata.tipoOficio === "jurisdiccional" && (
-                    <>
-                        <Grid item xs={12} sm={4}>
-                            <TextField
-                                label="Número de expediente"
-                                variant="outlined"
-                                name="numeroExpediente"
-                                value={formdata.numeroExpediente}
-                                onChange={handleInputChange}
-                                disabled={formdata.tipoOficio === "administrativo" || item}
-                                fullWidth
-                                error={!!errors.numeroExpediente}
-                                helperText={errors.numeroExpediente}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={4}>
-                            <TextField
-                                label="Año de expediente"
-                                variant="outlined"
-                                name="anioExpediente"
-                                inputProps={{
-                                    maxLength: 4,
-                                }}
-                                value={formdata.anioExpediente}
-                                onChange={handleInputChange}
-                                disabled={formdata.tipoOficio === "administrativo" || item}
-                                fullWidth
-                                error={!!errors.anioExpediente}
-                                helperText={errors.anioExpediente}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={4}>
-                            <Autocomplete
-                                options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
-                                getOptionLabel={(option) => option.nombre}
-                                groupBy={(option) => option.materia}
-                                value={formdata?.juzgado || null}
-                                onChange={handleJuzgadoChange}
-                                disabled={juzgados.length === 1}
-                                renderInput={(params) => (
-                                    <TextField
-                                        {...params}
-                                        label="Juzgado"
-                                        variant="outlined"
-                                        error={!!errors.juzgado}
-                                        helperText={errors.juzgado}
-                                    />
-                                )}
-                            />
-                        </Grid>
-
-
-                        <Grid item xs={12} mb={4}>
-                            <Button
-                                className='button-validation'
-                                variant="contained"
+                            <ToggleButtonGroup
                                 color="primary"
-                                onClick={handleValidate}
-                                disabled={item}
+                                value={formdata.tipoOficio}
+                                exclusive
+                                onChange={handleToggleChange}
+                                aria-label="Tipo de oficio"
+                                sx={toggleButtonGroupGoldSx}
                             >
-                                Validar
-                            </Button>
-                        </Grid>
-                    </>
-                )}
+                                {juzgados.length < 2 && (
+                                    <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>
+                                )}
+                                {!item && (
+                                    <ToggleButton value="administrativo">Administrativo</ToggleButton>
+                                )
+                                }
 
-                {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && Object.keys(carpeta).length > 0)) && (
+                            </ToggleButtonGroup>
+                            {errors.tipoOficio && <FormHelperText>{errors.tipoOficio}</FormHelperText>}
+                        </FormControl>
+                    </Grid>
 
-                    <>
+                    {formdata.tipoOficio === "jurisdiccional" && (
+                        <>
+                            <Grid item xs={12} sm={4}>
+                                <TextField
+                                    label="Número de expediente"
+                                    variant="outlined"
+                                    name="numeroExpediente"
+                                    required
+                                    value={formdata.numeroExpediente}
+                                    onChange={handleInputChange}
+                                    disabled={formdata.tipoOficio === "administrativo" || item}
+                                    fullWidth
+                                    error={!!errors.numeroExpediente}
+                                    helperText={errors.numeroExpediente}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={4}>
+                                <TextField
+                                    label="Año de expediente"
+                                    variant="outlined"
+                                    name="anioExpediente"
+                                    required
+                                    inputProps={{
+                                        maxLength: 4,
+                                    }}
+                                    value={formdata.anioExpediente}
+                                    onChange={handleInputChange}
+                                    disabled={formdata.tipoOficio === "administrativo" || item}
+                                    fullWidth
+                                    error={!!errors.anioExpediente}
+                                    helperText={errors.anioExpediente}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Autocomplete
+                                    options={sortedJuzgados}
+                                    getOptionLabel={(option) => option.nombre}
+                                    groupBy={(option) => option.materia}
+                                    value={formdata?.juzgado || null}
+                                    onChange={handleJuzgadoChange}
+                                    disabled={juzgados.length === 1}
+                                    loading={loadingJuzgados}
+                                    loadingText="Cargando juzgados..."
+                                    renderInput={(params) => (
+                                        <TextField
+                                            {...params}
+                                            label="Juzgado"
+                                            variant="outlined"
+                                            required
+                                            error={!!errors.juzgado}
+                                            helperText={errors.juzgado}
+                                            InputProps={{
+                                                ...params.InputProps,
+                                                endAdornment: (
+                                                    <>
+                                                        {loadingJuzgados ? <CircularProgress size={18} /> : null}
+                                                        {params.InputProps.endAdornment}
+                                                    </>
+                                                ),
+                                            }}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+
+                            <Grid item xs={12} mb={4}>
+                                <Button
+                                    className='button-validation'
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={handleValidate}
+                                    disabled={item}
+                                >
+                                    Validar
+                                </Button>
+                            </Grid>
+                        </>
+                    )}
+
+                </Grid>
+            </Box>
+
+            {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && carpeta !== null)) && (
+                <Box className="card-form">
+                    <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                        Destino y Contenido del Oficio
+                    </Typography>
+                    <Divider sx={{ mb: 3 }} />
+                    <Grid container spacing={2}>
                         <Grid item xs={12} sm={8}>
                             <Autocomplete
                                 options={
                                     [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
                                         (option, index, self) =>
-                                            index === self.findIndex((o) => o.id === option.id) 
+                                            index === self.findIndex((o) => o.id === option.id)
                                     )
                                 }
                                 getOptionLabel={(option) => option.nombre}
@@ -397,19 +426,31 @@ const RegistroOficios = () => {
                                     const filtered = options.filter((option) =>
                                         option.nombre.toLowerCase().includes(state.inputValue.toLowerCase())
                                     );
-                                    
+
                                     if (!filtered.some((option) => option.id === 'otra')) {
                                         filtered.unshift({ id: 'otra', nombre: 'Registrar nueva' });
                                     }
                                     return filtered;
                                 }}
+                                loading={loadingInstituciones}
+                                loadingText="Cargando dependencias..."
                                 renderInput={(params) => (
                                     <TextField
                                         {...params}
-                                        label="Seleccione una dependencia"
+                                        label="Dependencia destinataria"
                                         variant="outlined"
+                                        required
                                         error={!!errors.institucionId}
                                         helperText={errors.institucionId}
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: (
+                                                <>
+                                                    {loadingInstituciones ? <CircularProgress size={18} /> : null}
+                                                    {params.InputProps.endAdornment}
+                                                </>
+                                            ),
+                                        }}
                                     />
                                 )}
                             />
@@ -422,8 +463,10 @@ const RegistroOficios = () => {
                                 label="Fecha de emisión"
                                 type="date"
                                 name="fechaEmision"
+                                required
                                 value={formdata.fechaEmision}
                                 onChange={handleInputChange}
+                                onBlur={handleBlur}
                                 InputLabelProps={{
                                     shrink: true,
                                 }}
@@ -437,10 +480,12 @@ const RegistroOficios = () => {
                             <TextField
                                 label="Asunto"
                                 name="asunto"
+                                required
                                 fullWidth
                                 variant="outlined"
                                 value={formdata.asunto}
                                 onChange={handleInputChange}
+                                onBlur={handleBlur}
                                 error={!!errors.asunto}
                                 helperText={
                                     <Box display="flex" justifyContent="space-between">
@@ -451,12 +496,9 @@ const RegistroOficios = () => {
                                 inputProps={{ maxLength: 150 }}
                             />
                         </Grid>
-
-
-                    </>
-                )}
-
-            </Grid>
+                    </Grid>
+                </Box>
+            )}
 
             {  /*  Seccion de modales */}
             <ConfirmationDialog
@@ -467,14 +509,14 @@ const RegistroOficios = () => {
                 title="Agregar institución"
                 message={
                     <FormInstitucion
-                       
+
                         onCancel={async () => {
                             await loadInstituciones();
                             setModalOpenInstitucion(false);
 
                         }
                         }
-                        activeTitle = {false}
+                        activeTitle={false}
                         ref={(el) => { references.current = el; }}
                     />
                 }

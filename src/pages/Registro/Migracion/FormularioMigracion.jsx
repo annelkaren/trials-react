@@ -1,14 +1,18 @@
 
-import {  useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { Autocomplete, Button, FormControl, Grid, TextField, Typography } from "@mui/material";
+import { Autocomplete, Button, FormControl, Grid, TextField, Typography, Box, Divider } from "@mui/material";
 import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "../../../shared/services/formularioMigracionService";
 
 const FormularioMigracion = () => {
-    const [errorMessages, setErrorMessages] = useState([]);
+    const [errorMessages, setErrorMessages] = useState({});
     const { showSnackbar } = useSnackbar();
     const [juzgados, setJuzgados] = useState([]);
+    const sortedJuzgados = useMemo(
+        () => [...juzgados].sort((a, b) => a.descripcion.localeCompare(b.descripcion)),
+        [juzgados]
+    );
     const [datosValidacion, setDatosValidacion] = useState({
         expediente: "",
         year: "",
@@ -51,8 +55,8 @@ const FormularioMigracion = () => {
             setUbicacion(expediente.ubicaciones);
 
         } catch (error) {
-            const errorMessage = error.response.data[0].message;
-            showSnackbar(errorMessage ? errorMessage : "Error al obtener la carpeta", "error");
+            const errorMessage = error?.response?.data?.[0]?.message ?? "Error al obtener la carpeta";
+            showSnackbar(errorMessage, "error");
 
         }
     }
@@ -69,11 +73,8 @@ const FormularioMigracion = () => {
             }));
 
         } catch (error) {
-            const errorMessage = error.response.data[0].message;
-            if (errorMessage) {
-                showSnackbar(errorMessage ? errorMessage : "No se puede determinar la clave de su juzgado", "error", "Ha ocurrido un error")
-            }
-            console.log("Error al obtener los Juzgados");
+            const errorMessage = error?.response?.data?.[0]?.message ?? "No se puede determinar la clave de su juzgado";
+            showSnackbar(errorMessage, "error", "Ha ocurrido un error");
         }
 
     };
@@ -106,10 +107,17 @@ const FormularioMigracion = () => {
         }
     }
 
-    return <>
-        <Grid className="box-sombra">
-            <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
-            <Grid container spacing={1} sx={{ marginTop: 1 }}>
+    return (
+        <>
+            <Box sx={{ mb: 2, px: 1 }}>
+                <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
+            </Box>
+            <Box className="card-form">
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Búsqueda de Expediente a Migrar
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Grid container spacing={2} sx={{ mt: 1 }}>
                 <Grid item xs={12} sm={6} md={4}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
@@ -145,7 +153,7 @@ const FormularioMigracion = () => {
 
                 <Grid item xs={12} sm={6} md={4}>
                     <Autocomplete
-                        options={juzgados.sort((a, b) => a.descripcion.localeCompare(b.descripcion))}
+                        options={sortedJuzgados}
                         getOptionLabel={(option) => option.descripcion || ''}
                         isOptionEqualToValue={(option, value) => option.codigo === value?.codigo}
                         value={juzgados.find(j => j.codigo === datosValidacion?.juzgado) || null}
@@ -168,14 +176,13 @@ const FormularioMigracion = () => {
                                 helperText={errorMessages.juzgado}
                             />
                         )}
-                        getOptionKey={(option) => option.idJuzgado} // Este es solo si usas un lib personalizado; React lo maneja internamente en MUI
                     />
 
 
                 </Grid>
             </Grid>
 
-            <Grid container spacing={1} sx={{ marginTop: 2, marginBottom: 6 }} >
+            <Grid container spacing={2} sx={{ mt: 2, mb: 1 }}>
                 <Grid item xs={12}>
                     <Button
                         className='button-validation'
@@ -187,64 +194,67 @@ const FormularioMigracion = () => {
                     </Button>
                 </Grid>
             </Grid>
-            {existeRegistro && (<>
-                {actores.map((a, index) => (
-                    <div key={index}>
-                        {a.tipo === "A" && (<>
-                            <Typography variant="h5">Actor</Typography>
-                            <Typography variant="body3">Nombre: {a.nombre}</Typography>
+        </Box>
 
-                        </>)}
-                        {a.tipo === "D" && (<>
-                            <Typography variant="h5">Demandado</Typography>
-                            <Typography variant="body3">Nombre: {a.nombre}</Typography>
-                        </>)}
-                    </div>
-                ))}
-                <br />
-                <div>
-                    <Typography variant="h5">Juicio</Typography>
-                    <Typography variant="body3">{juicios.descripcion}</Typography>
-                </div>
-
-                <br />
-                <div>
-                    <Typography variant="h5">Ubicación</Typography>
-                    <Typography variant="body3">{ubicacion.estado}</Typography>
-
-                </div>
-                 <br/>
-
-                 <div>
-                    <Typography variant="h5">Entrego</Typography>
-                    <Typography variant="body3">{ubicacion.entrego}</Typography>
-
-                </div>
-                <br/>
+        {existeRegistro && (
+            <Box className="card-form">
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                    Detalles del Expediente
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
                 
-                 <div>
-                    <Typography variant="h5">Recibio</Typography>
-                    <Typography variant="body3">{ubicacion.recibio}</Typography>
+                <Grid container spacing={2} sx={{ mb: 3 }}>
+                    {actores.map((a, index) => (
+                        <Grid item xs={12} sm={6} key={`${a.tipo}-${a.nombre}-${index}`}>
+                            {a.tipo === "A" && (
+                                <Box>
+                                    <Typography variant="subtitle2" color="textSecondary">Actor</Typography>
+                                    <Typography variant="body1" fontWeight="bold">{a.nombre}</Typography>
+                                </Box>
+                            )}
+                            {a.tipo === "D" && (
+                                <Box>
+                                    <Typography variant="subtitle2" color="textSecondary">Demandado</Typography>
+                                    <Typography variant="body1" fontWeight="bold">{a.nombre}</Typography>
+                                </Box>
+                            )}
+                        </Grid>
+                    ))}
 
-                </div>
-                <br />
+                    <Grid item xs={12} sm={6}>
+                        <Typography variant="subtitle2" color="textSecondary">Juicio</Typography>
+                        <Typography variant="body1" fontWeight="bold">{juicios.descripcion}</Typography>
+                    </Grid>
+                    
+                    <Grid item xs={12} sm={6}>
+                        <Typography variant="subtitle2" color="textSecondary">Ubicación</Typography>
+                        <Typography variant="body1" fontWeight="bold">{ubicacion.estado}</Typography>
+                    </Grid>
+
+                    <Grid item xs={12} sm={6}>
+                        <Typography variant="subtitle2" color="textSecondary">Entregó</Typography>
+                        <Typography variant="body1" fontWeight="bold">{ubicacion.entrego}</Typography>
+                    </Grid>
+
+                    <Grid item xs={12} sm={6}>
+                        <Typography variant="subtitle2" color="textSecondary">Recibió</Typography>
+                        <Typography variant="body1" fontWeight="bold">{ubicacion.recibio}</Typography>
+                    </Grid>
+                </Grid>
 
                 <Button
                     className='button-validation'
                     variant="contained"
                     color="primary"
                     onClick={handleValidateMigracion}
+                    sx={{ mt: 1 }}
                 >
                     Migrar expediente
                 </Button>
-            </>)
-            }
-
-
-        </Grid>
-
-
+            </Box>
+        )}
     </>
+  );
 }
 
 export default FormularioMigracion;

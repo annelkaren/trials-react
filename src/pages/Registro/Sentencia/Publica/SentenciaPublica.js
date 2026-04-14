@@ -146,7 +146,7 @@ export default function SentenciaPublica() {
         onConfirm={handleConfirm}
         title="Guardar sentencia pública?"
         message="Se guardará una nueva sentencia pública, con la información proporcionada."
-        confirmationButton="Sí, guardar"
+        confirmationButton="Sí, guardar sentencia"
         closeButton="No, cancelar"
       />
 

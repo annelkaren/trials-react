@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
+import { useAnexos } from "../../../../hooks/useAnexos";
 import {  Box, Grid, Typography} from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
@@ -22,8 +23,6 @@ function EditFormExhorto() {
         anexos: [],
     });
 
-    const anexoRefs = useRef([]);
-    const [anexosErrors, setAnexosErrors] = useState([]);
     const [isEditMode, setIsEditMode] = useState(false);
     const [errors, setErrors] = useState({});
 
@@ -60,6 +59,27 @@ function EditFormExhorto() {
 
     const { state } = location;
     const { documentoId } = state || {};
+
+    // Adaptador: el hook trabaja con setAnexos(array), nosotros actualizamos el estado anidado
+    const setAnexos = (next) => setFormData(prev => ({ ...prev, anexos: next }));
+
+    const {
+        anexosErrors,
+        anexoRefs,
+        handleAnexoChange,
+        handleRemoveAnexo,
+        validateAnexos,
+    } = useAnexos(formData.anexos, setAnexos);
+
+    // handleAddAnexo personalizado: permite múltiples ítems (a diferencia del hook que limita a uno)
+    const handleAddAnexo = () => {
+        setFormData(prev => ({ ...prev, anexos: [...prev.anexos, ""] }));
+        setIsButtonClicked(true);
+        setTimeout(() => {
+            const lastAnexoRef = anexoRefs.current[formData.anexos.length];
+            if (lastAnexoRef) lastAnexoRef.focus();
+        }, 0);
+    };
 
     const tiposExhortos = [
         "Exhorto",
@@ -106,24 +126,9 @@ function EditFormExhorto() {
 
     const handleButtonClick = async (e) => {
         e.preventDefault();
-
         const isValid = validateForm();
         if (!isValid) return;
-
-        const newAnexosErrors = formData.anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
-        setAnexosErrors(newAnexosErrors);
-
-        const errors = newAnexosErrors.filter((error) => error !== "");
-        if (errors.length === 1) {
-            const errorMessage = `El anexo ${errors.join(", ")} debe tener al menos 3 caracteres.`;
-            showSnackbar(errorMessage, "error");
-            return;
-        } else if (errors.length > 0) {
-            const errorMessage = `Los anexos ${errors.join(", ")} deben tener al menos 3 caracteres.`;
-            showSnackbar(errorMessage, "error");
-            return;
-        }
-
+        if (!validateAnexos(showSnackbar)) return;
         setModalOpen(true);
     };
 
@@ -147,39 +152,6 @@ function EditFormExhorto() {
             }
         } finally {
             setModalOpen(false);
-        }
-    };
-
-    const handleSubmit = async () => {
-      
-    };
-
-    const handleAnexoChange = (index, value) => {
-        const newAnexos = [...formData.anexos];
-        newAnexos[index] = value;
-        setFormData({ ...formData, anexos: newAnexos });
-
-        const newAnexosErrors = [...anexosErrors];
-        newAnexosErrors[index] = value.length >= 3 ? "" : `El anexo ${index + 1} debe tener al menos 3 caracteres.`;
-        setAnexosErrors(newAnexosErrors);
-    };
-
-    const handleAddAnexo = () => {
-        setFormData({ ...formData, anexos: [...formData.anexos, ""] });
-        setIsButtonClicked(true);
-
-        setTimeout(() => {
-            const lastAnexoRef = anexoRefs.current[formData.anexos.length];
-            if (lastAnexoRef) lastAnexoRef.focus();
-        }, 0);
-    };
-
-    const handleRemoveAnexo = (index) => {
-        const newAnexos = formData.anexos.filter((_, i) => i !== index);
-        setFormData({ ...formData, anexos: newAnexos });
-
-        if (newAnexos.length === 0) {
-            setIsButtonClicked(false);
         }
     };
 
@@ -221,7 +193,7 @@ function EditFormExhorto() {
     }, [documentoId]);
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={(e) => e.preventDefault()}>
             <Grid container>
                 <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
@@ -271,7 +243,7 @@ function EditFormExhorto() {
                 onConfirm={handleConfirm}
                 title="¿Actualizar anexos?"
                 message="Se actualizarán los anexos con el motivo de la edición en el sistema."
-                confirmationButton="Sí, generar"
+                confirmationButton="Sí, actualizar exhorto"
                 closeButton="No, cancelar"
             />
         </form>

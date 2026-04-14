@@ -11,11 +11,27 @@ import { dateIsSameDayOperator } from "../../../components/Table/filtersCustom/o
 import {
   fetchNotificacionesSala,
 } from "../../../shared/services/NotificacionesSalaService";
+import { formatDate } from "../../../shared/utils/dateUtils";
+import { buildServerFiltersFromGrid } from "../../../shared/utils/gridServerFilterUtils";
+import { buildDateTimeRangeFromGridItem } from "../../../shared/utils/gridDateFilterUtils";
 
-const formatDate = (dateValue) => {
-  if (!dateValue) return "No disponible";
-  const date = new Date(dateValue);
-  return Number.isNaN(date.getTime()) ? "No disponible" : date.toLocaleString();
+const NOTIFICACIONES_SALA_FILTER_MAPPING = {
+  numeroExpediente: "numeroExpediente",
+  resumenDestinatarios: "nombreDestinatario",
+  fechaEnvio: {
+    type: "dateRange",
+    rangeBuilder: (item) => {
+      const { fechaFrom, fechaTo } = buildDateTimeRangeFromGridItem(item);
+      return { fechaEnvioFrom: fechaFrom, fechaEnvioTo: fechaTo };
+    },
+  },
+  fechaTermino: {
+    type: "dateRange",
+    rangeBuilder: (item) => {
+      const { fechaFrom, fechaTo } = buildDateTimeRangeFromGridItem(item);
+      return { fechaTerminoFrom: fechaFrom, fechaTerminoTo: fechaTo };
+    },
+  },
 };
 
 const NotificacionesSala = () => {
@@ -34,48 +50,9 @@ const NotificacionesSala = () => {
   const [q, setQ] = useState("");
   const debouncedQ = useDebounce(q, 500);
 
-  const formatDateTimeParam = (val, isEndOfDay) => {
-    if (!val) return "";
-    if (val.includes("T")) return val;
-    return isEndOfDay ? `${val}T23:59:59.999` : `${val}T00:00:00.000`;
-  };
-
   const serverFiltersFromGrid = useMemo(() => {
-    const out = {};
-    (filterModel?.items || []).forEach(({ columnField, value, operatorValue }) => {
-      if (value !== undefined && value !== null && value !== "") {
-        switch (columnField) {
-          case "numeroExpediente":
-            out.numeroExpediente = value;
-            break;
-          case "resumenDestinatarios":
-            out.nombreDestinatario = value;
-            break;
-          case "fechaEnvio":
-            if (operatorValue === 'between') {
-              out.fechaEnvioFrom = formatDateTimeParam(value[0], false);
-              out.fechaEnvioTo = formatDateTimeParam(value[1], true);
-            } else {
-              out.fechaEnvioFrom = formatDateTimeParam(value, false);
-              out.fechaEnvioTo = formatDateTimeParam(value, true);
-            }
-            break;
-          case "fechaTermino":
-            if (operatorValue === 'between') {
-              out.fechaTerminoFrom = formatDateTimeParam(value[0], false);
-              out.fechaTerminoTo = formatDateTimeParam(value[1], true);
-            } else {
-              out.fechaTerminoFrom = formatDateTimeParam(value, false);
-              out.fechaTerminoTo = formatDateTimeParam(value, true);
-            }
-            break;
-          default:
-            out[columnField] = value;
-        }
-      }
-    });
-    if (debouncedQ) out.q = debouncedQ;
-    return out;
+    const gridFilters = buildServerFiltersFromGrid(filterModel, NOTIFICACIONES_SALA_FILTER_MAPPING);
+    return debouncedQ ? { ...gridFilters, q: debouncedQ } : gridFilters;
   }, [filterModel, debouncedQ]);
 
   const loadData = useCallback(async () => {
@@ -129,7 +106,7 @@ const NotificacionesSala = () => {
       type: "dateTime",
       filterOperators: fechaHoraOperators,
       valueGetter: (params) => params.value,
-      renderCell: (params) => formatDate(params.row.fechaEnvio),
+      renderCell: (params) => formatDate(params.row.fechaEnvio, "No disponible"),
     },
     {
       field: "fechaTermino",
@@ -138,7 +115,7 @@ const NotificacionesSala = () => {
       type: "dateTime",
       filterOperators: fechaHoraOperators,
       valueGetter: (params) => params.value,
-      renderCell: (params) => formatDate(params.row.fechaTermino),
+      renderCell: (params) => formatDate(params.row.fechaTermino, "No disponible"),
     },
     {
       field: "acciones",

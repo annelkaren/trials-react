@@ -31,7 +31,7 @@ const HeaderBandejaSalida = ({
       const encargados = await fetchEncargadosCarrito();
       setEncargadosCarrito(encargados || []);
     } catch (error) {
-      console.log("Error al obtener los Encargados Carrito");
+      // error silenciado
     }
   };
 

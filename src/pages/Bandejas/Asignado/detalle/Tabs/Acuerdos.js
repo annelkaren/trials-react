@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
@@ -32,18 +32,17 @@ const Acuerdos = ({ general, isConsulta }) => {
 
     const [open, setOpen] = useState(false);
     const [openPromociones, setOpenPromociones] = useState(false);
-    useEffect(() => { loadAcuerdos(); }, []);
-
-    const loadAcuerdos = async () => {
-
+    const loadAcuerdos = useCallback(async () => {
         try {
             const acuerdosData = await fetchGetAcuerdos(0, 10, item.carpetaId);
             setAcuerdos(acuerdosData.content);
             setPageable(acuerdosData.page);
         } catch (error) {
-            console.log("ha ocurrido un error", error);
+            // error silenciado
         }
-    }
+    }, [item.carpetaId]);
+
+    useEffect(() => { loadAcuerdos(); }, [loadAcuerdos]);
 
     // Función para abrir el modal
     const handleOpen = (modal, data) => {
@@ -81,10 +80,9 @@ const Acuerdos = ({ general, isConsulta }) => {
         let isSentencia = elemento.tipoDocumento === "SENTENCIA";
 
         let data = await fetchGetAcuerdo(elemento.numeroAcuerdo);
-        item.id = data.id;
 
         navigate('/api/bandeja/expediente/agregarAcuerdo', {
-            state: { item: item, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
+            state: { item: { ...item, id: data.id }, data: data, isSentencia: isSentencia, isDisabled: isDisabled }
         });
     };
 
@@ -135,7 +133,7 @@ const Acuerdos = ({ general, isConsulta }) => {
             const response = await fetchPromocionesAcuerdo(acuerdoId);
             setPromociones(response);
         } catch (error) {
-            console.log(error);
+            // error silenciado
         }
     }
 

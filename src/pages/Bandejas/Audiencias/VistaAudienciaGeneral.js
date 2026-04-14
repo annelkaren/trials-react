@@ -14,7 +14,7 @@ const VistaAudienciaGeneral = () => {
     const itemFromLocation = locationState?.item;
     const hasLocationAudiencia = Boolean(itemFromLocation?.id);
     const itemToUse = hasLocationAudiencia ? itemFromLocation : (item || {});
-    
+
     const isConsulta = locationState?.isConsulta ?? false;
     const tabnav = locationState?.tabnav ?? 0;
     const isTab = locationState?.isTab ?? false;
@@ -27,16 +27,16 @@ const VistaAudienciaGeneral = () => {
     const isMercantilOral = () => {
         const materia = itemToUse.materia?.toLowerCase() || "";
         const tipoSistema = itemToUse.tipoSistema?.toLowerCase() || "";
-        
+
         return materia.includes("mercantil") && tipoSistema.includes("oral");
     };
-    
+
     const handleActualizarAudiencia = async () => {
         if (generalRef.current) {
             await generalRef.current.handleActualizarAudiencia();
         }
     };
-    
+
     const accion1 = () => {
         alert("Accion 1 lista");
     };
@@ -65,7 +65,7 @@ const VistaAudienciaGeneral = () => {
                 <Grid item xs={12} sx={{ marginBottom: 4 }}>
                     <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                         <Tab label="General" />
-                        <Tab label="Asistencia" />
+                        {itemToUse.materia?.toUpperCase() === "FAMILIAR" && <Tab label="Asistencia" />}
                         {/* Solo se muestra la pestaña de Detalles Pruebas si isDetallesPruebasVisible es verdadero */}
                         {isMercantilOral() && <Tab label="Detalles pruebas" />}
                     </Tabs>
@@ -81,7 +81,7 @@ const VistaAudienciaGeneral = () => {
                     />
                 )}
 
-                {tabvalue === 1 && (
+                {tabvalue === 1 && itemToUse.materia?.toUpperCase() === "FAMILIAR" && (
                     <Asistencia item={itemToUse} isConsulta={isConsulta} isMercantilOral={isMercantilOral} />
                 )}
 

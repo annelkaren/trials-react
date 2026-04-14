@@ -4,7 +4,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
 
   return (
     <>
-      <Grid item xs={4}>
+      <Grid item xs={12} sm={6} md={4}>
         <TextField
           label="Nombre(s)"
           name={`${prefix}.nombre`}
@@ -19,7 +19,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
         />
       </Grid>
 
-      <Grid item xs={4}>
+      <Grid item xs={12} sm={6} md={4}>
         <TextField
           label="Apellido paterno"
           name={`${prefix}.apellidoPaterno`}
@@ -34,7 +34,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
         />
       </Grid>
 
-      <Grid item xs={4}>
+      <Grid item xs={12} sm={6} md={4}>
         <TextField
           label="Apellido materno"
           name={`${prefix}.apellidoMaterno`}
@@ -49,25 +49,30 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
         />
       </Grid>
 
-      <Grid item xs={4}>
+      <Grid item xs={12} sm={6} md={4}>
         <TextField
           label="CURP"
           name={`${prefix}.curp`}
           onChange={handleInputChange}
           fullWidth
-          inputProps={{
-            maxLength: 19
-          }}
+          inputProps={{ maxLength: 19 }}
           value={data.curp}
-          InputProps={{
-            readOnly: isEditable,
-          }}
+          InputProps={{ readOnly: isEditable }}
           error={!!errors[`${prefix}.curp`]}
-          helperText={errors[`${prefix}.curp`] || ''}
+          helperText={
+            errors[`${prefix}.curp`] || (
+              <span>
+                Consulta la CURP en{' '}
+                <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">
+                  www.gob.mx/curp
+                </a>
+              </span>
+            )
+          }
         />
       </Grid>
 
-      <Grid item xs={4}>
+      <Grid item xs={12} sm={6} md={4}>
         <TextField
           label="INE"
           name={`${prefix}.ine`}
@@ -83,7 +88,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
       </Grid>
 
       {prefix === 'actor' && (
-        <Grid item xs={4}>
+        <Grid item xs={12} sm={6} md={4}>
           <TextField
             label="Celular"
             name={`${prefix}.celular`}
@@ -100,7 +105,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
         </Grid>
       )}
 
-      <Grid item xs={8}>
+      <Grid item xs={12} md={8}>
         <TextField
           label="Domicilio"
           name={`${prefix}.domicilio`}
@@ -116,7 +121,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
       </Grid>
 
       {prefix === 'actor' && (
-        <Grid item xs={4}>
+        <Grid item xs={12} sm={6} md={4}>
           <TextField
             label="Correo electrónico"
             name={`${prefix}.correoElectronico`}
