@@ -9,7 +9,10 @@ const Bandeja = () => {
     const [isDigitalizacion, setIsDigitalizacion] = useState(false);
 
     const handleCloseDialog = () => setDialogOpen(false);
-    const handleConfirmDelete = async () => { };
+    // TODO: implementar lógica de eliminación y conectar setDialogOpen(true) desde BandejaEntrada
+    const handleConfirmDelete = async () => {
+        console.warn('handleConfirmDelete: no implementado — pendiente de desarrollo');
+    };
 
     return (
         <>

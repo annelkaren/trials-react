@@ -116,8 +116,10 @@ export default function BandejaMigracion() {
         []
     );
 
+    // TODO: implementar eliminación — requiere servicio eliminarMigracion en BandejaMigracionService
     const handleEliminar = (data) => {
-    }
+        console.warn('handleEliminar: no implementado — pendiente de desarrollo', data);
+    };
 
     const handleMigrarExpediente = async (data) => {
         const payload = { migracionId: data.idMigracion }
@@ -125,14 +127,11 @@ export default function BandejaMigracion() {
         try {
             const request = await migrarDocumentosExpediente(payload);
             if (request.status === 200 || request.status === 201) {
-                console.log(request);
-
                 showSnackbar(request.data.message);
                 onRefresh();
             }
 
         } catch (error) {
-            console.log(error);
             const errorResponse = error.response.data[0].message ? error.response.data[0].message : "Ha ocurrido un error";
             showSnackbar(errorResponse, "error");
 
@@ -162,7 +161,6 @@ export default function BandejaMigracion() {
                 setOpenModal(false);
             }
         } catch (error) {
-            console.log(error);
             const errorResponse = error.response.data[0].message ? error.response.data[0].message : "Ha ocurrido un error";
             showSnackbar(errorResponse, "error");
         }

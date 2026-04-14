@@ -101,7 +101,6 @@ const PromocionSinExpedienteTable = () => {
       setDialogOpen(false);
 
     } catch (error) {
-      console.log(error);
       showSnackbar("Ha ocurrido un error al registrar el expediente", "error");
 
     }

@@ -77,23 +77,28 @@ const FormularioAudiencia = () => {
     }, [juzgados, formData.juzgado]);
 
     useEffect(() => {
-        if (formData.sala && formData.fecha && formData.hora && formData.duracion) {
+        if (!formData.sala || !formData.fecha || !formData.hora || !formData.duracion) return;
 
-            validateDisponibilidadSala(formData.sala, formData.fecha, formData.hora, formData.duracion)
-                .then((response) => {
-                    if (response.error || response.conflict) {
-                        setConflict(true);
-                        showSnackbar("Audiencia en conflicto: ajuste la fecha/hora de la audiencia", "error");
-                    } else {
-                        setConflict(false);
-                    }
-                })
-                .catch((error) => {
-                    console.error("Error al validar disponibilidad de la sala:", error);
-                    showSnackbar("Hubo un problema al validar la disponibilidad de la sala", "error");
+        let cancelled = false;
+
+        validateDisponibilidadSala(formData.sala, formData.fecha, formData.hora, formData.duracion)
+            .then((response) => {
+                if (cancelled) return;
+                if (response.error || response.conflict) {
                     setConflict(true);
-                });
-        }
+                    showSnackbar("Audiencia en conflicto: ajuste la fecha/hora de la audiencia", "error");
+                } else {
+                    setConflict(false);
+                }
+            })
+            .catch((error) => {
+                if (cancelled) return;
+                console.error("Error al validar disponibilidad de la sala:", error);
+                showSnackbar("Hubo un problema al validar la disponibilidad de la sala", "error");
+                setConflict(true);
+            });
+
+        return () => { cancelled = true; };
     }, [formData.sala, formData.fecha, formData.hora, formData.duracion]);
 
     useEffect(() => {
@@ -142,7 +147,7 @@ const FormularioAudiencia = () => {
             const response = await fetchJuzgadosAutocomplete(0, 10, '', '');
             setJuzgados(response);
         } catch (error) {
-            console.log("Error al obtener los juzgados ", error);
+            // error silenciado
         }
     }
 
@@ -153,7 +158,7 @@ const FormularioAudiencia = () => {
             setTipoAudiencias(response);
 
         } catch (error) {
-            console.log("Error al obtener los tipos de audiencias ", error);
+            // error silenciado
         }
     }
 
@@ -163,7 +168,7 @@ const FormularioAudiencia = () => {
             const response = await getSalasAll();
             setSalas(response);
         } catch (error) {
-            console.log("Error al obtener las salas ", error);
+            // error silenciado
         }
     }
 
@@ -299,8 +304,6 @@ const FormularioAudiencia = () => {
                 duracion: formData.duracion,
                 descripcion: formData.descripcion
             }
-            console.log("Data a enviar: ", dataSend);
-
             try {
 
                 const response = await createAudiencia(dataSend);
@@ -311,8 +314,6 @@ const FormularioAudiencia = () => {
 
             } catch (error) {
                 showSnackbar('Ocurrio un error.', 'error', 'Error en la creación de la audiencia.');
-                console.log("Ocurrio un error", error);
-
             }
 
         }

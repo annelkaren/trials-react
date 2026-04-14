@@ -34,7 +34,7 @@ const Asistencia = ({ item, isConsulta, isMercantilOral }) => {
       const response = await fetchParticipantesAudiencia(finalItem.idCarpeta, finalItem.id);
       setParticipantes(response);
     } catch (error) {
-      console.log(error);
+      // error silenciado
     }
   }
   const groupedByType = (participantes) => {

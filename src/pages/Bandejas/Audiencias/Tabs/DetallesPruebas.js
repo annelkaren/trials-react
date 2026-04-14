@@ -31,7 +31,7 @@ const DetallesPruebas = ({ item, isConsulta, rows }) => {
         page={page}
         setPage={setPage}
         rowsPerPage={rowsPerPage}
-        onEdit={(row) => console.log('Editar:', row)} 
+        onEdit={() => {}}
       />
     </>
   );

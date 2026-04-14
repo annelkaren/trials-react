@@ -8,7 +8,7 @@ import { findAll, getReporteLista } from 'shared/services/NotificacionService';
 import NotificacionFiltros from './Grid/NotificacionFiltros';
 import ConfirmAndDownloadListaModal from "./ModalesGrid/ConfirmAndDownloadListaModal";
 import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { downloadPdf } from 'shared/Util';
 
 const Notificacion = () => {
@@ -30,6 +30,7 @@ const Notificacion = () => {
     const [selectedIds, setSelectedIds] = useState([]);
     const [data, setData] = useState([]);
     const location = useLocation();
+    const navigate = useNavigate();
     const handleSelectionChange = (selected) => {
         setSelectedIds(selected);
         setIsButtonEnabled(selected.length > 0);
@@ -40,9 +41,9 @@ const Notificacion = () => {
         if (location.state?.tipo && location.state?.estado) {
             setTipo(location.state.tipo);
             setEstadoNotificacion(location.state.estado);
-            location.state = {};
+            navigate(location.pathname, { replace: true, state: {} });
         }
-    },  [page, rowsPerPage, searchQuery, tipo, estado]);
+    }, [page, rowsPerPage, searchQuery, tipo, estado]);
 
     const loadNotificacionData = async () => {
         setLoading(true);

@@ -123,7 +123,7 @@ const ReprogramarAudiencia = () => {
       setJuzgados(response || []);
 
     } catch (error) {
-      console.log("Error al obtener los Juzgados");
+      // error silenciado
     }
   }
 
@@ -135,7 +135,7 @@ const ReprogramarAudiencia = () => {
 
 
     }catch (error) {
-      console.log("Error al obtener los Audiencias");
+      // error silenciado
     } 
   }
 
@@ -146,7 +146,7 @@ const ReprogramarAudiencia = () => {
       setSalas(response || []);
 
     }catch (error) {
-      console.log("Error al obtener las Salas");
+      // error silenciado
     }
   }
 
@@ -257,7 +257,6 @@ const ReprogramarAudiencia = () => {
         }
       } catch (error) {
         showSnackbar("Ocurrio un error.", "error", "Error al reprogramar la audiencia.");
-        console.log("Ocurrio un error", error);
       }
     }
   };

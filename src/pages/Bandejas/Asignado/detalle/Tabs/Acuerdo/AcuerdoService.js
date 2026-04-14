@@ -29,14 +29,12 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
       return response.data;
   
     } catch (error) {
-      console.log('Error al descargar el documento: ', error);
-      
-      
+      // error silenciado
     }
-  
+
   }
 
-  
+
   export const fetchTipoAcuerdos = async(carpetaId) =>{
  
     try {
@@ -47,11 +45,9 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
       return response.data;
   
     } catch (error) {
-      console.log('Error al descargar el documento: ', error);
-      
-      
+      // error silenciado
     }
-  
+
   }
 
   export const fetchPromocionesCarpeta = async(idCarpeta, documentoId, tipoDocumento) =>{
@@ -62,11 +58,9 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
       return response.data;
   
     } catch (error) {
-      console.log('Error al descargar el documento: ', error);
-      
-      
+      // error silenciado
     }
-  
+
   }
 
   export const fetchGetAcuerdo = async(documentoId) =>{
@@ -77,8 +71,7 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
       return response.data;
   
     } catch (error) {
-      console.log('Error al obtener el documento: ', error);
-      
+      // error silenciado
     }
   
   }
@@ -133,8 +126,6 @@ export const fetchActualizarSentencia = async (data) => {
 
 
 export const fetchPublicarAcuerdo = async (acuerdoData) => {
-  console.log(acuerdoData);
-  
   try {
       const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData);
       return response.data;
@@ -185,9 +176,7 @@ export const fetchTipoPartesAcuerdo = async(carpetaId, tipoParte) =>{
     return response.data;
 
   } catch (error) {
-    console.log('Error al obtener el tipo parte: ', error);
-    
-    
+    // error silenciado
   }
 
 }
@@ -203,9 +192,7 @@ export const fetchPromocionesAcuerdo = async(acuerdoId) =>{
     return response.data;
 
   } catch (error) {
-    console.log('Error al descargar el documento: ', error);
-    
-    
+    // error silenciado
   }
 
 }

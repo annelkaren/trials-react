@@ -97,7 +97,7 @@ const General = ({
             downloadPdf(documento);
 
         } catch (error) {
-            console.log("Error al obtener el oficio");
+            // error silenciado
         }
     }
 

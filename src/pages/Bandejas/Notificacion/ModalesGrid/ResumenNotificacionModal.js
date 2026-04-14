@@ -38,7 +38,6 @@ const ResumenNotificacionModal = ({
     try {
       setLoading(true);
       const data = await getDetalleNotificacion(expedienteData.id);
-      console.log("data", data);
       setDetalle((prevDetalle) => ({
         ...prevDetalle,
         ...data,

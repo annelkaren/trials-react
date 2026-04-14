@@ -120,18 +120,16 @@ const ButtonsAccionRapida = ({
         }
     };
 
-        const handleDownloadCaratula = async (item) => {
-            try {
-                console.log(item);
-                
-                return;
-                const caratula = await getCaratula(item.documentoId);
-                downloadPdf(caratula, "caratula.pdf");
-            } catch (error) {
-                console.error("Error al generar el documento:", error);
-                showSnackbar("¡Algo salió mal!", "error");
-            }
-        };
+    // TODO: conectar al JSX — falta el ícono/botón que invoque esta función
+    const handleDownloadCaratula = async (item) => {
+        try {
+            const caratula = await getCaratula(item.documentoId);
+            downloadPdf(caratula, "caratula.pdf");
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+            showSnackbar("¡Algo salió mal!", "error");
+        }
+    };
 
     return (
         <>

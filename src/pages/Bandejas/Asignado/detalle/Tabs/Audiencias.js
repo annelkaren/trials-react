@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchAudienciasGenerales } from "shared/services/AudienciasService";
 import BandejaAudienciaTable from '../../../Audiencias/BandejaAudienciaTable'
 import RefreshButton from "../../../../../components/Button/RefreshButton";
@@ -28,13 +28,8 @@ const Audiencias = ({  isConsulta=false }) => {
     const [isTab] = useState(false);
     const { showSnackbar } = useSnackbar();
 
-    useEffect(() => {
-        loadBandejaAudiencia();
-    }, [page, rowsPerPage]);
-
-    const loadBandejaAudiencia = async () => {
+    const loadBandejaAudiencia = useCallback(async () => {
         setLoading(true);
-       
         setSearchQuery(item.expediente);
         try {
             const bandejaAudienciaData = await fetchAudienciasGenerales(page, rowsPerPage, '', item.expediente);
@@ -45,7 +40,11 @@ const Audiencias = ({  isConsulta=false }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, rowsPerPage, item.expediente]);
+
+    useEffect(() => {
+        loadBandejaAudiencia();
+    }, [loadBandejaAudiencia]);
 
     const handleRefresh = () => {
         setSearchQuery('');

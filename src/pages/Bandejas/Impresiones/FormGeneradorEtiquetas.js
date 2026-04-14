@@ -36,7 +36,6 @@ const FormGeneradorEtiquetas = () => {
             link.click();
             showSnackbar("Documento generado con éxito", "success");
         } catch (error) {
-            console.log("error al generar documento", error);
             const razonError = error.response.status = 404 ? "No existen expedientes con los criterios de búsqueda." : "Ha ocurrido un error";
             showSnackbar(razonError, "error");
         }

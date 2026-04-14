@@ -34,31 +34,25 @@ const ArchivoJudicialSolicitudes = () => {
     };
 
     const onCancel = async (tipo, id) => {
-        setLoading(true);
         const token = getToken();
         try {
-            const data = await cancelarSolicitud(token, tipo, id);
+            await cancelarSolicitud(token, tipo, id);
             showSnackbar("La solicitud fue denegada exitosamente", 'success');
+            await loadSolicitudes();
         } catch (error) {
             console.error('Error al actualizar el estatus:', error);
-        } finally {
-            setLoading(false);
         }
-        loadSolicitudes();
     };
 
     const onDevolver = async (tipo, id) => {
-        setLoading(true);
         const token = getToken();
         try {
-            const data = await devolverExpediente(token, tipo, id);
+            await devolverExpediente(token, tipo, id);
             showSnackbar("La solicitud fue enviada exitosamente", 'success');
+            await loadSolicitudes();
         } catch (error) {
             console.error('Error al actualizar el estatus:', error);
-        } finally {
-            setLoading(false);
         }
-        loadSolicitudes();
     };
 
     useEffect(() => {

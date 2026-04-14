@@ -55,7 +55,6 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   };
 
   const handleFileUploaded = (file) => {
-    console.log('File uploaded successfully:', file);
     setFormData({ ...formData, file });
   };
 

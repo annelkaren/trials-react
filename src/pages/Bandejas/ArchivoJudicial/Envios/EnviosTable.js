@@ -98,7 +98,6 @@ const EnviosTable = ({
                         <TableBody>
 
                             {envios.map((item, index) => {
-                                const isItemSelected = isSelected(item.id);
                                 return (
                                     <StyledTableRow
                                         key={item.id}

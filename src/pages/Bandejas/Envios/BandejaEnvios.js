@@ -230,7 +230,6 @@ const BandejaEnvios = () => {
                 showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
             }
         } catch (error) {
-            console.log("Ha ocurrido un error al cambiar el estatus");
             showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
         }
     }
@@ -252,7 +251,6 @@ const BandejaEnvios = () => {
                 showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
             }
         } catch (error) {
-            console.log("Ha ocurrido un error al cambiar el estatus");
             showSnackbar("Ha ocurrido un error al actualizar el estatus", "error");
         }
     }

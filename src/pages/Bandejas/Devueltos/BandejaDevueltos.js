@@ -25,7 +25,7 @@ const BandejaDevueltos = () => {
             setPageable(response.page);
 
         } catch (error) {
-            console.log("Ha ocurrido un error.", error);
+            // error silenciado
         }
 
     }
