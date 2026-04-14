@@ -19,6 +19,76 @@ import { TimePicker } from "@mui/x-date-pickers";
 
 
 
+// Panel de disponibilidad de sala — segunda columna del formulario.
+// Responsabilidad: mostrar el calendario de la sala seleccionada o el placeholder de selección.
+const SalaDisponibilidadPanel = ({ hasSala, events }) => {
+    if (hasSala) {
+        return (
+            <Box sx={{ mt: 0 }}>
+                <Box sx={{ mb: 2 }}>
+                    <Typography variant="h6" className="text-primary" sx={{ fontWeight: 700, letterSpacing: 0.5 }}>
+                        Disponibilidad de la Sala
+                    </Typography>
+                    <Divider sx={{ mt: 1.5 }} />
+                </Box>
+                <Box
+                    sx={{
+                        p: 3,
+                        borderRadius: '12px',
+                        backgroundColor: 'rgba(255,255,255,0.02)',
+                        border: '1px solid rgba(212,175,55,0.1)',
+                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                        '&:hover': {
+                            borderColor: 'rgba(212,175,55,0.2)',
+                            boxShadow: '0 2px 8px rgba(212,175,55,0.05)'
+                        }
+                    }}
+                >
+                    <CalendarComponent events={events} />
+                </Box>
+            </Box>
+        );
+    }
+
+    return (
+        <Box
+            className="card-form"
+            sx={{
+                mt: 0,
+                minHeight: '400px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                textAlign: 'center',
+                flexDirection: 'column',
+                gap: 2
+            }}
+        >
+            <Box
+                sx={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '50%',
+                    backgroundColor: 'rgba(212,175,55,0.1)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                }}
+            >
+                <Typography sx={{ fontSize: '32px', color: 'var(--primary-gold)' }}>📅</Typography>
+            </Box>
+            <Box>
+                <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
+                    Selecciona una Sala
+                </Typography>
+                <Typography variant="body2" sx={{ color: 'var(--color-text-secondary)' }}>
+                    Elige una sala para visualizar el calendario de disponibilidad y evitar conflictos de horario
+                </Typography>
+            </Box>
+        </Box>
+    );
+};
+
 const FormularioAudiencia = () => {
     const { showSnackbar } = useSnackbar();
     const [errorMessages, setErrorMessages] = useState({});
@@ -39,8 +109,8 @@ const FormularioAudiencia = () => {
         juzgado: "",
         tipo: "",
         sala: "",
-        fecha: null,
-        hora: null,
+        fecha: new Date().toISOString().split("T")[0],
+        hora: "08:00:00",
         duracion: "",
         descripcion: "",
     });
@@ -101,21 +171,6 @@ const FormularioAudiencia = () => {
         return () => { cancelled = true; };
     }, [formData.sala, formData.fecha, formData.hora, formData.duracion]);
 
-    useEffect(() => {
-        const today = new Date().toISOString().split("T")[0];
-        setFormData(prevFormData => ({
-            ...prevFormData,
-            fecha: today,
-        }));
-    }, []);
-
-    useEffect(() => {
-        const defaultTime = "08:00:00";
-        setFormData(prevFormData => ({
-            ...prevFormData,
-            hora: defaultTime,
-        }));
-    }, []);
 
     const getAgenda = async (salaId) => {
         const response = await getAgendaSala(salaId);
@@ -689,84 +744,7 @@ const FormularioAudiencia = () => {
 
                     {/* Segunda mitad - Calendario */}
                     <Grid item xs={12} sm={12} md={12} lg={6} xl={6} sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
-                        {formData.sala ? (
-                            <Box sx={{ mt: 0 }}>
-                                <Box sx={{ mb: 2 }}>
-                                    <Typography
-                                        variant="h6"
-                                        className="text-primary"
-                                        sx={{ fontWeight: 700, letterSpacing: 0.5 }}
-                                    >
-                                        Disponibilidad de la Sala
-                                    </Typography>
-                                    <Divider sx={{ mt: 1.5 }} />
-                                </Box>
-                                <Box
-                                    sx={{
-                                        p: 3,
-                                        borderRadius: '12px',
-                                        backgroundColor: 'rgba(255,255,255,0.02)',
-                                        border: '1px solid rgba(212,175,55,0.1)',
-                                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                        '&:hover': {
-                                            borderColor: 'rgba(212,175,55,0.2)',
-                                            boxShadow: '0 2px 8px rgba(212,175,55,0.05)'
-                                        }
-                                    }}
-                                >
-                                    <CalendarComponent events={events} />
-                                </Box>
-                            </Box>
-                        ) : (
-                            <Box
-                                className="card-form"
-                                sx={{
-                                    mt: 0,
-                                    minHeight: '400px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    textAlign: 'center',
-                                    flexDirection: 'column',
-                                    gap: 2
-                                }}
-                            >
-                                <Box
-                                    sx={{
-                                        width: '64px',
-                                        height: '64px',
-                                        borderRadius: '50%',
-                                        backgroundColor: 'rgba(212,175,55,0.1)',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center'
-                                    }}
-                                >
-                                    <Typography
-                                        sx={{
-                                            fontSize: '32px',
-                                            color: 'var(--primary-gold)'
-                                        }}
-                                    >
-                                        📅
-                                    </Typography>
-                                </Box>
-                                <Box>
-                                    <Typography
-                                        variant="subtitle1"
-                                        sx={{ fontWeight: 600, mb: 1 }}
-                                    >
-                                        Selecciona una Sala
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        sx={{ color: 'var(--color-text-secondary)' }}
-                                    >
-                                        Elige una sala para visualizar el calendario de disponibilidad y evitar conflictos de horario
-                                    </Typography>
-                                </Box>
-                            </Box>
-                        )}
+                        <SalaDisponibilidadPanel hasSala={Boolean(formData.sala)} events={events} />
                     </Grid>
                 </Grid>
             </Grid>

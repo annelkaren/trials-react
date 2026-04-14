@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from 'react';
+import { useCallback, useEffect, useState, useContext } from 'react';
 import KeycloakConf from '../../../../api/keycloakConf';
 import { Box, Button, Grid, IconButton, Modal, Typography } from '@mui/material';
 import RefreshButton from '../../../../components/Button/RefreshButton';
@@ -31,7 +31,7 @@ const ArchivoJudicialEnvios = () => {
     setOpenRecibirModal(true);
   };
 
-  const loadEnvios = async () => {
+  const loadEnvios = useCallback(async () => {
     setLoading(true);
     const token = getToken();
     try {
@@ -43,11 +43,11 @@ const ArchivoJudicialEnvios = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, rowsPerPage, searchQuery]); // getToken se llama en runtime, no se trackea como dep
 
   useEffect(() => {
     loadEnvios();
-  }, [getToken, page, rowsPerPage]);
+  }, [loadEnvios]);
 
   const handleRefresh = (item) => {
     setSearchQuery("");

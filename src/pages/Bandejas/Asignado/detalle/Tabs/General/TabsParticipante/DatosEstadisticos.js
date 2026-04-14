@@ -1,14 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormControlLabel, Checkbox } from '@mui/material';
-import { fetchEscolaridades } from '../../../../../../../shared/services/EscolaridadesService';
-import { fetchCatalogo } from '../../../../../../../shared/services/CatalogoListService';
-import { fetchEstados } from '../../../../../../../shared/services/EstadosService';
-import { fetchMunicipiosByEstadoId } from '../../../../../../../shared/services/EstadosService';
-import fetchLenguasIndigenas from '../../../../../../../shared/services/LenguasIndigenasService';
-import fetchPaises from '../../../../../../../shared/services/PaisService';
-import fetchIdentificaciones from '../../../../../../../shared/services/IdentificacionService';
 import validCombinations from './validCombinations';
 import { useSnackbar } from '../../../../../../../hooks/SnackbarProvider/SnackbarProvider';
+import useDatosEstadisticosCatalogos from './useDatosEstadisticosCatalogos';
 
 
 const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPersona, isEdit, isDisabled }) => {
@@ -16,23 +10,31 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
   const [hablaLenguaIndigena, sethablaLenguaIndigena] = useState(false);
   const [tieneReligion, setTieneReligion] = useState(false);
   const [religion, setReligion] = useState('');
-  const [escolaridades, setEscolaridades] = useState([]);
-  const [discapacidades, setDiscapacidades] = useState([]);
-  const [posicionTrabajo, setPosicionTrabajo] = useState([]);
-  const [condicionesMigratorias, setCondicionMigratoria] = useState([]);
-  const [gruposVulnerables, setGruposVulnerables] = useState([]);
-  const [profesionesOficios, setProfecionesOficios] = useState([]);
-  const [estados, setEstados] = useState([]);
-  const [municipios, setMunicipios] = useState([]);
-  const [lenguasIndigenas, setLenguasIndigenas] = useState([]);
-  const [ingresosMensuales, setIngresosMensuales] = useState([]);
-  const [frecuenciaIngresos, setFrecuenciaIngresos] = useState([]);
-  const [paises, setPaises] = useState([]);
-  const [paisSeleccionado, setPaisSeleccionado] = useState('');
-  const [paisMx, setPaisMx] = useState('');
-  const [documento, setDocumento] = useState([]);
-  const [paisMxId, setPaisMxId] = useState('');
   const { showSnackbar } = useSnackbar();
+
+  const {
+    escolaridades,
+    discapacidades,
+    posicionTrabajo,
+    condicionesMigratorias,
+    gruposVulnerables,
+    profesionesOficios,
+    estados,
+    setEstados,
+    municipios,
+    setMunicipios,
+    lenguasIndigenas,
+    ingresosMensuales,
+    frecuenciaIngresos,
+    paises,
+    documento,
+    paisSeleccionado,
+    setPaisSeleccionado,
+    paisMx,
+    paisMxId,
+    loadMunicipios,
+    loadEstados,
+  } = useDatosEstadisticosCatalogos({ isEdit, participante, onInputChange });
 
   const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];
   const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);
@@ -51,7 +53,6 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
         setMunicipios([]);
         onInputChange("entidadNacimiento", "");
         onInputChange("municipioNacimiento", "");
-
       } else {
         loadEstados();
       }
@@ -74,7 +75,6 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
     onInputChange('hablaEspanol', checked);
   };
 
-
   const handleLenguaIndigenaChange = (e) => {
     sethablaLenguaIndigena(e.target.checked);
     if (!e.target.checked) {
@@ -89,180 +89,14 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
     }
   };
 
-  const loadEscolaridades = async () => {
-    try {
-      const escolaridadesData = await fetchEscolaridades();
-      setEscolaridades(escolaridadesData);
-    } catch (error) {
-      console.error('Error al obtener escolaridades:', error);
-    }
-  };
-
-  const loadDiscapacidades = async () => {
-    try {
-      const discapacidadesData = await fetchCatalogo('discapacidad');
-      setDiscapacidades(discapacidadesData);
-    } catch (error) {
-      console.error('Error al obtener discapacidades:', error);
-    }
-  };
-
-  const loadPosicionTrabajo = async () => {
-    try {
-      const posicionTrabajoData = await fetchCatalogo('posicionTrabajo');
-      setPosicionTrabajo(posicionTrabajoData);
-    } catch (error) {
-      console.error('Error al obtener posición trabajo:', error);
-    }
-  };
-
-  const loadCondicionMigratoria = async () => {
-    try {
-      const condicionMigratoriaData = await fetchCatalogo('condicionMigratoria');
-      setCondicionMigratoria(condicionMigratoriaData);
-    } catch (error) {
-      console.error('Error al obtener condición migratoria:', error);
-    }
-  };
-
-  const loadGruposVulnerables = async () => {
-    try {
-      const gruposVulnerablesData = await fetchCatalogo('grupoVulnerable');
-      setGruposVulnerables(gruposVulnerablesData);
-    } catch (error) {
-      console.error('Error al obtener grupos vulnerables:', error);
-    }
-  };
-
-  const loadProfesionUOficio = async () => {
-    try {
-      const profesionUOficioData = await fetchCatalogo('profesionOficio');
-      setProfecionesOficios(profesionUOficioData);
-    } catch (error) {
-      console.error('Error al obtener oficios:', error);
-    }
-  };
-
-  const loadEstados = async () => {
-    try {
-      const estadosData = await fetchEstados();
-      setEstados(estadosData);
-    } catch (error) {
-      console.error('Error al obtener los estados:', error);
-    }
-  };
-
-  useEffect(() => {
-    if (estados.length > 0 && participante?.entidadNacimiento) {
-      const nombreEstado = participante.entidadNacimiento;
-      const currentEstado = estados.find((estado) => estado?.name === nombreEstado);
-      if (currentEstado) {
-        loadMunicipios(currentEstado.id);
-      }
-    }
-
-  }, [estados, participante?.estado]);
-
-
   const handleEstadoChange = async (event) => {
     const selectedEstadoName = event.target.value;
     handleInputChange(event);
     const selectedEstado = estados.find(estado => estado.name === selectedEstadoName);
     if (selectedEstado) {
-      const selectedEstadoId = selectedEstado.id;
-      await loadMunicipios(selectedEstadoId);
+      await loadMunicipios(selectedEstado.id);
     }
   };
-
-  const loadMunicipios = async (estadoId) => {
-    try {
-      const municipiosData = await fetchMunicipiosByEstadoId(estadoId);
-      setMunicipios(municipiosData);
-    } catch (error) {
-      console.error('Error al obtener los municipios:', error);
-    }
-  };
-
-  const loadIngresoMensual = async () => {
-    try {
-      const ingresosMensualesData = await fetchCatalogo('catalogoIngresoMensualNeto');
-      setIngresosMensuales(ingresosMensualesData);
-    } catch (error) {
-      console.error('Error al obtener los ingresos mensuales:', error);
-    }
-  };
-
-  const loadFrecuenciaIngreso = async () => {
-    try {
-      const frecuenciaIngresosData = await fetchCatalogo('catalogoFrecuenciaIngreso');
-      setFrecuenciaIngresos(frecuenciaIngresosData);
-    } catch (error) {
-      console.error('Error al obtener la frecuencia del ingreso:', error);
-    }
-  };
-
-  const loadLenguasIndigenas = async () => {
-    try {
-      const lenguasIndigenasData = await fetchLenguasIndigenas();
-      setLenguasIndigenas(lenguasIndigenasData);
-    } catch (error) {
-      console.error('Error al obtener las lenguas indigenas:', error);
-    }
-  };
-
-  const loadPaises = async () => {
-    try {
-      const paisesData = await fetchPaises();
-      setPaises(paisesData);
-      const paisMx = paisesData.find((pais) => pais.codeAlpha2 == 'MX');
-
-      if (!isEdit && paisMx) {
-        setPaisSeleccionado(paisMx.id);
-        setPaisMxId(paisMx?.id);
-        setPaisMx(paisMx);
-        onInputChange('pais', paisMx.id);
-      } else if (isEdit && participante?.paisNacimiento?.id == null && paisMx?.id) {
-        setPaisSeleccionado(paisMx?.id);
-        setPaisMxId(paisMx?.id);
-        onInputChange('pais', paisMx.id);
-      } else if (isEdit && participante?.paisNacimiento?.id) {
-        setPaisSeleccionado(participante?.paisNacimiento.id);
-        setPaisMxId(paisMx?.id);
-        onInputChange('pais', participante?.paisNacimiento.id);
-      }
-
-    } catch (error) {
-      console.error('Error al obtener paises:', error);
-    }
-  };
-
-  const loadIdentificaciones = async () => {
-    try {
-      const documentosData = await fetchIdentificaciones();
-      setDocumento(documentosData);
-    } catch (error) {
-      console.error('Error al obtener los documentos de identificación:', error);
-    }
-  };
-
-  const loadData = () => {
-    loadEscolaridades();
-    loadDiscapacidades();
-    loadCondicionMigratoria();
-    loadGruposVulnerables();
-    loadProfesionUOficio();
-    loadEstados();
-    loadLenguasIndigenas();
-    loadIngresoMensual();
-    loadFrecuenciaIngreso();
-    loadPaises();
-    loadIdentificaciones();
-    loadPosicionTrabajo();
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
 
   useEffect(() => {
     if (!nombreTipo || !tipoPersona) {

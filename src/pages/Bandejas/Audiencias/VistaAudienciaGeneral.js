@@ -65,7 +65,7 @@ const VistaAudienciaGeneral = () => {
                 <Grid item xs={12} sx={{ marginBottom: 4 }}>
                     <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                         <Tab label="General" />
-                        {itemToUse.materia.toUpperCase() === "FAMILIAR" && <Tab label="Asistencia" />}
+                        {itemToUse.materia?.toUpperCase() === "FAMILIAR" && <Tab label="Asistencia" />}
                         {/* Solo se muestra la pestaña de Detalles Pruebas si isDetallesPruebasVisible es verdadero */}
                         {isMercantilOral() && <Tab label="Detalles pruebas" />}
                     </Tabs>
@@ -81,7 +81,7 @@ const VistaAudienciaGeneral = () => {
                     />
                 )}
 
-                {tabvalue === 1 && itemToUse.materia.toUpperCase() === "FAMILIAR" && (
+                {tabvalue === 1 && itemToUse.materia?.toUpperCase() === "FAMILIAR" && (
                     <Asistencia item={itemToUse} isConsulta={isConsulta} isMercantilOral={isMercantilOral} />
                 )}
 

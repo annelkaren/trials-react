@@ -1,7 +1,6 @@
 import { Tooltip } from "@mui/material"
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, fetchGetBandejaSalida, fetchGetMensajeros, obtenerAcuseDocumentoOCP, GRID_CONFIG } from "shared/services/BandejaEnviosService";
-
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
 import useDebounce from "hooks/useDebounce";
 import ConfirmationDialog from "components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -15,6 +14,13 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DownloadIcon from '@mui/icons-material/Download';
 import ModalCambioEstatusEnvios from "./Grid/ModalCambioEstatusEnvios";
 import ModalDigitalizacionOCP from "./Grid/ModalDigitalizacionOCP";
+
+const ESTATUS_GENERALES = [
+    { id: 1, value: "ENVIADO", nombre: "Enviado a la OCP" },
+    { id: 2, value: "RECIBIDO", nombre: "Recibido en la OCP" },
+    { id: 3, value: "ENVIADO_DESTINO", nombre: "Enviado al destino" },
+    { id: 4, value: "RECIBIDO_DESTINO", nombre: "Recibido en el destino" }
+];
 
 
 const BandejaEnvios = () => {
@@ -46,13 +52,6 @@ const BandejaEnvios = () => {
     const debouncedQ = useDebounce(q, 500);
 
     const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
-
-    const estatusGenerales = [
-        { id: 1, value: "ENVIADO", nombre: "Enviado a la OCP" },
-        { id: 2, value: "RECIBIDO", nombre: "Recibido en la OCP" },
-        { id: 3, value: "ENVIADO_DESTINO", nombre: "Enviado al destino" },
-        { id: 4, value: "RECIBIDO_DESTINO", nombre: "Recibido en el destino" }
-    ]
 
 
 
@@ -102,47 +101,42 @@ const BandejaEnvios = () => {
     }
 
 
-    const handleShowOficio = async (item) => {
-
+    const handleShowOficio = useCallback(async (item) => {
         try {
             let documento = await obtenerOficioCargado(item.documentoId);
             downloadPdf(documento);
-
         } catch (error) {
             console.error("Error al generar el documento:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
-    };
+    }, [showSnackbar]);
 
-    const handleCambioEstatusOCP = (item) => {
-
-        //Obtenemos el estatus del registro seleccionado y basado en eso filtramos solo los estatus posteriores para evitar que camie a un estatus inferior.  
-        const estatusRegistro = estatusGenerales.find(estatus => estatus.nombre === item.estatusEnvio);
-
-        const estatusDisponiblesPorRegistro = estatusGenerales.filter(estatus => estatus.id > estatusRegistro.id);
-        setEstatusDisponibles(estatusDisponiblesPorRegistro)
-
+    const handleCambioEstatusOCP = useCallback((item) => {
+        // Filtramos solo los estatus posteriores al actual para evitar retroceder estatus.
+        const estatusRegistro = ESTATUS_GENERALES.find(estatus => estatus.nombre === item.estatusEnvio);
+        const estatusDisponiblesPorRegistro = ESTATUS_GENERALES.filter(estatus => estatus.id > estatusRegistro.id);
+        setEstatusDisponibles(estatusDisponiblesPorRegistro);
         setModalCambioEstatusEnviosOpen(true);
         setDocumentoId(item.documentoId);
-    };
+    }, []);
 
-    const handleConfirmCambioEstatus = (item) => {
+    const handleConfirmCambioEstatus = useCallback((item) => {
         setModalCambioEstatus(true);
         setDocumentoId(item.documentoId);
-    }
+    }, []);
 
-    const handleDescargarAcuseOficioOCP = async (documentoId) => {
+    const handleDescargarAcuseOficioOCP = useCallback(async (documentoId) => {
         try {
             const response = await obtenerAcuseDocumentoOCP(documentoId);
-
             downloadPdf(response);
             showSnackbar("Se ha descargado el documento correctamente", "success");
         } catch (error) {
             showSnackbar("Ha ocurrido un error al descargar el documento", "error");
         }
+    }, [showSnackbar]);
 
-
-    }
+    const isOficialMayorOficialia = hasRole("OFICIAL_MAYOR_OFICIALIA");
+    const isOficialMayorJuzgado = hasRole("OFICIAL_MAYOR_JUZGADO") || hasRole("AUXILIAR_OFICIAL_MAYOR_JUZGADO");
 
     const columns = useMemo(
         () => [
@@ -152,11 +146,9 @@ const BandejaEnvios = () => {
             { field: "mensajero", headerName: "Mensajero", flex: 1, minWidth: 180 },
             {
                 field: "estatus", headerName: "Estatus", flex: 1, minWidth: 180,
-                renderCell: (params) => {
-                    return (<>
-                        {params.row.estatusEnvio ? params.row.estatusEnvio : params.row.estatusOficio}
-                    </>)
-                }
+                renderCell: (params) => (
+                    <>{params.row.estatusEnvio || params.row.estatusOficio || 'Sin estatus'}</>
+                )
             },
             {
                 field: "acciones", headerName: "Acciones", flex: 1, minWidth: 180,
@@ -168,35 +160,31 @@ const BandejaEnvios = () => {
                             onClick={(event) => {
                                 event.stopPropagation();
                                 handleShowOficio(params.row);
-
                             }}
                         />
                     </Tooltip>
 
-                    {
-                        ((hasRole("OFICIAL_MAYOR_OFICIALIA") && (params.row.estatusEnvio !== "Recibido en el destino" && params.row.estatusEnvio !== "Digitalizado"))
-                            || ((hasRole("OFICIAL_MAYOR_JUZGADO") || hasRole("AUXILIAR_OFICIAL_MAYOR_JUZGADO")) && params.row.estatusEnvio === ""))
+                    {((isOficialMayorOficialia && (params.row.estatusEnvio !== "Recibido en el destino" && params.row.estatusEnvio !== "Digitalizado"))
+                        || (isOficialMayorJuzgado && params.row.estatusEnvio === ""))
                         && (
                             <Tooltip title="Cambiar estatus">
                                 <SendIcon
                                     className="icon-color"
                                     onClick={() => {
-                                        hasRole("OFICIAL_MAYOR_OFICIALIA") ? handleCambioEstatusOCP(params.row) : handleConfirmCambioEstatus(params.row);
-                                    }
-                                    }
+                                        isOficialMayorOficialia ? handleCambioEstatusOCP(params.row) : handleConfirmCambioEstatus(params.row);
+                                    }}
                                 />
                             </Tooltip>
                         )}
 
-                    {params.row.estatusEnvio === "Recibido en el destino" && hasRole("OFICIAL_MAYOR_OFICIALIA")
-                        && (
-                            <Tooltip title="Digitalización">
-                                <PictureAsPdfIcon
-                                    className="icon-color"
-                                    onClick={() => { setOpenModalDigitalizacion(true); setDocumentoId(params.row.documentoId); }}
-                                />
-                            </Tooltip>
-                        )}
+                    {params.row.estatusEnvio === "Recibido en el destino" && isOficialMayorOficialia && (
+                        <Tooltip title="Digitalización">
+                            <PictureAsPdfIcon
+                                className="icon-color"
+                                onClick={() => { setOpenModalDigitalizacion(true); setDocumentoId(params.row.documentoId); }}
+                            />
+                        </Tooltip>
+                    )}
 
                     {params.row.estatusEnvio === "Digitalizado" && (
                         <Tooltip title="Descargar acuse">
@@ -206,12 +194,11 @@ const BandejaEnvios = () => {
                             />
                         </Tooltip>
                     )}
-
-
                 </>)
             },
         ],
-        []
+        [handleShowOficio, handleCambioEstatusOCP, handleConfirmCambioEstatus, handleDescargarAcuseOficioOCP,
+            isOficialMayorOficialia, isOficialMayorJuzgado]
     );
 
     const handleCambioEstatusJuzgados = async () => {

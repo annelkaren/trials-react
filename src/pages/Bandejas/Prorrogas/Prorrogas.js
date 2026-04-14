@@ -35,7 +35,7 @@ const Prorrogas = () => {
 
     useEffect(() => {
         fetchData();
-    }, [page, pageSize, sortModel, filterModel])
+    }, [page, rowsPerPage])
 
 
     const fetchData = async () => {
@@ -60,8 +60,14 @@ const Prorrogas = () => {
 
 
     const handleGetInformationLocalStorage = () => {
-        const dataFromStorage = localStorage.getItem("bandejaProrrogas");
-        const parsed = dataFromStorage ? JSON.parse(dataFromStorage) : [];
+        let parsed = [];
+        try {
+            const dataFromStorage = localStorage.getItem("bandejaProrrogas");
+            parsed = dataFromStorage ? JSON.parse(dataFromStorage) : [];
+        } catch {
+            showSnackbar("No se pudo leer la selección guardada", "error");
+            return;
+        }
 
         if (!parsed.length) {
             showSnackbar("No hay elementos seleccionados", "error");

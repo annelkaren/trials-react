@@ -2,7 +2,7 @@ import {
     Box, Button, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell,
     TableContainer, TableHead, TableRow, Checkbox
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import RefreshButton from "../../../../../components/Button/RefreshButton";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
@@ -139,23 +139,15 @@ const Documentos = ({ isConsulta }) => {
     };
 
     const handleSelectRow = (id) => {
-        const selectedIndex = selected.indexOf(id);
-        let newSelected = [];
-
-        if (selectedIndex === -1) {
-            newSelected = newSelected.concat(selected, id);
-        } else if (selectedIndex === 0) {
-            newSelected = newSelected.concat(selected.slice(1));
-        } else if (selectedIndex === selected.length) {
-            newSelected = newSelected.concat(selected.slice(0, -1));
-        } else if (selectedIndex > 0) {
-            newSelected = newSelected.concat(
-                selected.slice(0, selectedIndex),
-                selected.slice(selectedIndex + 1)
-            );
-        }
-
-        setSelected(newSelected);
+        setSelected((prev) => {
+            const s = new Set(prev);
+            if (s.has(id)) {
+                s.delete(id);
+            } else {
+                s.add(id);
+            }
+            return Array.from(s);
+        });
     };
 
     const handleRefresh = () => {
@@ -164,6 +156,11 @@ const Documentos = ({ isConsulta }) => {
     };
 
     const isSelected = (id) => selected.indexOf(id) !== -1;
+
+    const visibleDocumentos = useMemo(
+        () => (documentosData ?? []).slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+        [documentosData, page, rowsPerPage]
+    );
 
     const StyledButtonSave = styled(Button)(({ theme }) => ({
         '&:disabled': {
@@ -273,8 +270,7 @@ const Documentos = ({ isConsulta }) => {
                             </TableRow>
                         </TableHead>
                         <TableBody>
-                            {(documentosData ?? [])
-                                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                            {visibleDocumentos
                                 .map((documento) => {
                                     const isItemSelected = isSelected(documento.id);
                                     return (

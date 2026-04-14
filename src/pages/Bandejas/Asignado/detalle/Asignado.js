@@ -33,7 +33,7 @@ const persistViewMeta = (meta) => {
 const Asignado = () => {
     const location = useLocation();
     const { item, setItem } = useItem();
-    const storedMeta = useMemo(readStoredViewMeta, []);
+    const storedMeta = useMemo(() => readStoredViewMeta(), []);
     const locationState = location.state || {};
     const locationItem = locationState.item;
     const locationCarpetaId = locationState.carpetaId;

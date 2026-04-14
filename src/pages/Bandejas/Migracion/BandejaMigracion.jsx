@@ -11,6 +11,15 @@ import ImportExportIcon from '@mui/icons-material/ImportExport';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import TableMovimientos from "components/Table/TableMovimientos";
 import { WrappedCell } from "shared/Util";
+import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+
+const MIGRACION_FILTER_MAPPING = {
+    estadoMigracion: "estado",
+    observacionesMigracion: "q",
+    asignacionAnterior: "q",
+    puestoAsignacionAnterior: "q",
+    expediente: "expediente",
+};
 
 export default function BandejaMigracion() {
 
@@ -44,7 +53,7 @@ export default function BandejaMigracion() {
     const [expedientesSelected, setExpedientesSelected] = useState([]);
     const { showSnackbar } = useSnackbar();
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-    const [handleAccion, setHandleAccion] = useState(() => () => { });
+    const [accionPendiente, setAccionPendiente] = useState({ fn: () => {} });
     const [messageDialog, setMessageDialog] = useState('');
     const [titleModal, setTitleModal] = useState('');
 
@@ -90,7 +99,7 @@ export default function BandejaMigracion() {
                                         setOpenConfirmationModal(true);
                                         setMessageDialog("¿Desea migrar el expediente completo?");
                                         setTitleModal("Migrar expediente completo");
-                                        setHandleAccion(() => async () => await handleMigrarExpediente(params.row));
+                                        setAccionPendiente({ fn: async () => await handleMigrarExpediente(params.row) });
                                     }}
                                 />
                             </Tooltip>
@@ -173,32 +182,11 @@ export default function BandejaMigracion() {
 
     };
 
-    // Mapea filtros del DataGrid → parámetros del backend
-    const buildServerFiltersFromGrid = (model) => {
-        const parsed = {};
-        (model?.items || []).forEach((it) => {
-            const { columnField, operatorValue, value } = it || {};
-            if (value == null || value === '') return;
-
-            // mapea columna → parámetro del back
-            if (columnField === 'estadoMigracion') {
-                parsed.estado = value;
-            } else if (columnField === 'observacionesMigracion') {
-                parsed.q = value;
-            } else if (columnField === 'asignacionAnterior' || columnField === 'puestoAsignacionAnterior') {
-                parsed.q = value;
-            } else if (columnField === 'expediente') {
-                parsed.expediente = value;
-            }
-        });
-        return parsed;
-    };
-
     const loadData = useCallback(async () => {
         setLoading(true);
         setError('');
         try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
+            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, MIGRACION_FILTER_MAPPING);
 
             const { rows: r, total } = await fetchBandejaMigracion({
                 page,           // v5
@@ -261,7 +249,7 @@ export default function BandejaMigracion() {
         <ConfirmationModal
             open={openConfirmationModal}
             onClose={() => { setOpenConfirmationModal(false); }}
-            onConfirm={handleAccion}
+            onConfirm={accionPendiente.fn}
             message={messageDialog}
             title={titleModal}
             confirmationButton={"Si, aceptar."}
