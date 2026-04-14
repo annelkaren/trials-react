@@ -26,7 +26,17 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSala, setSelectedSala] = useState(null);
   const [selectedTipoAudiencia, setSelectedTipoAudiencia] = useState(null);
-  const fechaAudienciaPasada = item?.fechaHora ? new Date(item.fechaHora) < new Date() : false;
+  console.log(item);
+
+  const fechaAudienciaPasada = item?.fechaHora ? (() => {
+    const hoy = new Date();
+    const fechaAudiencia = new Date(item.fechaHora);
+    return (
+      hoy.getFullYear() > fechaAudiencia.getFullYear() ||
+      (hoy.getFullYear() === fechaAudiencia.getFullYear() && hoy.getMonth() > fechaAudiencia.getMonth()) ||
+      (hoy.getFullYear() === fechaAudiencia.getFullYear() && hoy.getMonth() === fechaAudiencia.getMonth() && hoy.getDate() >= fechaAudiencia.getDate())
+    );
+  })() : false;
   const [desahogos, setDesahogos] = useState([]);
   const [selectedValues, setSelectedValues] = useState([]);
   const [selectedMotivoRetraso, setSelectedMotivoRetraso] = useState("");
@@ -41,7 +51,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const openModal = () => setIsModalOpen(true);
   const closeModal = () => setIsModalOpen(false);
   const navigate = useNavigate();
-  const { item : itemHook, setItem : setItemHook } = useItem();
+  const { item: itemHook, setItem: setItemHook } = useItem();
 
   const handleOpenModal = (id, item) => {
     setSelectedId(id);
@@ -55,6 +65,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   };
 
   const handleFileUploaded = (file) => {
+    console.log('File uploaded successfully:', file);
     setFormData({ ...formData, file });
   };
 
@@ -299,13 +310,14 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
             <Autocomplete
               fullWidth
               options={salas}
+              disabled={true}
               getOptionLabel={(option) => option.nombre || ""}
               value={selectedSala}
               onChange={(event, newValue) => {
                 setSelectedSala(newValue);
               }}
               renderInput={(params) => <TextField {...params}
-                disabled={isConsulta} />}
+                disabled={true} />}
             />
           </Grid>
           <Grid item xs={4}>
@@ -348,7 +360,14 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 variant="contained"
                 className="button-save"
                 onClick={handleIniciar}
-                disabled={isConsulta}
+                disabled={!fechaAudienciaPasada || isConsulta}
+                sx={{
+                  cursor: (!fechaAudienciaPasada || isConsulta) ? "not-allowed" : "pointer",
+                  "&.Mui-disabled": {
+                    cursor: "not-allowed",
+                    pointerEvents: "auto",
+                  },
+                }}
               >
                 Iniciar
               </Button>
@@ -366,7 +385,14 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 variant="contained"
                 className="button-close"
                 onClick={handleTerminar}
-                disabled={isConsulta}
+                disabled={!fechaAudienciaPasada || isConsulta}
+                sx={{
+                  cursor: (!fechaAudienciaPasada || isConsulta) ? "not-allowed" : "pointer",
+                  "&.Mui-disabled": {
+                    cursor: "not-allowed",
+                    pointerEvents: "auto",
+                  },
+                }}
               >
                 Terminar
               </Button>
@@ -389,8 +415,15 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               id="estatus-audiencia"
               value={selectedEstatus}
               onChange={handleChange}
-              sx={{ width: "100%" }}
-              disabled={fechaAudienciaPasada || isConsulta}
+              sx={{
+                width: "100%",
+                cursor: (!fechaAudienciaPasada || isConsulta) ? "not-allowed" : "pointer",
+                "&.Mui-disabled": {
+                  cursor: "not-allowed",
+                  pointerEvents: "auto",
+                },
+              }}
+              disabled={!fechaAudienciaPasada || isConsulta}
             >
               {estatusAudiencias.map((estatus) => (
                 <MenuItem key={estatus} value={estatus}>
@@ -405,7 +438,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                   className="button-save"
                   onClick={() => handleOpenModal(item.id, item)}
                   sx={{ marginLeft: 2, nwhiteSpace: "nowrap", padding: "6px 16px" }}
-                  disabled={isConsulta}
+                  disabled={!fechaAudienciaPasada || isConsulta}
                 >
                   Reprogramar audiencia
                 </Button>
@@ -434,32 +467,47 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
         </Grid>
 
         <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          
-            {
-              /*
-              <Grid item xs={4}>
-                 <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
-              Generar Acta Mínima
-            </Button>
-                        <ActaMinimaModal
-              isModalOpen={isModalOpen}
-              setModalOpen={setIsModalOpen} // Control modal open state
-              onClose={closeModal} // Control modal close state
-              handleAceptar={handleFileUploaded} // Handle file upload
-            />
-          </Grid>
-              */
-            }
-           
+
+          {
+            /*
+            <Grid item xs={4}>
+               <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
+            Generar Acta Mínima
+          </Button>
+                      <ActaMinimaModal
+            isModalOpen={isModalOpen}
+            setModalOpen={setIsModalOpen} // Control modal open state
+            onClose={closeModal} // Control modal close state
+            handleAceptar={handleFileUploaded} // Handle file upload
+          />
+        </Grid>
+            */
+          }
+
 
 
           <Grid item xs={6}>
-            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta} onClick={ handleCrearAcuerdo } >
+            <Button fullWidth variant="contained" className="button-save" disabled={!fechaAudienciaPasada || isConsulta} onClick={handleCrearAcuerdo}
+              sx={{
+                cursor: (!fechaAudienciaPasada || isConsulta) ? "not-allowed" : "pointer",
+                "&.Mui-disabled": {
+                  cursor: "not-allowed",
+                  pointerEvents: "auto",
+                },
+              }} >
               Crear Acuerdo
             </Button>
           </Grid>
           <Grid item xs={6}>
-            <Button fullWidth variant="contained" className="button-save" disabled={isConsulta}  onClick={ handleProgramarNuevaAudiencia }>
+            <Button fullWidth variant="contained" className="button-save" disabled={!fechaAudienciaPasada || isConsulta} onClick={handleProgramarNuevaAudiencia}
+              sx={{
+                cursor: (!fechaAudienciaPasada || isConsulta) ? "not-allowed" : "pointer",
+                "&.Mui-disabled": {
+                  cursor: "not-allowed",
+                  pointerEvents: "auto",
+                },
+              }}
+            >
               Programar nueva audiencia
             </Button>
           </Grid>
@@ -481,7 +529,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                         Otro: e.target.value,
                       }));
                     }}
-                    disabled={selectedEstatus !== "DESAHOGADA" || isConsulta}
+                    disabled={!fechaAudienciaPasada || selectedEstatus !== "DESAHOGADA" || isConsulta}
                   />
                 ) : (
                   <FormControlLabel
@@ -494,7 +542,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                             [desahogo.desahogoAudiencia]: e.target.checked,
                           }));
                         }}
-                        disabled={selectedEstatus !== "DESAHOGADA" || isConsulta}
+                        disabled={!fechaAudienciaPasada || selectedEstatus !== "DESAHOGADA" || isConsulta}
                       />
                     }
                     label={desahogo.desahogoAudiencia}

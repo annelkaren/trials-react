@@ -274,8 +274,7 @@ const FormularioAudiencia = () => {
             sala: { required: true },
             fecha: { required: true },
             hora: { required: true },
-            duracion: { required: true },
-            descripcion: { required: true }
+            duracion: { required: true }
         }
 
 
@@ -286,6 +285,18 @@ const FormularioAudiencia = () => {
         if (isDiaInhabil) {
             showSnackbar("El día seleccionado es inhabil. Por favor elija otro día.", "error");
             return;
+        }
+
+        const today = new Date();
+        const todayStr = today.toISOString().split("T")[0];
+        if (formData.fecha === todayStr && formData.hora) {
+            const [h, m] = formData.hora.split(":").map(Number);
+            const selectedTime = new Date();
+            selectedTime.setHours(h, m, 0, 0);
+            if (selectedTime <= today) {
+                showSnackbar("No se puede programar una audiencia en un horario que ya pasó. Seleccione una hora válida para hoy.", "error");
+                return;
+            }
         }
 
         if (conflict) {
@@ -342,7 +353,7 @@ const FormularioAudiencia = () => {
                                     className="text-primary"
                                     sx={{ fontWeight: 700, letterSpacing: 0.5 }}
                                 >
-                                    Datos Base del Expediente
+                                    Búsqueda de Expediente
                                 </Typography>
                                 <Divider sx={{ mt: 1.5 }} />
                             </Box>
@@ -583,6 +594,9 @@ const FormularioAudiencia = () => {
                                                     value={formData.fecha || ""}
                                                     onChange={handleChange}
                                                     error={!!errorMessages.fecha}
+                                                    inputProps={{
+                                                        min: new Date().toISOString().split("T")[0]
+                                                    }}
                                                 />
                                                 <FormHelperText>{errorMessages["fecha"] || ''}</FormHelperText>
                                             </FormControl>
@@ -597,6 +611,11 @@ const FormularioAudiencia = () => {
                                                         value={formData.hora ? dayjs(formData.hora, "HH:mm") : null}
                                                         onChange={(v) =>
                                                             setFormData((p) => ({ ...p, hora: v ? v.format("HH:mm") : "" }))
+                                                        }
+                                                        minTime={
+                                                            formData.fecha === new Date().toISOString().split("T")[0]
+                                                                ? dayjs()
+                                                                : dayjs().hour(0).minute(0)
                                                         }
                                                         slotProps={{
                                                             textField: {

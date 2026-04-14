@@ -130,19 +130,22 @@ const BandejaAudienciaTable = ({
                             </Tooltip>
                         </>
                     )}
-
-                    <Tooltip title="Asistencia">
-                        <PermContactCalendarIcon
-                            className="icon-color"
-                            style={{ marginRight: "10px", cursor: "pointer" }}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                navigate("/api/bandeja/audiencias/asistencia", {
-                                    state: { item: params.row, isTab, itemAsignado, from: location.pathname },
-                                });
-                            }}
-                        />
-                    </Tooltip>
+                    {params.row.materia.toUpperCase() === "FAMILIAR" && (
+                        <>
+                            <Tooltip title="Asistencia">
+                                <PermContactCalendarIcon
+                                    className="icon-color"
+                                    style={{ marginRight: "10px", cursor: "pointer" }}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        navigate("/api/bandeja/audiencias/asistencia", {
+                                            state: { item: params.row, isTab, itemAsignado, from: location.pathname },
+                                        });
+                                    }}
+                                />
+                            </Tooltip>
+                        </>
+                    )}
                 </Box>
             ),
         });
