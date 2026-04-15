@@ -2,17 +2,17 @@ import React, { useState, useEffect } from "react";
 import { useAnexos } from "../../../../hooks/useAnexos";
 import {  Box, Grid, Typography} from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
-import { getExhortoById } from "../../../../shared/services/ExhortoService.js";
-import { getSello } from "../../../../shared/services/DemandaService.js";
+import { getExhortoById } from "../../../../shared/services/ExhortoService";
+import { getSello } from "../../../../shared/services/DemandaService";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import Acciones from "../../../../components/Acciones/Acciones.js";
-import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
-import AnexosExhorto from "./RegistroExhorto/AnexosExhorto.js";
-import MotivoEdicion from "./RegistroExhorto/MotivoEdicion.js";
-import { updateAnexos } from "../../../../shared/services/DemandaService.js";
-import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired.js";
+import Acciones from "../../../../components/Acciones/Acciones";
+import CamposExhorto from "./RegistroExhorto/CamposExhorto";
+import AnexosExhorto from "./RegistroExhorto/AnexosExhorto";
+import MotivoEdicion from "./RegistroExhorto/MotivoEdicion";
+import { updateAnexos } from "../../../../shared/services/DemandaService";
+import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
 function EditFormExhorto() {
     const { showSnackbar } = useSnackbar();
     const [razonEdicion, setRazonEdicion] = useState("");

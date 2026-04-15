@@ -3,17 +3,17 @@ import { Box, Grid, TextField, Typography, Divider  } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSnackbar,
-} from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
+} from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
-import { sendExhorto } from "../../../../shared/services/ExhortoService.js";
-import { getSello } from "../../../../shared/services/DemandaService.js";
+import { sendExhorto } from "../../../../shared/services/ExhortoService";
+import { getSello } from "../../../../shared/services/DemandaService";
 import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import Acciones from "../../../../components/Acciones/Acciones.js";
-import CamposExhorto from "./RegistroExhorto/CamposExhorto.js";
-import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs.js";
-import { downloadPdf } from "shared/Util.js";
-import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo.js";
-import { useAnexos } from "hooks/useAnexos.js";
+import Acciones from "../../../../components/Acciones/Acciones";
+import CamposExhorto from "./RegistroExhorto/CamposExhorto";
+import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
+import { downloadPdf } from "shared/Util";
+import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
+import { useAnexos } from "hooks/useAnexos";
 
 function FormularioExhortos() {
   const { showSnackbar } = useSnackbar();

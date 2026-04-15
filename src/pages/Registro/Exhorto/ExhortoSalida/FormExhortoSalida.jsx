@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider.js";
+import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
 
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal.js";
-import Acciones from "../../../../components/Acciones/Acciones.js";
+import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import Acciones from "../../../../components/Acciones/Acciones";
 import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
-import { fetchInstitucionesAutoComplete } from "../../../../shared/services/institucionService.js";
+import { fetchInstitucionesAutoComplete } from "../../../../shared/services/institucionService";
 import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
 import { createExhortoSalida } from "../../../../shared/services/DocumentoService";
 import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
