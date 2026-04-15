@@ -1,4 +1,5 @@
 import axios from "api/axiosConfig";
+import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
 
 export const fetchAudienciasGenerales = async (page = 0, size = 20, sort = '', key = '') => {
   try {
@@ -21,6 +22,21 @@ export const fetchAudienciasGenerales = async (page = 0, size = 20, sort = '', k
   }
 };
 
+const FILTER_MAPPING_AUDIENCIAS = {
+  tipoAudiencia: "tipoAudiencia",
+  juez: "juez",
+  numCarpeta: "numCarpeta",
+  lugar: "lugar",
+  estatus: "estatus",
+  fechaHora: {
+    type: "dateRange",
+    rangeBuilder: (item) => buildDateRangeFromGridItem(item, {
+      serializeFrom: (value) => String(value).split("T")[0],
+      serializeTo: (value) => String(value).split("T")[0],
+    }),
+  },
+};
+
 const SORT_FIELD_MAP_AUDIENCIAS = {
   tipoAudiencia: "tipoAudiencia",
   juez: "juez",
@@ -28,6 +44,11 @@ const SORT_FIELD_MAP_AUDIENCIAS = {
   lugar: "lugar",
   fechaHora: "fechaHora",
   estatus: "estatus",
+};
+
+export const GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING_AUDIENCIAS,
+  sortFieldMap: SORT_FIELD_MAP_AUDIENCIAS,
 };
 
 export const fetchAudienciasGeneralesConFiltros = async ({
@@ -288,13 +309,13 @@ export const getAudienciaProgramada = async (carpetaId) => {
 }
 
 export const fetchParticipantesAudiencia = async (carpetaId, audienciaId) => {
-  try{
+  try {
     const response = await axios.get(
       `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/participantes/audiencia/${audienciaId}/carpeta/${carpetaId}`
     );
     return response.data;
-  }catch (error){
+  } catch (error) {
     console.log("No fue posible obtener los participantes.");
-    
+
   }
 }

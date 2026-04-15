@@ -1,5 +1,4 @@
-import { useEffect, useState, useContext } from 'react';
-import KeycloakConf from '../../../../api/keycloakConf';
+import { useCallback, useEffect, useState } from 'react';
 import { Box, Grid } from '@mui/material';
 import RefreshButton from '../../../../components/Button/RefreshButton';
 import Progress from '../../../../components/Progress/Progress';
@@ -8,21 +7,17 @@ import { getRecibidos } from '../../../../shared/services/ArchivoJudicialService
 import RecibidosTable from './RecibidosTable';
 
 const ArchivoJudicialRecibidos = () => {
-
     const [recibidos, setRecibidos] = useState([]);
-    const [searchQuery, setSearchQuery] = useState('');
+    const [q, setQ] = useState('');
     const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(25);
-    const { getToken } = useContext(KeycloakConf);
+    const [pageSize, setPageSize] = useState(25);
 
-
-    const loadRecibidos = async () => {
+    const loadList = useCallback(async () => {
         setLoading(true);
-        const token = getToken();
         try {
-            const data = await getRecibidos(token, page, rowsPerPage, '', searchQuery);
+            const data = await getRecibidos(page, pageSize, '', q);
             setRecibidos(data.content);
             setPageable(data.page);
         } catch (error) {
@@ -30,15 +25,15 @@ const ArchivoJudicialRecibidos = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, pageSize, q]);
 
     useEffect(() => {
-        loadRecibidos();
-    }, [getToken, page, rowsPerPage]);
+        loadList();
+    }, [loadList]);
 
-    const handleRefresh = (item) => {
-        setSearchQuery("");
-        loadRecibidos();
+    const handleRefresh = () => {
+        setQ("");
+        loadList();
     };
 
     return (
@@ -52,24 +47,20 @@ const ArchivoJudicialRecibidos = () => {
             <Grid className="box-sombra">
                 <Breadcrumbs mode="title" className="title2" titleOverride="Expedientes en el Archivo Judicial" />
                 <Box>
-                    {loading ?
-                        <Box
-                            display="flex"
-                            justifyContent="center"
-                            alignItems="center"
-                        >
+                    {loading ? (
+                        <Box display="flex" justifyContent="center" alignItems="center">
                             <Progress />
                         </Box>
-                        : (
-                            <RecibidosTable
-                                recibidos={recibidos}
-                                pageable={pageable}
-                                page={page}
-                                setPage={setPage}
-                                rowsPerPage={rowsPerPage}
-                                setRowsPerPage={setRowsPerPage}
-                            />
-                        )}
+                    ) : (
+                        <RecibidosTable
+                            recibidos={recibidos}
+                            pageable={pageable}
+                            page={page}
+                            setPage={setPage}
+                            rowsPerPage={pageSize}
+                            setRowsPerPage={setPageSize}
+                        />
+                    )}
                 </Box>
             </Grid>
         </div>

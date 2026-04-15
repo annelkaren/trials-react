@@ -2,9 +2,7 @@ import { Tooltip } from "@mui/material"
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, fetchGetBandejaSalida, fetchGetMensajeros, obtenerAcuseDocumentoOCP, GRID_CONFIG } from "shared/services/BandejaEnviosService";
 import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import useDebounce from "hooks/useDebounce";
 import ConfirmationDialog from "components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
 import TableMovimientos from "components/Table/TableMovimientos";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { obtenerOficioCargado } from "shared/services/RegistroOficiosService";
@@ -14,6 +12,7 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DownloadIcon from '@mui/icons-material/Download';
 import ModalCambioEstatusEnvios from "./Grid/ModalCambioEstatusEnvios";
 import ModalDigitalizacionOCP from "./Grid/ModalDigitalizacionOCP";
+import useServerDataGrid from "hooks/useServerDataGrid";
 
 const ESTATUS_GENERALES = [
     { id: 1, value: "ENVIADO", nombre: "Enviado a la OCP" },
@@ -25,11 +24,8 @@ const ESTATUS_GENERALES = [
 
 const BandejaEnvios = () => {
     const [mensajeros, setMensajeros] = useState([]);
-    const [bandejaEnvios, setBandejaEnvios] = useState([]);
     const [documentoId, setDocumentoId] = useState();
     const [modalCambioEstatus, setModalCambioEstatus] = useState(false);
-    const [pageable, setPageable] = useState([]);
-    const [rowsPerPage, setRowsPerPage] = useState(25);
     const { showSnackbar } = useSnackbar();
     const [estatusSeleccionado, setEstatusSeleccionado] = useState(null);
     const [estatusDisponibles, setEstatusDisponibles] = useState([]);
@@ -38,67 +34,29 @@ const BandejaEnvios = () => {
     const [mensajeroSeleccionado, setMensajeroSeleccionado] = useState(null);
     const [fileDigitalizacion, setFileDigitalizacion] = useState();
 
-    //columnas table: 
-    const [rows, setRows] = useState([]);
-    const [rowCount, setRowCount] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [errorFetch, setErrorFetch] = useState("");
-    const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(25);
+    const filterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
-    const [sortModel, setSortModel] = useState([{ field: "folio", sort: "asc" }]);
-    const [filterModel, setFilterModel] = useState({ items: [] });
-    const [q, setQ] = useState("");
-    const debouncedQ = useDebounce(q, 500);
-
-    const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
-
-
-
-    const loadList = useCallback(async () => {
-        setLoading(true);
-        setErrorFetch("");
-
-        try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-            const { rows: fetchedRows, total } = await fetchGetBandejaSalida({
-                page,
-                pageSize,
-                sortModel,
-                filters: {
-                    key: debouncedQ || undefined,
-                    ...serverFiltersFromGrid,
-                }
-            });
-
-            setRows(fetchedRows);
-            setRowCount(total);
-        } catch (error) {
-            console.error("Error cargando la lista:", error);
-            setErrorFetch("No fue posible cargar sedes.");
-        } finally {
-            setLoading(false);
-        }
-    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
-
-    useEffect(() => {
-        loadList();
-    }, [loadList]);
-
-    useEffect(() => {
-        loadMensajeros();
-    }, []);
-
-    const handleRefresh = useCallback(() => {
-        setPage(0);
-        loadList();
-    }, [loadList]);
-
+    const {
+        rows, rowCount, loading, errorFetch,
+        page, setPage, pageSize, setPageSize,
+        sortModel, setSortModel,
+        filterModel, setFilterModel,
+        q, setQ,
+        loadList,
+        handleRefresh,
+    } = useServerDataGrid(fetchGetBandejaSalida, {
+        filterMapping,
+        initialSort: [{ field: "folio", sort: "asc" }],
+    });
 
     const loadMensajeros = async () => {
         const response = await fetchGetMensajeros();
         setMensajeros(response);
-    }
+    };
+
+    useEffect(() => {
+        loadMensajeros();
+    }, []);
 
 
     const handleShowOficio = useCallback(async (item) => {

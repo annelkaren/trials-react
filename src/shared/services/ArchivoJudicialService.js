@@ -1,82 +1,55 @@
 import axios from "../../api/axiosConfig";
 
-export const getAll = async (token, page = 0, size = 10, sort = '', key = '') => {
+const BASE_URL = process.env.REACT_APP_TRIALS_API_URL + '/api/workflow/archivojudicial';
+
+export const getAll = async (page = 0, size = 10, sort = '', key = '') => {
+    const params = new URLSearchParams();
+    params.append("page", page);
+    params.append("size", size);
+    params.append("key", key);
+
     try {
-        //defaults 
-        const params = new URLSearchParams();
-        params.append("page", page);
-        params.append("size", size);
-        params.append("key", key);
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/archivojudicial`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            params:
-                params
-            ,
-        });
+        const response = await axios.get(BASE_URL, { params });
         return response.data;
     } catch (error) {
-        console.error('Error al listar juzgados:', error);
+        console.error('Error al listar envíos de archivo judicial:', error);
         throw error;
     }
 };
 
-export const getRecibidos = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const getRecibidos = async (page = 0, size = 10, sort = '', key = '') => {
+    const params = new URLSearchParams();
+    params.append("page", page);
+    params.append("size", size);
+    params.append("key", key);
+
     try {
-        //defaults 
-        const params = new URLSearchParams();
-        params.append("page", page);
-        params.append("size", size);
-        params.append("key", key);
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/archivojudicial/recibidos`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            params:
-                params
-            ,
-        });
+        const response = await axios.get(`${BASE_URL}/recibidos`, { params });
         return response.data;
     } catch (error) {
-        console.error('Error al listar juzgados:', error);
+        console.error('Error al listar recibidos de archivo judicial:', error);
         throw error;
     }
 };
 
-export const getSolicitudes = async (token, page = 0, size = 10, sort = '', key = '') => {
+export const getSolicitudes = async (page = 0, size = 10, sort = '', key = '') => {
+    const params = new URLSearchParams();
+    params.append("page", page);
+    params.append("size", size);
+    params.append("key", key);
+
     try {
-        //defaults 
-        const params = new URLSearchParams();
-        params.append("page", page);
-        params.append("size", size);
-        params.append("key", key);
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/archivojudicial/solicitudes`, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            params:
-                params
-            ,
-        });
+        const response = await axios.get(`${BASE_URL}/solicitudes`, { params });
         return response.data;
     } catch (error) {
-        console.error('Error al listar juzgados:', error);
+        console.error('Error al listar solicitudes de archivo judicial:', error);
         throw error;
     }
 };
 
-export const recibir = async (token, expedientes) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/archivojudicial`;
-
+export const recibir = async (expedientes) => {
     try {
-        const response = await axios.post(url, expedientes, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
-        });
-
+        const response = await axios.post(BASE_URL, expedientes);
         return response.data;
     } catch (error) {
         console.error('Error al recibir expedientes:', error);
@@ -84,37 +57,22 @@ export const recibir = async (token, expedientes) => {
     }
 };
 
-export const cancelarSolicitud = async (token, tipo, id) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/archivojudicial/cancelar/${tipo}/${id}`;
-
+export const cancelarSolicitud = async (tipo, id) => {
     try {
-        const response = await axios.post(url, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
-        });
-        console.log(response.data);
+        const response = await axios.post(`${BASE_URL}/cancelar/${tipo}/${id}`);
         return response.data;
     } catch (error) {
-        console.error('Error al recibir expedientes:', error);
+        console.error('Error al cancelar solicitud:', error);
         throw error;
     }
 };
 
-export const devolverExpediente = async (token, tipo, id) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/archivojudicial/devolver/${tipo}/${id}`;
-
+export const devolverExpediente = async (tipo, id) => {
     try {
-        const response = await axios.post(url, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
-        });
+        const response = await axios.post(`${BASE_URL}/devolver/${tipo}/${id}`);
         return response.data;
     } catch (error) {
-        console.error('Error al devolver expedientes:', error);
+        console.error('Error al devolver expediente:', error);
         throw error;
     }
 };

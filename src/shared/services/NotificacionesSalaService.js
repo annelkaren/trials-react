@@ -1,6 +1,26 @@
 import axios from "api/axiosConfig";
+import { buildDateTimeRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
 
 const BASE_URL = `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/workflow/notificacionesSalas`;
+
+const FILTER_MAPPING = {
+  numeroExpediente: "numeroExpediente",
+  resumenDestinatarios: "nombreDestinatario",
+  fechaEnvio: {
+    type: "dateRange",
+    rangeBuilder: (item) => {
+      const { fechaFrom, fechaTo } = buildDateTimeRangeFromGridItem(item);
+      return { fechaEnvioFrom: fechaFrom, fechaEnvioTo: fechaTo };
+    },
+  },
+  fechaTermino: {
+    type: "dateRange",
+    rangeBuilder: (item) => {
+      const { fechaFrom, fechaTo } = buildDateTimeRangeFromGridItem(item);
+      return { fechaTerminoFrom: fechaFrom, fechaTerminoTo: fechaTo };
+    },
+  },
+};
 
 const SORT_FIELD_MAP = {
   numeroExpediente: "toca",
@@ -8,6 +28,11 @@ const SORT_FIELD_MAP = {
   fechaEnvio: "fechaEnvio",
   fechaTermino: "fechaTermino",
   totalDestinatarios: "id",
+};
+
+export const GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING,
+  sortFieldMap: SORT_FIELD_MAP,
 };
 
 export const fetchSalasNotificaciones = async () => {
@@ -43,13 +68,13 @@ export const fetchNotificacionSalaDetalle = async (idNotificacionSala) => {
 export const downloadNotificacionSalaArchivo = async (idNotificacionSala) => {
 
   try {
-      const response  = await axios.get(`${BASE_URL}/${idNotificacionSala}/archivo`, {
-     responseType: 'arraybuffer',
-  });
-  
-  return response.data;
+    const response = await axios.get(`${BASE_URL}/${idNotificacionSala}/archivo`, {
+      responseType: 'arraybuffer',
+    });
+
+    return response.data;
   } catch (error) {
-       console.error('Error al obtener el archivo:', error);
+    console.error('Error al obtener el archivo:', error);
     throw error;
   }
 
@@ -60,7 +85,7 @@ export const downloadAcuseNotificacionSala = async (idNotificacionSalaDestinatar
   const { data } = await axios.get(
     `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/acuse`,
     {
-       responseType: 'arraybuffer',
+      responseType: 'arraybuffer',
     }
   );
   return data;
@@ -70,7 +95,7 @@ export const downloadAcuseNotificacionNoEntregada = async (idNotificacionSalaDes
   const { data } = await axios.get(
     `${BASE_URL}/destinatarios/${idNotificacionSalaDestinatario}/acuse-no-entregada`,
     {
-       responseType: 'arraybuffer',
+      responseType: 'arraybuffer',
     }
   );
   return data;
@@ -112,6 +137,7 @@ export const fetchNotificacionesSala = async ({
     fechaTerminoFrom,
     fechaTerminoTo,
     q,
+    key,
   } = filters || {};
 
   if (numeroExpediente) params.set("numeroExpediente", numeroExpediente);
@@ -122,7 +148,7 @@ export const fetchNotificacionesSala = async ({
   if (fechaEnvioTo) params.set("fechaEnvioTo", fechaEnvioTo);
   if (fechaTerminoFrom) params.set("fechaTerminoFrom", fechaTerminoFrom);
   if (fechaTerminoTo) params.set("fechaTerminoTo", fechaTerminoTo);
-  if (q) params.set("q", q);
+  if (q || key) params.set("q", q || key);
 
   const { data } = await axios.get(`${BASE_URL}/?${params.toString()}`);
 

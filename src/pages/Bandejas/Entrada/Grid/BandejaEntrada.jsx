@@ -9,71 +9,38 @@ import EditNoteIcon from "@mui/icons-material/EditNote";
 import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento, GRID_CONFIG } from "shared/services/BandejaService";
 
 import { getCaratula, getSello, salidaDocumento } from "../../../../shared/services/DemandaService";
 import { downloadPdf, hasPermission, hasRole } from "shared/Util";
 import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import useDebounce from "../../../../hooks/useDebounce";
 import TableMovimientos from "../../../../components/Table/TableMovimientos";
 import ConfirmationModal from "components/Modal/ConfirmationModal";
 import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
-import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import useServerDataGrid from "hooks/useServerDataGrid";
 
 const BandejaEntrada = ({ setIsDigitalizacion }) => {
-    const [rows, setRows] = useState([]);
-    const [rowCount, setRowCount] = useState(0);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-    const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(25);
-    const [sortModel, setSortModel] = useState([{ field: "fechaRegistro", sort: "desc" }]);
-    const [filterModel, setFilterModel] = useState({ items: [] });
-    const [q, setQ] = useState("");
-    const debouncedQ = useDebounce(q, 500);
     const { showSnackbar } = useSnackbar();
     const [selectedDigitalizacion, setSelectedDigitalizacion] = useState(null);
     const [modalRedigitalizacion, setModalRedigitalizacion] = useState(false);
     const [documentoRedigitalizar, setDocumentoRedigitalizar] = useState(null);
     const navigate = useNavigate();
 
-    const gridFilterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
+    const filterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError("");
-        try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
-
-            const { rows: fetchedRows, total } = await fetchEntradasConFiltros({
-                page,
-                pageSize,
-                sortModel,
-                filters: {
-                    key: debouncedQ || undefined,
-                    ...serverFiltersFromGrid,
-                },
-            });
-
-            setRows(fetchedRows);
-            setRowCount(total);
-        } catch (e) {
-            console.error(e);
-            setError("No se pudo cargar la bandeja.");
-        } finally {
-            setLoading(false);
-        }
-    }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
-
-    useEffect(() => {
-        loadData();
-    }, [loadData]);
-
-    const handleRefresh = useCallback(() => {
-        setPage(0);
-        loadData();
-    }, [loadData]);
+    const {
+        rows, rowCount, loading, errorFetch,
+        page, setPage, pageSize, setPageSize,
+        sortModel, setSortModel,
+        filterModel, setFilterModel,
+        q, setQ,
+        loadList,
+        handleRefresh,
+    } = useServerDataGrid(fetchEntradasConFiltros, {
+        filterMapping,
+        initialSort: [{ field: "fechaRegistro", sort: "desc" }],
+    });
 
     const handleDigitalizacion = useCallback((documento) => {
         setSelectedDigitalizacion(documento);
@@ -134,12 +101,12 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         try {
             await salidaDocumento(item.documentoId, 1);
             showSnackbar(`Estatus del expediente "${item.expediente}" actualizado con éxito`, "success");
-            loadData();
+            loadList();
         } catch (error) {
             console.error("Error al cambiar status:", error);
             showSnackbar("¡Algo salió mal!", "error");
         }
-    }, [loadData, showSnackbar]);
+    }, [loadList, showSnackbar]);
 
     const handleRedigitalizacion = async () => {
         if (!documentoRedigitalizar?.documentoId) {
@@ -151,7 +118,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         try {
             await autorizarRedigitalizacion(documentoRedigitalizar.documentoId);
             showSnackbar("Redigitalizacion autorizada con exito.", "success");
-            await loadData();
+            await loadList();
         } catch (error) {
             console.error("Error al autorizar redigitalizacion:", error);
             showSnackbar("No se pudo autorizar la redigitalizacion.", "error");
@@ -312,7 +279,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                 )}
             </Stack>
         ),
-    }), [handleDigitalizacion, handleEditDemanda, handleDownloadDocumento, handleDownloadSello, handleDownloadCaratula, handleSalida, loadData]);
+    }), [handleDigitalizacion, handleEditDemanda, handleDownloadDocumento, handleDownloadSello, handleDownloadCaratula, handleSalida]);
 
     const columns = useMemo(() => [...baseColumns, accionesColumn], [baseColumns, accionesColumn]);
 
@@ -336,14 +303,14 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     setSortModel={setSortModel}
                     filterModel={filterModel}
                     setFilterModel={setFilterModel}
-                    errorFetch={error}
+                    errorFetch={errorFetch}
                     columns={columns}
                 />
             ) : (
                 <Digitalizacion
                     registro={selectedDigitalizacion}
                     onClose={() => {
-                        loadData();
+                        loadList();
                         setSelectedDigitalizacion(null);
                         setIsDigitalizacion(false);
                     }}

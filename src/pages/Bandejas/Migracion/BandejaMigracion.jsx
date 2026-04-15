@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import useDebounce from "../../../hooks/useDebounce";
-import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado } from "shared/services/BandejaMigracionService";
+import { useMemo, useState } from "react";
+import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado, GRID_CONFIG } from "shared/services/BandejaMigracionService";
 
-import { Paper, Tooltip } from "@mui/material";
+import { Tooltip } from "@mui/material";
 import SendIcon from '@mui/icons-material/Send';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import ModalTurnadoMigracion from "../../../components/Modal/ModalTurnadoMigracion";
@@ -11,51 +10,47 @@ import ImportExportIcon from '@mui/icons-material/ImportExport';
 import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
 import TableMovimientos from "components/Table/TableMovimientos";
 import { WrappedCell } from "shared/Util";
-import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
-
-const MIGRACION_FILTER_MAPPING = {
-    estadoMigracion: "estado",
-    observacionesMigracion: "q",
-    asignacionAnterior: "q",
-    puestoAsignacionAnterior: "q",
-    expediente: "expediente",
-};
+import useServerDataGrid from "hooks/useServerDataGrid";
+import useDebounce from "../../../hooks/useDebounce";
 
 export default function BandejaMigracion() {
-
-    // Estado de tabla
-    const [rows, setRows] = useState([]);
-    const [rowCount, setRowCount] = useState(0);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-
-    // paginación v5
-    const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(5);
-
-    // orden v5
-    const [sortModel, setSortModel] = useState([{ field: 'idMigracion', sort: 'desc' }]);
-
-    // filtros del grid v5
-    const [filterModel, setFilterModel] = useState({ items: [] });
+    const { showSnackbar } = useSnackbar();
 
     // filtros de barra
-    const [estado, setEstado] = useState('');
-    const [juzgadoId, setJuzgadoId] = useState('');
+    const [estado] = useState('');
+    const [juzgadoId] = useState('');
     const [expediente, setExpediente] = useState('');
-
-    const [q, setQ] = useState('');
     const debouncedExpediente = useDebounce(expediente, 500);
-    const debouncedQ = useDebounce(q, 500);
 
     //Modal
     const [openModal, setOpenModal] = useState(false);
     const [expedientesSelected, setExpedientesSelected] = useState([]);
-    const { showSnackbar } = useSnackbar();
     const [openConfirmationModal, setOpenConfirmationModal] = useState(false);
-    const [accionPendiente, setAccionPendiente] = useState({ fn: () => {} });
+    const [accionPendiente, setAccionPendiente] = useState({ fn: () => { } });
     const [messageDialog, setMessageDialog] = useState('');
     const [titleModal, setTitleModal] = useState('');
+
+    const filterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
+
+    const extraFilters = useMemo(() => ({
+        estado: estado || undefined,
+        juzgadoId: juzgadoId ? Number(juzgadoId) : undefined,
+        expediente: debouncedExpediente || undefined,
+    }), [estado, juzgadoId, debouncedExpediente]);
+
+    const {
+        rows, rowCount, loading, errorFetch,
+        page, setPage, pageSize, setPageSize,
+        sortModel, setSortModel,
+        filterModel, setFilterModel,
+        q, setQ,
+        handleRefresh,
+    } = useServerDataGrid(fetchBandejaMigracion, {
+        filterMapping,
+        initialSort: [{ field: 'idMigracion', sort: 'desc' }],
+        initialPageSize: 5,
+        extraFilters,
+    });
 
     const columns = useMemo(
         () => [
@@ -137,7 +132,7 @@ export default function BandejaMigracion() {
             const request = await migrarDocumentosExpediente(payload);
             if (request.status === 200 || request.status === 201) {
                 showSnackbar(request.data.message);
-                onRefresh();
+                handleRefresh();
             }
 
         } catch (error) {
@@ -166,7 +161,7 @@ export default function BandejaMigracion() {
 
             if (response.status === 200 || response.status === 201) {
                 showSnackbar("Expediente turnado exitosamente");
-                onRefresh();
+                handleRefresh();
                 setOpenModal(false);
             }
         } catch (error) {
@@ -175,43 +170,6 @@ export default function BandejaMigracion() {
         }
 
     }
-
-    const onRefresh = () => {
-        setPage(0);
-        loadData();
-
-    };
-
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError('');
-        try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, MIGRACION_FILTER_MAPPING);
-
-            const { rows: r, total } = await fetchBandejaMigracion({
-                page,           // v5
-                pageSize,       // v5
-                sortModel,
-                filters: {
-                    estado: estado || undefined,
-                    juzgadoId: juzgadoId ? Number(juzgadoId) : undefined,
-                    expediente: debouncedExpediente || undefined,
-                    key: debouncedQ || undefined,
-                    ...serverFiltersFromGrid,
-                },
-            });
-
-            setRows(r);
-            setRowCount(total);
-        } catch (e) {
-            console.error(e);
-            setError('No se pudo cargar la bandeja.');
-        } finally {
-            setLoading(false);
-        }
-    }, [page, pageSize, sortModel, filterModel, estado, juzgadoId, debouncedExpediente, debouncedQ]);
-
-    useEffect(() => { loadData(); }, [loadData]);
 
 
     return (<>
@@ -222,6 +180,7 @@ export default function BandejaMigracion() {
             columns={columns}
             rowCount={rowCount}
             loading={loading}
+            errorFetch={errorFetch}
             getRowId={(row) => row.id}
             page={page}
             setPage={setPage}
@@ -233,8 +192,7 @@ export default function BandejaMigracion() {
             setFilterModel={setFilterModel}
             q={q}
             setQ={setQ}
-            onRefresh={onRefresh}
-
+            onRefresh={handleRefresh}
         />
 
 

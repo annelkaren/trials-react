@@ -28,6 +28,34 @@ import text from "../../../assets/Glosario";
 
 const BASE_KEY = "bandejaAsignados";
 
+// -----------------------------------------------------------------------------
+// TODO: REFACTOR PENDIENTE — Homologar al patrón canónico de Catalogos/Bandejas
+// -----------------------------------------------------------------------------
+// Este componente NO sigue el patrón estándar del resto del codebase por tres
+// razones estructurales que requieren coordinación con el back-end:
+//
+// 1. FIRMA DEL SERVICIO: `fetchAsignados` recibe argumentos posicionales:
+//      fetchAsignados(personaJuzgadoSelected, page, pageSize, sortParam, q, tipoEntrada)
+//    El estándar del resto del proyecto es un objeto:
+//      fetchXxx({ page, pageSize, sortModel, filters })
+//
+// 2. CONTRATO DE RESPUESTA: el servicio devuelve `{ content, page: { totalElements } }`.
+//    El estándar es `{ rows, total }`.
+//
+// 3. LÓGICA ESPECIAL EN EL FETCH: el callback de carga tiene comportamiento
+//    propio que va más allá de setRows/setRowCount:
+//    - Auto-selección cuando la búsqueda por QR arroja exactamente 1 resultado.
+//    - Actualización de indicadores via `indicadoresRef.current?.loadIndicadores()`.
+//    - Estado `refreshKey` para forzar recargas externas sin cambiar los parámetros.
+//    - Filtros adicionales: `personaJuzgadoSelected` y `tipoEntrada`.
+//
+// PLAN DE MIGRACIÓN (cuando se coordine con el back-end):
+//   a) Actualizar `fetchAsignados` en BandejaAsignadosService para aceptar objeto
+//      y devolver `{ rows, total }`.
+//   b) Adaptar el componente a las nuevas variables base del patrón canónico.
+//   c) Extraer la lógica de auto-select a un efecto separado post-carga.
+// -----------------------------------------------------------------------------
+
 const modalStyle = {
   position: "absolute",
   top: "50%",
