@@ -152,12 +152,14 @@ const RegistroOficios = () => {
     };
 
     const handlerSave = async () => {
+
+
         try {
             let dataSend = {
                 institucionId: formdata.institucionId,
                 fechaEmision: formdata.fechaEmision,
                 asunto: formdata.asunto,
-                carpetaId: carpeta.idCarpeta
+                carpetaId: carpeta?.idCarpeta || null
             }
 
             let response = await generarFolio(dataSend);
@@ -170,6 +172,8 @@ const RegistroOficios = () => {
                 }
             }) : limpiarFormulario();
         } catch (error) {
+            console.log(error);
+
             const message = error?.response?.data?.[0]?.message ?? "Error al generar el oficio. Intente de nuevo.";
             showSnackbar(message, "error");
         }
