@@ -7,7 +7,6 @@ import {
   TextField,
   Tooltip,
   Typography,
-  useTheme,
 } from "@mui/material";
 import { useCallback, useMemo, useState } from "react";
 import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";

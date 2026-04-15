@@ -19,7 +19,7 @@ const BandejaSalida = () => {
   const [rows, setRows] = useState([]);
   const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [errorFetch, setErrorFetch] = useState(null);
 
   // ---- Parámetros de la tabla (server-side)
   const [page, setPage] = useState(0);
@@ -47,9 +47,9 @@ const BandejaSalida = () => {
 
   const gridFilterMapping = useMemo(() => SALIDA_GRID_CONFIG.filterMapping, []);
 
-  const loadData = useCallback(async () => {
+  const loadList = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setErrorFetch(null);
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
       const { rows: fetchedRows, total } = await fetchBandejaSalidaConFiltros({
@@ -65,20 +65,20 @@ const BandejaSalida = () => {
       setRowCount(total);
     } catch (e) {
       console.error(e);
-      setError("No se pudo cargar la bandeja.");
+      setErrorFetch("No se pudo cargar la bandeja.");
     } finally {
       setLoading(false);
     }
   }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    loadList();
+  }, [loadList]);
 
   const handleRefresh = useCallback(() => {
     setPage(0);
-    loadData();
-  }, [loadData]);
+    loadList();
+  }, [loadList]);
 
   // ocultar en tabla lo que está en carrito
   const cartIdSet = useMemo(() => new Set(cartItems.map(item => item.movimientoId)), [cartItems]);
@@ -147,7 +147,7 @@ const BandejaSalida = () => {
       setDrawerOpen(false);
       showSnackbar("Envío de carrito exitoso", "success");
 
-      await loadData();
+      await loadList();
 
       // La generación del PDF es opcional — si falla no revierte el turnadoDocumento
       try {
@@ -161,7 +161,7 @@ const BandejaSalida = () => {
       console.error("Error al dar salida a carrito:", error);
       showSnackbar("¡Algo salió mal al confirmar la salida!", "error");
     }
-  }, [cartItems, formData, showSnackbar]);
+  }, [cartItems, formData, showSnackbar, loadList]);
 
   return (
   
@@ -185,7 +185,7 @@ const BandejaSalida = () => {
         rows={visibleRows}
         rowCount={rowCount}
         loading={loading}
-        error={error}
+        error={errorFetch}
 
         // server-side params
         page={page}

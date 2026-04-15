@@ -1,5 +1,4 @@
-import { useEffect, useState, useContext } from 'react';
-import KeycloakConf from '../../../../api/keycloakConf';
+import { useCallback, useEffect, useState } from 'react';
 import { Box, Grid } from '@mui/material';
 import RefreshButton from '../../../../components/Button/RefreshButton';
 import Progress from '../../../../components/Progress/Progress';
@@ -9,21 +8,18 @@ import SolicitudesTable from './SolicitudesTable';
 import { useSnackbar } from 'hooks/SnackbarProvider/SnackbarProvider';
 
 const ArchivoJudicialSolicitudes = () => {
-
     const [solicitudes, setSolicitudes] = useState([]);
-    const [searchQuery, setSearchQuery] = useState('');
+    const [q, setQ] = useState('');
     const [loading, setLoading] = useState(true);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(25);
-    const { getToken } = useContext(KeycloakConf);
+    const [pageSize, setPageSize] = useState(25);
     const { showSnackbar } = useSnackbar();
 
-    const loadSolicitudes = async () => {
+    const loadList = useCallback(async () => {
         setLoading(true);
-        const token = getToken();
         try {
-            const data = await getSolicitudes(token, page, rowsPerPage, '', searchQuery);
+            const data = await getSolicitudes(page, pageSize, '', q);
             setSolicitudes(data.content);
             setPageable(data.page);
         } catch (error) {
@@ -31,37 +27,35 @@ const ArchivoJudicialSolicitudes = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, pageSize, q]);
 
     const onCancel = async (tipo, id) => {
-        const token = getToken();
         try {
-            await cancelarSolicitud(token, tipo, id);
+            await cancelarSolicitud(tipo, id);
             showSnackbar("La solicitud fue denegada exitosamente", 'success');
-            await loadSolicitudes();
+            await loadList();
         } catch (error) {
             console.error('Error al actualizar el estatus:', error);
         }
     };
 
     const onDevolver = async (tipo, id) => {
-        const token = getToken();
         try {
-            await devolverExpediente(token, tipo, id);
+            await devolverExpediente(tipo, id);
             showSnackbar("La solicitud fue enviada exitosamente", 'success');
-            await loadSolicitudes();
+            await loadList();
         } catch (error) {
             console.error('Error al actualizar el estatus:', error);
         }
     };
 
     useEffect(() => {
-        loadSolicitudes();
-    }, [getToken, page, rowsPerPage]);
+        loadList();
+    }, [loadList]);
 
-    const handleRefresh = (item) => {
-        setSearchQuery("");
-        loadSolicitudes();
+    const handleRefresh = () => {
+        setQ("");
+        loadList();
     };
 
     return (
@@ -73,28 +67,24 @@ const ArchivoJudicialSolicitudes = () => {
                 </Box>
             </Box>
             <Grid className="box-sombra">
-                <Breadcrumbs mode="title" className="title2" titleOverride={'Pendientes de envío (' + solicitudes.length + ')'} />
+                <Breadcrumbs mode="title" className="title2" titleOverride={`Pendientes de envío (${solicitudes.length})`} />
                 <Box>
-                    {loading ?
-                        <Box
-                            display="flex"
-                            justifyContent="center"
-                            alignItems="center"
-                        >
+                    {loading ? (
+                        <Box display="flex" justifyContent="center" alignItems="center">
                             <Progress />
                         </Box>
-                        : (
-                            <SolicitudesTable
-                                solicitudes={solicitudes}
-                                pageable={pageable}
-                                page={page}
-                                setPage={setPage}
-                                rowsPerPage={rowsPerPage}
-                                setRowsPerPage={setRowsPerPage}
-                                onCancel={onCancel}
-                                onDevolver={onDevolver}
-                            />
-                        )}
+                    ) : (
+                        <SolicitudesTable
+                            solicitudes={solicitudes}
+                            pageable={pageable}
+                            page={page}
+                            setPage={setPage}
+                            rowsPerPage={pageSize}
+                            setRowsPerPage={setPageSize}
+                            onCancel={onCancel}
+                            onDevolver={onDevolver}
+                        />
+                    )}
                 </Box>
             </Grid>
         </div>

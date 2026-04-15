@@ -1,6 +1,15 @@
 import axios from "api/axiosConfig";
 const END_PONT_TURNAR_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/turnar";
 const END_PONT_MIGRAR_DOCS_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/migrarDocumentos";
+
+const FILTER_MAPPING = {
+  estadoMigracion: "estado",
+  observacionesMigracion: "q",
+  asignacionAnterior: "q",
+  puestoAsignacionAnterior: "q",
+  expediente: "expediente",
+};
+
 // Mapea columnas del Grid → campos de orden del backend
 const SORT_FIELD_MAP = {
   idMigracion: "id",
@@ -9,6 +18,11 @@ const SORT_FIELD_MAP = {
   asignacionAnterior: "asignacionAnterior",
   puestoAsignacionAnterior: "puestoAsignacionAnterior",
   expediente: "carpeta.expediente"
+};
+
+export const GRID_CONFIG = {
+  filterMapping: FILTER_MAPPING,
+  sortFieldMap: SORT_FIELD_MAP,
 };
 
 /**

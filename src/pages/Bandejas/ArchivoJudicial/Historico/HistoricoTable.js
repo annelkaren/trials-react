@@ -1,111 +1,57 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { useMemo } from 'react';
 import TableMovimientos from '../../../../components/Table/TableMovimientos';
-import useDebounce from '../../../../hooks/useDebounce';
-import { fetchHistorialArchivoJudicial } from 'shared/services/CarpetaService';
+import { fetchHistorialArchivoJudicial, HISTORICO_ARCHIVO_GRID_CONFIG } from 'shared/services/CarpetaService';
+import useServerDataGrid from 'hooks/useServerDataGrid';
+
+const estadoCarpetaLabel = (estado) => {
+    const map = {
+        ARCHIVO_JUDICIAL: 'Pendiente de recibir',
+        ARCHIVO_JUDICIAL_RECIBIDO: 'Recibido',
+        ARCHIVO_JUDICIAL_SOLICIT: 'Solicitado',
+    };
+    return map[estado] ?? estado;
+};
 
 const HistoricoTable = () => {
-    // Estado de tabla
-    const [rows, setRows] = useState([]);
-    const [rowCount, setRowCount] = useState(0);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
+    const filterMapping = useMemo(() => HISTORICO_ARCHIVO_GRID_CONFIG.filterMapping, []);
 
-    const estadoCarpetaLabel = (estado) => {
-        const map = {
-            ARCHIVO_JUDICIAL: "Pendiente de recibir",
-            ARCHIVO_JUDICIAL_RECIBIDO: "Recibido",
-            ARCHIVO_JUDICIAL_SOLICIT: "Solicitado"
-        };
+    const {
+        rows, rowCount, loading, errorFetch,
+        page, setPage, pageSize, setPageSize,
+        sortModel, setSortModel,
+        filterModel, setFilterModel,
+        q, setQ,
+        handleRefresh,
+    } = useServerDataGrid(fetchHistorialArchivoJudicial, {
+        filterMapping,
+        initialSort: [{ field: 'pn_id', sort: 'desc' }],
+    });
 
-        return map[estado] ?? estado;
-    };
-    // paginación v5
-    const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(25);
+    const columns = useMemo(() => [
+        { field: 'folio', headerName: 'Folio', filterable: true, flex: 1 },
+        { field: 'expediente', headerName: 'Expediente', filterable: true, flex: 1 },
+        {
+            field: 'estatus',
+            headerName: 'Estado',
+            filterable: true,
+            flex: 1,
+            renderCell: (params) => estadoCarpetaLabel(params.value),
+        },
+        { field: 'materia', headerName: 'Materia', filterable: true, flex: 1 },
+        { field: 'tipoEntrada', headerName: 'Tipo de entrada', filterable: true, flex: 1 },
+        {
+            field: 'fechaRegistro',
+            headerName: 'Fecha y hora',
+            filterable: true,
+            flex: 1,
+            renderCell: (params) => new Date(params.row.fechaRegistro).toLocaleString(),
+        },
+    ], []);
 
-    // orden v5
-    const [sortModel, setSortModel] = useState([{ field: 'pn_id', sort: 'desc' }]);
-
-    // filtros del grid v5
-    const [filterModel, setFilterModel] = useState({ items: [] });
-
-    // filtros de barra 
-    const [q, setQ] = useState('');
-    // espera 500 milisegudnos para ejecutar la consulta despues del ultimo tipeo, esto para no saturar a la API con llamados por cada tipeo.
-    const debouncedQ = useDebounce(q, 500);
-
-    const { showSnackbar } = useSnackbar();
-
-    const buildServerFiltersFromGrid = (model) => {
-        const parsed = {};
-        (model?.items || []).forEach((it) => {
-            const { columnField, value } = it || {};
-            if (value == null || value === '') return;
-
-            // mapea columna → parámetro del back
-            switch (columnField) {
-                case 'folio':
-                    parsed.folio = value;
-                    break;
-                case 'expediente':
-                    parsed.expediente = value;
-                    break;
-                case 'materia':
-                    parsed.materia = value;
-                    break;
-                case 'tipoEntrada':
-                    parsed.tipoEntrada = value;
-                    break;
-                case 'organoJurisdiccional':
-                    parsed.organoJurisdiccional = value;
-                    break;
-                case 'fechaRegistro':
-                    parsed.fechaRegistro = value;
-                    break;
-
-                default: parsed.q = value;
-            }
-
-        });
-        return parsed;
-    };
-
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError('');
-        try {
-            const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel);
-
-            const { rows: r, total } = await fetchHistorialArchivoJudicial({
-                page,
-                pageSize,
-                sortModel,
-                filters: {
-                    key: debouncedQ || undefined,
-                    ...serverFiltersFromGrid,
-                },
-            });
-
-            setRows(r);
-            setRowCount(total);
-        } catch (e) {
-            console.error(e);
-            setError('No se pudo cargar la bandeja.');
-        } finally {
-            setLoading(false);
-        }
-    }, [page, pageSize, sortModel, filterModel, debouncedQ]);
-
-    useEffect(() => { loadData(); }, [loadData]);
-
-
-    const onRefresh = () => loadData();
-
-    return (<>
+    return (
         <TableMovimientos
-            titleTable={"Historial"}
-            onRefresh={onRefresh}
+            titleTable="Historial"
+            onRefresh={handleRefresh}
             q={q}
             setQ={setQ}
             rows={rows}
@@ -120,29 +66,9 @@ const HistoricoTable = () => {
             setSortModel={setSortModel}
             filterModel={filterModel}
             setFilterModel={setFilterModel}
-            errorFetch={error}
-            columns={
-                [{ field: "folio", headerName: "Folio", filterable: true, flex: 1 },
-                { field: "expediente", headerName: "Expediente", filterable: true, flex: 1 },
-                { 
-                    field: "estatus", 
-                    headerName: "Estado", 
-                    filterable: true, 
-                    flex: 1,
-                    renderCell: (params) => estadoCarpetaLabel(params.value) },
-                { field: "materia", headerName: "Materia", filterable: true, flex: 1 },
-                { field: "tipoEntrada", headerName: "Tipo de entrada", filterable: true, flex: 1 },
-                {
-                    field: "fechaRegistro",
-                    headerName: "Fecha y hora",
-                    filterable: true,
-                    flex: 1,
-                    renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
-                },]
-            }
+            errorFetch={errorFetch}
+            columns={columns}
         />
-    </>
-
     );
 };
 

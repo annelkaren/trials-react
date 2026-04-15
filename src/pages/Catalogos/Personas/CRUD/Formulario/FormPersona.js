@@ -18,14 +18,14 @@ import { fetchJuzgadosAutocomplete } from 'shared/services/JuzgadosService';
 import { fetchEstados, fetchMunicipiosByEstadoId } from 'shared/services/EstadosService';
 import { fetchRoles, fetchRolesByUserId } from 'shared/services/RolesService';
 import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { validateCurp } from '../../../../../components/CURP/validationCurp'
 import {
   onlyText,
   onlyNames,
   onlyNumbers,
   onlyAlphaNumeric,
   onlyEmail,
-  isValidEmail
+  isValidEmail,
+  validateCurp
 } from '../../../../../components/Caracteres/caracteresEspeciales';
 import Acciones from '../../../../../components/Acciones/Acciones';
 import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
@@ -65,7 +65,7 @@ const FormPersona = ({ onEdit }) => {
   const handleOpenModal = () => setIsOpenModal(true);
   const handleCloseModal = () => setIsOpenModal(false);
 
-  const customList  = (items, header) => (
+  const customList = (items, header) => (
 
     <Paper sx={{ width: 300, height: 400, overflow: 'auto', mt: 2 }}>
       <p style={{ textAlign: 'center' }}>{header}</p>
@@ -696,11 +696,11 @@ const FormPersona = ({ onEdit }) => {
                   <InputLabel id="estado-civil-label">Estado civil</InputLabel>
                   <Select
                     labelId="estado-civil-label"
-                    id="estado-civil-select"    
+                    id="estado-civil-select"
                     name="estadoCivilId"
                     value={persona.estadoCivilId ?? ''}
                     onChange={handleChange}
-                    label="Estado civil" 
+                    label="Estado civil"
                     error={!!errorMessages.estadoCivilId}
                   >
                     {estadoCivilList.map((estadoCivil) => (
@@ -1028,7 +1028,7 @@ const FormPersona = ({ onEdit }) => {
       <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Seleccionar permiso principal"} >
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <Typography mt={2} sx={{ textAlign: 'justify'}}>
+            <Typography mt={2} sx={{ textAlign: 'justify' }}>
               Al seleccionar más de un permiso, es necesario que seleccione uno como principal, el permiso seleccionado se mostrará en el historial de movimientos de este usuario.
             </Typography>
             <br />
@@ -1068,7 +1068,7 @@ const FormPersona = ({ onEdit }) => {
       <GenericModal isOpen={isOpenModal} handleClose={handleCloseModal} title={"Agregar permisos"} >
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <Typography mt={2} sx={{ textAlign: "justify"}}>
+            <Typography mt={2} sx={{ textAlign: "justify" }}>
               Está a punto de guardar este usuario sin permisos asignados. ¿Desea continuar y guardar el registro?
             </Typography>
           </Grid>

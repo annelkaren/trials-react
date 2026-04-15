@@ -47,6 +47,26 @@ export const LIBRO_GOBIERNO_GRID_CONFIG = {
     sortFieldMap: SORT_FIELD_MAP_LIBRO_GOBIERNO,
 };
 
+// --- Archivo Judicial Histórico ---
+const FILTER_MAPPING_HISTORICO_ARCHIVO = {
+    folio: "folio",
+    expediente: "expediente",
+    materia: "materia",
+    tipoEntrada: "tipoEntrada",
+    organoJurisdiccional: "organoJurisdiccional",
+    fechaRegistro: "fechaRegistro",
+};
+
+const SORT_FIELD_MAP_HISTORICO_ARCHIVO = {
+    ...FILTER_MAPPING_HISTORICO_ARCHIVO,
+    pn_id: "pn_id",
+};
+
+export const HISTORICO_ARCHIVO_GRID_CONFIG = {
+    filterMapping: FILTER_MAPPING_HISTORICO_ARCHIVO,
+    sortFieldMap: SORT_FIELD_MAP_HISTORICO_ARCHIVO,
+};
+
 //CARPETA   
 export const fetchCarpetaActorDemandado = async (data) => {
     try {
