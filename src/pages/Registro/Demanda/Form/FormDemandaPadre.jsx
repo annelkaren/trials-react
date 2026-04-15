@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
-import Acciones from "../../../../components/Acciones/Acciones";
+import Acciones from "@/components/Acciones/Acciones";
 import { Alert, Autocomplete, Box, Button, Divider, Grid, TextField, Tooltip, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import FormDemanda from "./FormDemanda";
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
 import FormDemandaPenal from "./FormPenal/FormDemandaPenal";
-import { getAllTipoJuicio } from "../../../../shared/services/DemandaService";
-import { useJuicio } from "../../../../components/Breadcrumb/JuicioContext";
-import { isOralSystem, normalizeMateria, resolveFormKind } from "../../../../shared/JuicioResolver";
+import { getAllTipoJuicio } from "@/shared/services/DemandaService";
+import { useJuicio } from "@/components/Breadcrumb/JuicioContext";
+import { isOralSystem, normalizeMateria, resolveFormKind } from "@/shared/JuicioResolver";
 
 function mapTiposJuicio(rawData) {
   return rawData.map((juicio) => ({

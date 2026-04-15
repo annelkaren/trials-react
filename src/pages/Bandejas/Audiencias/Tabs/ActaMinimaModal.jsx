@@ -1,9 +1,9 @@
 import React, { useState, useRef } from "react";
 import { Modal, Box, Button, Typography, Grid, Card, CardContent } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import ConfirmationDialog from "../../../../components/Alert/ConfirmationDialog";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, handleCargarArchivos }) => {
   const [formData, setFormData] = useState({ file: null });

@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import text from "../../../assets/Glosario";
+import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
+import text from "@/assets/Glosario";
 import DoDisturbAltIcon from "@mui/icons-material/DoDisturbAlt";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
-import ModalDiferirReprogramar from "../../../components/Acciones/ModalDiferirReprogramar";
-import StyledTableRow from "shared/css/StylesTablesRows";
+import ModalDiferirReprogramar from "@/components/Acciones/ModalDiferirReprogramar";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
 import PermContactCalendarIcon from "@mui/icons-material/PermContactCalendar";
-import TableMovimientos from "../../../components/Table/TableMovimientos";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 
 // Acciones compartidas entre el grid moderno y la tabla legacy.
 // Recibe la fila completa para poder navegar y ejecutar operaciones sobre ella.

@@ -2,20 +2,20 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, IconButton, Paper, 
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { useState } from "react";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ModalCreacionParticipantesPenal from "../../../../../../components/Modal/ModalCreacionParticipantesPenal";
-import glosario from "../../../../../../assets/Glosario";
+import ModalCreacionParticipantesPenal from "@/components/Modal/ModalCreacionParticipantesPenal";
+import glosario from "@/assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
 
-export default function Participantes({ 
+export default function Participantes({
     formData,
     setFormdata,
     tipoParticipantes,
     rolesParticipantes
- }) {
+}) {
     const [openModal, setOpenModal] = useState(false);
     const [participanteSelected, setParticipanteSelected] = useState({});
-   
+
 
     const handleNewParticipante = () => {
         setParticipanteSelected({});
@@ -31,10 +31,10 @@ export default function Participantes({
 
     const handleRemoveParticipante = (item, indexElement) => {
         const participante = item;
-        
+
         // Encuentra la categoría correspondiente
-        
-        
+
+
         const categoria = tipoParticipantes.find(
             (tipo) => tipo.id === participante.tipo).nombre;
 
@@ -65,7 +65,7 @@ export default function Participantes({
 
         participante.categoria = categoria;
         participante.rolStr = rol;
-        
+
         // Actualiza el estado respetando la estructura anidada
         setFormdata((prevState) => ({
             ...prevState,
@@ -84,7 +84,7 @@ export default function Participantes({
             (tipo) => tipo.id === participante.tipo
         ).nombre;
 
-         const rol = participante.rol ? rolesParticipantes.find(
+        const rol = participante.rol ? rolesParticipantes.find(
             (rol) => rol.id === participante.rol
         ).nombre : "";
 
@@ -99,7 +99,7 @@ export default function Participantes({
             const updatedParticipantes = participantesCategoria.map((p, index) =>
                 p.indexElement === index ? participante : p
             );
-            
+
 
             return {
                 ...prevState,
@@ -132,8 +132,8 @@ export default function Participantes({
                     aria-controls={`panel-${index}-content`}
                     id={`panel-${index}-header`}
                 >
-                    <Typography  variant="body1">
-                        { categoria }
+                    <Typography variant="body1">
+                        {categoria}
                     </Typography>
                 </AccordionSummary>
 
@@ -158,7 +158,7 @@ export default function Participantes({
                                                     style={{ cursor: "pointer" }}
                                                     onClick={() => handleShowRegister(item, indexElement)}
                                                 >
-                                                    <TableCell>{item.nombre ? item.nombre + " " + item.apellidoPaterno + " " + item.apellidoMaterno : item.pseudonimo }</TableCell>
+                                                    <TableCell>{item.nombre ? item.nombre + " " + item.apellidoPaterno + " " + item.apellidoMaterno : item.pseudonimo}</TableCell>
                                                     <TableCell>{item.rolStr}</TableCell>
                                                     <TableCell>
                                                         <IconButton

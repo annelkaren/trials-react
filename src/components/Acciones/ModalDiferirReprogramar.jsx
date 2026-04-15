@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import { Modal, Box, Typography, RadioGroup, FormControlLabel, Radio, Button } from "@mui/material";
-import { diferirAudiencia } from 'shared/services/AudienciasService';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { diferirAudiencia } from "@/shared/services/AudienciasService";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, isTab, itemAsignado }) => {
     const [selectedOption, setSelectedOption] = useState("");
@@ -50,9 +50,9 @@ const ModalDiferirReprogramar = ({ open, onClose, id, item, handleRefresh, isTab
                     textAlign: 'center',
                 }}
             >
-                <Typography 
-                    variant="h6" 
-                    component="h2" 
+                <Typography
+                    variant="h6"
+                    component="h2"
                     sx={{ mb: 2, textAlign: 'left', fontWeight: 'bold' }}
                 >
                     Diferir

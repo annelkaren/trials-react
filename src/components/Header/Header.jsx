@@ -1,16 +1,16 @@
 import React, { useContext, useEffect, useState } from 'react';
-import axios from '../../api/axiosConfig';
+import axios from '@/api/axiosConfig';
 import { AppBar, Toolbar, Typography, IconButton, Box, Menu, MenuItem, Button, Tooltip } from '@mui/material';
 import { styled } from '@mui/system';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
-import keycloakConf from '../../api/keycloakConf';
+import keycloakConf from '@/api/keycloakConf';
 import Drawer from '@mui/material/Drawer';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuPJEP from '../Menu/Menu';
 import CambioPaswwordModal from '../Modal/CambioPasswordModal';
-import { useColorMode } from '../../shared/ThemeContext';
+import { useColorMode } from '@/shared/ThemeContext';
 
 const StyledAppBar = styled(AppBar)(({ theme }) => ({
   backgroundColor: theme.palette.mode === 'light' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(62, 64, 104, 0.7)',
@@ -52,7 +52,7 @@ const Header = (props) => {
 
   const getCentrosDeTrabajo = async () => {
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centroTrabajo/login`);
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centroTrabajo/login`);
 
       const centroTrabajoTemp = response.data[0].nombre;
       sessionStorage.setItem("centroTrabajo", JSON.stringify(centroTrabajoTemp));

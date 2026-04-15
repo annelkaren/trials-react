@@ -1,16 +1,16 @@
 import { Box } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
-import { fetchAudienciasGenerales } from "shared/services/AudienciasService";
-import BandejaAudienciaTable from '../../../Audiencias/BandejaAudienciaTable'
-import RefreshButton from "../../../../../components/Button/RefreshButton";
-import ButtonAdd from '../../../../../components/Button/ButtonAdd';
-import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
-import { removeAudiencia } from "shared/services/AudienciasService";
-import { useItem } from "../../../../../components/ItemProvider/ItemContext";
-import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { fetchAudienciasGenerales } from "@/shared/services/AudienciasService";
+import BandejaAudienciaTable from '@/pages/Bandejas/Audiencias/BandejaAudienciaTable'
+import RefreshButton from "@/components/Button/RefreshButton";
+import ButtonAdd from '@/components/Button/ButtonAdd';
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
+import { removeAudiencia } from "@/shared/services/AudienciasService";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
-const Audiencias = ({  isConsulta=false }) => {
+const Audiencias = ({ isConsulta = false }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const [bandejas, setData] = useState([]);
@@ -59,7 +59,7 @@ const Audiencias = ({  isConsulta=false }) => {
     };
 
     const handleConfirmDelete = async () => {
-       
+
         try {
             await removeAudiencia(itemToDelete);
             await loadBandejaAudiencia();
@@ -67,7 +67,7 @@ const Audiencias = ({  isConsulta=false }) => {
             console.error('Error eliminando registro:', error);
             showSnackbar('El registro no fue eliminado', 'error');
         }
-       
+
         setDialogOpen(false);
     };
 
@@ -87,7 +87,7 @@ const Audiencias = ({  isConsulta=false }) => {
         <>
             <Box mb={2} display="flex" alignItems="center" justifyContent="space-between">
                 <Box display="flex" alignItems="center">
-                        
+
                     {!(item.tipoEntrada === "Pieza" || !item.etapaProcesal) && (
                         <ButtonAdd onClick={handleCrearAudiencia} isDisabled={isConsulta} />
                     )}

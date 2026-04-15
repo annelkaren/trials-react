@@ -7,24 +7,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import TableMovimientos from "../../../components/Table/TableMovimientos";
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import HeaderBandejaAsignados from "./Grid/HeaderBandejaAsignados";
 import ButtonsAccionRapida from "./Grid/ButtonsAccionRapida";
-import ModalTurnado from "../../../components/ModalTurnarPersonalJuzgado/ModalTurnar";
-import ModalPieza from "../../../components/ModalPieza/ModalPieza";
-import SendButton from "../../../components/Button/SendButton";
+import ModalTurnado from "@/components/ModalTurnarPersonalJuzgado/ModalTurnar";
+import ModalPieza from "@/components/ModalPieza/ModalPieza";
+import SendButton from "@/components/Button/SendButton";
 
-import { fetchAsignados, fetchFiltros } from "shared/services/BandejaAsignadosService";
-import { acoplarPieza } from "../../../shared/services/CarpetaService";
-import { fetchPersonalTurnado } from "../../../shared/services/PersonasService";
-import { loadFromLocalStorage, saveInLocalStorage } from "shared/LocalStorageUtils";
-import { useItem } from "../../../components/ItemProvider/ItemContext";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { hasRole } from "shared/Util";
-import { formatDate } from "shared/utils/dateUtils";
-import useDebounce from "../../../hooks/useDebounce";
-import text from "../../../assets/Glosario";
+import { fetchAsignados, fetchFiltros } from "@/shared/services/BandejaAsignadosService";
+import { acoplarPieza } from "@/shared/services/CarpetaService";
+import { fetchPersonalTurnado } from "@/shared/services/PersonasService";
+import { loadFromLocalStorage, saveInLocalStorage } from "@/shared/LocalStorageUtils";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { hasRole } from "@/shared/Util";
+import { formatDate } from "@/shared/utils/dateUtils";
+import useDebounce from "@/hooks/useDebounce";
+import text from "@/assets/Glosario";
 
 const BASE_KEY = "bandejaAsignados";
 

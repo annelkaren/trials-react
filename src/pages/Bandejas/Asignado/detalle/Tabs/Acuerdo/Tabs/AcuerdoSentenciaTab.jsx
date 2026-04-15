@@ -2,9 +2,9 @@ import { Box, Tab, Paper, Tabs, Button, Card, CardContent, FormControl, FormHelp
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useState, useEffect } from "react";
 import { Editor } from "@tinymce/tinymce-react";
-import ConfirmationModal from "../../../../../../../components/Modal/ConfirmationModal";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import { fetchTempletes, fetchGuardarTempletes } from "../AcuerdoService";
-import { useSnackbar } from "../../../../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const AcuerdoSentenciaTab = ({
     formData,

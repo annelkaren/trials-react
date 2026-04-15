@@ -3,21 +3,21 @@ import { Box, Tooltip, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import CheckIcon from '@mui/icons-material/Check';
-import { findAll, deleteConcepto, updateStatusConcepto, GRID_CONFIG } from 'shared/services/ConceptoService';
-import ButtonAdd from '../../../components/Button/ButtonAdd';
-import TableMovimientos from '../../../components/Table/TableMovimientos';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { buildSelectEnumOperator } from 'components/Table/filtersCustom/operators/selectEnumOperator';
-import useServerDataGrid from 'hooks/useServerDataGrid';
+import { findAll, deleteConcepto, updateStatusConcepto, GRID_CONFIG } from "@/shared/services/ConceptoService";
+import ButtonAdd from '@/components/Button/ButtonAdd';
+import TableMovimientos from '@/components/Table/TableMovimientos';
+import ConfirmationDialog from '@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operators/selectEnumOperator";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 export default function Concepto() {
     const { rows, rowCount, loading, errorFetch,
-            page, setPage, pageSize, setPageSize,
-            sortModel, setSortModel,
-            filterModel, setFilterModel,
-            q, setQ,
-            loadList, handleRefresh,
+        page, setPage, pageSize, setPageSize,
+        sortModel, setSortModel,
+        filterModel, setFilterModel,
+        q, setQ,
+        loadList, handleRefresh,
     } = useServerDataGrid(findAll, {
         filterMapping: GRID_CONFIG.filterMapping,
         initialSort: [{ field: "concepto", sort: "asc" }],

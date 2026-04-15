@@ -5,16 +5,16 @@ import BoyIcon from '@mui/icons-material/Boy';
 import WorkIcon from '@mui/icons-material/Work';
 import WomanIcon from '@mui/icons-material/Woman';
 import HeartBrokenIcon from '@mui/icons-material/HeartBroken';
-import {  useEffect, useState } from "react";
-import GenericModal from "../../components/Modal/Modal";
-import { getAll, getReporte } from "shared/services/ReportesService";
-import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
+import { useEffect, useState } from "react";
+import GenericModal from "@/components/Modal/Modal";
+import { getAll, getReporte } from "@/shared/services/ReportesService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const Estadistica = () => {
 
     const { showSnackbar } = useSnackbar();
     const [reports, setReports] = useState([]);
-   
+
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
@@ -50,7 +50,7 @@ const Estadistica = () => {
 
     const getAllDatesByReporte = async () => {
         setLoading(true);
-        
+
         try {
             const data = await getAll();
             setReports(data);

@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
     Autocomplete, Button, Dialog, DialogActions, DialogContent,
-    DialogTitle,  Grid, TextField,
+    DialogTitle, Grid, TextField,
     CircularProgress, Box, Typography,
     Divider
 } from "@mui/material";
-import { fetchPersonalTurnado } from "../../shared/services/PersonasService";
+import { fetchPersonalTurnado } from "@/shared/services/PersonasService";
 const ModalTurnadoMigracion = ({
     openModal,
     onClose,
@@ -34,8 +34,8 @@ const ModalTurnadoMigracion = ({
             setPersonasLoading(true);
             setPersonasError(null);
             let data = await fetchPersonalTurnado();
-            data.unshift({ id:0, nombre:"Asignarme expediente",  });
-        
+            data.unshift({ id: 0, nombre: "Asignarme expediente", });
+
             setPersonas(Array.isArray(data) ? data : []);
         } catch (err) {
             setPersonasError("Error al cargar personal turnado");
@@ -61,12 +61,12 @@ const ModalTurnadoMigracion = ({
     }, [openModal]);
 
     const handleChangePersona = (_event, newValue) => {
-        const id = newValue.id; 
+        const id = newValue.id;
         setSelectedPersonaId(id);
     };
 
     const handleSubmit = () => {
-        
+
         const payload = {
             personaId: selectedPersonaId,
             idMigracion: expedientes[0].idMigracion,

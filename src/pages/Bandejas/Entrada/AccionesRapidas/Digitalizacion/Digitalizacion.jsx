@@ -1,13 +1,13 @@
 import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
 import { useState, useRef } from "react";
-import { createDocument } from "shared/services/DigitalizacionService";
+import { createDocument } from "@/shared/services/DigitalizacionService";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog";
-import Acciones from "../../../../../components/Acciones/Acciones";
-import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
+import Acciones from "@/components/Acciones/Acciones";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
-const Digitalizacion = ({ registro,  onClose }) => { 
-  
+const Digitalizacion = ({ registro, onClose }) => {
+
   const [formData, setFormData] = useState({
     id: registro?.documentoId || '',
     folio: registro?.folio || '',
@@ -29,10 +29,10 @@ const Digitalizacion = ({ registro,  onClose }) => {
     }
 
     let dataSend = new FormData();
-    
+
     dataSend.append("file", formData.file);
-    
-    try {     
+
+    try {
       await createDocument(dataSend, formData.id);
       showSnackbar('Registro guardado con éxito', 'success');
       onClose(); // Cierra el componente al guardar
@@ -153,7 +153,7 @@ const Digitalizacion = ({ registro,  onClose }) => {
                     }}
                     onClick={handleDownloadPdf}
                   >
-                    { formData.file.name }
+                    {formData.file.name}
                   </Typography>
 
                 </CardContent>

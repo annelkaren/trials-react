@@ -11,13 +11,13 @@ import {
   FormLabel,
   Typography,
 } from "@mui/material";
-import { fetchProcedimientosByTipoJuicio } from "../../../../../../../shared/services/ProcedimientoService";
-import { fetchRubrosByProcedimiento } from "../../../../../../../shared/services/RubroService";
-import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
+import { fetchProcedimientosByTipoJuicio } from "@/shared/services/ProcedimientoService";
+import { fetchRubrosByProcedimiento } from "@/shared/services/RubroService";
+import { fetchEtapasProcesales } from "@/shared/services/EtapaProcesalService";
 
 const DetallePenal = ({
-  formData, 
-  setFormData, 
+  formData,
+  setFormData,
   tiposJuicio,
   general
 }) => {
@@ -28,41 +28,41 @@ const DetallePenal = ({
   const [procedimientoFlag, setProcedimientoFlag] = useState(false);
   const [etapaFlag, setEtapaFlag] = useState(false);
   const [rubrosResetFlag, setRubrosResetFlag] = useState(false);
-  
+
   useEffect(() => {
-    if(formData.tipoJuicioId){
+    if (formData.tipoJuicioId) {
       loadEtapasProcesales();
     }
   }, [formData.tipoJuicioId]);
-  
+
   useEffect(() => {
-    if(formData.tipoJuicioHijoId){
+    if (formData.tipoJuicioHijoId) {
       loadProcedimiento();
     }
   }, [formData.tipoJuicioHijoId]);
-  
+
   useEffect(() => {
     if (formData.procedimiento && formData.procedimiento.id) {
       loadRubros();
-      if(rubrosResetFlag)
+      if (rubrosResetFlag)
         setFormData((prevData) => ({
           ...prevData,
-          rubros: []  
+          rubros: []
         }));
     }
   }, [formData.procedimiento]);
-  
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prevData) => ({
       ...prevData,
       [name]: value,
     }));
-    if(name === "procedimiento" ){
+    if (name === "procedimiento") {
       setRubrosResetFlag(true);
     }
   };
-  
+
   const generateMenuItems = (items, key, labelKey = "name") => {
     return items.map((item) => (
       <MenuItem key={item[key]} value={item}>
@@ -70,7 +70,7 @@ const DetallePenal = ({
       </MenuItem>
     ));
   };
-  
+
   const isValueInList = (list, value) => {
     return list.some((item) => JSON.stringify(item) === JSON.stringify(value));
   };
@@ -82,7 +82,7 @@ const DetallePenal = ({
       }));
     }
   }, [tiposJuicio]);
-  
+
   useEffect(() => {
     if (!isValueInList(tipoProcedimiento, formData.procedimiento) && procedimientoFlag) {
       setFormData((prevData) => ({
@@ -100,7 +100,7 @@ const DetallePenal = ({
       }));
     }
   }, [tipoProcedimiento]);
-  
+
   useEffect(() => {
     if (!isValueInList(etapaProcesal, formData.etapaProcesal) && etapaFlag) {
       setFormData((prevData) => ({
@@ -108,7 +108,7 @@ const DetallePenal = ({
         etapaProcesal: ""
       }));
     }
-    if(etapaProcesal && formData.etapaProcesal && formData.etapaProcesal.id){
+    if (etapaProcesal && formData.etapaProcesal && formData.etapaProcesal.id) {
       const selectedEtapa = etapaProcesal.find(
         (etapa) => etapa.id === formData.etapaProcesal.id
       );
@@ -120,11 +120,11 @@ const DetallePenal = ({
       }
     }
   }, [etapaProcesal]);
-  
+
   const isValueInListTipoJuicio = (list, value) => {
     return list.some((item) => item.id === value);
   };
-  
+
   const loadProcedimiento = async () => {
     try {
       const response = await fetchProcedimientosByTipoJuicio(formData.tipoJuicioHijoId);
@@ -134,7 +134,7 @@ const DetallePenal = ({
       console.error("Error al obtener los tipos de procedimiento");
     }
   };
-  
+
   const loadRubros = async () => {
     try {
       const response = await fetchRubrosByProcedimiento(formData.procedimiento.id);
@@ -143,7 +143,7 @@ const DetallePenal = ({
       console.error("Error al obtener los rubros");
     }
   };
-  
+
   const loadEtapasProcesales = async () => {
     try {
       const response = await fetchEtapasProcesales(formData.tipoJuicioId);
@@ -153,7 +153,7 @@ const DetallePenal = ({
       console.error("Error al obtener las etapas procesales");
     }
   };
-  
+
   const handleSelectRubro = (event) => {
     const selectedRubro = event.target.value;
     if (!formData.rubros.find((r) => r.id === selectedRubro.id)) {
@@ -165,7 +165,7 @@ const DetallePenal = ({
     }
     setRubroToAdd("");
   };
-  
+
   const handleDeleteRubro = (rubro) => {
     setFormData((prevData) => ({
       ...prevData,
@@ -175,123 +175,123 @@ const DetallePenal = ({
   };
 
   return (
-<Grid container spacing={2} sx={{ marginTop: 1 }}>
+    <Grid container spacing={2} sx={{ marginTop: 1 }}>
       <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Juez"}>
         <TextField
-            name="juezAsignado"
-            label="Juez"
-            variant="outlined"
-            fullWidth
-            value={formData.juezAsignado || ""}
-            onChange={handleChange}
+          name="juezAsignado"
+          label="Juez"
+          variant="outlined"
+          fullWidth
+          value={formData.juezAsignado || ""}
+          onChange={handleChange}
         />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Materia"}>
-          <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-            {"Materia"}:
-          </Typography>
-          <Typography>{general.materia || ""}</Typography>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Fecha de presentación"}>
-          <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-            {"Fecha de presentación"}:
-          </Typography>
-          <Typography>{general.fechaPresentacion || ""}</Typography>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Ubicación"}>
-          <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-            {"Ubicación"}:
-          </Typography>
-          <Typography>{formData.ubicacion || ""}</Typography>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl
-            fullWidth
-            variant="outlined"
+      </Grid>
+      <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Materia"}>
+        <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+          {"Materia"}:
+        </Typography>
+        <Typography>{general.materia || ""}</Typography>
+      </Grid>
+      <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Fecha de presentación"}>
+        <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+          {"Fecha de presentación"}:
+        </Typography>
+        <Typography>{general.fechaPresentacion || ""}</Typography>
+      </Grid>
+      <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Ubicación"}>
+        <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+          {"Ubicación"}:
+        </Typography>
+        <Typography>{formData.ubicacion || ""}</Typography>
+      </Grid>
+      <Grid item xs={12} sm={6} md={4}>
+        <FormControl
+          fullWidth
+          variant="outlined"
+        >
+          <InputLabel id="determinacion-label">Determinación</InputLabel>
+          <Select
+            labelId="determinacion-label"
+            name="determinacion"
+            value={formData.determinacion || "PRESENTACION"}
+            onChange={handleChange}
+            label="Determinación"
           >
-            <InputLabel id="determinacion-label">Determinación</InputLabel>
-            <Select
-              labelId="determinacion-label"
-              name="determinacion"
-              value={formData.determinacion || "PRESENTACION"}
-              onChange={handleChange}
-              label="Determinación"
-            >
-                <MenuItem key={"PRESENTACION"} value={"PRESENTACION"}>{"Presentación"}</MenuItem>
-                <MenuItem key={"ADMITIDA"} value={"ADMITIDA"}>{"Admitida"}</MenuItem>
-                <MenuItem key={"ADMITIDA_CON_PREVENCION"} value={"ADMITIDA_CON_PREVENCION"}>{"Admitida con prevención"}</MenuItem>
-                <MenuItem key={"DESECHADA"} value={"DESECHADA"}>{"Desechada"}</MenuItem>
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"fechaAdmision"}>
-          <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-            {"Fecha admisión"}:
-          </Typography>
-          <Typography>{formData.fechaAdmision || "-"}</Typography>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl fullWidth variant="outlined">
-            <InputLabel id="tipoJuicioHijoId-label">Tipo de causa</InputLabel>
-            <Select
-              labelId="tipoJuicioHijoId-label"
-              name="tipoJuicioHijoId"
-              value={formData.tipoJuicioHijoId || ""}
-              onChange={(e) => {
-                const selectedId = e.target.value;
-                setFormData((prevData) => ({
-                  ...prevData,
-                  tipoJuicioHijoId: selectedId,
-                }));
-              }}
-              label="Tipo de juicio"
-            >
-              <MenuItem value="">Seleccionar</MenuItem>
-              {tiposJuicio.map((tipo) => (
-                <MenuItem key={tipo.id} value={tipo.id}>
-                  {tipo.nombre}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
-          <FormControl
-            fullWidth
-            variant="outlined"
+            <MenuItem key={"PRESENTACION"} value={"PRESENTACION"}>{"Presentación"}</MenuItem>
+            <MenuItem key={"ADMITIDA"} value={"ADMITIDA"}>{"Admitida"}</MenuItem>
+            <MenuItem key={"ADMITIDA_CON_PREVENCION"} value={"ADMITIDA_CON_PREVENCION"}>{"Admitida con prevención"}</MenuItem>
+            <MenuItem key={"DESECHADA"} value={"DESECHADA"}>{"Desechada"}</MenuItem>
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"fechaAdmision"}>
+        <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+          {"Fecha admisión"}:
+        </Typography>
+        <Typography>{formData.fechaAdmision || "-"}</Typography>
+      </Grid>
+      <Grid item xs={12} sm={6} md={4}>
+        <FormControl fullWidth variant="outlined">
+          <InputLabel id="tipoJuicioHijoId-label">Tipo de causa</InputLabel>
+          <Select
+            labelId="tipoJuicioHijoId-label"
+            name="tipoJuicioHijoId"
+            value={formData.tipoJuicioHijoId || ""}
+            onChange={(e) => {
+              const selectedId = e.target.value;
+              setFormData((prevData) => ({
+                ...prevData,
+                tipoJuicioHijoId: selectedId,
+              }));
+            }}
+            label="Tipo de juicio"
           >
-            <InputLabel id="tipo-label">Procedimiento</InputLabel>
-            <Select
-              labelId="procedimiento-label"
-              name="procedimiento"
-              value={formData.procedimiento || ""}
-              onChange={handleChange}
-              label="Procedimiento"
-            >
-              <MenuItem value="">Seleccionar</MenuItem>
-              {generateMenuItems(tipoProcedimiento, "id")}
-            </Select>
-          </FormControl>
+            <MenuItem value="">Seleccionar</MenuItem>
+            {tiposJuicio.map((tipo) => (
+              <MenuItem key={tipo.id} value={tipo.id}>
+                {tipo.nombre}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12} sm={6} md={4}>
+        <FormControl
+          fullWidth
+          variant="outlined"
+        >
+          <InputLabel id="tipo-label">Procedimiento</InputLabel>
+          <Select
+            labelId="procedimiento-label"
+            name="procedimiento"
+            value={formData.procedimiento || ""}
+            onChange={handleChange}
+            label="Procedimiento"
+          >
+            <MenuItem value="">Seleccionar</MenuItem>
+            {generateMenuItems(tipoProcedimiento, "id")}
+          </Select>
+        </FormControl>
+      </Grid>
+      {formData.sentencia ?
+        <Grid item xs={12} sm={6} md={4}>
+          <Typography sx={{ fontWeight: 'bold', mb: 1 }}>
+            {"Sentencia"}:
+          </Typography>
+          <Typography>{general.sentencia}</Typography>
         </Grid>
-        {formData.sentencia?
-          <Grid item xs={12} sm={6} md={4}>
-            <Typography sx={{ fontWeight: 'bold', mb: 1 }}>
-                {"Sentencia"}:
-            </Typography>
-            <Typography>{general.sentencia}</Typography>
-          </Grid>
-          :<></>
-        }
-        {formData.fechaDesechado? 
-          <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Fecha desechada"}>
-            <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-              {"Fecha de desechada"}:
-            </Typography>
-            <Typography>{formData.fechaDesechado || ""}</Typography>
-          </Grid>
-          :
-          <></>
-        }
+        : <></>
+      }
+      {formData.fechaDesechado ?
+        <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Fecha desechada"}>
+          <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+            {"Fecha de desechada"}:
+          </Typography>
+          <Typography>{formData.fechaDesechado || ""}</Typography>
+        </Grid>
+        :
+        <></>
+      }
       <Grid item xs={12} sm={12} md={12}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={12} md={4}>
@@ -319,9 +319,9 @@ const DetallePenal = ({
           </Grid>
           <Grid item xs={12} sm={12} md={8}>
             <FormLabel component="legend">Delitos seleccionados:</FormLabel>
-              <Box>
-                {formData.rubros &&
-              formData.rubros.map((rubro) => (
+            <Box>
+              {formData.rubros &&
+                formData.rubros.map((rubro) => (
                   <Chip
                     key={rubro.id}
                     label={rubro.name}
@@ -329,7 +329,7 @@ const DetallePenal = ({
                     style={{ marginRight: 5, marginBottom: 5 }}
                   />
                 ))}
-              </Box>
+            </Box>
           </Grid>
         </Grid>
       </Grid>
@@ -368,7 +368,7 @@ const DetallePenal = ({
           variant="outlined"
           fullWidth
           value={formData.numeroCarpetaInvestigacion || ""}
-          onChange={handleChange}        />
+          onChange={handleChange} />
       </Grid>
       <Grid item xs={12} sm={12} md={4}>
         <TextField

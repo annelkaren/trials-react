@@ -1,18 +1,18 @@
 import { Box, Tooltip } from "@mui/material";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fetchAnexosDocumento, fetchListConFiltros, GRID_CONFIG } from "shared/services/BandejaRecepcionService";
-import IndicadoresComponent from "../../../components/Indicadores/Indicadores";
-import TableMovimientos from "components/Table/TableMovimientos";
+import { fetchAnexosDocumento, fetchListConFiltros, GRID_CONFIG } from "@/shared/services/BandejaRecepcionService";
+import IndicadoresComponent from "@/components/Indicadores/Indicadores";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 import UndoIcon from '@mui/icons-material/Undo';
 import AddTaskIcon from '@mui/icons-material/AddTask';
-import ReturnTurnadoModal from "components/Modal/ReturnTurnadoModal";
-import RecepcionModal from "components/ModalPersonalJuzgado/RecepcionModal";
-import { movimientoPersonalJuzgado } from "shared/services/DocumentoService";
-import { useSnackbar } from "hooks/SnackbarProvider/SnackbarProvider";
+import ReturnTurnadoModal from "@/components/Modal/ReturnTurnadoModal";
+import RecepcionModal from "@/components/ModalPersonalJuzgado/RecepcionModal";
+import { movimientoPersonalJuzgado } from "@/shared/services/DocumentoService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import Recepcion from "./Recepcion";
-import { UpdateEstatusAnexos } from "shared/services/BandejaService";
-import { DefaultWrappedCell } from "shared/Util";
-import useServerDataGrid from "hooks/useServerDataGrid";
+import { UpdateEstatusAnexos } from "@/shared/services/BandejaService";
+import { DefaultWrappedCell } from "@/shared/Util";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const expresionQR = /^[A-Z].\d+$/;
 

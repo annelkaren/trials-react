@@ -1,21 +1,21 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   TextField, Chip, Box, Grid, FormHelperText, MenuItem,
   Select, InputLabel, FormControl, Autocomplete, FormLabel,
   Typography, Checkbox, FormControlLabel
 } from '@mui/material';
-import { addOficialia, updateOficialia, fetchOficialiasById } from '../../../../../shared/services/OficialiasService';
-import { fetchSedesDomicilio } from '../../../../../shared/services/SedeService';
-import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { fetchTipoOficialia } from '../../../../../shared/services/TipoOficialiaService';
-import { fetchMaterias } from '../../../Materias/MateriasService';
+import { addOficialia, updateOficialia, fetchOficialiasById } from '@/shared/services/OficialiasService';
+import { fetchSedesDomicilio } from '@/shared/services/SedeService';
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
+import { fetchTipoOficialia } from '@/shared/services/TipoOficialiaService';
+import { fetchMaterias } from '@/pages/Catalogos/Materias/MateriasService';
 import { useNavigate } from 'react-router-dom';
-import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchJuzgadoByOficialiaId } from '../../../../../shared/services/JuzgadosService';
-import { fetchJuzgadosAutocomplete } from '../../../../../shared/services/JuzgadosService';
-import Acciones from '../../../../../components/Acciones/Acciones';
-import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
-import { fetchCatalogo } from '../../../../../shared/services/CatalogoListService';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { fetchJuzgadoByOficialiaId } from '@/shared/services/JuzgadosService';
+import { fetchJuzgadosAutocomplete } from '@/shared/services/JuzgadosService';
+import Acciones from '@/components/Acciones/Acciones';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
+import { fetchCatalogo } from '@/shared/services/CatalogoListService';
 
 const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
   const navigate = useNavigate();
@@ -59,7 +59,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
         try {
           const oficialia = await fetchOficialiasById(oficialiaId);
           const juzgadosRelacionados = await fetchJuzgadoByOficialiaId(oficialiaId);
-          
+
           if (juzgadosRelacionados && juzgadosRelacionados.length > 0) {
             setJuzgadosSeleccionados(juzgadosRelacionados);
           }
@@ -87,7 +87,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
         estado: 'ACTIVE',
       }));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oficialiaId]);
 
   // Nuevo useEffect para sincronizar tiposDocumentos cuando cargue el catálogo
@@ -102,13 +102,13 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
   useEffect(() => {
     const loadTiposDocumentos = async () => {
       try {
-        
+
         const response = await fetchCatalogo('tipoEntrada');
         if (Array.isArray(response)) {
 
           setTiposDocumentos(response);
         } else {
-          
+
           console.error('La respuesta no es un array:', response);
         }
       } catch (error) {
@@ -319,7 +319,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
       juzgados: juzgadosSeleccionados.map(juzgado => ({ id: juzgado.id }))
     };
 
-    
+
     try {
       if (formData.id) {
         await updateOficialia(formDataToSubmit);
@@ -605,7 +605,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                   value={tiposDocumentosSeleccionados}
                   isOptionEqualToValue={(option, value) => option.clave === value.clave}
                   onChange={(event, newValue) => {
-                    
+
                     setTiposDocumentosSeleccionados(newValue);
                   }}
                   renderInput={(params) => (
@@ -615,7 +615,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                     />
                   )}
                 />
-                
+
               </Grid>
 
               <Grid item xs={6}>

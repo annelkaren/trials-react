@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { fetchEscolaridades } from '../../../../../../../shared/services/EscolaridadesService';
-import { fetchCatalogo } from '../../../../../../../shared/services/CatalogoListService';
-import { fetchEstados, fetchMunicipiosByEstadoId } from '../../../../../../../shared/services/EstadosService';
-import fetchLenguasIndigenas from '../../../../../../../shared/services/LenguasIndigenasService';
-import fetchPaises from '../../../../../../../shared/services/PaisService';
-import fetchIdentificaciones from '../../../../../../../shared/services/IdentificacionService';
+import { fetchEscolaridades } from '@/shared/services/EscolaridadesService';
+import { fetchCatalogo } from '@/shared/services/CatalogoListService';
+import { fetchEstados, fetchMunicipiosByEstadoId } from '@/shared/services/EstadosService';
+import fetchLenguasIndigenas from '@/shared/services/LenguasIndigenasService';
+import fetchPaises from '@/shared/services/PaisService';
+import fetchIdentificaciones from '@/shared/services/IdentificacionService';
 
 /**
  * Carga todos los catálogos necesarios para DatosEstadisticos.
@@ -124,7 +124,7 @@ const useDatosEstadisticosCatalogos = ({ isEdit, participante, onInputChange }) 
     loadPaises();
     loadIdentificaciones();
     loadPosicionTrabajo();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

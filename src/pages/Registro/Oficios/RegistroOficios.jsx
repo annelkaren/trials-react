@@ -1,18 +1,18 @@
 import { Autocomplete, Box, Button, CircularProgress, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
-import Acciones from "../../../components/Acciones/Acciones";
+import Acciones from "@/components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyAlphaNumericSpace, onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { fetchAllInstituciones } from "shared/services/institucionService";
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import FormInstitucion from "../../Catalogos/Instituciones/Form/FormInstitucion";
-import { generarFolio } from "shared/services/RegistroOficiosService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { onlyAlphaNumericSpace, onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
+import { fetchAllInstituciones } from "@/shared/services/institucionService";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import FormInstitucion from "@/pages/Catalogos/Instituciones/Form/FormInstitucion";
+import { generarFolio } from "@/shared/services/RegistroOficiosService";
 import { useLocation, useNavigate } from "react-router-dom";
-import { fetchJuzgadosAutocomplete } from "shared/services/JuzgadosService";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useCarpetaSearch } from "../../../hooks/useCarpetaSearch";
-import { toggleButtonGroupGoldSx } from "../../../shared/css/toggleStyles";
+import { fetchJuzgadosAutocomplete } from "@/shared/services/JuzgadosService";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { useCarpetaSearch } from "@/hooks/useCarpetaSearch";
+import { toggleButtonGroupGoldSx } from "@/shared/css/toggleStyles";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);

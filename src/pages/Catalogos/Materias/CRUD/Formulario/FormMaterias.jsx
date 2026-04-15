@@ -1,5 +1,5 @@
 
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   TextField,
   Button,
@@ -11,7 +11,7 @@ import {
   InputLabel,
   FormControl,
 } from '@mui/material';
-import GenericModal from '../../../../../components/Modal/Modal';
+import GenericModal from '@/components/Modal/Modal';
 import { addMateria, updateMateria } from '../../MateriasService';
 
 const FormMateria = ({ onAddMateria, materiaToEdit, onEdit }) => {

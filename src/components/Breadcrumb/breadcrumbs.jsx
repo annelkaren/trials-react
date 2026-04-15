@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { useLocation } from "react-router-dom";
-import useMenuItems from "../../hooks/Menu/useMenuItems";
+import useMenuItems from "@/hooks/Menu/useMenuItems";
 import { useJuicio } from "./JuicioContext";
 import { useExpediente } from "./ExpedienteContext";
 import { useNumAcuerdoContext } from "./NumAcuerdoContext";

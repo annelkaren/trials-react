@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { fetchMotivosDevolucion, createMotivoDevolucion } from '../../shared/services/BandejaRecepcionService';
-import { hasRole } from '../../shared/Util';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { fetchMotivosDevolucion, createMotivoDevolucion } from '@/shared/services/BandejaRecepcionService';
+import { hasRole } from '@/shared/Util';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 const style = {
   position: 'absolute',
   top: '50%',
@@ -19,7 +19,7 @@ const style = {
 };
 
 const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handleRefresh }) => {
-  const [motivoPersonalizado, setMotivoPersonalizado] = useState(''); 
+  const [motivoPersonalizado, setMotivoPersonalizado] = useState('');
   const [motivo, setMotivo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -28,9 +28,9 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
 
 
   const documentoId = expediente?.documentoId;
-  const expedienteNombre = expediente?.expediente || 'N/A'; 
-  const isInterno = expediente?.isInterno; 
-  
+  const expedienteNombre = expediente?.expediente || 'N/A';
+  const isInterno = expediente?.isInterno;
+
   useEffect(() => {
     if (isOpen) {
       const obtenerMotivos = async () => {
@@ -44,7 +44,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
 
       obtenerMotivos();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const handleSaveSuccess = () => {
@@ -56,12 +56,12 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
     setIsLoading(true);
     setError(null);
     try {
-      
+
       const motivoFinal = motivo === 'Otro' ? motivoPersonalizado : motivo;
       const devueltoOficialia = hasRole("OFICIAL_MAYOR") && isInterno === false;
       await createMotivoDevolucion(motivoFinal, documentoId, devueltoOficialia);
       handleSave(motivoFinal);
-      handleSaveSuccess(); 
+      handleSaveSuccess();
       handleRefresh();
     } catch (error) {
       console.error('Error al crear el motivo de devolución:', error);
@@ -82,12 +82,12 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
       <Box sx={style}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
-            { hasRole("OFICIAL_MAYOR") && isInterno === false ? 'Devolver a oficialia'  : 'Devolver turnado' } 
+            {hasRole("OFICIAL_MAYOR") && isInterno === false ? 'Devolver a oficialia' : 'Devolver turnado'}
           </Typography>
           <IconButton onClick={() => {
-              handleClose();
-              setMotivo('');
-            }}>
+            handleClose();
+            setMotivo('');
+          }}>
             <CloseIcon />
           </IconButton>
         </Box>
@@ -110,7 +110,7 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
             </MenuItem>
           ))}
         </Select>
-          
+
         {motivo === 'Otro' && (
           <TextField
             label="Especificar otro motivo"
@@ -124,23 +124,23 @@ const ReturnTurnadoModal = ({ isOpen, handleClose, expediente, handleSave, handl
         {error && <Typography color="error">{error}</Typography>}
 
         <Box display="flex" justifyContent="flex-end" sx={{ mt: 4 }}>
-        <Button
+          <Button
             variant="outlined"
             className="button-close"
             onClick={() => {
               handleClose();
               setMotivo('');
             }}
-            sx={{ mr: 2 }} 
+            sx={{ mr: 2 }}
           >
             Cancelar
           </Button>
           <Button
             variant="contained"
             className="button-save"
-            onClick={handleConfirm} 
+            onClick={handleConfirm}
             disabled={isLoading || !motivo}
-            sx={{ mr: 2 }} 
+            sx={{ mr: 2 }}
           >
             {isLoading ? 'Devolviendo...' : 'Devolver'}
           </Button>

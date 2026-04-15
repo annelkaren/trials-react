@@ -1,8 +1,8 @@
 import { Box, Checkbox, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import PaginationGeneric from "../../../components/Pagination/PaginationGeneric";
-import StyledTableRow from "shared/css/StylesTablesRows";
+import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { useEffect, useState } from "react";
-import text from "../../../assets/Glosario";
+import text from "@/assets/Glosario";
 import ProrrogaModal from "./ProrrogaModal";
 import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const ProrrogasTable = ({
@@ -229,7 +229,7 @@ const ProrrogasTable = ({
                                                 <StyledButton onClick={() => modalAutorizacion(item)}>
                                                     <DownloadDoneIcon />
                                                 </StyledButton>
-                                               
+
                                             </TableCell>
                                         </StyledTableRow>
                                     );

@@ -1,9 +1,9 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 // Función para obtener todas las materias desde la API
 export const fetchMaterias = async (page = 0, size = 10, sort = '') => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, {
             params: {
                 page,
                 size,
@@ -22,7 +22,7 @@ export const fetchMaterias = async (page = 0, size = 10, sort = '') => {
 export const addMateria = async (nuevaMateria) => {
 
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, nuevaMateria, {
+        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, nuevaMateria, {
            
         });
 
@@ -38,7 +38,7 @@ export const addMateria = async (nuevaMateria) => {
 export const updateMateria = async (materia) => {
 
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, materia, {
+        const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`, materia, {
           
         });
         return response.data; // Devuelve la respuesta de la API
@@ -52,7 +52,7 @@ export const updateMateria = async (materia) => {
 // Función para eliminar una materia usando la API
 export const deleteMateria = async ( id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias/${id}`, {
+        const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/materias/${id}`, {
            
         });
         return response.data; // Devuelve respuesta de eliminación

@@ -1,22 +1,22 @@
 import { useEffect, useState } from "react";
 
-import Acciones from "../../../../../../components/Acciones/Acciones";
-import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { validateFields } from "../../../../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyAlphaNumericSpace, onlyNumbers } from "../../../../../../components/Caracteres/caracteresEspeciales";
+import Acciones from "@/components/Acciones/Acciones";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { onlyAlphaNumericSpace, onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
 import { Box, Grid, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoSentenciaTab from "./Tabs/AcuerdoSentenciaTab";
 import { useNavigate, useLocation } from "react-router-dom";
 import { crearAcuerdo, fetchActualizarAcuerdo, fetchActualizarSentencia, crearSentencia, fetchEtapasProcesaes, fetchPromocionesCarpeta, fetchPublicarAcuerdo, fetchPublicarSentencia, fetchRubrosAutoComplete, fetchTipoAcuerdos } from "./AcuerdoService";
-import { fetchExpedienteDetalle } from "../../../../../../shared/services/CarpetaService";
+import { fetchExpedienteDetalle } from "@/shared/services/CarpetaService";
 
 const CrearAcuerdo = () => {
 
     const location = useLocation();
-    const { item, isSentencia, data, isDisabled  } = location.state || {};
+    const { item, isSentencia, data, isDisabled } = location.state || {};
     const returnFrom = location.state?.from || "/api/bandeja/asignados";
-    
+
     const [errors, setErrors] = useState({});
     const tipoJuicio = 100; //TODO: debe de enviarse desde el grid, AUN NO SE HA VALIDADO COMO HACERLO.
     const { showSnackbar } = useSnackbar();
@@ -38,7 +38,7 @@ const CrearAcuerdo = () => {
             etapaProcesal: data?.etapaProcesal || "",
             resumen: data?.resumen || "",
             rubros: data?.rubros || [],
-            promocionesRelacionadas:  [],
+            promocionesRelacionadas: [],
             tipoSentencia: data?.tipoSentencia || "",
             tipoResolucion: data?.tipoResolucion || "",
             extractoSentencia: data?.extractoSentencia || ""
@@ -60,7 +60,7 @@ const CrearAcuerdo = () => {
             setFieldState: setEtapasProcesales,
             typeData: "Etapas procesales"
         });
-    
+
         if (!isSentencia) {
             // Cargar rubros
             loadData({
@@ -68,7 +68,7 @@ const CrearAcuerdo = () => {
                 setFieldState: setRubros,
                 typeData: "Rubros"
             });
-    
+
             // Cargar tipos de acuerdos
             loadData({
                 fetchFunction: () => fetchTipoAcuerdos(item.carpetaId),
@@ -76,39 +76,39 @@ const CrearAcuerdo = () => {
                 typeData: "Tipos de acuerdos"
             });
         }
-        
+
         loadPromociones();
     }, []);
 
     const loadData = async ({ fetchFunction, setFieldState, typeData, setFieldPagination, onFinally }) => {
         try {
             const response = await fetchFunction();
-    
+
             // Manejo del contenido principal
             const data = response?.content || response || [];
             await setFieldState(data);
-    
+
             // Manejo de la paginación si la hay
             if (setFieldPagination && response?.page) {
                 setFieldPagination(response.page);
             }
-    
+
         } catch (error) {
             console.error(`Error al obtener los ${typeData}:`, error);
         } finally {
             onFinally?.();
         }
     };
-    
 
 
-    const loadPromociones = async () => {        
-       
-        let documentoId = formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId ?  formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId : null;
+
+    const loadPromociones = async () => {
+
+        let documentoId = formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId ? formdata.acuerdo.acuerdoId || formdata.acuerdo.sentenciaId : null;
         let tipoDocumento = isSentencia ? "SENTENCIA" : "ACUERDO";
 
         try {
-            
+
             let promociones = formdata.general.promocionesRelacionadas.length > 0 ? data.promocionesRelacionadas : await fetchPromocionesCarpeta(item.carpetaId, documentoId, tipoDocumento);
 
             let promocionesSeleccionadas = promociones.filter(item => item.seleccionado === 1);
@@ -203,7 +203,7 @@ const CrearAcuerdo = () => {
                 fechaResolucion: formdata.general.fechaResolucion,
                 etapaProcesal: formdata.general.etapaProcesal,
                 rubros: isAcuerdo ? formdata.general.rubros : undefined,
-                promocionesRelacionadas:  formdata.general.promocionesRelacionadas,
+                promocionesRelacionadas: formdata.general.promocionesRelacionadas,
                 tipoResolucion: !isAcuerdo ? formdata.general.tipoResolucion : undefined,
                 extractoSentencia: !isAcuerdo ? formdata.general.extractoSentencia : undefined,
                 tamanioPapel: formdata.acuerdo.tamanioPapel,
@@ -319,11 +319,11 @@ const CrearAcuerdo = () => {
     }
 
     const handleCancelButton = () => {
-        if(item.routeNotificaciones){
+        if (item.routeNotificaciones) {
             navigate('/api/bandeja/notificaciones', {
-                state:{ estado:item.estado, tipo: item.tipo }
+                state: { estado: item.estado, tipo: item.tipo }
             })
-        }else{
+        } else {
             navigate('/api/bandeja/expediente', {
                 state: { carpetaId: item?.carpetaId, tabnav: 2, from: returnFrom }
             })
@@ -332,7 +332,7 @@ const CrearAcuerdo = () => {
 
     return (
         <>
-            <Acciones accion1={() => { validacionCampos(false) }} accion2={handleCancelButton} textoAccion2="CERRAR" isVisibleBtn1={ !isDisabled } />
+            <Acciones accion1={() => { validacionCampos(false) }} accion2={handleCancelButton} textoAccion2="CERRAR" isVisibleBtn1={!isDisabled} />
 
             <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
                 <Grid container spacing={2} sx={{ mt: 2 }}>

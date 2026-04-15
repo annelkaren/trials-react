@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Box, Grid } from '@mui/material';
-import RefreshButton from '../../../../components/Button/RefreshButton';
-import Progress from '../../../../components/Progress/Progress';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import { getRecibidos } from '../../../../shared/services/ArchivoJudicialService';
+import RefreshButton from '@/components/Button/RefreshButton';
+import Progress from '@/components/Progress/Progress';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
+import { getRecibidos } from '@/shared/services/ArchivoJudicialService';
 import RecibidosTable from './RecibidosTable';
 
 const ArchivoJudicialRecibidos = () => {

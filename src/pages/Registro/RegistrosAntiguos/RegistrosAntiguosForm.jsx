@@ -1,22 +1,22 @@
 import { Box, Button, Grid, TextField } from "@mui/material";
 import { useState } from "react";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { fetchCarpetaActorDemandado } from "../../../shared/services/CarpetaService";
-const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { fetchCarpetaActorDemandado } from "@/shared/services/CarpetaService";
+const RegistrosAntiguosForm = ({ onError, onSubmit }) => {
     const [formData, setFormData] = useState({
         numeroExpediente: "",
         anioExpediente: "",
     });
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useSnackbar();
-  
+
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        const formattedValue = name === "numeroExpediente" || name === "anioExpediente" 
-            ? onlyNumbers(value) 
+        const formattedValue = name === "numeroExpediente" || name === "anioExpediente"
+            ? onlyNumbers(value)
             : value;
 
         setFormData((prevState) => ({
@@ -35,8 +35,8 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
 
         if (Object.keys(validationErrors).length === 0) {
             try {
-               
-                await fetchCarpetaActorDemandado( {
+
+                await fetchCarpetaActorDemandado({
                     numExpediente: formData.numeroExpediente,
                     year: formData.anioExpediente,
                 });
@@ -45,14 +45,14 @@ const RegistrosAntiguosForm = ({ onError,  onSubmit }) => {
                 if (onError) {
                     onError(true);
                 }
-                 
+
             } catch (error) {
                 // habilitar
                 if (onError) {
-                    onError(false); 
+                    onError(false);
                 }
                 if (onSubmit) {
-                    onSubmit(formData); 
+                    onSubmit(formData);
                 }
             }
         }

@@ -1,14 +1,16 @@
-import  { useEffect, useState } from 'react';
-import { Autocomplete, FormControl, FormControlLabel, FormHelperText,
-    Grid, TextField, Checkbox } from '@mui/material';
-import { create, fetchById, update } from 'shared/services/BloqueService';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+import { useEffect, useState } from 'react';
+import {
+    Autocomplete, FormControl, FormControlLabel, FormHelperText,
+    Grid, TextField, Checkbox
+} from '@mui/material';
+import { create, fetchById, update } from "@/shared/services/BloqueService";
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import Acciones from '../../../../components/Acciones/Acciones';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import Acciones from '@/components/Acciones/Acciones';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
 
-const FormBloque = ({onAdd, bloqueId}) => {
+const FormBloque = ({ onAdd, bloqueId }) => {
     const navigate = useNavigate();
 
     const { showSnackbar } = useSnackbar();
@@ -30,7 +32,7 @@ const FormBloque = ({onAdd, bloqueId}) => {
                 estado: 'ACTIVE',
             }))
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [bloqueId]);
 
     const resetForm = () => {
@@ -61,7 +63,7 @@ const FormBloque = ({onAdd, bloqueId}) => {
         const [hours, minutes] = time24.split(':');
         const hoursInt = parseInt(hours, 10);
         const isPM = hoursInt >= 12;
-        const hours12 = hoursInt % 12 || 12; 
+        const hours12 = hoursInt % 12 || 12;
         const amPm = isPM ? 'PM' : 'AM';
         return `${hours12}:${minutes} ${amPm}`;
     };
@@ -76,7 +78,7 @@ const FormBloque = ({onAdd, bloqueId}) => {
                     horaInicial: bloque.horaInicial.slice(0, 5), // toma solo HH:mm
                     horaFinal: bloque.horaFinal.slice(0, 5)      // toma solo HH:mm
                 };
-               
+
                 setFormData(formattedBloque);
             } catch (error) {
                 console.error('Error al obtener el bloque:', error);

@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {  Divider } from "@mui/material";
+import { Divider } from "@mui/material";
 import BandejaSalidaTable from "./Grid/BandejaSalidaTable";
 import ConfirmationModal from "./ConfirmationModal/ConfirmationModal";
 import Carrito from "./Carrito/Carrito";
 import HeaderBandejaSalida from "./Grid/HeaderBandejaSalida";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import useDebounce from "../../../hooks/useDebounce";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import useDebounce from "@/hooks/useDebounce";
 
 // Servicios
-import { fetchBandejaSalidaConFiltros, turnadoDocumento, SALIDA_GRID_CONFIG } from "../../../shared/services/DocumentoService";
-import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
-import { getReporteMovimiento } from "../../../shared/services/MovimientoService";
-import { downloadPdf } from "../../../shared/Util";
+import { fetchBandejaSalidaConFiltros, turnadoDocumento, SALIDA_GRID_CONFIG } from "@/shared/services/DocumentoService";
+import { buildServerFiltersFromGrid } from "@/shared/utils/gridServerFilterUtils";
+import { getReporteMovimiento } from "@/shared/services/MovimientoService";
+import { downloadPdf } from "@/shared/Util";
 
 const BandejaSalida = () => {
- 
+
   // ---- Tabla: datos & estado remoto
   const [rows, setRows] = useState([]);
   const [rowCount, setRowCount] = useState(0);
@@ -126,8 +126,8 @@ const BandejaSalida = () => {
     const personaCarrito = formData?.respEntrega?.id ?? null;
 
     const body = { idList, personaCarrito };
-    
-    if(personaCarrito === null) {
+
+    if (personaCarrito === null) {
       setErrorMessages({
         respEntrega: "El responsable de entrega es requerido",
       });
@@ -164,7 +164,7 @@ const BandejaSalida = () => {
   }, [cartItems, formData, showSnackbar, loadList]);
 
   return (
-  
+
     <>
       {/* Header controla validación, abrir carrito y abrir confirmación */}
       <HeaderBandejaSalida

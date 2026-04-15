@@ -5,14 +5,14 @@ import BlockIcon from "@mui/icons-material/Block";
 import PrintIcon from "@mui/icons-material/Print";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useNavigate } from "react-router-dom";
-import { obtenerAcuseCargado, obtenerOficioCargado } from "../../../../shared/services/RegistroOficiosService";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "shared/Util";
-import TableMovimientos from "components/Table/TableMovimientos";
+import { obtenerAcuseCargado, obtenerOficioCargado } from "@/shared/services/RegistroOficiosService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "@/shared/Util";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 import { useMemo, useCallback } from "react";
-import { dateBetweenOperator } from "components/Table/filtersCustom/operators/dateBetweenOperator";
-import { dateIsSameDayOperator } from "components/Table/filtersCustom/operators/dateIsSameDayOperator";
-import { buildSelectEnumOperator } from "components/Table/filtersCustom/operators/selectEnumOperator";
+import { dateBetweenOperator } from "@/components/Table/filtersCustom/operators/dateBetweenOperator";
+import { dateIsSameDayOperator } from "@/components/Table/filtersCustom/operators/dateIsSameDayOperator";
+import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operators/selectEnumOperator";
 
 const TableBandejaOficios = ({
   rows,

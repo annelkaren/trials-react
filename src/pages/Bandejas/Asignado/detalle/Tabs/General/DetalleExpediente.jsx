@@ -4,12 +4,12 @@ import {
   fetchExpedienteDetalle,
   fetchInfoExpediente,
   updateDetalleExpediente,
-} from "../../../../../../shared/services/CarpetaService";
-import { fetchTipoJuicioByTipoJuicioId } from "../../../../../../shared/services/TipoJuicioService";
+} from "@/shared/services/CarpetaService";
+import { fetchTipoJuicioByTipoJuicioId } from "@/shared/services/TipoJuicioService";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { useItem } from "../../../../../../components/ItemProvider/ItemContext";
-import { isOralSystem, normalizeMateria } from "../../../../../../shared/JuicioResolver";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import { isOralSystem, normalizeMateria } from "@/shared/JuicioResolver";
 
 import DetalleLaboral from "./Detalle/Laboral";
 import DetalleMercantilCivil from "./Detalle/MercantilCivil";
@@ -18,7 +18,7 @@ import DetalleFamiliarOralidad from "./Detalle/FamiliarOralidad";
 import DetallePenal from "./Detalle/Penal";
 import DetallePenalOralidad from "./Detalle/PenalOralidad";
 import DetalleExhorto from "./Detalle/Exhorto";
-import Acciones from "components/Acciones/Acciones";
+import Acciones from "@/components/Acciones/Acciones";
 
 const DetalleExpediente = () => {
   const navigate = useNavigate();

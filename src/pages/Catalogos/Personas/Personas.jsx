@@ -3,17 +3,17 @@ import { Box, Tooltip, Grid, TextField, Typography, Button } from '@mui/material
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchPersonaByCurp, findAll, deletePersonas, GRID_CONFIG } from 'shared/services/PersonasService';
-import ButtonAdd from '../../../components/Button/ButtonAdd';
-import TableMovimientos from '../../../components/Table/TableMovimientos';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import GenericModal from '../../../components/Modal/Modal';
-import { validateCurp } from '../../../components/Caracteres/caracteresEspeciales';
-import ConfirmationModal from '../../../components/Modal/ConfirmationModal';
-import { formatPhoneCelNumbers } from 'shared/Util';
-import { buildSelectEnumOperator } from 'components/Table/filtersCustom/operators/selectEnumOperator';
-import useServerDataGrid from 'hooks/useServerDataGrid';
+import { fetchPersonaByCurp, findAll, deletePersonas, GRID_CONFIG } from "@/shared/services/PersonasService";
+import ButtonAdd from '@/components/Button/ButtonAdd';
+import TableMovimientos from '@/components/Table/TableMovimientos';
+import ConfirmationDialog from '@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import GenericModal from '@/components/Modal/Modal';
+import { validateCurp } from '@/components/Caracteres/caracteresEspeciales';
+import ConfirmationModal from '@/components/Modal/ConfirmationModal';
+import { formatPhoneCelNumbers } from "@/shared/Util";
+import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operators/selectEnumOperator";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const Personas = () => {
   const { rows, rowCount, loading, errorFetch,

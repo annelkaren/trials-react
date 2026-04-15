@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { useState } from "react";
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
 import BandejaEntrada from "./Grid/BandejaEntrada";
 
 const Bandeja = () => {

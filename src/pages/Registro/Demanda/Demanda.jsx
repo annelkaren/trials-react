@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Grid, Button } from '@mui/material';
 
-import { getAllTipoJuicio } from '../../../shared/services/DemandaService';
+import { getAllTipoJuicio } from '@/shared/services/DemandaService';
 import DemandaTable from './Grid/DemandaTable';
-import SearchInput from '../../../components/Search/SearchInput';
+import SearchInput from '@/components/Search/SearchInput';
 import { useNavigate } from 'react-router-dom';
-import { useJuicio } from '../../../components/Breadcrumb/JuicioContext';
-import ErrorBoundary from '../../../components/ErrorBoundary/ErrorBoundary';
+import { useJuicio } from '@/components/Breadcrumb/JuicioContext';
+import ErrorBoundary from '@/components/ErrorBoundary/ErrorBoundary';
 
 export default function Demanda() {
   const navigate = useNavigate();
@@ -80,37 +80,37 @@ export default function Demanda() {
   };
 
   return (
-    <> 
-    <Grid container spacing={2} alignItems="center">
-      <Grid item xs={12} sm={6} md={9} >
-        <Button
-          variant="contained"
-          className="button-close"
-          style={{ marginLeft: '10px' }}
-          onClick={ () => navigate('/api/bandeja/entrada') }
-        >
-          Cerrar
-        </Button>
+    <>
+      <Grid container spacing={2} alignItems="center">
+        <Grid item xs={12} sm={6} md={9} >
+          <Button
+            variant="contained"
+            className="button-close"
+            style={{ marginLeft: '10px' }}
+            onClick={() => navigate('/api/bandeja/entrada')}
+          >
+            Cerrar
+          </Button>
+        </Grid>
+
+        <Grid item xs={12} sm={6} md={3} >
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </Grid>
       </Grid>
 
-      <Grid item xs={12} sm={6} md={3} >
-        <SearchInput
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-      </Grid>
-    </Grid>
-    
-    <Box sx={{ padding: 3 }}>
-      <ErrorBoundary>
-        <DemandaTable
+      <Box sx={{ padding: 3 }}>
+        <ErrorBoundary>
+          <DemandaTable
             datos={datosTabla}
             openMaterias={openMaterias}
             setOpenMaterias={setOpenMaterias}
             onJuicioSeleccionado={handleJuicioSeleccionado}
-        />
-      </ErrorBoundary>
-    </Box>
+          />
+        </ErrorBoundary>
+      </Box>
     </>
   );
 }

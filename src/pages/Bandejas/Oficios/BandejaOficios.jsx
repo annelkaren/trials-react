@@ -1,17 +1,17 @@
 import { useState } from "react";
 import TableBandejaOficios from "./Grid/TableBandejaOficios";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchOficios, cancelOficio, GRID_CONFIG } from "../../../shared/services/DocumentoService";
-import useServerDataGrid from "hooks/useServerDataGrid";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { fetchOficios, cancelOficio, GRID_CONFIG } from "@/shared/services/DocumentoService";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const Bandeja = () => {
   const { rows, rowCount, loading, errorFetch,
-          page, setPage, pageSize, setPageSize,
-          sortModel, setSortModel,
-          filterModel, setFilterModel,
-          q, setQ,
-          loadList, handleRefresh,
+    page, setPage, pageSize, setPageSize,
+    sortModel, setSortModel,
+    filterModel, setFilterModel,
+    q, setQ,
+    loadList, handleRefresh,
   } = useServerDataGrid(fetchOficios, {
     filterMapping: GRID_CONFIG.filterMapping,
     initialSort: [{ field: "fechaEmision", sort: "desc" }],

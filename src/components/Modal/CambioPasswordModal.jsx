@@ -1,4 +1,4 @@
-import  {  useState } from 'react';
+import { useState } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -10,8 +10,8 @@ import {
   InputAdornment,
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { updatePassword } from '../../shared/services/PersonasService';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { updatePassword } from '@/shared/services/PersonasService';
 
 const CambioPasswordModal = ({ open, onClose }) => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -71,30 +71,30 @@ const CambioPasswordModal = ({ open, onClose }) => {
       showSnackbar(alertMessages.join('\n'), "error");
     } else {
 
-        try {
-            const data = { currentPassword, newPassword, confirmPassword  };
-            const response = await updatePassword(data);
+      try {
+        const data = { currentPassword, newPassword, confirmPassword };
+        const response = await updatePassword(data);
 
-            if(response.status === 200){
-                showSnackbar("Contraseña actualizada correctamente.");
-            }else{
-                console.log(response);
-                
-            }
-            
-        } catch (error) {
-           
-            if(error.response.data.message){
-                showSnackbar("Ha ocurrido un error", "error");
-            }else{
-                showSnackbar(error.response.data.message, "error");
-            }
-           
-            console.log(error);
-            
+        if (response.status === 200) {
+          showSnackbar("Contraseña actualizada correctamente.");
+        } else {
+          console.log(response);
+
         }
-        
-        
+
+      } catch (error) {
+
+        if (error.response.data.message) {
+          showSnackbar("Ha ocurrido un error", "error");
+        } else {
+          showSnackbar(error.response.data.message, "error");
+        }
+
+        console.log(error);
+
+      }
+
+
       console.log('Contraseña válida. Procediendo con actualización...');
       handleClose(); // Solo cerramos si todo es válido
     }
@@ -115,7 +115,7 @@ const CambioPasswordModal = ({ open, onClose }) => {
       new: false,
       confirm: false,
     });
-    onClose(); 
+    onClose();
   };
 
   const renderPasswordField = (
@@ -194,11 +194,11 @@ const CambioPasswordModal = ({ open, onClose }) => {
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose}  variant="outlined" className="button-close" style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}>
+        <Button onClick={handleClose} variant="outlined" className="button-close" style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}>
           Cancelar
         </Button>
-        <Button onClick={handleUpdate}  className="button-save"  variant="outlined" style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
-          >
+        <Button onClick={handleUpdate} className="button-save" variant="outlined" style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
+        >
           Actualizar
         </Button>
       </DialogActions>

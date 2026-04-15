@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import {
   Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip, Radio,
-  RadioGroup, FormControlLabel, FormControl } from '@mui/material';
-import PaginationGeneric from '../../../../../components/Pagination/PaginationGeneric';
+  RadioGroup, FormControlLabel, FormControl
+} from '@mui/material';
+import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from 'shared/services/AudienciasService';
-import StyledTableRow from 'shared/css/StylesTablesRows';
-import { downloadPdf } from 'shared/Util';
+import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from "@/shared/services/AudienciasService";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { downloadPdf } from "@/shared/Util";
 
 const TablaDetallesPruebas = ({
   onEdit,
@@ -26,14 +27,14 @@ const TablaDetallesPruebas = ({
       ...prev,
       [rowId]: status,
     }));
-  
+
     try {
       const response = await fetchDesistimientoAdmision(token, rowId, status);  // Llama a la API con el id y estatus
     } catch (error) {
       console.error("Error al llamar a la API:", error);
     }
   };
-  
+
   const handleDownload = async (item) => {
     try {
       const doc = await fetchDocumentoPrueba(token, item.idAudienciaPruebas);

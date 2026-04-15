@@ -5,16 +5,16 @@ import SendIcon from '@mui/icons-material/Send';
 import DriveFolderUploadIcon from '@mui/icons-material/DriveFolderUpload';
 import DoNotDisturbAltIcon from '@mui/icons-material/DoNotDisturbAlt';
 import { useState } from "react";
-import ReturnTurnadoModal from "../../../../components/Modal/ReturnTurnadoModal";
+import ReturnTurnadoModal from "@/components/Modal/ReturnTurnadoModal";
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
-import ModalProrrogaAtencion from "../../../../components/Modal/ModalProrrogaAtencion";
-import { fetchSolicitarProrroga } from "../../../../shared/services/BandejaAsignadosService";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import ModalProrrogaAtencion from "@/components/Modal/ModalProrrogaAtencion";
+import { fetchSolicitarProrroga } from "@/shared/services/BandejaAsignadosService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import PrintIcon from "@mui/icons-material/Print";
-import { downloadPdf, hasRole } from "shared/Util";
-import { getCaratula, getSello, getSelloFromCarpetaId } from "shared/services/DemandaService";
+import { downloadPdf, hasRole } from "@/shared/Util";
+import { getCaratula, getSello, getSelloFromCarpetaId } from "@/shared/services/DemandaService";
 
 const ButtonsAccionRapida = ({
     item,
@@ -111,7 +111,7 @@ const ButtonsAccionRapida = ({
 
     const handleDownloadSello = async (item) => {
         try {
-           
+
             const sello = await getSelloFromCarpetaId(item.carpetaId, item.tipoEntrada);
             downloadPdf(sello, 'sello.pdf');
         } catch (error) {

@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
-const base = process.env.REACT_APP_TRIALS_API_URL;
+const base = import.meta.env.REACT_APP_TRIALS_API_URL;
 
 // Base común: gridFilterMapping del DataGrid
 const FILTER_MAPPING = {
@@ -36,7 +36,7 @@ export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters
 
 export const fetchOficialiasById = async (id) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
 
     });
     return response.data;
@@ -50,7 +50,7 @@ export const fetchOficialiasById = async (id) => {
 export const addOficialia = async (nuevaOficialia) => {
   try {
 
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, nuevaOficialia, {
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, nuevaOficialia, {
     });
 
     return response.data; // Devuelve la respuesta al agregar un juzgado
@@ -63,7 +63,7 @@ export const addOficialia = async (nuevaOficialia) => {
 // Función para actualizar una oficialia
 export const updateOficialia = async (oficialia) => {
   try {
-    const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, oficialia, {
+    const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias`, oficialia, {
     });
     return response.data; // Devuelve la respuesta de la API
   } catch (error) {
@@ -75,7 +75,7 @@ export const updateOficialia = async (oficialia) => {
 // Función para eliminar una oficialia
 export const deleteOficialia = async (id) => {
   try {
-    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
+    const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/oficialias/${id}`, {
     });
 
     return response.data; // Devuelve información sobre la eliminación

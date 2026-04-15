@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import Acciones from "../../../../components/Acciones/Acciones";
-import DigitalizarDemanda from "../../RegistrosAntiguos/DigitalizarDemanda";
-import { fetchInstitucionesAutoComplete } from "../../../../shared/services/institucionService";
-import { fetchJuzgadosAutocomplete } from "../../../../shared/services/JuzgadosService";
-import { createExhortoSalida } from "../../../../shared/services/DocumentoService";
-import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import Acciones from "@/components/Acciones/Acciones";
+import DigitalizarDemanda from "@/pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
+import { fetchInstitucionesAutoComplete } from "@/shared/services/institucionService";
+import { fetchJuzgadosAutocomplete } from "@/shared/services/JuzgadosService";
+import { createExhortoSalida } from "@/shared/services/DocumentoService";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 
 
 function FormularioExhortoSalida() {
@@ -66,7 +66,7 @@ function FormularioExhortoSalida() {
   }, []);
 
   const loadDestino = async () => {
-   
+
     try {
       const [juzgados, instituciones] = await Promise.all([
         fetchJuzgadosAutocomplete(),
@@ -77,7 +77,7 @@ function FormularioExhortoSalida() {
         ...juzgado,
         tipo: "juzgado",
       }));
-  
+
       const institucionesConTipo = instituciones.content.map((institucion) => ({
         ...institucion,
         tipo: "institucion",
@@ -135,7 +135,7 @@ function FormularioExhortoSalida() {
   //Guardar exhorto de salida
   const handleConfirm = async () => {
     try {
-     
+
       const nuevoDocumento = {
         carpetaId: item.carpetaId,
         destino: formData.destino,
@@ -162,10 +162,10 @@ function FormularioExhortoSalida() {
       setModalOpen(false);
     }
   };
-  
+
   //VERIFICAR SI AUN SE USA SWEETALERT:
   const handleSubmit = async () => {
-  
+
   };
 
   const handleClose = async () => {
@@ -199,149 +199,149 @@ function FormularioExhortoSalida() {
 
   return (
     <form onSubmit={handleSubmit}>
-    {loading ? <p>Cargando ... </p> : (
-      <Grid container>
-        <Acciones accion1={handleSaveButton} accion2={handleClose} />
+      {loading ? <p>Cargando ... </p> : (
+        <Grid container>
+          <Acciones accion1={handleSaveButton} accion2={handleClose} />
 
-        <Grid>
-          <Box sx={{ p: 3, mx: "auto" }}>
-            <Grid container spacing={8}>
-              <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Numero de expediente"} >
-                <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-                  {"Número de expediente:"}
-                </Typography>
-                <Typography>{formData.numeroExpediente || ""}</Typography>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Anio"}>
-                <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-                  {"Año:"}
-                </Typography>
-                <Typography>{formData.year || ""}</Typography>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Juzgado"}>
-                <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-                  {"Juzgado:"}
-                </Typography>
-                <Typography>{formData.juzgado || ""}</Typography>
-              </Grid>
+          <Grid>
+            <Box sx={{ p: 3, mx: "auto" }}>
+              <Grid container spacing={8}>
+                <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Numero de expediente"} >
+                  <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+                    {"Número de expediente:"}
+                  </Typography>
+                  <Typography>{formData.numeroExpediente || ""}</Typography>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Anio"}>
+                  <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+                    {"Año:"}
+                  </Typography>
+                  <Typography>{formData.year || ""}</Typography>
+                </Grid>
+                <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Juzgado"}>
+                  <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+                    {"Juzgado:"}
+                  </Typography>
+                  <Typography>{formData.juzgado || ""}</Typography>
+                </Grid>
 
-              <Grid item xs={12} sm={6} md={8}>
-              <Autocomplete
-                options={[...destino].filter(
-                  (option, index, self) =>
-                    index === self.findIndex(
-                      (o) => o.id === option.id && o.tipo === option.tipo
-                    )
-                )}
-                getOptionLabel={(option) => `${option.nombre} (${option.tipo})`}
-                value={
-                  destino.find(
-                    (dest) =>
-                      dest.nombre === formData.destino &&
-                      dest.tipo === formData.tipoDestino
-                  ) || null
-                }
-                onChange={(event, newValue) => {
-                  handleChange({
-                    target: {
-                      name: "destino",
-                      value: newValue ? newValue.nombre : "",
-                    },
-                  });
-                  handleChange({
-                    target: {
-                      name: "tipoDestino",
-                      value: newValue ? newValue.tipo : "",
-                    },
-                  });
-                }}
-                filterOptions={(options, state) => {
-                  const filtered = options.filter((option) =>
-                    option.nombre.toLowerCase().includes(state.inputValue.toLowerCase())
-                  );
-                  return filtered;
-                }}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label="Seleccione un destino"
-                    variant="outlined"
-                    error={!!errors.destino}
-                    helperText={errors.destino}
+                <Grid item xs={12} sm={6} md={8}>
+                  <Autocomplete
+                    options={[...destino].filter(
+                      (option, index, self) =>
+                        index === self.findIndex(
+                          (o) => o.id === option.id && o.tipo === option.tipo
+                        )
+                    )}
+                    getOptionLabel={(option) => `${option.nombre} (${option.tipo})`}
+                    value={
+                      destino.find(
+                        (dest) =>
+                          dest.nombre === formData.destino &&
+                          dest.tipo === formData.tipoDestino
+                      ) || null
+                    }
+                    onChange={(event, newValue) => {
+                      handleChange({
+                        target: {
+                          name: "destino",
+                          value: newValue ? newValue.nombre : "",
+                        },
+                      });
+                      handleChange({
+                        target: {
+                          name: "tipoDestino",
+                          value: newValue ? newValue.tipo : "",
+                        },
+                      });
+                    }}
+                    filterOptions={(options, state) => {
+                      const filtered = options.filter((option) =>
+                        option.nombre.toLowerCase().includes(state.inputValue.toLowerCase())
+                      );
+                      return filtered;
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Seleccione un destino"
+                        variant="outlined"
+                        error={!!errors.destino}
+                        helperText={errors.destino}
+                      />
+                    )}
                   />
-                )}
-              />
-              </Grid>
+                </Grid>
 
-              <Grid item xs={12} sm={6} md={4}>
-                <TextField
-                  name="fechaEntrega"
-                  label="Fecha de entrega"
-                  type="date"
-                  variant="outlined"
-                  fullWidth
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                  value={formData.fechaEntrega}
-                  onChange={handleChange}
-                  error={!!errors.fechaEntrega}
-                  helperText={errors.fechaEntrega}
-                />
-              </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                  <TextField
+                    name="fechaEntrega"
+                    label="Fecha de entrega"
+                    type="date"
+                    variant="outlined"
+                    fullWidth
+                    InputLabelProps={{
+                      shrink: true,
+                    }}
+                    value={formData.fechaEntrega}
+                    onChange={handleChange}
+                    error={!!errors.fechaEntrega}
+                    helperText={errors.fechaEntrega}
+                  />
+                </Grid>
 
-              <Grid item xs={12} sm={12} md={8}>
-                <TextField
-                  name="tramite"
-                  label="Trámite"
-                  variant="outlined"
-                  fullWidth
-                  value={formData.tramite || ""}
-                  onChange={handleChange}
-                  error={!!errors.tramite}
-                  helperText={errors.tramite}
-                />
-              </Grid>
+                <Grid item xs={12} sm={12} md={8}>
+                  <TextField
+                    name="tramite"
+                    label="Trámite"
+                    variant="outlined"
+                    fullWidth
+                    value={formData.tramite || ""}
+                    onChange={handleChange}
+                    error={!!errors.tramite}
+                    helperText={errors.tramite}
+                  />
+                </Grid>
 
-              <Grid item xs={12} sm={6} md={4}>
-                <TextField
-                  name="fechaDevolucion"
-                  label="Fecha de devolución"
-                  type="date"
-                  variant="outlined"
-                  fullWidth
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                  value={formData.fechaDevolucion}
-                  onChange={handleChange}
-                />
-              </Grid>
+                <Grid item xs={12} sm={6} md={4}>
+                  <TextField
+                    name="fechaDevolucion"
+                    label="Fecha de devolución"
+                    type="date"
+                    variant="outlined"
+                    fullWidth
+                    InputLabelProps={{
+                      shrink: true,
+                    }}
+                    value={formData.fechaDevolucion}
+                    onChange={handleChange}
+                  />
+                </Grid>
 
-              <Grid item xs={12} sm={12} md={8}>
-                <TextField
-                  name="observaciones"
-                  label="Observaciones"
-                  variant="outlined"
-                  fullWidth
-                  multiline
-                  rows={3}
-                  value={formData.observaciones || ""}
-                  onChange={handleChange}
-                />
-              </Grid>
+                <Grid item xs={12} sm={12} md={8}>
+                  <TextField
+                    name="observaciones"
+                    label="Observaciones"
+                    variant="outlined"
+                    fullWidth
+                    multiline
+                    rows={3}
+                    value={formData.observaciones || ""}
+                    onChange={handleChange}
+                  />
+                </Grid>
 
-              <Grid item xs={12} sm={12} md={12}>
-                <Typography sx={{ fontWeight: "bold", mb: 1 }}>
-                  {"Archivo:"}
-                </Typography>
-                <DigitalizarDemanda onFileSelect={handleFileSelect} />
+                <Grid item xs={12} sm={12} md={12}>
+                  <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+                    {"Archivo:"}
+                  </Typography>
+                  <DigitalizarDemanda onFileSelect={handleFileSelect} />
+                </Grid>
               </Grid>
-            </Grid>
-          </Box>
+            </Box>
+          </Grid>
         </Grid>
-      </Grid>
-    )}
+      )}
       <ConfirmationModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -362,8 +362,8 @@ function FormularioExhortoSalida() {
         message="Se perderan los datos del exhorto de salida"
         confirmationButton="Sí, salir"
         closeButton="No, cancelar"
-      />    
-    
+      />
+
     </form>
   );
 }

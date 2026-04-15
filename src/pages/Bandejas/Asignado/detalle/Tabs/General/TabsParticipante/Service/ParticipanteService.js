@@ -1,6 +1,6 @@
 import axios from "../../../../../../../../api/axiosConfig";
 
-const urlParticipante = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle/create";
+const urlParticipante = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle/create";
 
 export const addNewParticipant = async (formData) => {
     
@@ -13,7 +13,7 @@ export const addNewParticipant = async (formData) => {
   }
 }
 
-const urlGetParticipanteById = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle";
+const urlGetParticipanteById = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle";
 
 export const getParticipanteById = async (id) => {
     try {
@@ -26,7 +26,7 @@ export const getParticipanteById = async (id) => {
   }
 }
 
-const urlUpdateParticipante = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle";
+const urlUpdateParticipante = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle";
 
 export const updateParticipante = async (id, formData) => {
     try {

@@ -1,9 +1,9 @@
 import { Alert, Autocomplete, Box, Divider, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { getJuecesByJuzgado } from "../../../../../../shared/services/DemandaService";
-import { useAnexos } from "../../../../../../hooks/useAnexos";
+import { getJuecesByJuzgado } from "@/shared/services/DemandaService";
+import { useAnexos } from "@/hooks/useAnexos";
 
-import Anexo from "../../RegistrosDemanda/Anexo";
+import Anexo from "@/pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
 
 export default function General({
     formData,
@@ -15,7 +15,7 @@ export default function General({
     materiaId,
     materia
 }) {
-   
+
 
     const [jueces, setJueces] = useState([]);
 

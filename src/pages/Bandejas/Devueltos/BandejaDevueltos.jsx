@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { fetchListBandejaDevueltos } from "shared/services/BandejaDevueltosService";
+import { fetchListBandejaDevueltos } from "@/shared/services/BandejaDevueltosService";
 import { Box } from "@mui/material";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import SearchInput from "../../../components/Search/SearchInput";
+import RefreshButton from "@/components/Button/RefreshButton";
+import SearchInput from "@/components/Search/SearchInput";
 import BandejaDevueltosTable from "./BandejaDevueltosTable";
 
 const BandejaDevueltos = () => {
     const [bandejaDevueltos, setBandejaDevueltos] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
-   
+
     const [rowsPerPage, setRowsPerPage] = useState(25);
     const [pageable, setPageable] = useState([]);
     const [page, setPage] = useState(0);
@@ -19,7 +19,7 @@ const BandejaDevueltos = () => {
 
     const loadBandejaDevueltos = async () => {
         try {
-            
+
             const response = await fetchListBandejaDevueltos(page, rowsPerPage, '', searchQuery);
             setBandejaDevueltos(response.content);
             setPageable(response.page);
@@ -63,7 +63,7 @@ const BandejaDevueltos = () => {
                 setPage={setPage}
                 rowsPerPage={rowsPerPage}
                 setRowsPerPage={setRowsPerPage}
-                handleRefresh={handleRefresh}    
+                handleRefresh={handleRefresh}
             />
 
         </Box>

@@ -1,4 +1,4 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 export const fetchCatalogo = async (catalogo) => {
     try {
@@ -45,7 +45,7 @@ export const fetchCatalogo = async (catalogo) => {
                 throw new Error(`Catálogo desconocido: ${catalogo}`);
         }
 
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + url, { });
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + url, { });
 
         return response.data;
     } catch (error) {

@@ -4,8 +4,8 @@ import {
     Button, TextField, Select, MenuItem, FormControl,
     InputLabel, Table, TableBody, TableCell, TableHead, TableRow
 } from '@mui/material';
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { fetchValidarProrroga } from 'shared/services/ProrrogasService';
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { fetchValidarProrroga } from "@/shared/services/ProrrogasService";
 
 
 const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
@@ -32,7 +32,7 @@ const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
         }));
 
         try {
-           
+
             const response = await fetchValidarProrroga(payload);
 
             if (response.status === 200) {
@@ -47,9 +47,9 @@ const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
             }
         }
         finally {
-           onClose();
-           setEstado("");
-           setFechaAutorizacion("");
+            onClose();
+            setEstado("");
+            setFechaAutorizacion("");
         }
     };
 

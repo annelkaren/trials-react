@@ -1,8 +1,8 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { Box, CircularProgress, Stack, Paper } from "@mui/material";
-import { fetchIndicadores } from '../../../../shared/services/DocumentoService';
+import { fetchIndicadores } from '@/shared/services/DocumentoService';
 import { styled } from '@mui/material/styles';
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 // Estilo personalizado para los indicadores
 const Item = styled(Paper)(({ theme }) => ({

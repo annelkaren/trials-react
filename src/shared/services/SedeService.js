@@ -1,6 +1,6 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
-const base = process.env.REACT_APP_TRIALS_API_URL;
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
+const base = import.meta.env.REACT_APP_TRIALS_API_URL;
 
 // Base común: gridFilterMapping del DataGrid (keys = field de columnas)
 const FILTER_MAPPING = {
@@ -35,7 +35,7 @@ export const create = async (data, photo) => {
         formData.append('sede', JSON.stringify(data));
         formData.append('photo', photo);
 
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
+        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
 
         });
 
@@ -53,7 +53,7 @@ export const update = async (data, photo) => {
         formData.append('sede', JSON.stringify(data));
         formData.append('photo', photo);
 
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
+        const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
         });
         return response.data;
     } catch (error) {
@@ -64,7 +64,7 @@ export const update = async (data, photo) => {
 
 export const remove = async (id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`, {
+        const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`, {
 
         });
 
@@ -77,7 +77,7 @@ export const remove = async (id) => {
 
 export const fetchById = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`, {
 
         });
         return response.data;
@@ -89,7 +89,7 @@ export const fetchById = async (id) => {
 
 export const fetchSedesDomicilio = async (page = 0, size = 25, sort = '') => {
     try {
-        const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/sedes/domicilios`, {
+        const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/sedes/domicilios`, {
             params: {
                 page,
                 size,

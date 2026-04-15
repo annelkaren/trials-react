@@ -4,20 +4,20 @@ import {
 } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import RefreshButton from "../../../../../components/Button/RefreshButton";
+import RefreshButton from "@/components/Button/RefreshButton";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import DoNotDisturbAltIcon from "@mui/icons-material/DoNotDisturbAlt";
-import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
-import { fetchDocumentosAndPiezas } from "../../../../../shared/services/CarpetaService";
-import { getDocumento } from "../../../../../shared/services/BandejaService";
-import { obtenerOficioCargado } from "../../../../../shared/services/RegistroOficiosService";
+import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
+import { fetchDocumentosAndPiezas } from "@/shared/services/CarpetaService";
+import { getDocumento } from "@/shared/services/BandejaService";
+import { obtenerOficioCargado } from "@/shared/services/RegistroOficiosService";
 
-import ModalPieza from "../../../../../components/ModalPieza/ModalPieza";
-import { useItem } from "../../../../../components/ItemProvider/ItemContext";
-import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
-import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "../../../../../shared/Util";
+import ModalPieza from "@/components/ModalPieza/ModalPieza";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "@/shared/Util";
 
 const Documentos = ({ isConsulta }) => {
     const [tipoDocumentoSelected, setTipoDocumentoSelected] = useState('ALL');

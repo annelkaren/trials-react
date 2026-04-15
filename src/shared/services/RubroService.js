@@ -1,6 +1,6 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
-const url = process.env.REACT_APP_TRIALS_API_URL + `/api/core/rubro`;
+const url = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/rubro`;
 
   export const fetchRubrosByProcedimiento = async (procedimientoId) => {
     try {

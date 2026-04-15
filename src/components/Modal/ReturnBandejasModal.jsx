@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchDevolverABandeja } from '../../shared/services/BandejaDevueltosService';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { fetchDevolverABandeja } from '@/shared/services/BandejaDevueltosService';
 const style = {
     position: 'absolute',
     top: '50%',
@@ -26,9 +26,9 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
     const [error, setError] = useState(null);
     const { showSnackbar } = useSnackbar();
     const destinos = [
-    { id: 1, nombre: "Bandeja de entrada", estado:"CAPTURA" },    
-    { id: 2, nombre: "Digitalización", estado: "CAPTURA" },
-    { id: 3, nombre: "Bandeja de salida", estado:"SALIDA" }]
+        { id: 1, nombre: "Bandeja de entrada", estado: "CAPTURA" },
+        { id: 2, nombre: "Digitalización", estado: "CAPTURA" },
+        { id: 3, nombre: "Bandeja de salida", estado: "SALIDA" }]
 
 
     const documentoId = expediente?.documentoId;
@@ -46,7 +46,7 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
         try {
             const motivoFinal = motivoPersonalizado;
             const estado = destinos.find(d => d.nombre === destino).estado
-          
+
             const data = {
                 carpetaId: carpetaId,
                 documentoId: documentoId,
@@ -54,7 +54,7 @@ const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, hand
                 estado: estado
             }
 
-         
+
             await fetchDevolverABandeja(data);
 
             handleSave(motivoFinal);

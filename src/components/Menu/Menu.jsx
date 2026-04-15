@@ -3,11 +3,11 @@ import React, { useState } from 'react';
 import { List, ListItemText, ListItemIcon, ListItemButton, Collapse, Box } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { ExpandLess, ExpandMore } from '@mui/icons-material';
-import useMenuItems from '../../hooks/Menu/useMenuItems';
+import useMenuItems from '@/hooks/Menu/useMenuItems';
 import Progress from '../Progress/Progress';
 import InicioMenuItem from './InicioMenuItem';
-import logoPJ from '../../assets/images/logo.png';
-import logoPJDorado from '../../assets/images/logo_dorado.png';
+import logoPJ from '@/assets/images/logo.png';
+import logoPJDorado from '@/assets/images/logo_dorado.png';
 
 // ICONOS
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
@@ -17,7 +17,7 @@ import CachedIcon from '@mui/icons-material/Cached';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import OutboxIcon from '@mui/icons-material/Outbox';
 import { useTheme } from '@mui/material/styles';
-import { useColorMode } from 'shared/ThemeContext';
+import { useColorMode } from "@/shared/ThemeContext";
 
 const Menu = () => {
   const { items, cargando } = useMenuItems();
@@ -65,18 +65,18 @@ const Menu = () => {
                       '&:hover': {
                         backgroundColor: mode === 'light' ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.08)',
                         '& .MuiListItemIcon-root, & .MuiListItemText-primary': {
-                            color: theme.palette.primary.main
+                          color: theme.palette.primary.main
                         }
                       },
                     }}
                   >
                     <ListItemIcon sx={{ color: theme.palette.primary.main }}>
-                        {iconMapping[section.name] || <CachedIcon />}
+                      {iconMapping[section.name] || <CachedIcon />}
                     </ListItemIcon>
                     <ListItemText primary={section.displayName || section.name} primaryTypographyProps={{ fontWeight: 600 }} />
-                    {expandedSection === section.name ? 
-                        <ExpandLess sx={{ color: theme.palette.primary.main }} /> : 
-                        <ExpandMore sx={{ color: theme.palette.text.secondary }} />
+                    {expandedSection === section.name ?
+                      <ExpandLess sx={{ color: theme.palette.primary.main }} /> :
+                      <ExpandMore sx={{ color: theme.palette.text.secondary }} />
                     }
                   </ListItemButton>
                   <Collapse in={expandedSection === section.name} timeout="auto" unmountOnExit>

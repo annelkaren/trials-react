@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import TableMovimientos from '../../../../components/Table/TableMovimientos';
-import { fetchHistorialArchivoJudicial, HISTORICO_ARCHIVO_GRID_CONFIG } from 'shared/services/CarpetaService';
-import useServerDataGrid from 'hooks/useServerDataGrid';
+import TableMovimientos from '@/components/Table/TableMovimientos';
+import { fetchHistorialArchivoJudicial, HISTORICO_ARCHIVO_GRID_CONFIG } from "@/shared/services/CarpetaService";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const estadoCarpetaLabel = (estado) => {
     const map = {

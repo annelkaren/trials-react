@@ -8,8 +8,8 @@ import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
 import TablaActores from './Tables/TablaActoresAudiencias';
 import InfoIcon from "@mui/icons-material/Info";
 import { useLocation, useNavigate } from "react-router-dom";
-import Acciones from "components/Acciones/Acciones";
-import { fetchParticipantesAudiencia } from "shared/services/AudienciasService";
+import Acciones from "@/components/Acciones/Acciones";
+import { fetchParticipantesAudiencia } from "@/shared/services/AudienciasService";
 
 const Asistencia = ({ item, isConsulta, isMercantilOral }) => {
   const location = useLocation();

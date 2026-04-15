@@ -4,10 +4,10 @@ import {
   FormControl, Typography, Grid, Box, InputLabel, Checkbox,
   FormControlLabel
 } from "@mui/material";
-import AnexosPreview from "components/Anexos/AnexosPreview";
-import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
-import DigitalizarDemanda from "pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
-import { useAnexos } from "hooks/useAnexos";
+import AnexosPreview from "@/components/Anexos/AnexosPreview";
+import Anexo from "@/pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
+import DigitalizarDemanda from "@/pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
+import { useAnexos } from "@/hooks/useAnexos";
 
 export default function FormPromocion({
   carpeta,

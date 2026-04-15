@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import TableMovimientos from "../../../components/Table/TableMovimientos";
-import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion, GRID_CONFIG } from "../../../shared/services/PromocionService";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import { fetchBandejaPromocionesPendientes, migrarExpedientePromocion, GRID_CONFIG } from "@/shared/services/PromocionService";
 import { Tooltip } from "@mui/material";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import ImportExportIcon from '@mui/icons-material/ImportExport';
-import useServerDataGrid from "../../../hooks/useServerDataGrid";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const PromocionSinExpedienteTable = () => {
   const { showSnackbar } = useSnackbar();

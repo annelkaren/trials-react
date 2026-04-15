@@ -1,5 +1,5 @@
-import axios from "api/axiosConfig";
-const urlExhorto = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/exhorto";
+import axios from "@/api/axiosConfig";
+const urlExhorto = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/exhorto";
 
 export const sendExhorto = async (formData) => {
     

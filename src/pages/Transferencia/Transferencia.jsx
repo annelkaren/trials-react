@@ -1,29 +1,29 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Typography } from "@mui/material";
 import FormTransferencia from './Form/FormTransferencia';
-import Acciones from '../../components/Acciones/Acciones';
-import ConfirmationModal from '../../components/Modal/ConfirmationModal';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { validateFields } from '../../components/Alert/ValidationRequired/validationRequired';
-import { fetchPersonalTurnado } from 'shared/services/PersonasService';
-import { fetchTransferencia,downloadTransferencia, updateTransferencia } from 'shared/services/TransferenciaService';
+import Acciones from '@/components/Acciones/Acciones';
+import ConfirmationModal from '@/components/Modal/ConfirmationModal';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
+import { fetchPersonalTurnado } from "@/shared/services/PersonasService";
+import { fetchTransferencia, downloadTransferencia, updateTransferencia } from "@/shared/services/TransferenciaService";
 import { useNavigate } from "react-router-dom";
 
-const Transferencia = () =>{
-   
+const Transferencia = () => {
+
     const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
     const [modalOpen, setModalOpen] = useState([]);
     const [transferencia, setTransferencia] = useState({
-        id:'',
-        personaEntregaId:'',
-        personaEntrega:'',
-        personaEntregaPuesto:'',
-        personaRecibeId:'',
+        id: '',
+        personaEntregaId: '',
+        personaEntrega: '',
+        personaEntregaPuesto: '',
+        personaRecibeId: '',
         personaRecibe: '',
-        personaRecibePuesto:'',
+        personaRecibePuesto: '',
         fechaTransferencia: null,
         totalExpedientes: 0,
         expedientes: [],
@@ -33,50 +33,50 @@ const Transferencia = () =>{
     });
 
     const loadRegistroTransferencia = async () => {
-      
-        try{
+
+        try {
             const response = await fetchTransferencia();
             setTransferencia(response);
-        }catch(error){
+        } catch (error) {
             console.error(error);
         }
     }
 
     const fetchUpdateJuzgado = async (data) => {
-        try{
+        try {
             const response = await updateTransferencia(data, transferencia.id);
             setTransferencia(response);
             getReporte(response.uuid);
-        }catch(error){
+        } catch (error) {
             console.error(error);
         }
     }
 
-    const getReporte = async (uuid) =>{
-      
-        try{
-            const response = downloadTransferencia(uuid); 
+    const getReporte = async (uuid) => {
+
+        try {
+            const response = downloadTransferencia(uuid);
 
             var blob = new Blob([response], { type: "application/pdf" });
             let link = document.createElement("a");
-            
+
             link.href = window.URL.createObjectURL(blob);
             link.target = "ListaTransferencia.pdf";
             link.click();
-        }catch (error) {
+        } catch (error) {
             showSnackbar("No se pudo descargar la lista de transferencia", "error");
         }
     }
 
 
-    const handleCancel = () =>{
+    const handleCancel = () => {
         navigate('/api/bandeja/asignados');
     };
 
     const handleOk = () => {
         const rules = {
-            personaRecibeId: {required: true},
-            observaciones: {required: true}
+            personaRecibeId: { required: true },
+            observaciones: { required: true }
         }
 
         const errors = validateFields(transferencia, rules, showSnackbar);
@@ -91,7 +91,7 @@ const Transferencia = () =>{
         setModalOpen(true);
     }
 
-    const handleConfirm = () =>{
+    const handleConfirm = () => {
         const data = {
             personaEntregaId: transferencia.personaEntregaId,
             personaRecibeId: transferencia.personaRecibeId,
@@ -102,14 +102,14 @@ const Transferencia = () =>{
         fetchUpdateJuzgado(data);
     }
 
- 
-    useEffect(()=>{
+
+    useEffect(() => {
         const loadPersonalJuzgado = async () => {
-            try{
+            try {
                 const response = await fetchPersonalTurnado();
                 setPersonalTurnadoOptions(response);
-            }catch(error){
-                setErrors((prevData)=>({
+            } catch (error) {
+                setErrors((prevData) => ({
                     ...prevData,
                     personal: 'Error al obtener el personal del Juzgado'
                 }));
@@ -120,10 +120,10 @@ const Transferencia = () =>{
 
         loadPersonalJuzgado();
         loadRegistroTransferencia();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    },[])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
-    return(
+    return (
         <div>
             <ConfirmationModal
                 open={modalOpen}
@@ -136,23 +136,23 @@ const Transferencia = () =>{
             />
 
             {/* Botón de cerrar */}
-            <Acciones accion1={handleOk}  accion2={handleCancel} isDisabled={transferencia.id===null || transferencia.id ===''}/>
+            <Acciones accion1={handleOk} accion2={handleCancel} isDisabled={transferencia.id === null || transferencia.id === ''} />
 
-            {transferencia.id!==null && transferencia.id !=='' && 
-                <FormTransferencia 
-                personalTurnadoOptions = {personalTurnadoOptions}  
-                transferencia = {transferencia}
-                setTransferencia = {setTransferencia}
-                errors={errors}
-                isDisabled={transferencia.id===null || transferencia.id ===''}
+            {transferencia.id !== null && transferencia.id !== '' &&
+                <FormTransferencia
+                    personalTurnadoOptions={personalTurnadoOptions}
+                    transferencia={transferencia}
+                    setTransferencia={setTransferencia}
+                    errors={errors}
+                    isDisabled={transferencia.id === null || transferencia.id === ''}
                 />
             }
-            { (transferencia.id===null || transferencia.id === '') &&
+            {(transferencia.id === null || transferencia.id === '') &&
                 <Typography>No hay transferencias pendientes </Typography>
             }
         </div>
-        
-        
+
+
     );
 
 }

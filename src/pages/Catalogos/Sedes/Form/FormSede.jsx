@@ -9,15 +9,15 @@ import {
     Card,
     Paper
 } from '@mui/material';
-import { create, fetchById, update } from 'shared/services/SedeService';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+import { create, fetchById, update } from "@/shared/services/SedeService";
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { fetchEstados, fetchMunicipiosByEstadoId } from 'shared/services/EstadosService';
-import { fetchDistritos } from 'shared/services/DistritosService';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import Acciones from '../../../../components/Acciones/Acciones';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import { formatPhoneCelNumbers } from 'shared/Util';
+import { fetchEstados, fetchMunicipiosByEstadoId } from "@/shared/services/EstadosService";
+import { fetchDistritos } from "@/shared/services/DistritosService";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import Acciones from '@/components/Acciones/Acciones';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
+import { formatPhoneCelNumbers } from "@/shared/Util";
 import LaunchIcon from '@mui/icons-material/Launch';
 const FormSede = ({ onAdd, sedeId }) => {
     const fileInputRef = useRef(null);
@@ -339,7 +339,7 @@ const FormSede = ({ onAdd, sedeId }) => {
     return (
         <form>
             <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
-            <Paper sx={{ width: '100%', p:2, mt: 4 }}>
+            <Paper sx={{ width: '100%', p: 2, mt: 4 }}>
                 <Breadcrumbs mode="title" className="title2" />
                 <Grid container spacing={2} sx={{ marginTop: 1 }}>
                     <Grid item xs={12} sm={6} md={4}>
@@ -510,7 +510,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                     <Grid item xs={12} sm={6} md={4}>
                         <TextField
                             name="telefono"
-                            inputProps={{ maxLength: 14,  }}
+                            inputProps={{ maxLength: 14, }}
                             label="Teléfono (Opcional)"
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
@@ -660,7 +660,7 @@ const FormSede = ({ onAdd, sedeId }) => {
 }
     ;
 
-export default FormSede; 
+export default FormSede;
 
 
 

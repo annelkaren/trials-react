@@ -3,9 +3,9 @@ import {
     TableHead, TableRow,
     Tooltip
 } from '@mui/material';
-import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
-import text from '../../../../assets/Glosario';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
+import text from '@/assets/Glosario';
+import StyledTableRow from '@/shared/css/StylesTablesRows';
 import DoNotDisturbAltSharpIcon from '@mui/icons-material/DoNotDisturbAltSharp';
 import SendSharpIcon from '@mui/icons-material/SendSharp';
 

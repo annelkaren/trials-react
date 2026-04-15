@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
-import keycloakConf from '../../api/keycloakConf';
+import keycloakConf from '@/api/keycloakConf';
 import ErrorBoundary from '../ErrorBoundary/ErrorBoundary';
 
 const ProtectedRoute = ({ children, requiredRoles = [] }) => {

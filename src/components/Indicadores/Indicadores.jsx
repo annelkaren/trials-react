@@ -1,11 +1,11 @@
-import { useEffect, useState, forwardRef, useImperativeHandle  } from 'react';
-import { fetchIndicadores } from '../../shared/services/DocumentoService';
+import { useEffect, useState, forwardRef, useImperativeHandle } from 'react';
+import { fetchIndicadores } from '@/shared/services/DocumentoService';
 import { Box, Paper, CircularProgress, Grid, Stack } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 const Item = styled(Paper)(({ theme }) => ({
     display: 'flex',
-    flexDirection: 'column', 
+    flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: theme.palette.background.paper,
@@ -48,10 +48,10 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
     };
 
     // Exponer la función loadIndicadores al componente padre
-    useImperativeHandle(ref, () => ({  loadIndicadores }));
+    useImperativeHandle(ref, () => ({ loadIndicadores }));
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => {  loadIndicadores();}, []);
+    useEffect(() => { loadIndicadores(); }, []);
 
     if (!indicadores) {
         return (
@@ -67,19 +67,19 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
                 <Stack direction="row" spacing={2} justifyContent="center">
                     <Item>
                         <div>Pendientes de<br />RECEPCIÓN</div>
-                        <div style={{ fontSize: '18px', color:"#d30000" }}>{indicadores.indicador1}</div>
+                        <div style={{ fontSize: '18px', color: "#d30000" }}>{indicadores.indicador1}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HOY</div>
-                        <div style={{ fontSize: '18px', color:"#CDA052" }}>{indicadores.indicador2}</div>
+                        <div style={{ fontSize: '18px', color: "#CDA052" }}>{indicadores.indicador2}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />AYER</div>
-                        <div style={{ fontSize: '18px', color:"#CDA052" }}>{indicadores.indicador3}</div>
+                        <div style={{ fontSize: '18px', color: "#CDA052" }}>{indicadores.indicador3}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HACE 3 DÍAS</div>
-                        <div style={{ fontSize: '18px', color:"#666666" }}>{indicadores.indicador4}</div>
+                        <div style={{ fontSize: '18px', color: "#666666" }}>{indicadores.indicador4}</div>
                     </Item>
                 </Stack>
             </Grid>

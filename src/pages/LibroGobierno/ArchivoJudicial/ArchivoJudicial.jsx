@@ -3,12 +3,12 @@ import {
   Box, Button, Radio, RadioGroup, FormControlLabel,
   TextField, Divider, Grid, Paper, Checkbox, FormHelperText, Tooltip
 } from "@mui/material";
-import { fetchCarpetaActorDemandado, changeEstadoCarpeta, fetchCarpetaByExpedienteAndEstado, devolverArchivoJudicial } from "../../../shared/services/CarpetaService";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import { fetchCarpetaActorDemandado, changeEstadoCarpeta, fetchCarpetaByExpedienteAndEstado, devolverArchivoJudicial } from "@/shared/services/CarpetaService";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import { useNavigate } from "react-router-dom";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import keycloakConf from "../../../api/keycloakConf";
-import TableMovimientos from "components/Table/TableMovimientos";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import keycloakConf from "@/api/keycloakConf";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 import ArchiveIcon from '@mui/icons-material/Archive';
 import UnarchiveIcon from '@mui/icons-material/Unarchive';
 

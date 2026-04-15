@@ -1,7 +1,7 @@
 import { Autocomplete, Button, Grid, TextField } from "@mui/material";
-import { fetchInstitucionesAutoComplete } from "../../../../../shared/services/institucionService";
-import FormInstitucion from "../../../../Catalogos/Instituciones/Form/FormInstitucion";
-import ConfirmationDialog from "../../../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import { fetchInstitucionesAutoComplete } from "@/shared/services/institucionService";
+import FormInstitucion from "@/pages/Catalogos/Instituciones/Form/FormInstitucion";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
 import { useEffect, useRef, useState } from "react";
 
 const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstitucion, setModalOpenInstitucion }) => {

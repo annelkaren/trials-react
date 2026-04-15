@@ -1,22 +1,24 @@
-import React, { useState} from 'react';
-import { Box, Paper, Table, TableBody, TableCell,
-    TableContainer, TableHead, TableRow, Tooltip, Checkbox } from '@mui/material';
-import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
-import text from '../../../../assets/Glosario';
+import React, { useState } from 'react';
+import {
+    Box, Paper, Table, TableBody, TableCell,
+    TableContainer, TableHead, TableRow, Tooltip, Checkbox
+} from '@mui/material';
+import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
+import text from '@/assets/Glosario';
 import NoteIcon from '@mui/icons-material/Note';
 import DescriptionIcon from '@mui/icons-material/Description';
 import AgregarNota from '../ModalesGrid/AgregarNota';
-import { fetchGetAcuerdo } from '../../Asignado/detalle/Tabs/Acuerdo/AcuerdoService';
+import { fetchGetAcuerdo } from '@/pages/Bandejas/Asignado/detalle/Tabs/Acuerdo/AcuerdoService';
 import { useNavigate } from 'react-router-dom';
 import ResumenNotificacionModal from '../ModalesGrid/ResumenNotificacionModal';
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import { updateEstadoNotificaciones, fetchDocumentoActa } from 'shared/services/NotificacionService';
-import ModalCrearActa from '../../../../components/Modal/ActaMinimaModal';
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { updateEstadoNotificaciones, fetchDocumentoActa } from "@/shared/services/NotificacionService";
+import ModalCrearActa from '@/components/Modal/ActaMinimaModal';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
-import StyledTableRow from 'shared/css/StylesTablesRows';
-import { downloadPdf } from 'shared/Util';
+import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { downloadPdf } from "@/shared/Util";
 
 const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -55,7 +57,7 @@ const NotificacionTable = ({
     const [selectedItem, setSelectedItem] = useState(null);
     const navigate = useNavigate();
     const closeModal = () => setIsModalActaOpen(false);
-   
+
     const handleSelectAll = (event) => {
         if (event.target.checked) {
             const allIds = data.map((item) => item.id);
@@ -76,12 +78,12 @@ const NotificacionTable = ({
     };
 
     const handleFile = async (item) => {
-    try {
-      const doc = await fetchDocumentoActa(item.id);
-      downloadPdf(doc);
-    } catch (error) {
-      console.error("Error al generar el documento:", error);
-    }
+        try {
+            const doc = await fetchDocumentoActa(item.id);
+            downloadPdf(doc);
+        } catch (error) {
+            console.error("Error al generar el documento:", error);
+        }
     };
 
 
@@ -253,7 +255,7 @@ const NotificacionTable = ({
                                                 
                                                 */
                                             }
-                                           
+
                                         </TableCell>
                                     </StyledTableRow>
                                 ))}
@@ -337,7 +339,7 @@ const NotificacionTable = ({
                                             <Tooltip title="Ver acta de notificación">
                                                 <DescriptionIcon
                                                     className="icon-color"
-                                                    onClick={ () => {} }
+                                                    onClick={() => { }}
                                                     style={{ cursor: 'pointer', marginRight: '10px' }}
                                                 />
                                             </Tooltip>

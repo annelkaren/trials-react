@@ -1,9 +1,9 @@
 
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
 
-const urlPruebaGeneradorQR = process.env.REACT_APP_TRIALS_API_URL +  '/api/workflow/generarQR/';
-const urlQrPorCasilla = process.env.REACT_APP_TRIALS_API_URL +  '/api/workflow/generarQR/porCasilla/';
+const urlPruebaGeneradorQR = import.meta.env.REACT_APP_TRIALS_API_URL +  '/api/workflow/generarQR/';
+const urlQrPorCasilla = import.meta.env.REACT_APP_TRIALS_API_URL +  '/api/workflow/generarQR/porCasilla/';
 
 export const getQRPrueba = async (expMin, expMax, year) => {
     try {

@@ -2,13 +2,13 @@ import { useMemo } from "react";
 import { Tooltip } from "@mui/material";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import PrintIcon from "@mui/icons-material/Print";
-import { getCaratula, getSello } from "../../../../shared/services/DemandaService";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "shared/Util";
-import TableMovimientos from "../../../../components/Table/TableMovimientos";
-import { fetchHistorialRegistrosConFiltros, HISTORIAL_GRID_CONFIG } from "shared/services/CarpetaService";
-import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
-import useServerDataGrid from "hooks/useServerDataGrid";
+import { getCaratula, getSello } from "@/shared/services/DemandaService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "@/shared/Util";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import { fetchHistorialRegistrosConFiltros, HISTORIAL_GRID_CONFIG } from "@/shared/services/CarpetaService";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "@/shared/utils/gridDateFilterUtils";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const CarpetaTable = () => {
     const { showSnackbar } = useSnackbar();

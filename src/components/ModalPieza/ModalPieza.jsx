@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Select, MenuItem, Autocomplete, Button, FormControl, FormHelperText, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
-import { fetchPiezas } from '../../shared/services/CarpetaService';
-import { fetchNumeroPieza } from '../../shared/services/CarpetaService';
-import { createPiezas } from '../../shared/services/CarpetaService';
-import { adjuntarPieza } from '../../shared/services/CarpetaService';
-import { fetchCatalogos } from '../../shared/services/CarpetaService';
-import { getCaratulaPieza } from '../../shared/services/DocumentoService';
-import { adjuntarPromocion } from '../../shared/services/DocumentoService';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { fetchPiezas } from '@/shared/services/CarpetaService';
+import { fetchNumeroPieza } from '@/shared/services/CarpetaService';
+import { createPiezas } from '@/shared/services/CarpetaService';
+import { adjuntarPieza } from '@/shared/services/CarpetaService';
+import { fetchCatalogos } from '@/shared/services/CarpetaService';
+import { getCaratulaPieza } from '@/shared/services/DocumentoService';
+import { adjuntarPromocion } from '@/shared/services/DocumentoService';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
   const [selectedTipoPieza, setSelectedTipoPieza] = useState(null);
@@ -170,7 +170,7 @@ const ModalPieza = ({ open, onClose, data, handleRefresh }) => {
 
           showSnackbar('Pieza creada con éxito', 'success');
           handleRefresh();
-        }else{
+        } else {
           showSnackbar('No se pudo crear la pieza', 'error');
         }
 

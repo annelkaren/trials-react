@@ -1,22 +1,22 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import RefreshButton from "../../../../../components/Button/RefreshButton";
-import ButtonAdd from "../../../../../components/Button/ButtonAdd";
+import RefreshButton from "@/components/Button/RefreshButton";
+import ButtonAdd from "@/components/Button/ButtonAdd";
 import { useNavigate } from "react-router-dom";
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import TaskIcon from '@mui/icons-material/Task';
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import { useCallback, useEffect, useState } from "react";
-import PaginationGeneric from "../../../../../components/Pagination/PaginationGeneric";
+import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import { fetchGetAcuerdo, fetchGetAcuerdos } from "./Acuerdo/AcuerdoService";
-import texto from '../../../../../assets/Glosario';
+import texto from '@/assets/Glosario';
 import { fetchPromocionesAcuerdo } from "./Acuerdo/AcuerdoService";
-import { getDocumento, obtenerAcuerdoCargado } from "../../../../../shared/services/BandejaService";
+import { getDocumento, obtenerAcuerdoCargado } from "@/shared/services/BandejaService";
 import ApprovalIcon from "@mui/icons-material/Approval";
-import { useItem } from "../../../../../components/ItemProvider/ItemContext";
-import { useNumAcuerdoContext } from "../../../../../components/Breadcrumb/NumAcuerdoContext";
-import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
-import { downloadPdf, hasRole } from "../../../../../shared/Util";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import { useNumAcuerdoContext } from "@/components/Breadcrumb/NumAcuerdoContext";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { downloadPdf, hasRole } from "@/shared/Util";
 
 const Acuerdos = ({ general, isConsulta }) => {
     const [pageable, setPageable] = useState([]);
@@ -180,7 +180,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 <TableCell className='table-header'>{texto.Resumen}</TableCell>
                                 <TableCell className='table-header'>{texto.Estatus}</TableCell>
                                 <TableCell className='table-header'>{texto.AccionesRapidas}</TableCell>
-                               
+
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -188,17 +188,17 @@ const Acuerdos = ({ general, isConsulta }) => {
                                 .map((acuerdo) => (
                                     <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
                                         onClick={(e) => {
-                                            
+
                                             if (item.migrado === "SI") {
                                                 e.preventDefault();
                                                 return;
                                             }
 
-                                            if ( item.tipoEntrada === 'Pieza') {
+                                            if (item.tipoEntrada === 'Pieza') {
                                                 e.preventDefault();
                                                 return;
                                             }
-                                            
+
 
                                             handleShowRegistro(acuerdo);
                                         }}>

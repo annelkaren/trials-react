@@ -1,11 +1,13 @@
-import  { useState, useRef, useEffect } from "react";
-import { Modal, Box, Button, Typography, Grid, Card,
+import { useState, useRef, useEffect } from "react";
+import {
+  Modal, Box, Button, Typography, Grid, Card,
   CardContent, Tooltip, Radio, RadioGroup, FormControlLabel,
-  FormControl, InputLabel, Select, MenuItem, TextField } from "@mui/material";
+  FormControl, InputLabel, Select, MenuItem, TextField
+} from "@mui/material";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import ConfirmationDialog from "../Alert/ConfirmationDialog";
-import { updateEstadoDomicilio } from "../../shared/services/NotificacionService";
-import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
+import { updateEstadoDomicilio } from "@/shared/services/NotificacionService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalCrearActa = ({
   isModalOpen,

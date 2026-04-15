@@ -1,10 +1,10 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 
 export const getTipoAudiencias = async() =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`,{});
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`,{});
       return response.data.content;
   
     } catch (error) {
@@ -17,7 +17,7 @@ export const getTipoAudiencias = async() =>{
   export const getSalasAll = async() =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/allByJuzgado`,{  });
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/allByJuzgado`,{  });
       return response.data;
   
     } catch (error) {
@@ -30,7 +30,7 @@ export const getTipoAudiencias = async() =>{
 
   export const createAudiencia = async(data) => {
     try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/audiencias/crearAudiencias", data, { });
+      const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/audiencias/crearAudiencias", data, { });
       return response.data;
   } catch (error) {
       console.error('Error al crear la audiencia:', error);
@@ -41,7 +41,7 @@ export const getTipoAudiencias = async() =>{
   export const reprogramarAudiencia = async (data) => {
     try {
       const response = await axios.patch(
-        `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales/reprogramar`, data, {
+        `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales/reprogramar`, data, {
       });
       return response.data;
     } catch (error) {
@@ -53,7 +53,7 @@ export const getTipoAudiencias = async() =>{
   export const getAgendaSala = async (salaId) => {
     
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/getAgenda/${salaId}`,{});
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/getAgenda/${salaId}`,{});
 
       return response.data;
   
@@ -74,7 +74,7 @@ export const getTipoAudiencias = async() =>{
         duracion,
       };
 
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/validarDisponibilidad`,
+      const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/audiencias/validarDisponibilidad`,
         requestData,
         {
 
@@ -103,7 +103,7 @@ export const getTipoAudiencias = async() =>{
   export const checkDiaInhabil = async (fecha, juzgadoId) => {
     try {
       const response = await axios.get(
-        `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/getDiaInhabil`,
+        `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/getDiaInhabil`,
         {
           params: {
             fecha: fecha,

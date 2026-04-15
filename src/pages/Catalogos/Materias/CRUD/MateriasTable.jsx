@@ -16,7 +16,7 @@ import {
   Button,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import text from '../../../../assets/Glosario';
+import text from '@/assets/Glosario';
 import EditIcon from '@mui/icons-material/Edit';
 
 const MateriasTable = ({ materias, onDelete, onEdit }) => {
@@ -106,7 +106,7 @@ const MateriasTable = ({ materias, onDelete, onEdit }) => {
           rowsPerPage={rowsPerPage}
           page={page}
           labelRowsPerPage="Filas por página"
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`} 
+          labelDisplayedRows={({ from, to, count }) => `${from}–${to} de ${count}`}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
         />

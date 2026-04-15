@@ -1,17 +1,17 @@
 import { Autocomplete, Box, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import Acciones from "../../../components/Acciones/Acciones";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
-import { handleChangeInput, handleChangeSelects } from "../../../shared/Util";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "../../../shared/services/PromocionService";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import Acciones from "@/components/Acciones/Acciones";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { fetchJuzgadosAutocomplete } from "@/shared/services/JuzgadosService";
+import { handleChangeInput, handleChangeSelects } from "@/shared/Util";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "@/shared/services/PromocionService";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import Anexo from "../Demanda/Form/RegistrosDemanda/Anexo";
-import { useAnexos } from "../../../hooks/useAnexos";
+import { useAnexos } from "@/hooks/useAnexos";
 
 const PromocionSinExpediente = () => {
     const navigate = useNavigate();

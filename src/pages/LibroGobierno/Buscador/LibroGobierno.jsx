@@ -1,13 +1,13 @@
 import { Box, Divider } from "@mui/material";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchLibroGobierno, LIBRO_GOBIERNO_GRID_CONFIG } from "../../../shared/services/CarpetaService";
+import { fetchLibroGobierno, LIBRO_GOBIERNO_GRID_CONFIG } from "@/shared/services/CarpetaService";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useItem } from "../../../components/ItemProvider/ItemContext";
-import TableMovimientos from "components/Table/TableMovimientos";
-import useDebounce from "hooks/useDebounce";
-import { useSnackbar } from "hooks/SnackbarProvider/SnackbarProvider";
-import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
-import { buildServerFiltersFromGrid } from "shared/utils/gridServerFilterUtils";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import useDebounce from "@/hooks/useDebounce";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "@/shared/utils/gridDateFilterUtils";
+import { buildServerFiltersFromGrid } from "@/shared/utils/gridServerFilterUtils";
 
 const LibroGobierno = () => {
   const location = useLocation();

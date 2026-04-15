@@ -3,15 +3,15 @@ import { IconButton, Stack } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import AddIcon from "@mui/icons-material/Add";
 import { useNavigate } from "react-router-dom";
-import TableMovimientos from "../../../components/Table/TableMovimientos";
-import { dateBetweenOperator } from "../../../components/Table/filtersCustom/operators/dateBetweenOperator";
-import { dateIsSameDayOperator } from "../../../components/Table/filtersCustom/operators/dateIsSameDayOperator";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import { dateBetweenOperator } from "@/components/Table/filtersCustom/operators/dateBetweenOperator";
+import { dateIsSameDayOperator } from "@/components/Table/filtersCustom/operators/dateIsSameDayOperator";
 import {
   fetchNotificacionesSala,
   GRID_CONFIG,
-} from "../../../shared/services/NotificacionesSalaService";
-import { formatDate } from "../../../shared/utils/dateUtils";
-import useServerDataGrid from "hooks/useServerDataGrid";
+} from "@/shared/services/NotificacionesSalaService";
+import { formatDate } from "@/shared/utils/dateUtils";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const NotificacionesSala = () => {
   const navigate = useNavigate();

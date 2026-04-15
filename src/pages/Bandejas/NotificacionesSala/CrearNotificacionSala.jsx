@@ -9,8 +9,8 @@ import DownloadIcon from "@mui/icons-material/Download";
 import SyncIcon from "@mui/icons-material/Sync";
 import { Editor } from "@tinymce/tinymce-react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "../../../shared/Util";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "@/shared/Util";
 import {
   createNotificacionSala,
   downloadAcuseNotificacionSala,
@@ -20,7 +20,7 @@ import {
   fetchSalasNotificaciones,
   verifyNotificacionSalaEstatus,
   verifyDiaInhabil,
-} from "../../../shared/services/NotificacionesSalaService";
+} from "@/shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

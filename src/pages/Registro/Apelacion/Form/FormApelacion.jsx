@@ -3,9 +3,9 @@ import {
   TextField, Divider, Typography, Grid,
   Box, Card, List, ListItemButton, ListItemIcon, ListItemText, Checkbox,
 } from "@mui/material";
-import { onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
-import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
-import { useAnexos } from "hooks/useAnexos";
+import { onlyNames } from "@/components/Caracteres/caracteresEspeciales";
+import Anexo from "@/pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
+import { useAnexos } from "@/hooks/useAnexos";
 
 export default function FormApelacion({
   carpeta,

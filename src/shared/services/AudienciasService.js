@@ -1,10 +1,10 @@
-import axios from "api/axiosConfig";
-import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+import axios from "@/api/axiosConfig";
+import { buildDateRangeFromGridItem } from "@/shared/utils/gridDateFilterUtils";
 
 export const fetchAudienciasGenerales = async (page = 0, size = 20, sort = '', key = '') => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales`,
       {
 
         params: {
@@ -92,7 +92,7 @@ export const fetchAudienciasGeneralesConFiltros = async ({
     if (fechaTo) params.set("fechaTo", fechaTo);
 
     const { data } = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales?${params.toString()}`
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/bandeja/audienciasgenerales?${params.toString()}`
     );
 
     const pageMeta = data.page || {};
@@ -116,7 +116,7 @@ export const fetchAudienciasGeneralesConFiltros = async ({
 
 export const removeAudiencia = async (id) => {
   try {
-    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/${id}`, {
+    const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/${id}`, {
 
     });
 
@@ -129,7 +129,7 @@ export const removeAudiencia = async (id) => {
 
 export const diferirAudiencia = async (id) => {
   try {
-    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/diferir/${id}`,
+    const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/audienciasgenerales/diferir/${id}`,
       {},
       {
 
@@ -145,7 +145,7 @@ export const diferirAudiencia = async (id) => {
 export const fetchAudienciasMotivos = async () => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/motivos`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/motivos`,
       {
 
       }
@@ -160,7 +160,7 @@ export const fetchAudienciasMotivos = async () => {
 export const fetchEstatusAudiencias = async () => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/estatus`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/estatus`,
       {}
     );
     return response.data;
@@ -173,7 +173,7 @@ export const fetchEstatusAudiencias = async () => {
 export const setHoraAudiencia = async (idAudiencia, hora, inicio) => {
   try {
     const response = await axios.post(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/horaInicio`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/horaInicio`,
       {
         idAudiencia,
         hora,
@@ -193,7 +193,7 @@ export const setHoraAudiencia = async (idAudiencia, hora, inicio) => {
 export const audienciaTabGeneral = async (audienciaTabGeneralRecord) => {
   try {
     const response = await axios.patch(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral`,
       audienciaTabGeneralRecord,
       {
 
@@ -209,7 +209,7 @@ export const audienciaTabGeneral = async (audienciaTabGeneralRecord) => {
 export const createActaMinima = async (documentoNuevo, audienciaId) => {
   try {
     const response = await axios.post(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
       documentoNuevo,
       {
       }
@@ -225,7 +225,7 @@ export const getActaMinima = async (audienciaId) => {
 
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
       {
         responseType: 'arraybuffer',
 
@@ -244,7 +244,7 @@ export const getActaMinima = async (audienciaId) => {
 export const fetchAudienciasPruebas = async (page = 0, size = 20, id) => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
       {
 
         params: {
@@ -262,7 +262,7 @@ export const fetchAudienciasPruebas = async (page = 0, size = 20, id) => {
 
 export const fetchDocumentoPrueba = async (token, documentoId) => {
   try {
-    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/pruebaDoc/${documentoId}`, {
+    const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/pruebaDoc/${documentoId}`, {
       responseType: 'arraybuffer',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -280,7 +280,7 @@ export const fetchDocumentoPrueba = async (token, documentoId) => {
 export const fetchDesistimientoAdmision = async (token, id, desAdm) => {
   try {
     const response = await axios.post(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas/${id}`,
       desAdm, // Estatus 'desAdm' enviado en el cuerpo de la solicitud
       {
         headers: {
@@ -299,7 +299,7 @@ export const fetchDesistimientoAdmision = async (token, id, desAdm) => {
 export const getAudienciaProgramada = async (carpetaId) => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/programadas/${carpetaId}`
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/programadas/${carpetaId}`
     );
     return response.data;
   } catch (error) {
@@ -311,7 +311,7 @@ export const getAudienciaProgramada = async (carpetaId) => {
 export const fetchParticipantesAudiencia = async (carpetaId, audienciaId) => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/participantes/audiencia/${audienciaId}/carpeta/${carpetaId}`
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/participantes/audiencia/${audienciaId}/carpeta/${carpetaId}`
     );
     return response.data;
   } catch (error) {

@@ -1,10 +1,10 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Checkbox, FormControlLabel, Button, FormControl, FormHelperText, Autocomplete, CircularProgress } from "@mui/material";
-import { getAllConceptos } from '../../shared/services/ConceptosService';
-import { fetchPersonalTurnado } from '../../shared/services/PersonasService';
-import { turnadoPersonalJuzgado } from '../../shared/services/DocumentoService';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { saveInLocalStorage } from '../../shared/LocalStorageUtils';
+import { getAllConceptos } from '@/shared/services/ConceptosService';
+import { fetchPersonalTurnado } from '@/shared/services/PersonasService';
+import { turnadoPersonalJuzgado } from '@/shared/services/DocumentoService';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { saveInLocalStorage } from '@/shared/LocalStorageUtils';
 
 const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [selectedConcept, setSelectedConcept] = useState("");
@@ -68,8 +68,8 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
 
   const handleChangePersonal = (event, newValue) => {
 
-    setSelectedPersonal(newValue ? newValue.id : ""); 
-    setErrorPara(""); 
+    setSelectedPersonal(newValue ? newValue.id : "");
+    setErrorPara("");
   };
 
   /*
@@ -118,10 +118,10 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
         setErrorHoras(null);
       }
 
-      const personaSelected = personalTurnadoOptions.find(element => element.id === selectedPersonal); 
-      const conceptoSelected = conceptos.find(element => element.id === selectedConcept); 
+      const personaSelected = personalTurnadoOptions.find(element => element.id === selectedPersonal);
+      const conceptoSelected = conceptos.find(element => element.id === selectedConcept);
 
-      if (conceptoSelected?.roles != null) { 
+      if (conceptoSelected?.roles != null) {
         if (personaSelected?.puesto !== conceptoSelected.roles && conceptoSelected.nombre === "RESGUARDO") {
           isValid = false;
           showSnackbar("Concepto de resguardo solo se puede \n asignar al oficial mayor del juzgado.", "error");
@@ -144,16 +144,16 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
       await turnadoPersonalJuzgado(payload);
       showSnackbar('Documento turnado con éxito', 'success');
       handleRefresh();
-     
-      
-      if (data.length === 1 && data[0]?.movimientoId) { 
+
+
+      if (data.length === 1 && data[0]?.movimientoId) {
 
         let cartLocalStorage = JSON.parse(localStorage.getItem("bandejaAsignados:cart") || "[]")
-                                 .filter(element => element.movimientoId !== data[0].movimientoId); 
-        saveInLocalStorage("bandejaAsignados", "cart", cartLocalStorage); 
+          .filter(element => element.movimientoId !== data[0].movimientoId);
+        saveInLocalStorage("bandejaAsignados", "cart", cartLocalStorage);
 
-        let selectedLocalStorage = JSON.parse(localStorage.getItem("bandejaAsignados:selected") || "[]" )
-                                    .filter(element => element !== data[0].carpetaId + "-" + data[0].tipoEntrada);
+        let selectedLocalStorage = JSON.parse(localStorage.getItem("bandejaAsignados:selected") || "[]")
+          .filter(element => element !== data[0].carpetaId + "-" + data[0].tipoEntrada);
         saveInLocalStorage("bandejaAsignados", "selected", selectedLocalStorage);
 
       } else {
@@ -203,10 +203,10 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
               noOptionsText={loading ? "Cargando personal..." : "No hay personal disponible"}
               renderInput={(params) => (
                 <TextField
-                  {...params} 
-                  label="Selecciona uno" 
+                  {...params}
+                  label="Selecciona uno"
                   error={!!errorPara}
-                  helperText={errorPara} 
+                  helperText={errorPara}
                   size="small"
                   InputProps={{
                     ...params.InputProps,
@@ -220,7 +220,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
                 />
               )}
             />
-            
+
             {errorPara && <FormHelperText>{errorPara}</FormHelperText>}
           </FormControl>
         </Box>

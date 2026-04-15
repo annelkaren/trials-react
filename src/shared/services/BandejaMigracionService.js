@@ -1,6 +1,6 @@
-import axios from "api/axiosConfig";
-const END_PONT_TURNAR_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/turnar";
-const END_PONT_MIGRAR_DOCS_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/migrarDocumentos";
+import axios from "@/api/axiosConfig";
+const END_PONT_TURNAR_EXPEDIENTE = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/turnar";
+const END_PONT_MIGRAR_DOCS_EXPEDIENTE = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/migracion/migrarDocumentos";
 
 const FILTER_MAPPING = {
   estadoMigracion: "estado",
@@ -59,7 +59,7 @@ export const fetchBandejaMigracion = async ({
   if (expediente) params.set("expediente", expediente);
   if (key) params.set("key", key);
 
-  const base = process.env.REACT_APP_TRIALS_API_URL || "";
+  const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
   const url = `${base}/api/workflow/bandeja/migracion?${params.toString()}`;
 
   const { data } = await axios.get(url, {});

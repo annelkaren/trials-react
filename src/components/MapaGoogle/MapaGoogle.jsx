@@ -17,7 +17,7 @@ export default function MapaGoogle({
   onDireccionSeleccionada,
 }) {
   const { isLoaded } = useLoadScript({
-    googleMapsApiKey: process.env.REACT_APP_API_KEY_GOOGLE_MAPS,
+    googleMapsApiKey: import.meta.env.REACT_APP_API_KEY_GOOGLE_MAPS,
     libraries,
   });
 
@@ -92,7 +92,7 @@ export default function MapaGoogle({
     setMarker(position);
 
     const res = await fetch(
-      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${process.env.REACT_APP_API_KEY_GOOGLE_MAPS}`
+      `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${import.meta.env.REACT_APP_API_KEY_GOOGLE_MAPS}`
     );
     const data = await res.json();
     if (data.results[0]) {

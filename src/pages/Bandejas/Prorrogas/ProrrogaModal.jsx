@@ -1,7 +1,7 @@
-import React, {  useState } from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
-import { fetchValidarProrroga } from 'shared/services/ProrrogasService';
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { fetchValidarProrroga } from "@/shared/services/ProrrogasService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const ProrrogaModal = ({ openModal, onClose, data }) => {
     const [fechaAutorizacion, setFechaAutorizacion] = useState("");
@@ -28,7 +28,7 @@ const ProrrogaModal = ({ openModal, onClose, data }) => {
         }]
 
         try {
-           
+
             let response = await fetchValidarProrroga(dataSend);
             if (response.status === 200) {
                 showSnackbar(response.message);

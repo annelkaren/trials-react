@@ -3,7 +3,7 @@ import axios from "../../api/axiosConfig";
 export const fetchTipoAudienciasGenerales = async (token, page = 0, size = 20, sort = '', key = '') => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipoaudiencia`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/tipoaudiencia`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -26,7 +26,7 @@ export const fetchTipoAudienciasGenerales = async (token, page = 0, size = 20, s
 export const fetchTipoAudienciasAutocomplete = async (page = 0, size = 20, nombre = '') => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipoaudiencia/autocomplete`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/tipoaudiencia/autocomplete`,
       {
        
         params: {

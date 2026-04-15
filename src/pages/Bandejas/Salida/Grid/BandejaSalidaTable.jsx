@@ -1,15 +1,15 @@
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import TableMovimientos from "../../../../components/Table/TableMovimientos";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 import { useMemo } from "react";
 import { Tooltip } from "@mui/material";
-import { getBaseMovimientosColumns } from "../../../../components/Table/tableLegacyColumns";
+import { getBaseMovimientosColumns } from "@/components/Table/tableLegacyColumns";
 
 const BandejaSalidaTable = ({
   // datos
   rows,
   rowCount,
   loading,
-  error, 
+  error,
 
   // params server-side
   page,

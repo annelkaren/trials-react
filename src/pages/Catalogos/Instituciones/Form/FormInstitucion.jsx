@@ -1,13 +1,13 @@
 import { Checkbox, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField } from "@mui/material"
 import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { fetchEstados, fetchMunicipiosByEstadoId } from "shared/services/EstadosService";
-import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { create, fetchById, update } from "shared/services/institucionService";
-import Acciones from "../../../../components/Acciones/Acciones";
-import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { formatPhoneCelNumbers } from "shared/Util";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { fetchEstados, fetchMunicipiosByEstadoId } from "@/shared/services/EstadosService";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { create, fetchById, update } from "@/shared/services/institucionService";
+import Acciones from "@/components/Acciones/Acciones";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { formatPhoneCelNumbers } from "@/shared/Util";
 
 const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true }) => {
     const navigate = useNavigate();

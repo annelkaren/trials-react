@@ -1,13 +1,13 @@
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
-import {  useEffect, useState } from "react";
-import RefreshButton from "../../../../../components/Button/RefreshButton";
+import { useEffect, useState } from "react";
+import RefreshButton from "@/components/Button/RefreshButton";
 
-import { getTurnados } from "../../../../../shared/services/MovimientoService";
-import { useItem } from "../../../../../components/ItemProvider/ItemContext";
-import StyledTableRow from "../../../../../shared/css/StylesTablesRows";
+import { getTurnados } from "@/shared/services/MovimientoService";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 const Historico = () => {
- 
+
     const [historico, setHistorico] = useState([]);
     const [loading, setLoading] = useState(true);
     const { item } = useItem();
@@ -17,7 +17,7 @@ const Historico = () => {
 
     const loadHistorico = async () => {
         setLoading(true);
-      
+
         try {
             const historicoData = await getTurnados(item.carpetaId);
             setHistorico(historicoData);
@@ -33,7 +33,7 @@ const Historico = () => {
         <Box sx={{ width: '100%' }}>
             <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
                 <Box display="flex" alignItems="center">
-                    <RefreshButton  onClick={loadHistorico} />
+                    <RefreshButton onClick={loadHistorico} />
                 </Box>
             </Box>
             <Paper sx={{ width: '100%', mb: 2 }}>

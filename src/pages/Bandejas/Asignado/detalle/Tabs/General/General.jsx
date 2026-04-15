@@ -1,4 +1,4 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Button, Divider, Grid, Typography, TextField, Tooltip } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -6,13 +6,13 @@ import AccordionSummary from '@mui/material/AccordionSummary';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import TablaActores from "./TablaActores";
 
-import { fetchInfoExpediente } from '../../../../../../shared/services/CarpetaService';
-import { useExpediente } from '../../../../../../components/Breadcrumb/ExpedienteContext';
+import { fetchInfoExpediente } from '@/shared/services/CarpetaService';
+import { useExpediente } from '@/components/Breadcrumb/ExpedienteContext';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import IconButton from '@mui/material/IconButton';
 import { useNavigate } from 'react-router-dom';
-import { useItem } from '../../../../../../components/ItemProvider/ItemContext';
-import { isOralSystem, normalizeMateria, resolveGeneralDemandType } from '../../../../../../shared/JuicioResolver';
+import { useItem } from '@/components/ItemProvider/ItemContext';
+import { isOralSystem, normalizeMateria, resolveGeneralDemandType } from '@/shared/JuicioResolver';
 
 const demandTypeConfig = {
     laboral: {
@@ -64,7 +64,7 @@ const demandTypeConfig = {
 };
 
 const General = ({ isConsulta }) => {
-  
+
     const navigate = useNavigate();
     const { setExpedienteSeleccionado } = useExpediente();
     const { item, setItem } = useItem();
@@ -114,7 +114,7 @@ const General = ({ isConsulta }) => {
     };
 
     const loadInfoExpediente = async () => {
-       
+
         try {
             const response = await fetchInfoExpediente(item.carpetaId);
             setItem(prevState => ({
@@ -134,9 +134,9 @@ const General = ({ isConsulta }) => {
     useEffect(() => { loadInfoExpediente(); }, []);
 
     const handleNewParticipante = () => navigate("/api/agregar-participante", { state: { item } });
-    
+
     const handleDetalle = () => navigate('/api/bandeja/expediente/detalle', { state: { item, general, isConsulta: isConsulta } });
-    
+
     const handleDeleteParticipante = (id) => {
         setGeneral((prev) => ({
             ...prev,
@@ -251,19 +251,19 @@ const General = ({ isConsulta }) => {
                 <AccordionDetails>
                     {/* Campos mostrados para expediente */}
                     {participante.tipo === "Actor" && (
-                        <TablaActores loadInfoExpediente={loadInfoExpediente}  key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
+                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Demandado" && (
                         <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Demandado - Abogado litigante" && (
-                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado - Abogado litigante"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
+                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado - Abogado litigante"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Demandado - Representante legal de la persona moral demandada" && (
-                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado - Representante legal de la persona moral demandada"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
+                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado - Representante legal de la persona moral demandada"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Demandado - Representante legal" && (
-                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado - Representante legal"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item}/>
+                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Demandado - Representante legal"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Ministerio Publico" && (
                         <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Ministerio Público"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
@@ -290,7 +290,7 @@ const General = ({ isConsulta }) => {
                         <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Representante legal de la persona moral actora"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {participante.tipo === "Actor - Representante legal" && (
-                        <TablaActores loadInfoExpediente={loadInfoExpediente}  key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Representante legal"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
+                        <TablaActores loadInfoExpediente={loadInfoExpediente} key={`${participante.tipo}-${index}`} data={participante.data} tipo={"Actor - Representante legal"} onDelete={handleDeleteParticipante} isPieza={item.tipoEntrada === "Pieza"} hasNotEtapaProcesal={!general.etapaProcesal} isDisabled={isConsulta} item={item} />
                     )}
                     {/* Campos mostrados para penal */}
                     {participante.tipo === "Victimas" && (

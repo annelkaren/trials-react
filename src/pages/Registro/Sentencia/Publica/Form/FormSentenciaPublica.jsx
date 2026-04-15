@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import { useState } from "react";
 import {
   TextField,
   Divider,
@@ -7,7 +7,7 @@ import {
   Grid,
   Box,
 } from "@mui/material";
-import DigitalizarDemanda from "../../../RegistrosAntiguos/DigitalizarDemanda";
+import DigitalizarDemanda from "@/pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
 
 export default function FormSentenciaPublica({
   formData,
@@ -24,7 +24,7 @@ export default function FormSentenciaPublica({
       ...prevData,
       [name]: value
     }));
-    if(name === "fechaResolucion")
+    if (name === "fechaResolucion")
       setErrorMessages({});
   };
 
@@ -40,7 +40,7 @@ export default function FormSentenciaPublica({
     const input2 = input1.replace(/_/g, ' ');
     return input2.charAt(0).toUpperCase() + input2.slice(1).toLowerCase();
   };
-  
+
   return (
     <div>
       <form>
@@ -74,7 +74,7 @@ export default function FormSentenciaPublica({
           </Grid>
           <Grid item xs={12} sm={6} md={2}>
             <Typography>
-            {formData.juzgado || ""}
+              {formData.juzgado || ""}
             </Typography>
           </Grid>
         </Grid>
@@ -134,7 +134,7 @@ export default function FormSentenciaPublica({
                   name="Delito"
                   labelId="select-delito-label"
                   value={formData?.delito || ''}
-                  onChange={(e)=>{handleChange(e)}}
+                  onChange={(e) => { handleChange(e) }}
                   label="Delito"
                   required
                 >
@@ -150,7 +150,7 @@ export default function FormSentenciaPublica({
                   name="Sentencias definitivas"
                   labelId="select-sentencia-def-label"
                   value={formData?.sentenciaDefinitiva || ''}
-                  onChange={(e)=>{handleChange(e)}}
+                  onChange={(e) => { handleChange(e) }}
                   label="Sentencias definitivas"
                   required
                 >
@@ -166,7 +166,7 @@ export default function FormSentenciaPublica({
                   name="Resolución recurrida"
                   labelId="select-resolucion-label"
                   value={formData?.resolucionRecurrida || ''}
-                  onChange={(e)=>{handleChange(e)}}
+                  onChange={(e) => { handleChange(e) }}
                   label="Resolución recurrida"
                   required
                 >

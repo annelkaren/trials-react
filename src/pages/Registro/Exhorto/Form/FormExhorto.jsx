@@ -1,19 +1,19 @@
 import React, { useState } from "react";
-import { Box, Grid, TextField, Typography, Divider  } from "@mui/material";
+import { Box, Grid, TextField, Typography, Divider } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSnackbar,
-} from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+} from "@/hooks/SnackbarProvider/SnackbarProvider";
 
-import { sendExhorto } from "../../../../shared/services/ExhortoService";
-import { getSello } from "../../../../shared/services/DemandaService";
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import Acciones from "../../../../components/Acciones/Acciones";
+import { sendExhorto } from "@/shared/services/ExhortoService";
+import { getSello } from "@/shared/services/DemandaService";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import Acciones from "@/components/Acciones/Acciones";
 import CamposExhorto from "./RegistroExhorto/CamposExhorto";
-import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { downloadPdf } from "shared/Util";
-import Anexo from "pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
-import { useAnexos } from "hooks/useAnexos";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { downloadPdf } from "@/shared/Util";
+import Anexo from "@/pages/Registro/Demanda/Form/RegistrosDemanda/Anexo";
+import { useAnexos } from "@/hooks/useAnexos";
 
 function FormularioExhortos() {
   const { showSnackbar } = useSnackbar();
@@ -148,7 +148,7 @@ function FormularioExhortos() {
     }
   };
 
-  const handleSubmit = async () => {};
+  const handleSubmit = async () => { };
 
   const handleClose = async () => {
     navigate("/api/bandeja/entrada");
@@ -200,39 +200,39 @@ function FormularioExhortos() {
               <Typography fontWeight="bold">Lista de Anexos: </Typography>
             </Grid>
 
-                  <Anexo
-                    anexos={formData.anexos}
-                    handleAnexoChange={handleAnexoChange}
-                    handleRemoveAnexo={handleRemoveAnexo}
-                    handleAddAnexo={handleAddAnexo}
-                    anexosErrors={anexosErrors}
-                    anexoRefs={anexoRefs}
-                    isPreviewDemanda={false}
-                    handlePreviewAnexos={handlePreviewAnexos}
-                    isEditable={false}
-                  />
+            <Anexo
+              anexos={formData.anexos}
+              handleAnexoChange={handleAnexoChange}
+              handleRemoveAnexo={handleRemoveAnexo}
+              handleAddAnexo={handleAddAnexo}
+              anexosErrors={anexosErrors}
+              anexoRefs={anexoRefs}
+              isPreviewDemanda={false}
+              handlePreviewAnexos={handlePreviewAnexos}
+              isEditable={false}
+            />
 
-                  {previewAnexos.length > 0 && (
-                    <Grid item xs={12} sx={{ mt: 2 }}>
-                      <Divider sx={{ mb: 2 }} />
-                      <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
-                        Vista previa de anexos:
-                      </Typography>
-                      <Grid container spacing={2}>
-                        {previewAnexos.map((item, index) => (
-                          <Grid item xs={12} sm={6} md={4} key={index}>
-                            <TextField
-                              label={`Anexo ${index + 1}`}
-                              fullWidth
-                              InputProps={{ readOnly: true }}
-                              value={item}
-                              variant="filled"
-                            />
-                          </Grid>
-                        ))}
-                      </Grid>
+            {previewAnexos.length > 0 && (
+              <Grid item xs={12} sx={{ mt: 2 }}>
+                <Divider sx={{ mb: 2 }} />
+                <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                  Vista previa de anexos:
+                </Typography>
+                <Grid container spacing={2}>
+                  {previewAnexos.map((item, index) => (
+                    <Grid item xs={12} sm={6} md={4} key={index}>
+                      <TextField
+                        label={`Anexo ${index + 1}`}
+                        fullWidth
+                        InputProps={{ readOnly: true }}
+                        value={item}
+                        variant="filled"
+                      />
                     </Grid>
-                  )}
+                  ))}
+                </Grid>
+              </Grid>
+            )}
 
 
           </Grid>

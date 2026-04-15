@@ -1,12 +1,14 @@
-import React, {  useEffect } from "react";
-import { FormControl, Select, MenuItem, InputLabel,
-  Grid, Button, FormHelperText } from "@mui/material";
+import React, { useEffect } from "react";
+import {
+  FormControl, Select, MenuItem, InputLabel,
+  Grid, Button, FormHelperText
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
 
-import { fetchEncargadosCarrito } from "shared/services/PersonasService";
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { fetchEncargadosCarrito } from "@/shared/services/PersonasService";
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const HeaderBandejaSalida = ({
   errorMessages,
@@ -27,7 +29,7 @@ const HeaderBandejaSalida = ({
 
   const loadEncargadosCarrito = async () => {
     try {
-      
+
       const encargados = await fetchEncargadosCarrito();
       setEncargadosCarrito(encargados || []);
     } catch (error) {
@@ -52,71 +54,71 @@ const HeaderBandejaSalida = ({
     navigate("/");
   };
 
-  const handleVerCarrito = () => {setDrawerOpen(true);};
+  const handleVerCarrito = () => { setDrawerOpen(true); };
 
   const handleResponsableChange = (event) => {
     setFormData((prevFormData) => ({
       ...prevFormData,
-      respEntrega:  encargadosCarrito.find((item) => item.id === event.target.value)
+      respEntrega: encargadosCarrito.find((item) => item.id === event.target.value)
     }));
   };
 
   return (
     <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={12} md={6}>
-          <Button
-            type="button"
-            onClick={handleSubmitSalida}
-            variant="contained"
-            className="button-save"
-            style={{ textTransform : "none" }}
-          >
-            Salida
-          </Button>
-          <Button
-            variant="contained"
-            className="button-close"
-            onClick={handleCancel}
-            style={{ marginLeft: "10px", textTransform : "none" }}
-          >
-            Cerrar 
-          </Button>
-          <Button
-            className='button-validation'
-            variant="contained"
-            onClick={handleVerCarrito}
-            style={{ marginLeft: "10px", textTransform : "none" }}
-          >
-            <AddShoppingCartIcon sx={{ mr: 1 }} /> Ver Carrito
-          </Button>
-        </Grid>
-
-        <Grid item xs={12} sm={12} md={6} sx={{ paddingRight: { md: 4, xs: 0 } }}>
-          <FormControl
-            fullWidth
-            variant="outlined"
-            error={!!errorMessages.respEntrega}
-          >
-            <InputLabel id="select-responsable-entrega-label">Responsable de la entrega</InputLabel>
-            <Select
-              labelId="select-responsable-entrega-label"
-              value={formData?.respEntrega?.id || ""}
-              onChange={handleResponsableChange}
-              label="Responsable de la entrega"
-              required
-            >
-              {encargadosCarrito.map((encargadoCarrito) => (
-                <MenuItem key={encargadoCarrito.id} value={encargadoCarrito.id}>
-                  {encargadoCarrito.nombreCompleto}
-                </MenuItem>
-              ))}
-            </Select>
-            {errorMessages.respEntrega && (
-              <FormHelperText>{errorMessages.respEntrega}</FormHelperText>
-            )}
-          </FormControl>
-        </Grid>
+      <Grid item xs={12} sm={12} md={6}>
+        <Button
+          type="button"
+          onClick={handleSubmitSalida}
+          variant="contained"
+          className="button-save"
+          style={{ textTransform: "none" }}
+        >
+          Salida
+        </Button>
+        <Button
+          variant="contained"
+          className="button-close"
+          onClick={handleCancel}
+          style={{ marginLeft: "10px", textTransform: "none" }}
+        >
+          Cerrar
+        </Button>
+        <Button
+          className='button-validation'
+          variant="contained"
+          onClick={handleVerCarrito}
+          style={{ marginLeft: "10px", textTransform: "none" }}
+        >
+          <AddShoppingCartIcon sx={{ mr: 1 }} /> Ver Carrito
+        </Button>
       </Grid>
+
+      <Grid item xs={12} sm={12} md={6} sx={{ paddingRight: { md: 4, xs: 0 } }}>
+        <FormControl
+          fullWidth
+          variant="outlined"
+          error={!!errorMessages.respEntrega}
+        >
+          <InputLabel id="select-responsable-entrega-label">Responsable de la entrega</InputLabel>
+          <Select
+            labelId="select-responsable-entrega-label"
+            value={formData?.respEntrega?.id || ""}
+            onChange={handleResponsableChange}
+            label="Responsable de la entrega"
+            required
+          >
+            {encargadosCarrito.map((encargadoCarrito) => (
+              <MenuItem key={encargadoCarrito.id} value={encargadoCarrito.id}>
+                {encargadoCarrito.nombreCompleto}
+              </MenuItem>
+            ))}
+          </Select>
+          {errorMessages.respEntrega && (
+            <FormHelperText>{errorMessages.respEntrega}</FormHelperText>
+          )}
+        </FormControl>
+      </Grid>
+    </Grid>
   );
 };
 

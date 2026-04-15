@@ -3,22 +3,22 @@ import { Box, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { findAll, deleteSalas, GRID_CONFIG } from 'shared/services/SalasService';
-import ButtonAdd from '../../../components/Button/ButtonAdd';
-import TableMovimientos from '../../../components/Table/TableMovimientos';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { buildSelectEnumOperator } from 'components/Table/filtersCustom/operators/selectEnumOperator';
-import { timeRangeOperator } from 'components/Table/filtersCustom/operators/timeRangeOperator';
-import useServerDataGrid from 'hooks/useServerDataGrid';
+import { findAll, deleteSalas, GRID_CONFIG } from "@/shared/services/SalasService";
+import ButtonAdd from '@/components/Button/ButtonAdd';
+import TableMovimientos from '@/components/Table/TableMovimientos';
+import ConfirmationDialog from '@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operators/selectEnumOperator";
+import { timeRangeOperator } from "@/components/Table/filtersCustom/operators/timeRangeOperator";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const Salas = () => {
   const { rows, rowCount, loading, errorFetch,
-          page, setPage, pageSize, setPageSize,
-          sortModel, setSortModel,
-          filterModel, setFilterModel,
-          q, setQ,
-          loadList, handleRefresh,
+    page, setPage, pageSize, setPageSize,
+    sortModel, setSortModel,
+    filterModel, setFilterModel,
+    q, setQ,
+    loadList, handleRefresh,
   } = useServerDataGrid(findAll, {
     filterMapping: GRID_CONFIG.filterMapping,
     initialSort: [{ field: "nombre", sort: "asc" }],

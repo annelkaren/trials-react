@@ -1,20 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import Acciones from "../../../../components/Acciones/Acciones";
+import Acciones from "@/components/Acciones/Acciones";
 import { Grid, Tab, Tabs } from "@mui/material";
 
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import { onlyAlphaNumericSpace } from "../../../../components/Caracteres/caracteresEspeciales";
-import { actualizarOficio, cancelarOficio, digitalizarAcuse, guardarAnexosOficio, obtenerAnexosOficio, obtenerArchivoAnexoOficio, obtenerDatosOficio, publicarOficio } from "../../../../shared/services/RegistroOficiosService";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { onlyAlphaNumericSpace } from "@/components/Caracteres/caracteresEspeciales";
+import { actualizarOficio, cancelarOficio, digitalizarAcuse, guardarAnexosOficio, obtenerAnexosOficio, obtenerArchivoAnexoOficio, obtenerDatosOficio, publicarOficio } from "@/shared/services/RegistroOficiosService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
-import DigitalizarAcuseModal from "../../../../components/Modal/ModalDigitalizacionAcuse";
-import ModalAnexosOficio from "../../../../components/Modal/ModalAnexosOficio";
-import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
+import DigitalizarAcuseModal from "@/components/Modal/ModalDigitalizacionAcuse";
+import ModalAnexosOficio from "@/components/Modal/ModalAnexosOficio";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 import General from "./Tabs/General";
 import Oficio from "./Tabs/Oficio";
 import { useLocation, useNavigate } from "react-router-dom";
-import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { downloadPdf } from "../../../../shared/Util";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { downloadPdf } from "@/shared/Util";
 
 const DigitalizacionOficios = () => {
 

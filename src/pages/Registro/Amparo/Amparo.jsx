@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { Autocomplete, FormControl, FormHelperText, Grid, TextField } from "@mui/material";
-import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import FormAmparo from "./Form/FormAmparo";
-import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import ErrorBoundary from '../../../components/ErrorBoundary/ErrorBoundary';
-import { fetchCarpetaActorDemandado } from 'shared/services/CarpetaService';
-import { fetchAllTribunales } from 'shared/services/institucionService';
-import { fetchCatalogos } from "shared/services/CarpetaService";
-import { fetchNumeroPieza } from "shared/services/CarpetaService";
-import { addAmparo, fetchRegistrarExpedienteSinAntecedentes, getCaratulaPieza } from 'shared/services/DocumentoService';
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
+import FormExpedienteJuzgado from "@/layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import ErrorBoundary from '@/components/ErrorBoundary/ErrorBoundary';
+import { fetchCarpetaActorDemandado } from "@/shared/services/CarpetaService";
+import { fetchAllTribunales } from "@/shared/services/institucionService";
+import { fetchCatalogos } from "@/shared/services/CarpetaService";
+import { fetchNumeroPieza } from "@/shared/services/CarpetaService";
+import { addAmparo, fetchRegistrarExpedienteSinAntecedentes, getCaratulaPieza } from "@/shared/services/DocumentoService";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getAmparoById } from "shared/services/DocumentoService";
-import { updateAmparo } from "shared/services/DocumentoService";
-import { downloadPdf } from "shared/Util";
-import { getAllTipoJuicio } from "shared/services/DemandaService";
+import { getAmparoById } from "@/shared/services/DocumentoService";
+import { updateAmparo } from "@/shared/services/DocumentoService";
+import { downloadPdf } from "@/shared/Util";
+import { getAllTipoJuicio } from "@/shared/services/DemandaService";
 
 export default function Amparo() {
   const { showSnackbar } = useSnackbar();
@@ -133,7 +133,7 @@ export default function Amparo() {
 
     try {
       let response = await getAllTipoJuicio();
-    
+
       setTiposJuicio(response);
     } catch (error) {
       console.log(error);
@@ -318,36 +318,36 @@ export default function Amparo() {
       year: formData.year,
       tipoJuicioId: tipoJuicioSelected
     }
-    
+
     const response = await fetchRegistrarExpedienteSinAntecedentes(payload);
     console.log(response);
-     setCarpeta({
-        idCarpeta: response.idCarpeta,
-        actor: response.actor,
-        demandado: response.demandado
-      });
+    setCarpeta({
+      idCarpeta: response.idCarpeta,
+      actor: response.actor,
+      demandado: response.demandado
+    });
 
-      setFormAmparoData(prevFormData => ({
-        ...prevFormData,
-        carpetaId: response.idCarpeta
-      }));
+    setFormAmparoData(prevFormData => ({
+      ...prevFormData,
+      carpetaId: response.idCarpeta
+    }));
 
-      setBandValidate(true);
-      showSnackbar(`Expediente ${formData.expediente} dado de alta  con éxito, por favor ingrese los datos del amparo.`, "success");
-      setModalOpenAmparoSN(false);
+    setBandValidate(true);
+    showSnackbar(`Expediente ${formData.expediente} dado de alta  con éxito, por favor ingrese los datos del amparo.`, "success");
+    setModalOpenAmparoSN(false);
   };
 
 
   const formulario = () => {
     return <>
-      <Grid item xs={12} sm={6} md={3}  sx={{ mt: 2 }}>
+      <Grid item xs={12} sm={6} md={3} sx={{ mt: 2 }}>
         <FormControl fullWidth variant="outlined">
           <Autocomplete
             options={tiposJuicio || []}
             getOptionLabel={(option) => option?.nombre || ''}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             value={tiposJuicio.find((tipoJuicio) => tipoJuicio.id === tipoJuicioSelected) || null}
-            onChange={ (event, newValue) => { setTipoJuicioSelected(newValue.id); } }
+            onChange={(event, newValue) => { setTipoJuicioSelected(newValue.id); }}
             renderInput={(params) => (
               <TextField
                 {...params}

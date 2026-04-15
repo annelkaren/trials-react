@@ -1,16 +1,15 @@
 import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
-import { fetchTipoAudienciasAutocomplete } from "shared/services/TipoAudienciasService";
-import { fetchSalasbyJuzgado } from "../../../../shared/services/SalasService";
-import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "shared/services/AudienciasService";
-import ModalDiferirReprogramar from "../../../../components/Acciones/ModalDiferirReprogramar";
-import { fetchDesahogoAudiencias } from "shared/services/DesahogoAudienciaService";
+import { fetchTipoAudienciasAutocomplete } from "@/shared/services/TipoAudienciasService";
+import { fetchSalasbyJuzgado } from "@/shared/services/SalasService";
+import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "@/shared/services/AudienciasService";
+import ModalDiferirReprogramar from "@/components/Acciones/ModalDiferirReprogramar";
+import { fetchDesahogoAudiencias } from "@/shared/services/DesahogoAudienciaService";
 import { useLocation, useNavigate } from 'react-router-dom';
 import ActaMinimaModal from "./ActaMinimaModal";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "shared/Util";
-import { useItem } from "components/ItemProvider/ItemContext";
-import { tab } from "@testing-library/user-event/dist/tab";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "@/shared/Util";
+import { useItem } from "@/components/ItemProvider/ItemContext";
 
 const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
   const location = useLocation();

@@ -1,8 +1,8 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 export const fetchRoles = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/roles`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/roles`, {
      
     });
 
@@ -15,7 +15,7 @@ export const fetchRoles = async () => {
 
 export const fetchRolesByUserId = async (userId, tipoCentroTrabajo, isEdicion, id) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL +  `/api/core/roles/${userId}/${tipoCentroTrabajo}/${isEdicion}/${id}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL +  `/api/core/roles/${userId}/${tipoCentroTrabajo}/${isEdicion}/${id}`, {
     });
     return response.data;
   } catch (error) {

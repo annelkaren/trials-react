@@ -1,8 +1,8 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
 export const fetchTransferencia = async () =>{
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/registro`, { 
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/registro`, { 
          
         });
     
@@ -15,7 +15,7 @@ export const fetchTransferencia = async () =>{
 
 export const createTransferencia = async (token, data) =>{
     try {
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/`, data, { 
+        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/`, data, { 
           headers: {
             Authorization: `Bearer ${token}`,
           }
@@ -30,7 +30,7 @@ export const createTransferencia = async (token, data) =>{
 
 export const updateTransferencia = async (data, id) =>{
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/${id}`, data, { 
+        const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/${id}`, data, { 
           
         });
     
@@ -43,7 +43,7 @@ export const updateTransferencia = async (data, id) =>{
 
 export const downloadTransferencia = async (uuid) =>{
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/download/${uuid}`, { 
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/transferencias/download/${uuid}`, { 
          
         });
     

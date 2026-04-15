@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
-const base = process.env.REACT_APP_TRIALS_API_URL;
+const base = import.meta.env.REACT_APP_TRIALS_API_URL;
 
 // Base común: gridFilterMapping del DataGrid
 const FILTER_MAPPING = {
@@ -33,7 +33,7 @@ export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters
 export const createConceptos = async (nuevoConcepto) => {
     try {
 
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {});
+        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {});
 
         return response.data;
     } catch (error) {
@@ -45,7 +45,7 @@ export const createConceptos = async (nuevoConcepto) => {
 
 export const updateStatusConcepto = async (id, status) => {
     try {
-        const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}/status/${status}`,
+        const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}/status/${status}`,
             {},
             {
             }
@@ -61,7 +61,7 @@ export const updateStatusConcepto = async (id, status) => {
 
 export const deleteConcepto = async (id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}`, {});
+        const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/${id}`, {});
 
         return response.data;
     } catch (error) {
@@ -73,7 +73,7 @@ export const deleteConcepto = async (id) => {
 
 export const findByConceptoId = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/conceptoJuicio/${id}`, {});
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos/conceptoJuicio/${id}`, {});
 
         return response.data;
     } catch (error) {
@@ -85,7 +85,7 @@ export const findByConceptoId = async (id) => {
 export const updateConceptos = async (nuevoConcepto) => {
 
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {});
+        const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/conceptos`, nuevoConcepto, {});
 
         return response.data;
     } catch (error) {

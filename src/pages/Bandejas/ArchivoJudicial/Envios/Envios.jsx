@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Box, Button, Grid, IconButton, Modal, Typography } from '@mui/material';
-import RefreshButton from '../../../../components/Button/RefreshButton';
-import Progress from '../../../../components/Progress/Progress';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
+import RefreshButton from '@/components/Button/RefreshButton';
+import Progress from '@/components/Progress/Progress';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
 import EnviosTable from './EnviosTable';
-import { getAll, recibir } from '../../../../shared/services/ArchivoJudicialService';
-import ButtonRecibir from '../../../../components/Button/RecibirButton';
+import { getAll, recibir } from '@/shared/services/ArchivoJudicialService';
+import ButtonRecibir from '@/components/Button/RecibirButton';
 import CloseIcon from '@mui/icons-material/Close';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const ArchivoJudicialEnvios = () => {
   const [envios, setEnvios] = useState([]);

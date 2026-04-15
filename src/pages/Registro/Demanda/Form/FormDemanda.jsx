@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
-import { addDocumento, getSello } from "../../../../shared/services/DemandaService";
-import { downloadPdf } from "../../../../shared/Util";
+import { addDocumento, getSello } from "@/shared/services/DemandaService";
+import { downloadPdf } from "@/shared/Util";
 
 import { useLocation, useNavigate } from "react-router-dom";
-import { validateFields } from "../../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNames } from "../../../../components/Caracteres/caracteresEspeciales";
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { useAnexos } from "hooks/useAnexos";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { onlyNames } from "@/components/Caracteres/caracteresEspeciales";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { useAnexos } from "@/hooks/useAnexos";
 
 // formularios
 import Actor from "./RegistrosDemanda/Actor";
@@ -19,9 +19,9 @@ import Anexo from "./RegistrosDemanda/Anexo";
 import { crearActor, crearDemandado } from "./RegistrosDemanda/DemandaUtils/documentoUtils";
 // states
 import { initialActorFisica, initialActorMoral, initialDemandadoFisica, initialDemandadoMoral } from "./RegistrosDemanda/DemandaUtils/initialStates";
-import Acciones from "../../../../components/Acciones/Acciones";
-import AnexosPreview from "../../../../components/Anexos/AnexosPreview";
-import { toggleButtonGroupGoldSx } from "../../../../shared/css/toggleStyles";
+import Acciones from "@/components/Acciones/Acciones";
+import AnexosPreview from "@/components/Anexos/AnexosPreview";
+import { toggleButtonGroupGoldSx } from "@/shared/css/toggleStyles";
 
 export default function FormDemanda({
   isEditable,

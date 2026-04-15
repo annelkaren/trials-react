@@ -1,16 +1,16 @@
-import {  useEffect, useState } from 'react';
-import axios from '../../api/axiosConfig';
+import { useEffect, useState } from 'react';
+import axios from '@/api/axiosConfig';
 
 export default function useMenuItems() {
     const [items, setItems] = useState([]);
     const [cargando, setCargando] = useState(false);
-   
+
     useEffect(() => {
         const fetchMenuItems = async () => {
             setCargando(true);
             try {
-              
-                const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/menu`, {});
+
+                const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/menu`, {});
                 const menuItems = response.data.map(section => ({
                     ...section,
                     displayName: section.name,
@@ -36,14 +36,14 @@ export default function useMenuItems() {
             getPolicies();
         }
 
-        
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const getPolicies = async () => {
         try {
-           
-            const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/recursos`, {  });
+
+            const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/recursos`, {});
             sessionStorage.setItem("policies", JSON.stringify(response.data));
         } catch (error) {
             console.error('Error al obtener permisos:', error);

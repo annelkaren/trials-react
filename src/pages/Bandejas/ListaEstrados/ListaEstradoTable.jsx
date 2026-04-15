@@ -1,11 +1,13 @@
 
 import React from 'react';
-import { Box, Paper, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, Tooltip } from '@mui/material';
-import PaginationGeneric from '../../../components/Pagination/PaginationGeneric';
-import text from '../../../assets/Glosario';
+import {
+  Box, Paper, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Tooltip
+} from '@mui/material';
+import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
+import text from '@/assets/Glosario';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import StyledTableRow from '../../../shared/css/StylesTablesRows';
+import StyledTableRow from '@/shared/css/StylesTablesRows';
 
 const formatFecha = (fecha) => {
   const opciones = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
@@ -56,7 +58,7 @@ const ListaEstradoTabla = ({
                     <TableCell >
                       <Tooltip title="">
                         <PictureAsPdfIcon
-                           style={{ marginRight: '10px' }}
+                          style={{ marginRight: '10px' }}
                           className='icon-color' onClick={(event) => {
                             event.stopPropagation();
                             onListaEstrado(item.id, item.nombre);

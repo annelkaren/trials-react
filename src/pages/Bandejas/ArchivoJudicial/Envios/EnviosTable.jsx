@@ -3,9 +3,9 @@ import {
     TableHead, TableRow, Stack, Tooltip,
     Checkbox,
 } from '@mui/material';
-import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
-import text from '../../../../assets/Glosario';
-import StyledTableRow from '../../../../shared/css/StylesTablesRows';
+import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
+import text from '@/assets/Glosario';
+import StyledTableRow from '@/shared/css/StylesTablesRows';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 
 const EnviosTable = ({

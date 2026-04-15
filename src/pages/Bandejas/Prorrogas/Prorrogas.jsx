@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
 import { Box, Grid, IconButton, styled } from '@mui/material';
-import RefreshButton from '../../../components/Button/RefreshButton';
+import RefreshButton from '@/components/Button/RefreshButton';
 
 import ProrrogasTable from './ProrrogasTable';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import ProrrogaValidacionMasivaModal from './ProrrogaValidacionMasivaModal';
-import { fetchProrrogasAll } from 'shared/services/ProrrogasService';
-import SearchInput from '../../../components/Search/SearchInput';
+import { fetchProrrogasAll } from "@/shared/services/ProrrogasService";
+import SearchInput from '@/components/Search/SearchInput';
 import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const Prorrogas = () => {
 
@@ -22,7 +22,7 @@ const Prorrogas = () => {
     const [pageSize, setPageSize] = useState(10); // Tamaño de la página
     const [sortModel, setSortModel] = useState([]); // Modelo de ordenación
     const [filterModel, setFilterModel] = useState({ items: [] }); // Modelo de filtrado
-  
+
     const [data, setData] = useState([]);
     const StyledButton = styled(IconButton)(({ theme }) => ({
         backgroundColor: theme.palette.primary.main, // Color de fondo del botón
@@ -102,13 +102,13 @@ const Prorrogas = () => {
                             </Box>
                         </Box>
                         <Box flexBasis="300px" ml={2}>
-                           <SearchInput
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Buscar..."
-                        tooltipTitle="Escriba para buscar"
-                        onKeyDown={(e) => e.key === 'Enter' && fetchData()  }
-                    />
+                            <SearchInput
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Buscar..."
+                                tooltipTitle="Escriba para buscar"
+                                onKeyDown={(e) => e.key === 'Enter' && fetchData()}
+                            />
                         </Box>
                     </Box>
 
@@ -128,11 +128,11 @@ const Prorrogas = () => {
 
                 <ProrrogaValidacionMasivaModal
                     open={openValidacionMasiva}
-                    onClose={() => { 
-                        setOpenValidacionMasiva(false); 
+                    onClose={() => {
+                        setOpenValidacionMasiva(false);
                         localStorage.removeItem("bandejaProrrogas");
                         handleRefresh();
-                     }}
+                    }}
                     items={selectedItems}
                 />
 

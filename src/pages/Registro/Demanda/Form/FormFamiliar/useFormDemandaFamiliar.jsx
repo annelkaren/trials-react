@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import { useAnexos } from "../../../../../hooks/useAnexos";
-import { validateFields } from "../../../../../components/Alert/ValidationRequired/validationRequired";
-import { handleFirstErrorTab } from "../../../../../shared/utils/validationUtils";
-import { TIPOS_JUICIO } from "../../../../../shared/constants/tiposJuicio";
-import { validateCurp, isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
-import { addDocumento, getSello } from "../../../../../shared/services/DemandaService";
-import { getAllTipoJuicioDemandasHijos } from "shared/services/TipoJuicioService";
-import { downloadPdf, formatPhoneCelNumbers } from "../../../../../shared/Util";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { useAnexos } from "@/hooks/useAnexos";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { handleFirstErrorTab } from "@/shared/utils/validationUtils";
+import { TIPOS_JUICIO } from "@/shared/constants/tiposJuicio";
+import { validateCurp, isValidEmail, onlyAlphaNumeric, onlyNames, onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
+import { addDocumento, getSello } from "@/shared/services/DemandaService";
+import { getAllTipoJuicioDemandasHijos } from "@/shared/services/TipoJuicioService";
+import { downloadPdf, formatPhoneCelNumbers } from "@/shared/Util";
 
 export function useFormDemandaFamiliar({
   data,

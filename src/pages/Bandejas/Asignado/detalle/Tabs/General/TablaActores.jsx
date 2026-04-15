@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton
+import {
+  Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton
 } from "@mui/material";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
-import text from "../../../../../../assets/Glosario";
+import text from "@/assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import { deleteParticipante } from "../../../../../../shared/services/BandejaAsignadosService";
+import { deleteParticipante } from "@/shared/services/BandejaAsignadosService";
 
-import ConfirmationDialog from "../../../../../../components/Alert/ConfirmationDialog";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
 import { useNavigate } from 'react-router-dom';
-import NotificationModal from "../../../../../../components/Modal/TipoNotificacion";
+import NotificationModal from "@/components/Modal/TipoNotificacion";
 import QuizIcon from '@mui/icons-material/Quiz';
-import { ModalRegistroPrueba } from "../../../../../../components/ModalPruebas/ModalPruebas";
-import StyledTableRow from "../../../../../../shared/css/StylesTablesRows";
-import { useSnackbar } from "../../../../../../hooks/SnackbarProvider/SnackbarProvider";
+import { ModalRegistroPrueba } from "@/components/ModalPruebas/ModalPruebas";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
   const [openTipoPrueba, setOpenTipoPrueba] = useState(false);
@@ -28,7 +29,7 @@ const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = fals
   let isEdit = false;
 
   const handleOpen = (persona) => {
-    
+
     setRowSelected(persona)
     setSelectedPersonId(persona.id);
     setOpen(true);
@@ -39,7 +40,7 @@ const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = fals
     setOpenTipoPrueba(true);
   };
 
-  const handleClose = async() => {
+  const handleClose = async () => {
     await loadInfoExpediente();
     setOpen(false);
     setOpenTipoPrueba(false);
@@ -57,7 +58,7 @@ const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = fals
   };
 
   const handleConfirmDelete = async () => {
-  
+
     try {
       await deleteParticipante(actorToDelete);
       onDelete(actorToDelete);
@@ -162,7 +163,7 @@ const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = fals
           personId={selectedPersonId}
           item={item}
         />
-        
+
       </Box>
 
       <ConfirmationDialog

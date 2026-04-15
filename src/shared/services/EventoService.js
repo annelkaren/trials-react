@@ -2,7 +2,7 @@ import axios from "../../api/axiosConfig";
 
 export const createPeriodos = async (record) => {
 	try {
-		const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/periodos`, record);
+		const response = await axios.post(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/evento/periodos`, record);
 		return response.data;
 	} catch (error) {
 		console.error('Error al crear el periodo:', error);
@@ -12,7 +12,7 @@ export const createPeriodos = async (record) => {
 
 export const getEventosGenerales = async () => {
 	try {
-		const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/generales`);
+		const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/evento/generales`);
 		return response.data;
 	} catch (error) {
 		console.error("Error al obtener eventos generales:", error);
@@ -22,7 +22,7 @@ export const getEventosGenerales = async () => {
 
 export const getEventosOficialiaComun = async () => {
 	try {
-		const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/oficialiacomun`);
+		const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/evento/oficialiacomun`);
 		return response.data;
 	} catch (error) {
 		console.error("Error al obtener eventos de oficialia comun:", error);
@@ -32,7 +32,7 @@ export const getEventosOficialiaComun = async () => {
 
 export const deleteEventoById = async (id) => {
 	try {
-		const response = await axios.delete(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/${id}`,
+		const response = await axios.delete(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/evento/${id}`,
 			{
 			}
 		);
@@ -45,7 +45,7 @@ export const deleteEventoById = async (id) => {
 
 export const editarEventoPeriodo = async (record) => {
 	try {
-		const response = await axios.put(`${process.env.REACT_APP_TRIALS_API_URL}/api/core/evento/editarperiodo`,
+		const response = await axios.put(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/evento/editarperiodo`,
 			record,
 			{
 			}

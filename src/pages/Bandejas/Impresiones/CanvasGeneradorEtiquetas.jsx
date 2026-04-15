@@ -1,11 +1,11 @@
 import { Box, Button, FormControl, Grid, Paper, TextField } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
-import { getQrPorCasilla } from "shared/services/GeneradorEtiquetasService";
+import { getQrPorCasilla } from "@/shared/services/GeneradorEtiquetasService";
 
-import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { convertirExpediente } from "shared/Util";
+import { onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { convertirExpediente } from "@/shared/Util";
 
 const CanvasGeneradorEtiquetas = () => {
     const ROWS = 10;
@@ -78,7 +78,7 @@ const CanvasGeneradorEtiquetas = () => {
     const handleGenerarEtiqueta = async () => {
         const casilla = selectedCell.row * COLS + selectedCell.col + 1;
         const year = formData.year;
-        const expediente =convertirExpediente(formData.expediente);
+        const expediente = convertirExpediente(formData.expediente);
         try {
             const documento = await getQrPorCasilla(expediente, year, casilla);
             var blob = new Blob([documento], { type: "application/pdf" });
@@ -103,10 +103,10 @@ const CanvasGeneradorEtiquetas = () => {
         const errores = validateFields(formData, rules, showSnackbar);
         setErrors(errores);
 
-       
+
 
         if (Object.keys(errores).length === 0) {
-            if(!selectedCell){
+            if (!selectedCell) {
                 showSnackbar("Es necesario seleccionar una casilla.", "error");
                 return;
             }
@@ -148,11 +148,11 @@ const CanvasGeneradorEtiquetas = () => {
                 </FormControl>
 
                 <Box mt={2}>
-                        <Button variant="contained"
-                            className="button-save" onClick={handleValidarCampos}>
-                            Generar etiqueta
-                        </Button>
-                    </Box>
+                    <Button variant="contained"
+                        className="button-save" onClick={handleValidarCampos}>
+                        Generar etiqueta
+                    </Button>
+                </Box>
             </Grid>
 
             <Grid item sm={1}></Grid>

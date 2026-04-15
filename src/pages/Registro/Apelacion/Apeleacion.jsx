@@ -1,15 +1,15 @@
 import React, { useState } from "react";
 import { Grid } from "@mui/material";
-import { validateFields } from '../../../components/Alert/ValidationRequired/validationRequired';
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 
 import FormApelacion from "./Form/FormApelacion";
-import FormExpedienteJuzgado from "../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from 'shared/services/CarpetaService';
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { createApelacion } from "shared/services/ApelacionService"; 
-import { getSello } from "../../../shared/services/DemandaService";
-import { convertirExpediente, downloadPdf } from "shared/Util";
+import FormExpedienteJuzgado from "@/layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { fetchCarpetaActorDemandado, fetchPersonasByCarpetaId } from "@/shared/services/CarpetaService";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { createApelacion } from "@/shared/services/ApelacionService";
+import { getSello } from "@/shared/services/DemandaService";
+import { convertirExpediente, downloadPdf } from "@/shared/Util";
 
 export default function Apelacion() {
   const { showSnackbar } = useSnackbar();
@@ -61,7 +61,7 @@ export default function Apelacion() {
         "isApelacion": 1
       };
       response = await fetchCarpetaActorDemandado(data);
-      if(response.estatusSolicitud === 404 || response.idCarpeta === null){
+      if (response.estatusSolicitud === 404 || response.idCarpeta === null) {
         showSnackbar("El expediente no existe", 'error');
         return
       }
@@ -77,16 +77,16 @@ export default function Apelacion() {
       setBandValidate(false);
       console.log(error);
       console.log(error.status);
-      
-      if(error.status === 401){
+
+      if (error.status === 401) {
         showSnackbar('Error de autorización actualice la pagina por favor.', 'error');
       }
-      if(error.response.data.detail){
+      if (error.response.data.detail) {
         showSnackbar(error.response.data.detail, 'error');
-      }else{
+      } else {
         showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
       }
-      
+
     }
 
     try {
@@ -116,7 +116,7 @@ export default function Apelacion() {
     setSelectedActorCheckboxes([]);
     setSelectedDemandadoCheckboxes([]);
     setBandValidate(false);
-  }; 
+  };
 
   const handleConfirm = async () => {
     const selectedPartesIds = [...selectedActorCheckboxes, ...selectedDemandadoCheckboxes];
@@ -149,11 +149,11 @@ export default function Apelacion() {
     try {
       const result = await createApelacion(data);
       //Se imprime sello: 
-      if(result.id){
+      if (result.id) {
         const sello = await getSello(result.id);
         downloadPdf(sello, 'sello.pdf');
       }
-      
+
       showSnackbar("Apelación generada con éxito", "success");
     } catch (error) {
       console.error("Error al enviar la apelación:", error);
@@ -171,7 +171,7 @@ export default function Apelacion() {
       showSnackbar("Debe seleccionar al menos un actor o demandado.", "error");
       return;
     }
-    
+
     const newAnexosErrors = anexos.map((anexo, index) => anexo.length < 3 ? index + 1 : "");
     setAnexosErrors(newAnexosErrors);
 
@@ -187,7 +187,7 @@ export default function Apelacion() {
     }
 
     setModalOpen(true);
-    
+
   };
 
   return (
@@ -202,7 +202,7 @@ export default function Apelacion() {
         closeButton="No, cancelar"
       />
       <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado 
+        <FormExpedienteJuzgado
           handleSubmit={handleSubmit}
           handleValidate={handleValidateFEJ}
           formData={formData}
@@ -211,7 +211,7 @@ export default function Apelacion() {
         />
       </Grid>
       {bandValidate && (
-        <FormApelacion 
+        <FormApelacion
           carpeta={carpeta}
           personas={personas}
           selectedActorCheckboxes={selectedActorCheckboxes}

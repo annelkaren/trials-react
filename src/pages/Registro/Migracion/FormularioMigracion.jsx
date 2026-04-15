@@ -1,9 +1,9 @@
 
 import { useEffect, useMemo, useState } from "react";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { Autocomplete, Button, FormControl, Grid, TextField, Typography, Box, Divider } from "@mui/material";
-import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "../../../shared/services/formularioMigracionService";
+import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "@/shared/services/formularioMigracionService";
 
 const FormularioMigracion = () => {
     const [errorMessages, setErrorMessages] = useState({});
@@ -63,7 +63,7 @@ const FormularioMigracion = () => {
 
     const loadJuzgados = async () => {
         try {
-          
+
             const juzgados = await getJuzgadosMigracion();
             setJuzgados(juzgados)
 
@@ -99,10 +99,10 @@ const FormularioMigracion = () => {
 
         } catch (error) {
             console.log(error);
-            if(error.status === 500){
+            if (error.status === 500) {
                 showSnackbar("Error al migrar el expediente, contacte con soporte por favor.", "error");
             }
-         
+
 
         }
     }
@@ -118,143 +118,143 @@ const FormularioMigracion = () => {
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
                 <Grid container spacing={2} sx={{ mt: 1 }}>
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined">
-                        <TextField
-                            name="expediente"
-                            label="Expediente"
-                            variant="outlined"
-                            fullWidth
-                            value={datosValidacion?.expediente || ''}
-                            onChange={handleChangeFieldsValidation}
-                            error={!!errorMessages?.expediente}
-                            helperText={errorMessages?.expediente}
-                            onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, ''); }}
-                        />
-                    </FormControl>
-                </Grid>
-
-                <Grid item xs={12} sm={6} md={4}>
-                    <FormControl fullWidth variant="outlined">
-                        <TextField
-                            name="year"
-                            label="Año"
-                            variant="outlined"
-                            fullWidth
-                            value={datosValidacion?.year || ''}
-                            onChange={handleChangeFieldsValidation}
-                            error={!!errorMessages.year}
-                            helperText={errorMessages.year}
-                            onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}
-                            inputProps={{ maxLength: 4 }}
-                        />
-                    </FormControl>
-                </Grid>
-
-                <Grid item xs={12} sm={6} md={4}>
-                    <Autocomplete
-                        options={sortedJuzgados}
-                        getOptionLabel={(option) => option.descripcion || ''}
-                        isOptionEqualToValue={(option, value) => option.codigo === value?.codigo}
-                        value={juzgados.find(j => j.codigo === datosValidacion?.juzgado) || null}
-                        disabled={juzgados.length === 1}
-                        onChange={(e, value) => {
-                            handleChangeFieldsValidation({
-                                target: {
-                                    name: "juzgado",
-                                    value: value?.codigo ?? null,
-                                },
-                            });
-                        }}
-                        renderInput={(params) => (
+                    <Grid item xs={12} sm={6} md={4}>
+                        <FormControl fullWidth variant="outlined">
                             <TextField
-                                {...params}
-                                label="Juzgado"
-                                name="juzgado"
+                                name="expediente"
+                                label="Expediente"
                                 variant="outlined"
-                                error={!!errorMessages.juzgado}
-                                helperText={errorMessages.juzgado}
+                                fullWidth
+                                value={datosValidacion?.expediente || ''}
+                                onChange={handleChangeFieldsValidation}
+                                error={!!errorMessages?.expediente}
+                                helperText={errorMessages?.expediente}
+                                onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, ''); }}
                             />
-                        )}
-                    />
+                        </FormControl>
+                    </Grid>
+
+                    <Grid item xs={12} sm={6} md={4}>
+                        <FormControl fullWidth variant="outlined">
+                            <TextField
+                                name="year"
+                                label="Año"
+                                variant="outlined"
+                                fullWidth
+                                value={datosValidacion?.year || ''}
+                                onChange={handleChangeFieldsValidation}
+                                error={!!errorMessages.year}
+                                helperText={errorMessages.year}
+                                onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}
+                                inputProps={{ maxLength: 4 }}
+                            />
+                        </FormControl>
+                    </Grid>
+
+                    <Grid item xs={12} sm={6} md={4}>
+                        <Autocomplete
+                            options={sortedJuzgados}
+                            getOptionLabel={(option) => option.descripcion || ''}
+                            isOptionEqualToValue={(option, value) => option.codigo === value?.codigo}
+                            value={juzgados.find(j => j.codigo === datosValidacion?.juzgado) || null}
+                            disabled={juzgados.length === 1}
+                            onChange={(e, value) => {
+                                handleChangeFieldsValidation({
+                                    target: {
+                                        name: "juzgado",
+                                        value: value?.codigo ?? null,
+                                    },
+                                });
+                            }}
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    label="Juzgado"
+                                    name="juzgado"
+                                    variant="outlined"
+                                    error={!!errorMessages.juzgado}
+                                    helperText={errorMessages.juzgado}
+                                />
+                            )}
+                        />
 
 
+                    </Grid>
                 </Grid>
-            </Grid>
 
-            <Grid container spacing={2} sx={{ mt: 2, mb: 1 }}>
-                <Grid item xs={12}>
+                <Grid container spacing={2} sx={{ mt: 2, mb: 1 }}>
+                    <Grid item xs={12}>
+                        <Button
+                            className='button-validation'
+                            variant="contained"
+                            color="primary"
+                            onClick={handleValidate}
+                        >
+                            Validar
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Box>
+
+            {existeRegistro && (
+                <Box className="card-form">
+                    <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                        Detalles del Expediente
+                    </Typography>
+                    <Divider sx={{ mb: 3 }} />
+
+                    <Grid container spacing={2} sx={{ mb: 3 }}>
+                        {actores.map((a, index) => (
+                            <Grid item xs={12} sm={6} key={`${a.tipo}-${a.nombre}-${index}`}>
+                                {a.tipo === "A" && (
+                                    <Box>
+                                        <Typography variant="subtitle2" color="textSecondary">Actor</Typography>
+                                        <Typography variant="body1" fontWeight="bold">{a.nombre}</Typography>
+                                    </Box>
+                                )}
+                                {a.tipo === "D" && (
+                                    <Box>
+                                        <Typography variant="subtitle2" color="textSecondary">Demandado</Typography>
+                                        <Typography variant="body1" fontWeight="bold">{a.nombre}</Typography>
+                                    </Box>
+                                )}
+                            </Grid>
+                        ))}
+
+                        <Grid item xs={12} sm={6}>
+                            <Typography variant="subtitle2" color="textSecondary">Juicio</Typography>
+                            <Typography variant="body1" fontWeight="bold">{juicios.descripcion}</Typography>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6}>
+                            <Typography variant="subtitle2" color="textSecondary">Ubicación</Typography>
+                            <Typography variant="body1" fontWeight="bold">{ubicacion.estado}</Typography>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6}>
+                            <Typography variant="subtitle2" color="textSecondary">Entregó</Typography>
+                            <Typography variant="body1" fontWeight="bold">{ubicacion.entrego}</Typography>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6}>
+                            <Typography variant="subtitle2" color="textSecondary">Recibió</Typography>
+                            <Typography variant="body1" fontWeight="bold">{ubicacion.recibio}</Typography>
+                        </Grid>
+                    </Grid>
+
                     <Button
                         className='button-validation'
                         variant="contained"
                         color="primary"
-                        onClick={handleValidate}
+                        onClick={handleValidateMigracion}
+                        sx={{ mt: 1 }}
                     >
-                        Validar
+                        Migrar expediente
                     </Button>
-                </Grid>
-            </Grid>
-        </Box>
-
-        {existeRegistro && (
-            <Box className="card-form">
-                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
-                    Detalles del Expediente
-                </Typography>
-                <Divider sx={{ mb: 3 }} />
-                
-                <Grid container spacing={2} sx={{ mb: 3 }}>
-                    {actores.map((a, index) => (
-                        <Grid item xs={12} sm={6} key={`${a.tipo}-${a.nombre}-${index}`}>
-                            {a.tipo === "A" && (
-                                <Box>
-                                    <Typography variant="subtitle2" color="textSecondary">Actor</Typography>
-                                    <Typography variant="body1" fontWeight="bold">{a.nombre}</Typography>
-                                </Box>
-                            )}
-                            {a.tipo === "D" && (
-                                <Box>
-                                    <Typography variant="subtitle2" color="textSecondary">Demandado</Typography>
-                                    <Typography variant="body1" fontWeight="bold">{a.nombre}</Typography>
-                                </Box>
-                            )}
-                        </Grid>
-                    ))}
-
-                    <Grid item xs={12} sm={6}>
-                        <Typography variant="subtitle2" color="textSecondary">Juicio</Typography>
-                        <Typography variant="body1" fontWeight="bold">{juicios.descripcion}</Typography>
-                    </Grid>
-                    
-                    <Grid item xs={12} sm={6}>
-                        <Typography variant="subtitle2" color="textSecondary">Ubicación</Typography>
-                        <Typography variant="body1" fontWeight="bold">{ubicacion.estado}</Typography>
-                    </Grid>
-
-                    <Grid item xs={12} sm={6}>
-                        <Typography variant="subtitle2" color="textSecondary">Entregó</Typography>
-                        <Typography variant="body1" fontWeight="bold">{ubicacion.entrego}</Typography>
-                    </Grid>
-
-                    <Grid item xs={12} sm={6}>
-                        <Typography variant="subtitle2" color="textSecondary">Recibió</Typography>
-                        <Typography variant="body1" fontWeight="bold">{ubicacion.recibio}</Typography>
-                    </Grid>
-                </Grid>
-
-                <Button
-                    className='button-validation'
-                    variant="contained"
-                    color="primary"
-                    onClick={handleValidateMigracion}
-                    sx={{ mt: 1 }}
-                >
-                    Migrar expediente
-                </Button>
-            </Box>
-        )}
-    </>
-  );
+                </Box>
+            )}
+        </>
+    );
 }
 
 export default FormularioMigracion;

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { FormControl, Grid, Button, TextField, Autocomplete, Box, Typography, Divider } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { fetchJuzgadosAutocomplete } from '../../shared/services/JuzgadosService';
-import { fetchJuzgadoActual } from '../../shared/services/JuzgadosService';
-import Acciones from '../../components/Acciones/Acciones';
-import Breadcrumbs from '../../components/Breadcrumb/breadcrumbs';
+import { fetchJuzgadosAutocomplete } from '@/shared/services/JuzgadosService';
+import { fetchJuzgadoActual } from '@/shared/services/JuzgadosService';
+import Acciones from '@/components/Acciones/Acciones';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
 
 const FormExpedienteJuzgado = ({
   handleSubmit,

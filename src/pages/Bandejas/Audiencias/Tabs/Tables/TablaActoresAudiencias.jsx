@@ -3,17 +3,17 @@ import {
   Box, Paper, Table, TableBody, TableCell,
   TableContainer, TableHead, TableRow, IconButton, Tooltip
 } from "@mui/material";
-import text from "../../../../../assets/Glosario";
+import text from "@/assets/Glosario";
 import EmojiPeopleIcon from '@mui/icons-material/EmojiPeople';
 import ContactPageIcon from '@mui/icons-material/ContactPage';
 import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import ModalRegistrarAsistencia from "../../../../../components/Modal/ModalRegistrarAsistencia";
-import ModalListaParticipaciones from "../../../../../components/Modal/ModalListaParticipaciones";
-import StyledTableRow from "shared/css/StylesTablesRows";
-import { obtenerDocumentoAsistencia } from "shared/services/AsistenciaAudienciaService";
-import { downloadPdf } from "shared/Util";
-import { ModalRegistroPrueba } from "components/ModalPruebas/ModalPruebas";
+import ModalRegistrarAsistencia from "@/components/Modal/ModalRegistrarAsistencia";
+import ModalListaParticipaciones from "@/components/Modal/ModalListaParticipaciones";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { obtenerDocumentoAsistencia } from "@/shared/services/AsistenciaAudienciaService";
+import { downloadPdf } from "@/shared/Util";
+import { ModalRegistroPrueba } from "@/components/ModalPruebas/ModalPruebas";
 
 const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipantes, isMercantilOral }) => {
 
@@ -53,7 +53,7 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
     } catch (error) {
       console.error("Error al mostrar vista previa del documento:", error);
     }
-  };  
+  };
 
   return (
     <>

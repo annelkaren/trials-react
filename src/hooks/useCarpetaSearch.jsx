@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fetchCarpetaActorDemandado } from "shared/services/CarpetaService";
+import { fetchCarpetaActorDemandado } from "@/shared/services/CarpetaService";
 
 /**
  * Hook reutilizable para buscar y validar carpetas (expedientes) por número.

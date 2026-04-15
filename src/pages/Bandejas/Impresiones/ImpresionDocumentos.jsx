@@ -9,20 +9,20 @@ import {
   Typography,
 } from "@mui/material";
 import { useCallback, useMemo, useState } from "react";
-import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "shared/Util";
+import { onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "@/shared/Util";
 import {
   getCaratulaByDocumentoId,
   getDocumentosImpresion,
   getSelloByDocumentoId,
   printCaratulasMasivas,
   printSellosMasivos,
-} from "shared/services/DocumentoService";
-import TableMovimientos from "../../../components/Table/TableMovimientos";
+} from "@/shared/services/DocumentoService";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import PrintIcon from "@mui/icons-material/Print";
-import { useColorMode } from "shared/ThemeContext";
+import { useColorMode } from "@/shared/ThemeContext";
 
 
 const ImpresionDocumentos = () => {

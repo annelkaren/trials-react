@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { createLista, getNotificacionesTurnado } from 'shared/services/NotificacionService';
-import ModalTurnado from '../../../../components/ModalTurnarPersonalJuzgado/ModalTurnar';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { createLista, getNotificacionesTurnado } from "@/shared/services/NotificacionService";
+import ModalTurnado from '@/components/ModalTurnarPersonalJuzgado/ModalTurnar';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const style = {
   position: 'absolute',

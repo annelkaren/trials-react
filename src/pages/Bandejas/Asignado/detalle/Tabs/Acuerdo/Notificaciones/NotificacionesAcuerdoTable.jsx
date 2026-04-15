@@ -1,15 +1,15 @@
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, IconButton } from "@mui/material";
-import {  useState, useEffect } from "react";
-import PaginationGeneric from "../../../../../../../components/Pagination/PaginationGeneric";
-import texto from '../../../../../../../assets/Glosario';
-import Acciones from "../../../../../../../components/Acciones/Acciones";
+import { useState, useEffect } from "react";
+import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
+import texto from '@/assets/Glosario';
+import Acciones from "@/components/Acciones/Acciones";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchGetAcuerdo, fetchNotificacionesAcuerdo } from "../AcuerdoService";
-import { obtenerAcuerdoCargado } from "../../../../../../../shared/services/BandejaService";
-import RefreshButton from "../../../../../../../components/Button/RefreshButton";
-import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
-import { downloadPdf } from "../../../../../../../shared/Util";
+import { obtenerAcuerdoCargado } from "@/shared/services/BandejaService";
+import RefreshButton from "@/components/Button/RefreshButton";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { downloadPdf } from "@/shared/Util";
 
 const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
   const [pageable, setPageable] = useState([]);
@@ -32,7 +32,7 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
 
   const handleShowAcuerdo = async (item) => {
     try {
-     
+
       let documento = await obtenerAcuerdoCargado(item);
       downloadPdf(documento);
 

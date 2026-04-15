@@ -1,4 +1,4 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
 export const registrarAsistencia = async (asistenciaAudienciaRecord, file) => {
   try {
@@ -12,7 +12,7 @@ export const registrarAsistencia = async (asistenciaAudienciaRecord, file) => {
     formData.append("file", file);
 
     const response = await axios.post(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/registrarasistencia`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/registrarasistencia`,
       formData,
       {
       }
@@ -28,7 +28,7 @@ export const registrarAsistencia = async (asistenciaAudienciaRecord, file) => {
 export const obtenerDocumentoAsistencia = async (personaDocumentoId, audienciaId) => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/documento-identificacion`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audienciaasistencia/documento-identificacion`,
       {
         params: {
           personaDocumentoId,

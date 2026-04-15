@@ -3,16 +3,16 @@ import {
     FormControl, TextField, Select, MenuItem, InputLabel, Grid, Checkbox, FormControlLabel, FormHelperText
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import Acciones from '../../../../components/Acciones/Acciones';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import SelectAllTransferList from '../../../../components/TransferList/TransferListTipoJuicio';
-import { fetchMaterias } from '../../Materias/MateriasService';
-import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
-import { createConceptos } from 'shared/services/ConceptoService';
-import { findByConceptoId } from 'shared/services/ConceptoService';
-import { updateConceptos } from 'shared/services/ConceptoService';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
+import Acciones from '@/components/Acciones/Acciones';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import SelectAllTransferList from '@/components/TransferList/TransferListTipoJuicio';
+import { fetchMaterias } from '@/pages/Catalogos/Materias/MateriasService';
+import { fetchTipoJuicioByMateria } from "@/shared/services/TipoJuicioService";
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
+import { createConceptos } from "@/shared/services/ConceptoService";
+import { findByConceptoId } from "@/shared/services/ConceptoService";
+import { updateConceptos } from "@/shared/services/ConceptoService";
 
 export default function FormConcepto({ onAdd, onEdit }) {
     const navigate = useNavigate();
@@ -64,7 +64,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
             setTipoJuicioSelected([{ id: response.juicioId, nombre: response.nombreTipoJuicio }]);
         }
 
-        await getTiposJuicioByMateriaId(response.materia, response.nombreTipoJuicio , response.juicioId);
+        await getTiposJuicioByMateriaId(response.materia, response.nombreTipoJuicio, response.juicioId);
 
 
     }
@@ -134,14 +134,15 @@ export default function FormConcepto({ onAdd, onEdit }) {
         };
 
         try {
-    
-            if (onEdit) { await updateConceptos(formDataToSubmit);
-                 showSnackbar('Registro actualizado con éxito', 'success'); 
-                } else { 
-                    await createConceptos(formDataToSubmit);
-                    showSnackbar('Registro guardado con éxito', 'success'); 
-                } if (onAdd) onAdd(); 
-                resetForm();
+
+            if (onEdit) {
+                await updateConceptos(formDataToSubmit);
+                showSnackbar('Registro actualizado con éxito', 'success');
+            } else {
+                await createConceptos(formDataToSubmit);
+                showSnackbar('Registro guardado con éxito', 'success');
+            } if (onAdd) onAdd();
+            resetForm();
         } catch (error) {
             console.error('Error al guardar el registro:', error);
             showSnackbar('¡Algo salió mal!', 'error');
@@ -162,7 +163,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
 
     return (
         <form onSubmit={handleSubmit}>
-            <Acciones accion1={handleSubmit} accion2={() => navigate('/api/core/conceptos')} hasDateAndTime={false}  />
+            <Acciones accion1={handleSubmit} accion2={() => navigate('/api/core/conceptos')} hasDateAndTime={false} />
 
             <Grid className='box-sombra'>
                 <Breadcrumbs mode="title" className="title2" />
@@ -195,7 +196,7 @@ export default function FormConcepto({ onAdd, onEdit }) {
                                 onChange={(e) => { const value = e.target.value; if (value >= 0) { handleChange(e); } }}
                                 error={!!errorMessages.diasTermino}
                                 helperText={errorMessages.diasTermino}
-                              
+
                             />
                         </FormControl>
                     </Grid>

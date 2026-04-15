@@ -1,9 +1,9 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
 export const fetchReasignarExpediente = async (data) => {
     try {
 
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/reasignacionExpediente`, data, {
+        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/reasignacionExpediente`, data, {
            
         });
 
@@ -18,7 +18,7 @@ export const fetchReasignarExpediente = async (data) => {
 
 export const fetchReactivacionExpediente = async (carpetaId) => {
     try {
-      const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/reactivacionExpediente/${carpetaId}`, null, {
+      const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/reactivacionExpediente/${carpetaId}`, null, {
       
       });
       return response;

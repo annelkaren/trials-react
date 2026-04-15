@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { useCallback, useMemo, useState } from "react";
-import useServerDataGrid from "../../../hooks/useServerDataGrid";
-import { fetchAudienciasGeneralesConFiltros, removeAudiencia, GRID_CONFIG } from "shared/services/AudienciasService";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
+import { fetchAudienciasGeneralesConFiltros, removeAudiencia, GRID_CONFIG } from "@/shared/services/AudienciasService";
 import BandejaAudienciaTable from "./BandejaAudienciaTable";
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
-import ButtonAdd from "../../../components/Button/ButtonAdd";
-import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
+import ButtonAdd from "@/components/Button/ButtonAdd";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "@/shared/utils/gridDateFilterUtils";
 
 const ESTATUS_AUDIENCIA_OPTIONS = ["PROGRAMADA", "DESAHOGADA", "DESISTIMIENTO", "INCOMPARECENCIA", "DIFERIDA"];
 

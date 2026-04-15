@@ -3,7 +3,7 @@ import axios from "../../../../../../api/axiosConfig";
 export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, nombre = '') => {
   
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/acuerdorubros/autocomplete/${carpetaId}`, {
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/acuerdorubros/autocomplete/${carpetaId}`, {
         params: {
           page,
           size,
@@ -21,7 +21,7 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
   export const fetchEtapasProcesaes = async(idTipoJuicio, idProcedimiento=0) =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/etapaprocesal?IdTipoJuicio=${idTipoJuicio}`,{
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/etapaprocesal?IdTipoJuicio=${idTipoJuicio}`,{
       
       });
   
@@ -38,7 +38,7 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
   export const fetchTipoAcuerdos = async(carpetaId) =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoacuerdo/${carpetaId}`,{
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoacuerdo/${carpetaId}`,{
       });
   
       
@@ -53,7 +53,7 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
   export const fetchPromocionesCarpeta = async(idCarpeta, documentoId, tipoDocumento) =>{
 
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${documentoId}/${tipoDocumento}`,{  });
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerPromociones/${idCarpeta}/${documentoId}/${tipoDocumento}`,{  });
   
       return response.data;
   
@@ -66,7 +66,7 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
   export const fetchGetAcuerdo = async(documentoId) =>{
  
     try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdo/${documentoId}`,{ });
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdo/${documentoId}`,{ });
   
       return response.data;
   
@@ -78,7 +78,7 @@ export const fetchRubrosAutoComplete = async (page = 0, size = 10, carpetaId, no
 
 export const crearAcuerdo = async (acuerdoData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearAcuerdo', acuerdoData);
+      const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearAcuerdo', acuerdoData);
       return response.data;
   } catch (error) {
       console.error('Error al crear el acuerdo:', error);
@@ -89,7 +89,7 @@ export const crearAcuerdo = async (acuerdoData) => {
 //cambiarURL
 export const crearSentencia = async ( sentenciaData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearSentencia', sentenciaData, {
+      const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/crearSentencia', sentenciaData, {
         
       });
       return response.data;
@@ -103,7 +103,7 @@ export const crearSentencia = async ( sentenciaData) => {
 
 export const fetchActualizarAcuerdo = async (data) => {
   try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data);
+      const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarAcuerdo`, data);
       return response.data;
   } catch (error) {
       console.error('Error al actualizar el registro:', error);
@@ -114,7 +114,7 @@ export const fetchActualizarAcuerdo = async (data) => {
 
 export const fetchActualizarSentencia = async (data) => {
   try {
-      const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarSentencia`, data, {
+      const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/actualizarSentencia`, data, {
       });
       return response.data;
   } catch (error) {
@@ -127,7 +127,7 @@ export const fetchActualizarSentencia = async (data) => {
 
 export const fetchPublicarAcuerdo = async (acuerdoData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData);
+      const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarAcuerdo', acuerdoData);
       return response.data;
   } catch (error) {
       console.error('Error al publicar el acuerdo:', error);
@@ -137,7 +137,7 @@ export const fetchPublicarAcuerdo = async (acuerdoData) => {
 
 export const fetchPublicarSentencia = async (acuerdoData) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, { });
+      const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/publicarSentencia', acuerdoData, { });
       return response.data;
   } catch (error) {
       console.error('Error al publicar el acuerdo:', error);
@@ -149,7 +149,7 @@ export const fetchPublicarSentencia = async (acuerdoData) => {
 export const fetchGetAcuerdos = async ( page = 0, size = 10, carpetaId, key) => {
   
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdos/${carpetaId}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerAcuerdos/${carpetaId}`, {
      
       params: {
         page,
@@ -168,7 +168,7 @@ export const fetchGetAcuerdos = async ( page = 0, size = 10, carpetaId, key) => 
 export const fetchTipoPartesAcuerdo = async(carpetaId, tipoParte) =>{
  
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerTipoPartesAcuerdo/${carpetaId}/${tipoParte}`,{
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/obtenerTipoPartesAcuerdo/${carpetaId}/${tipoParte}`,{
       
     });
 
@@ -184,7 +184,7 @@ export const fetchTipoPartesAcuerdo = async(carpetaId, tipoParte) =>{
 export const fetchPromocionesAcuerdo = async(acuerdoId) =>{
  
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${acuerdoId}/promociones`,{
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${acuerdoId}/promociones`,{
      
     });
 
@@ -199,7 +199,7 @@ export const fetchPromocionesAcuerdo = async(acuerdoId) =>{
 
 export const enviarNotificaciones = async (data) => {
   try {
-      const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/enviarNotificacion', data, {  });
+      const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL +'/api/workflow/documentos/enviarNotificacion', data, {  });
       return response.data;
   } catch (error) {
       console.error('Error al  el acuerdo:', error);
@@ -209,7 +209,7 @@ export const enviarNotificaciones = async (data) => {
 
 export const fetchNotificacionesAcuerdo = async ( idNotificacion, page = 0, size = 10) => {
   try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/acuerdo/notificaciones/${idNotificacion}`, {
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/acuerdo/notificaciones/${idNotificacion}`, {
           params: {
               page,
               size
@@ -226,7 +226,7 @@ export const fetchNotificacionesAcuerdo = async ( idNotificacion, page = 0, size
 
 export const fetchTempletes = async () => {
   try {
-      const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/`, {
+      const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/`, {
         
       });
 
@@ -241,7 +241,7 @@ export const fetchTempletes = async () => {
 export const fetchGuardarTempletes = async (newTemplateData) => {
   try {
     const response = await axios.post(
-      process.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/create`,
+      import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/templates/create`,
       newTemplateData,  // Enviar los datos como cuerpo de la solicitud
       {
        

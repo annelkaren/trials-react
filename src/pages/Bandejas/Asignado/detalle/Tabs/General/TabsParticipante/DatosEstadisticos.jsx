@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormControlLabel, Checkbox } from '@mui/material';
 import validCombinations from './validCombinations';
-import { useSnackbar } from '../../../../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import useDatosEstadisticosCatalogos from './useDatosEstadisticosCatalogos';
 
 

@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import { TextField, Grid, FormHelperText, FormControlLabel, MenuItem, Select, InputLabel, FormControl, Checkbox } from '@mui/material';
-import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { fetchMaterias } from '../../../Materias/MateriasService';
-import { addJuzgado, fetchJuzgadoById, fetchJuzgadosActive, updateJuzgado } from '../../../../../shared/services/JuzgadosService';
-import SelectAllTransferList from '../../../../../components/TransferList/TransferListTipoJuicio';
-import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
-import Acciones from '../../../../../components/Acciones/Acciones';
-import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
-import { fetchSedesDomicilio } from 'shared/services/SedeService';
-import { fetchTipoJuicioByMateria } from 'shared/services/TipoJuicioService';
+import { fetchMaterias } from '@/pages/Catalogos/Materias/MateriasService';
+import { addJuzgado, fetchJuzgadoById, fetchJuzgadosActive, updateJuzgado } from '@/shared/services/JuzgadosService';
+import SelectAllTransferList from '@/components/TransferList/TransferListTipoJuicio';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import Acciones from '@/components/Acciones/Acciones';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
+import { fetchSedesDomicilio } from "@/shared/services/SedeService";
+import { fetchTipoJuicioByMateria } from "@/shared/services/TipoJuicioService";
 
 const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
   const navigate = useNavigate();
@@ -53,7 +53,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
         estado: 'ACTIVE',
       }));
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, onAddJuzgado, juzgadoId]);
 
   const loadMaterias = async () => {

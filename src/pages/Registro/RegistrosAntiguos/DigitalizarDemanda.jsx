@@ -1,7 +1,7 @@
 import { Box, Button, Typography, Grid, Card, CardContent } from "@mui/material";
 import { useState, useRef } from "react";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
     const [file, setFile] = useState(null);
@@ -34,7 +34,7 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
             fileInputRef.current.value = null;
         }
     };
-    
+
     const handleDownloadPdf = (event) => {
         var blob = new Blob([file], { type: "application/pdf" });
         let link = document.createElement("a");
@@ -94,13 +94,13 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
                             </Box>
 
                             <CardContent>
-                                <Typography 
+                                <Typography
                                     variant="body1"
                                     sx={{
-                                    color: 'primary.main',
-                                    textDecoration: 'underline',
-                                    cursor: 'pointer',
-                                    maxWidth: '200px',
+                                        color: 'primary.main',
+                                        textDecoration: 'underline',
+                                        cursor: 'pointer',
+                                        maxWidth: '200px',
                                     }}
                                     onClick={handleDownloadPdf}
                                 >

@@ -1,6 +1,6 @@
 import { Box, Button, Typography, Grid } from "@mui/material";
 import { useEffect, useState } from "react";
-import { useColorMode } from "shared/ThemeContext";
+import { useColorMode } from "@/shared/ThemeContext";
 
 /**
  * Componente `Acciones` que muestra dos botones (con funcionalidad opcional) y la fecha y hora actual.

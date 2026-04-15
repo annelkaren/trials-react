@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TextField } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { addNota } from 'shared/services/NotificacionService';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { addNota } from "@/shared/services/NotificacionService";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const style = {
   position: 'absolute',

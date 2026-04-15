@@ -1,8 +1,8 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Box, Button, FormControl, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
-import { getAllConceptos } from '../../shared/services/ConceptosService';
+import { getAllConceptos } from '@/shared/services/ConceptosService';
 
-const RecepcionModal = ({ open, onClose, item,  onSave }) => {
+const RecepcionModal = ({ open, onClose, item, onSave }) => {
     const [conceptos, setConceptos] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -34,7 +34,7 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
     };
 
     const handleReceive = async () => {
-        
+
         const record = {
             expediente: item.expediente,
             tipoEntrada: item.tipoEntrada,
@@ -45,7 +45,7 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
             conceptoSelected: conceptos.find(concepto => concepto.id === selectedConcepto).nombre,
             idCarpetaRecepcion: item.carpetaId
         };
-        
+
         onSave(record);
         onClose();
     };
@@ -63,7 +63,7 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
             }}
             aria-labelledby="modal-title"
             aria-describedby="modal-description"
-             onKeyDown={(e) => {
+            onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     handleReceive();
@@ -90,7 +90,7 @@ const RecepcionModal = ({ open, onClose, item,  onSave }) => {
 
                 <Grid container spacing={2} alignItems="center">
                     <Grid item xs={12}>
-                        <Typography variant="body1">Confirme que va a recibir la siguiente correspondencia:   <b> {item.expediente } </b></Typography>
+                        <Typography variant="body1">Confirme que va a recibir la siguiente correspondencia:   <b> {item.expediente} </b></Typography>
                     </Grid>
 
                     <Grid item xs={3}>

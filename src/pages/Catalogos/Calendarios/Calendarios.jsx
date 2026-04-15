@@ -1,17 +1,18 @@
-import  { useState, useEffect } from 'react';
-import { Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
+import { useState, useEffect } from 'react';
+import {
+  Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
   TableHead, TableRow, IconButton, TextField, Divider, Chip, FormControl, Popover, Modal, InputLabel
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import Acciones from '../../../components/Acciones/Acciones';
-import { createPeriodos, getEventosGenerales, getEventosOficialiaComun, deleteEventoById, editarEventoPeriodo } from 'shared/services/EventoService';
+import Acciones from '@/components/Acciones/Acciones';
+import { createPeriodos, getEventosGenerales, getEventosOficialiaComun, deleteEventoById, editarEventoPeriodo } from "@/shared/services/EventoService";
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const Calendarios = () => {
   const navigate = useNavigate();
@@ -129,7 +130,7 @@ const Calendarios = () => {
     setEndDate(newEndDate);
   };
 
-  const handleCancel = () =>  navigate('/home');
+  const handleCancel = () => navigate('/home');
   const handleClose = () => setOpen(false);
 
   const handleSubmit = async () => {
@@ -141,7 +142,7 @@ const Calendarios = () => {
         calendarios: selectedCalendarios.join('-'),
       };
 
-      
+
 
       await createPeriodos(record);
       showSnackbar(`Periodo registrado con exito`, 'success');
@@ -189,7 +190,7 @@ const Calendarios = () => {
   useEffect(() => {
     fetchEventosGenerales();
     fetchEventosOficialiaComun();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getMarkedDays = () => {

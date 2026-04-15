@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Modal, Typography, Box, Button, TextField, Select, MenuItem, InputLabel, FormControl, FormHelperText } from "@mui/material";
-import fetchListTipoPartes from "../../pages/Catalogos/TipoPartes/TipoPartesService";
-import fetchIdentificaciones from "../../shared/services/IdentificacionService";
-import { registrarAsistencia } from "../../shared/services/AsistenciaAudienciaService";
-import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
+import fetchListTipoPartes from "@/pages/Catalogos/TipoPartes/TipoPartesService";
+import fetchIdentificaciones from "@/shared/services/IdentificacionService";
+import { registrarAsistencia } from "@/shared/services/AsistenciaAudienciaService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalRegistrarAsistencia = ({ open, onClose, participante, item, refreshParticipantes }) => {
   const [tipos, setTipos] = useState([]);
@@ -92,7 +92,7 @@ const ModalRegistrarAsistencia = ({ open, onClose, participante, item, refreshPa
   useEffect(() => {
     loadTipos();
     loadIdentificaciones();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

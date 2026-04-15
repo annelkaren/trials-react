@@ -1,14 +1,16 @@
-import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead,
-  TableRow, Stack,  Button } from '@mui/material';
+import {
+  Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead,
+  TableRow, Stack, Button
+} from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import text from '../../../../assets/Glosario';
-import PaginationGeneric from '../../../../components/Pagination/PaginationGeneric';
+import text from '@/assets/Glosario';
+import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
 
-const ListaValorTable = ({ 
-  list, 
-  onDelete, 
-  onEdit, 
-  pageable, 
+const ListaValorTable = ({
+  list,
+  onDelete,
+  onEdit,
+  pageable,
   page,
   setPage,
   rowsPerPage,
@@ -29,7 +31,7 @@ const ListaValorTable = ({
             <TableBody>
               {list
                 .map((item) => (
-                  <TableRow 
+                  <TableRow
                     key={item.id}
                     onClick={() => onEdit(item)}
                     hover
@@ -66,11 +68,11 @@ const ListaValorTable = ({
           </Table>
         </TableContainer>
         <PaginationGeneric
-          pageable = {pageable}
-          page = {page}
-          setPage = {setPage}
-          rowsPerPage = {rowsPerPage}
-          setRowsPerPage = {setRowsPerPage}
+          pageable={pageable}
+          page={page}
+          setPage={setPage}
+          rowsPerPage={rowsPerPage}
+          setRowsPerPage={setRowsPerPage}
         />
       </Paper>
     </Box>

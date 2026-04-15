@@ -1,6 +1,6 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Box, Typography, TextField, Button, MenuItem, Grid, Select, FormControl, InputLabel, FormHelperText } from '@mui/material';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import { validateFields } from '../Alert/ValidationRequired/validationRequired';
 
 const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rolesParticipantes, handleSaveParticipante, participanteSelected, handleUpdateParticipante }) => {
@@ -13,7 +13,7 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
     const [pseudonym, setPseudonym] = useState('');
     const [errors, setErrors] = useState({});
     const { showSnackbar } = useSnackbar();
-    
+
     useEffect(() => {
         setType(participanteSelected?.tipo || '');
         setRole(participanteSelected?.rol || '');
@@ -22,9 +22,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
         setPaternalSurname(participanteSelected?.apellidoPaterno || '');
         setMaternalSurname(participanteSelected?.apellidoMaterno || '');
         setPseudonym(participanteSelected?.pseudonimo || '');
-      }, [participanteSelected]);
-    
-      const style = {
+    }, [participanteSelected]);
+
+    const style = {
         position: 'absolute',
         top: '50%',
         left: '50%',
@@ -54,21 +54,21 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
             'tipoPersona': { required: true },
             'nombre': { required: pseudonym === '' },
             'apellidoPaterno': { required: pseudonym === '' },
-            'apellidoMaterno': { required:  pseudonym === '' },
+            'apellidoMaterno': { required: pseudonym === '' },
             'pseudonimo': { required: firstName === '' && paternalSurname === '' }
         }
 
         let validationErrors = validateFields(participante, rules, showSnackbar);
-        
+
 
         if (Object.keys(validationErrors).length === 0) {
-            
-            if(Object.keys(participanteSelected).length > 0){
+
+            if (Object.keys(participanteSelected).length > 0) {
                 handleUpdateParticipante(participante);
-            }else{
+            } else {
                 handleSaveParticipante(participante);
             }
-            
+
             onClose();
             limpiarCampos();
 

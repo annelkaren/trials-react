@@ -1,30 +1,35 @@
-import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 
 import { KeycloakProvider } from './api/keycloakConf';
-import { ToastAlertSaveProvider } from './components/Alert/ToastAlertSave/ToastAlertSave';
-import { ToastAlertUpdateProvider } from './components/Alert/ToastAlertUpdate/ToastAlertUpdate';
-import { ToastAlertValidation } from './components/Alert/ToastAlertValidation/ToastAlertValidation';
+import { SnackbarProvider } from './hooks/SnackbarProvider/SnackbarProvider';
+import { JuicioProvider } from './components/Breadcrumb/JuicioContext';
+import { ExpedienteProvider } from './components/Breadcrumb/ExpedienteContext';
 import { TooltipBProvider } from './components/Breadcrumb/TooltipContext';
 import { ItemProvider } from './components/ItemProvider/ItemContext';
-import { SnackbarProvider } from './hooks/SnackbarProvider/SnackbarProvider';
+import { NumAcuerdoProvider } from './components/Breadcrumb/NumAcuerdoContext';
+import AuthBridge from './api/AuthBridge';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
     <KeycloakProvider>
+        <AuthBridge />
         <SnackbarProvider>
-            <ToastAlertSaveProvider>
-                <ToastAlertUpdateProvider>
-                    <ToastAlertValidation>
-                        <TooltipBProvider>
-                            <ItemProvider>
+            <JuicioProvider>
+                <ExpedienteProvider>
+                    <TooltipBProvider>
+                        <ItemProvider>
+                            <NumAcuerdoProvider>
                                 <App />
-                            </ItemProvider>
-                        </TooltipBProvider>
-                    </ToastAlertValidation>
-                </ToastAlertUpdateProvider>
-            </ToastAlertSaveProvider>
+                            </NumAcuerdoProvider>
+                        </ItemProvider>
+                    </TooltipBProvider>
+                </ExpedienteProvider>
+            </JuicioProvider>
         </SnackbarProvider>
     </KeycloakProvider>
 );
+
+
+

@@ -1,4 +1,4 @@
-import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+import { buildDateRangeFromGridItem } from "@/shared/utils/gridDateFilterUtils";
 
 /**
  * Verifica si un valor de filtro es significativo (no nulo, vacío ni solo espacios).

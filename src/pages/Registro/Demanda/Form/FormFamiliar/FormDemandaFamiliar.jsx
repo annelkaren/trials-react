@@ -1,12 +1,12 @@
 import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Tooltip, Typography } from "@mui/material";
 import ErrorIcon from "@mui/icons-material/Error";
 import ActorDemandadoForm from "./ActorDemandadoForm";
-import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
-import Acciones from "../../../../../components/Acciones/Acciones";
-import AnexosPreview from "../../../../../components/Anexos/AnexosPreview";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import Acciones from "@/components/Acciones/Acciones";
+import AnexosPreview from "@/components/Anexos/AnexosPreview";
 import Anexo from "../RegistrosDemanda/Anexo";
-import { TIPOS_JUICIO } from "../../../../../shared/constants/tiposJuicio";
-import { formatPhoneCelNumbers } from "../../../../../shared/Util";
+import { TIPOS_JUICIO } from "@/shared/constants/tiposJuicio";
+import { formatPhoneCelNumbers } from "@/shared/Util";
 import { useFormDemandaFamiliar } from "./useFormDemandaFamiliar";
 
 export default function FormDemandaFamiliar({

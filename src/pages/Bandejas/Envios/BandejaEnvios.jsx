@@ -1,18 +1,18 @@
 import { Tooltip } from "@mui/material"
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, fetchGetBandejaSalida, fetchGetMensajeros, obtenerAcuseDocumentoOCP, GRID_CONFIG } from "shared/services/BandejaEnviosService";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import ConfirmationDialog from "components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
-import TableMovimientos from "components/Table/TableMovimientos";
+import { cambioEstatusBandejaEnviados, digitalizarAcuseOficioOCP, fetchGetBandejaSalida, fetchGetMensajeros, obtenerAcuseDocumentoOCP, GRID_CONFIG } from "@/shared/services/BandejaEnviosService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 import ApprovalIcon from "@mui/icons-material/Approval";
-import { obtenerOficioCargado } from "shared/services/RegistroOficiosService";
-import { downloadPdf, hasRole } from "shared/Util";
+import { obtenerOficioCargado } from "@/shared/services/RegistroOficiosService";
+import { downloadPdf, hasRole } from "@/shared/Util";
 import SendIcon from '@mui/icons-material/Send';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DownloadIcon from '@mui/icons-material/Download';
 import ModalCambioEstatusEnvios from "./Grid/ModalCambioEstatusEnvios";
 import ModalDigitalizacionOCP from "./Grid/ModalDigitalizacionOCP";
-import useServerDataGrid from "hooks/useServerDataGrid";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const ESTATUS_GENERALES = [
     { id: 1, value: "ENVIADO", nombre: "Enviado a la OCP" },

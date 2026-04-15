@@ -1,11 +1,12 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   TextField, Button, Box, Grid, FormHelperText,
-  MenuItem, Select, InputLabel, FormControl } from '@mui/material';
-import { create, update } from 'shared/services/ListaValorService';
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+  MenuItem, Select, InputLabel, FormControl
+} from '@mui/material';
+import { create, update } from "@/shared/services/ListaValorService";
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const FormListaValor = ({ onAdd, onEdit }) => {
   const navigate = useNavigate();

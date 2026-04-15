@@ -5,13 +5,13 @@ import {
   IconButton, Grid, InputLabel, FormControl
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { getCorreoByPersonaDocumentoId } from '../../shared/services/NotificacionesService';
-import { getTipoNotificacion } from '../../shared/services/NotificacionesService';
-import { getDomicilioByPersonaDocumentoId } from '../../shared/services/NotificacionesService';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchEstados } from '../../shared/services/EstadosService';
-import { fetchMunicipiosByEstadoId } from '../../shared/services/EstadosService';
-import { createNotificacion } from '../../shared/services/NotificacionesService';
+import { getCorreoByPersonaDocumentoId } from '@/shared/services/NotificacionesService';
+import { getTipoNotificacion } from '@/shared/services/NotificacionesService';
+import { getDomicilioByPersonaDocumentoId } from '@/shared/services/NotificacionesService';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { fetchEstados } from '@/shared/services/EstadosService';
+import { fetchMunicipiosByEstadoId } from '@/shared/services/EstadosService';
+import { createNotificacion } from '@/shared/services/NotificacionesService';
 import { useNavigate } from 'react-router-dom';
 import MapaGoogle from '../MapaGoogle/MapaGoogle';
 const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowSelected, redirectPath, redirectState }) => {
@@ -64,7 +64,7 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
 
   useEffect(() => {
     const loadEstados = async () => {
-      
+
       try {
         const estadosData = await fetchEstados();
         setEstados(estadosData);
@@ -223,56 +223,56 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
   }, [usarCorreoRegistrado, personId]);
 
 
-useEffect(() => {
-  const fetchTipoNotificacion = async () => {
-    try {
-      if (!open) return;
+  useEffect(() => {
+    const fetchTipoNotificacion = async () => {
+      try {
+        if (!open) return;
 
-      const data = await getTipoNotificacion();
-      setTiposNotificacion(data);
+        const data = await getTipoNotificacion();
+        setTiposNotificacion(data);
 
-      // Guardas
-      const notif = rowSelected?.notificacionData;
-      if (!notif) return;
+        // Guardas
+        const notif = rowSelected?.notificacionData;
+        if (!notif) return;
 
-      // 1) Calcular el ordinal (metodo) usando "data" (NO el state)
-      const found = data.find(
-        (t) => t.descripcion === notif.tipoNotificacion
-      );
+        // 1) Calcular el ordinal (metodo) usando "data" (NO el state)
+        const found = data.find(
+          (t) => t.descripcion === notif.tipoNotificacion
+        );
 
-      const metodoOrdinal = found ? found.ordinal : "";
-      setMetodo(metodoOrdinal);
+        const metodoOrdinal = found ? found.ordinal : "";
+        setMetodo(metodoOrdinal);
 
-      // 2) Prefill según metodoOrdinal (usa la variable local, no el state "metodo")
-      if (metodoOrdinal === 1) {
-        setCorreo(notif.correoNotificacion ?? "");
-        
-      } else {
-        setCorreo("");
-        setUsarCorreoRegistrado(false);
+        // 2) Prefill según metodoOrdinal (usa la variable local, no el state "metodo")
+        if (metodoOrdinal === 1) {
+          setCorreo(notif.correoNotificacion ?? "");
+
+        } else {
+          setCorreo("");
+          setUsarCorreoRegistrado(false);
+        }
+
+        if (metodoOrdinal === 2 || metodoOrdinal === 4) {
+          const dom = notif.domicilio;
+          setCiudad(dom?.ciudad ?? "");
+          setCalle(dom?.calle ?? "");
+          setColonia(dom?.colonia ?? "");
+          setExterior(dom?.exterior ?? "");
+          setInterior(dom?.interior ?? "");
+          setCodigoPostal(dom?.codigoPostal ?? "");
+          setLatitud(dom?.latitud ?? "");
+          setLongitud(dom?.longitud ?? "");
+          setIdDomicilio(dom?.id ?? null);
+          setSelectedEstado(dom?.estadoRepublica ?? "");
+          setSelectedMunicipio(dom?.municipio ?? "");
+        }
+      } catch (error) {
+        console.error("Error al obtener los tipos de notificación:", error);
       }
+    };
 
-      if (metodoOrdinal === 2 || metodoOrdinal === 4) {
-        const dom = notif.domicilio;
-        setCiudad(dom?.ciudad ?? "");
-        setCalle(dom?.calle ?? "");
-        setColonia(dom?.colonia ?? "");
-        setExterior(dom?.exterior ?? "");
-        setInterior(dom?.interior ?? "");
-        setCodigoPostal(dom?.codigoPostal ?? "");
-        setLatitud(dom?.latitud ?? "");
-        setLongitud(dom?.longitud ?? "");
-        setIdDomicilio(dom?.id ?? null);
-        setSelectedEstado(dom?.estadoRepublica ?? "");
-        setSelectedMunicipio(dom?.municipio ?? "");
-      }
-    } catch (error) {
-      console.error("Error al obtener los tipos de notificación:", error);
-    }
-  };
-
-  fetchTipoNotificacion();
-}, [open, rowSelected]);
+    fetchTipoNotificacion();
+  }, [open, rowSelected]);
 
   const getDomicilio = async () => {
     if (personId) {
@@ -419,7 +419,7 @@ useEffect(() => {
                   return metodoSeleccionado?.descripcion || "No registrado";
                 }}
               >
-                
+
 
                 {tiposNotificacion.map((tipo) => (
                   <MenuItem key={tipo.ordinal} value={tipo.ordinal}>

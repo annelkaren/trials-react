@@ -6,17 +6,17 @@ import {
   MenuItem, Radio, RadioGroup, Select, TextField
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import { fetchSalasById, findAllBloques, create, update } from '../../../../../shared/services/SalasService';
-import { fetchAllJueces, fetchAllJuecesFromSala } from 'shared/services/PersonasService';
-import { fetchJuzgadosAutocomplete } from 'shared/services/JuzgadosService';
-import { findAllSecretariosByJuzgado } from '../../../../../shared/services/SalasService';
+import { fetchSalasById, findAllBloques, create, update } from '@/shared/services/SalasService';
+import { fetchAllJueces, fetchAllJuecesFromSala } from "@/shared/services/PersonasService";
+import { fetchJuzgadosAutocomplete } from "@/shared/services/JuzgadosService";
+import { findAllSecretariosByJuzgado } from '@/shared/services/SalasService';
 
-import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { useSnackbar } from '../../../../../hooks/SnackbarProvider/SnackbarProvider';
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
-import Acciones from '../../../../../components/Acciones/Acciones';
-import Breadcrumbs from '../../../../../components/Breadcrumb/breadcrumbs';
-import ConfirmationExit from '../../../../../components/Alert/ConfirmationExit';
+import Acciones from '@/components/Acciones/Acciones';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
+import ConfirmationExit from '@/components/Alert/ConfirmationExit';
 
 /* ==========================
    Constantes y helpers
@@ -394,7 +394,7 @@ const FormSala = ({ onAdd, onEdit }) => {
   };
 
   /* ====== Submit/Cancel ====== */
-  const validId = (value) => value === 0  ? null : value;  
+  const validId = (value) => value === 0 ? null : value;
   const handleSubmit = async () => {
     const rules = {
       estado: { required: true },
@@ -410,17 +410,17 @@ const FormSala = ({ onAdd, onEdit }) => {
     }
 
     console.log(rightSecretarios);
-    
+
 
 
     try {
       const payload = {
         salaId: formData.id || null,
-        bloqueId: formData.bloque?.id ? parseInt(formData.bloque.id)  : null,
+        bloqueId: formData.bloque?.id ? parseInt(formData.bloque.id) : null,
         estado: formData.estado,
-        juezId: formData.juez?.id ?  validId(parseInt(formData.juez.id)) :  null,
+        juezId: formData.juez?.id ? validId(parseInt(formData.juez.id)) : null,
         juzgadoId: formData.juzgado?.id ? parseInt(formData.juzgado.id) : null,
-        secretarios: rightSecretarios.map((s) => parseInt(s.id) ),
+        secretarios: rightSecretarios.map((s) => parseInt(s.id)),
       };
 
       if (payload.salaId) {
@@ -591,7 +591,7 @@ const FormSala = ({ onAdd, onEdit }) => {
             />
 
             <FormHelperText sx={{ mt: 1 }}>
-              Los secretarios en “Asignados” quedarán vinculados a la sala 
+              Los secretarios en “Asignados” quedarán vinculados a la sala
             </FormHelperText>
           </Grid>
         </Grid>

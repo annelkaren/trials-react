@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Box, Grid } from '@mui/material';
-import RefreshButton from '../../../../components/Button/RefreshButton';
-import Progress from '../../../../components/Progress/Progress';
-import Breadcrumbs from '../../../../components/Breadcrumb/breadcrumbs';
-import { cancelarSolicitud, devolverExpediente, getSolicitudes } from '../../../../shared/services/ArchivoJudicialService';
+import RefreshButton from '@/components/Button/RefreshButton';
+import Progress from '@/components/Progress/Progress';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
+import { cancelarSolicitud, devolverExpediente, getSolicitudes } from '@/shared/services/ArchivoJudicialService';
 import SolicitudesTable from './SolicitudesTable';
-import { useSnackbar } from 'hooks/SnackbarProvider/SnackbarProvider';
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const ArchivoJudicialSolicitudes = () => {
     const [solicitudes, setSolicitudes] = useState([]);

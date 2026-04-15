@@ -2,8 +2,8 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
-import { useSnackbar } from '../../hooks/SnackbarProvider/SnackbarProvider';
-import { downloadPdf } from '../../shared/Util';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { downloadPdf } from '@/shared/Util';
 
 const style = {
     position: 'absolute',

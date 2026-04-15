@@ -10,15 +10,15 @@ import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useMemo, useState } from "react";
-import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento, GRID_CONFIG } from "shared/services/BandejaService";
+import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento, GRID_CONFIG } from "@/shared/services/BandejaService";
 
-import { getCaratula, getSello, salidaDocumento } from "../../../../shared/services/DemandaService";
-import { downloadPdf, hasPermission, hasRole } from "shared/Util";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import TableMovimientos from "../../../../components/Table/TableMovimientos";
-import ConfirmationModal from "components/Modal/ConfirmationModal";
-import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
-import useServerDataGrid from "hooks/useServerDataGrid";
+import { getCaratula, getSello, salidaDocumento } from "@/shared/services/DemandaService";
+import { downloadPdf, hasPermission, hasRole } from "@/shared/Util";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "@/shared/utils/gridDateFilterUtils";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const BandejaEntrada = ({ setIsDigitalizacion }) => {
     const { showSnackbar } = useSnackbar();

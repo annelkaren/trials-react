@@ -1,12 +1,12 @@
-import  { useState } from "react";
+import { useState } from "react";
 import { Grid } from "@mui/material";
-import { validateFields } from '../../../../components/Alert/ValidationRequired/validationRequired';
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import FormSentenciaPublica from "./Form/FormSentenciaPublica";
-import FormExpedienteJuzgado from "../../../../layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
-import { useSnackbar } from '../../../../hooks/SnackbarProvider/SnackbarProvider';
-import { fetchCarpetaSentencia } from '../../../../shared/services/CarpetaService';
-import { createSentenciaPublica } from '../../../../shared/services/DocumentoService';
-import ConfirmationModal from "../../../../components/Modal/ConfirmationModal";
+import FormExpedienteJuzgado from "@/layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { fetchCarpetaSentencia } from '@/shared/services/CarpetaService';
+import { createSentenciaPublica } from '@/shared/services/DocumentoService';
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 
 
 export default function SentenciaPublica() {
@@ -47,16 +47,16 @@ export default function SentenciaPublica() {
     setIsButtonCuestionario(true); // cambiar a false para validar cuestionario
     setIsButtonArchivo(false);
   };
-  
+
   const handleSubmitFEJ = async () => {
-    if(bandValidate){
-      if(!isButtonCuestionario){
+    if (bandValidate) {
+      if (!isButtonCuestionario) {
         showSnackbar('Falta completar el cuestionario', 'error');
-        
+
         return;
       }
-      
-      if(!isButtonArchivo){
+
+      if (!isButtonArchivo) {
         showSnackbar('Falta añadir archivo', 'error');
 
         return;
@@ -64,7 +64,7 @@ export default function SentenciaPublica() {
 
       setErrorMessages({});
       setModalOpen(true)
-    }else{
+    } else {
       const rules = {
         expediente: { required: true },
         year: { required: true },
@@ -76,10 +76,10 @@ export default function SentenciaPublica() {
       }
       setErrorMessages({});
       showSnackbar('Falta validar expediente, año', 'error');
-    }  
+    }
 
   };
-  
+
   const handleValidateFEJ = (e) => {
     const rules = {
       expediente: { required: true },
@@ -97,7 +97,7 @@ export default function SentenciaPublica() {
 
   const searchCarpeta = async () => {
     try {
-      const data= {
+      const data = {
         "numExpediente": formData.expediente,
         "year": Number(formData.year),
       };
@@ -125,7 +125,7 @@ export default function SentenciaPublica() {
 
   const handleConfirm = async () => {
     try {
-      
+
 
       await createSentenciaPublica(formData.idDocumento, formData.archivo);
 
@@ -151,7 +151,7 @@ export default function SentenciaPublica() {
       />
 
       <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado 
+        <FormExpedienteJuzgado
           handleSubmit={handleSubmitFEJ}
           handleValidate={handleValidateFEJ}
           formData={formData}
@@ -162,13 +162,13 @@ export default function SentenciaPublica() {
         />
       </Grid>
       {bandValidate && (
-        <FormSentenciaPublica 
+        <FormSentenciaPublica
           formData={formData}
           setFormData={setFormData}
-          errors = {errorMessages}
-          setErrorMessages = {setErrorMessages}
-          setIsButtonCuestionario = {setIsButtonCuestionario}
-          setIsButtonArchivo = {setIsButtonArchivo}
+          errors={errorMessages}
+          setErrorMessages={setErrorMessages}
+          setIsButtonCuestionario={setIsButtonCuestionario}
+          setIsButtonArchivo={setIsButtonArchivo}
         />
       )}
     </>

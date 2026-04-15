@@ -1,6 +1,6 @@
 import { Grid, Tab, Tabs, Tooltip } from "@mui/material";
 import InfoIcon from '@mui/icons-material/Info';
-import Acciones from "../../../../components/Acciones/Acciones";
+import Acciones from "@/components/Acciones/Acciones";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General/General";
@@ -8,9 +8,9 @@ import Historico from "./Tabs/Historico";
 import Documentos from "./Tabs/Documentos";
 import Acuerdos from "./Tabs/Acuerdos";
 import Audiencias from "./Tabs/Audiencias";
-import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { useItem } from "../../../../components/ItemProvider/ItemContext";
-import { isCentroTrabajo } from "shared/Util";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { useItem } from "@/components/ItemProvider/ItemContext";
+import { isCentroTrabajo } from "@/shared/Util";
 
 const EXPEDIENTE_VIEW_STORAGE_KEY = "expedienteViewMeta";
 

@@ -1,10 +1,10 @@
-import {  useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Modal, Typography, Box, IconButton, Divider, Card, CardContent, TextField, CircularProgress, Button } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import SendIcon from "@mui/icons-material/Send";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchComentariosByPersonaDocumento, createComentario, updateComentario } from "../../shared/services/ComentariosAsistentesService";
-import { useSnackbar } from "../../hooks/SnackbarProvider/SnackbarProvider";
+import { fetchComentariosByPersonaDocumento, createComentario, updateComentario } from "@/shared/services/ComentariosAsistentesService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const ModalListaParticipaciones = ({ open, onClose, participante }) => {
   const [comentarios, setComentarios] = useState([]);

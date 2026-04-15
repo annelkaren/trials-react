@@ -1,10 +1,10 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
-import { buildDateRangeFromGridItem, buildDateTimeRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
+import { buildDateRangeFromGridItem, buildDateTimeRangeFromGridItem } from "@/shared/utils/gridDateFilterUtils";
 
-const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
-const urlCarpetaPromSinExpediente = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/promocion-sin-expediente`;
-const urlCarpetaHistorial = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
+const urlCarpeta = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta`;
+const urlCarpetaPromSinExpediente = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/promocion-sin-expediente`;
+const urlCarpetaHistorial = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/historial`;
 
 // --- Historial de registros ---
 const FILTER_MAPPING_HISTORIAL = {
@@ -166,7 +166,7 @@ export const updateDetalleExpediente = async (data, docId) => {
 };
 
 export const fetchPiezas = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas?documentoId=${data.documentoId}`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas?documentoId=${data.documentoId}`;
 
     try {
         const response = await axios.get(url, {});
@@ -180,7 +180,7 @@ export const fetchPiezas = async (data) => {
 };
 
 export const createPiezas = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?carpetaId=${data.carpetaId}`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?carpetaId=${data.carpetaId}`;
 
     try {
         const response = await axios.post(url, data.pieza, {});
@@ -194,7 +194,7 @@ export const createPiezas = async (data) => {
 };
 
 export const adjuntarPieza = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?piezaId=${data.piezaId}`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/adjuntar?piezaId=${data.piezaId}`;
 
     try {
         const response = await axios.put(url, data.pieza, {});
@@ -208,7 +208,7 @@ export const adjuntarPieza = async (data) => {
 };
 
 export const fetchDocumentosAndPiezas = async (data, key) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/documentos/${data.carpetaId}`;
 
     try {
         const response = await axios.get(url, {
@@ -227,7 +227,7 @@ export const fetchDocumentosAndPiezas = async (data, key) => {
 };
 
 export const acoplarPieza = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/piezas/acoplar?piezaId=${data.piezaId}&estatus=${data.estatus}`;
 
     try {
         const response = await axios.post(url, {}, {});
@@ -241,13 +241,13 @@ export const acoplarPieza = async (data) => {
 
 export const fetchLibroGobierno = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
     const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: LIBRO_GOBIERNO_GRID_CONFIG.sortFieldMap });
-    const base = process.env.REACT_APP_TRIALS_API_URL || "";
+    const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
     const { data } = await axios.get(`${base}/api/workflow/carpeta/librogobierno?${params.toString()}`);
     return parsePagedResponse(data, page, pageSize);
 };
 
 export const fetchCarpetaSentencia = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/sentencia`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/sentencia`;
 
     try {
         const response = await axios.get(url, {
@@ -264,7 +264,7 @@ export const fetchCarpetaSentencia = async (data) => {
 };
 
 export const changeEstadoCarpeta = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/actualizar-estado`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/actualizar-estado`;
 
     try {
         const response = await axios.post(url, data, {
@@ -279,7 +279,7 @@ export const changeEstadoCarpeta = async (data) => {
 };
 
 export const fetchCarpetaByExpedienteAndEstado = async (numExpediente, year, estado, juzgadoId) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/expedientes`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/expedientes`;
 
     try {
         const response = await axios.get(url, {
@@ -300,7 +300,7 @@ export const fetchCarpetaByExpedienteAndEstado = async (numExpediente, year, est
 };
 
 export const devolverArchivoJudicial = async (data) => {
-    const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
+    const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/carpeta/devolver/archivo-judicial`;
     try {
         const response = await axios.post(url, data, {
 
@@ -338,7 +338,7 @@ export const findAllHistorialRegistroOficialias = async (token, page = 0, size =
 
 const fetchHistorialBase = async ({ url, page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
     const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: HISTORIAL_GRID_CONFIG.sortFieldMap });
-    const base = process.env.REACT_APP_TRIALS_API_URL || "";
+    const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
     const { data } = await axios.get(`${base}${url}?${params.toString()}`);
     const result = parsePagedResponse(data, page, pageSize);
     return { ...result, rows: result.rows.map((it) => ({ id: it.idMigracion, ...it })) };

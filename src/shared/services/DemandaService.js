@@ -1,14 +1,14 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
-const urlMaterias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`;
-const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/all`;
-const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
-const urlDemandaPenal = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/crear/demandaPenal`;
-const urlDocumentos = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos`;
-const urlStatus = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja`;
-const urlPartes = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipopartes`
-const urlTipoAudiencias = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`
-const urlJueces = process.env.REACT_APP_TRIALS_API_URL + '/api/core/personas/jueces/materia/';
+const urlMaterias = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/materias`;
+const urlJuicios = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/all`;
+const urlDemanda = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
+const urlDemandaPenal = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/crear/demandaPenal`;
+const urlDocumentos = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos`;
+const urlStatus = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja`;
+const urlPartes = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipopartes`
+const urlTipoAudiencias = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoaudiencia`
+const urlJueces = import.meta.env.REACT_APP_TRIALS_API_URL + '/api/core/personas/jueces/materia/';
 
 export const getAllMaterias = async (token) => {
   try {
@@ -189,7 +189,7 @@ export const updateAnexos = async (id, anexos, motivoEdita, procedencia) => {
 };
 
 
-const urlRegistro = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/registro`;
+const urlRegistro = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/registro`;
 
 export const createDemandaAntigua = async (documentoSaveRecord, file) => {
   const formData = new FormData();

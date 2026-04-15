@@ -1,12 +1,12 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import Acciones from "../../../../../../../components/Acciones/Acciones";
+import Acciones from "@/components/Acciones/Acciones";
 import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState, useEffect } from "react";
 import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "../AcuerdoService";
 
-import texto from '../../../../../../../assets/Glosario';
-import { useSnackbar } from "../../../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import StyledTableRow from "../../../../../../../shared/css/StylesTablesRows";
+import texto from '@/assets/Glosario';
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 
 const AcuerdoNotificacion = () => {
@@ -22,11 +22,11 @@ const AcuerdoNotificacion = () => {
 
     const [btnGuardar, setBtnGuardar] = useState(false);
 
-    
+
     const handleEnviarNotificaciones = async () => {
         let personasNotificacion = [];
-        
-        
+
+
         if (especificar && notificados.length > 0) {
             personasNotificacion = notificados;
 
@@ -55,10 +55,10 @@ const AcuerdoNotificacion = () => {
         }
 
     }
-    
+
     useEffect(() => {
         let desactivarBtn = false;
-    
+
         if (!especificar) {
             // Si no se especifica, desactivar el botón si alguna parte carece de 'metodo'
             desactivarBtn = partes.some((parte) => !parte.metodo);
@@ -74,14 +74,14 @@ const AcuerdoNotificacion = () => {
                 });
             }
         }
-        if(notificarA === ""){
+        if (notificarA === "") {
             setBtnGuardar(false);
-        }else{
+        } else {
             setBtnGuardar(!desactivarBtn);
         }
-       
+
     }, [partes, notificados, especificar]);
-    
+
 
 
     const accion2 = () => {
@@ -113,7 +113,7 @@ const AcuerdoNotificacion = () => {
             }
         });
     };
-    
+
     return <>
         <Acciones accion1={handleEnviarNotificaciones} accion2={accion2} textoAccion2="CERRAR" isVisibleBtn1={btnGuardar} />
 

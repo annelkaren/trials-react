@@ -1,8 +1,8 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 export const getListaEstrado = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado/${id}`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado/${id}`, {
           responseType: 'arraybuffer'
         });
         return response.data;

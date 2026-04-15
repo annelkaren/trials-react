@@ -9,7 +9,7 @@ import {
   Typography,
   Autocomplete,
 } from "@mui/material";
-import { fetchEtapasProcesales } from "../../../../../../../shared/services/EtapaProcesalService";
+import { fetchEtapasProcesales } from "@/shared/services/EtapaProcesalService";
 
 const DetalleMercantilCivil = ({
   formData,

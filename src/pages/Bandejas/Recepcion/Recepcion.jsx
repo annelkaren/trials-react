@@ -1,10 +1,10 @@
 import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
 import { useEffect, useState } from "react";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { getDocumento, getDocumentoByMovimiento } from "shared/services/BandejaService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { getDocumento, getDocumentoByMovimiento } from "@/shared/services/BandejaService";
 import { Link } from "react-router-dom";
 import CloseIcon from '@mui/icons-material/Close';
-import { downloadPdf } from "shared/Util";
+import { downloadPdf } from "@/shared/Util";
 
 const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSave }) => {
     const { showSnackbar } = useSnackbar();

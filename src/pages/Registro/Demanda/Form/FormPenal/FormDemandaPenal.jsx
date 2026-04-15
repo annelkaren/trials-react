@@ -1,20 +1,20 @@
-import {  useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Divider, Grid, Tab, Tabs, Typography } from "@mui/material";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
-import { validateFields } from '../../../../../components/Alert/ValidationRequired/validationRequired';
-import { handleFirstErrorTab } from '../../../../../shared/utils/validationUtils';
-import { TIPOS_JUICIO } from '../../../../../shared/constants/tiposJuicio';
-import { useSnackbar } from "../../../../../hooks/SnackbarProvider/SnackbarProvider";
-import {  crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "../../../../../shared/services/DemandaService";
-import ConfirmationModal from "../../../../../components/Modal/ConfirmationModal";
-import { onlyNames, onlyNumbers } from "../../../../../components/Caracteres/caracteresEspeciales";
-import { downloadPdf } from "../../../../../shared/Util";
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
+import { handleFirstErrorTab } from '@/shared/utils/validationUtils';
+import { TIPOS_JUICIO } from '@/shared/constants/tiposJuicio';
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { crearDemandaPenal, getSello, getTipoAudiencias, getTipoParteByTipoJuicio } from "@/shared/services/DemandaService";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { onlyNames, onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
+import { downloadPdf } from "@/shared/Util";
 export default function FormDemandaPenal({
   onSave,
   juicioId,
-  nombreJuicio, 
+  nombreJuicio,
   materia,
   juicioPadreId,
   setCerrarFuncion,
@@ -54,11 +54,11 @@ export default function FormDemandaPenal({
   useEffect(() => {
     obtenerParticipantes();
     obtenerTipoAudiencias();
-    
+
   }, []);
 
   useEffect(() => {
-    onSave(() => handleValidateFields );
+    onSave(() => handleValidateFields);
     setCerrarFuncion(() => handleClose);
   }, [formData])
 
@@ -70,22 +70,22 @@ export default function FormDemandaPenal({
     "general.numOficio": onlyNumbers,
   };
 
-  const obtenerParticipantes = async() => {
-    
+  const obtenerParticipantes = async () => {
+
     const response = await getTipoParteByTipoJuicio(juicioPadreId);
     const participantes = response.filter(item => !item.nombre.includes("-"))
     const roles = response.filter(participante => participante.nombre.includes("-"));
-    
-    const participantesState = {}; 
+
+    const participantesState = {};
     participantes.forEach(participante => {
       participantesState[participante.nombre] = [];
     });
-   
+
     setFormData(prevState => ({
       ...prevState,
       participantes: participantesState
     }));
-    
+
     setRolesParticipantes(roles);
     setTipoParticipantes(participantes)
   }
@@ -120,8 +120,8 @@ export default function FormDemandaPenal({
       "general.juez": { required: formData.general.tipoJuzgado === "2" },
       "general.tipoAudiencia": { required: true }
     }
- 
-    
+
+
     let errores = validateFields(formData, rulesFields, showSnackbar);
 
     if (Object.keys(errores).length > 0) {
@@ -133,7 +133,7 @@ export default function FormDemandaPenal({
     //Evaluación de errores en el formData:
     const participantesValidos = validarParticipantes();
     const anexosValidados = verificarAnexos();
-    if(participantesValidos && !anexosValidados){
+    if (participantesValidos && !anexosValidados) {
       handleSave();
     }
 
@@ -141,7 +141,7 @@ export default function FormDemandaPenal({
   }
 
   function validarParticipantes() {
-    
+
     const mensajes = {
       "Victimas": "No es posible registrar la demanda sin victimas.",
       "Imputados": "No es posible registrar la demanda sin imputados.",
@@ -158,7 +158,7 @@ export default function FormDemandaPenal({
     return true;
   }
 
-  const handleSave =  async() => {
+  const handleSave = async () => {
     // Acción para guardar
     let anexos = formData.general.anexos.length > 0 ? formData.general.anexos[0].split(",").map(part => part.trim()).filter(part => part !== '') : [];
 
@@ -170,7 +170,7 @@ export default function FormDemandaPenal({
       tipoJuicio: juicioId,
       tipoJuicioPadre: juicioPadreId,
       numOficio: parseInt(formData.general.numOficio),
-      numCarpetaInv:formData.general.numCarpetaInv,
+      numCarpetaInv: formData.general.numCarpetaInv,
       lugarHecho: formData.general.lugarHecho,
       fechaHecho: formData.general.fechaHecho,
       fechaPresentacion: formData.general.fechaPresentacion,
@@ -182,42 +182,42 @@ export default function FormDemandaPenal({
       juezId: formData.general.juez !== "" ? formData.general.juez : null,
       anexos: anexos,
       victimas: mapearEstructuraParticipante(formData.participantes["Victimas"]),
-      imputados:mapearEstructuraParticipante(formData.participantes["Imputados"]),
-      ministerio:mapearEstructuraParticipante(formData.participantes["Ministerio Publico"]),
-      terceroInvolucrado:mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
+      imputados: mapearEstructuraParticipante(formData.participantes["Imputados"]),
+      ministerio: mapearEstructuraParticipante(formData.participantes["Ministerio Publico"]),
+      terceroInvolucrado: mapearEstructuraParticipante(formData.participantes["Tercero involucrado"]),
     }
-    
+
     const response = await crearDemandaPenal(data);
 
-    if(response.id){
+    if (response.id) {
       showSnackbar("Demanda generada con éxito", "success");
       navigate("/api/workflow/demanda");
       try {
-            const sello = await getSello(response.id);
-            downloadPdf(sello);
-          } catch (error) {
-            console.error("Error al generar el sello:", error);
-            showSnackbar("¡Algo salió mal al obtener el sello!", "error");
-          }
-    }else{
+        const sello = await getSello(response.id);
+        downloadPdf(sello);
+      } catch (error) {
+        console.error("Error al generar el sello:", error);
+        showSnackbar("¡Algo salió mal al obtener el sello!", "error");
+      }
+    } else {
       showSnackbar("Ha ocurrido un error al generar la demanda.", "error", "error");
     }
-    
+
   };
 
   const verificarAnexos = () => {
-    const errores = formData.general.anexos.some(element =>  element.length < 3  );
-    if(errores){
+    const errores = formData.general.anexos.some(element => element.length < 3);
+    if (errores) {
       showSnackbar("Anexos incorrectos, favor de validarlos.", "error", "error");
       handleTabChange(null, 0);
     }
 
-    
+
     return errores
   }
 
   const mapearEstructuraParticipante = (participantes) => {
-    if (!Array.isArray(participantes) || participantes.length === 0) {  return []; }
+    if (!Array.isArray(participantes) || participantes.length === 0) { return []; }
 
     return participantes.map(({ nombre, apellidoPaterno, apellidoMaterno, pseudonimo, tipoPersona, categoria }) => {
       let tipoParte;
@@ -237,7 +237,7 @@ export default function FormDemandaPenal({
         default:
           tipoParte = "";
       }
-  
+
       return {
         nombre,
         apellidoPaterno,
@@ -253,8 +253,8 @@ export default function FormDemandaPenal({
       };
     });
   }
-  
-  
+
+
 
   const handleClose = () => {
     setCloseModalOpen(true);
@@ -271,7 +271,7 @@ export default function FormDemandaPenal({
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    
+
     const caracterValue = (fieldsMap[name] || ((val) => val))(value);
 
     setFormData((prevState) => {
@@ -329,19 +329,19 @@ export default function FormDemandaPenal({
 
             {/* Contenido de los tabs */}
             <Grid item xs={12}>
-              {tabvalue === 0 && 
-                <General 
+              {tabvalue === 0 &&
+                <General
                   formData={formData}
-                  handleInputChange={handleInputChange} 
+                  handleInputChange={handleInputChange}
                   setFormData={setFormData}
                   nombreJuicio={nombreJuicio}
                   errors={errors}
-                  tiposAudiencias={tiposAudiencias} 
+                  tiposAudiencias={tiposAudiencias}
                   materia={materia}
                   materiaId={materiaId} />}
 
-              {tabvalue === 1 && 
-                <Participantes 
+              {tabvalue === 1 &&
+                <Participantes
                   formData={formData.participantes}
                   setFormdata={setFormData}
                   errors={errors}

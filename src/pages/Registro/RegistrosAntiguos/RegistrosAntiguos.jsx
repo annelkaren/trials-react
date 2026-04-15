@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useAnexos } from "hooks/useAnexos";
+import { useAnexos } from "@/hooks/useAnexos";
 import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider, TextField } from "@mui/material";
-import { getSello } from "../../../shared/services/DemandaService";
+import { getSello } from "@/shared/services/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
 
 import { useNavigate } from "react-router-dom";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { onlyNames, onlyAlphaNumericSpace } from "../../../components/Caracteres/caracteresEspeciales";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { onlyNames, onlyAlphaNumericSpace } from "@/components/Caracteres/caracteresEspeciales";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 // Formularios
 import Actor from "../Demanda/Form/RegistrosDemanda/Actor";
@@ -24,9 +24,9 @@ import {
   initialDemandadoMoral,
 } from "../Demanda/Form/RegistrosDemanda/DemandaUtils/initialStates";
 import DigitalizarDemanda from "./DigitalizarDemanda";
-import { createDemandaAntigua } from "../../../shared/services/DemandaService";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import Acciones from "../../../components/Acciones/Acciones";
+import { createDemandaAntigua } from "@/shared/services/DemandaService";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import Acciones from "@/components/Acciones/Acciones";
 
 export default function RegistrosAntiguos({ isEditable }) {
   const navigate = useNavigate();
@@ -272,174 +272,174 @@ export default function RegistrosAntiguos({ isEditable }) {
       </Box>
 
       <ConfirmationModal
-          open={modalOpen && !isEditAnexos}
-          onClose={() => setModalOpen(false)}
-          onConfirm={handleConfirm}
-          title="¿Generar demanda?"
-          message="Se generará una nueva demanda en el sistema."
-          confirmationButton="Sí, generar registro"
-          closeButton="No, cancelar"
-        />
+        open={modalOpen && !isEditAnexos}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirm}
+        title="¿Generar demanda?"
+        message="Se generará una nueva demanda en el sistema."
+        confirmationButton="Sí, generar registro"
+        closeButton="No, cancelar"
+      />
 
-        <>
-          <form onSubmit={handleSubmit}>
+      <>
+        <form onSubmit={handleSubmit}>
 
-            {!isError ? (
-              <>
-                <Box className="card-form">
-                  <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
-                    Datos del Actor
-                  </Typography>
-                  <Divider sx={{ mb: 3 }} />
-                  <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
-                    <Grid item xs={12} sm={2}>
-                      <Typography fontWeight="bold">Tipo de Actor</Typography>
-                    </Grid>
-
-                    <Grid item xs={12} sm={6}>
-                      <ToggleButtonGroup
-                        value={actorTab}
-                        color="primary"
-                        exclusive
-                        onChange={handleActorToggleChange}
-                        fullWidth
-                        sx={{
-                          '& .MuiToggleButton-root.Mui-selected': {
-                            backgroundColor: 'var(--primary-gold)',
-                            color: '#fff',
-                            fontWeight: 'bold',
-                            borderColor: 'var(--primary-gold)',
-                            '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
-                          },
-                        }}
-                      >
-                        <ToggleButton value={0}>Persona física</ToggleButton>
-                        <ToggleButton value={1}>Persona moral</ToggleButton>
-                      </ToggleButtonGroup>
-                    </Grid>
+          {!isError ? (
+            <>
+              <Box className="card-form">
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                  Datos del Actor
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
+                  <Grid item xs={12} sm={2}>
+                    <Typography fontWeight="bold">Tipo de Actor</Typography>
                   </Grid>
 
-                  {/* FORM ACTOR */}
-              <Actor
-                actorTab={actorTab}
-                actorFisica={actorFisica}
-                actorMoral={actorMoral}
-                handleInputChange={handleInputChange}
-                setActorFisica={setActorFisica}
-                setActorMoral={setActorMoral}
-                errors={errors}
-                isEditable={isError}
-              />
-            </Box>
-
-            <Box className="card-form">
-              <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
-                Datos del Demandado
-              </Typography>
-              <Divider sx={{ mb: 3 }} />
-              <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
-                <Grid item xs={12} sm={2}>
-                  <Typography fontWeight="bold">Tipo de Demandado</Typography>
+                  <Grid item xs={12} sm={6}>
+                    <ToggleButtonGroup
+                      value={actorTab}
+                      color="primary"
+                      exclusive
+                      onChange={handleActorToggleChange}
+                      fullWidth
+                      sx={{
+                        '& .MuiToggleButton-root.Mui-selected': {
+                          backgroundColor: 'var(--primary-gold)',
+                          color: '#fff',
+                          fontWeight: 'bold',
+                          borderColor: 'var(--primary-gold)',
+                          '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
+                        },
+                      }}
+                    >
+                      <ToggleButton value={0}>Persona física</ToggleButton>
+                      <ToggleButton value={1}>Persona moral</ToggleButton>
+                    </ToggleButtonGroup>
+                  </Grid>
                 </Grid>
 
-                <Grid item xs={12} sm={6}>
-                  <ToggleButtonGroup
-                    value={demandadoTab}
-                    color="primary"
-                    exclusive
-                    onChange={handleDemandadoTabChange}
-                    fullWidth
-                    sx={{
-                      '& .MuiToggleButton-root.Mui-selected': {
-                        backgroundColor: 'var(--primary-gold)',
-                        color: '#fff',
-                        fontWeight: 'bold',
-                        borderColor: 'var(--primary-gold)',
-                        '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
-                      },
-                    }}
-                  >
-                    <ToggleButton value={0}>Persona física</ToggleButton>
-                    <ToggleButton value={1}>Persona moral</ToggleButton>
-                  </ToggleButtonGroup>
-                </Grid>
-              </Grid>
-
-              <Demandado
-                demandadoTab={demandadoTab}
-                demandadoFisica={demandadoFisica}
-                demandadoMoral={demandadoMoral}
-                handleInputChange={handleInputChange}
-                setDemandadoFisica={setDemandadoFisica}
-                setDemandadoMoral={setDemandadoMoral}
-                errors={errors}
-                isEditable={isError}
-              />
-            </Box>
-
-            <Box className="card-form">
-              <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
-                Anexos y Documento del Expediente
-              </Typography>
-              <Divider sx={{ mb: 3 }} />
-
-              {/* ANEXOS */}
-              <Grid container spacing={2} alignItems="center">
-                <Grid item xs={12} sm={2}>
-                  <Typography fontWeight="bold">Lista de Anexos: </Typography>
-                </Grid>
-
-                <Anexo
-                  anexos={anexos}
-                  handleAnexoChange={handleAnexoChange}
-                  handleRemoveAnexo={handleRemoveAnexo}
-                  handleAddAnexo={handleAddAnexo}
-                  anexosErrors={anexosErrors}
-                  anexoRefs={anexoRefs}
-                  isPreviewDemanda={false}
-                  handlePreviewAnexos={handlePreviewAnexos}
-                  isEditable={isEditable}
+                {/* FORM ACTOR */}
+                <Actor
+                  actorTab={actorTab}
+                  actorFisica={actorFisica}
+                  actorMoral={actorMoral}
+                  handleInputChange={handleInputChange}
+                  setActorFisica={setActorFisica}
+                  setActorMoral={setActorMoral}
+                  errors={errors}
+                  isEditable={isError}
                 />
+              </Box>
 
-                {!isEditable && previewAnexos.length > 0 && (
-                  <Grid item xs={12} sx={{ mt: 2 }}>
-                    <Divider sx={{ mb: 2 }} />
-                    <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
-                      Vista previa de anexos:
-                    </Typography>
-                    <Grid container spacing={2}>
-                      {previewAnexos.map((item, index) => (
-                        <Grid item xs={12} sm={6} md={4} key={index}>
-                          <TextField
-                            label={`Anexo ${index + 1}`}
-                            fullWidth
-                            InputProps={{ readOnly: true }}
-                            value={item}
-                            variant="filled"
-                          />
-                        </Grid>
-                      ))}
-                    </Grid>
+              <Box className="card-form">
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                  Datos del Demandado
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+                <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
+                  <Grid item xs={12} sm={2}>
+                    <Typography fontWeight="bold">Tipo de Demandado</Typography>
                   </Grid>
-                )}
 
-              </Grid>
-
-              <Divider sx={{ my: 4 }} />
-
-              <Grid container spacing={2} alignItems="center">
-                <Grid item xs={12} sm={3}>
-                  <Typography fontWeight="bold">Cargar Archivo del Expediente: </Typography>
+                  <Grid item xs={12} sm={6}>
+                    <ToggleButtonGroup
+                      value={demandadoTab}
+                      color="primary"
+                      exclusive
+                      onChange={handleDemandadoTabChange}
+                      fullWidth
+                      sx={{
+                        '& .MuiToggleButton-root.Mui-selected': {
+                          backgroundColor: 'var(--primary-gold)',
+                          color: '#fff',
+                          fontWeight: 'bold',
+                          borderColor: 'var(--primary-gold)',
+                          '&:hover': { backgroundColor: 'var(--primary-gold)', filter: 'brightness(0.92)' },
+                        },
+                      }}
+                    >
+                      <ToggleButton value={0}>Persona física</ToggleButton>
+                      <ToggleButton value={1}>Persona moral</ToggleButton>
+                    </ToggleButtonGroup>
+                  </Grid>
                 </Grid>
-                <Grid item xs={12} sm={9}>
-                  <DigitalizarDemanda onFileSelect={handleFileSelect} />
+
+                <Demandado
+                  demandadoTab={demandadoTab}
+                  demandadoFisica={demandadoFisica}
+                  demandadoMoral={demandadoMoral}
+                  handleInputChange={handleInputChange}
+                  setDemandadoFisica={setDemandadoFisica}
+                  setDemandadoMoral={setDemandadoMoral}
+                  errors={errors}
+                  isEditable={isError}
+                />
+              </Box>
+
+              <Box className="card-form">
+                <Typography variant="h6" className="text-primary" gutterBottom sx={{ fontWeight: 'bold' }}>
+                  Anexos y Documento del Expediente
+                </Typography>
+                <Divider sx={{ mb: 3 }} />
+
+                {/* ANEXOS */}
+                <Grid container spacing={2} alignItems="center">
+                  <Grid item xs={12} sm={2}>
+                    <Typography fontWeight="bold">Lista de Anexos: </Typography>
+                  </Grid>
+
+                  <Anexo
+                    anexos={anexos}
+                    handleAnexoChange={handleAnexoChange}
+                    handleRemoveAnexo={handleRemoveAnexo}
+                    handleAddAnexo={handleAddAnexo}
+                    anexosErrors={anexosErrors}
+                    anexoRefs={anexoRefs}
+                    isPreviewDemanda={false}
+                    handlePreviewAnexos={handlePreviewAnexos}
+                    isEditable={isEditable}
+                  />
+
+                  {!isEditable && previewAnexos.length > 0 && (
+                    <Grid item xs={12} sx={{ mt: 2 }}>
+                      <Divider sx={{ mb: 2 }} />
+                      <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
+                        Vista previa de anexos:
+                      </Typography>
+                      <Grid container spacing={2}>
+                        {previewAnexos.map((item, index) => (
+                          <Grid item xs={12} sm={6} md={4} key={index}>
+                            <TextField
+                              label={`Anexo ${index + 1}`}
+                              fullWidth
+                              InputProps={{ readOnly: true }}
+                              value={item}
+                              variant="filled"
+                            />
+                          </Grid>
+                        ))}
+                      </Grid>
+                    </Grid>
+                  )}
+
                 </Grid>
-              </Grid>
-            </Box>
+
+                <Divider sx={{ my: 4 }} />
+
+                <Grid container spacing={2} alignItems="center">
+                  <Grid item xs={12} sm={3}>
+                    <Typography fontWeight="bold">Cargar Archivo del Expediente: </Typography>
+                  </Grid>
+                  <Grid item xs={12} sm={9}>
+                    <DigitalizarDemanda onFileSelect={handleFileSelect} />
+                  </Grid>
+                </Grid>
+              </Box>
             </>) : null}
 
-          </form>
-        </>
+        </form>
+      </>
     </>
   );
 

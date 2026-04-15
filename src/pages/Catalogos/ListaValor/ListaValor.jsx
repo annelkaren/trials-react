@@ -1,11 +1,11 @@
-import  { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import ListaValorTable from './CRUD/ListaValorTable';
-import { findAll, remove } from 'shared/services/ListaValorService';
+import { findAll, remove } from "@/shared/services/ListaValorService";
 import { Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
-import ConfirmationDialog from '../../../components/Alert/ConfirmationDialog';
-import ButtonAdd from '../../../components/Button/ButtonAdd';
-import { useSnackbar } from '../../../hooks/SnackbarProvider/SnackbarProvider';
+import ConfirmationDialog from '@/components/Alert/ConfirmationDialog';
+import ButtonAdd from '@/components/Button/ButtonAdd';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const ListaValor = () => {
   const [elementList, setElementList] = useState([]);
@@ -42,18 +42,18 @@ const ListaValor = () => {
   };
 
   const handleConfirmDelete = async () => {
-    
+
     try {
       await remove(itemToDelete);
       setElementList(elementList.filter(list => list.id !== itemToDelete));
       showSnackbar('Registro eliminado con éxito', 'success');
-      
+
     } catch (error) {
       console.error('Error eliminando registro:', error);
       showSnackbar('El registro no fue eliminado', 'error');
-     
+
     }
-    
+
     setDialogOpen(false);
   };
 
@@ -71,14 +71,14 @@ const ListaValor = () => {
       <Box>
         {loading ? <p>Cargando...</p> : (
           <ListaValorTable
-            list = {elementList}
-            onDelete = {handleDelete}
-            onEdit = {handleEdit}
-            pageable = {pageable}
-            page = {page}
-            setPage = {setPage}
-            rowsPerPage = {rowsPerPage}
-            setRowsPerPage = {setRowsPerPage}
+            list={elementList}
+            onDelete={handleDelete}
+            onEdit={handleEdit}
+            pageable={pageable}
+            page={page}
+            setPage={setPage}
+            rowsPerPage={rowsPerPage}
+            setRowsPerPage={setRowsPerPage}
           />
         )}
       </Box>

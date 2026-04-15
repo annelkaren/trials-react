@@ -1,6 +1,6 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
-const urlNotificaciones = process.env.REACT_APP_TRIALS_API_URL + '/api/workflow/bandeja/notificaciones';
+const urlNotificaciones = import.meta.env.REACT_APP_TRIALS_API_URL + '/api/workflow/bandeja/notificaciones';
 
 export const getDetalleNotificacion = async (id) => {
     try {
@@ -67,7 +67,7 @@ export const updateEstadoNotificaciones = async (ids, estado) => {
 
 export const findAll = async (page = 0, size = 25, sort = '', tipo = '', estado = '') => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones`, {
             params: {
                 page,
                 size,
@@ -88,7 +88,7 @@ export const addNota = async (notaResponse) => {
 
     try {
         const response = await axios.post(
-            process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/createNota`,
+            import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/createNota`,
             notaResponse,
             { }
         );
@@ -103,7 +103,7 @@ export const addNota = async (notaResponse) => {
 export const createLista = async (listaResponse) => {
     try {
         const response = await axios.post(
-            process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/createLista`,
+            import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/createLista`,
             listaResponse,
             {
             }
@@ -120,7 +120,7 @@ export const getNotificacionesTurnado = async (carpetaIds) => {
     console.log(carpetaIds);
     try {
         const response = await axios.get(
-            process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/detalle/turnado`,
+            import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/notificaciones/detalle/turnado`,
             {
                 params: {
                     carpetaIds: carpetaIds.join(",")
@@ -137,7 +137,7 @@ export const getNotificacionesTurnado = async (carpetaIds) => {
 export const getReporteLista = async () => {
   try {
 
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/notificaciones/reporteListaExpedientes", {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/notificaciones/reporteListaExpedientes", {
       responseType: 'arraybuffer'
     });
     return response.data;

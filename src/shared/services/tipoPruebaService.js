@@ -1,8 +1,8 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 export const fetchTipoPruebas = async (carpetaId) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoPruebas/by-tipo-juicio/${carpetaId}`, {  });
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoPruebas/by-tipo-juicio/${carpetaId}`, {  });
 
     const data = response.data;
     return data;
@@ -24,7 +24,7 @@ export const createAudienciaPrueba = async (audienciaPruebaRequest, file) => {
     }
 
     const response = await axios.post(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias-pruebas`,
       formData,
       {
       }

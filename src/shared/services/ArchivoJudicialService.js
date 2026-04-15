@@ -1,6 +1,6 @@
 import axios from "../../api/axiosConfig";
 
-const BASE_URL = process.env.REACT_APP_TRIALS_API_URL + '/api/workflow/archivojudicial';
+const BASE_URL = import.meta.env.REACT_APP_TRIALS_API_URL + '/api/workflow/archivojudicial';
 
 export const getAll = async (page = 0, size = 10, sort = '', key = '') => {
     const params = new URLSearchParams();

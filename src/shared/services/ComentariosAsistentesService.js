@@ -1,8 +1,8 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
 export const fetchComentariosByPersonaDocumento = async (personaDocumentoId, page = 0, size = 20) => {
   try {
-    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes/comentariopersona/${personaDocumentoId}`,
+    const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes/comentariopersona/${personaDocumentoId}`,
       {
         params: {
           page,
@@ -21,7 +21,7 @@ export const fetchComentariosByPersonaDocumento = async (personaDocumentoId, pag
 
 export const createComentario = async (comentarioData) => {
     try {
-      const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes`,
+      const response = await axios.post(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes`,
         comentarioData, {}
       );
       return response.data;
@@ -33,7 +33,7 @@ export const createComentario = async (comentarioData) => {
 
 export const updateComentario = async (comentarioId, comentarioData) => {
     try {
-      const response = await axios.patch(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes/${comentarioId}`,
+      const response = await axios.patch(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/comentariosasistentes/${comentarioId}`,
         comentarioData,
         {
       

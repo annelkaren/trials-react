@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Modal, IconButton, Divider, Typography, } from "@mui/material";
 import CloseIcon from '@mui/icons-material/Close';
-import { getDetalleNotificacion } from 'shared/services/NotificacionService';
+import { getDetalleNotificacion } from "@/shared/services/NotificacionService";
 
 const ResumenNotificacionModal = ({
   isModalOpen,

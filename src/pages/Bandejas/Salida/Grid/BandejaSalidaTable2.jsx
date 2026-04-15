@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Box, Checkbox, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 
-import RefreshButton from "../../../../components/Button/RefreshButton";
-import AddCartButton from "../../../../components/Button/AddCartButton";
-import Breadcrumbs from "../../../../components/Breadcrumb/breadcrumbs";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import PaginationGeneric from "../../../../components/Pagination/PaginationGeneric";
-import StyledTableRow from "shared/css/StylesTablesRows";
+import RefreshButton from "@/components/Button/RefreshButton";
+import AddCartButton from "@/components/Button/AddCartButton";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
+import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 const BandejaSalidaTable = ({
   bandejas,
@@ -88,8 +88,8 @@ const BandejaSalidaTable = ({
   return (
     <>
       <Box mb={2} display="flex" alignItems="center">
-          <Breadcrumbs mode="title" className="title2"/>
-        <Box display="flex" alignItems="center" sx={{marginLeft:1}}>
+        <Breadcrumbs mode="title" className="title2" />
+        <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
           <RefreshButton onClick={loadBandejaSalida} />
         </Box>
 
@@ -100,119 +100,119 @@ const BandejaSalidaTable = ({
 
       <Box>
         {
-        loading ? (<p>Cargando ... </p>) 
-        : (<Box sx={{ width: "100%" }}>
-            <Paper sx={{ width: "100%", mb: 2 }}>
-              <PaginationGeneric
-                pageable={pageable}
-                page={page}
-                setPage={setPage}
-                rowsPerPage={rowsPerPage}
-                setRowsPerPage={setRowsPerPage}
-              />
-              <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
-                <Table stickyHeader sx={{ minWidth: 750 }}>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell className="table-header" padding="checkbox">
-                        <Checkbox
-                          indeterminate={
-                            selected.length > 0 &&
-                            selected.length < remainingItems.length
-                          }
-                          checked={
-                            remainingItems.length > 0 &&
-                            selected.length === remainingItems.length
-                          }
-                          onChange={handleSelectAll}
-                        />
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.Folio}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.NoExpediente}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.TipoEntrada}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.Mate}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.Destino}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.FechaHora}
-                      </TableCell>
-                      <TableCell className="table-header" align="center">
-                        {text.Acciones}
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {remainingItems.map((item) => {
-                      const isItemSelected = isSelected(item.movid);
-                      return (
-                        <StyledTableRow
-                          key={item.movid}
-                          hover
-                          style={{ cursor: "pointer" }}
-                          selected={isItemSelected}
-                          onClick={() => handleSelectRow(item.movid)}
-                        >
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              checked={isItemSelected}
-                              onChange={() => handleSelectRow(item.movid)}
-                            />
-                          </TableCell>
-                          <TableCell align="center">{item.folio}</TableCell>
-                          <TableCell align="center">
-                            {item.expediente}
-                          </TableCell>
-                          <TableCell align="center">
-                            {item.tipoEntrada}
-                          </TableCell>
-                          <TableCell align="center">{item.materia}</TableCell>
-                          <TableCell align="center">{item.organoJurisdiccional}</TableCell>
-                          <TableCell align="center">
-                            {new Date(item.fechaRegistro).toLocaleString()}
-                          </TableCell>
-                          <TableCell align="center">
-                            <Tooltip title="Agregar al carrito">
-                              <AddShoppingCartIcon
-                                className="icon-color"
-                                onClick={() =>
-                                  handleSingleAddCarrito(item.movid)
-                                }
-                              />
-                            </Tooltip>
-                          </TableCell>
-                        </StyledTableRow>
-                      );
-                    })}
-                    {remainingItems.length === 0 && (
+          loading ? (<p>Cargando ... </p>)
+            : (<Box sx={{ width: "100%" }}>
+              <Paper sx={{ width: "100%", mb: 2 }}>
+                <PaginationGeneric
+                  pageable={pageable}
+                  page={page}
+                  setPage={setPage}
+                  rowsPerPage={rowsPerPage}
+                  setRowsPerPage={setRowsPerPage}
+                />
+                <TableContainer sx={{ maxHeight: 600, overflowY: "auto" }}>
+                  <Table stickyHeader sx={{ minWidth: 750 }}>
+                    <TableHead>
                       <TableRow>
-                        <TableCell colSpan={8} align="center">
-                          No hay registros disponibles.
+                        <TableCell className="table-header" padding="checkbox">
+                          <Checkbox
+                            indeterminate={
+                              selected.length > 0 &&
+                              selected.length < remainingItems.length
+                            }
+                            checked={
+                              remainingItems.length > 0 &&
+                              selected.length === remainingItems.length
+                            }
+                            onChange={handleSelectAll}
+                          />
+                        </TableCell>
+                        <TableCell className="table-header" align="center">
+                          {text.Folio}
+                        </TableCell>
+                        <TableCell className="table-header" align="center">
+                          {text.NoExpediente}
+                        </TableCell>
+                        <TableCell className="table-header" align="center">
+                          {text.TipoEntrada}
+                        </TableCell>
+                        <TableCell className="table-header" align="center">
+                          {text.Mate}
+                        </TableCell>
+                        <TableCell className="table-header" align="center">
+                          {text.Destino}
+                        </TableCell>
+                        <TableCell className="table-header" align="center">
+                          {text.FechaHora}
+                        </TableCell>
+                        <TableCell className="table-header" align="center">
+                          {text.Acciones}
                         </TableCell>
                       </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-              <PaginationGeneric
-                pageable={pageable}
-                page={page}
-                setPage={setPage}
-                rowsPerPage={rowsPerPage}
-                setRowsPerPage={setRowsPerPage}
-              />
-            </Paper>
-          </Box>
-         
-          )
+                    </TableHead>
+                    <TableBody>
+                      {remainingItems.map((item) => {
+                        const isItemSelected = isSelected(item.movid);
+                        return (
+                          <StyledTableRow
+                            key={item.movid}
+                            hover
+                            style={{ cursor: "pointer" }}
+                            selected={isItemSelected}
+                            onClick={() => handleSelectRow(item.movid)}
+                          >
+                            <TableCell padding="checkbox">
+                              <Checkbox
+                                checked={isItemSelected}
+                                onChange={() => handleSelectRow(item.movid)}
+                              />
+                            </TableCell>
+                            <TableCell align="center">{item.folio}</TableCell>
+                            <TableCell align="center">
+                              {item.expediente}
+                            </TableCell>
+                            <TableCell align="center">
+                              {item.tipoEntrada}
+                            </TableCell>
+                            <TableCell align="center">{item.materia}</TableCell>
+                            <TableCell align="center">{item.organoJurisdiccional}</TableCell>
+                            <TableCell align="center">
+                              {new Date(item.fechaRegistro).toLocaleString()}
+                            </TableCell>
+                            <TableCell align="center">
+                              <Tooltip title="Agregar al carrito">
+                                <AddShoppingCartIcon
+                                  className="icon-color"
+                                  onClick={() =>
+                                    handleSingleAddCarrito(item.movid)
+                                  }
+                                />
+                              </Tooltip>
+                            </TableCell>
+                          </StyledTableRow>
+                        );
+                      })}
+                      {remainingItems.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={8} align="center">
+                            No hay registros disponibles.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+                <PaginationGeneric
+                  pageable={pageable}
+                  page={page}
+                  setPage={setPage}
+                  rowsPerPage={rowsPerPage}
+                  setRowsPerPage={setRowsPerPage}
+                />
+              </Paper>
+            </Box>
+
+            )
         }
       </Box>
     </>

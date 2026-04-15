@@ -1,11 +1,11 @@
 import { Grid, Tab, Tabs } from "@mui/material";
-import Acciones from "../../../components/Acciones/Acciones";
+import Acciones from "@/components/Acciones/Acciones";
 import { useState, useRef } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import General from "./Tabs/General";
 import Asistencia from "./Tabs/Asistencia";
 import DetallesPruebas from "./Tabs/DetallesPruebas";
-import { useItem } from "../../../components/ItemProvider/ItemContext";
+import { useItem } from "@/components/ItemProvider/ItemContext";
 
 const VistaAudienciaGeneral = () => {
     const { item } = useItem();

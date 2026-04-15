@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Breadcrumbs as MUIBreadcrumbs, Typography, Box, Tooltip } from "@mui/material";
 import InfoIcon from "@mui/icons-material/Info";
-import { useColorMode } from "../../shared/ThemeContext";
+import { useColorMode } from "@/shared/ThemeContext";
 
 const containerSx = {
   mb: 1.5,

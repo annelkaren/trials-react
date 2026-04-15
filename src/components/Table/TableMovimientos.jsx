@@ -94,7 +94,7 @@ const TableMovimientos = ({
     });
   }, [columns]);
 
-  if (process.env.NODE_ENV !== "production") {
+  if (import.meta.env.NODE_ENV !== "production") {
     if (!Array.isArray(columns) || columns.length === 0) {
       console.warn("TableMovimientos: `columns` es requerida y debe ser un arreglo no vacio.");
     }

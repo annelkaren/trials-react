@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Box, Grid } from "@mui/material";
 import NotificacionTable from "./Grid/NotificacionTable";
-import ConfirmationDialog from "../../../components/Alert/ConfirmationDialog";
-import RefreshButton from "../../../components/Button/RefreshButton";
-import SearchInput from "../../../components/Search/SearchInput";
-import { findAll, getReporteLista } from 'shared/services/NotificacionService';
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
+import RefreshButton from "@/components/Button/RefreshButton";
+import SearchInput from "@/components/Search/SearchInput";
+import { findAll, getReporteLista } from "@/shared/services/NotificacionService";
 import NotificacionFiltros from './Grid/NotificacionFiltros';
 import ConfirmAndDownloadListaModal from "./ModalesGrid/ConfirmAndDownloadListaModal";
-import Breadcrumbs from '../../../components/Breadcrumb/breadcrumbs';
+import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { downloadPdf } from 'shared/Util';
+import { downloadPdf } from "@/shared/Util";
 
 const Notificacion = () => {
     const [notificacionData, setNotificacionData] = useState([]);
@@ -47,7 +47,7 @@ const Notificacion = () => {
 
     const loadNotificacionData = async () => {
         setLoading(true);
-      
+
         try {
             const data = await findAll(page, rowsPerPage, '', tipo, estado);
             setNotificacionData(data.content || []);
@@ -73,7 +73,7 @@ const Notificacion = () => {
         try {
             let response = await getReporteLista();
             downloadPdf(response);
-            
+
         } catch (error) {
             console.error('Error al Descargar Lista de registros en ruta', error);
         }

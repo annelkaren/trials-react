@@ -1,9 +1,9 @@
 import { Button, FormControl, Grid, TextField } from "@mui/material";
 import { useState } from "react";
-import { onlyNumbers } from "../../../components/Caracteres/caracteresEspeciales";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { getQRPrueba } from "shared/services/GeneradorEtiquetasService";
+import { onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { getQRPrueba } from "@/shared/services/GeneradorEtiquetasService";
 
 const FormGeneradorEtiquetas = () => {
     const [formData, setFormData] = useState({
@@ -13,7 +13,7 @@ const FormGeneradorEtiquetas = () => {
     });
     const [errors, setErrors] = useState([]);
     const { showSnackbar } = useSnackbar();
-     
+
     const handleChangeField = (e) => {
         const { name, value } = e.target;
 
@@ -26,11 +26,11 @@ const FormGeneradorEtiquetas = () => {
 
     const handleGenerarDocumento = async () => {
         try {
-         
+
             const documento = await getQRPrueba(formData.expMin, formData.expMax, formData.year);
             var blob = new Blob([documento], { type: "application/pdf" });
             let link = document.createElement("a");
-        
+
             link.href = window.URL.createObjectURL(blob);
             link.target = "etiquetas.pdf";
             link.click();
@@ -39,23 +39,23 @@ const FormGeneradorEtiquetas = () => {
             const razonError = error.response.status = 404 ? "No existen expedientes con los criterios de búsqueda." : "Ha ocurrido un error";
             showSnackbar(razonError, "error");
         }
-       
+
     }
 
 
     const handleValidarCampos = () => {
         const rules = {
-            'expMin': { required:true },
-            'expMax': { required:true },
-            'year': { required:true }
+            'expMin': { required: true },
+            'expMax': { required: true },
+            'year': { required: true }
         }
 
         const errores = validateFields(formData, rules, showSnackbar);
         setErrors(errores);
-        if(Object.keys(errores).length === 0){
+        if (Object.keys(errores).length === 0) {
             handleGenerarDocumento();
         }
-        
+
     }
 
     return (
@@ -114,8 +114,8 @@ const FormGeneradorEtiquetas = () => {
                         type="button"
                         variant="contained"
                         className="button-save"
-                        onClick={handleValidarCampos} 
-                        style={{ marginLeft: "10px" }} 
+                        onClick={handleValidarCampos}
+                        style={{ marginLeft: "10px" }}
                     >
                         Generar etiquetas
                     </Button>
