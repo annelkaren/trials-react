@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
     Autocomplete, Button, Dialog, DialogActions, DialogContent,
-    DialogTitle, Grid, TextField,
+    DialogTitle, Grid2, TextField,
     CircularProgress, Box, Typography,
     Divider
 } from "@mui/material";
@@ -89,11 +89,11 @@ const ModalTurnadoMigracion = ({
             PaperProps={{ sx: { maxHeight: '80vh' } }}>
             <DialogTitle>Turnar expediente</DialogTitle>
             <DialogContent dividers sx={{ pt: 2 }}>
-                <Grid container spacing={4}>
+                <Grid2 container spacing={4}>
 
 
                     {/* Tabla */}
-                    <Grid item xs={12} sx={{ overflowX: "auto" }}>
+                    <Grid2 size={{ xs: 12 }} sx={{ overflowX: "auto" }}>
                         {(expedientes || []).map((row, index) => (<>
 
                             <Typography variant="subtitle2">
@@ -170,9 +170,9 @@ const ModalTurnadoMigracion = ({
                             </Box>
 
                         </>))}
-                    </Grid>
+                    </Grid2>
 
-                </Grid>
+                </Grid2>
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose}>Cerrar</Button>

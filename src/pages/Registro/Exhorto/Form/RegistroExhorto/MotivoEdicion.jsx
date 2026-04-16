@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grid, Divider, Typography, TextField, Box } from '@mui/material';
+import { Grid2, Divider, Typography, TextField, Box } from '@mui/material';
 
 const MotivoEdicion = ({ razonEdicion, setRazonEdicion, errors, setErrors, isEditRoute }) => {
     const handleChange = (e) => {
@@ -15,15 +15,15 @@ const MotivoEdicion = ({ razonEdicion, setRazonEdicion, errors, setErrors, isEdi
     };
 
     return (
-        <Grid container spacing={2} >
+        <Grid2 container spacing={2} >
 
-            <Grid item xs={12}>
+            <Grid2 size={{ xs: 12 }}>
                 <Divider sx={{ my: 5 }} />
-                <Grid container spacing={2}>
-                    <Grid item xs={12} sm={1}>
+                <Grid2 container spacing={2}>
+                    <Grid2 size={{ xs: 12, sm: 1 }}>
                         <Typography>Motivo edición: </Typography>
-                    </Grid>
-                    <Grid item xs={10} mb={2} ml={7}>
+                    </Grid2>
+                    <Grid2  xs={10} mb={2} ml={7}>
                         <TextField
                             multiline
                             placeholder="Motivo edición"
@@ -41,12 +41,12 @@ const MotivoEdicion = ({ razonEdicion, setRazonEdicion, errors, setErrors, isEdi
                             inputProps={{ maxLength: 150 }}
                             required={isEditRoute}
                         />
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
                 <Divider sx={{ my: 5 }} />
-            </Grid> 
+            </Grid2> 
            
-        </Grid>
+        </Grid2>
 
 
 

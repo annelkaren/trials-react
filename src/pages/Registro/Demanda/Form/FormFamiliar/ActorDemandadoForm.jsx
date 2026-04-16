@@ -1,10 +1,10 @@
-import { Grid, TextField } from "@mui/material";
+import { Grid2, TextField } from "@mui/material";
 
 const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPhoneCelNumbers, isEditable }) => {
 
   return (
     <>
-      <Grid item xs={12} sm={6} md={4}>
+      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
         <TextField
           label="Nombre(s)"
           name={`${prefix}.nombre`}
@@ -17,9 +17,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           error={!!errors[`${prefix}.nombre`]}
           helperText={errors[`${prefix}.nombre`] || ''}
         />
-      </Grid>
+      </Grid2>
 
-      <Grid item xs={12} sm={6} md={4}>
+      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
         <TextField
           label="Apellido paterno"
           name={`${prefix}.apellidoPaterno`}
@@ -32,9 +32,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           error={!!errors[`${prefix}.apellidoPaterno`]}
           helperText={errors[`${prefix}.apellidoPaterno`] || ''}
         />
-      </Grid>
+      </Grid2>
 
-      <Grid item xs={12} sm={6} md={4}>
+      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
         <TextField
           label="Apellido materno"
           name={`${prefix}.apellidoMaterno`}
@@ -47,9 +47,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           error={!!errors[`${prefix}.apellidoMaterno`]}
           helperText={errors[`${prefix}.apellidoMaterno`] || ''}
         />
-      </Grid>
+      </Grid2>
 
-      <Grid item xs={12} sm={6} md={4}>
+      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
         <TextField
           label="CURP"
           name={`${prefix}.curp`}
@@ -70,9 +70,9 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
             )
           }
         />
-      </Grid>
+      </Grid2>
 
-      <Grid item xs={12} sm={6} md={4}>
+      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
         <TextField
           label="INE"
           name={`${prefix}.ine`}
@@ -85,10 +85,10 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           error={!!errors[`${prefix}.ine`]}
           helperText={errors[`${prefix}.ine`] || ''}
         />
-      </Grid>
+      </Grid2>
 
       {prefix === 'actor' && (
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           <TextField
             label="Celular"
             name={`${prefix}.celular`}
@@ -102,10 +102,10 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
             helperText={errors[`${prefix}.celular`] || ''}
             inputProps={{ maxLength: 14 }}
           />
-        </Grid>
+        </Grid2>
       )}
 
-      <Grid item xs={12} md={8}>
+      <Grid2 size={{ xs: 12, md: 8 }}>
         <TextField
           label="Domicilio"
           name={`${prefix}.domicilio`}
@@ -118,10 +118,10 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
           error={!!errors[`${prefix}.domicilio`]}
           helperText={errors[`${prefix}.domicilio`] || ''}
         />
-      </Grid>
+      </Grid2>
 
       {prefix === 'actor' && (
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           <TextField
             label="Correo electrónico"
             name={`${prefix}.correoElectronico`}
@@ -134,7 +134,7 @@ const ActorDemandadoForm = ({ data, handleInputChange, prefix, errors, formatPho
             error={!!errors[`${prefix}.correoElectronico`]}
             helperText={errors[`${prefix}.correoElectronico`] || ''}
           />
-        </Grid>
+        </Grid2>
       )}
     </>
   )

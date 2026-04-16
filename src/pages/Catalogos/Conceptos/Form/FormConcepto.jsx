@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-    FormControl, TextField, Select, MenuItem, InputLabel, Grid, Checkbox, FormControlLabel, FormHelperText
+    FormControl, TextField, Select, MenuItem, InputLabel, Grid2, Checkbox, FormControlLabel, FormHelperText
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
@@ -165,11 +165,11 @@ export default function FormConcepto({ onAdd, onEdit }) {
         <form onSubmit={handleSubmit}>
             <Acciones accion1={handleSubmit} accion2={() => navigate('/api/core/conceptos')} hasDateAndTime={false} />
 
-            <Grid className='box-sombra'>
+            <Grid2 className='box-sombra'>
                 <Breadcrumbs mode="title" className="title2" />
 
-                <Grid container spacing={2} sx={{ marginTop: 1 }}>
-                    <Grid item xs={12} sm={6} md={4}>
+                <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined" error={!!errorMessages.concepto}>
                             <TextField
                                 name="concepto"
@@ -182,8 +182,8 @@ export default function FormConcepto({ onAdd, onEdit }) {
                                 helperText={errorMessages.concepto}
                             />
                         </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined" error={!!errorMessages.diasTermino}>
                             <TextField
                                 name="diasTermino"
@@ -199,9 +199,9 @@ export default function FormConcepto({ onAdd, onEdit }) {
 
                             />
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={12} sm={6} md={4}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined" error={!!errorMessages.materiaId}>
                             <InputLabel id="select-materia-label">Materia</InputLabel>
                             <Select
@@ -219,9 +219,9 @@ export default function FormConcepto({ onAdd, onEdit }) {
                             </Select>
                             {errorMessages.materiaId && <FormHelperText>{errorMessages.materiaId}</FormHelperText>}
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={12} sm={6} md={4}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined">
                             <FormControlLabel
                                 control={
@@ -240,9 +240,9 @@ export default function FormConcepto({ onAdd, onEdit }) {
                             />
                             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={12}>
+                    <Grid2 size={{ xs: 12 }}>
                         <p style={{ color: 'error.main', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
                             {errorMessages.tipoJuicio}
                         </p>
@@ -255,9 +255,9 @@ export default function FormConcepto({ onAdd, onEdit }) {
                                 boxShadow: '220px 220px 212px 220px hsl(0deg 0% 0% / 18%)',
                             }}
                         />
-                    </Grid>
-                </Grid>
-            </Grid>
+                    </Grid2>
+                </Grid2>
+            </Grid2>
         </form>
     );
 }

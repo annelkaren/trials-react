@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, Divider, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Paper, Select, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Divider, FormControl, FormHelperText, Grid2, InputLabel, MenuItem, Paper, Select, TextField, Typography } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { Editor } from '@tinymce/tinymce-react';
@@ -65,15 +65,15 @@ const Oficio = ({
     );
 
     return (
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item xs={12}>
+        <Grid2 container spacing={2} sx={{ mt: 2 }}>
+            <Grid2 size={{ xs: 12 }}>
                 <Paper elevation={1} sx={{ p: 2 }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
                         Configuracion del oficio
                     </Typography>
 
-                    <Grid container spacing={2}>
-                        <Grid item xs={12} md={4}>
+                    <Grid2 container spacing={2}>
+                        <Grid2 size={{ xs: 12, md: 4 }}>
                             <FormControl fullWidth>
                                 <InputLabel id="select-tamanio-papel-label">Tamano de papel</InputLabel>
                                 <Select
@@ -92,9 +92,9 @@ const Oficio = ({
                             <FormHelperText sx={{ color: 'error.main' }}>
                                 {errors["oficio.tamanioPapel"] || ''}
                             </FormHelperText>
-                        </Grid>
+                        </Grid2>
 
-                        <Grid item xs={12} md={4}>
+                        <Grid2 size={{ xs: 12, md: 4 }}>
                             <TextField
                                 label="Estado del oficio"
                                 name="oficio.estatusAcuse"
@@ -102,9 +102,9 @@ const Oficio = ({
                                 fullWidth
                                 value={formData.oficio.estatusAcuse.charAt(0).toUpperCase() + formData.oficio.estatusAcuse.slice(1).toLowerCase()}
                             />
-                        </Grid>
+                        </Grid2>
 
-                        <Grid item xs={12} md={4}>
+                        <Grid2 size={{ xs: 12, md: 4 }}>
                             <TextField
                                 label="Comentario"
                                 name="oficio.acuseComentario"
@@ -112,12 +112,12 @@ const Oficio = ({
                                 fullWidth
                                 value={formData.oficio.acuseComentario || ""}
                             />
-                        </Grid>
-                    </Grid>
+                        </Grid2>
+                    </Grid2>
                 </Paper>
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={12}>
+            <Grid2 size={{ xs: 12 }}>
                 <Paper elevation={1} sx={{ p: 2 }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
                         Cuerpo del oficio
@@ -176,17 +176,17 @@ const Oficio = ({
                         <Typography variant="button">Publicar</Typography>
                     </Button>
                 </Paper>
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={12}>
+            <Grid2 size={{ xs: 12 }}>
                 <Paper elevation={1} sx={{ p: 2 }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
                         Archivos y acciones
                     </Typography>
 
-                    <Grid container spacing={2}>
+                    <Grid2 container spacing={2}>
                         {isOficioPublicado && (
-                            <Grid item xs={12} md={4}>
+                            <Grid2 size={{ xs: 12, md: 4 }}>
                                 <Button
                                     fullWidth
                                     variant="contained"
@@ -196,11 +196,11 @@ const Oficio = ({
                                 >
                                     Cargar acuse PDF
                                 </Button>
-                            </Grid>
+                            </Grid2>
                         )}
 
                         {isOficioPublicado && (
-                            <Grid item xs={12} md={4}>
+                            <Grid2 size={{ xs: 12, md: 4 }}>
                                 <Button
                                     fullWidth
                                     variant="contained"
@@ -209,36 +209,36 @@ const Oficio = ({
                                 >
                                     Cargar anexos PDF
                                 </Button>
-                            </Grid>
+                            </Grid2>
                         )}
-                    </Grid>
+                    </Grid2>
 
                     <Divider sx={{ my: 2 }} />
 
-                    <Grid container spacing={2}>
+                    <Grid2 container spacing={2}>
                         {isOficioPublicado && (
-                            <Grid item xs={12} sm={6} md={3}>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
                                 {renderPdfCard("oficio.pdf", handleObtenerOficioCargado)}
-                            </Grid>
+                            </Grid2>
                         )}
 
                         {formData.oficio.rutaAcuse !== "" && formData.oficio.rutaAcuse !== null && (
-                            <Grid item xs={12} sm={6} md={3}>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
                                 {renderPdfCard("acuse.pdf", handleObtenerAcuseCargado)}
-                            </Grid>
+                            </Grid2>
                         )}
 
                         {formData.oficio.anexosOficio && formData.oficio.anexosOficio.map((anexo) => (
-                            <Grid item xs={12} sm={6} md={3} key={anexo.id}>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 3 }} key={anexo.id}>
                                 {renderPdfCard(anexo.nombreArchivo, () => handleObtenerAnexoOficio(anexo.id))}
-                            </Grid>
+                            </Grid2>
                         ))}
-                    </Grid>
+                    </Grid2>
                 </Paper>
-            </Grid>
+            </Grid2>
 
 
-        </Grid>
+        </Grid2>
     )
 }
 

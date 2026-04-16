@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, Grid2, Typography } from "@mui/material";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
@@ -63,10 +63,10 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
 
             <DialogTitle style={dialogTitleStyle}>Digitalización</DialogTitle>
             <DialogContent>
-                <Grid container spacing={2} rowSpacing={2} mt={1}>
-                    <Grid item xs={12}>
-                        <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                            <Grid item xs={12} sm={6}>
+                <Grid2 container spacing={2} rowSpacing={2} mt={1}>
+                    <Grid2 size={{ xs: 12 }}>
+                        <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+                            <Grid2 size={{ xs: 12, sm: 6 }}>
                                 <Button
                                     component="label"
                                     variant="contained"
@@ -82,12 +82,12 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                                         ref={fileInputRefAcuse}
                                     />
                                 </Button>
-                            </Grid>
+                            </Grid2>
 
-                            <Grid item xs={0} sm={2}></Grid>
+                            <Grid2 size={{ xs: 0, sm: 2 }}></Grid2>
 
                             {formDataTemp.acuseFile && (
-                                <Grid item xs={12} sm={4}>
+                                <Grid2 size={{ xs: 12, sm: 4 }}>
                                     <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
                                         <Typography
                                             variant="body2"
@@ -142,12 +142,12 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                                             </Typography>
                                         </CardContent>
                                     </Card>
-                                </Grid>
+                                </Grid2>
                             )}
 
-                        </Grid>
-                    </Grid>
-                </Grid>
+                        </Grid2>
+                    </Grid2>
+                </Grid2>
             </DialogContent>
 
             <DialogActions style={dialogActionsStyle}>

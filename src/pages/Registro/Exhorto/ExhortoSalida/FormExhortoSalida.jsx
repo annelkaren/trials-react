@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Box, Grid, TextField, Typography, Autocomplete } from "@mui/material";
+import { Box, Grid2, TextField, Typography, Autocomplete } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
@@ -200,32 +200,32 @@ function FormularioExhortoSalida() {
   return (
     <form onSubmit={handleSubmit}>
       {loading ? <p>Cargando ... </p> : (
-        <Grid container>
+        <Grid2 container>
           <Acciones accion1={handleSaveButton} accion2={handleClose} />
 
-          <Grid>
+          <Grid2>
             <Box sx={{ p: 3, mx: "auto" }}>
-              <Grid container spacing={8}>
-                <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Numero de expediente"} >
+              <Grid2 container spacing={8}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Numero de expediente"} >
                   <Typography sx={{ fontWeight: "bold", mb: 1 }}>
                     {"Número de expediente:"}
                   </Typography>
                   <Typography>{formData.numeroExpediente || ""}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Anio"}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Anio"}>
                   <Typography sx={{ fontWeight: "bold", mb: 1 }}>
                     {"Año:"}
                   </Typography>
                   <Typography>{formData.year || ""}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4} sx={{ mb: 2 }} key={"Juzgado"}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Juzgado"}>
                   <Typography sx={{ fontWeight: "bold", mb: 1 }}>
                     {"Juzgado:"}
                   </Typography>
                   <Typography>{formData.juzgado || ""}</Typography>
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={6} md={8}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 8 }}>
                   <Autocomplete
                     options={[...destino].filter(
                       (option, index, self) =>
@@ -271,9 +271,9 @@ function FormularioExhortoSalida() {
                       />
                     )}
                   />
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                   <TextField
                     name="fechaEntrega"
                     label="Fecha de entrega"
@@ -288,9 +288,9 @@ function FormularioExhortoSalida() {
                     error={!!errors.fechaEntrega}
                     helperText={errors.fechaEntrega}
                   />
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={12} md={8}>
+                <Grid2 size={{ xs: 12, sm: 12, md: 8 }}>
                   <TextField
                     name="tramite"
                     label="Trámite"
@@ -301,9 +301,9 @@ function FormularioExhortoSalida() {
                     error={!!errors.tramite}
                     helperText={errors.tramite}
                   />
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                   <TextField
                     name="fechaDevolucion"
                     label="Fecha de devolución"
@@ -316,9 +316,9 @@ function FormularioExhortoSalida() {
                     value={formData.fechaDevolucion}
                     onChange={handleChange}
                   />
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={12} md={8}>
+                <Grid2 size={{ xs: 12, sm: 12, md: 8 }}>
                   <TextField
                     name="observaciones"
                     label="Observaciones"
@@ -329,18 +329,18 @@ function FormularioExhortoSalida() {
                     value={formData.observaciones || ""}
                     onChange={handleChange}
                   />
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={12} md={12}>
+                <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
                   <Typography sx={{ fontWeight: "bold", mb: 1 }}>
                     {"Archivo:"}
                   </Typography>
                   <DigitalizarDemanda onFileSelect={handleFileSelect} />
-                </Grid>
-              </Grid>
+                </Grid2>
+              </Grid2>
             </Box>
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
       )}
       <ConfirmationModal
         open={modalOpen}

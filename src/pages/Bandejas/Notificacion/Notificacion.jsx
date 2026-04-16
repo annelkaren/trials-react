@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, Grid } from "@mui/material";
+import { Box, Grid2 } from "@mui/material";
 import NotificacionTable from "./Grid/NotificacionTable";
 import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
 import RefreshButton from "@/components/Button/RefreshButton";
@@ -81,13 +81,13 @@ const Notificacion = () => {
 
     return (
         <>
-            <Grid className="box-sombra">
+            <Grid2 className="box-sombra">
                 {!isDigitalizacion && (
                     <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                         <Box display="flex" alignItems="center">
-                            <Grid sx={{ marginRight: 1 }}>
+                            <Grid2 sx={{ marginRight: 1 }}>
                                 <Breadcrumbs mode="title" className="title2" />
-                            </Grid>
+                            </Grid2>
                             <RefreshButton onClick={handleRefresh} />
                         </Box>
                         <Box flexBasis="300px" ml={2}>
@@ -147,7 +147,7 @@ const Notificacion = () => {
                     onConfirm={handleDescargarLista}
                     numRegistros={selectedIds.length}
                 />
-            </Grid>
+            </Grid2>
         </>
     );
 };

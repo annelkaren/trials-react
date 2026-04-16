@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete, Box } from "@mui/material";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid2, Typography, Divider, FormHelperText, Autocomplete, Box } from "@mui/material";
 import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { fetchCarpetaActorDemandado } from "@/shared/services/CarpetaService";
@@ -395,11 +395,11 @@ const FormularioAudiencia = () => {
     return (
         <>
             <Acciones accion1={handleCreateAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
-            <Grid className="box-sombra">
+            <Grid2 className="box-sombra">
                 <Breadcrumbs mode="title" className="title2" />
-                <Grid container spacing={3} sx={{ marginTop: 2, marginBottom: 4 }}>
+                <Grid2 container spacing={3} sx={{ marginTop: 2, marginBottom: 4 }}>
                     {/* Primera mitad - Formulario */}
-                    <Grid item xs={12} sm={12} md={12} lg={6} xl={6} sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
+                    <Grid2 size={{ xs: 12, sm: 12, md: 12, lg: 6 }} xl={6} sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
                         { /* TARJETA: Datos Base del Expediente */}
                         <Box className="card-form" sx={{ mt: 0 }}>
                             <Box sx={{ mb: 2 }}>
@@ -413,8 +413,8 @@ const FormularioAudiencia = () => {
                                 <Divider sx={{ mt: 1.5 }} />
                             </Box>
 
-                            <Grid container spacing={2} sx={{ gap: 0 }}>
-                                <Grid item xs={12} sm={12} md={6} lg={4}>
+                            <Grid2 container spacing={2} sx={{ gap: 0 }}>
+                                <Grid2 size={{ xs: 12, sm: 12, md: 6, lg: 4 }}>
                                     <FormControl fullWidth variant="outlined">
                                         <TextField
                                             name="expediente"
@@ -431,9 +431,9 @@ const FormularioAudiencia = () => {
                                             }}
                                         />
                                     </FormControl>
-                                </Grid>
+                                </Grid2>
 
-                                <Grid item xs={12} sm={12} md={6} lg={4}>
+                                <Grid2 size={{ xs: 12, sm: 12, md: 6, lg: 4 }}>
                                     <FormControl fullWidth variant="outlined">
                                         <TextField
                                             name="year"
@@ -451,9 +451,9 @@ const FormularioAudiencia = () => {
                                             inputProps={{ maxLength: 4 }}
                                         />
                                     </FormControl>
-                                </Grid>
+                                </Grid2>
 
-                                <Grid item xs={12} sm={12} md={12} lg={4}>
+                                <Grid2 size={{ xs: 12, sm: 12, md: 12, lg: 4 }}>
                                     <Autocomplete
                                         options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
                                         getOptionLabel={(option) => option.nombre || ''}
@@ -472,10 +472,10 @@ const FormularioAudiencia = () => {
                                             />
                                         )}
                                     />
-                                </Grid>
+                                </Grid2>
 
                                 { /* Botón de validación */}
-                                <Grid item xs={12} sm={12} md={12} lg={12} sx={{ mt: 2 }}>
+                                <Grid2 size={{ xs: 12, sm: 12, md: 12, lg: 12 }} sx={{ mt: 2 }}>
                                     <Button
                                         variant="contained"
                                         className='button-validation'
@@ -485,8 +485,8 @@ const FormularioAudiencia = () => {
                                     >
                                         Validar Expediente
                                     </Button>
-                                </Grid>
-                            </Grid>
+                                </Grid2>
+                            </Grid2>
                         </Box>
 
                         { /* TARJETA: Partes Involucradas - SIEMPRE VISIBLE */}
@@ -529,25 +529,25 @@ const FormularioAudiencia = () => {
                             </Box>
 
                             {carpeta.idCarpeta !== 0 ? (
-                                <Grid container spacing={2}>
-                                    <Grid item xs={12}>
+                                <Grid2 container spacing={2}>
+                                    <Grid2 size={{ xs: 12 }}>
                                         <Typography variant="subtitle2" sx={{ color: 'var(--color-text-secondary)', mb: 0.5, fontWeight: 600 }}>
                                             Actor
                                         </Typography>
                                         <Typography variant="body1" sx={{ fontWeight: 500, color: 'var(--color-text-primary)' }}>
                                             {carpeta.actor}
                                         </Typography>
-                                    </Grid>
+                                    </Grid2>
 
-                                    <Grid item xs={12}>
+                                    <Grid2 size={{ xs: 12 }}>
                                         <Typography variant="subtitle2" sx={{ color: 'var(--color-text-secondary)', mb: 0.5, fontWeight: 600 }}>
                                             Demandado
                                         </Typography>
                                         <Typography variant="body1" sx={{ fontWeight: 500, color: 'var(--color-text-primary)' }}>
                                             {carpeta.demandado}
                                         </Typography>
-                                    </Grid>
-                                </Grid>
+                                    </Grid2>
+                                </Grid2>
                             ) : (
                                 <Box sx={{ py: 4, textAlign: 'center' }}>
                                     <Typography variant="body2" sx={{ color: 'var(--color-text-secondary)' }}>
@@ -575,8 +575,8 @@ const FormularioAudiencia = () => {
                                         <Divider sx={{ mt: 1.5 }} />
                                     </Box>
 
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={12} sm={12} md={6}>
+                                    <Grid2 container spacing={2}>
+                                        <Grid2 size={{ xs: 12, sm: 12, md: 6 }}>
                                             <Autocomplete
                                                 options={audiencias}
                                                 getOptionLabel={(option) => option.nombre || ""}
@@ -598,9 +598,9 @@ const FormularioAudiencia = () => {
                                                     />
                                                 )}
                                             />
-                                        </Grid>
+                                        </Grid2>
 
-                                        <Grid item xs={12} sm={12} md={6}>
+                                        <Grid2 size={{ xs: 12, sm: 12, md: 6 }}>
                                             <FormControl fullWidth error={!!errorMessages.sala}>
                                                 <InputLabel id="select-sala-label">Sala</InputLabel>
                                                 <Select
@@ -619,8 +619,8 @@ const FormularioAudiencia = () => {
                                                 </Select>
                                                 <FormHelperText>{errorMessages["sala"] || ''}</FormHelperText>
                                             </FormControl>
-                                        </Grid>
-                                    </Grid>
+                                        </Grid2>
+                                    </Grid2>
                                 </Box>
 
                                 { /* TARJETA: Fecha, Hora y Duración */}
@@ -636,8 +636,8 @@ const FormularioAudiencia = () => {
                                         <Divider sx={{ mt: 1.5 }} />
                                     </Box>
 
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={12} sm={12} md={4}>
+                                    <Grid2 container spacing={2}>
+                                        <Grid2 size={{ xs: 12, sm: 12, md: 4 }}>
                                             <FormControl fullWidth error={!!errorMessages.fecha}>
                                                 <TextField
                                                     name="fecha"
@@ -655,9 +655,9 @@ const FormularioAudiencia = () => {
                                                 />
                                                 <FormHelperText>{errorMessages["fecha"] || ''}</FormHelperText>
                                             </FormControl>
-                                        </Grid>
+                                        </Grid2>
 
-                                        <Grid item xs={12} sm={12} md={4}>
+                                        <Grid2 size={{ xs: 12, sm: 12, md: 4 }}>
                                             <FormControl fullWidth error={!!errorMessages.hora}>
                                                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                                                     <TimePicker
@@ -682,9 +682,9 @@ const FormularioAudiencia = () => {
                                                     />
                                                 </LocalizationProvider>
                                             </FormControl>
-                                        </Grid>
+                                        </Grid2>
 
-                                        <Grid item xs={12} sm={12} md={4}>
+                                        <Grid2 size={{ xs: 12, sm: 12, md: 4 }}>
                                             <FormControl fullWidth error={!!errorMessages.duracion}>
                                                 <InputLabel id="select-duracion-label">Duración estimada</InputLabel>
                                                 <Select
@@ -702,8 +702,8 @@ const FormularioAudiencia = () => {
                                                 </Select>
                                                 <FormHelperText>{errorMessages["duracion"] || ''}</FormHelperText>
                                             </FormControl>
-                                        </Grid>
-                                    </Grid>
+                                        </Grid2>
+                                    </Grid2>
                                 </Box>
 
                                 { /* TARJETA: Descripción y Notas */}
@@ -719,8 +719,8 @@ const FormularioAudiencia = () => {
                                         <Divider sx={{ mt: 1.5 }} />
                                     </Box>
 
-                                    <Grid container spacing={2}>
-                                        <Grid item xs={12}>
+                                    <Grid2 container spacing={2}>
+                                        <Grid2 size={{ xs: 12 }}>
                                             <TextField
                                                 name="descripcion"
                                                 multiline
@@ -734,20 +734,20 @@ const FormularioAudiencia = () => {
                                                 value={formData.descripcion || ""}
                                                 onChange={handleChange}
                                             />
-                                        </Grid>
-                                    </Grid>
+                                        </Grid2>
+                                    </Grid2>
                                 </Box>
                             </>
                         )}
 
-                    </Grid>
+                    </Grid2>
 
                     {/* Segunda mitad - Calendario */}
-                    <Grid item xs={12} sm={12} md={12} lg={6} xl={6} sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
+                    <Grid2 size={{ xs: 12, sm: 12, md: 12, lg: 6 }} xl={6} sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
                         <SalaDisponibilidadPanel hasSala={Boolean(formData.sala)} events={events} />
-                    </Grid>
-                </Grid>
-            </Grid>
+                    </Grid2>
+                </Grid2>
+            </Grid2>
         </>);
 };
 

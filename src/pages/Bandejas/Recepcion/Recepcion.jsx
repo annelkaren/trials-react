@@ -1,4 +1,4 @@
-import { Box, Card, Checkbox, FormControlLabel, Grid, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
+import { Box, Card, Checkbox, FormControlLabel, Grid2, Typography, TextField, Button, Modal, IconButton, Divider } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { getDocumento, getDocumentoByMovimiento } from "@/shared/services/BandejaService";
@@ -120,20 +120,20 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
 
                     <Box>
                         {/* Información del formulario */}
-                        <Grid container spacing={2} sx={{ marginTop: 1 }}>
-                            <Grid item xs={12} sm={6} md={4}>
+                        <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Typography variant="body1">{`Folio: ${formData.folio}`}</Typography>
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
+                            </Grid2>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
+                            </Grid2>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Typography variant="body1">{`Tipo: ${formData.tipoEntrada === "Promocion" ? "Promoción" : formData.tipoEntrada}`}</Typography>
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
+                            </Grid2>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Typography variant="body1">{`Origen: ${formData.origen}`}</Typography>
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
+                            </Grid2>
+                            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Typography variant="body1" component="span">{`Digitalización: `}</Typography>
                                 {item?.tipoEntrada !== "APELACION" && (
                                     <Link
@@ -146,18 +146,18 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                                         {formData.digitalizacion}
                                     </Link>
                                 )}
-                            </Grid>
-                        </Grid>
+                            </Grid2>
+                        </Grid2>
 
                         <Divider sx={{ my: 1 }} />
 
-                        <Grid container spacing={2} sx={{ marginTop: 4 }}>
-                            <Grid item sm={6}>
+                        <Grid2 container spacing={2} sx={{ marginTop: 4 }}>
+                            <Grid2 size={{ sm: 6 }}>
                                 {formData?.anexos?.length > 0 && (<>
                                     <Typography variant="body1">Recepción de anexos: Total {formData.anexos.length}</Typography>
                                     <Card variant="outlined" sx={{ height: "220px", overflow: "auto" }} >
                                         {formData.anexos.map((anexo) => (
-                                            <Grid item xs={12} key={anexo.id} sx={{ margin: "10px" }}>
+                                            <Grid2 size={{ xs: 12 }} key={anexo.id} sx={{ margin: "10px" }}>
                                                 <FormControlLabel
                                                     control={
                                                         <Checkbox
@@ -168,7 +168,7 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                                                     }
                                                     label={anexo.nombre}
                                                 />
-                                            </Grid>
+                                            </Grid2>
                                         ))}
 
                                     </Card>
@@ -178,9 +178,9 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                                     <Typography sx={{ textAlign: 'center', my: 2 }} variant="body1">Sin anexos</Typography>
                                 )}
 
-                            </Grid>
+                            </Grid2>
 
-                            <Grid item sm={6}>
+                            <Grid2 size={{ sm: 6 }}>
                                 <TextField
                                     label="Observaciones"
                                     name="observaciones"
@@ -213,9 +213,9 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                                         style: { textAlign: "right" },
                                     }}
                                 />
-                            </Grid>
+                            </Grid2>
 
-                        </Grid>
+                        </Grid2>
 
                     </Box>
 

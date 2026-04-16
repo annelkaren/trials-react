@@ -1,4 +1,4 @@
-import { Alert, Autocomplete, Box, Divider, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Alert, Autocomplete, Box, Divider, FormControl, FormHelperText, Grid2, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { getJuecesByJuzgado } from "@/shared/services/DemandaService";
 import { useAnexos } from "@/hooks/useAnexos";
@@ -53,8 +53,8 @@ export default function General({
                 Datos del Promovente
             </Typography>
             <Divider sx={{ mb: 2 }} />
-            <Grid container spacing={2} sx={{ mb: 4 }}>
-                <Grid item xs={12} sm={6} md={4}>
+            <Grid2 container spacing={2} sx={{ mb: 4 }}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.nombrePromovente || ""}
@@ -65,8 +65,8 @@ export default function General({
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.apellidoPaternoPromovente || ""}
@@ -77,8 +77,8 @@ export default function General({
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.apellidoMaternoPromovente || ""}
@@ -89,16 +89,16 @@ export default function General({
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                </Grid>
-            </Grid>
+                </Grid2>
+            </Grid2>
 
             {/* Sección 2: Datos del Proceso */}
             <Typography variant="subtitle1" fontWeight="bold" className="text-primary" gutterBottom>
                 Datos del Proceso
             </Typography>
             <Divider sx={{ mb: 2 }} />
-            <Grid container spacing={2} sx={{ mb: 4 }}>
-                <Grid item xs={12} sm={6} md={4}>
+            <Grid2 container spacing={2} sx={{ mb: 4 }}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth error={!!errors["general.tipoJuzgado"]}>
                         <InputLabel id="tipo-juzgado-label">Tipo Juzgado</InputLabel>
                         <Select
@@ -114,9 +114,9 @@ export default function General({
                         </Select>
                         <FormHelperText>{errors["general.tipoJuzgado"] || ""}</FormHelperText>
                     </FormControl>
-                </Grid>
+                </Grid2>
                 {formData.general.tipoJuzgado === "2" && (
-                    <Grid item xs={12} sm={6} md={4}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth error={!!errors["general.juez"]}>
                             <InputLabel id="jueces-label">Jueces</InputLabel>
                             <Select
@@ -130,9 +130,9 @@ export default function General({
                             </Select>
                             <FormHelperText>{errors["general.juez"] || ""}</FormHelperText>
                         </FormControl>
-                    </Grid>
+                    </Grid2>
                 )}
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.numOficio || ""}
@@ -143,8 +143,8 @@ export default function General({
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6} md={4}>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.numCarpetaInv || ""}
@@ -155,16 +155,16 @@ export default function General({
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                </Grid>
-            </Grid>
+                </Grid2>
+            </Grid2>
 
             {/* Sección 3: Hechos */}
             <Typography variant="subtitle1" fontWeight="bold" className="text-primary" gutterBottom>
                 Hechos
             </Typography>
             <Divider sx={{ mb: 2 }} />
-            <Grid container spacing={2} sx={{ mb: 4 }}>
-                <Grid item xs={12} sm={6} md={4}>
+            <Grid2 container spacing={2} sx={{ mb: 4 }}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.lugarHecho || ""}
@@ -175,8 +175,8 @@ export default function General({
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                </Grid>
-                <Grid item xs={6} md={materia === "Penal" ? 2 : 4}>
+                </Grid2>
+                <Grid2 size={{ xs: 6, md: materia === "Penal" ? 2 : 4 }}>
                     <FormControl fullWidth>
                         <TextField
                             value={formData?.general?.fechaHecho || ""}
@@ -189,9 +189,9 @@ export default function General({
                             onChange={handleInputChange}
                         />
                     </FormControl>
-                </Grid>
+                </Grid2>
                 {materia === "Penal" && (
-                    <Grid item xs={6} md={2}>
+                    <Grid2 size={{ xs: 6, md: 2 }}>
                         <FormControl fullWidth>
                             <TextField
                                 value={formData?.general?.fechaPresentacion || ""}
@@ -204,17 +204,17 @@ export default function General({
                                 onChange={handleInputChange}
                             />
                         </FormControl>
-                    </Grid>
+                    </Grid2>
                 )}
 
                 {isExpedientillo && (
                     <>
-                        <Grid item xs={12}>
+                        <Grid2 size={{ xs: 12 }}>
                             <Alert severity="info">
                                 Los siguientes campos son requeridos para el tipo de juicio seleccionado: Hora formal, Hora material y Lugar de disposición.
                             </Alert>
-                        </Grid>
-                        <Grid item xs={6} md={2}>
+                        </Grid2>
+                        <Grid2 size={{ xs: 6, md: 2 }}>
                             <FormControl fullWidth>
                                 <TextField
                                     value={formData?.general?.horaFormal || ""}
@@ -227,8 +227,8 @@ export default function General({
                                     onChange={handleInputChange}
                                 />
                             </FormControl>
-                        </Grid>
-                        <Grid item xs={6} md={2}>
+                        </Grid2>
+                        <Grid2 size={{ xs: 6, md: 2 }}>
                             <FormControl fullWidth>
                                 <TextField
                                     value={formData?.general?.horaMaterial || ""}
@@ -241,8 +241,8 @@ export default function General({
                                     onChange={handleInputChange}
                                 />
                             </FormControl>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={4}>
+                        </Grid2>
+                        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                             <FormControl fullWidth>
                                 <TextField
                                     value={formData?.general?.lugarDisposicion || ""}
@@ -253,18 +253,18 @@ export default function General({
                                     onChange={handleInputChange}
                                 />
                             </FormControl>
-                        </Grid>
+                        </Grid2>
                     </>
                 )}
 
                 {isCausasPenales && (
                     <>
-                        <Grid item xs={12}>
+                        <Grid2 size={{ xs: 12 }}>
                             <Alert severity="info">
                                 Seleccione el tipo de solicitud de audiencia requerido para este juicio.
                             </Alert>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={4}>
+                        </Grid2>
+                        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                             <FormControl fullWidth error={!!errors["general.tipoSolAudiencia"]}>
                                 <InputLabel id="tipo-solicitud-label">Tipo de solicitud de audiencia</InputLabel>
                                 <Select
@@ -279,18 +279,18 @@ export default function General({
                                 </Select>
                                 <FormHelperText>{errors["general.tipoSolAudiencia"] || ""}</FormHelperText>
                             </FormControl>
-                        </Grid>
+                        </Grid2>
                     </>
                 )}
-            </Grid>
+            </Grid2>
 
             {/* Sección 4: Audiencia Inicial */}
             <Typography variant="subtitle1" fontWeight="bold" className="text-primary" gutterBottom>
                 Audiencia Inicial
             </Typography>
             <Divider sx={{ mb: 2 }} />
-            <Grid container spacing={2} sx={{ mb: 4 }}>
-                <Grid item xs={12} sm={6} md={4}>
+            <Grid2 container spacing={2} sx={{ mb: 4 }}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <Autocomplete
                         fullWidth
                         options={tiposAudiencias}
@@ -319,15 +319,15 @@ export default function General({
                             </li>
                         )}
                     />
-                </Grid>
-            </Grid>
+                </Grid2>
+            </Grid2>
 
             {/* Anexos */}
             <Typography variant="subtitle1" fontWeight="bold" className="text-primary" gutterBottom>
                 Anexos
             </Typography>
             <Divider sx={{ mb: 2 }} />
-            <Grid container spacing={2}>
+            <Grid2 container spacing={2}>
                 <Anexo
                     anexos={formData.general.anexos}
                     handleAnexoChange={handleAnexoChange}
@@ -340,14 +340,14 @@ export default function General({
                     isEditable={false}
                 />
                 {previewAnexos.length > 0 && (
-                    <Grid item xs={12} sx={{ mt: 2 }}>
+                    <Grid2 size={{ xs: 12 }} sx={{ mt: 2 }}>
                         <Divider sx={{ mb: 2 }} />
                         <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
                             Vista previa de anexos:
                         </Typography>
-                        <Grid container spacing={2}>
+                        <Grid2 container spacing={2}>
                             {previewAnexos.map((item, index) => (
-                                <Grid item xs={12} sm={6} md={4} key={index}>
+                                <Grid2 size={{ xs: 12, sm: 6, md: 4 }} key={index}>
                                     <TextField
                                         label={`Anexo ${index + 1}`}
                                         fullWidth
@@ -355,12 +355,12 @@ export default function General({
                                         value={item}
                                         variant="filled"
                                     />
-                                </Grid>
+                                </Grid2>
                             ))}
-                        </Grid>
-                    </Grid>
+                        </Grid2>
+                    </Grid2>
                 )}
-            </Grid>
+            </Grid2>
         </Box>
     );
 }

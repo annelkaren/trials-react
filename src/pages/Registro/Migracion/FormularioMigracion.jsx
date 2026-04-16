@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
-import { Autocomplete, Button, FormControl, Grid, TextField, Typography, Box, Divider } from "@mui/material";
+import { Autocomplete, Button, FormControl, Grid2, TextField, Typography, Box, Divider } from "@mui/material";
 import { getJuzgadosMigracion, migrarExpediente, searchExpediente } from "@/shared/services/formularioMigracionService";
 
 const FormularioMigracion = () => {
@@ -117,8 +117,8 @@ const FormularioMigracion = () => {
                     Búsqueda de Expediente a Migrar
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                    <Grid item xs={12} sm={6} md={4}>
+                <Grid2 container spacing={2} sx={{ mt: 1 }}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined">
                             <TextField
                                 name="expediente"
@@ -132,9 +132,9 @@ const FormularioMigracion = () => {
                                 onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, ''); }}
                             />
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={12} sm={6} md={4}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined">
                             <TextField
                                 name="year"
@@ -149,9 +149,9 @@ const FormularioMigracion = () => {
                                 inputProps={{ maxLength: 4 }}
                             />
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={12} sm={6} md={4}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <Autocomplete
                             options={sortedJuzgados}
                             getOptionLabel={(option) => option.descripcion || ''}
@@ -179,11 +179,11 @@ const FormularioMigracion = () => {
                         />
 
 
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
 
-                <Grid container spacing={2} sx={{ mt: 2, mb: 1 }}>
-                    <Grid item xs={12}>
+                <Grid2 container spacing={2} sx={{ mt: 2, mb: 1 }}>
+                    <Grid2 size={{ xs: 12 }}>
                         <Button
                             className='button-validation'
                             variant="contained"
@@ -192,8 +192,8 @@ const FormularioMigracion = () => {
                         >
                             Validar
                         </Button>
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
             </Box>
 
             {existeRegistro && (
@@ -203,9 +203,9 @@ const FormularioMigracion = () => {
                     </Typography>
                     <Divider sx={{ mb: 3 }} />
 
-                    <Grid container spacing={2} sx={{ mb: 3 }}>
+                    <Grid2 container spacing={2} sx={{ mb: 3 }}>
                         {actores.map((a, index) => (
-                            <Grid item xs={12} sm={6} key={`${a.tipo}-${a.nombre}-${index}`}>
+                            <Grid2 size={{ xs: 12, sm: 6 }} key={`${a.tipo}-${a.nombre}-${index}`}>
                                 {a.tipo === "A" && (
                                     <Box>
                                         <Typography variant="subtitle2" color="textSecondary">Actor</Typography>
@@ -218,29 +218,29 @@ const FormularioMigracion = () => {
                                         <Typography variant="body1" fontWeight="bold">{a.nombre}</Typography>
                                     </Box>
                                 )}
-                            </Grid>
+                            </Grid2>
                         ))}
 
-                        <Grid item xs={12} sm={6}>
+                        <Grid2 size={{ xs: 12, sm: 6 }}>
                             <Typography variant="subtitle2" color="textSecondary">Juicio</Typography>
                             <Typography variant="body1" fontWeight="bold">{juicios.descripcion}</Typography>
-                        </Grid>
+                        </Grid2>
 
-                        <Grid item xs={12} sm={6}>
+                        <Grid2 size={{ xs: 12, sm: 6 }}>
                             <Typography variant="subtitle2" color="textSecondary">Ubicación</Typography>
                             <Typography variant="body1" fontWeight="bold">{ubicacion.estado}</Typography>
-                        </Grid>
+                        </Grid2>
 
-                        <Grid item xs={12} sm={6}>
+                        <Grid2 size={{ xs: 12, sm: 6 }}>
                             <Typography variant="subtitle2" color="textSecondary">Entregó</Typography>
                             <Typography variant="body1" fontWeight="bold">{ubicacion.entrego}</Typography>
-                        </Grid>
+                        </Grid2>
 
-                        <Grid item xs={12} sm={6}>
+                        <Grid2 size={{ xs: 12, sm: 6 }}>
                             <Typography variant="subtitle2" color="textSecondary">Recibió</Typography>
                             <Typography variant="body1" fontWeight="bold">{ubicacion.recibio}</Typography>
-                        </Grid>
-                    </Grid>
+                        </Grid2>
+                    </Grid2>
 
                     <Button
                         className='button-validation'

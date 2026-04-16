@@ -1,6 +1,6 @@
 import { useEffect, useState, forwardRef, useImperativeHandle } from 'react';
 import { fetchIndicadores } from '@/shared/services/DocumentoService';
-import { Box, Paper, CircularProgress, Grid, Stack } from '@mui/material';
+import { Box, Paper, CircularProgress, Grid2, Stack } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 const Item = styled(Paper)(({ theme }) => ({
@@ -62,8 +62,8 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
     }
 
     return (
-        <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12}>
+        <Grid2 container spacing={2} alignItems="center">
+            <Grid2 size={{ xs: 12 }}>
                 <Stack direction="row" spacing={2} justifyContent="center">
                     <Item>
                         <div>Pendientes de<br />RECEPCIÓN</div>
@@ -82,8 +82,8 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
                         <div style={{ fontSize: '18px', color: "#666666" }}>{indicadores.indicador4}</div>
                     </Item>
                 </Stack>
-            </Grid>
-        </Grid>
+            </Grid2>
+        </Grid2>
     );
 })
 

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Box, Grid, TextField, Typography, Divider } from "@mui/material";
+import { Box, Grid2, TextField, Typography, Divider } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   useSnackbar,
@@ -175,8 +175,8 @@ function FormularioExhortos() {
             Información del Exhorto
           </Typography>
           <Divider sx={{ mb: 3 }} />
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
+          <Grid2 container spacing={2}>
+            <Grid2 size={{ xs: 12 }}>
               <CamposExhorto
                 formData={formData}
                 handleTipoExhortoChange={handleTipoExhortoChange}
@@ -186,8 +186,8 @@ function FormularioExhortos() {
                 errors={errors}
                 touched={touched}
               />
-            </Grid>
-          </Grid>
+            </Grid2>
+          </Grid2>
         </Box>
 
         <Box className="card-form">
@@ -195,10 +195,10 @@ function FormularioExhortos() {
             Anexos del Exhorto
           </Typography>
           <Divider sx={{ mb: 3 }} />
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} sm={2} sx={{ mt: 1 }}>
+          <Grid2 container spacing={2} alignItems="center">
+            <Grid2 size={{ xs: 12, sm: 2 }} sx={{ mt: 1 }}>
               <Typography fontWeight="bold">Lista de Anexos: </Typography>
-            </Grid>
+            </Grid2>
 
             <Anexo
               anexos={formData.anexos}
@@ -213,14 +213,14 @@ function FormularioExhortos() {
             />
 
             {previewAnexos.length > 0 && (
-              <Grid item xs={12} sx={{ mt: 2 }}>
+              <Grid2 size={{ xs: 12 }} sx={{ mt: 2 }}>
                 <Divider sx={{ mb: 2 }} />
                 <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
                   Vista previa de anexos:
                 </Typography>
-                <Grid container spacing={2}>
+                <Grid2 container spacing={2}>
                   {previewAnexos.map((item, index) => (
-                    <Grid item xs={12} sm={6} md={4} key={index}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }} key={index}>
                       <TextField
                         label={`Anexo ${index + 1}`}
                         fullWidth
@@ -228,14 +228,14 @@ function FormularioExhortos() {
                         value={item}
                         variant="filled"
                       />
-                    </Grid>
+                    </Grid2>
                   ))}
-                </Grid>
-              </Grid>
+                </Grid2>
+              </Grid2>
             )}
 
 
-          </Grid>
+          </Grid2>
         </Box>
       </Box>
 

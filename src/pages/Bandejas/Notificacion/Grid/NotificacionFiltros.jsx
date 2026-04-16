@@ -1,7 +1,7 @@
 import {  useState } from 'react';
 import {
   Button, MenuItem, Select, FormControl, InputLabel,
-  Grid, Typography, Box } from '@mui/material';
+  Grid2, Typography, Box } from '@mui/material';
 import CrearLista from '../ModalesGrid/CrearLista';
 import { getReporteLista } from "@/shared/services/NotificacionService";
 import { downloadPdf } from "@/shared/Util";
@@ -68,9 +68,9 @@ export default function NotificacionFiltros({
 
   return (
     <>
-      <Grid container spacing={2} alignItems="center" justifyContent="flex-end">
+      <Grid2 container spacing={2} alignItems="center" justifyContent="flex-end">
         {/* Filtro: Tipo */}
-        <Grid item>
+        <Grid2>
           <Box display="flex" alignItems="center">
             <Typography sx={{ marginRight: 1 }}>Tipo:</Typography>
             <FormControl sx={{ width: 300, marginRight: 5 }}>
@@ -86,10 +86,10 @@ export default function NotificacionFiltros({
               </Select>
             </FormControl>
           </Box>
-        </Grid>
+        </Grid2>
 
         {/* Filtro: Ver */}
-        <Grid item>
+        <Grid2>
           <Box display="flex" alignItems="center">
             <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
             <FormControl sx={{ width: 300, marginRight: 5 }}>
@@ -107,14 +107,14 @@ export default function NotificacionFiltros({
               </Select>
             </FormControl>
           </Box>
-        </Grid>
+        </Grid2>
 
         {/* Botones según estado */}
         {
           /**
            * SE COMENTA PORQUE FALTA FUNCIONABILIDAD
            *  {tipo === 'DOMICILIO' && estado === 'POR_NOTIFICAR' && (
-          <Grid item>
+          <Grid2>
             <Button
               type="button"
               variant="contained"
@@ -124,7 +124,7 @@ export default function NotificacionFiltros({
             >
               En ruta
             </Button>
-          </Grid>
+          </Grid2>
         )}
            * 
            */
@@ -133,7 +133,7 @@ export default function NotificacionFiltros({
        
 
         {tipo === 'DOMICILIO' && estado === 'EN_RUTA' && (
-          <Grid item>
+          <Grid2>
             <Button
               type="button"
               variant="contained"
@@ -143,11 +143,11 @@ export default function NotificacionFiltros({
             >
               Descargar lista
             </Button>
-          </Grid>
+          </Grid2>
         )}
 
         {tipo !== 'CORREO_ELECTRONICO' && tipo !== 'DOMICILIO' && (
-          <Grid item>
+          <Grid2>
             <Button
               type="button"
               variant="contained"
@@ -157,7 +157,7 @@ export default function NotificacionFiltros({
             >
               Crear lista
             </Button>
-          </Grid>
+          </Grid2>
         )}
 
         {/* Modal para crear lista */}
@@ -170,7 +170,7 @@ export default function NotificacionFiltros({
           loadNotificacionData={() => { }} // Ya no se usa aquí
           data={data}
         />
-      </Grid>
+      </Grid2>
     </>
   );
 }

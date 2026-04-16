@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Box, Tooltip, Grid, TextField, Typography, Button } from '@mui/material';
+import { Box, Tooltip, Grid2, TextField, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
@@ -195,8 +195,8 @@ const Personas = () => {
       />
 
       <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Buscar por CURP"} >
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
+        <Grid2 container spacing={2}>
+          <Grid2 size={{ xs: 12 }}>
             <TextField
               name="curp"
               label="CURP"
@@ -209,9 +209,9 @@ const Personas = () => {
             <Typography mt={2}>
               Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank" rel="noopener noreferrer">www.gob.mx/curp/</a>
             </Typography>
-          </Grid>
+          </Grid2>
 
-          <Grid item xs={12}>
+          <Grid2 size={{ xs: 12 }}>
             <Button
               className='button-validation'
               type="button"
@@ -221,8 +221,8 @@ const Personas = () => {
             >
               Validar
             </Button>
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
       </GenericModal>
 
       <ConfirmationDialog

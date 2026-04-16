@@ -1,5 +1,5 @@
 import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
-import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
+import { Box, Grid2, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
 import { fetchTipoAudienciasAutocomplete } from "@/shared/services/TipoAudienciasService";
 import { fetchSalasbyJuzgado } from "@/shared/services/SalasService";
 import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "@/shared/services/AudienciasService";
@@ -288,9 +288,9 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
 
   return (
     <Box sx={{ padding: 3 }}>
-      <Grid container spacing={2}>
-        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          <Grid item xs={4}>
+      <Grid2 container spacing={2}>
+        <Grid2 container spacing={2} sx={{ marginBottom: 5 }}>
+          <Grid2 size={{ xs: 4 }}>
             <Typography variant="subtitle1">Tipo de audiencia</Typography>
             <Autocomplete
               fullWidth
@@ -303,8 +303,8 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               renderInput={(params) => <TextField {...params}
                 disabled={isConsulta} />}
             />
-          </Grid>
-          <Grid item xs={4}>
+          </Grid2>
+          <Grid2 size={{ xs: 4 }}>
             <Typography variant="subtitle1">Sala</Typography>
             <Autocomplete
               fullWidth
@@ -318,17 +318,17 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               renderInput={(params) => <TextField {...params}
                 disabled={true} />}
             />
-          </Grid>
-          <Grid item xs={4}>
+          </Grid2>
+          <Grid2 size={{ xs: 4 }}>
             <Typography variant="subtitle1">
               Fecha y hora programada para la audiencia
             </Typography>
             <Typography>{item.fechaHora ? new Date(item.fechaHora).toLocaleString() : null}</Typography>
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
 
-        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          <Grid item xs={4}>
+        <Grid2 container spacing={2} sx={{ marginBottom: 5 }}>
+          <Grid2 size={{ xs: 4 }}>
             <Typography variant="subtitle1">Motivo del retraso</Typography>
             <Select
               fullWidth
@@ -351,10 +351,10 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 <MenuItem disabled>Cargando motivos...</MenuItem>
               )}
             </Select>
-          </Grid>
-          <Grid item xs={4}>
+          </Grid2>
+          <Grid2 size={{ xs: 4 }}>
             <Typography variant="subtitle1">Hora de inicio de la audiencia</Typography>
-            <Grid item xs={12} sx={{ display: "flex", justifyContent: "flex-start" }}>
+            <Grid2 size={{ xs: 12 }} sx={{ display: "flex", justifyContent: "flex-start" }}>
               <Button
                 variant="contained"
                 className="button-save"
@@ -375,11 +375,11 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                   {item.horaInicioAudiencia || horaInicio.toLocaleTimeString()}
                 </Typography>
               )}
-            </Grid>
-          </Grid>
-          <Grid item xs={4}>
+            </Grid2>
+          </Grid2>
+          <Grid2 size={{ xs: 4 }}>
             <Typography variant="subtitle1">Hora de fin de la audiencia</Typography>
-            <Grid item xs={12} sx={{ display: "flex", justifyContent: "flex-start" }}>
+            <Grid2 size={{ xs: 12 }} sx={{ display: "flex", justifyContent: "flex-start" }}>
               <Button
                 variant="contained"
                 className="button-close"
@@ -400,15 +400,15 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                   {item.horaFinAudiencia || horaFin.toLocaleTimeString()}
                 </Typography>
               )}
-            </Grid>
-          </Grid>
-        </Grid>
+            </Grid2>
+          </Grid2>
+        </Grid2>
 
         <Typography variant="subtitle1" sx={{ marginBottom: 1 }}>
           Estatus de la audiencia
         </Typography>
-        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
-          <Grid item xs={8} sx={{ display: "flex", flexDirection: "center" }}>
+        <Grid2 container spacing={2} sx={{ marginBottom: 5 }}>
+          <Grid2 size={{ xs: 8 }} sx={{ display: "flex", flexDirection: "center" }}>
             <Select
               labelId="estatus-audiencia-label"
               id="estatus-audiencia"
@@ -431,7 +431,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               ))}
             </Select>
             {selectedEstatus === "DIFERIDA" && (
-              <Grid item xs={6} sx={{ display: "flex", alignItems: "center" }}>
+              <Grid2 size={{ xs: 6 }} sx={{ display: "flex", alignItems: "center" }}>
                 <Button
                   variant="contained"
                   className="button-save"
@@ -441,7 +441,7 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 >
                   Reprogramar audiencia
                 </Button>
-              </Grid>
+              </Grid2>
             )}
             {selectedEstatus === "INCOMPARECENCIA" && (
               <Select
@@ -462,14 +462,14 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                 <MenuItem value="AMBOS">Ambos</MenuItem>
               </Select>
             )}
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
 
-        <Grid container spacing={2} sx={{ marginBottom: 5 }}>
+        <Grid2 container spacing={2} sx={{ marginBottom: 5 }}>
 
           {
             /*
-            <Grid item xs={4}>
+            <Grid2 size={{ xs: 4 }}>
                <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
             Generar Acta Mínima
           </Button>
@@ -479,13 +479,13 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
             onClose={closeModal} // Control modal close state
             handleAceptar={handleFileUploaded} // Handle file upload
           />
-        </Grid>
+        </Grid2>
             */
           }
 
 
 
-          <Grid item xs={6}>
+          <Grid2 size={{ xs: 6 }}>
             <Button fullWidth variant="contained" className="button-save" disabled={!fechaAudienciaPasada || isConsulta} onClick={handleCrearAcuerdo}
               sx={{
                 cursor: (!fechaAudienciaPasada || isConsulta) ? "not-allowed" : "pointer",
@@ -496,8 +496,8 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
               }} >
               Crear Acuerdo
             </Button>
-          </Grid>
-          <Grid item xs={6}>
+          </Grid2>
+          <Grid2 size={{ xs: 6 }}>
             <Button fullWidth variant="contained" className="button-save" disabled={!fechaAudienciaPasada || isConsulta} onClick={handleProgramarNuevaAudiencia}
               sx={{
                 cursor: (!fechaAudienciaPasada || isConsulta) ? "not-allowed" : "pointer",
@@ -509,14 +509,14 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
             >
               Programar nueva audiencia
             </Button>
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
 
-        <Grid item xs={12} sx={{ marginBottom: 5 }}>
+        <Grid2 size={{ xs: 12 }} sx={{ marginBottom: 5 }}>
           <Typography variant="subtitle1">Resultados del Desahogo:</Typography>
-          <Grid container spacing={1}>
+          <Grid2 container spacing={1}>
             {desahogos.map((desahogo) => (
-              <Grid item xs={12} sm={6} md={4} key={desahogo.id}>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }} key={desahogo.id}>
                 {desahogo.desahogoAudiencia === "Otro" ? (
                   <TextField
                     fullWidth
@@ -547,13 +547,13 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
                     label={desahogo.desahogoAudiencia}
                   />
                 )}
-              </Grid>
+              </Grid2>
             ))}
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
 
 
-      </Grid>
+      </Grid2>
       <ModalDiferirReprogramar
         open={modalOpen}
         onClose={handleCloseModal}

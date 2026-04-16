@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Grid, Button } from '@mui/material';
+import { Box, Grid2, Button } from '@mui/material';
 
 import { getAllTipoJuicio } from '@/shared/services/DemandaService';
 import DemandaTable from './Grid/DemandaTable';
@@ -81,8 +81,8 @@ export default function Demanda() {
 
   return (
     <>
-      <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={6} md={9} >
+      <Grid2 container spacing={2} alignItems="center">
+        <Grid2 size={{ xs: 12, sm: 6, md: 9 }} >
           <Button
             variant="contained"
             className="button-close"
@@ -91,15 +91,15 @@ export default function Demanda() {
           >
             Cerrar
           </Button>
-        </Grid>
+        </Grid2>
 
-        <Grid item xs={12} sm={6} md={3} >
+        <Grid2 size={{ xs: 12, sm: 6, md: 3 }} >
           <SearchInput
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
 
       <Box sx={{ padding: 3 }}>
         <ErrorBoundary>

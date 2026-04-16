@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Grid, Box, Typography, Divider } from "@mui/material";
+import { Grid2, Box, Typography, Divider } from "@mui/material";
 import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import FormPromocion from "./Form/FormPromocion";
 import FormExpedienteJuzgado from "@/layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
@@ -214,8 +214,8 @@ export default function Promocion() {
         closeButton="No, cancelar"
       />
 
-      <Grid container sx={{ mt: 2 }}>
-        <Grid item xs={12}>
+      <Grid2 container sx={{ mt: 2 }}>
+        <Grid2 size={{ xs: 12 }}>
           <FormExpedienteJuzgado
             handleSubmit={handleSubmitFEJ}
             handleValidate={handleValidateFEJ}
@@ -225,8 +225,8 @@ export default function Promocion() {
             irAruta={irAruta}
             isDisabled={bandValidate}
           />
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
 
       {bandValidate && (
         <Box className="card-form">

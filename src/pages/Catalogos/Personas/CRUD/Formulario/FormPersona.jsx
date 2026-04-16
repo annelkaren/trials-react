@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  TextField, Button, Grid, FormHelperText, MenuItem, Select,
+  TextField, Button, Grid2, FormHelperText, MenuItem, Select,
   InputLabel, FormControl, FormControlLabel, Divider, Tab,
   Tabs, ListItemButton, List, Checkbox, ListItemIcon,
   ListItemText, Paper, Autocomplete, Typography,
@@ -584,20 +584,20 @@ const FormPersona = ({ onEdit }) => {
     <form>
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
 
-      <Grid className='box-sombra'>
+      <Grid2 className='box-sombra'>
         <Breadcrumbs mode="title" className="title2" />
-        <Grid container spacing={2} sx={{ marginTop: 1 }}>
-          <Grid item xs={12}>
+        <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
+          <Grid2 size={{ xs: 12 }}>
             <Tabs value={infoTab} onChange={handleTabChange} >
               <Tab className='tab-lowercase' label="Datos generales" />
               <Tab className='tab-lowercase' label="Datos de contacto" />
               <Tab className='tab-lowercase' label="Permisos" />
             </Tabs>
-          </Grid>
+          </Grid2>
 
           {infoTab === 0 && (
             <>
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="nombre"
                   label="Nombre(s)"
@@ -608,8 +608,8 @@ const FormPersona = ({ onEdit }) => {
                   error={!!errorMessages.nombre}
                 />
                 {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="apellidoPaterno"
                   label="Apellido paterno"
@@ -620,8 +620,8 @@ const FormPersona = ({ onEdit }) => {
                   error={!!errorMessages.apellidoPaterno}
                 />
                 {errorMessages.apellidoPaterno && <FormHelperText error>{errorMessages.apellidoPaterno}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="apellidoMaterno"
                   label="Apellido materno (Opcional)"
@@ -630,8 +630,8 @@ const FormPersona = ({ onEdit }) => {
                   value={persona.apellidoMaterno}
                   onChange={handleChange}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="curp"
                   label="CURP"
@@ -643,8 +643,8 @@ const FormPersona = ({ onEdit }) => {
                   inputProps={{ style: { textTransform: 'uppercase' } }}
                 />
                 {errorMessages.curp && <FormHelperText error>{errorMessages.curp}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="rfc"
                   label="RFC (Opcional)"
@@ -654,8 +654,8 @@ const FormPersona = ({ onEdit }) => {
                   onChange={handleChange}
                   inputProps={{ maxLength: 13 }} // Limita la entrada a 13 caracteres
                 />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="fechaNacimiento"
                   label="Fecha de nacimiento"
@@ -670,9 +670,9 @@ const FormPersona = ({ onEdit }) => {
                   error={!!errorMessages.fechaNacimiento}
                 />
                 {errorMessages.fechaNacimiento && <FormHelperText error>{errorMessages.fechaNacimiento}</FormHelperText>}
-              </Grid>
+              </Grid2>
 
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined" error={!!errorMessages.sexo}>
                   <InputLabel id="sexo-label">Sexo</InputLabel>
                   <Select
@@ -690,8 +690,8 @@ const FormPersona = ({ onEdit }) => {
                   </Select>
                   {errorMessages.sexo && <FormHelperText error>{errorMessages.sexo}</FormHelperText>}
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined" error={!!errorMessages.estadoCivilId}>
                   <InputLabel id="estado-civil-label">Estado civil</InputLabel>
                   <Select
@@ -709,8 +709,8 @@ const FormPersona = ({ onEdit }) => {
                   </Select>
                   {errorMessages.estadoCivilId && <FormHelperText>{errorMessages.estadoCivilId}</FormHelperText>}
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined" error={!!errorMessages.escolaridadId}>
                   <InputLabel id="escolaridad-label">Escolaridad</InputLabel>
                   <Select
@@ -728,8 +728,8 @@ const FormPersona = ({ onEdit }) => {
                   </Select>
                   {errorMessages.escolaridadId && <FormHelperText>{errorMessages.escolaridadId}</FormHelperText>}
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="ocupacion"
                   label="Ocupación"
@@ -740,8 +740,8 @@ const FormPersona = ({ onEdit }) => {
                   error={!!errorMessages.ocupacion}
                 />
                 {errorMessages.ocupacion && <FormHelperText error>{errorMessages.ocupacion}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined">
                   <Autocomplete
                     options={centrosTrabajo}
@@ -767,8 +767,8 @@ const FormPersona = ({ onEdit }) => {
                   />
                   {errorMessages.centroTrabajo && <FormHelperText error>{errorMessages.centroTrabajo}</FormHelperText>}
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined">
                   <FormControlLabel
                     control={
@@ -787,13 +787,13 @@ const FormPersona = ({ onEdit }) => {
                   />
                   {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                 </FormControl>
-              </Grid>
+              </Grid2>
             </>
           )}
 
           {infoTab === 1 && (
             <>
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="domicilio.calle"
                   inputProps={{ minLength: 3, maxLength: 100 }}
@@ -806,8 +806,8 @@ const FormPersona = ({ onEdit }) => {
                   disabled={persona.estadoDomicilio === "INACTIVE"}
                 />
                 {errorMessages['domicilio.calle'] && <FormHelperText error>{errorMessages['domicilio.calle']}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="domicilio.exterior"
                   inputProps={{ minLength: 1, maxLength: 20 }}
@@ -820,8 +820,8 @@ const FormPersona = ({ onEdit }) => {
                   disabled={persona.estadoDomicilio === "INACTIVE"}
                 />
                 {errorMessages['domicilio.exterior'] && <FormHelperText error>{errorMessages['domicilio.exterior']}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="domicilio.interior"
                   inputProps={{ minLength: 1, maxLength: 20 }}
@@ -832,8 +832,8 @@ const FormPersona = ({ onEdit }) => {
                   onChange={handleChange}
                   disabled={persona.estadoDomicilio === "INACTIVE"}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.estadoRepublica']}>
                   <InputLabel id="estado-label">Estado</InputLabel>
                   <Select
@@ -852,8 +852,8 @@ const FormPersona = ({ onEdit }) => {
                   </Select>
                   {errorMessages['domicilio.estadoRepublica'] && <FormHelperText>{errorMessages['domicilio.estadoRepublica']}</FormHelperText>}
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.municipio']}>
                   <InputLabel id="municipio-label">Delegación o municipio</InputLabel>
                   <Select
@@ -872,8 +872,8 @@ const FormPersona = ({ onEdit }) => {
                   </Select>
                   {errorMessages['domicilio.municipio'] && <FormHelperText>{errorMessages['domicilio.municipio']}</FormHelperText>}
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="domicilio.localidad"
                   inputProps={{ maxLength: 100 }}
@@ -884,8 +884,8 @@ const FormPersona = ({ onEdit }) => {
                   onChange={handleChange}
                   disabled={persona.estadoDomicilio === "INACTIVE"}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="domicilio.colonia"
                   inputProps={{ maxLength: 100 }}
@@ -896,8 +896,8 @@ const FormPersona = ({ onEdit }) => {
                   onChange={handleChange}
                   disabled={persona.estadoDomicilio === "INACTIVE"}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="domicilio.codigoPostal"
                   inputProps={{ maxLength: 5 }}
@@ -908,8 +908,8 @@ const FormPersona = ({ onEdit }) => {
                   onChange={handleChange}
                   disabled={persona.estadoDomicilio === "INACTIVE"}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="domicilio.referencia"
                   inputProps={{ maxLength: 100 }}
@@ -920,8 +920,8 @@ const FormPersona = ({ onEdit }) => {
                   onChange={handleChange}
                   disabled={persona.estadoDomicilio === "INACTIVE"}
                 />
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <FormControl fullWidth variant="outlined">
                   <FormControlLabel
                     control={
@@ -939,9 +939,9 @@ const FormPersona = ({ onEdit }) => {
                     label="Introducir domicilio"
                   />
                 </FormControl>
-              </Grid>
+              </Grid2>
               <Divider sx={{ width: '100%', margin: '20px 0' }} />
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="correoElectronico"
                   label="Correo electrónico"
@@ -952,8 +952,8 @@ const FormPersona = ({ onEdit }) => {
                   error={!!errorMessages.correoElectronico}
                 />
                 {errorMessages.correoElectronico && <FormHelperText error>{errorMessages.correoElectronico}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="telefono"
                   inputProps={{ maxLength: 14 }}
@@ -965,8 +965,8 @@ const FormPersona = ({ onEdit }) => {
                   error={!!errorMessages.telefono}
                 />
                 {errorMessages.telefono && <FormHelperText error>{errorMessages.telefono}</FormHelperText>}
-              </Grid>
-              <Grid item xs={12} sm={6} md={4}>
+              </Grid2>
+              <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   name="celular"
                   inputProps={{ maxLength: 14 }}
@@ -978,20 +978,20 @@ const FormPersona = ({ onEdit }) => {
                   error={!!errorMessages.celular}
                 />
                 {errorMessages.celular && <FormHelperText error>{errorMessages.celular}</FormHelperText>}
-              </Grid>
+              </Grid2>
             </>
           )}
 
           {infoTab === 2 && (
             <>
-              <Grid
+              <Grid2
                 container
                 spacing={2}
                 sx={{ justifyContent: 'center', alignItems: 'center' }}
               >
-                <Grid item>{customList(left, "Permisos disponibles")}</Grid>
-                <Grid item>
-                  <Grid container direction="column" sx={{ alignItems: 'center' }}>
+                <Grid2>{customList(left, "Permisos disponibles")}</Grid2>
+                <Grid2>
+                  <Grid2 container direction="column" sx={{ alignItems: 'center' }}>
                     <Button
                       sx={{ my: 0.5 }}
                       variant="outlined"
@@ -1013,21 +1013,21 @@ const FormPersona = ({ onEdit }) => {
                       &lt;
                     </Button>
 
-                  </Grid>
-                </Grid>
-                <Grid item>{customList(right, "Permisos del usuario")}</Grid>
-              </Grid>
+                  </Grid2>
+                </Grid2>
+                <Grid2>{customList(right, "Permisos del usuario")}</Grid2>
+              </Grid2>
             </>
           )}
 
-        </Grid>
-        <Grid item sm={12} mt={2}>
+        </Grid2>
+        <Grid2 size={{ sm: 12 }} mt={2}>
           <Typography> Consulta la CURP en : <a href="https://www.gob.mx/curp/" target="_blank">www.gob.mx/curp/</a></Typography>
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
       <GenericModal isOpen={isOpen} handleClose={handleClose} title={"Seleccionar permiso principal"} >
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
+        <Grid2 container spacing={2}>
+          <Grid2 size={{ xs: 12 }}>
             <Typography mt={2} sx={{ textAlign: 'justify' }}>
               Al seleccionar más de un permiso, es necesario que seleccione uno como principal, el permiso seleccionado se mostrará en el historial de movimientos de este usuario.
             </Typography>
@@ -1043,9 +1043,9 @@ const FormPersona = ({ onEdit }) => {
               ))}
             </RadioGroup>
 
-          </Grid>
+          </Grid2>
 
-          <Grid item xs={12}>
+          <Grid2 size={{ xs: 12 }}>
             <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
               <Button
                 variant="contained"
@@ -1062,17 +1062,17 @@ const FormPersona = ({ onEdit }) => {
                 Guardar
               </Button>
             </Box>
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
       </GenericModal>
       <GenericModal isOpen={isOpenModal} handleClose={handleCloseModal} title={"Agregar permisos"} >
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
+        <Grid2 container spacing={2}>
+          <Grid2 size={{ xs: 12 }}>
             <Typography mt={2} sx={{ textAlign: "justify" }}>
               Está a punto de guardar este usuario sin permisos asignados. ¿Desea continuar y guardar el registro?
             </Typography>
-          </Grid>
-          <Grid item xs={12}>
+          </Grid2>
+          <Grid2 size={{ xs: 12 }}>
             <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
               <Button
                 variant="contained"
@@ -1089,8 +1089,8 @@ const FormPersona = ({ onEdit }) => {
                 Guardar
               </Button>
             </Box>
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
       </GenericModal>
     </form>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grid, TextField } from '@mui/material';
+import { Grid2, TextField } from '@mui/material';
 import { onlyText } from '@/components/Caracteres/caracteresEspeciales';
 
 const Demandado = ({
@@ -25,12 +25,12 @@ const Demandado = ({
   };
 
   return (
-    <Grid container spacing={2} mt={1}>
-      <Grid sm={1}></Grid>
-      <Grid ml={7} item xs={10}>
+    <Grid2 container spacing={2} mt={1}>
+      <Grid2 sm={1}></Grid2>
+      <Grid2 ml={7}  xs={10}>
         {demandadoTab === 0 && (
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6} md={4}>
+          <Grid2 container spacing={2}>
+            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 label="Nombre(s)"
                 name="nombreDemandado"
@@ -46,9 +46,9 @@ const Demandado = ({
                   readOnly: isEditable,
                 }}
               />
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 label="Apellido paterno"
                 name="apellidoPaternoDemandado"
@@ -64,9 +64,9 @@ const Demandado = ({
                   readOnly: isEditable,
                 }}
               />
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 label="Apellido materno"
                 name="apellidoMaternoDemandado"
@@ -79,13 +79,13 @@ const Demandado = ({
                   readOnly: isEditable,
                 }}
               />
-            </Grid>
+            </Grid2>
 
-          </Grid>
+          </Grid2>
         )}
 
         {demandadoTab === 1 && (
-          <Grid item xs={12}>
+          <Grid2 size={{ xs: 12 }}>
             <TextField
               label="Nombre"
               name="nombreDemandadoMoral"
@@ -101,10 +101,10 @@ const Demandado = ({
                 readOnly: isEditable,
               }}
             />
-          </Grid>
+          </Grid2>
         )}
-      </Grid>
-    </Grid>
+      </Grid2>
+    </Grid2>
   );
 };
 

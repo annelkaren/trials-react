@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Grid } from "@mui/material";
 import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import FormSentenciaPublica from "./Form/FormSentenciaPublica";
 import FormExpedienteJuzgado from "@/layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
@@ -150,17 +149,15 @@ export default function SentenciaPublica() {
         closeButton="No, cancelar"
       />
 
-      <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado
-          handleSubmit={handleSubmitFEJ}
-          handleValidate={handleValidateFEJ}
-          formData={formData}
-          setFormData={setFormData}
-          errorMessages={errorMessages}
-          irAruta={'/home'}
-          showJuzgado={false}
-        />
-      </Grid>
+      <FormExpedienteJuzgado
+        handleSubmit={handleSubmitFEJ}
+        handleValidate={handleValidateFEJ}
+        formData={formData}
+        setFormData={setFormData}
+        errorMessages={errorMessages}
+        irAruta={'/home'}
+        showJuzgado={false}
+      />
       {bandValidate && (
         <FormSentenciaPublica
           formData={formData}

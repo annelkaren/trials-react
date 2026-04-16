@@ -1,6 +1,6 @@
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { Box, Button, Card, CardContent, Grid, Modal, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, Grid2, Modal, Typography } from '@mui/material';
 import { useRef, useState } from 'react';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import { downloadPdf } from '@/shared/Util';
@@ -76,8 +76,8 @@ const ModalAnexosOficio = ({ isOpen, handleClose, handleSaveAnexosOficio }) => {
                     Cargar anexos del oficio
                 </Typography>
 
-                <Grid container spacing={2} sx={{ mb: 3 }}>
-                    <Grid item xs={12} sm={6}>
+                <Grid2 container spacing={2} sx={{ mb: 3 }}>
+                    <Grid2 size={{ xs: 12, sm: 6 }}>
                         <Button
                             component="label"
                             variant="contained"
@@ -94,13 +94,13 @@ const ModalAnexosOficio = ({ isOpen, handleClose, handleSaveAnexosOficio }) => {
                                 onChange={handleUpload}
                             />
                         </Button>
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
 
                 {files.length > 0 && (
-                    <Grid container spacing={2} sx={{ mb: 3 }}>
+                    <Grid2 container spacing={2} sx={{ mb: 3 }}>
                         {files.map((file, index) => (
-                            <Grid item xs={12} sm={4} key={`${file.name}-${index}`}>
+                            <Grid2 size={{ xs: 12, sm: 4 }} key={`${file.name}-${index}`}>
                                 <Card sx={{ maxWidth: 180, position: 'relative', margin: '0 auto' }}>
                                     <Typography
                                         variant="body2"
@@ -135,9 +135,9 @@ const ModalAnexosOficio = ({ isOpen, handleClose, handleSaveAnexosOficio }) => {
                                         </Typography>
                                     </CardContent>
                                 </Card>
-                            </Grid>
+                            </Grid2>
                         ))}
-                    </Grid>
+                    </Grid2>
                 )}
 
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>

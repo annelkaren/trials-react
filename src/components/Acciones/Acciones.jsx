@@ -1,4 +1,4 @@
-import { Box, Button, Typography, Grid } from "@mui/material";
+import { Box, Button, Typography, Grid2 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useColorMode } from "@/shared/ThemeContext";
 
@@ -50,7 +50,7 @@ const Acciones = ({
     }, []);
 
     return (
-        <Grid item xs={12} className="static-buttons">
+        <Grid2 size={{ xs: 12 }} className="static-buttons">
             {/* Contenedor principal de la sección */}
             <Box
                 sx={{
@@ -100,7 +100,7 @@ const Acciones = ({
 
                 {/* Sección de fecha y hora */}
                 {hasDateAndTime && (
-                    <Grid
+                    <Grid2
                         item
                         xs={12}
                         sm={6}
@@ -133,11 +133,11 @@ const Acciones = ({
 
                         {/* Renderiza el tooltip si está definido */}
                         {toolTip && toolTip()}
-                    </Grid>
+                    </Grid2>
                 )}
 
             </Box>
-        </Grid>
+        </Grid2>
     );
 };
 

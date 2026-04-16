@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Grid } from "@mui/material";
 import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 
 import FormApelacion from "./Form/FormApelacion";
@@ -201,15 +200,13 @@ export default function Apelacion() {
         confirmationButton="Sí, generar apelación"
         closeButton="No, cancelar"
       />
-      <Grid item xs={12} sm={6} md={6}>
-        <FormExpedienteJuzgado
-          handleSubmit={handleSubmit}
-          handleValidate={handleValidateFEJ}
-          formData={formData}
-          setFormData={setFormData}
-          errorMessages={errorMessages}
-        />
-      </Grid>
+      <FormExpedienteJuzgado
+        handleSubmit={handleSubmit}
+        handleValidate={handleValidateFEJ}
+        formData={formData}
+        setFormData={setFormData}
+        errorMessages={errorMessages}
+      />
       {bandValidate && (
         <FormApelacion
           carpeta={carpeta}

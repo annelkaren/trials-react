@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import {
   FormControl, Select, MenuItem, InputLabel,
-  Grid, Button, FormHelperText
+  Grid2, Button, FormHelperText
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
@@ -64,8 +64,8 @@ const HeaderBandejaSalida = ({
   };
 
   return (
-    <Grid container spacing={2} alignItems="center">
-      <Grid item xs={12} sm={12} md={6}>
+    <Grid2 container spacing={2} alignItems="center">
+      <Grid2 size={{ xs: 12, sm: 12, md: 6 }}>
         <Button
           type="button"
           onClick={handleSubmitSalida}
@@ -91,9 +91,9 @@ const HeaderBandejaSalida = ({
         >
           <AddShoppingCartIcon sx={{ mr: 1 }} /> Ver Carrito
         </Button>
-      </Grid>
+      </Grid2>
 
-      <Grid item xs={12} sm={12} md={6} sx={{ paddingRight: { md: 4, xs: 0 } }}>
+      <Grid2 size={{ xs: 12, sm: 12, md: 6 }} sx={{ paddingRight: { md: 4, xs: 0 } }}>
         <FormControl
           fullWidth
           variant="outlined"
@@ -117,8 +117,8 @@ const HeaderBandejaSalida = ({
             <FormHelperText>{errorMessages.respEntrega}</FormHelperText>
           )}
         </FormControl>
-      </Grid>
-    </Grid>
+      </Grid2>
+    </Grid2>
   );
 };
 

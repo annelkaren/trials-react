@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Acciones from "@/components/Acciones/Acciones";
-import { Alert, Autocomplete, Box, Button, Divider, Grid, TextField, Tooltip, Typography } from "@mui/material";
+import { Alert, Autocomplete, Box, Button, Divider, Grid2, TextField, Tooltip, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import FormDemanda from "./FormDemanda";
 import FormDemandaFamiliar from "./FormFamiliar/FormDemandaFamiliar";
@@ -200,8 +200,8 @@ export default function FormDemandaPadre() {
         >
           Tipo de demanda
         </Typography>
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={10} sm={8} md={5}>
+        <Grid2 container spacing={2} alignItems="center">
+          <Grid2 size={{ xs: 10, sm: 8, md: 5 }}>
             <Autocomplete
               options={tiposDemandasOrdenados}
               getOptionLabel={(option) => option.nombreJuicio || ""}
@@ -215,8 +215,8 @@ export default function FormDemandaPadre() {
                 <TextField {...params} label="Tipo de juicio" variant="outlined" />
               )}
             />
-          </Grid>
-          <Grid item xs={2} sm={4} md={1}>
+          </Grid2>
+          <Grid2 size={{ xs: 2, sm: 4, md: 1 }}>
             <Tooltip title={isPreviewDemanda ? "No se puede cambiar en vista previa" : !enableChangeTipoDemanda ? "Permitir cambiar tipo de demanda" : "Bloquear selección"}>
               <Button
                 aria-label="Cambiar tipo de demanda"
@@ -227,15 +227,15 @@ export default function FormDemandaPadre() {
                 <EditIcon fontSize="small" />
               </Button>
             </Tooltip>
-          </Grid>
+          </Grid2>
           {enableChangeTipoDemanda && !isPreviewDemanda && (
-            <Grid item xs={12}>
+            <Grid2 size={{ xs: 12 }}>
               <Alert severity="warning" sx={{ mt: 1 }} variant="standard">
                 Cambiar el tipo de demanda puede borrar los datos ya ingresados.
               </Alert>
-            </Grid>
+            </Grid2>
           )}
-        </Grid>
+        </Grid2>
       </Box>
 
       {renderComponenteDemanda()}

@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, Divider, Grid, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Divider, Grid2, Typography } from "@mui/material";
 import { useState, useRef } from "react";
 import { createDocument } from "@/shared/services/DigitalizacionService";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
@@ -88,17 +88,17 @@ const Digitalizacion = ({ registro, onClose }) => {
   return (
     <>
       <Acciones accion1={handleSubmit} accion2={onClose} hasDateAndTime={false}></Acciones>
-      <Grid container spacing={2} sx={{ marginTop: 1 }}>
-        <Grid item xs={12} sm={6} md={4}>
+      <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           <Typography variant="body1">{`Folio: ${formData.folio}`}</Typography>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
+        </Grid2>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
-        </Grid>
-        <Grid item xs={12} sm={6} md={4}>
+        </Grid2>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           <Typography variant="body1">{`Tipo: ${formData.tipo}`}</Typography>
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
 
       <Box sx={{ marginTop: 3 }}>
         <Divider />
@@ -116,8 +116,8 @@ const Digitalizacion = ({ registro, onClose }) => {
         </Box>
 
         {formData.file.name && (
-          <Grid container spacing={3} sx={{ marginTop: 1 }}>
-            <Grid item >
+          <Grid2 container spacing={3} sx={{ marginTop: 1 }}>
+            <Grid2>
               <Card sx={{ maxWidth: 250, margin: "0 auto", position: "relative" }}>
 
                 <Typography
@@ -158,8 +158,8 @@ const Digitalizacion = ({ registro, onClose }) => {
 
                 </CardContent>
               </Card>
-            </Grid>
-          </Grid>
+            </Grid2>
+          </Grid2>
 
         )}
       </Box>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Grid, Typography, Box, Divider, Select, FormControl, InputLabel, MenuItem, TextField, Button, } from "@mui/material";
+import { Grid2, Typography, Box, Divider, Select, FormControl, InputLabel, MenuItem, TextField, Button, } from "@mui/material";
 import IconButton from '@mui/material/IconButton';
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
@@ -134,7 +134,7 @@ export default function EditPromocion() {
             closeButton="No, cancelar"
           />
 
-          <Grid item xs={12} sm={6} md={6}>
+          <Grid2 size={{ xs: 12, sm: 6, md: 6 }}>
             <FormExpedienteJuzgado
               handleSubmit={handleSubmitFEJ}
               formData={formData}
@@ -143,31 +143,31 @@ export default function EditPromocion() {
               isDisabled={true}
               irAruta={irAruta}
             />
-          </Grid>
+          </Grid2>
 
-          <Grid container spacing={1} sx={{ marginTop: 2 }}>
-            <Grid item xs={12} sm={6} md={2}>
+          <Grid2 container spacing={1} sx={{ marginTop: 2 }}>
+            <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
               <Typography fontWeight="bold">Actor</Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={10}>
+            </Grid2>
+            <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
               <Typography sx={{ color: "var(--color-text-secondary)" }}>{formData.actor}</Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={2}>
+            </Grid2>
+            <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
               <Typography fontWeight="bold">Demandado</Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={10}>
+            </Grid2>
+            <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
               <Typography sx={{ color: "var(--color-text-secondary)" }}>
                 {formData.demandado || ""}
               </Typography>
-            </Grid>
-          </Grid>
+            </Grid2>
+          </Grid2>
 
           <Box sx={{ marginTop: 2, marginBottom: 2 }}>
             <Divider />
           </Box>
 
-          <Grid container spacing={2} sx={{ marginTop: 2 }}>
-            <Grid item xs={12} sm={6} md={4}>
+          <Grid2 container spacing={2} sx={{ marginTop: 2 }}>
+            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <Typography sx={{ minWidth: "150px" }}>Tipo promoción</Typography>
                 <FormControl
@@ -196,14 +196,14 @@ export default function EditPromocion() {
                   </Select>
                 </FormControl>
               </Box>
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={12}>
+            <Grid2 size={{ xs: 12 }}>
               <Divider sx={{ my: 5 }} />
-            </Grid>
-          </Grid>
-          <Grid container spacing={2} sx={{ mb: 2 }}>
-            <Grid item xs={12}>
+            </Grid2>
+          </Grid2>
+          <Grid2 container spacing={2} sx={{ mb: 2 }}>
+            <Grid2 size={{ xs: 12 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <Typography sx={{ minWidth: "150px", paddingBottom: "1.5rem" }}>Motivo edición:</Typography>
                 <Box sx={{ flexGrow: 2 }}>
@@ -227,21 +227,21 @@ export default function EditPromocion() {
                   />
                 </Box>
               </Box>
-            </Grid>
-          </Grid>
+            </Grid2>
+          </Grid2>
 
           <Box sx={{ marginTop: 2, marginBottom: 2 }}>
             <Divider />
           </Box>
 
-          <Grid container spacing={2} sx={{ mt: 2 }}>
-            <Grid item xs={12}>
+          <Grid2 container spacing={2} sx={{ mt: 2 }}>
+            <Grid2 size={{ xs: 12 }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <Typography sx={{ minWidth: "150px" }}>Anexos</Typography>
                 <Box sx={{ flexGrow: 2 }}>
                   {anexos.map((anexo, index) => (
-                    <Grid container key={index} sx={{ mb: 1 }} alignItems="center">
-                      <Grid item xs={11}>
+                    <Grid2 container key={index} sx={{ mb: 1 }} alignItems="center">
+                      <Grid2  xs={11}>
                         <TextField
                           label={`Anexo ${index + 1}`}
                           fullWidth
@@ -258,8 +258,8 @@ export default function EditPromocion() {
                             },
                           }}
                         />
-                      </Grid>
-                      <Grid item>
+                      </Grid2>
+                      <Grid2>
                         <IconButton
                           aria-label="Eliminar anexo"
                           onClick={() => handleRemoveAnexo(index)}
@@ -267,12 +267,12 @@ export default function EditPromocion() {
                         >
                           <DeleteIcon className='icon-color' />
                         </IconButton>
-                      </Grid>
-                    </Grid>
+                      </Grid2>
+                    </Grid2>
                   ))}
 
                   {/* Button anexos */}
-                  <Grid item xs={12}>
+                  <Grid2 size={{ xs: 12 }}>
                     <Button
                       className="button-validation"
                       startIcon={<AddCircleOutlineIcon />}
@@ -281,11 +281,11 @@ export default function EditPromocion() {
                     >
                       Agregar Anexo
                     </Button>
-                  </Grid>
+                  </Grid2>
                 </Box>
               </Box>
-            </Grid>
-          </Grid>
+            </Grid2>
+          </Grid2>
         </>
       )}
     </>

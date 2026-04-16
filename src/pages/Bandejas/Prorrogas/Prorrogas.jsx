@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
-import { Box, Grid, IconButton, styled } from '@mui/material';
+import { Box, Grid2, IconButton, styled } from '@mui/material';
 import RefreshButton from '@/components/Button/RefreshButton';
 
 import ProrrogasTable from './ProrrogasTable';
@@ -84,12 +84,12 @@ const Prorrogas = () => {
 
             <Box sx={{ width: '100%' }}>
 
-                <Grid className="box-sombra">
+                <Grid2 className="box-sombra">
                     <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
                         <Box display="flex" alignItems="center">
-                            <Grid sx={{ marginRight: 1 }}>
+                            <Grid2 sx={{ marginRight: 1 }}>
                                 <Breadcrumbs mode="title" className="title2" />
-                            </Grid>
+                            </Grid2>
                             <Box display="flex" alignItems="center" sx={{ marginLeft: 1 }}>
                                 <RefreshButton onClick={handleRefresh} />
                             </Box>
@@ -123,7 +123,7 @@ const Prorrogas = () => {
                         loading={loading}
                         setSearchQuery={setSearchQuery}
                     />
-                </Grid>
+                </Grid2>
 
 
                 <ProrrogaValidacionMasivaModal

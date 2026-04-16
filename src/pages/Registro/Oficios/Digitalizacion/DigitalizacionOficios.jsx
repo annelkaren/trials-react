@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Acciones from "@/components/Acciones/Acciones";
-import { Grid, Tab, Tabs } from "@mui/material";
+import { Grid2, Tab, Tabs } from "@mui/material";
 
 import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import { onlyAlphaNumericSpace } from "@/components/Caracteres/caracteresEspeciales";
@@ -323,14 +323,14 @@ const DigitalizacionOficios = () => {
     return <>
         <Acciones accion1={actualizarInformacion} accion2={handleBackBandejaOficios} />
 
-        <Grid className="box-sombra">
+        <Grid2 className="box-sombra">
             <Breadcrumbs mode="title" className="box-sombra" />
-            <Grid item xs={8}>
+            <Grid2 size={{ xs: 8 }}>
                 <Tabs value={tabvalue} onChange={handleTabChange}>
                     <Tab className="tab-lowercase" label="General" />
                     <Tab className="tab-lowercase" label="Oficio" />
                 </Tabs>
-            </Grid>
+            </Grid2>
 
             {tabvalue === 0 && (
                 <General
@@ -396,7 +396,7 @@ const DigitalizacionOficios = () => {
                 handleClose={() => { setModalOpenUploadAnexosOficio(false); }}
                 handleSaveAnexosOficio={handleSaveAnexosOficio}
             />
-        </Grid>
+        </Grid2>
     </>
 }
 

@@ -1,4 +1,4 @@
-import {  Button,  Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
+import {  Button,  Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid2, InputLabel, MenuItem, Select } from "@mui/material";
 
 const ModalCambioEstatusEnvios = ({
     open, onClose, onConfirm,
@@ -28,8 +28,8 @@ const ModalCambioEstatusEnvios = ({
             <DialogTitle style={dialogTitleStyle}>Cambio de estatus</DialogTitle>
             <DialogContent >
 
-                <Grid container spacing={2} rowSpacing={2} mt={1}>
-                    <Grid item xs={12}>
+                <Grid2 container spacing={2} rowSpacing={2} mt={1}>
+                    <Grid2 size={{ xs: 12 }}>
                         <FormControl fullWidth variant="outlined">
                             <InputLabel id="estatus-label" style={{ display: "block" }}>Estatus</InputLabel>
                             <Select
@@ -47,9 +47,9 @@ const ModalCambioEstatusEnvios = ({
                             </Select>
                             
                         </FormControl>
-                    </Grid>
+                    </Grid2>
                     {(estatusSeleccionado === "ENVIADO_DESTINO" || estatusSeleccionado === "RECIBIDO_DESTINO") && (
-                        <Grid item xs={12}>
+                        <Grid2 size={{ xs: 12 }}>
                             <FormControl fullWidth>
                                 <InputLabel id="mensajero-label">Mensajeros</InputLabel>
                                 <Select
@@ -66,9 +66,9 @@ const ModalCambioEstatusEnvios = ({
                                     ))}
                                 </Select>
                             </FormControl>
-                        </Grid>
+                        </Grid2>
                     )}
-                </Grid>
+                </Grid2>
 
             </DialogContent>
 

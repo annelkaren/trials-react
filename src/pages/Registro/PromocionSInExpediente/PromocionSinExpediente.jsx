@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Autocomplete, Box, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid2, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import Acciones from "@/components/Acciones/Acciones";
 import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
@@ -140,10 +140,10 @@ const PromocionSinExpediente = () => {
             closeButton="No, cancelar"
         />
 
-        <Grid className="box-sombra">
+        <Grid2 className="box-sombra">
             <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
-            <Grid container spacing={2} sx={{ mt: 1 }}>
-                <Grid item xs={12} sm={6} md={4}>
+            <Grid2 container spacing={2} sx={{ mt: 1 }}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth variant="outlined">
 
                         <TextField
@@ -160,9 +160,9 @@ const PromocionSinExpediente = () => {
                             }}
                         />
                     </FormControl>
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             name="year"
@@ -179,9 +179,9 @@ const PromocionSinExpediente = () => {
                             inputProps={{ maxLength: 4 }}
                         />
                     </FormControl>
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
 
                     <Autocomplete
                         options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
@@ -202,10 +202,10 @@ const PromocionSinExpediente = () => {
                         )}
                     />
 
-                </Grid>
+                </Grid2>
 
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                     <Box sx={{ display: "flex", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" }, gap: 2 }}>
                         <FormControl
                             fullWidth
@@ -243,20 +243,20 @@ const PromocionSinExpediente = () => {
                             sx={{ ml: { xs: 0, sm: 1 }, mt: { xs: 0, sm: 0.5 } }}
                         />
                     </Box>
-                </Grid>
+                </Grid2>
 
 
-                <Grid item xs={12}>
+                <Grid2 size={{ xs: 12 }}>
                     <Divider sx={{ my: 2 }} />
-                </Grid>
+                </Grid2>
 
-                <Grid item xs={12}>
-                    <Grid container spacing={2}>
-                        <Grid item xs={12} md={2}>
+                <Grid2 size={{ xs: 12 }}>
+                    <Grid2 container spacing={2}>
+                        <Grid2 size={{ xs: 12, md: 2 }}>
                             <Typography sx={{ mt: { xs: 0, md: 2 } }}>Anexos:</Typography>
-                        </Grid>
+                        </Grid2>
 
-                        <Grid
+                        <Grid2
                             item
                             xs={12}
                             md={10}
@@ -280,14 +280,14 @@ const PromocionSinExpediente = () => {
                                 handlePreviewAnexos={handlePreviewAnexos}
                                 isEditable={false}
                             />
-                        </Grid>
+                        </Grid2>
 
                         {anexos.length > 0 && (
-                            <Grid item xs={12} md={10} sx={{ ml: { xs: 0, md: "16.6667%" } }}>
+                            <Grid2 size={{ xs: 12, md: 10 }} sx={{ ml: { xs: 0, md: "16.6667%" } }}>
                                 <Typography sx={{ mb: 1 }}>Anexos precargados:</Typography>
-                                <Grid container spacing={2}>
+                                <Grid2 container spacing={2}>
                                     {previewAnexos.map((item, index) => (
-                                        <Grid item xs={12} sm={6} key={`${item}-${index}`}>
+                                        <Grid2 size={{ xs: 12, sm: 6 }} key={`${item}-${index}`}>
                                             <TextField
                                                 label={`Anexo ${index + 1}`}
                                                 fullWidth
@@ -296,15 +296,15 @@ const PromocionSinExpediente = () => {
                                                 }}
                                                 value={item}
                                             />
-                                        </Grid>
+                                        </Grid2>
                                     ))}
-                                </Grid>
-                            </Grid>
+                                </Grid2>
+                            </Grid2>
                         )}
-                    </Grid>
-                </Grid>
-            </Grid>
-        </Grid>
+                    </Grid2>
+                </Grid2>
+            </Grid2>
+        </Grid2>
     </>
 }
 

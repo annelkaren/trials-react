@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useAnexos } from "@/hooks/useAnexos";
-import { Box, Grid, Typography } from "@mui/material";
+import { Box, Grid2, Typography } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
@@ -194,12 +194,12 @@ function EditFormExhorto() {
 
     return (
         <form onSubmit={(e) => e.preventDefault()}>
-            <Grid container>
+            <Grid2 container>
                 <Acciones accion1={handleButtonClick} accion2={handleClose} />
 
-                <Grid>
+                <Grid2>
                     <Box sx={{ p: 3, mx: "auto" }}>
-                        <Grid container spacing={2}>
+                        <Grid2 container spacing={2}>
 
                             <CamposExhorto
                                 formData={formData}
@@ -219,10 +219,10 @@ function EditFormExhorto() {
                                 isEditRoute={isEditRoute}
                             />
 
-                            <Grid container spacing={12}>
-                                <Grid item xs={12} sm={1} mt={2}>
+                            <Grid2 container spacing={12}>
+                                <Grid2 size={{ xs: 12, sm: 1 }} mt={2}>
                                     <Typography>Anexos: </Typography>
-                                </Grid>
+                                </Grid2>
                                 <AnexosExhorto
                                     formData={formData}
                                     handleAnexoChange={handleAnexoChange}
@@ -231,11 +231,11 @@ function EditFormExhorto() {
                                     anexosErrors={anexosErrors}
                                     anexoRefs={anexoRefs}
                                 />
-                            </Grid>
-                        </Grid>
+                            </Grid2>
+                        </Grid2>
                     </Box>
-                </Grid>
-            </Grid>
+                </Grid2>
+            </Grid2>
 
             <ConfirmationModal
                 open={modalOpen && !isEditAnexos}

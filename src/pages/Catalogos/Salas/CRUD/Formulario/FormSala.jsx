@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Autocomplete, Button, Card, CardHeader, Checkbox,
   Divider, FormControl, FormControlLabel, FormHelperText, FormLabel,
-  Grid, InputLabel, List, ListItemButton, ListItemIcon, ListItemText,
+  Grid2, InputLabel, List, ListItemButton, ListItemIcon, ListItemText,
   MenuItem, Radio, RadioGroup, Select, TextField
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -111,26 +111,26 @@ const SecretariosTransfer = ({
   );
 
   return (
-    <Grid container spacing={2} alignItems="center">
-      <Grid item xs={12} md={5}>
+    <Grid2 container spacing={2} alignItems="center">
+      <Grid2 size={{ xs: 12, md: 5 }}>
         {customList(titleLeft, left)}
-      </Grid>
+      </Grid2>
 
-      <Grid item xs={12} md={2}>
-        <Grid container direction="column" alignItems="center" gap={1}>
+      <Grid2 size={{ xs: 12, md: 2 }}>
+        <Grid2 container direction="column" alignItems="center" gap={1}>
           <Button variant="contained" onClick={moveRight} disabled={leftChecked.length === 0} fullWidth>
             &gt;
           </Button>
           <Button variant="contained" onClick={moveLeft} disabled={rightChecked.length === 0} fullWidth>
             &lt;
           </Button>
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
 
-      <Grid item xs={12} md={5}>
+      <Grid2 size={{ xs: 12, md: 5 }}>
         {customList(titleRight, right)}
-      </Grid>
-    </Grid>
+      </Grid2>
+    </Grid2>
   );
 };
 
@@ -470,11 +470,11 @@ const FormSala = ({ onAdd, onEdit }) => {
     <form>
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
 
-      <Grid className="box-sombra">
+      <Grid2 className="box-sombra">
         <Breadcrumbs mode="title" className="title2" />
-        <Grid container spacing={2} sx={{ marginTop: 1 }}>
+        <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
           {formData.nombre !== '' && (
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
               <FormControl fullWidth variant="outlined">
                 <TextField
                   name="nombre"
@@ -488,10 +488,10 @@ const FormSala = ({ onAdd, onEdit }) => {
                   disabled
                 />
               </FormControl>
-            </Grid>
+            </Grid2>
           )}
 
-          <Grid item xs={12} sm={6} md={4}>
+          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgado}>
               <Autocomplete
                 options={sortedJuzgados}
@@ -512,9 +512,9 @@ const FormSala = ({ onAdd, onEdit }) => {
               />
               {errorMessages.juzgado && <FormHelperText>{errorMessages.juzgado}</FormHelperText>}
             </FormControl>
-          </Grid>
+          </Grid2>
 
-          <Grid item xs={12} sm={6} md={4}>
+          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages.juez}>
               <InputLabel id="select-jueces-label">Juez</InputLabel>
               <Select
@@ -532,11 +532,11 @@ const FormSala = ({ onAdd, onEdit }) => {
               </Select>
               {errorMessages.juez && <FormHelperText>{errorMessages.juez}</FormHelperText>}
             </FormControl>
-          </Grid>
+          </Grid2>
 
-          {formData.nombre === '' && <Grid item xs={12} sm={6} md={4} />}
+          {formData.nombre === '' && <Grid2 size={{ xs: 12, sm: 6, md: 4 }} />}
 
-          <Grid item xs={12} sm={6} md={4}>
+          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth component="fieldset" margin="normal" error={!!errorMessages.bloque}>
               <FormLabel component="legend">Horario</FormLabel>
               <RadioGroup value={formData.bloque?.id || ''} onChange={handleBloqueChange}>
@@ -551,9 +551,9 @@ const FormSala = ({ onAdd, onEdit }) => {
               </RadioGroup>
               {errorMessages.bloque && <FormHelperText>{errorMessages.bloque}</FormHelperText>}
             </FormControl>
-          </Grid>
+          </Grid2>
 
-          <Grid item xs={12} sm={6} md={4}>
+          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined">
               <FormControlLabel
                 control={
@@ -575,10 +575,10 @@ const FormSala = ({ onAdd, onEdit }) => {
               />
               {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
             </FormControl>
-          </Grid>
+          </Grid2>
 
           {/* ✅ NUEVO BLOQUE: SECRETARIOS */}
-          <Grid item xs={12}>
+          <Grid2 size={{ xs: 12 }}>
             <FormLabel sx={{ mb: 1, display: 'block' }}>Secretarios</FormLabel>
 
             <SecretariosTransfer
@@ -593,9 +593,9 @@ const FormSala = ({ onAdd, onEdit }) => {
             <FormHelperText sx={{ mt: 1 }}>
               Los secretarios en “Asignados” quedarán vinculados a la sala
             </FormHelperText>
-          </Grid>
-        </Grid>
-      </Grid>
+          </Grid2>
+        </Grid2>
+      </Grid2>
 
       <ConfirmationExit open={dialogOpen} onClose={handleCloseDialog} onConfirm={handleConfirmExit} message={dialogMessage} />
     </form>

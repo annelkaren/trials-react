@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  Box, Grid, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
+  Box, Grid2, Button, Select, MenuItem, Typography, Checkbox, FormControlLabel, Table, TableBody, TableCell,
   TableHead, TableRow, IconButton, TextField, Divider, Chip, FormControl, Popover, Modal, InputLabel
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -394,9 +394,9 @@ const Calendarios = () => {
 
   const renderYearlyCalendar = () => {
     return (
-      <Grid container spacing={2} justifyContent="center">
+      <Grid2 container spacing={2} justifyContent="center">
         {Array.from({ length: 12 }, (_, month) => (
-          <Grid item xs={12} sm={10} key={month}>
+          <Grid2 size={{ xs: 12, sm: 10 }} key={month}>
             <Typography align="center" variant="subtitle1" gutterBottom>
               {new Date(currentDate.getFullYear(), month).toLocaleString('default', { month: 'long' })}
             </Typography>
@@ -463,9 +463,9 @@ const Calendarios = () => {
                 onEdit={handleEditClick}
               />
             </Box>
-          </Grid>
+          </Grid2>
         ))}
-      </Grid>
+      </Grid2>
     );
   };
 
@@ -475,8 +475,8 @@ const Calendarios = () => {
         <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
       </Box>
 
-      <Grid container spacing={2}>
-        <Grid item xs={3}>
+      <Grid2 container spacing={2}>
+        <Grid2 size={{ xs: 3 }}>
           {selectedOption && (
             <><Typography variant="subtitle1" fontWeight="bold">Detalles</Typography><Divider sx={{ my: 1 }} /></>
           )}
@@ -575,11 +575,11 @@ const Calendarios = () => {
               </Box>
             </Box>
           )}
-        </Grid>
+        </Grid2>
 
-        <Grid item xs={9}>
+        <Grid2 size={{ xs: 9 }}>
           {selectedOption === '' && (
-            <Grid container justifyContent="space-between" alignItems="center" mb={2}>
+            <Grid2 container justifyContent="space-between" alignItems="center" mb={2}>
               <Box>
                 <IconButton onClick={handlePrev}>
                   <ArrowBackIosIcon />
@@ -605,11 +605,11 @@ const Calendarios = () => {
                   <ArrowForwardIosIcon />
                 </IconButton>
               </Box>
-            </Grid>
+            </Grid2>
           )}
           {selectedOption === '' && (selectedView === 'Mensual' ? renderMonthlyCalendar() : renderYearlyCalendar())}
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
       {isEditing && editingEvento && (
         <Modal open={isEditing} onClose={() => setIsEditing(false)}>
           <Box sx={style}>

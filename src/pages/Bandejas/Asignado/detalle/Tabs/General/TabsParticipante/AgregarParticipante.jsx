@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Box, Grid, Tabs, Tab } from '@mui/material';
+import { Box, Grid2, Tabs, Tab } from '@mui/material';
 import DatosGenerales from './DatosGenerales';
 import DatosContacto from './DatosContacto';
 import DatosEstadistica from './DatosEstadisticos';
@@ -285,7 +285,7 @@ const AgregarParticipante = () => {
     }, [isEdit, participanteId]);
 
     return (
-        <Grid container spacing={2} alignItems="center" sx={{ width: '100%' }}>
+        <Grid2 container spacing={2} alignItems="center" sx={{ width: '100%' }}>
             <Acciones accion1={handleSubmit} accion2={handleCancelClick} />
 
             <Box sx={{ mt: 2, width: '100%' }}>
@@ -365,7 +365,7 @@ const AgregarParticipante = () => {
                 redirectState={redirectState}
             />
 
-        </Grid>
+        </Grid2>
     );
 };
 

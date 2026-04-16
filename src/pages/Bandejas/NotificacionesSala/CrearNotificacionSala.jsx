@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Button, CircularProgress, FormControl, Grid, IconButton, InputLabel, MenuItem, Paper, Select, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, FormControl, Grid2, IconButton, InputLabel, MenuItem, Paper, Select, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
@@ -48,8 +48,8 @@ const DestinatarioItem = ({
       )}
     </Stack>
 
-    <Grid container spacing={2}>
-      <Grid item xs={12} md={4}>
+    <Grid2 container spacing={2}>
+      <Grid2 size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth required label="Nombre destinatario"
           value={destinatario.nombreDestinatario}
@@ -58,8 +58,8 @@ const DestinatarioItem = ({
           helperText={errors[`destinatario_${index}_nombreDestinatario`]}
           InputProps={{ readOnly: isDetail }}
         />
-      </Grid>
-      <Grid item xs={12} md={4}>
+      </Grid2>
+      <Grid2 size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth required label="Correo electronico"
           value={destinatario.correoElectronico}
@@ -68,8 +68,8 @@ const DestinatarioItem = ({
           helperText={errors[`destinatario_${index}_correoElectronico`]}
           InputProps={{ readOnly: isDetail }}
         />
-      </Grid>
-      <Grid item xs={12} md={4}>
+      </Grid2>
+      <Grid2 size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth required label="Tipo de parte"
           value={destinatario.tipoParte}
@@ -78,39 +78,39 @@ const DestinatarioItem = ({
           helperText={errors[`destinatario_${index}_tipoParte`]}
           InputProps={{ readOnly: isDetail }}
         />
-      </Grid>
+      </Grid2>
 
       {isDetail && destinatario.fechaEntrega && (
-        <Grid item xs={12} md={4}>
+        <Grid2 size={{ xs: 12, md: 4 }}>
           <TextField fullWidth label="Fecha entrega" value={destinatario.fechaEntrega} InputProps={{ readOnly: true }} />
-        </Grid>
+        </Grid2>
       )}
       {isDetail && destinatario.fechaLectura && (
-        <Grid item xs={12} md={4}>
+        <Grid2 size={{ xs: 12, md: 4 }}>
           <TextField fullWidth label="Fecha lectura" value={destinatario.fechaLectura} InputProps={{ readOnly: true }} />
-        </Grid>
+        </Grid2>
       )}
       {isDetail && destinatario.fechaVisualizacion && (
-        <Grid item xs={12} md={4}>
+        <Grid2 size={{ xs: 12, md: 4 }}>
           <TextField fullWidth label="Fecha visualizacion enlace" value={destinatario.fechaVisualizacion} InputProps={{ readOnly: true }} />
-        </Grid>
+        </Grid2>
       )}
       {isDetail && (
-        <Grid item xs={12} md={4}>
+        <Grid2 size={{ xs: 12, md: 4 }}>
           <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onDownloadAcuseVisualizacion}>
             Descargar acuse
           </Button>
-        </Grid>
+        </Grid2>
       )}
       {isDetail && destinatario.estadoEnvioCorreo === "NO_ENTREGADO" && !destinatario.fechaLectura && (
-        <Grid item xs={12} md={4}>
+        <Grid2 size={{ xs: 12, md: 4 }}>
           <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onDownloadAcuseNoEntregada}>
             Descargar acuse no entregada
           </Button>
-        </Grid>
+        </Grid2>
       )}
       {isDetail && (
-        <Grid item xs={12} md={4}>
+        <Grid2 size={{ xs: 12, md: 4 }}>
           <Button
             variant="outlined"
             startIcon={verifyingDestinatarioId === destinatario.id ? <CircularProgress size={20} /> : <SyncIcon />}
@@ -119,9 +119,9 @@ const DestinatarioItem = ({
           >
             {verifyingDestinatarioId === destinatario.id ? "Verificando..." : "Verificar estatus"}
           </Button>
-        </Grid>
+        </Grid2>
       )}
-    </Grid>
+    </Grid2>
   </Paper>
 );
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
@@ -536,8 +536,8 @@ const CrearNotificacionSala = () => {
           <Typography variant="subtitle1" sx={{ mb: 2 }}>
             Datos de la notificación
           </Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+          <Grid2 container spacing={2}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 required
@@ -548,8 +548,8 @@ const CrearNotificacionSala = () => {
                 helperText={errors.toca}
                 InputProps={{ readOnly: isDetail }}
               />
-            </Grid>
-            <Grid item xs={12} md={4}>
+            </Grid2>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               {isDetail ? (
                 <TextField
                   fullWidth
@@ -579,8 +579,8 @@ const CrearNotificacionSala = () => {
                   )}
                 </FormControl>
               )}
-            </Grid>
-            <Grid item xs={12} md={4}>
+            </Grid2>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 type="date"
@@ -593,8 +593,8 @@ const CrearNotificacionSala = () => {
                 InputProps={{ readOnly: isDetail }}
                 inputProps={{ min: getTodayDateInputValue() }}
               />
-            </Grid>
-            <Grid item xs={12} md={8}>
+            </Grid2>
+            <Grid2 size={{ xs: 12, md: 8 }}>
               {isDetail ? (
                 <Stack direction="row" spacing={1} alignItems="center">
                   {!!detalle?.idNotificacionSala ? (
@@ -676,8 +676,8 @@ const CrearNotificacionSala = () => {
                   </Stack>
                 </>
               )}
-            </Grid>
-          </Grid>
+            </Grid2>
+          </Grid2>
         </Paper>
 
         <Paper sx={{ p: 2 }}>

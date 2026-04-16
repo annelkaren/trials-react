@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Box, Button, FormControl, Typography, Grid, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
+import { Modal, Box, Button, FormControl, Typography, Grid2, FormHelperText, Autocomplete, TextField, CircularProgress } from '@mui/material';
 import { getAllConceptos } from '@/shared/services/ConceptosService';
 
 const RecepcionModal = ({ open, onClose, item, onSave }) => {
@@ -88,22 +88,22 @@ const RecepcionModal = ({ open, onClose, item, onSave }) => {
                     {item.prioridad === 'URGENTE' ? 'Urgente' : 'Recepción'}
                 </Typography>
 
-                <Grid container spacing={2} alignItems="center">
-                    <Grid item xs={12}>
+                <Grid2 container spacing={2} alignItems="center">
+                    <Grid2 size={{ xs: 12 }}>
                         <Typography variant="body1">Confirme que va a recibir la siguiente correspondencia:   <b> {item.expediente} </b></Typography>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={3}>
+                    <Grid2 size={{ xs: 3 }}>
                         <Typography variant="body1">De:</Typography>
-                    </Grid>
-                    <Grid item xs={9}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 9 }}>
                         <Typography variant="body1" sx={{ marginLeft: .5 }}>{item.origen}</Typography>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={3}>
+                    <Grid2 size={{ xs: 3 }}>
                         <Typography variant="body1">Motivo de turnado:</Typography>
-                    </Grid>
-                    <Grid item xs={9}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 9 }}>
                         <FormControl fullWidth variant="outlined" error={!!error}>
                             <Autocomplete
                                 value={conceptos.find(concepto => concepto.id === (selectedConcepto)) || ''}
@@ -136,18 +136,18 @@ const RecepcionModal = ({ open, onClose, item, onSave }) => {
                             />
                             {error && <FormHelperText>{error}</FormHelperText>}
                         </FormControl>
-                    </Grid>
+                    </Grid2>
                     {item.horas !== null && (
-                        <Grid item xs={12} sx={{ marginTop: 3 }}>
+                        <Grid2 size={{ xs: 12 }} sx={{ marginTop: 3 }}>
                             <Typography variant="body1">
                                 Tiempo de término:
                                 <Box component="span" sx={{ marginLeft: 3, fontWeight: 'bold' }}>
                                     {item.horas} hrs
                                 </Box>
                             </Typography>
-                        </Grid>
+                        </Grid2>
                     )}
-                </Grid>
+                </Grid2>
 
                 <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
                     <Button

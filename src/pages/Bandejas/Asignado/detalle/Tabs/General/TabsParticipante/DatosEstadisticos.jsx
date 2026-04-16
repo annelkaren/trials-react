@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormControlLabel, Checkbox } from '@mui/material';
+import { Box, Typography, FormControl, InputLabel, Select, MenuItem, TextField, Grid2, FormControlLabel, Checkbox } from '@mui/material';
 import validCombinations from './validCombinations';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import useDatosEstadisticosCatalogos from './useDatosEstadisticosCatalogos';
@@ -106,11 +106,11 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
 
   return (
     <Box p={4} sx={{ width: '100%' }}>
-      <Grid container spacing={2}>
+      <Grid2 container spacing={2}>
         {/* Fila para País, Estado y Municipio */}
-        <Grid item xs={12}>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={4}>
+        <Grid2 size={{ xs: 12 }}>
+          <Grid2 container spacing={2} alignItems="center">
+            <Grid2 size={{ xs: 4 }}>
               {isFieldVisible('paisNacimiento') && (
                 <FormControl fullWidth sx={{ marginBottom: 2 }}>
                   <InputLabel>País de nacimiento</InputLabel>
@@ -127,9 +127,9 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
                   </Select>
                 </FormControl>
               )}
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={4}>
+            <Grid2 size={{ xs: 4 }}>
               {isFieldVisible('entidadNacimiento') && (
                 <>
                   {paisSeleccionado === paisMxId ? (
@@ -160,9 +160,9 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
                   )}
                 </>
               )}
-            </Grid>
+            </Grid2>
 
-            <Grid item xs={4}>
+            <Grid2 size={{ xs: 4 }}>
               {isFieldVisible('municipioNacimiento') && (
                 <>
                   {paisSeleccionado === paisMxId ? ( // Si el país es México
@@ -197,12 +197,12 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
                   )}
                 </>
               )}
-            </Grid>
-          </Grid>
-        </Grid>
+            </Grid2>
+          </Grid2>
+        </Grid2>
 
         {/* Columna 1 */}
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           {isFieldVisible('condicionMigratoria') && (
             <FormControl fullWidth sx={{ marginBottom: 2 }}>
               <InputLabel>Condición migratoria</InputLabel>
@@ -393,10 +393,10 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
               />
             </>
           )}
-        </Grid>
+        </Grid2>
 
         {/* Columna 2 */}
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           {isFieldVisible('escolaridad') && (
             <FormControl fullWidth sx={{ marginBottom: 2 }}>
               <InputLabel>Escolaridad</InputLabel>
@@ -550,10 +550,10 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
               )}
             </>
           )}
-        </Grid>
+        </Grid2>
 
         {/* Columna 3 */}
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
 
           {isFieldVisible('discapacidad') && (
             <FormControl fullWidth sx={{ marginBottom: 2 }}>
@@ -712,8 +712,8 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
               disabled={isDisabled}
             />
           )}
-        </Grid>
-      </Grid>
+        </Grid2>
+      </Grid2>
     </Box>
   );
 };

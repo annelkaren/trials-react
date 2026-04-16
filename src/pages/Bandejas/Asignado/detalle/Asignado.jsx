@@ -1,4 +1,4 @@
-import { Grid, Tab, Tabs, Tooltip } from "@mui/material";
+import { Grid2, Tab, Tabs, Tooltip } from "@mui/material";
 import InfoIcon from '@mui/icons-material/Info';
 import Acciones from "@/components/Acciones/Acciones";
 import { useEffect, useMemo, useState } from "react";
@@ -143,9 +143,9 @@ const Asignado = () => {
         <>
             <Acciones accion2={accion2} toolTip={toolTips} isDisabled={isConsulta} isVisibleBtn1={false} />
 
-            <Grid className="box-sombra">
+            <Grid2 className="box-sombra">
                 <Breadcrumbs mode="title" className="title2" />
-                <Grid item xs={12} sx={{ marginBottom: 4 }}>
+                <Grid2 size={{ xs: 12 }} sx={{ marginBottom: 4 }}>
                     {!isCentroTrabajo("Oficialía Común de Partes") && (<>
                         <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                             <Tab label="General" className="tab-lowercase" />
@@ -155,14 +155,14 @@ const Asignado = () => {
                             <Tab label="Histórico" className="tab-lowercase" />
                         </Tabs>
                     </>)}
-                </Grid>
+                </Grid2>
 
                 {tabvalue === 0 && (<General isConsulta={isConsulta} />)}
                 {tabvalue === 1 && (<Documentos isConsulta={isConsulta} />)}
                 {tabvalue === 2 && (<Acuerdos isConsulta={isConsulta} />)}
                 {tabvalue === 3 && (<Audiencias isConsulta={isConsulta} />)}
                 {tabvalue === 4 && (<Historico />)}
-            </Grid>
+            </Grid2>
 
         </>
     );

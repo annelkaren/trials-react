@@ -1,6 +1,6 @@
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid2, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import { downloadPdf } from '@/shared/Util';
@@ -75,8 +75,8 @@ const DigitalizarAcuseModal = ({
                     Digitalizar acuse
                 </Typography>
 
-                <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                    <Grid item xs={12} sm={6}>
+                <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+                    <Grid2 size={{ xs: 12, sm: 6 }}>
                         <Button
                             component="label"
                             variant="contained"
@@ -97,12 +97,12 @@ const DigitalizarAcuseModal = ({
                                 {errors.acuseFile}
                             </Typography>
                         )}
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={0} sm={2}></Grid>
+                    <Grid2 size={{ xs: 0, sm: 2 }}></Grid2>
 
                     {formDataTemp.acuseFile && (
-                        <Grid item xs={12} sm={4}>
+                        <Grid2 size={{ xs: 12, sm: 4 }}>
                             <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
                                 <Typography
                                     variant="body2"
@@ -157,17 +157,17 @@ const DigitalizarAcuseModal = ({
                                     </Typography>
                                 </CardContent>
                             </Card>
-                        </Grid>
+                        </Grid2>
                     )}
 
-                </Grid>
+                </Grid2>
 
                 <Box sx={{ marginTop: 2, marginBottom: 2 }}>
                     <Divider />
                 </Box>
 
-                <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                    <Grid item xs={12} sm={6}>
+                <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+                    <Grid2 size={{ xs: 12, sm: 6 }}>
                         <FormControl component="fieldset" fullWidth error={!!errors.estatusAcuse}>
                             <FormLabel component="legend">¿Se entregó el oficio?</FormLabel>
                             <RadioGroup
@@ -187,9 +187,9 @@ const DigitalizarAcuseModal = ({
                                 <FormHelperText>{errors.estatusAcuse}</FormHelperText>
                             )}
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={12} sm={6}>
+                    <Grid2 size={{ xs: 12, sm: 6 }}>
                         <TextField
                             label="Fecha de Entrega"
                             type="date"
@@ -207,8 +207,8 @@ const DigitalizarAcuseModal = ({
                         />
 
 
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
 
 
                 <TextField

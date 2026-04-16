@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Box, Typography, TextField, Button, MenuItem, Grid, Select, FormControl, InputLabel, FormHelperText } from '@mui/material';
+import { Modal, Box, Typography, TextField, Button, MenuItem, Grid2, Select, FormControl, InputLabel, FormHelperText } from '@mui/material';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import { validateFields } from '../Alert/ValidationRequired/validationRequired';
 
@@ -94,9 +94,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
         <Modal open={open} onClose={onClose}>
             <Box sx={style}>
                 <Typography variant="h6" component="h2" mb={4}>Añadir Participante</Typography>
-                <Grid container spacing={2} rowSpacing={2}>
+                <Grid2 container spacing={2} rowSpacing={2}>
 
-                    <Grid item xs={4}>
+                    <Grid2 size={{ xs: 4 }}>
                         <FormControl fullWidth error={!!errors["tipo"]} variant="outlined">
                             <InputLabel id="select-type-label">Tipo</InputLabel>
                             <Select
@@ -114,9 +114,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
                             </Select>
                             <FormHelperText sx={{ color: !!errors["tipo"] ? "red" : "inherit" }}>{errors["tipo"] || ""}</FormHelperText>
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={4}>
+                    <Grid2 size={{ xs: 4 }}>
                         <FormControl fullWidth error={!!errors["rol"]} variant="outlined">
                             <InputLabel id="select-role-label">Rol</InputLabel>
                             <Select
@@ -132,9 +132,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
                             </Select>
                             <FormHelperText sx={{ color: !!errors["rol"] ? "red" : "inherit" }}>{errors["rol"] || ""}</FormHelperText>
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={4}>
+                    <Grid2 size={{ xs: 4 }}>
                         <FormControl fullWidth error={!!errors["tipoPersona"]}>
                             <InputLabel id="select-person-type-label">Tipo de persona</InputLabel>
                             <Select
@@ -151,9 +151,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
                             </Select>
                             <FormHelperText sx={{ color: !!errors["tipoPersona"] ? "red" : "inherit" }}>{errors["tipoPersona"] || ""}</FormHelperText>
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={4}>
+                    <Grid2 size={{ xs: 4 }}>
                         <FormControl fullWidth>
                             <TextField
                                 label="Nombre(s)"
@@ -165,9 +165,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
                                 helperText={errors["nombre"] || ''}
                             />
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={4}>
+                    <Grid2 size={{ xs: 4 }}>
                         <FormControl fullWidth>
                             <TextField
                                 name="participante.apellidoPaterno"
@@ -179,9 +179,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
                                 helperText={errors["apellidoPaterno"] || ''}
                             />
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={4}>
+                    <Grid2 size={{ xs: 4 }}>
                         <FormControl fullWidth>
                             <TextField
                                 label="Apellido materno"
@@ -193,9 +193,9 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
                                 helperText={errors["apellidoMaterno"] || ''}
                             />
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
-                    <Grid item xs={4}>
+                    <Grid2 size={{ xs: 4 }}>
                         <FormControl fullWidth>
                             <TextField
                                 label="Pseudónimo"
@@ -207,8 +207,8 @@ const ModalCreacionParticipantesPenal = ({ open, onClose, tipoParticipantes, rol
                                 helperText={errors["pseudonimo"] || ''}
                             />
                         </FormControl>
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
 
                 <Button onClick={handleSave} variant="contained" className="button-save" sx={{ mt: 2, float: "left" }}>Guardar</Button>
             </Box>

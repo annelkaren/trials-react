@@ -1,7 +1,7 @@
 import React from "react";
 import {
   Divider, Select, MenuItem, FormHelperText,
-  FormControl, Typography, Grid, Box, InputLabel, Checkbox,
+  FormControl, Typography, Grid2, Box, InputLabel, Checkbox,
   FormControlLabel
 } from "@mui/material";
 import AnexosPreview from "@/components/Anexos/AnexosPreview";
@@ -44,31 +44,31 @@ export default function FormPromocion({
   return (
     <div>
       <form>
-        <Grid container spacing={1} sx={{ marginTop: 2 }}>
-          <Grid item xs={12} sm={6} md={2}>
+        <Grid2 container spacing={1} sx={{ marginTop: 2 }}>
+          <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
             <Typography fontWeight="bold">Actor</Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={10}>
+          </Grid2>
+          <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
             <Typography sx={{ color: "var(--color-text-secondary)" }}>
               {carpeta.actor}
             </Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={2}>
+          </Grid2>
+          <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
             <Typography fontWeight="bold">Demandado</Typography>
-          </Grid>
-          <Grid item xs={12} sm={6} md={10}>
+          </Grid2>
+          <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
             <Typography sx={{ color: "var(--color-text-secondary)" }}>
               {carpeta.demandado || ""}
             </Typography>
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
 
         <Box sx={{ marginTop: 2, marginBottom: 2 }}>
           <Divider />
         </Box>
 
-        <Grid container spacing={2} sx={{ marginTop: 2 }}>
-          <Grid item xs={12} sm={6} md={4}>
+        <Grid2 container spacing={2} sx={{ marginTop: 2 }}>
+          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
 
               <Typography variant="body1" sx={{ mb:2 }}> Tipo promoción </Typography>
 
@@ -106,16 +106,16 @@ export default function FormPromocion({
                 label="Urgente"
               />
 
-          </Grid>
-        </Grid>
+          </Grid2>
+        </Grid2>
 
         <Divider sx={{ my: 5 }} />
 
         {/* ANEXOS */}
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={1} mt={2}>
+        <Grid2 container spacing={2}>
+          <Grid2 size={{ xs: 12, sm: 1 }} mt={2}>
             <Typography>Anexos: </Typography>
-          </Grid>
+          </Grid2>
 
           <Anexo
             anexos={anexos}
@@ -132,14 +132,14 @@ export default function FormPromocion({
           <AnexosPreview previewAnexos={previewAnexos} />
 
           {!isOficialia && (
-            <Grid container spacing={12} >
-              <Grid item xs={12} sm={1} mt={2}>Documento expediente: </Grid>
+            <Grid2 container spacing={12} >
+              <Grid2 size={{ xs: 12, sm: 1 }} mt={2}>Documento expediente: </Grid2>
               <DigitalizarDemanda onFileSelect={onFileSelect} />
-            </Grid>
+            </Grid2>
           )}
 
 
-        </Grid>
+        </Grid2>
       </form>
     </div>
   );

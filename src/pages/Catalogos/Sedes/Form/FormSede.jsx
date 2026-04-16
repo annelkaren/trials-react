@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-    FormControl, FormControlLabel, FormHelperText, Grid, InputLabel,
+    FormControl, FormControlLabel, FormHelperText, Grid2, InputLabel,
     MenuItem, Select, TextField, Checkbox,
     CardContent,
     Typography,
@@ -341,8 +341,8 @@ const FormSede = ({ onAdd, sedeId }) => {
             <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
             <Paper sx={{ width: '100%', p: 2, mt: 4 }}>
                 <Breadcrumbs mode="title" className="title2" />
-                <Grid container spacing={2} sx={{ marginTop: 1 }}>
-                    <Grid item xs={12} sm={6} md={4}>
+                <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="nombre"
                             inputProps={{ minLength: 3, maxLength: 100 }}
@@ -355,8 +355,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             error={!!errorMessages.nombre}
                         />
                         {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="domicilio.calle"
                             inputProps={{ minLength: 3, maxLength: 100 }}
@@ -370,8 +370,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                         />
                         {errorMessages['domicilio.calle'] &&
                             <FormHelperText error>{errorMessages['domicilio.calle']}</FormHelperText>}
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="domicilio.exterior"
                             inputProps={{ maxLength: 20 }}
@@ -384,8 +384,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             error={!!errorMessages.exterior}
                         />
                         {errorMessages.exterior && <FormHelperText error>{errorMessages.exterior}</FormHelperText>}
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="domicilio.interior"
                             inputProps={{ maxLength: 20 }}
@@ -396,8 +396,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.domicilio.interior}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.estadoRepublica']}>
                             <InputLabel id="estado-label">Estado</InputLabel>
                             <Select
@@ -413,10 +413,10 @@ const FormSede = ({ onAdd, sedeId }) => {
                                 ))}
                             </Select>
                         </FormControl>
-                    </Grid>
+                    </Grid2>
 
 
-                    <Grid item xs={12} sm={6} md={4}>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined" error={!!errorMessages['domicilio.municipio']}>
                             <InputLabel id="municipio-label">Delegación o municipio</InputLabel>
                             <Select
@@ -434,8 +434,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             {errorMessages['domicilio.municipio'] &&
                                 <FormHelperText>{errorMessages['domicilio.municipio']}</FormHelperText>}
                         </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="domicilio.localidad"
                             inputProps={{ maxLength: 100 }}
@@ -446,8 +446,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.domicilio.localidad}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="domicilio.colonia"
                             inputProps={{ maxLength: 100 }}
@@ -458,8 +458,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.domicilio.colonia}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="domicilio.codigoPostal"
                             inputProps={{ maxLength: 5 }}
@@ -470,8 +470,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.domicilio.codigoPostal}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined" error={!!errorMessages['distrito.id']}>
                             <InputLabel id="distrito-label">Distrito</InputLabel>
                             <Select
@@ -490,8 +490,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                                 <FormHelperText>{errorMessages['distrito.id']}</FormHelperText>}
 
                         </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined" error={!!errorMessages.tipo}>
                             <InputLabel id="estado-label">Tipo</InputLabel>
                             <Select
@@ -506,8 +506,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             </Select>
                             {errorMessages.tipo && <FormHelperText>{errorMessages.tipo}</FormHelperText>}
                         </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="telefono"
                             inputProps={{ maxLength: 14, }}
@@ -520,8 +520,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             error={!!errorMessages.telefono}
                         />
                         {errorMessages.telefono && <FormHelperText error>{errorMessages.telefono}</FormHelperText>}
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="extension"
                             inputProps={{ maxLength: 6 }}
@@ -532,8 +532,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.extension}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="domicilio.referencia"
                             inputProps={{ maxLength: 100 }}
@@ -544,8 +544,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.domicilio.referencia}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="latitude"
                             inputProps={{ maxLength: 50 }}
@@ -556,8 +556,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.latitude}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <TextField
                             name="longitude"
                             inputProps={{ maxLength: 50 }}
@@ -568,8 +568,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                             value={formData.longitude}
                             onChange={handleChange}
                         />
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
+                    </Grid2>
+                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined">
                             <FormControlLabel
                                 control={
@@ -589,19 +589,19 @@ const FormSede = ({ onAdd, sedeId }) => {
                             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                         </FormControl>
 
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
 
-                <Grid container spacing={12}>
-                    <Grid item xs={12} sm={1} mt={2}>Fotografía: </Grid>
-                    <Grid item xs={10} mb={2} ml={7}>
+                <Grid2 container spacing={12}>
+                    <Grid2 size={{ xs: 12, sm: 1 }} mt={2}>Fotografía: </Grid2>
+                    <Grid2  xs={10} mb={2} ml={7}>
                         <Box display="flex" justifyContent="flex-start" mt={2}>
-                            <Grid>
+                            <Grid2>
                                 <Typography variant="body2" sx={{ fontWeight: "bold" }}>
                                     De clic en el botón "Cargar imagen" para seleccionar una fotografía de la sede.
                                 </Typography>
-                            </Grid>
-                            <Grid ml={2}>
+                            </Grid2>
+                            <Grid2 ml={2}>
                                 <Button className='button-validation' variant="contained" component="label">
                                     Cargar imagen
                                     <input
@@ -612,7 +612,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                                         ref={fileInputRef}
                                     />
                                 </Button>
-                            </Grid>
+                            </Grid2>
                         </Box>
 
                         {image && (
@@ -652,8 +652,8 @@ const FormSede = ({ onAdd, sedeId }) => {
                                 </CardContent>
                             </Card>
                         )}
-                    </Grid>
-                </Grid>
+                    </Grid2>
+                </Grid2>
             </Paper>
         </form>
     );

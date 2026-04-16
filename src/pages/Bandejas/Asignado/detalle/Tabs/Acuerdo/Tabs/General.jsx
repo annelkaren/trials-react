@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid, Paper,  Table, TableBody, TableCell, TableContainer, TableRow, TextField,  Typography } from "@mui/material";
+import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid2, Paper,  Table, TableBody, TableCell, TableContainer, TableRow, TextField,  Typography } from "@mui/material";
 import { useState } from "react";
 import { getDocumento } from "@/shared/services/BandejaOficiosService";
 import StyledTableRow from "@/shared/css/StylesTablesRows";
@@ -103,9 +103,9 @@ const General = ({
 
 
     return (<>
-        <Grid container spacing={2} sx={{ mt: 2 }}>
+        <Grid2 container spacing={2} sx={{ mt: 2 }}>
             {!isSentencia && (
-                <Grid item sm={4}>
+                <Grid2 size={{ sm: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <Autocomplete
                             disabled={isDisabled}
@@ -133,12 +133,12 @@ const General = ({
                             )}
                         />
                     </FormControl>
-                </Grid>
+                </Grid2>
             )}
 
 
             {isSentencia && (
-                <Grid item sm={4}>
+                <Grid2 size={{ sm: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <Autocomplete
                             disabled={isDisabled}
@@ -171,11 +171,11 @@ const General = ({
                         />
                         <FormHelperText >{errors["general.tipoSentencia"] || ''}</FormHelperText>
                     </FormControl>
-                </Grid>
+                </Grid2>
             )}
 
 
-            <Grid item sm={4}>
+            <Grid2 size={{ sm: 4 }}>
                 <TextField
                     label="Fecha de resolución: "
                     name="general.fechaResolucion"
@@ -188,9 +188,9 @@ const General = ({
                     value={formData.general.fechaResolucion}
                     disabled={isDisabled}
                 />
-            </Grid>
+            </Grid2>
 
-            <Grid item sm={4}>
+            <Grid2 size={{ sm: 4 }}>
                 <FormControl fullWidth variant="outlined">
                     <Autocomplete
                         disabled={isDisabled}
@@ -219,12 +219,12 @@ const General = ({
                     />
                     <FormHelperText >{errors["general.etapaProcesal"] || ''}</FormHelperText>
                 </FormControl>
-            </Grid>
-        </Grid>
+            </Grid2>
+        </Grid2>
 
         {!isSentencia && (
-            <Grid container spacing={2} sx={{ mt: 2 }}>
-                <Grid item sm={4}>
+            <Grid2 container spacing={2} sx={{ mt: 2 }}>
+                <Grid2 size={{ sm: 4 }}>
                     <Autocomplete
                         options={inputValueAutoComplete ? rubros : rubros.slice(0, 2000)}
                         getOptionLabel={(option) => option.nombre}
@@ -247,9 +247,9 @@ const General = ({
                             />
                         )}
                     />
-                </Grid>
+                </Grid2>
 
-                <Grid item sm={8}>
+                <Grid2  sm={8}>
 
                     <Box paddingBottom={2}>
                         <Typography variant="body1">Rubros</Typography>
@@ -273,14 +273,14 @@ const General = ({
                         </Paper>
                     </Box>
 
-                </Grid>
+                </Grid2>
 
-            </Grid>
+            </Grid2>
         )}
 
         {isSentencia && (
-            <Grid container spacing={2} sx={{ mt: 2 }}>
-                <Grid item sm={4}>
+            <Grid2 container spacing={2} sx={{ mt: 2 }}>
+                <Grid2 size={{ sm: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <Autocomplete
                             disabled={isDisabled}
@@ -317,9 +317,9 @@ const General = ({
                         />
                         <FormHelperText >{errors["general.tipoResolucion"] || ''}</FormHelperText>
                     </FormControl>
-                </Grid>
+                </Grid2>
 
-                <Grid item sm={8}>
+                <Grid2  sm={8}>
                     <TextField
                         label="Extracto de Sentencia"
                         name="general.extractoSentencia"
@@ -336,14 +336,14 @@ const General = ({
                             maxLength: 600
                         }}
                     />
-                </Grid>
-            </Grid>
+                </Grid2>
+            </Grid2>
         )}
 
         {!isSentencia && (
-            <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid2 container spacing={2} sx={{ mt: 2 }}>
 
-                <Grid item sm={8}>
+                <Grid2  sm={8}>
                     <TextField
                         label="Resumen"
                         fullWidth
@@ -354,25 +354,25 @@ const General = ({
                         error={!!errors["general.resumen"]}
                         helperText={errors["general.resumen"]}
                         disabled={isDisabled} />
-                </Grid>
+                </Grid2>
 
-                <Grid item sm={4}>
+                <Grid2 size={{ sm: 4 }}>
                     <Typography variant="body1">Recomendaciones:</Typography>
                     <Paper elevation={1} sx={{ padding: 2, flex: 1, overflowY: "auto" }}>
                         {formData.general.promocionesRelacionadas.map((promocion) => (
                             <Typography variant="body1" key={promocion.id}>{promocion.recomendacion}</Typography>
                         ))}
                     </Paper>
-                </Grid>
+                </Grid2>
 
 
-            </Grid>
+            </Grid2>
         )}
 
 
-        <Grid container spacing={2} sx={{ mt: 2 }}>
+        <Grid2 container spacing={2} sx={{ mt: 2 }}>
 
-            <Grid item sm={8}>
+            <Grid2  sm={8}>
                 <Typography variant="body1">Promociones relacionadas</Typography>
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                     <Table stickyHeader sx={{ minWidth: 750 }}>
@@ -427,10 +427,10 @@ const General = ({
                         </TableBody>
                     </Table>
                 </TableContainer>
-            </Grid>
+            </Grid2>
 
 
-        </Grid>
+        </Grid2>
 
 
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, FormControl, InputLabel, Select, MenuItem, TextField, Grid, FormHelperText } from '@mui/material';
+import { Box, FormControl, InputLabel, Select, MenuItem, TextField, Grid2, FormHelperText } from '@mui/material';
 import { fetchCatalogo } from '@/shared/services/CatalogoListService';
 import fetchPaises from '@/shared/services/PaisService';
 import { fetchEstados } from '@/shared/services/EstadosService';
@@ -165,12 +165,12 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
 
   return (
     <Box p={4} sx={{ width: '100%' }}>
-      <Grid container spacing={2} sx={{ width: '100%' }}>
+      <Grid2 container spacing={2} sx={{ width: '100%' }}>
         {/* Columna 1: País de residencia */}
 
         {!hideAllFields && (
           <>
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <FormControl fullWidth sx={{ marginBottom: 2 }}>
                 <InputLabel>País de residencia</InputLabel>
                 <Select
@@ -187,10 +187,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 <FormHelperText>{errors.pais}</FormHelperText>
               </FormControl>
 
-            </Grid>
+            </Grid2>
 
             {/* Columna 2: Estado */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <FormControl fullWidth sx={{ marginBottom: 2 }} error={!!errors.estado}>
 
                 {(paisSeleccionado === paisMxId) ? (
@@ -226,10 +226,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                   />
                 )}
               </FormControl>
-            </Grid>
+            </Grid2>
 
             {/* Columna 3: Municipio/Ciudad */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <FormControl fullWidth sx={{ marginBottom: 2 }} error={!!errors.municipio}>
                 {paisSeleccionado === paisMxId ? (
                   <React.Fragment>
@@ -262,10 +262,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                   />
                 )}
               </FormControl>
-            </Grid>
+            </Grid2>
 
             {/* Columna 1: Código Postal */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 name="codigoPostal"
@@ -277,10 +277,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 helperText={errors.codigoPostal}
                 disabled={isDisabled}
               />
-            </Grid>
+            </Grid2>
 
             {/* Columna 2: Colonia */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 name="colonia"
@@ -292,10 +292,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 sx={{ marginBottom: 2 }}
                 disabled={isDisabled}
               />
-            </Grid>
+            </Grid2>
 
             {/* Columna 3: Calle */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 name="calle"
@@ -307,10 +307,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 sx={{ marginBottom: 2 }}
                 disabled={isDisabled}
               />
-            </Grid>
+            </Grid2>
 
             {/* Columna 1: Número Exterior */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 name="numeroExterior"
@@ -322,10 +322,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 sx={{ marginBottom: 2 }}
                 disabled={isDisabled}
               />
-            </Grid>
+            </Grid2>
 
             {/* Columna 2: Número Interior */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 name="numeroInterior"
@@ -337,10 +337,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 sx={{ marginBottom: 2 }}
                 disabled={isDisabled}
               />
-            </Grid>
+            </Grid2>
 
             {/* Columna 1: Tipo de Domicilio */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <FormControl fullWidth sx={{ marginBottom: 2 }} error={!!errors.estado}>
                 <InputLabel>Tipo de domicilio</InputLabel>
                 <Select
@@ -360,10 +360,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 </Select>
                 <FormHelperText>{errors.tipoDomicilio}</FormHelperText>
               </FormControl>
-            </Grid>
+            </Grid2>
 
             {/* Columna 1: Correo electrónico */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 name="correoElectronico"
@@ -375,10 +375,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 sx={{ marginBottom: 2 }}
                 disabled={isDisabled}
               />
-            </Grid>
+            </Grid2>
 
             {/* Columna 2: Teléfono */}
-            <Grid item xs={12} md={4}>
+            <Grid2 size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 name="telefono"
@@ -391,10 +391,10 @@ const DatosContacto = React.memo(({ participante, onInputChange, tipoSeleccionad
                 disabled={isDisabled}
               />
 
-            </Grid>
+            </Grid2>
           </>
         )}
-      </Grid>
+      </Grid2>
     </Box>
   );
 });

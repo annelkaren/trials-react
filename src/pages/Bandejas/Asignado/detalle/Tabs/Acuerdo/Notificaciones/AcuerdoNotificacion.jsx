@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import Acciones from "@/components/Acciones/Acciones";
-import { Box, Checkbox, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
+import { Box, Checkbox, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useState, useEffect } from "react";
 import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "../AcuerdoService";
 
@@ -118,8 +118,8 @@ const AcuerdoNotificacion = () => {
         <Acciones accion1={handleEnviarNotificaciones} accion2={accion2} textoAccion2="CERRAR" isVisibleBtn1={btnGuardar} />
 
         <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
-            <Grid container spacing={2} sx={{ mt: 2 }}>
-                <Grid item xs={4}>
+            <Grid2 container spacing={2} sx={{ mt: 2 }}>
+                <Grid2 size={{ xs: 4 }}>
                     <FormControl fullWidth>
                         <InputLabel id="select-tamanio-papel-label">Notificar a: </InputLabel>
                         <Select
@@ -135,10 +135,10 @@ const AcuerdoNotificacion = () => {
                             <MenuItem value="otros">Otros</MenuItem>
                         </Select>
                     </FormControl>
-                </Grid>
+                </Grid2>
 
 
-                <Grid item xs={12}>
+                <Grid2 size={{ xs: 12 }}>
                     <FormControlLabel
                         control={
                             <Checkbox
@@ -192,9 +192,9 @@ const AcuerdoNotificacion = () => {
                             </TableBody>
                         </Table>
                     </TableContainer>
-                </Grid>
+                </Grid2>
 
-            </Grid>
+            </Grid2>
         </Box>
     </>
 }
