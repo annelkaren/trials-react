@@ -1,271 +1,122 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { Modal, Typography, Box, Button, TextField, Select, MenuItem, InputLabel, FormControl, FormHelperText } from "@mui/material";
+import {
+    Button, TextField, Select, MenuItem, InputLabel,
+    FormControl, FormHelperText, Typography, Box
+} from "@mui/material";
 import fetchListTipoPartes from "@/pages/Catalogos/TipoPartes/TipoPartesService";
 import fetchIdentificaciones from "@/shared/services/IdentificacionService";
 import { registrarAsistencia } from "@/shared/services/AsistenciaAudienciaService";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import FormModal from "./FormModal";
 
 const ModalRegistrarAsistencia = ({ open, onClose, participante, item, refreshParticipantes }) => {
-  const [tipos, setTipos] = useState([]);
-  const [selectedTipo, setSelectedTipo] = useState("");
-  const [documento, setDocumento] = useState([]);
-  const [selectedDocumento, setSelectedDocumento] = useState("");
-  const [errors, setErrors] = useState({ tipo: false, documento: false });
-  const [file, setFile] = useState(null);
-  const fileInputRef = useRef(null);
-  const navigate = useNavigate();
-  const { showSnackbar } = useSnackbar();
+    const [tipos, setTipos] = useState([]);
+    const [selectedTipo, setSelectedTipo] = useState("");
+    const [documento, setDocumento] = useState([]);
+    const [selectedDocumento, setSelectedDocumento] = useState("");
+    const [errors, setErrors] = useState({ tipo: false, documento: false });
+    const [file, setFile] = useState(null);
+    const fileInputRef = useRef(null);
+    const { showSnackbar } = useSnackbar();
 
-  const handleFileChange = (event) => {
-    const selectedFile = event.target.files[0];
-    if (!selectedFile) return;
-
-    if (selectedFile.size > 50 * 1024 * 1024) {
-      showSnackbar('El archivo debe ser menor a 50 MB', 'error');
-      return;
-    }
-
-    if (selectedFile.type !== "application/pdf") {
-      showSnackbar('Solo se permiten archivos PDF.', 'error');
-      return;
-    }
-
-    setFile(selectedFile);
-  };
-
-  const loadTipos = async () => {
-    if (item) {
-      try {
-        const tipos = await fetchListTipoPartes(item.idCarpeta);
-        setTipos(tipos);
-      } catch (error) {
-        console.error('Error al cargar los tipos de partes:', error);
-      }
-    }
-  };
-
-  const loadIdentificaciones = async () => {
-    try {
-      const documentosData = await fetchIdentificaciones();
-      setDocumento(documentosData);
-    } catch (error) {
-      console.error('Error al obtener los documentos de identificación:', error);
-    }
-  };
-
-  const validateFields = () => {
-    const newErrors = {
-      tipo: !selectedTipo,
-      documento: !selectedDocumento,
-    };
-    setErrors(newErrors);
-    return !newErrors.tipo && !newErrors.documento;
-  };
-
-  const handleRegistrarAsistencia = async () => {
-    if (!validateFields()) return;
-
-    if (!file) {
-      showSnackbar('Por favor, carga un archivo PDF para registrar la asistencia.', 'error');
-      return;
-    }
-
-    const asistenciaAudienciaRecord = {
-      idPersonaDocumento: participante?.id,
-      idAudiencia: item?.id,
-      idDocumentoIdentificacion: selectedDocumento,
+    const handleFileChange = (event) => {
+        const selectedFile = event.target.files[0];
+        if (!selectedFile) return;
+        if (selectedFile.size > 50 * 1024 * 1024) { showSnackbar('El archivo debe ser menor a 50 MB', 'error'); return; }
+        if (selectedFile.type !== "application/pdf") { showSnackbar('Solo se permiten archivos PDF.', 'error'); return; }
+        setFile(selectedFile);
     };
 
-    try {
-      await registrarAsistencia(asistenciaAudienciaRecord, file);
-      await refreshParticipantes();
-      showSnackbar(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
-      onClose();
-    } catch (error) {
-      console.error('Error al registrar asistencia:', error);
-      showSnackbar(`Hubo un error al registrar la asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`, 'error');
-    }
-  };
+    useEffect(() => {
+        const load = async () => {
+            try { setTipos(await fetchListTipoPartes(item.idCarpeta)); } catch (e) { console.error(e); }
+            try { setDocumento(await fetchIdentificaciones()); } catch (e) { console.error(e); }
+        };
+        load();
+    }, []);
 
+    useEffect(() => {
+        if (open) {
+            setSelectedTipo(participante?.tipoParte ? tipos.find(t => t.nombre === participante.tipoParte)?.id || "" : "");
+            setSelectedDocumento("");
+            setErrors({ tipo: false, documento: false });
+            setFile(null);
+        }
+    }, [open, participante, tipos]);
 
-  useEffect(() => {
-    loadTipos();
-    loadIdentificaciones();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const validate = () => {
+        const newErrors = { tipo: !selectedTipo, documento: !selectedDocumento };
+        setErrors(newErrors);
+        return !newErrors.tipo && !newErrors.documento;
+    };
 
-  useEffect(() => {
-    if (open) {
-      setSelectedTipo(participante?.tipoParte ? tipos.find((tipo) => tipo.nombre === participante.tipoParte)?.id || "" : "");
-      setSelectedDocumento("");
-      setErrors({ tipo: false, documento: false });
-      setFile(null);
-    }
-  }, [open, participante, tipos]);
+    const handleGuardar = async () => {
+        if (!validate()) return;
+        if (!file) { showSnackbar('Por favor, carga un archivo PDF para registrar la asistencia.', 'error'); return; }
+        try {
+            await registrarAsistencia({ idPersonaDocumento: participante?.id, idAudiencia: item?.id, idDocumentoIdentificacion: selectedDocumento }, file);
+            await refreshParticipantes();
+            showSnackbar(`Asistencia de ${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno} registrada con éxito`, 'success');
+            onClose();
+        } catch (error) {
+            console.error(error);
+            showSnackbar(`Hubo un error al registrar la asistencia`, 'error');
+        }
+    };
 
-  const handleSelectChange = (event) => {
-    const value = event.target.value;
-    setSelectedTipo(value);
+    return (
+        <FormModal
+            open={open}
+            onClose={onClose}
+            title="Registro de asistencia"
+            maxWidth="520px"
+            actions={
+                <>
+                    <Button className="button-close" onClick={onClose}>Cancelar</Button>
+                    <Button className="button-save" onClick={handleGuardar}>Aceptar</Button>
+                </>
+            }
+        >
+            {participante ? (
+                <>
+                    <TextField label="Nombre" value={`${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`} fullWidth margin="normal" size="small" InputProps={{ readOnly: true }} sx={{ mb: 2 }} />
 
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      tipo: !value,
-    }));
-  };
+                    <FormControl fullWidth margin="normal" size="small" sx={{ mb: 2 }} error={errors.tipo}>
+                        <InputLabel>Tipo</InputLabel>
+                        <Select value={selectedTipo} onChange={(e) => { setSelectedTipo(e.target.value); setErrors(prev => ({ ...prev, tipo: !e.target.value })); }} label="Tipo" disabled={!!participante?.tipoParte}>
+                            {tipos.map(t => <MenuItem key={t.id} value={t.id}>{t.nombre}</MenuItem>)}
+                        </Select>
+                        {errors.tipo && <FormHelperText>Por favor, selecciona un tipo.</FormHelperText>}
+                    </FormControl>
 
-  const handleSelectDocumentoChange = (event) => {
-    const value = event.target.value;
-    setSelectedDocumento(value);
+                    <FormControl fullWidth margin="normal" size="small" sx={{ mb: 2 }} error={errors.documento}>
+                        <InputLabel>Documento con el cuál se identifica</InputLabel>
+                        <Select value={selectedDocumento} onChange={(e) => { setSelectedDocumento(e.target.value); setErrors(prev => ({ ...prev, documento: !e.target.value })); }} label="Documento con el cual se identifica">
+                            {documento.map(d => <MenuItem key={d.id} value={d.id}>{d.identificacion}</MenuItem>)}
+                        </Select>
+                        {errors.documento && <FormHelperText>Por favor, selecciona un documento.</FormHelperText>}
+                    </FormControl>
 
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      documento: !value,
-    }));
-  };
-
-  return (
-    <Modal open={open} onClose={onClose}>
-      <Box
-        sx={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          bgcolor: "background.paper",
-          boxShadow: 24,
-          p: 4,
-          borderRadius: 2,
-          width: "500px",
-        }}
-      >
-        {participante ? (
-          <>
-            <Typography variant="h6" gutterBottom>
-              Registro de asistencia
-            </Typography>
-            <TextField
-              label="Nombre"
-              value={`${participante.nombre} ${participante.apellidoPaterno} ${participante.apellidoMaterno}`}
-              fullWidth
-              margin="normal"
-              size="small"
-              InputProps={{
-                readOnly: true,
-              }}
-              sx={{ mb: 2 }}
-            />
-            <FormControl fullWidth margin="normal" size="small" sx={{ mb: 2 }} error={errors.tipo}>
-              <InputLabel>Tipo</InputLabel>
-              <Select
-                value={selectedTipo}
-                onChange={handleSelectChange}
-                label="Tipo"
-                disabled={!!participante?.tipoParte}
-              >
-                {tipos.map((tipo) => (
-                  <MenuItem key={tipo.id} value={tipo.id}>
-                    {tipo.nombre}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.tipo && (
-                <FormHelperText>Por favor, selecciona un tipo.</FormHelperText>
-              )}
-            </FormControl>
-            <FormControl fullWidth margin="normal" size="small" sx={{ mb: 2 }} error={errors.documento}>
-              <InputLabel>Documento con el cuál se identifica</InputLabel>
-              <Select
-                value={selectedDocumento}
-                onChange={handleSelectDocumentoChange}
-                label="Documento con el cual se identifica"
-              >
-                {documento.map((doc) => (
-                  <MenuItem key={doc.id} value={doc.id}>
-                    {doc.identificacion}
-                  </MenuItem>
-                ))}
-              </Select>
-              {errors.documento && (
-                <FormHelperText>Por favor, selecciona un documento.</FormHelperText>
-              )}
-            </FormControl>
-            <Box sx={{ display: "flex", alignItems: "center", mt: 2 }}>
-              <Button
-                variant="contained"
-                component="label"
-                sx={{ mr: 2 }}
-              >
-                Cargar archivo
-                <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
-              </Button>
-              {file && (
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    backgroundColor: "#f5f5f5",
-                    padding: 2,
-                    borderRadius: 1,
-                    boxShadow: 1,
-                    maxWidth: "300px", // Tamaño máximo para la carta
-                    overflow: "hidden",
-                    flexGrow: 1,
-                  }}
-                >
-                  <Typography variant="body2" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "80%" }}>
-                    {file.name}
-                  </Typography>
-                  <Button
-                    variant="text"
-                    color="error"
-                    onClick={() => {
-                      setFile(null);
-                      if (fileInputRef.current) fileInputRef.current.value = null;
-                    }}
-                    sx={{
-                      minWidth: "auto",
-                      padding: 0,
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        fontSize: "1.5rem",
-                        lineHeight: "1",
-                        color: "red",
-                      }}
-                    >
-                      ✖
-                    </Typography>
-                  </Button>
-                </Box>
-              )}
-            </Box>
-            <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
-              <Button
-                variant="contained"
-                className="button-save"
-                onClick={handleRegistrarAsistencia}
-                sx={{ mr: 1 }}
-              >
-                Aceptar
-              </Button>
-              <Button
-                variant="outlined"
-                className="button-close"
-                onClick={onClose}
-              >
-                Cancelar
-              </Button>
-            </Box>
-          </>
-        ) : (
-          <Typography>No hay datos disponibles.</Typography>
-        )}
-      </Box>
-    </Modal>
-  );
+                    <Box sx={{ display: "flex", alignItems: "center", mt: 2 }}>
+                        <Button className="button-save" component="label" sx={{ mr: 2 }}>
+                            Cargar archivo
+                            <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
+                        </Button>
+                        {file && (
+                            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", bgcolor: 'background.default', p: 2, borderRadius: 1, boxShadow: 1, maxWidth: "300px", overflow: "hidden", flexGrow: 1 }}>
+                                <Typography variant="body2" sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "80%" }}>{file.name}</Typography>
+                                <Button variant="text" color="error" onClick={() => { setFile(null); if (fileInputRef.current) fileInputRef.current.value = null; }} sx={{ minWidth: "auto", p: 0 }}>
+                                    <Typography sx={{ fontSize: "1.5rem", lineHeight: "1", color: 'error.main' }}>✖</Typography>
+                                </Button>
+                            </Box>
+                        )}
+                    </Box>
+                </>
+            ) : (
+                <Typography>No hay datos disponibles.</Typography>
+            )}
+        </FormModal>
+    );
 };
 
 export default ModalRegistrarAsistencia;

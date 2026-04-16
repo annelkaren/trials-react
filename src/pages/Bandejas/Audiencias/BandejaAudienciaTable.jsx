@@ -6,7 +6,6 @@ import text from "@/assets/Glosario";
 import DoDisturbAltIcon from "@mui/icons-material/DoDisturbAlt";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import ModalDiferirReprogramar from "@/components/Acciones/ModalDiferirReprogramar";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import PermContactCalendarIcon from "@mui/icons-material/PermContactCalendar";
 import TableMovimientos from "@/components/Table/TableMovimientos";
 
@@ -248,7 +247,7 @@ const BandejaAudienciaTable = ({
                                     : null;
 
                                 return (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                         style={{ cursor: "pointer" }}
@@ -279,7 +278,7 @@ const BandejaAudienciaTable = ({
                                                 />
                                             </TableCell>
                                         )}
-                                    </StyledTableRow>
+                                    </TableRow>
                                 );
                             })}
                             {bandejas.length === 0 && (

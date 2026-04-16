@@ -5,7 +5,6 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ModalCreacionParticipantesPenal from "@/components/Modal/ModalCreacionParticipantesPenal";
 import glosario from "@/assets/Glosario";
 import DeleteIcon from '@mui/icons-material/Delete';
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 export default function Participantes({
     formData,
@@ -152,7 +151,7 @@ export default function Participantes({
                                     <TableBody>
                                         {elementos.length > 0 ? (
                                             elementos.map((item, indexElement) => (
-                                                <StyledTableRow
+                                                <TableRow
                                                     key={item.id}
                                                     hover
                                                     style={{ cursor: "pointer" }}
@@ -172,7 +171,7 @@ export default function Participantes({
                                                             <DeleteIcon className="icon-color" />
                                                         </IconButton>
                                                     </TableCell>
-                                                </StyledTableRow>
+                                                </TableRow>
                                             ))
                                         ) : (
                                             <TableRow>

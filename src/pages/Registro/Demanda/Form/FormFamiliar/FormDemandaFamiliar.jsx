@@ -394,10 +394,10 @@ export default function FormDemandaFamiliar({
         }}
         onConfirm={handleButtonSave}
         title="¿Generar demanda?"
-        message="Se registrará la demanda en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer."
+        message={<>Se registrará la demanda en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer.{formulario()}</>}
         confirmationButton="Sí, generar demanda"
         closeButton="No, cancelar"
-        formulario={formulario}
+        maxWidth="90%"
       />
 
       {formulario()}

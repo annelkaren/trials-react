@@ -1,7 +1,6 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControl, FormControlLabel, FormHelperText, Grid2, Paper,  Table, TableBody, TableCell, TableContainer, TableRow, TextField,  Typography } from "@mui/material";
 import { useState } from "react";
 import { getDocumento } from "@/shared/services/BandejaOficiosService";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { downloadPdf } from "@/shared/Util";
 
 const General = ({
@@ -379,7 +378,7 @@ const General = ({
 
                         <TableBody>
                             {promociones.map((promocion) => (
-                                <StyledTableRow
+                                <TableRow
                                     key={promocion.id}
                                     hover
                                     style={{ cursor: 'pointer' }}>
@@ -415,7 +414,7 @@ const General = ({
                                         </Typography>
                                     </TableCell>
 
-                                </StyledTableRow>
+                                </TableRow>
                             ))}
                             {promociones.length === 0 && (
                                 <TableRow>

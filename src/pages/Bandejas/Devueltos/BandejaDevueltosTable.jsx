@@ -6,7 +6,8 @@ import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
 import Glosario from "@/assets/Glosario";
 import SendIcon from '@mui/icons-material/Send';
 import ReturnBandejasModal from "@/components/Modal/ReturnBandejasModal";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
+import { fetchDevolverABandeja } from "@/shared/services/BandejaDevueltosService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 
 const areasTurnado = [
     { value: 'digitalizacion', label: "Digitalización" },
@@ -23,23 +24,31 @@ const BandejaDevueltosTable = ({
 }) => {
 
     const navigate = useNavigate();
+    const { showSnackbar } = useSnackbar();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedExpediente, setSelectedExpediente] = useState(null);
-    const [isRecepcionModalOpen, setIsRecepcionModalOpen] = useState(false);
-    const [recepcionItem, setRecepcionItem] = useState(null);
 
     const handleOpenModal = (expediente, documentoId, carpetaId) => {
         setIsModalOpen(true);
-        setSelectedExpediente({ expediente: expediente, documentoId: documentoId, carpetaId: carpetaId });
-    }
+        setSelectedExpediente({ expediente, documentoId, carpetaId });
+    };
 
     const handleCloseModal = () => {
         setIsModalOpen(false);
         setSelectedExpediente(null);
     };
 
-    const handleSave = (data) => {
-        handleCloseModal();
+    const handleDevolver = async (data) => {
+        try {
+            await fetchDevolverABandeja(data);
+            showSnackbar(`Expediente ${selectedExpediente?.expediente} devuelto correctamente`, 'success', '¡Excelente!');
+            handleRefresh();
+        } catch (err) {
+            console.error('Error al devolver a bandeja:', err);
+            showSnackbar('Hubo un error al guardar el motivo de devolución.', 'error');
+        } finally {
+            handleCloseModal();
+        }
     };
 
     return (
@@ -70,7 +79,7 @@ const BandejaDevueltosTable = ({
                             </TableHead>
                             <TableBody>
                                 {bandejaDevueltos.map((item) => (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.carpetaId}
                                         hover>
                                         <TableCell>{item.folio}</TableCell>
@@ -91,7 +100,7 @@ const BandejaDevueltosTable = ({
                                                 />
                                             </Tooltip>
                                         </TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                                 {bandejaDevueltos.length === 0 && (
                                     <TableRow>
@@ -119,10 +128,9 @@ const BandejaDevueltosTable = ({
 
             <ReturnBandejasModal
                 isOpen={isModalOpen}
-                handleClose={handleCloseModal}
+                onClose={handleCloseModal}
                 expediente={selectedExpediente}
-                handleSave={handleSave}
-                handleRefresh={handleRefresh}
+                onSave={handleDevolver}
             />
         </Box>
 

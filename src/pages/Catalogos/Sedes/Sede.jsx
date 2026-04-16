@@ -69,8 +69,8 @@ const Sede = () => {
         headerName: "Dirección",
         flex: 1.6,
         minWidth: 300,
-        valueGetter: (params) => {
-          const domicilio = params?.row?.domicilio || {};
+        valueGetter: (value, row) => {
+          const domicilio = row?.domicilio || {};
           return `C. ${domicilio.calle || ""}, No. ${domicilio.exterior || ""}, Col. ${domicilio.colonia || ""}, ${domicilio.estadoRepublica || ""}, CP: ${domicilio.codigoPostal || ""}`;
         },
       },
@@ -80,7 +80,7 @@ const Sede = () => {
         headerName: "Estatus",
         flex: 1,
         minWidth: 120,
-        valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+        valueGetter: (value, row) => (row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
         filterOperators: [
           buildSelectEnumOperator([
             { label: "Activo", value: "ACTIVE" },

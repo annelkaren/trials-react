@@ -1,17 +1,22 @@
-import {  useState } from 'react';
+import { useState } from 'react';
 import {
   Button, MenuItem, Select, FormControl, InputLabel,
   Grid2, Typography, Box } from '@mui/material';
 import CrearLista from '../ModalesGrid/CrearLista';
-import { getReporteLista } from "@/shared/services/NotificacionService";
+import { getReporteLista, createLista, getNotificacionesTurnado } from "@/shared/services/NotificacionService";
 import { downloadPdf } from "@/shared/Util";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import ModalTurnado from '@/components/ModalTurnarPersonalJuzgado/ModalTurnar';
 
 export default function NotificacionFiltros({
   tipo, setTipo, estado,
   setEstadoNotificacion, isButtonEnabled, cantidadNotificaciones,
   selectedIds, setSendRutaModal, data
 }) {
+  const { showSnackbar } = useSnackbar();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openTurnado, setOpenTurnado] = useState(false);
+  const [turnadoData, setTurnadoData] = useState([]);
 
   // Opciones dinámicas de estado según tipo
   const getEstadoOptions = () => {
@@ -19,8 +24,6 @@ export default function NotificacionFiltros({
       case 'DOMICILIO':
         return [
           { value: 'POR_NOTIFICAR', label: 'Por notificar' }
-          //{ value: 'EN_RUTA', label: 'En ruta' },
-          //{ value: 'NOTIFICADOS', label: 'Notificados' }
         ];
       case 'CORREO_ELECTRONICO':
         return [
@@ -38,16 +41,31 @@ export default function NotificacionFiltros({
   const estadoOptions = getEstadoOptions();
   const isEstadoValid = estadoOptions.some(opt => opt.value === estado);
 
-  // Handlers
-  const handleCreateList = () => setIsModalOpen(true);
-  const handleCloseModal = () => setIsModalOpen(false);
-  const handleSaveList = () => setIsModalOpen(false);
+  const handleSaveList = async (selectedDate) => {
+    try {
+      await createLista({ notificacionIds: selectedIds, fechaVencimiento: selectedDate });
+      showSnackbar('Lista creada exitosamente.', 'success');
+
+      const filteredData = (data?.content || []).filter(item => selectedIds.includes(item.id));
+      try {
+        const notificaciones = await getNotificacionesTurnado(filteredData.map(item => item.carpetaId));
+        const filteredByNotificaciones = filteredData.filter(item => notificaciones.includes(item.carpetaId));
+        if (filteredByNotificaciones.length > 0) {
+          setTurnadoData(filteredByNotificaciones);
+          setOpenTurnado(true);
+        }
+      } catch (error) {
+        console.error('Error al obtener las notificaciones:', error);
+      }
+    } catch {
+      showSnackbar('Error al crear la lista', 'error');
+    }
+  };
+
   const handleDescargarListaButton = async () => {
-    // Acción pendiente
     try {
       let response = await getReporteLista();
       downloadPdf(response);
-
     } catch (error) {
       console.error('Error al Descargar Lista de registros en ruta', error);
     }
@@ -69,17 +87,12 @@ export default function NotificacionFiltros({
   return (
     <>
       <Grid2 container spacing={2} alignItems="center" justifyContent="flex-end">
-        {/* Filtro: Tipo */}
         <Grid2>
           <Box display="flex" alignItems="center">
             <Typography sx={{ marginRight: 1 }}>Tipo:</Typography>
             <FormControl sx={{ width: 300, marginRight: 5 }}>
               <InputLabel>Tipo</InputLabel>
-              <Select
-                value={tipo}
-                onChange={handleChangeTipo}
-                label="TIPO"
-              >
+              <Select value={tipo} onChange={handleChangeTipo} label="TIPO">
                 <MenuItem value="ESTRADO">Estrado</MenuItem>
                 <MenuItem value="CORREO_ELECTRONICO">Correo electrónico</MenuItem>
                 <MenuItem value="DOMICILIO">Domicilio</MenuItem>
@@ -88,7 +101,6 @@ export default function NotificacionFiltros({
           </Box>
         </Grid2>
 
-        {/* Filtro: Ver */}
         <Grid2>
           <Box display="flex" alignItems="center">
             <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
@@ -109,29 +121,6 @@ export default function NotificacionFiltros({
           </Box>
         </Grid2>
 
-        {/* Botones según estado */}
-        {
-          /**
-           * SE COMENTA PORQUE FALTA FUNCIONABILIDAD
-           *  {tipo === 'DOMICILIO' && estado === 'POR_NOTIFICAR' && (
-          <Grid2>
-            <Button
-              type="button"
-              variant="contained"
-              className="button-save"
-              onClick={() => setSendRutaModal(true)}
-              disabled={!isButtonEnabled}
-            >
-              En ruta
-            </Button>
-          </Grid2>
-        )}
-           * 
-           */
-
-        }
-       
-
         {tipo === 'DOMICILIO' && estado === 'EN_RUTA' && (
           <Grid2>
             <Button
@@ -139,7 +128,6 @@ export default function NotificacionFiltros({
               variant="contained"
               className="button-save"
               onClick={handleDescargarListaButton}
-
             >
               Descargar lista
             </Button>
@@ -152,25 +140,29 @@ export default function NotificacionFiltros({
               type="button"
               variant="contained"
               className="button-save"
-              onClick={handleCreateList}
+              onClick={() => setIsModalOpen(true)}
               disabled={!isButtonEnabled}
             >
               Crear lista
             </Button>
           </Grid2>
         )}
-
-        {/* Modal para crear lista */}
-        <CrearLista
-          isOpen={isModalOpen}
-          handleClose={handleCloseModal}
-          cantidadNotificaciones={cantidadNotificaciones}
-          handleSave={handleSaveList}
-          selectedIds={selectedIds}
-          loadNotificacionData={() => { }} // Ya no se usa aquí
-          data={data}
-        />
       </Grid2>
+
+      <CrearLista
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        cantidadNotificaciones={cantidadNotificaciones}
+        onSave={handleSaveList}
+      />
+
+      <ModalTurnado
+        open={openTurnado}
+        onClose={() => setOpenTurnado(false)}
+        data={turnadoData}
+        handleRefresh={() => {}}
+        subTitle="Notificaciones completadas, Turnar ¿Expediente?"
+      />
     </>
   );
 }

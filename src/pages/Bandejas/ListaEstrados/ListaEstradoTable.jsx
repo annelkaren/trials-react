@@ -7,7 +7,6 @@ import {
 import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
 import text from '@/assets/Glosario';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-import StyledTableRow from '@/shared/css/StylesTablesRows';
 
 const formatFecha = (fecha) => {
   const opciones = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
@@ -47,7 +46,7 @@ const ListaEstradoTabla = ({
             <TableBody>
               {listaEstrado
                 .map((item) => (
-                  <StyledTableRow
+                  <TableRow
                     key={item.id}
                     //onClick={() => onEdit(item)}
                     hover
@@ -67,7 +66,7 @@ const ListaEstradoTabla = ({
                         </PictureAsPdfIcon>
                       </Tooltip>
                     </TableCell>
-                  </StyledTableRow>
+                  </TableRow>
                 ))}
               {listaEstrado.length === 0 && (
                 <TableRow>

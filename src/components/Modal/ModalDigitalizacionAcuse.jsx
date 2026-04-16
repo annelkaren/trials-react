@@ -1,22 +1,10 @@
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { Box, Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid2, Modal, Radio, RadioGroup, TextField, Typography } from '@mui/material';
+import { Button, Card, CardContent, Divider, FormControl, FormControlLabel, FormHelperText, FormLabel, Grid2, Radio, RadioGroup, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import { downloadPdf } from '@/shared/Util';
-
-const style = {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    width: 600,
-    bgcolor: 'background.paper',
-    color: 'text.primary',
-    borderRadius: '8px',
-    boxShadow: 24,
-    p: 4,
-};
+import FormModal from './FormModal';
 
 const DigitalizarAcuseModal = ({
     isOpen,
@@ -44,202 +32,109 @@ const DigitalizarAcuseModal = ({
             showSnackbar("Solo se permiten archivos PDF.", "error");
             return;
         }
-
-        setFormDataTemp((prevState) => ({
-            ...prevState,
-            acuseFile: file
-        }));
-
+        setFormDataTemp((prev) => ({ ...prev, acuseFile: file }));
     };
 
-    const handlePreviewFile = (event) => {
-        const file = formDataTemp.acuseFile;
-        downloadPdf(file, 'acuse.pdf');
-    }
+    const handleClose_ = () => {
+        setFormDataTemp({ acuseFile: "", estatusAcuse: "", fechaEntregaOficio: "", acuseComentario: "" });
+        handleClose();
+    };
 
     return (
-        <Modal open={isOpen} onClose={(event, reason) => {
-
-            if (reason !== "backdropClick") {
-                setFormDataTemp({
-                    acuseFile: "",
-                    estatusAcuse: "",
-                    fechaEntregaOficio: "",
-                    acuseComentario: ""
-                })
-                handleClose();
+        <FormModal
+            open={isOpen}
+            onClose={handleClose_}
+            title="Digitalizar acuse"
+            maxWidth="620px"
+            actions={
+                <>
+                    <Button className="button-close" onClick={handleClose_}>Cancelar</Button>
+                    <Button className="button-save" onClick={() => handleSaveAcuseFile(formDataTemp)}>Guardar</Button>
+                </>
             }
-        }}>
-            <Box sx={style}>
-                <Typography variant="h6" component="h2" sx={{ fontWeight: 'bold', mb: 2 }}>
-                    Digitalizar acuse
-                </Typography>
-
-                <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                    <Grid2 size={{ xs: 12, sm: 6 }}>
-                        <Button
-                            component="label"
-                            variant="contained"
-                            startIcon={<CloudUploadIcon />}
-                            fullWidth
-                        >
-                            Cargar acuse PDF
-                            <input
-                                accept="application/pdf"
-                                type="file"
-                                hidden
-                                onChange={handleFileUpload}
-                                ref={fileInputRefAcuse}
-                            />
-                        </Button>
-                        {errors.acuseFile && (
-                            <Typography color="error" variant="body2">
-                                {errors.acuseFile}
-                            </Typography>
-                        )}
-                    </Grid2>
-
-                    <Grid2 size={{ xs: 0, sm: 2 }}></Grid2>
-
-                    {formDataTemp.acuseFile && (
-                        <Grid2 size={{ xs: 12, sm: 4 }}>
-                            <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
-                                <Typography
-                                    variant="body2"
-                                    sx={{
-                                        position: 'absolute',
-                                        top: 4,
-                                        right: 4,
-                                        cursor: 'pointer',
-                                        fontWeight: 'bold',
-                                        color: 'red',
-                                    }}
-                                    onClick={() => {
-                                        setFormDataTemp((prevState) => ({
-                                            ...prevState,
-                                            acuseFile: ""
-                                        }));
-
-                                        if (fileInputRefAcuse.current) {
-                                            fileInputRefAcuse.current.value = null;
-                                        }
-                                    }
-
-                                    }
-                                >
-                                    X
-                                </Typography>
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        height: 80,
-                                    }}
-                                >
-                                    <PictureAsPdfIcon sx={{ fontSize: 50 }} />
-                                </Box>
-                                <CardContent sx={{ textAlign: 'center', padding: 1 }}>
-
-                                    <Typography
-                                        variant="body1"
-                                        sx={{
-                                            color: "blue",
-                                            textDecoration: "underline",
-                                            cursor: "pointer",
-                                            "&:hover": {
-                                                textDecoration: "none",
-                                            },
-                                        }}
-                                        onClick={handlePreviewFile}
-                                    >
-                                        acuse.pdf
-                                    </Typography>
-                                </CardContent>
-                            </Card>
-                        </Grid2>
-                    )}
-
+        >
+            <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+                <Grid2 size={{ xs: 12, sm: 6 }}>
+                    <Button component="label" className="button-save" startIcon={<CloudUploadIcon />} fullWidth>
+                        Cargar acuse PDF
+                        <input accept="application/pdf" type="file" hidden onChange={handleFileUpload} ref={fileInputRefAcuse} />
+                    </Button>
+                    {errors.acuseFile && <Typography color="error" variant="body2">{errors.acuseFile}</Typography>}
                 </Grid2>
 
-                <Box sx={{ marginTop: 2, marginBottom: 2 }}>
-                    <Divider />
-                </Box>
-
-                <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                    <Grid2 size={{ xs: 12, sm: 6 }}>
-                        <FormControl component="fieldset" fullWidth error={!!errors.estatusAcuse}>
-                            <FormLabel component="legend">¿Se entregó el oficio?</FormLabel>
-                            <RadioGroup
-                                row
-                                value={(formDataTemp.estatusAcuse === 'CREADO' ? "" : formDataTemp.estatusAcuse) || ""}
-                                onChange={(e) => {
-                                    setFormDataTemp((prevState) => ({
-                                        ...prevState,
-                                        estatusAcuse: e.target.value
-                                    }));
+                {formDataTemp.acuseFile && (
+                    <Grid2 size={{ xs: 12, sm: 4 }}>
+                        <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ position: 'absolute', top: 4, right: 4, cursor: 'pointer', fontWeight: 'bold', color: 'error.main' }}
+                                onClick={() => {
+                                    setFormDataTemp((prev) => ({ ...prev, acuseFile: "" }));
+                                    if (fileInputRefAcuse.current) fileInputRefAcuse.current.value = null;
                                 }}
                             >
-                                <FormControlLabel value="ENTREGADO" control={<Radio />} label="Sí" />
-                                <FormControlLabel value="NOENTREGADO" control={<Radio />} label="No" />
-                            </RadioGroup>
-                            {errors.estatusAcuse && (
-                                <FormHelperText>{errors.estatusAcuse}</FormHelperText>
-                            )}
-                        </FormControl>
+                                X
+                            </Typography>
+                            <Card sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 80 }}>
+                                <PictureAsPdfIcon sx={{ fontSize: 50 }} />
+                            </Card>
+                            <CardContent sx={{ textAlign: 'center', padding: 1 }}>
+                                <Typography
+                                    variant="body1"
+                                    sx={{ color: 'primary.main', textDecoration: 'underline', cursor: 'pointer', '&:hover': { textDecoration: 'none' } }}
+                                    onClick={() => downloadPdf(formDataTemp.acuseFile, 'acuse.pdf')}
+                                >
+                                    acuse.pdf
+                                </Typography>
+                            </CardContent>
+                        </Card>
                     </Grid2>
+                )}
+            </Grid2>
 
-                    <Grid2 size={{ xs: 12, sm: 6 }}>
-                        <TextField
-                            label="Fecha de Entrega"
-                            type="date"
-                            value={formDataTemp.fechaEntregaOficio || ""}
-                            error={!!errors.fechaEntregaOficio}
-                            helperText={errors.fechaEntregaOficio}
-                            InputLabelProps={{ shrink: true }}
-                            onChange={(e) => {
-                                setFormDataTemp((prevState) => ({
-                                    ...prevState,
-                                    fechaEntregaOficio: e.target.value
-                                }));
-                            }}
-                            fullWidth
-                        />
+            <Divider sx={{ my: 2 }} />
 
-
-                    </Grid2>
+            <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+                <Grid2 size={{ xs: 12, sm: 6 }}>
+                    <FormControl component="fieldset" fullWidth error={!!errors.estatusAcuse}>
+                        <FormLabel component="legend">¿Se entregó el oficio?</FormLabel>
+                        <RadioGroup
+                            row
+                            value={(formDataTemp.estatusAcuse === 'CREADO' ? "" : formDataTemp.estatusAcuse) || ""}
+                            onChange={(e) => setFormDataTemp((prev) => ({ ...prev, estatusAcuse: e.target.value }))}
+                        >
+                            <FormControlLabel value="ENTREGADO" control={<Radio />} label="Sí" />
+                            <FormControlLabel value="NOENTREGADO" control={<Radio />} label="No" />
+                        </RadioGroup>
+                        {errors.estatusAcuse && <FormHelperText>{errors.estatusAcuse}</FormHelperText>}
+                    </FormControl>
                 </Grid2>
 
+                <Grid2 size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                        label="Fecha de Entrega"
+                        type="date"
+                        value={formDataTemp.fechaEntregaOficio || ""}
+                        error={!!errors.fechaEntregaOficio}
+                        helperText={errors.fechaEntregaOficio}
+                        InputLabelProps={{ shrink: true }}
+                        onChange={(e) => setFormDataTemp((prev) => ({ ...prev, fechaEntregaOficio: e.target.value }))}
+                        fullWidth
+                    />
+                </Grid2>
+            </Grid2>
 
-                <TextField
-                    label="Comentario"
-                    multiline
-                    rows={3}
-                    fullWidth
-                    value={formDataTemp.acuseComentario || ""}
-                    error={!!errors.acuseComentario} helperText={errors.acuseComentario}
-                    onChange={(e) => {
-
-                        setFormDataTemp((prevState) => ({
-                            ...prevState,
-                            acuseComentario: e.target.value
-                        }));
-                    }}
-                    sx={{ mb: 3 }}
-                />
-
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <Button variant="outlined" className="button-close" onClick={handleClose}>
-                        Cancelar
-                    </Button>
-                    <Button variant="contained" className="button-save" style={{ marginLeft: '10px' }} onClick={() => {
-                        handleSaveAcuseFile(formDataTemp);
-                    }}>
-                        Guardar
-                    </Button>
-                </Box>
-            </Box>
-        </Modal>
+            <TextField
+                label="Comentario"
+                multiline
+                rows={3}
+                fullWidth
+                value={formDataTemp.acuseComentario || ""}
+                error={!!errors.acuseComentario}
+                helperText={errors.acuseComentario}
+                onChange={(e) => setFormDataTemp((prev) => ({ ...prev, acuseComentario: e.target.value }))}
+            />
+        </FormModal>
     );
 };
 

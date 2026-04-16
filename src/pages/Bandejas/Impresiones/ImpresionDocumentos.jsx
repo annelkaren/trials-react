@@ -122,15 +122,15 @@ const ImpresionDocumentos = () => {
 
   const columns = useMemo(() => [
     { field: "documentoId", headerName: "ID Documento", flex: 1 },
-    { field: "expediente", headerName: "Expediente", flex: 1, valueGetter: (p) => p.row.expediente || "-" },
-    { field: "folio", headerName: "Folio", flex: 1, valueGetter: (p) => p.row.folio || "-" },
-    { field: "tipoEntrada", headerName: "Tipo entrada", flex: 1, valueGetter: (p) => p.row.tipoEntrada || "-" },
-    { field: "tipoPieza", headerName: "Tipo pieza", flex: 1, valueGetter: (p) => p.row.esPieza ? p.row.tipoPieza || "Pieza" : "-" },
+    { field: "expediente", headerName: "Expediente", flex: 1, valueGetter: (value, row) => row.expediente || "-" },
+    { field: "folio", headerName: "Folio", flex: 1, valueGetter: (value, row) => row.folio || "-" },
+    { field: "tipoEntrada", headerName: "Tipo entrada", flex: 1, valueGetter: (value, row) => row.tipoEntrada || "-" },
+    { field: "tipoPieza", headerName: "Tipo pieza", flex: 1, valueGetter: (value, row) => row.esPieza ? row.tipoPieza || "Pieza" : "-" },
     {
       field: "fechaRegistro",
       headerName: "Fecha registro",
       flex: 1,
-      valueGetter: (p) => p.row.fechaRegistro ? new Date(p.row.fechaRegistro).toLocaleString() : "-",
+      valueGetter: (value, row) => row.fechaRegistro ? new Date(row.fechaRegistro).toLocaleString() : "-",
     },
     {
       field: "acciones",

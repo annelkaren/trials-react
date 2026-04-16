@@ -15,7 +15,6 @@ import { obtenerOficioCargado } from "@/shared/services/RegistroOficiosService";
 
 import ModalPieza from "@/components/ModalPieza/ModalPieza";
 import { useItem } from "@/components/ItemProvider/ItemContext";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { downloadPdf } from "@/shared/Util";
 
@@ -274,7 +273,7 @@ const Documentos = ({ isConsulta }) => {
                                 .map((documento) => {
                                     const isItemSelected = isSelected(documento.id);
                                     return (
-                                        <StyledTableRow key={documento.id} hover style={{ cursor: 'pointer' }}
+                                        <TableRow key={documento.id} hover style={{ cursor: 'pointer' }}
                                             selected={isItemSelected} className={documento.tipoCarpeta === "PIEZA" && (documento.estatus === "CANCELADO" || documento.estatus === "INTEGRADO" || isConsulta) ? 'disabled' : ''}
                                             onClick={() => {
 
@@ -341,7 +340,7 @@ const Documentos = ({ isConsulta }) => {
 
                                                 </TableCell>
                                             )}
-                                        </StyledTableRow>);
+                                        </TableRow>);
                                 })}
                             {documentosData.length === 0 && (
                                 <TableRow>

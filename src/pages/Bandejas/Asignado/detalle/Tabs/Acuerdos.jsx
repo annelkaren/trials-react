@@ -15,7 +15,6 @@ import { getDocumento, obtenerAcuerdoCargado } from "@/shared/services/BandejaSe
 import ApprovalIcon from "@mui/icons-material/Approval";
 import { useItem } from "@/components/ItemProvider/ItemContext";
 import { useNumAcuerdoContext } from "@/components/Breadcrumb/NumAcuerdoContext";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { downloadPdf, hasRole } from "@/shared/Util";
 
 const Acuerdos = ({ general, isConsulta }) => {
@@ -186,7 +185,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                         <TableBody>
                             {(acuerdos ?? [])
                                 .map((acuerdo) => (
-                                    <StyledTableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
+                                    <TableRow key={acuerdo.numeroAcuerdo} hover style={{ cursor: 'pointer' }}
                                         onClick={(e) => {
 
                                             if (item.migrado === "SI") {
@@ -237,7 +236,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                                 </IconButton>
                                             </TableCell>
                                         )}
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                             {acuerdos.length === 0 && (
                                 <TableRow>
@@ -271,7 +270,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                         <Table stickyHeader sx={{ minWidth: 400 }}>
                             <TableBody>
                                 {promociones.map((promocion) => (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={promocion.id}
                                         hover>
                                         <TableCell>{promocion.nombre}</TableCell>
@@ -279,7 +278,7 @@ const Acuerdos = ({ general, isConsulta }) => {
                                             <IconButton onClick={(e) => handlePDF(promocion)}>
                                                 <PictureAsPdfIcon className="icon-color" />
                                             </IconButton></TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                                 {promociones.length === 0 && (
                                     <TableRow>

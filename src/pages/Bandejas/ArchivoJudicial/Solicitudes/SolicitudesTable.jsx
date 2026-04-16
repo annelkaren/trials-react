@@ -5,7 +5,6 @@ import {
 } from '@mui/material';
 import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
 import text from '@/assets/Glosario';
-import StyledTableRow from '@/shared/css/StylesTablesRows';
 import DoNotDisturbAltSharpIcon from '@mui/icons-material/DoNotDisturbAltSharp';
 import SendSharpIcon from '@mui/icons-material/SendSharp';
 
@@ -57,7 +56,7 @@ const SolicitudesTable = ({
                         <TableBody>
                             {solicitudes.map((item) => {
                                 return (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                         style={{ cursor: 'pointer' }}
@@ -91,7 +90,7 @@ const SolicitudesTable = ({
                                                 </Tooltip>
                                             </Stack>
                                         </TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 )
                             })}
                             {solicitudes.length === 0 && (

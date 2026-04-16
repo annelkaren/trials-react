@@ -1,9 +1,10 @@
 import { Box, Checkbox, IconButton, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { useEffect, useState } from "react";
 import text from "@/assets/Glosario";
 import ProrrogaModal from "./ProrrogaModal";
+import { fetchValidarProrroga } from "@/shared/services/ProrrogasService";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const ProrrogasTable = ({
     data,
@@ -18,16 +19,17 @@ const ProrrogasTable = ({
 
 }) => {
 
+    const { showSnackbar } = useSnackbar();
     const [openModalProrroga, setOpenModalProrroga] = useState(false);
     const [itemSelected, setItemSelected] = useState("");
     const [selected, setSelected] = useState([]);
     const LOCAL_STORAGE_KEY = "bandejaProrrogas";
     const StyledButton = styled(IconButton)(({ theme }) => ({
-        backgroundColor: '#CDA052', // Color de fondo del botón
-        color: 'white', // Color del ícono
-        borderRadius: '50%', // Hace que sea circular
+        backgroundColor: theme.palette.secondary.main,
+        color: '#fff',
+        borderRadius: '50%',
         '&:hover': {
-            backgroundColor: '#afb3d0', // Color al pasar el mouse
+            backgroundColor: theme.palette.secondary.dark || theme.palette.primary.main,
         },
     }));
     const getBandejaFromStorage = () => {
@@ -51,7 +53,26 @@ const ProrrogasTable = ({
     const modalAutorizacion = (row) => {
         setOpenModalProrroga(true);
         setItemSelected(row);
-    }
+    };
+
+    const handleValidarProrroga = async (payload) => {
+        try {
+            const response = await fetchValidarProrroga(payload);
+            if (response.status === 200) {
+                showSnackbar(response.message);
+                const localStorageBandeja = getBandejaFromStorage();
+                const filtered = localStorageBandeja.filter(item => item.id !== payload[0].solicitudProrrogaId);
+                saveBandejaToStorage(filtered);
+                handleRefresh();
+            }
+        } catch (error) {
+            if (error.response?.data?.code) {
+                showSnackbar(error.response.data.message, "error");
+            } else {
+                showSnackbar("Ha ocurrido un error", "error");
+            }
+        }
+    };
 
     const isSelected = (id, tipoEntrada) => {
         const uniqueId = `${id}-${tipoEntrada}`;
@@ -188,7 +209,7 @@ const ProrrogasTable = ({
                                 {data.map((item) => {
                                     const isItemSelected = isSelected(item.id);
                                     return (
-                                        <StyledTableRow
+                                        <TableRow
                                             key={item.id}
                                             hover
                                             style={{ cursor: "pointer" }}
@@ -231,7 +252,7 @@ const ProrrogasTable = ({
                                                 </StyledButton>
 
                                             </TableCell>
-                                        </StyledTableRow>
+                                        </TableRow>
                                     );
                                 })}
                                 {data.length === 0 && (
@@ -257,12 +278,9 @@ const ProrrogasTable = ({
 
             <ProrrogaModal
                 openModal={openModalProrroga}
-                onClose={() => {
-                    setOpenModalProrroga(false);
-                    handleRefresh();
-                }}
-
+                onClose={() => setOpenModalProrroga(false)}
                 data={itemSelected}
+                onSave={handleValidarProrroga}
             />
 
         </>

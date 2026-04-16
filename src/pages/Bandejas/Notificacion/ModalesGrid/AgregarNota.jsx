@@ -1,119 +1,58 @@
-import React, { useState } from 'react';
-import { Modal as MuiModal, Box, Typography, Button, IconButton, Divider, TextField } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import { addNota } from "@/shared/services/NotificacionService";
-import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { useState } from 'react';
+import { Button, TextField, Typography } from '@mui/material';
+import FormModal from '@/components/Modal/FormModal';
 
-const style = {
-  position: 'absolute',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  bgcolor: 'background.paper',
-  color: 'text.primary',
-  borderRadius: '8px',
-  boxShadow: 24,
-  p: 2,
-  maxWidth: '700px',
-  width: '100%',
-};
+const AgregarNota = ({ isOpen, onClose, expediente, concepto, onSave }) => {
+    const [nota, setNota] = useState('');
+    const [error, setError] = useState('');
 
-const AgregarNota = ({ isOpen, handleClose, expediente, concepto, handleSave, id }) => {
-  const [nota, setNota] = useState('');
-  const { showSnackbar } = useSnackbar();
-  const handleConfirm = async () => {
-    if (nota.trim().length > 0) {
-      try {
-        const notaResponse = {
-          id: id,
-          notas: nota,
-        };
-
-        await addNota(notaResponse);
-
-        handleSave();
+    const handleClose_ = () => {
         setNota('');
-        handleClose();
-        showSnackbar('Nota guardada con éxito', 'success');
+        setError('');
+        onClose();
+    };
 
-      } catch (error) {
-        showSnackbar('Error al guardar la nota', 'error');
-      }
-    } else {
-      showSnackbar('La nota no puede estar vacía', 'error');
-    }
-  };
+    const handleConfirm = () => {
+        if (nota.trim().length === 0) {
+            setError('La nota no puede estar vacía');
+            return;
+        }
+        onSave(nota);
+        handleClose_();
+    };
 
-  return (
-    <MuiModal
-      open={isOpen}
-      onClose={() => {
-        handleClose();
-        setNota('');
-      }}
-      aria-labelledby="modal-title"
-      aria-describedby="modal-description"
-    >
-      <Box sx={style}>
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
-            Agregar nota
-          </Typography>
-          <IconButton onClick={() => {
-            handleClose();
-            setNota('');
-          }}>
-            <CloseIcon />
-          </IconButton>
-        </Box>
-
-        <Divider sx={{ my: 1 }} />
-
-        <Typography sx={{ mt: 2 }}>
-          Expediente: <strong>{expediente || 'N/A'}</strong>
-        </Typography>
-
-
-        <Typography sx={{ mt: 2 }}>
-          Concepto: <strong>{Array.isArray(concepto) && concepto.length > 0 ? concepto : 'N/A'}</strong>
-        </Typography>
-
-
-        <Typography sx={{ mt: 2 }}>Nota:</Typography>
-        <TextField
-          multiline
-          rows={4}
-          value={nota}
-          onChange={(e) => setNota(e.target.value.slice(0, 500))} // Límite de 500 caracteres
-          fullWidth
-          placeholder="Escribe una nota (máximo 500 caracteres)"
-          sx={{ mt: 1 }}
-        />
-
-        <Box display="flex" justifyContent="flex-end" sx={{ mt: 4 }}>
-          <Button
-            variant="outlined"
-            className="button-close"
-            onClick={() => {
-              handleClose();
-              setNota('');
-            }}
-            sx={{ mr: 2 }}
-          >
-            Cancelar
-          </Button>
-          <Button
-            className="button-save"
-            variant="contained"
-            onClick={handleConfirm}
-            sx={{ mr: 2 }}
-          >
-            Agregar
-          </Button>
-        </Box>
-      </Box>
-    </MuiModal>
-  );
+    return (
+        <FormModal
+            open={isOpen}
+            onClose={handleClose_}
+            title="Agregar nota"
+            maxWidth="700px"
+            actions={
+                <>
+                    <Button className="button-close" onClick={handleClose_}>Cancelar</Button>
+                    <Button className="button-save" onClick={handleConfirm}>Agregar</Button>
+                </>
+            }
+        >
+            <Typography sx={{ mb: 1 }}>
+                Expediente: <strong>{expediente || 'N/A'}</strong>
+            </Typography>
+            <Typography sx={{ mb: 2 }}>
+                Concepto: <strong>{Array.isArray(concepto) && concepto.length > 0 ? concepto : 'N/A'}</strong>
+            </Typography>
+            <TextField
+                label="Nota"
+                multiline
+                rows={4}
+                value={nota}
+                onChange={(e) => { setNota(e.target.value.slice(0, 500)); setError(''); }}
+                fullWidth
+                placeholder="Escribe una nota (máximo 500 caracteres)"
+                error={!!error}
+                helperText={error}
+            />
+        </FormModal>
+    );
 };
 
 export default AgregarNota;

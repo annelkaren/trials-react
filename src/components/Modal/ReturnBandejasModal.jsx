@@ -1,151 +1,68 @@
-import React, { useState } from 'react';
-import { Modal as MuiModal, Box, Typography, Button, Select, MenuItem, IconButton, Divider, TextField } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
-import { fetchDevolverABandeja } from '@/shared/services/BandejaDevueltosService';
-const style = {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    bgcolor: 'background.paper',
-    color: 'text.primary',
-    borderRadius: '8px',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
-    p: 2,
-    maxWidth: '700px',
-    width: '100%',
-};
+import { useState } from 'react';
+import { Button, Select, MenuItem, TextField, Typography } from '@mui/material';
+import FormModal from './FormModal';
 
-const ReturnBandejasModal = ({ isOpen, handleClose, expediente, handleSave, handleRefresh }) => {
+const destinos = [
+    { id: 1, nombre: "Bandeja de entrada", estado: "CAPTURA" },
+    { id: 2, nombre: "Digitalización", estado: "CAPTURA" },
+    { id: 3, nombre: "Bandeja de salida", estado: "SALIDA" },
+];
+
+const ReturnBandejasModal = ({ isOpen, onClose, expediente, onSave }) => {
     const [motivoPersonalizado, setMotivoPersonalizado] = useState('');
-    // eslint-disable-next-line no-unused-vars
-    const [motivo, setMotivo] = useState('');
     const [destino, setDestino] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const { showSnackbar } = useSnackbar();
-    const destinos = [
-        { id: 1, nombre: "Bandeja de entrada", estado: "CAPTURA" },
-        { id: 2, nombre: "Digitalización", estado: "CAPTURA" },
-        { id: 3, nombre: "Bandeja de salida", estado: "SALIDA" }]
 
-
-    const documentoId = expediente?.documentoId;
-    const carpetaId = expediente?.carpetaId;
     const expedienteNombre = expediente?.expediente || 'N/A';
 
-    const handleSaveSuccess = () => {
-        showSnackbar(`Expediente ${expedienteNombre} devuelto correctamente`, 'success', '¡Excelente!');
-        handleClose();
+    const handleClose_ = () => {
+        setMotivoPersonalizado('');
+        setDestino('');
+        onClose();
     };
 
-    const handleConfirm = async () => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            const motivoFinal = motivoPersonalizado;
-            const estado = destinos.find(d => d.nombre === destino).estado
-
-            const data = {
-                carpetaId: carpetaId,
-                documentoId: documentoId,
-                motivoDevolucion: motivoFinal,
-                estado: estado
-            }
-
-
-            await fetchDevolverABandeja(data);
-
-            handleSave(motivoFinal);
-            handleSaveSuccess();
-            handleRefresh();
-        } catch (error) {
-            console.error('Error al crear el motivo de devolución:', error);
-            setError('Hubo un error al guardar el motivo de devolución. Por favor, intente nuevamente.');
-            setMotivo('');
-        } finally {
-            setIsLoading(false);
-        }
+    const handleConfirm = () => {
+        const estado = destinos.find(d => d.nombre === destino)?.estado;
+        onSave({
+            carpetaId: expediente?.carpetaId,
+            documentoId: expediente?.documentoId,
+            motivoDevolucion: motivoPersonalizado,
+            estado,
+        });
+        handleClose_();
     };
 
     return (
-        <MuiModal
+        <FormModal
             open={isOpen}
-            onClose={handleClose}
-            aria-labelledby="modal-title"
-            aria-describedby="modal-description"
+            onClose={handleClose_}
+            title="Devolver a bandeja"
+            maxWidth="700px"
+            actions={
+                <>
+                    <Button className="button-close" onClick={handleClose_}>Cancelar</Button>
+                    <Button className="button-save" onClick={handleConfirm} disabled={!destino}>
+                        Devolver
+                    </Button>
+                </>
+            }
         >
-            <Box sx={style}>
-                <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
-                        Devolver a bandeja
-                    </Typography>
-                    <IconButton onClick={() => {
-                        handleClose();
-                        setMotivo('');
-                    }}>
-                        <CloseIcon />
-                    </IconButton>
-                </Box>
+            <Typography sx={{ mb: 1 }}>Seleccione el destino:</Typography>
+            <Select value={destino} onChange={(e) => setDestino(e.target.value)} fullWidth>
+                {destinos.map(d => (
+                    <MenuItem key={d.id} value={d.nombre}>{d.nombre}</MenuItem>
+                ))}
+            </Select>
 
-                <Divider sx={{ my: 1 }} />
-                <Typography sx={{ mt: 2 }}>
-                    Seleccione el destino:
-                </Typography>
-
-                <Select
-                    value={destino}
-                    onChange={(e) => setDestino(e.target.value)}
-                    fullWidth
-                    sx={{ mt: 2 }}
-                >
-                    {destinos.map(destino => (
-                        <MenuItem key={destino.id} value={destino.nombre}>
-                            {destino.nombre}
-                        </MenuItem>
-                    ))}
-                </Select>
-
-                <Typography sx={{ mt: 2 }}>
-                    Motivo por el cual se devuelve el expediente {expedienteNombre}:
-                </Typography>
-
-                <TextField
-                    label="Especificar motivo"
-                    value={motivoPersonalizado}
-                    onChange={(e) => setMotivoPersonalizado(e.target.value)}
-                    fullWidth
-                    sx={{ mt: 2 }}
-                />
-
-
-                {error && <Typography color="error">{error}</Typography>}
-
-                <Box display="flex" justifyContent="flex-end" sx={{ mt: 4 }}>
-                    <Button
-                        variant="outlined"
-                        className="button-close"
-                        onClick={() => {
-                            handleClose();
-                            setMotivo('');
-                        }}
-                        sx={{ mr: 2 }}
-                    >
-                        Cancelar
-                    </Button>
-                    <Button
-                        variant="contained"
-                        className="button-save"
-                        onClick={handleConfirm}
-                        disabled={isLoading}
-                        sx={{ mr: 2 }}
-                    >
-                        {isLoading ? 'Devolviendo...' : 'Devolver'}
-                    </Button>
-                </Box>
-            </Box>
-        </MuiModal>
+            <Typography sx={{ mt: 2, mb: 1 }}>
+                Motivo por el cual se devuelve el expediente {expedienteNombre}:
+            </Typography>
+            <TextField
+                label="Especificar motivo"
+                value={motivoPersonalizado}
+                onChange={(e) => setMotivoPersonalizado(e.target.value)}
+                fullWidth
+            />
+        </FormModal>
     );
 };
 

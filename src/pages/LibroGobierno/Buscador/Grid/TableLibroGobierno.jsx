@@ -1,7 +1,6 @@
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
 import text from "@/assets/Glosario";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 const TableLibroGobierno = ({
   bandejas,
@@ -46,7 +45,7 @@ const TableLibroGobierno = ({
             </TableHead>
             <TableBody>
               {bandejas.map((item) => (
-                <StyledTableRow key={item.id} hover onClick={(e) => {
+                <TableRow key={item.id} hover onClick={(e) => {
                   verExpediente(item);
                 }}>
                   <TableCell>{item.numExpediente}</TableCell>
@@ -56,7 +55,7 @@ const TableLibroGobierno = ({
                   <TableCell>{item.tipoJuicio}</TableCell>
                   <TableCell>{item.actor}</TableCell>
                   <TableCell>{item.demandado}</TableCell>
-                </StyledTableRow>
+                </TableRow>
               ))}
               {bandejas.length === 0 && (
                 <TableRow>

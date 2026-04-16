@@ -21,7 +21,6 @@ import { crearActor, crearDemandado } from "./RegistrosDemanda/DemandaUtils/docu
 import { initialActorFisica, initialActorMoral, initialDemandadoFisica, initialDemandadoMoral } from "./RegistrosDemanda/DemandaUtils/initialStates";
 import Acciones from "@/components/Acciones/Acciones";
 import AnexosPreview from "@/components/Anexos/AnexosPreview";
-import { toggleButtonGroupGoldSx } from "@/shared/css/toggleStyles";
 
 export default function FormDemanda({
   isEditable,
@@ -368,7 +367,7 @@ export default function FormDemanda({
                   exclusive
                   onChange={handleActorToggleChange}
                   fullWidth
-                  sx={toggleButtonGroupGoldSx}
+                  
                 >
                   <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
                   <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
@@ -408,7 +407,7 @@ export default function FormDemanda({
                   exclusive
                   onChange={handleDemandadoTabChange}
                   fullWidth
-                  sx={toggleButtonGroupGoldSx}
+                  
                 >
                   <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
                   <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
@@ -521,10 +520,10 @@ export default function FormDemanda({
         onClose={() => { setModalOpen(false); effectiveSetIsPreview(false); }}
         onConfirm={handleConfirm}
         title="¿Generar demanda?"
-        message="Se registrará la demanda en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer."
+        message={<>Se registrará la demanda en el sistema y se descargará automáticamente un sello en PDF. Esta acción no se puede deshacer.{formulario()}</>}
         confirmationButton="Sí, generar demanda"
         closeButton="No, cancelar"
-        formulario={formulario}
+        maxWidth="90%"
       />
 
       <ConfirmationModal
@@ -532,10 +531,10 @@ export default function FormDemanda({
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirmEditAnexos}
         title="¿Actualizar anexos?"
-        message="Se actualizarán los anexos con el motivo de la edición en el sistema."
+        message={<>Se actualizarán los anexos con el motivo de la edición en el sistema.{formulario()}</>}
         confirmationButton="Sí, actualizar demanda"
         closeButton="No, cancelar"
-        formulario={formulario}
+        maxWidth="90%"
       />
 
       {formulario()}

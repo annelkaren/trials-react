@@ -130,7 +130,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
         <Typography variant="h6" gutterBottom>
           Participaciones
         </Typography>
-        <Divider sx={{ marginBottom: 2, borderColor: "black" }} />
+        <Divider sx={{ marginBottom: 2 }} />
 
         {loadingComentarios ? (
           <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "300px" }}>
@@ -163,7 +163,7 @@ const ModalListaParticipaciones = ({ open, onClose, participante }) => {
                       timeZone: "America/Mexico_City",
                     })}
                   </Typography>
-                  <Card sx={{ border: "1px solid black", display: "flex", justifyContent: "space-between" }}>
+                  <Card sx={{ border: "1px solid", borderColor: "divider", display: "flex", justifyContent: "space-between" }}>
                     <CardContent sx={{ flexGrow: 1 }}>
                       {comentarioEditado?.id === comentario.id ? (
                         <TextField

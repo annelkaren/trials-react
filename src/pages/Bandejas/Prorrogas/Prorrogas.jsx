@@ -6,7 +6,7 @@ import RefreshButton from '@/components/Button/RefreshButton';
 import ProrrogasTable from './ProrrogasTable';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import ProrrogaValidacionMasivaModal from './ProrrogaValidacionMasivaModal';
-import { fetchProrrogasAll } from "@/shared/services/ProrrogasService";
+import { fetchProrrogasAll, fetchValidarProrroga } from "@/shared/services/ProrrogasService";
 import SearchInput from '@/components/Search/SearchInput';
 import DownloadDoneIcon from '@mui/icons-material/DownloadDone';
 const Prorrogas = () => {
@@ -58,6 +58,19 @@ const Prorrogas = () => {
         fetchData();
     }
 
+
+    const handleValidarMasivo = async (payload) => {
+        try {
+            const response = await fetchValidarProrroga(payload);
+            if (response.status === 200) showSnackbar(response.message);
+        } catch (error) {
+            if (error.response?.data?.code) {
+                showSnackbar(error.response.data.message, "error");
+            } else {
+                showSnackbar("Error al guardar", "error");
+            }
+        }
+    };
 
     const handleGetInformationLocalStorage = () => {
         let parsed = [];
@@ -134,6 +147,7 @@ const Prorrogas = () => {
                         handleRefresh();
                     }}
                     items={selectedItems}
+                    onSave={handleValidarMasivo}
                 />
 
 

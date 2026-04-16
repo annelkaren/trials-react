@@ -1,47 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { Box, Modal, IconButton, Divider, Typography, } from "@mui/material";
-import CloseIcon from '@mui/icons-material/Close';
+import { useState, useEffect } from 'react';
+import { Typography } from "@mui/material";
 import { getDetalleNotificacion } from "@/shared/services/NotificacionService";
+import FormModal from '@/components/Modal/FormModal';
 
-const ResumenNotificacionModal = ({
-  isModalOpen,
-  setModalOpen,
-  expedienteData,
-  formatDate
-}) => {
-  const modalStyle = {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    bgcolor: 'background.paper',
-    color: 'text.primary',
-    borderRadius: '8px',
-    boxShadow: 24,
-    p: 2,
-    maxWidth: '700px',
-    width: '100%',  
-  };
-
+const ResumenNotificacionModal = ({ isModalOpen, setModalOpen, expedienteData, formatDate }) => {
   const [loading, setLoading] = useState(false);
-  const [detalle, setDetalle] = useState({
-    parte: "",
-    nombre: "",
-    domicilio: "",
-  });
+  const [detalle, setDetalle] = useState({ parte: "", nombre: "", domicilio: "" });
 
   useEffect(() => {
     loadDetalleNotificacion();
   }, []);
-  
- const loadDetalleNotificacion = async () => {
+
+  const loadDetalleNotificacion = async () => {
     try {
       setLoading(true);
       const data = await getDetalleNotificacion(expedienteData.id);
-      setDetalle((prevDetalle) => ({
-        ...prevDetalle,
-        ...data,
-      }));
+      setDetalle((prev) => ({ ...prev, ...data }));
     } catch (error) {
       console.error('Error obtener detalle notificacion', error);
     } finally {
@@ -50,47 +24,38 @@ const ResumenNotificacionModal = ({
   };
 
   return (
-    <Modal
+    <FormModal
       open={isModalOpen}
       onClose={() => setModalOpen(false)}
-      aria-labelledby="modal-title"
-      aria-describedby="modal-description"
+      title={`Expediente: ${expedienteData.expediente || 'N/A'}`}
+      maxWidth="720px"
+      loading={loading}
     >
-      <Box sx={modalStyle}>
-        {loading ? <p>Cargando...</p> : (
-          <>
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography id="modal-title" variant="h6" component="h2" sx={{ fontWeight: 'bold' }}>
-                Expediente: <strong>{expedienteData.expediente || 'N/A'}</strong></Typography>
-              <IconButton onClick={() => setModalOpen(false)}>
-                <CloseIcon />
-              </IconButton>
-            </Box>
-
-            <Divider sx={{ my: 1 }} />
-
-            <Typography sx={{pl: 2}}>
-              Concepto: <strong>{Array.isArray(expedienteData.concepto) && expedienteData.concepto.length > 0 ? expedienteData.concepto : 'N/A'}</strong>
-            </Typography>
-            <Typography sx={{pl: 2}}>
-              Fecha de publicación: <strong>{expedienteData.documentoDetalleRecord?.fechaPublicacion ? formatDate(expedienteData.documentoDetalleRecord.fechaPublicacion) : '-'}</strong>
-            </Typography>
-            <Typography sx={{pl: 2}}>
-              Fecha de resolución: <strong>{expedienteData.documentoDetalleRecord?.fechaResolucion ? formatDate(expedienteData.documentoDetalleRecord.fechaResolucion) : '-'}</strong>
-            </Typography>
-            <Typography sx={{pl: 2}}>
-              Parte: <strong>{detalle.parte || '-'}</strong>
-            </Typography>
-            <Typography sx={{pl: 2}}>
-              Nombre: <strong>{detalle.nombre || '-'}</strong>
-            </Typography>
-            <Typography sx={{pl: 2}}>
-              Domicilio: <strong>{detalle.domicilio || '-'}</strong>
-            </Typography>
-          </>
-        )}
-      </Box>
-    </Modal>
+      {loading ? (
+        <Typography>Cargando...</Typography>
+      ) : (
+        <>
+          <Typography sx={{ pl: 2 }}>
+            Concepto: <strong>{Array.isArray(expedienteData.concepto) && expedienteData.concepto.length > 0 ? expedienteData.concepto : 'N/A'}</strong>
+          </Typography>
+          <Typography sx={{ pl: 2 }}>
+            Fecha de publicación: <strong>{expedienteData.documentoDetalleRecord?.fechaPublicacion ? formatDate(expedienteData.documentoDetalleRecord.fechaPublicacion) : '-'}</strong>
+          </Typography>
+          <Typography sx={{ pl: 2 }}>
+            Fecha de resolución: <strong>{expedienteData.documentoDetalleRecord?.fechaResolucion ? formatDate(expedienteData.documentoDetalleRecord.fechaResolucion) : '-'}</strong>
+          </Typography>
+          <Typography sx={{ pl: 2 }}>
+            Parte: <strong>{detalle.parte || '-'}</strong>
+          </Typography>
+          <Typography sx={{ pl: 2 }}>
+            Nombre: <strong>{detalle.nombre || '-'}</strong>
+          </Typography>
+          <Typography sx={{ pl: 2 }}>
+            Domicilio: <strong>{detalle.domicilio || '-'}</strong>
+          </Typography>
+        </>
+      )}
+    </FormModal>
   );
 };
 

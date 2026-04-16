@@ -87,7 +87,7 @@ const BandejaSalida = () => {
 
   // ---- Carrito: agregar seleccionados desde la tabla (se ocultan al instante)
   const handleAddSelectedToCart = useCallback(() => {
-    if (!selectionModel?.length) return;
+    if (!rowSelectionModel?.length) return;
     const selected = visibleRows.filter((row) => rowSelectionModel.includes(row.movimientoId));
     const newOnes = selected.filter(
       (item) => !cartItems.some((cartItem) => cartItem.movimientoId === item.movimientoId)

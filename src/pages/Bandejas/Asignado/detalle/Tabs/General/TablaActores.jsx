@@ -12,7 +12,6 @@ import { useNavigate } from 'react-router-dom';
 import NotificationModal from "@/components/Modal/TipoNotificacion";
 import QuizIcon from '@mui/icons-material/Quiz';
 import { ModalRegistroPrueba } from "@/components/ModalPruebas/ModalPruebas";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = false, hasNotEtapaProcesal = false, isDisabled, item }) => {
   const [open, setOpen] = useState(false);
@@ -97,7 +96,7 @@ const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = fals
                 {data.map((persona) => (
 
 
-                  <StyledTableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
+                  <TableRow key={persona.id} hover style={{ cursor: isPieza ? "" : "pointer" }}
                     onClick={() => !(isPieza || hasNotEtapaProcesal) && handleRowEditClick(persona.id, isEdit)}
                   >
 
@@ -135,7 +134,7 @@ const TablaActores = ({ loadInfoExpediente, data, tipo, onDelete, isPieza = fals
 
                       </TableCell>
                     )}
-                  </StyledTableRow>
+                  </TableRow>
                 ))}
                 {data.length === 0 && (
                   <TableRow>

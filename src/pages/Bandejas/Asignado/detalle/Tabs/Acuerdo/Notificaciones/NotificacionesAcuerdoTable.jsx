@@ -8,7 +8,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { fetchGetAcuerdo, fetchNotificacionesAcuerdo } from "../AcuerdoService";
 import { obtenerAcuerdoCargado } from "@/shared/services/BandejaService";
 import RefreshButton from "@/components/Button/RefreshButton";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { downloadPdf } from "@/shared/Util";
 
 const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
@@ -99,7 +98,7 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
             <TableBody>
               {pageable.content && pageable.content.length > 0 ? (
                 pageable.content.map((notificacion) => (
-                  <StyledTableRow key={notificacion.numAcuerdo}>
+                  <TableRow key={notificacion.numAcuerdo}>
                     <TableCell>{notificacion.nombreDestinatario}</TableCell>
                     <TableCell>{capitalize(notificacion.metodoNotificacion)}</TableCell>
                     <TableCell>{capitalize(notificacion.estatus)}</TableCell>
@@ -113,7 +112,7 @@ const NotificacionesAcuerdoTable = ({ general, isConsulta }) => {
                         <PictureAsPdfIcon />
                       </IconButton>
                     </TableCell>
-                  </StyledTableRow>
+                  </TableRow>
                 ))
               ) : (
                 <TableRow>

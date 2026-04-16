@@ -1,184 +1,84 @@
 import { useRef, useState } from "react";
-import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, Grid2, Typography } from "@mui/material";
+import { Button, Card, CardContent, Grid2, Typography } from "@mui/material";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { downloadPdf } from "@/shared/Util";
+import FormModal from "@/components/Modal/FormModal";
+
+const emptyForm = { acuseFile: "", estatusAcuse: "", fechaEntregaOficio: "", acuseComentario: "" };
 
 const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
-    /*  estilos modal */
-    const dialogTitleStyle = { textAlign: 'left', fontWeight: 'bold', fontSize: '22px', color: '#000000B3' };
-    const dialogActionsStyle = { justifyContent: 'right' };
-    const buttonStyle = { textTransform: 'none' };
-
     const { showSnackbar } = useSnackbar();
-    const [formDataTemp, setFormDataTemp] = useState({
-        acuseFile: "",
-        estatusAcuse: "",
-        fechaEntregaOficio: "",
-        acuseComentario: ""
-    });
+    const [formDataTemp, setFormDataTemp] = useState(emptyForm);
     const fileInputRefAcuse = useRef(null);
 
     const handleFileUpload = (event) => {
         const file = event.target.files[0];
-
         if (!file) return;
-        if (file.size > 50 * 1024 * 1024) {
-            showSnackbar('El archivo debe ser menor a 50 MB', 'error');
-            return;
-        }
-        if (file.type !== "application/pdf") {
-            showSnackbar("Solo se permiten archivos PDF.", "error");
-            return;
-        }
-
-        setFormDataTemp((prevState) => ({
-            ...prevState,
-            acuseFile: file
-        }));
-
+        if (file.size > 50 * 1024 * 1024) { showSnackbar('El archivo debe ser menor a 50 MB', 'error'); return; }
+        if (file.type !== "application/pdf") { showSnackbar("Solo se permiten archivos PDF.", "error"); return; }
+        setFormDataTemp((prev) => ({ ...prev, acuseFile: file }));
     };
 
-    const handlePreviewFile = (event) => {
-        const file = formDataTemp.acuseFile;
-        downloadPdf(file);
-    }
+    const handleConfirm_ = () => {
+        onConfirm(formDataTemp.acuseFile);
+        onClose();
+        setFormDataTemp(emptyForm);
+    };
 
     return (
-        <Dialog
+        <FormModal
             open={open}
             onClose={onClose}
-            PaperProps={{
-                style: {
-                    width: '700px',
-                    maxWidth: '90vw',
-                    height: 'auto',
-                    padding: '5px',
-                    position: 'fixed'
-                },
-            }}
-            disableEscapeKeyDown
+            title="Digitalización"
+            maxWidth="700px"
+            actions={
+                <>
+                    <Button className="button-close" onClick={onClose}>Cancelar</Button>
+                    <Button className="button-save" onClick={handleConfirm_}>Digitalizar</Button>
+                </>
+            }
         >
-
-            <DialogTitle style={dialogTitleStyle}>Digitalización</DialogTitle>
-            <DialogContent>
-                <Grid2 container spacing={2} rowSpacing={2} mt={1}>
-                    <Grid2 size={{ xs: 12 }}>
-                        <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-                            <Grid2 size={{ xs: 12, sm: 6 }}>
-                                <Button
-                                    component="label"
-                                    variant="contained"
-                                    startIcon={<CloudUploadIcon />}
-                                    fullWidth
-                                >
-                                    Cargar acuse PDF
-                                    <input
-                                        accept="application/pdf"
-                                        type="file"
-                                        hidden
-                                        onChange={handleFileUpload}
-                                        ref={fileInputRefAcuse}
-                                    />
-                                </Button>
-                            </Grid2>
-
-                            <Grid2 size={{ xs: 0, sm: 2 }}></Grid2>
-
-                            {formDataTemp.acuseFile && (
-                                <Grid2 size={{ xs: 12, sm: 4 }}>
-                                    <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
-                                        <Typography
-                                            variant="body2"
-                                            sx={{
-                                                position: 'absolute',
-                                                top: 4,
-                                                right: 4,
-                                                cursor: 'pointer',
-                                                fontWeight: 'bold',
-                                                color: 'red',
-                                            }}
-                                            onClick={() => {
-                                                setFormDataTemp((prevState) => ({
-                                                    ...prevState,
-                                                    acuseFile: ""
-                                                }));
-
-                                                if (fileInputRefAcuse.current) {
-                                                    fileInputRefAcuse.current.value = null;
-                                                }
-                                            }
-
-                                            }
-                                        >
-                                            X
-                                        </Typography>
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                justifyContent: 'center',
-                                                alignItems: 'center',
-                                                height: 80,
-                                            }}
-                                        >
-                                            <PictureAsPdfIcon sx={{ fontSize: 50 }} />
-                                        </Box>
-                                        <CardContent sx={{ textAlign: 'center', padding: 1 }}>
-
-                                            <Typography
-                                                variant="body1"
-                                                sx={{
-                                                    color: "blue",
-                                                    textDecoration: "underline",
-                                                    cursor: "pointer",
-                                                    "&:hover": {
-                                                        textDecoration: "none",
-                                                    },
-                                                }}
-                                                onClick={handlePreviewFile}
-                                            >
-                                                acuse.pdf
-                                            </Typography>
-                                        </CardContent>
-                                    </Card>
-                                </Grid2>
-                            )}
-
-                        </Grid2>
-                    </Grid2>
+            <Grid2 container spacing={2} alignItems="center">
+                <Grid2 size={{ xs: 12, sm: 6 }}>
+                    <Button component="label" className="button-save" startIcon={<CloudUploadIcon />} fullWidth>
+                        Cargar acuse PDF
+                        <input accept="application/pdf" type="file" hidden onChange={handleFileUpload} ref={fileInputRefAcuse} />
+                    </Button>
                 </Grid2>
-            </DialogContent>
 
-            <DialogActions style={dialogActionsStyle}>
-                <Button
-                    variant="outlined"
-                    className="button-close"
-                    onClick={onClose}
-                    style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}
-                >
-                    Cancelar
-                </Button>
-                <Button
-                    variant="outlined"
-                    onClick={() => {
-                        onConfirm(formDataTemp.acuseFile);
-                        onClose();
-                        setFormDataTemp({
-                            acuseFile: "",
-                            estatusAcuse: "",
-                            fechaEntregaOficio: "",
-                            acuseComentario: ""
-                        })
-                    }}
-                    className="button-save"
-                    style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
-                >
-                    Digitalizar
-                </Button>
-            </DialogActions>
-        </Dialog>
-    )
-}
+                {formDataTemp.acuseFile && (
+                    <Grid2 size={{ xs: 12, sm: 4 }}>
+                        <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
+                            <Typography
+                                variant="body2"
+                                sx={{ position: 'absolute', top: 4, right: 4, cursor: 'pointer', fontWeight: 'bold', color: 'error.main' }}
+                                onClick={() => {
+                                    setFormDataTemp((prev) => ({ ...prev, acuseFile: "" }));
+                                    if (fileInputRefAcuse.current) fileInputRefAcuse.current.value = null;
+                                }}
+                            >
+                                X
+                            </Typography>
+                            <Card sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 80 }}>
+                                <PictureAsPdfIcon sx={{ fontSize: 50 }} />
+                            </Card>
+                            <CardContent sx={{ textAlign: 'center', padding: 1 }}>
+                                <Typography
+                                    variant="body1"
+                                    sx={{ color: 'primary.main', textDecoration: 'underline', cursor: 'pointer', '&:hover': { textDecoration: 'none' } }}
+                                    onClick={() => downloadPdf(formDataTemp.acuseFile)}
+                                >
+                                    acuse.pdf
+                                </Typography>
+                            </CardContent>
+                        </Card>
+                    </Grid2>
+                )}
+            </Grid2>
+        </FormModal>
+    );
+};
 
 export default ModalDigitalizacionOCP;

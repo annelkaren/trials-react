@@ -6,21 +6,21 @@ const SnackbarContext = createContext();
 
 const severityConfig = {
   success: {
-    color: 'green',
-    borderColor: '#66bb6a',
-    icon: <CheckCircleIcon style={{ color: 'green' }} />,
+    color: 'var(--color-success)',
+    borderColor: 'var(--color-success)',
+    icon: <CheckCircleIcon style={{ color: 'var(--color-success)' }} />,
     defaultTitle: '¡Éxito!',
   },
   error: {
-    color: 'red',
-    borderColor: '#db5858',
-    icon: <ErrorIcon style={{ color: 'red' }} />,
+    color: 'var(--color-error)',
+    borderColor: 'var(--color-error)',
+    icon: <ErrorIcon style={{ color: 'var(--color-error)' }} />,
     defaultTitle: 'Error',
   },
   info: {
-    color: '#1976d2',
-    borderColor: '#2196f3',
-    icon: <InfoIcon style={{ color: '#1976d2' }} />,
+    color: 'var(--color-info)',
+    borderColor: 'var(--color-info)',
+    icon: <InfoIcon style={{ color: 'var(--color-info)' }} />,
     defaultTitle: 'Información',
   },
 };

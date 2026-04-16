@@ -82,7 +82,7 @@ const Juzgados = () => {
         headerName: "Materia",
         flex: 1,
         minWidth: 150,
-        valueGetter: (params) => params.row?.materia || "N/A"
+        valueGetter: (value, row) => row?.materia || "N/A"
       },
       {
         field: "estado",
@@ -95,7 +95,7 @@ const Juzgados = () => {
             { label: "Inactivo", value: "INACTIVE" },
           ]),
         ],
-        valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+        valueGetter: (value, row) => (row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
       },
       {
         field: "acciones",

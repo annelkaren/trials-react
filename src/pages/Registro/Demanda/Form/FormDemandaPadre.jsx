@@ -230,7 +230,7 @@ export default function FormDemandaPadre() {
           </Grid2>
           {enableChangeTipoDemanda && !isPreviewDemanda && (
             <Grid2 size={{ xs: 12 }}>
-              <Alert severity="warning" sx={{ mt: 1 }} variant="standard">
+              <Alert severity="warning" sx={{ mt: 1 }}>
                 Cambiar el tipo de demanda puede borrar los datos ya ingresados.
               </Alert>
             </Grid2>

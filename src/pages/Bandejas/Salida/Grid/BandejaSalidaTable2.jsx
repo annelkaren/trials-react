@@ -6,7 +6,6 @@ import AddCartButton from "@/components/Button/AddCartButton";
 import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import PaginationGeneric from "@/components/Pagination/PaginationGeneric";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 const BandejaSalidaTable = ({
   bandejas,
@@ -154,7 +153,7 @@ const BandejaSalidaTable = ({
                       {remainingItems.map((item) => {
                         const isItemSelected = isSelected(item.movid);
                         return (
-                          <StyledTableRow
+                          <TableRow
                             key={item.movid}
                             hover
                             style={{ cursor: "pointer" }}
@@ -189,7 +188,7 @@ const BandejaSalidaTable = ({
                                 />
                               </Tooltip>
                             </TableCell>
-                          </StyledTableRow>
+                          </TableRow>
                         );
                       })}
                       {remainingItems.length === 0 && (

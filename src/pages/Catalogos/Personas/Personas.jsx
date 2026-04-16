@@ -121,7 +121,7 @@ const Personas = () => {
             { label: "Inactivo", value: "INACTIVE" },
           ]),
         ],
-        valueGetter: (params) => (params?.row?.estatus === "ACTIVE" ? "Activo" : "Inactivo"),
+        valueGetter: (value, row) => (row?.estatus === "ACTIVE" ? "Activo" : "Inactivo"),
       },
       {
         field: "acciones",

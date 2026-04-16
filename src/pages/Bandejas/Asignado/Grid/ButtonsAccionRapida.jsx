@@ -10,6 +10,7 @@ import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined';
 import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled';
 import ModalProrrogaAtencion from "@/components/Modal/ModalProrrogaAtencion";
 import { fetchSolicitarProrroga } from "@/shared/services/BandejaAsignadosService";
+import { createMotivoDevolucion } from "@/shared/services/BandejaRecepcionService";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import ApprovalIcon from "@mui/icons-material/Approval";
 import PrintIcon from "@mui/icons-material/Print";
@@ -45,7 +46,16 @@ const ButtonsAccionRapida = ({
         setSelectedExpediente(null);
     };
 
-    const handleSave = (data) => handleCloseModalInterno();
+    const handleDevolver = async ({ motivo, documentoId, isOficialMayor }) => {
+        try {
+            await createMotivoDevolucion(motivo, documentoId, isOficialMayor);
+            showSnackbar(`Expediente ${selectedExpediente?.expediente} devuelto correctamente`, 'success', '¡Excelente!');
+            handleRefresh();
+        } catch (err) {
+            console.error('Error al crear el motivo de devolución:', err);
+            showSnackbar('Hubo un error al guardar el motivo de devolución.', 'error');
+        }
+    };
 
     const handleAdjuntarPieza = (item) => {
         const data = {
@@ -247,7 +257,7 @@ const ButtonsAccionRapida = ({
                     <Tooltip title="Solicitar prórroga">
 
                         <AccessTimeFilledIcon
-                            style={{ marginRight: '10px', color: 'red' }}
+                            style={{ marginRight: '10px', color: 'var(--color-error)' }}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 if (item.estadoProrroga === "SOLICITADA") {
@@ -265,10 +275,9 @@ const ButtonsAccionRapida = ({
 
                 <ReturnTurnadoModal
                     isOpen={isModalOpen}
-                    handleClose={handleCloseModalInterno}
+                    onClose={handleCloseModalInterno}
                     expediente={selectedExpediente}
-                    handleSave={handleSave}
-                    handleRefresh={handleRefresh}
+                    onSave={handleDevolver}
                 />
 
                 <ModalProrrogaAtencion

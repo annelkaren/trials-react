@@ -1,116 +1,94 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-    Dialog, DialogTitle, DialogContent, DialogActions,
     Button, TextField, Select, MenuItem, FormControl,
     InputLabel, Table, TableBody, TableCell, TableHead, TableRow
 } from '@mui/material';
-import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
-import { fetchValidarProrroga } from "@/shared/services/ProrrogasService";
+import FormModal from '@/components/Modal/FormModal';
 
-
-const ProrrogaValidacionMasivaModal = ({ open, onClose, items }) => {
-    const { showSnackbar } = useSnackbar();
+const ProrrogaValidacionMasivaModal = ({ open, onClose, items, onSave }) => {
     const [estado, setEstado] = useState("");
     const [fechaAutorizacion, setFechaAutorizacion] = useState("");
 
-    const handleGuardar = async () => {
-        if (estado === "") {
-            showSnackbar("Debes seleccionar un estatus de autorización valido.", "error");
-            return;
-        }
+    const handleClose_ = () => {
+        setEstado("");
+        setFechaAutorizacion("");
+        onClose();
+    };
 
-        if (estado === "AUTORIZADA" && fechaAutorizacion === "") {
-            showSnackbar("Debes seleccionar una fecha de autorización", "error");
-            return;
-        }
-
+    const handleGuardar = () => {
+        if (!estado) return;
+        if (estado === "AUTORIZADA" && !fechaAutorizacion) return;
         const payload = items.map(item => ({
             solicitudProrrogaId: item.id,
             fechaAutorizacion: estado === "AUTORIZADA" ? fechaAutorizacion : "",
             observaciones: "",
             estadoProrroga: estado
         }));
-
-        try {
-
-            const response = await fetchValidarProrroga(payload);
-
-            if (response.status === 200) {
-                showSnackbar(response.message);
-                onClose(); // cerrar modal
-            }
-        } catch (error) {
-            if (error.response?.data?.code) {
-                showSnackbar(error.response.data.message, "error");
-            } else {
-                showSnackbar("Error al guardar", "error");
-            }
-        }
-        finally {
-            onClose();
-            setEstado("");
-            setFechaAutorizacion("");
-        }
+        onSave(payload);
+        handleClose_();
     };
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-            <DialogTitle>Validación Masiva de Prórrogas</DialogTitle>
-            <DialogContent>
-                <FormControl fullWidth margin="dense">
-                    <InputLabel id="estado-select-label">Autorización</InputLabel>
-                    <Select
-                        labelId="estado-select-label"
-                        value={estado}
-                        onChange={(e) => setEstado(e.target.value)}
-                        label="Autorización"
-                    >
-                        <MenuItem value="AUTORIZADA">Autorizar</MenuItem>
-                        <MenuItem value="RECHAZADA">Rechazar</MenuItem>
-                    </Select>
-                </FormControl>
+        <FormModal
+            open={open}
+            onClose={handleClose_}
+            title="Validación Masiva de Prórrogas"
+            maxWidth="900px"
+            actions={
+                <>
+                    <Button className="button-close" onClick={handleClose_}>Cancelar</Button>
+                    <Button className="button-save" onClick={handleGuardar}>Guardar</Button>
+                </>
+            }
+        >
+            <FormControl fullWidth margin="dense">
+                <InputLabel id="estado-select-label">Autorización</InputLabel>
+                <Select
+                    labelId="estado-select-label"
+                    value={estado}
+                    onChange={(e) => setEstado(e.target.value)}
+                    label="Autorización"
+                >
+                    <MenuItem value="AUTORIZADA">Autorizar</MenuItem>
+                    <MenuItem value="RECHAZADA">Rechazar</MenuItem>
+                </Select>
+            </FormControl>
 
-                {estado === "AUTORIZADA" && (
-                    <TextField
-                        label="Fecha de Autorización"
-                        type="date"
-                        margin="dense"
-                        fullWidth
-                        value={fechaAutorizacion}
-                        onChange={(e) => setFechaAutorizacion(e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                    />
-                )}
+            {estado === "AUTORIZADA" && (
+                <TextField
+                    label="Fecha de Autorización"
+                    type="date"
+                    margin="dense"
+                    fullWidth
+                    value={fechaAutorizacion}
+                    onChange={(e) => setFechaAutorizacion(e.target.value)}
+                    InputLabelProps={{ shrink: true }}
+                />
+            )}
 
-
-                <Table>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>Solicitante</TableCell>
-                            <TableCell>Motivo</TableCell>
-                            <TableCell>Alta</TableCell>
-                            <TableCell>Término actual</TableCell>
-                            <TableCell>Nuevo término</TableCell>
+            <Table sx={{ mt: 2 }}>
+                <TableHead>
+                    <TableRow>
+                        <TableCell>Solicitante</TableCell>
+                        <TableCell>Motivo</TableCell>
+                        <TableCell>Alta</TableCell>
+                        <TableCell>Término actual</TableCell>
+                        <TableCell>Nuevo término</TableCell>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {items.map((item, idx) => (
+                        <TableRow key={idx}>
+                            <TableCell>{item.nombreCompleto}</TableCell>
+                            <TableCell>{item.motivo}</TableCell>
+                            <TableCell>{item.fechaAltaSolicitud?.split("T")[0]}</TableCell>
+                            <TableCell>{item.fechaTermino?.split("T")[0]}</TableCell>
+                            <TableCell>{item.fechaProrroga?.split("T")[0]}</TableCell>
                         </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {items.map((item, idx) => (
-                            <TableRow key={idx}>
-                                <TableCell>{item.nombreCompleto}</TableCell>
-                                <TableCell>{item.motivo}</TableCell>
-                                <TableCell>{item.fechaAltaSolicitud?.split("T")[0]}</TableCell>
-                                <TableCell>{item.fechaTermino?.split("T")[0]}</TableCell>
-                                <TableCell>{item.fechaProrroga?.split("T")[0]}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Cancelar</Button>
-                <Button onClick={handleGuardar}>Guardar</Button>
-            </DialogActions>
-        </Dialog>
+                    ))}
+                </TableBody>
+            </Table>
+        </FormModal>
     );
 };
 

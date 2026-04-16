@@ -141,12 +141,20 @@ export const ThemeModeProvider = ({ children }) => {
           MuiTableRow: {
             styleOverrides: {
               root: {
-                backgroundColor: mode === 'light' ? '#fff' : '#1e1e1e',
+                '&:nth-of-type(odd)': {
+                  backgroundColor: mode === 'light' ? '#FAFAFC' : '#252525',
+                },
+                '&:nth-of-type(even)': {
+                  backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+                },
+                '&:last-child td, &:last-child th': {
+                  border: 0,
+                },
                 '&.Mui-selected': {
                   backgroundColor: mode === 'light' ? 'rgba(205, 160, 82, 0.12)' : 'rgba(205, 160, 82, 0.2)',
                 },
                 '&:hover': {
-                  backgroundColor: mode === 'light' ? 'rgba(62, 64, 104, 0.05)' : 'rgba(205, 160, 82, 0.08)',
+                  backgroundColor: `${mode === 'light' ? 'rgba(62, 64, 104, 0.07)' : 'rgba(205, 160, 82, 0.08)'} !important`,
                 },
               },
             },
@@ -212,6 +220,22 @@ export const ThemeModeProvider = ({ children }) => {
               root: {
 
                 color: 'inherit',
+              },
+            },
+          },
+          MuiToggleButton: {
+            styleOverrides: {
+              root: {
+                '&.Mui-selected': {
+                  backgroundColor: 'var(--primary-gold)',
+                  color: '#fff',
+                  fontWeight: 'bold',
+                  borderColor: 'var(--primary-gold)',
+                  '&:hover': {
+                    backgroundColor: 'var(--primary-gold)',
+                    filter: 'brightness(0.92)',
+                  },
+                },
               },
             },
           },

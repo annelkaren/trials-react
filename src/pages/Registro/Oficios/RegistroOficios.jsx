@@ -12,7 +12,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { fetchJuzgadosAutocomplete } from "@/shared/services/JuzgadosService";
 import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import { useCarpetaSearch } from "@/hooks/useCarpetaSearch";
-import { toggleButtonGroupGoldSx } from "@/shared/css/toggleStyles";
 
 const RegistroOficios = () => {
     const [instituciones, setInstituciones] = useState([]);
@@ -299,7 +298,7 @@ const RegistroOficios = () => {
                                 exclusive
                                 onChange={handleToggleChange}
                                 aria-label="Tipo de oficio"
-                                sx={toggleButtonGroupGoldSx}
+                                
                             >
                                 {juzgados.length < 2 && (
                                     <ToggleButton value="jurisdiccional">Jurisdiccional</ToggleButton>

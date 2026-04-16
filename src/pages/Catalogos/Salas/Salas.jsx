@@ -73,9 +73,9 @@ const Salas = () => {
         flex: 1,
         minWidth: 150,
         filterOperators: [timeRangeOperator],
-        valueGetter: (params) => {
-          if (params?.row?.bloque) {
-            return `${params.row.bloque.horaInicial} - ${params.row.bloque.horaFinal}`;
+        valueGetter: (value, row) => {
+          if (row?.bloque) {
+            return `${row.bloque.horaInicial} - ${row.bloque.horaFinal}`;
           }
           return "";
         }
@@ -91,7 +91,7 @@ const Salas = () => {
             { label: "Inactivo", value: "INACTIVE" },
           ]),
         ],
-        valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+        valueGetter: (value, row) => (row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
       },
       {
         field: "acciones",

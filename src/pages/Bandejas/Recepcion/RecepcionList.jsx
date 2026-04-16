@@ -1,6 +1,6 @@
 import { Box, Tooltip } from "@mui/material";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fetchAnexosDocumento, fetchListConFiltros, GRID_CONFIG } from "@/shared/services/BandejaRecepcionService";
+import { fetchAnexosDocumento, fetchListConFiltros, GRID_CONFIG, createMotivoDevolucion } from "@/shared/services/BandejaRecepcionService";
 import IndicadoresComponent from "@/components/Indicadores/Indicadores";
 import TableMovimientos from "@/components/Table/TableMovimientos";
 import UndoIcon from '@mui/icons-material/Undo';
@@ -78,6 +78,17 @@ const RecepcionList = () => {
             setModalAnotaciones(true);
         } catch (error) {
             console.error("Error al cargar los datos:", error);
+        }
+    };
+
+    const handleDevolver = async ({ motivo, documentoId, isOficialMayor }) => {
+        try {
+            await createMotivoDevolucion(motivo, documentoId, isOficialMayor);
+            showSnackbar(`Expediente devuelto correctamente`, 'success', '¡Excelente!');
+            handleRefresh();
+        } catch (err) {
+            console.error('Error al crear el motivo de devolución:', err);
+            showSnackbar('Hubo un error al guardar el motivo de devolución.', 'error');
         }
     };
 
@@ -200,10 +211,9 @@ const RecepcionList = () => {
 
             <ReturnTurnadoModal
                 isOpen={isModalOpen}
-                handleClose={() => setIsModalOpen(false)}
+                onClose={() => setIsModalOpen(false)}
                 expediente={selectedExpediente}
-                handleSave={() => setIsModalOpen(false)}
-                handleRefresh={handleRefresh}
+                onSave={handleDevolver}
             />
 
             <RecepcionModal

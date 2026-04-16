@@ -18,19 +18,19 @@ const Item = styled(Paper)(({ theme }) => ({
     fontSize: '13px',
     border: '3px solid transparent',
     height: '80px',
-    color: theme.palette.mode === 'light' ? '#3E4068' : '#fff',
+    color: theme.palette.text.primary,
     transition: 'all 0.3s ease',
     "&:nth-of-type(1)": {
-        borderColor: '#d30000',
+        borderColor: theme.palette.error.main,
     },
     "&:nth-of-type(2)": {
-        borderColor: '#CDA052',
+        borderColor: theme.palette.secondary.main,
     },
     "&:nth-of-type(3)": {
-        borderColor: '#CDA052',
+        borderColor: theme.palette.secondary.main,
     },
     "&:nth-of-type(4)": {
-        borderColor: theme.palette.mode === 'light' ? '#666666' : '#999',
+        borderColor: theme.palette.text.secondary,
     },
 }));
 
@@ -67,19 +67,19 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
                 <Stack direction="row" spacing={2} justifyContent="center">
                     <Item>
                         <div>Pendientes de<br />RECEPCIÓN</div>
-                        <div style={{ fontSize: '18px', color: "#d30000" }}>{indicadores.indicador1}</div>
+                        <div style={{ fontSize: '18px', color: "var(--color-error)" }}>{indicadores.indicador1}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HOY</div>
-                        <div style={{ fontSize: '18px', color: "#CDA052" }}>{indicadores.indicador2}</div>
+                        <div style={{ fontSize: '18px', color: "var(--primary-gold)" }}>{indicadores.indicador2}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />AYER</div>
-                        <div style={{ fontSize: '18px', color: "#CDA052" }}>{indicadores.indicador3}</div>
+                        <div style={{ fontSize: '18px', color: "var(--primary-gold)" }}>{indicadores.indicador3}</div>
                     </Item>
                     <Item>
                         <div>Enviados<br />HACE 3 DÍAS</div>
-                        <div style={{ fontSize: '18px', color: "#666666" }}>{indicadores.indicador4}</div>
+                        <div style={{ fontSize: '18px', color: "var(--color-text-secondary)" }}>{indicadores.indicador4}</div>
                     </Item>
                 </Stack>
             </Grid2>

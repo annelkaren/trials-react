@@ -4,7 +4,6 @@ import {
 } from '@mui/material';
 import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
 import text from '@/assets/Glosario';
-import StyledTableRow from '@/shared/css/StylesTablesRows';
 
 const RecibidosTable = ({
     recibidos,
@@ -51,7 +50,7 @@ const RecibidosTable = ({
                         <TableBody>
                             {recibidos.map((item) => {
                                 return (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                         style={{ cursor: 'pointer' }}
@@ -63,7 +62,7 @@ const RecibidosTable = ({
                                         <TableCell>{item.tipo} </TableCell>
                                         <TableCell>{formatDate(item.fechaRecepcion)} </TableCell>
                                         <TableCell>{item.paquete}</TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 )
                             })}
                             {recibidos.length === 0 && (

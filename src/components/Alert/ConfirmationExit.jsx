@@ -1,59 +1,15 @@
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
-import Button from '@mui/material/Button';
+import ConfirmModal from '@/components/Modal/ConfirmModal';
 
-const ConfirmationExit = ({ open, onClose, onConfirm, message }) => {
-  const dialogTitleStyle = { textAlign: 'left', fontWeight: 'bold', fontSize: '22px', color: '#000000B3' };
-  const dialogContentStyle = { textAlign: 'left', wordWrap: 'break-word', overflowWrap: 'break-word'};
-  const dialogActionsStyle = { justifyContent: 'right' };
-  const buttonStyle = { textTransform: 'none' };
-
-  return (
-    <Dialog 
-    open={open} 
+const ConfirmationExit = ({ open, onClose, onConfirm, message }) => (
+  <ConfirmModal
+    open={open}
     onClose={onClose}
-    PaperProps={{
-      style: {
-        width: '700px',
-        maxWidth: '90vw',
-        padding: '5px',
-        position: 'fixed',
-        top: '20px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-      },
-    }}
-      disableEscapeKeyDown
-    >
-      <DialogTitle style={dialogTitleStyle}>¿Salir sin guardar?</DialogTitle>
-      <DialogContent style={dialogContentStyle}>
-        {message}
-      </DialogContent>
-      <DialogActions style={dialogActionsStyle}>
-        <Button
-          variant="outlined"
-          className="button-close"
-          onClick={onClose}
-          style={{ ...buttonStyle, borderColor: '#3E4068', color: '#fff' }}
-        >
-          No, cancelar
-        </Button>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            onConfirm();
-            onClose();
-          }}
-          style={{ ...buttonStyle, borderColor: '#CDA052', color: '#fff' }}
-          className="button-save"
-        >
-          Sí, salir
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
-};
+    onConfirm={onConfirm}
+    title="¿Salir sin guardar?"
+    message={message}
+    confirmText="Sí, salir"
+    cancelText="No, cancelar"
+  />
+);
 
 export default ConfirmationExit;

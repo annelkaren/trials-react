@@ -351,9 +351,9 @@ const Bandeja = () => {
         headerName: text.TipoEntrada,
         flex: 1,
         minWidth: 160,
-        valueGetter: (params) => {
-          const t = params?.row?.tipoEntrada;
-          const tp = params?.row?.tipoPromocion;
+        valueGetter: (value, row) => {
+          const t = row?.tipoEntrada;
+          const tp = row?.tipoPromocion;
           return (
             (t === "Promocion" ? "Promoción" : t) +
             (tp === "CORREO_ELECTRONICO" ? " Electrónica" : "")
@@ -367,7 +367,7 @@ const Bandeja = () => {
         flex: 1,
         minWidth: 180,
         sortable: true,
-        valueGetter: (params) => formatDate(params?.row?.fechaTurnado),
+        valueGetter: (value, row) => formatDate(row?.fechaTurnado),
       },
       {
         field: "fechaTermino",
@@ -375,7 +375,7 @@ const Bandeja = () => {
         flex: 1,
         minWidth: 180,
         sortable: true,
-        valueGetter: (params) => formatDate(params?.row?.fechaTermino),
+        valueGetter: (value, row) => formatDate(row?.fechaTermino),
       },
       { field: "estatus", headerName: text.Estatus, flex: 0.8, minWidth: 120 },
       {

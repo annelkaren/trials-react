@@ -6,7 +6,6 @@ import { enviarNotificaciones, fetchTipoPartesAcuerdo } from "../AcuerdoService"
 
 import texto from '@/assets/Glosario';
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 
 const AcuerdoNotificacion = () => {
@@ -162,7 +161,7 @@ const AcuerdoNotificacion = () => {
                             </TableHead>
                             <TableBody>
                                 {partes.map((parte) => (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={parte.id}
                                         hover
                                         style={{ cursor: 'pointer' }}>
@@ -180,7 +179,7 @@ const AcuerdoNotificacion = () => {
                                         <TableCell>{parte.nombre}</TableCell>
                                         <TableCell>{parte.tipo}</TableCell>
                                         <TableCell>{parte.metodo ? parte.metodo : 'Sin especificar'}</TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                                 {partes.length === 0 && (
                                     <TableRow>

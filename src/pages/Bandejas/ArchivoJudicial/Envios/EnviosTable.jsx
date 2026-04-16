@@ -5,7 +5,6 @@ import {
 } from '@mui/material';
 import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
 import text from '@/assets/Glosario';
-import StyledTableRow from '@/shared/css/StylesTablesRows';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 
 const EnviosTable = ({
@@ -99,7 +98,7 @@ const EnviosTable = ({
 
                             {envios.map((item, index) => {
                                 return (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                         style={{ cursor: 'pointer' }}
@@ -133,7 +132,7 @@ const EnviosTable = ({
                                                 </Tooltip>
                                             </Stack>
                                         </TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 )
                             })}
                             {envios.length === 0 && (

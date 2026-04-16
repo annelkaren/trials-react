@@ -4,7 +4,6 @@ import RefreshButton from "@/components/Button/RefreshButton";
 
 import { getTurnados } from "@/shared/services/MovimientoService";
 import { useItem } from "@/components/ItemProvider/ItemContext";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 
 const Historico = () => {
 
@@ -53,7 +52,7 @@ const Historico = () => {
                         </TableHead>
                         <TableBody>
                             {historico.map((historico) => (
-                                <StyledTableRow hover>
+                                <TableRow hover>
                                     <TableCell>{historico.origen}</TableCell>
                                     <TableCell>{historico.destino}</TableCell>
                                     <TableCell>{historico.envio}</TableCell>
@@ -62,7 +61,7 @@ const Historico = () => {
                                     <TableCell>{historico.conceptoRecepcion}</TableCell>
                                     <TableCell>{historico.duration}</TableCell>
 
-                                </StyledTableRow>
+                                </TableRow>
                             ))}
                             {historico.length === 0 && (
                                 <TableRow>

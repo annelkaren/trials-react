@@ -13,12 +13,12 @@ import { useNavigate } from 'react-router-dom';
 import ResumenNotificacionModal from '../ModalesGrid/ResumenNotificacionModal';
 import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
 import ConfirmationModal from "@/components/Modal/ConfirmationModal";
-import { updateEstadoNotificaciones, fetchDocumentoActa } from "@/shared/services/NotificacionService";
+import { updateEstadoNotificaciones, fetchDocumentoActa, addNota } from "@/shared/services/NotificacionService";
 import ModalCrearActa from '@/components/Modal/ActaMinimaModal';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { downloadPdf } from "@/shared/Util";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 
 const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -47,6 +47,7 @@ const NotificacionTable = ({
     tipo
 }) => {
 
+    const { showSnackbar } = useSnackbar();
     const [selected, setSelected] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSummaryOpen, setIsSummaryOpen] = useState(false);
@@ -119,8 +120,19 @@ const NotificacionTable = ({
 
     const refreshData = async () => {
         if (fetchData) {
-            await fetchData(); // Llama a la función para recargar los datos
+            await fetchData();
         }
+    };
+
+    const handleSaveNota = async (nota) => {
+        try {
+            await addNota({ id: selectedId, notas: nota });
+            showSnackbar('Nota guardada con éxito', 'success');
+            refreshData();
+        } catch {
+            showSnackbar('Error al guardar la nota', 'error');
+        }
+        handleCloseModal();
     };
 
     //Actualiza status a EN_RUTA para los items seleccionados
@@ -180,7 +192,7 @@ const NotificacionTable = ({
                             </TableHead>
                             <TableBody>
                                 {sortedData.map((item, index) => (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                     >
@@ -257,7 +269,7 @@ const NotificacionTable = ({
                                             }
 
                                         </TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                                 {sortedData.length === 0 && (
                                     <TableRow>
@@ -279,7 +291,7 @@ const NotificacionTable = ({
                             </TableHead>
                             <TableBody>
                                 {sortedData.map((item, index) => (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                     >
@@ -297,7 +309,7 @@ const NotificacionTable = ({
                                                 />
                                             </Tooltip>
                                         </TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                                 {sortedData.length === 0 && (
                                     <TableRow>
@@ -320,7 +332,7 @@ const NotificacionTable = ({
                             </TableHead>
                             <TableBody>
                                 {sortedData.map((item, index) => (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                     >
@@ -344,7 +356,7 @@ const NotificacionTable = ({
                                                 />
                                             </Tooltip>
                                         </TableCell>
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                                 {sortedData.length === 0 && (
                                     <TableRow>
@@ -384,7 +396,7 @@ const NotificacionTable = ({
                             </TableHead>
                             <TableBody>
                                 {sortedData.map((item, index) => (
-                                    <StyledTableRow
+                                    <TableRow
                                         key={item.id}
                                         hover
                                         onClick={() => { handleShowRegister(item) }}
@@ -437,7 +449,7 @@ const NotificacionTable = ({
                                             </>
                                         )}
 
-                                    </StyledTableRow>
+                                    </TableRow>
                                 ))}
                                 {sortedData.length === 0 && (
                                     <TableRow>
@@ -462,11 +474,10 @@ const NotificacionTable = ({
             {isModalOpen && (
                 <AgregarNota
                     isOpen={isModalOpen}
-                    handleClose={handleCloseModal}
+                    onClose={handleCloseModal}
                     expediente={selectedExpediente}
                     concepto={selectedConcepto}
-                    id={selectedId}
-                    handleSave={refreshData}
+                    onSave={handleSaveNota}
                 />
             )}
             {isSummaryOpen && (

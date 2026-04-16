@@ -6,7 +6,6 @@ import {
 import PaginationGeneric from '@/components/Pagination/PaginationGeneric';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { fetchDocumentoPrueba, fetchDesistimientoAdmision } from "@/shared/services/AudienciasService";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { downloadPdf } from "@/shared/Util";
 
 const TablaDetallesPruebas = ({
@@ -69,7 +68,7 @@ const TablaDetallesPruebas = ({
             </TableHead>
             <TableBody>
               {rows.map((item) => (
-                <StyledTableRow
+                <TableRow
                   key={item.idAudienciaPruebas}
                   onClick={() => onEdit(item)}
                   hover
@@ -113,7 +112,7 @@ const TablaDetallesPruebas = ({
                       />
                     </Tooltip>
                   </TableCell>
-                </StyledTableRow>
+                </TableRow>
               ))}
               {rows.length === 0 && (
                 <TableRow>

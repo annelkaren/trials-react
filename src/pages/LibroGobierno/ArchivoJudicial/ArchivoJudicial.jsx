@@ -313,25 +313,27 @@ const ArchivoJudicial = () => {
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title={selectedRadio === "enviar" ? "¿Desea enviar los expedientes al archivo judicial?" : "¿Desea devolver los expedientes?"}
-        message={selectedRadio === "enviar" ? "Se enviarán a archivo judicial los expedientes seleccionados" : "Se devolveran los expedientes seleccionados"}
+        message={
+          <>
+            {selectedRadio === "enviar" ? "Se enviarán a archivo judicial los expedientes seleccionados" : "Se devolveran los expedientes seleccionados"}
+            {selectedRadio === "devolver" && formularioDevolver()}
+          </>
+        }
         confirmationButton={selectedRadio === "enviar" ? "Sí, enviar" : "Sí, devolver"}
         closeButton="No, cancelar"
-        formulario={selectedRadio === "devolver" ? formularioDevolver : null}
-        variant={selectedRadio === "devolver" ? 'medium' : null}
-      ></ConfirmationModal>
-
+        maxWidth={selectedRadio === "devolver" ? "500px" : "700px"}
+      />
 
       <ConfirmationModal
         open={modalOpenDevolver}
         onClose={() => setModalOpenDevolver(false)}
         onConfirm={handleConfirmDevolver}
         title={"¿Desea solicitar el expediente al archivo judicial?"}
-        message={"Se devolveran los expedientes seleccionados"}
+        message={<>Se devolveran los expedientes seleccionados{formularioDevolver()}</>}
         confirmationButton={"Sí, solicitar"}
         closeButton="No, cancelar"
-        formulario={formularioDevolver}
-        variant={'medium'}
-      ></ConfirmationModal>
+        maxWidth="500px"
+      />
 
       <ConfirmationModal
         open={openDialog}

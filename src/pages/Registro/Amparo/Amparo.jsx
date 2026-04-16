@@ -383,12 +383,10 @@ export default function Amparo() {
         onClose={() => setModalOpenAmparoSN(false)}
         onConfirm={handleConfirmAmparoSN}
         title={"¿Esta tratando de registrar un amparo sin antecedente?"}
-        message={"Si continua generará un nuevo expediente para relacionar al amparo en el sistema, por favor seleccione el tipo de jucio y confirme si desea continuar."}
+        message={<>Si continua generará un nuevo expediente para relacionar al amparo en el sistema, por favor seleccione el tipo de jucio y confirme si desea continuar.{formulario()}</>}
         confirmationButton={"Sí, generar expediente"}
         closeButton="No, cancelar"
-        formulario={formulario}
-        variant="medium"
-        width={"100%"}
+        maxWidth="90%"
       />
 
       <ErrorBoundary>

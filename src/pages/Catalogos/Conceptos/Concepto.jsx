@@ -88,7 +88,7 @@ export default function Concepto() {
                         { label: "Inactivo", value: "INACTIVE" },
                     ]),
                 ],
-                valueGetter: (params) => (params?.row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+                valueGetter: (value, row) => (row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
             },
             {
                 field: "acciones",

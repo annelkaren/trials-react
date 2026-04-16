@@ -10,7 +10,6 @@ import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import ModalRegistrarAsistencia from "@/components/Modal/ModalRegistrarAsistencia";
 import ModalListaParticipaciones from "@/components/Modal/ModalListaParticipaciones";
-import StyledTableRow from "@/shared/css/StylesTablesRows";
 import { obtenerDocumentoAsistencia } from "@/shared/services/AsistenciaAudienciaService";
 import { downloadPdf } from "@/shared/Util";
 import { ModalRegistroPrueba } from "@/components/ModalPruebas/ModalPruebas";
@@ -73,7 +72,7 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
               <TableBody>
                 {participantesFiltrados.length > 0 ? (
                   participantesFiltrados.map((participante) => (
-                    <StyledTableRow key={participante.id} hover>
+                    <TableRow key={participante.id} hover>
                       <TableCell>{participante.nombre} {participante.apellidoPaterno} {participante.apellidoMaterno}</TableCell>
                       <TableCell>{participante.tipoParte}</TableCell>
                       <TableCell>{participante.asistencia ? participante.asistencia.charAt(0).toUpperCase() + participante.asistencia.slice(1).toLowerCase() : "No"}</TableCell>
@@ -116,7 +115,7 @@ const TablaActores = ({ data, tipo, item, filtrarAsistencia, refreshParticipante
                           </>
                         )}
                       </TableCell>
-                    </StyledTableRow>
+                    </TableRow>
                   ))
                 ) : (
                   <TableRow>
