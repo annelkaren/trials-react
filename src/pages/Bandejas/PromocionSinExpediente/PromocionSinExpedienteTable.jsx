@@ -14,7 +14,7 @@ const PromocionSinExpedienteTable = () => {
 
   const filterMapping = useMemo(() => GRID_CONFIG.filterMapping, []);
 
-  const { rows, rowCount, loading, errorFetch, page, setPage, pageSize, setPageSize,
+  const { rows, rowCount, loading, errorFetch, paginationModel, onPaginationModelChange,
     sortModel, setSortModel, filterModel, setFilterModel, q, setQ,
     loadList, handleRefresh,
   } = useServerDataGrid(fetchBandejaPromocionesPendientes, { filterMapping });
@@ -78,10 +78,8 @@ const PromocionSinExpedienteTable = () => {
       rowCount={rowCount}
       loading={loading}
       errorFetch={errorFetch}
-      page={page}
-      setPage={setPage}
-      pageSize={pageSize}
-      setPageSize={setPageSize}
+      paginationModel={paginationModel}
+      onPaginationModelChange={onPaginationModelChange}
       sortModel={sortModel}
       setSortModel={setSortModel}
       filterModel={filterModel}

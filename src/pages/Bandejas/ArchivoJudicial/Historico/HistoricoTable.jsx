@@ -17,7 +17,7 @@ const HistoricoTable = () => {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -58,10 +58,8 @@ const HistoricoTable = () => {
             rowCount={rowCount}
             loading={loading}
             getRowId={(row) => row.movimientoId}
-            page={page}
-            setPage={setPage}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
+            paginationModel={paginationModel}
+            onPaginationModelChange={onPaginationModelChange}
             sortModel={sortModel}
             setSortModel={setSortModel}
             filterModel={filterModel}

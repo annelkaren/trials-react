@@ -14,7 +14,7 @@ export function TimeRangeInput({ item, applyValue }) {
         value={from}
         onChange={(e) => applyValue({ ...item, value: [e.target.value, to] })}
         size="small"
-        InputLabelProps={{ shrink: true }}
+        slotProps={{ inputLabel: { shrink: true } }}
       />
       <TextField
         label="Hora fin"
@@ -22,7 +22,7 @@ export function TimeRangeInput({ item, applyValue }) {
         value={to}
         onChange={(e) => applyValue({ ...item, value: [from, e.target.value] })}
         size="small"
-        InputLabelProps={{ shrink: true }}
+        slotProps={{ inputLabel: { shrink: true } }}
       />
     </Stack>
   );

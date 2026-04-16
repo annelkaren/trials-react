@@ -16,7 +16,7 @@ import { buildServerFiltersFromGrid } from "../shared/utils/gridServerFilterUtil
  *
  * @returns {{
  *   rows, rowCount, loading, errorFetch,
- *   page, setPage, pageSize, setPageSize,
+ *   paginationModel, onPaginationModelChange,
  *   sortModel, setSortModel,
  *   filterModel, setFilterModel,
  *   q, setQ,
@@ -29,8 +29,7 @@ const useServerDataGrid = (fetchFn, { filterMapping = {}, initialSort = [], init
     const [loading, setLoading] = useState(false);
     const [errorFetch, setErrorFetch] = useState("");
 
-    const [page, setPage] = useState(0);
-    const [pageSize, setPageSize] = useState(initialPageSize);
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: initialPageSize });
     const [sortModel, setSortModel] = useState(initialSort);
     const [filterModel, setFilterModel] = useState({ items: [] });
     const [q, setQ] = useState("");
@@ -45,8 +44,8 @@ const useServerDataGrid = (fetchFn, { filterMapping = {}, initialSort = [], init
         try {
             const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, stableFilterMapping);
             const { rows: fetchedRows, total } = await fetchFn({
-                page,
-                pageSize,
+                page: paginationModel.page,
+                pageSize: paginationModel.pageSize,
                 sortModel,
                 filters: {
                     key: debouncedQ || undefined,
@@ -62,22 +61,25 @@ const useServerDataGrid = (fetchFn, { filterMapping = {}, initialSort = [], init
         } finally {
             setLoading(false);
         }
-    }, [fetchFn, page, pageSize, sortModel, filterModel, debouncedQ, stableFilterMapping, stableExtraFilters]);
+    }, [fetchFn, paginationModel, sortModel, filterModel, debouncedQ, stableFilterMapping, stableExtraFilters]);
 
     useEffect(() => {
         loadList();
     }, [loadList]);
 
+    const onPaginationModelChange = useCallback((newModel) => {
+        setPaginationModel(newModel);
+    }, []);
+
     const handleRefresh = useCallback(() => {
-        setPage(0);
+        setPaginationModel((prev) => ({ page: 0, pageSize: prev.pageSize }));
         setQ("");
         setFilterModel({ items: [] });
     }, []);
 
     return {
         rows, rowCount, loading, errorFetch,
-        page, setPage,
-        pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,

@@ -1,10 +1,11 @@
 import { useContext } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import keycloakConf from '@/api/keycloakConf';
 import ErrorBoundary from '../ErrorBoundary/ErrorBoundary';
 
 const ProtectedRoute = ({ children, requiredRoles = [] }) => {
   const { authenticated, getToken } = useContext(keycloakConf);
+  const location = useLocation();
 
   if (!authenticated) {
     return <Navigate to="/home" replace />;
@@ -17,7 +18,7 @@ const ProtectedRoute = ({ children, requiredRoles = [] }) => {
     return <Navigate to="/home" replace />;
   }
 
-  return <ErrorBoundary>{children}</ErrorBoundary>;
+  return <ErrorBoundary key={location.pathname}>{children}</ErrorBoundary>;
 };
 
 export default ProtectedRoute;

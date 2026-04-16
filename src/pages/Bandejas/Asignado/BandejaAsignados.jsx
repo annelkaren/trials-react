@@ -75,8 +75,7 @@ const Bandeja = () => {
   const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [errorFetch, setErrorFetch] = useState("");
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(25);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
   const [sortModel, setSortModel] = useState([{ field: "fechaAsignacion", sort: "desc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
@@ -84,7 +83,7 @@ const Bandeja = () => {
   const [refreshKey, setRefreshKey] = useState(0);
 
   // --- selección / carrito ---
-  const [selectionModel, setSelectionModel] = useState(
+  const [rowSelectionModel, setRowSelectionModel] = useState(
     () => loadFromLocalStorage(BASE_KEY, "selected", [])
   );
   const [cartItems, setCartItems] = useState(
@@ -140,8 +139,8 @@ const Bandeja = () => {
 
   /* ---------- persistencia LS ---------- */
   useEffect(() => {
-    saveInLocalStorage(BASE_KEY, "selected", selectionModel);
-  }, [selectionModel]);
+    saveInLocalStorage(BASE_KEY, "selected", rowSelectionModel);
+  }, [rowSelectionModel]);
 
   useEffect(() => {
     saveInLocalStorage(BASE_KEY, "cart", cartItems);
@@ -159,8 +158,8 @@ const Bandeja = () => {
     try {
       const bandejaData = await fetchAsignados(
         personaJuzgadoSelected || undefined,
-        page,
-        pageSize,
+        paginationModel.page,
+        paginationModel.pageSize,
         sortParam,
         debouncedQ,
         tipoEntrada
@@ -172,7 +171,7 @@ const Bandeja = () => {
 
       if (regex.test(debouncedQ) && bandejaData.content.length === 1) {
         const autoItem = bandejaData.content[0];
-        setSelectionModel([autoItem.movimientoId]);
+        setRowSelectionModel([autoItem.movimientoId]);
         setCartItems((prev) =>
           prev.some((cartItem) => cartItem.movimientoId === autoItem.movimientoId)
             ? prev
@@ -186,7 +185,7 @@ const Bandeja = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, sortModel, debouncedQ, personaJuzgadoSelected, tipoEntrada, refreshKey]);
+  }, [paginationModel, sortModel, debouncedQ, personaJuzgadoSelected, tipoEntrada, refreshKey]);
 
   useEffect(() => {
     loadList();
@@ -219,7 +218,7 @@ const Bandeja = () => {
   /* ---------- refresh ---------- */
   const handleRefresh = useCallback((nuevoTipoEntrada) => {
     setQ("");
-    setPage(0);
+    setPaginationModel((prev) => ({ ...prev, page: 0 }));
     if (nuevoTipoEntrada !== undefined) setTipoEntrada(nuevoTipoEntrada);
     setRefreshKey((k) => k + 1);
   }, []);
@@ -227,9 +226,9 @@ const Bandeja = () => {
   /* ---------- selección ↔ carrito ---------- */
   const handleSelectionChange = useCallback(
     (newModel) => {
-      const added = newModel.filter((id) => !selectionModel.includes(id));
-      const removed = selectionModel.filter((id) => !newModel.includes(id));
-      setSelectionModel(newModel);
+      const added = newModel.filter((id) => !rowSelectionModel.includes(id));
+      const removed = rowSelectionModel.filter((id) => !newModel.includes(id));
+      setRowSelectionModel(newModel);
       setCartItems((prev) => {
         const updated = prev.filter((cartItem) => !removed.includes(cartItem.movimientoId));
         const toAdd = rows.filter(
@@ -240,12 +239,12 @@ const Bandeja = () => {
         return [...updated, ...toAdd];
       });
     },
-    [selectionModel, rows]
+    [rowSelectionModel, rows]
   );
 
   const handleRemoveFromCart = (movimientoId) => {
     setCartItems((prev) => prev.filter((cartItem) => cartItem.movimientoId !== movimientoId));
-    setSelectionModel((prev) => prev.filter((id) => id !== movimientoId));
+    setRowSelectionModel((prev) => prev.filter((id) => id !== movimientoId));
   };
 
   /* ---------- modales ---------- */
@@ -547,10 +546,8 @@ const Bandeja = () => {
         rows={rows}
         rowCount={rowCount}
         loading={loading}
-        page={page}
-        setPage={setPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        paginationModel={paginationModel}
+        onPaginationModelChange={setPaginationModel}
         sortModel={sortModel}
         setSortModel={setSortModel}
         filterModel={filterModel}
@@ -560,8 +557,8 @@ const Bandeja = () => {
         actionsTopBar={actionsTopBar}
         getRowId={(row) => row.movimientoId}
         enableRowSelection
-        selectionModel={selectionModel}
-        setSelectionModel={handleSelectionChange}
+        rowSelectionModel={rowSelectionModel}
+        onRowSelectionModelChange={handleSelectionChange}
         isRowSelectable={(params) =>
           params.row.estatus !== "Turnado" && personaJuzgadoSelected === ""
         }

@@ -20,7 +20,7 @@ const NotificacionesSala = () => {
 
   const {
     rows, rowCount, loading, errorFetch,
-    page, setPage, pageSize, setPageSize,
+    paginationModel, onPaginationModelChange,
     sortModel, setSortModel,
     filterModel, setFilterModel,
     q, setQ,
@@ -54,7 +54,7 @@ const NotificacionesSala = () => {
       flex: 1,
       type: "dateTime",
       filterOperators: fechaHoraOperators,
-      valueGetter: (params) => params.value,
+      valueGetter: (value) => value ? new Date(value) : null,
       renderCell: (params) => formatDate(params.row.fechaEnvio, "No disponible"),
     },
     {
@@ -63,7 +63,7 @@ const NotificacionesSala = () => {
       flex: 1,
       type: "dateTime",
       filterOperators: fechaHoraOperators,
-      valueGetter: (params) => params.value,
+      valueGetter: (value) => value ? new Date(value) : null,
       renderCell: (params) => formatDate(params.row.fechaTermino, "No disponible"),
     },
     {
@@ -106,10 +106,8 @@ const NotificacionesSala = () => {
         rowCount={rowCount}
         loading={loading}
         errorFetch={errorFetch}
-        page={page}
-        setPage={setPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
         sortModel={sortModel}
         setSortModel={setSortModel}
         filterModel={filterModel}

@@ -19,8 +19,7 @@ const BandejaAudienciasGenerales = () => {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage,
-        pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -44,6 +43,7 @@ const BandejaAudienciasGenerales = () => {
             type: "dateTime",
             filterable: true,
             filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
+            valueGetter: (value) => value ? new Date(value) : null,
             renderCell: (params) => (params.value ? new Date(params.value).toLocaleString() : null),
         },
         {
@@ -91,10 +91,8 @@ const BandejaAudienciasGenerales = () => {
                 rows={rows}
                 rowCount={rowCount}
                 loading={loading}
-                page={page}
-                setPage={setPage}
-                pageSize={pageSize}
-                setPageSize={setPageSize}
+                paginationModel={paginationModel}
+                onPaginationModelChange={onPaginationModelChange}
                 sortModel={sortModel}
                 setSortModel={setSortModel}
                 filterModel={filterModel}

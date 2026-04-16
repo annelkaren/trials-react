@@ -17,10 +17,8 @@ import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operat
 const TableBandejaOficios = ({
   rows,
   rowCount,
-  page,
-  setPage,
-  pageSize,
-  setPageSize,
+  paginationModel,
+  onPaginationModelChange,
   onRefresh,
   loading,
   errorFetch,
@@ -104,6 +102,7 @@ const TableBandejaOficios = ({
         flex: 1,
         type: 'dateTime',
         filterOperators: fechaOperators,
+        valueGetter: (value) => value ? new Date(value) : null,
         renderCell: (params) => params.value ? new Date(params.value).toLocaleString() : ''
       },
       {
@@ -112,6 +111,7 @@ const TableBandejaOficios = ({
         flex: 1,
         type: 'dateTime',
         filterOperators: fechaOperators,
+        valueGetter: (value) => value ? new Date(value) : null,
         renderCell: (params) => params.value ? new Date(params.value).toLocaleString() : ''
       },
       {
@@ -178,10 +178,8 @@ const TableBandejaOficios = ({
       loading={loading}
       errorFetch={errorFetch}
       getRowId={(row) => row.docId}
-      page={page}
-      setPage={setPage}
-      pageSize={pageSize}
-      setPageSize={setPageSize}
+      paginationModel={paginationModel}
+      onPaginationModelChange={onPaginationModelChange}
       sortModel={sortModel}
       setSortModel={setSortModel}
       filterModel={filterModel}

@@ -30,7 +30,7 @@ const RecepcionList = () => {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -187,10 +187,8 @@ const RecepcionList = () => {
                     rowCount={rowCount}
                     loading={loading}
                     getRowId={(row) => row.id}
-                    page={page}
-                    setPage={setPage}
-                    pageSize={pageSize}
-                    setPageSize={setPageSize}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={onPaginationModelChange}
                     sortModel={sortModel}
                     setSortModel={setSortModel}
                     filterModel={filterModel}

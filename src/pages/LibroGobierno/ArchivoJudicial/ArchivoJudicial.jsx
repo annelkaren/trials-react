@@ -38,9 +38,7 @@ const ArchivoJudicial = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // paginación v5
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(25);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
 
   // orden v5
   const [sortModel, setSortModel] = useState([{ field: 'id', sort: 'desc' }]);
@@ -354,10 +352,8 @@ const ArchivoJudicial = () => {
         rowCount={rowCount}
         loading={loading}
         getRowId={(row) => row.idCarpeta}
-        page={page}
-        setPage={setPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        paginationModel={paginationModel}
+        onPaginationModelChange={setPaginationModel}
         sortModel={sortModel}
         setSortModel={setSortModel}
         filterModel={filterModel}

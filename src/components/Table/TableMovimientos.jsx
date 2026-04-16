@@ -30,8 +30,8 @@ function withResponsiveWidths(columns) {
 function normalizeFilterModel(model) {
   const normalizedItems = (model?.items || []).map((item) => ({
     id: item?.id,
-    columnField: item?.columnField,
-    operatorValue: item?.operatorValue,
+    field: item?.field,
+    operator: item?.operator,
     value: item?.value ?? "",
   }));
 
@@ -49,16 +49,16 @@ const TableMovimientos = ({
   rowCount,
   loading,
   getRowId,
-  page, setPage,
-  pageSize, setPageSize,
+  paginationModel,
+  onPaginationModelChange,
   sortModel, setSortModel,
   filterModel, setFilterModel,
   errorFetch,
   columns,
   actionsTopBar = [],
   enableRowSelection = false,
-  selectionModel,
-  setSelectionModel,
+  rowSelectionModel,
+  onRowSelectionModelChange,
   onRowClick,
   typeCursor = "default",
   clientSide = false,
@@ -103,23 +103,17 @@ const TableMovimientos = ({
       console.warn("TableMovimientos: para buscador consistente, envia ambos `q` y `setQ`, o ninguno.");
     }
 
-    if (enableRowSelection && (typeof setSelectionModel !== "function" || !Array.isArray(selectionModel))) {
-      console.warn("TableMovimientos: con `enableRowSelection`, envia `selectionModel` (array) y `setSelectionModel` (funcion).");
+    if (enableRowSelection && (typeof onRowSelectionModelChange !== "function" || !Array.isArray(rowSelectionModel))) {
+      console.warn("TableMovimientos: con `enableRowSelection`, envia `rowSelectionModel` (array) y `onRowSelectionModelChange` (funcion).");
     }
   }
-
-  const handlePageChange = (newPage) => {
-    if (typeof setPage === "function") setPage(newPage);
-  };
-
-  const handlePageSizeChange = (newSize) => {
-    if (typeof setPageSize === "function") setPageSize(newSize);
-  };
 
   const handleSortModelChange = (model) => {
     if (typeof setSortModel === "function") {
       setSortModel(model);
-      if (typeof setPage === "function") setPage(0);
+      if (typeof onPaginationModelChange === "function") {
+        onPaginationModelChange({ ...paginationModel, page: 0 });
+      }
     }
   };
 
@@ -130,13 +124,9 @@ const TableMovimientos = ({
       if (JSON.stringify(prevNormalized) === JSON.stringify(nextNormalized)) return;
 
       setFilterModel(model);
-      if (typeof setPage === "function") setPage(0);
-    }
-  };
-
-  const handleSelectionChange = (newModel) => {
-    if (enableRowSelection && typeof setSelectionModel === "function") {
-      setSelectionModel(newModel);
+      if (typeof onPaginationModelChange === "function") {
+        onPaginationModelChange({ ...paginationModel, page: 0 });
+      }
     }
   };
 
@@ -156,60 +146,27 @@ const TableMovimientos = ({
           paginationMode={clientSide ? "client" : "server"}
           sortingMode={clientSide ? "client" : "server"}
           filterMode={clientSide ? "client" : "server"}
-          {...(!clientSide && {
-            page,
-            onPageChange: handlePageChange,
-            pageSize,
-            onPageSizeChange: handlePageSizeChange,
-          })}
-          rowsPerPageOptions={[5, 10, 20, 25, 50]}
+          paginationModel={paginationModel ?? { page: 0, pageSize: 25 }}
+          onPaginationModelChange={onPaginationModelChange}
+          pageSizeOptions={[5, 10, 20, 25, 50]}
           isRowSelectable={isRowSelectable}
           sortModel={sortModel}
           onSortModelChange={handleSortModelChange}
           filterModel={filterModel}
           onFilterModelChange={handleFilterModelChange}
           checkboxSelection={enableRowSelection}
-          disableSelectionOnClick={enableRowSelection}
-          selectionModel={enableRowSelection ? selectionModel : []}
-          onSelectionModelChange={enableRowSelection ? handleSelectionChange : undefined}
+          disableRowSelectionOnClick={enableRowSelection}
+          rowSelectionModel={enableRowSelection ? (rowSelectionModel ?? []) : []}
+          onRowSelectionModelChange={enableRowSelection ? onRowSelectionModelChange : undefined}
           onRowClick={(params) => {
             if (onRowClick) onRowClick(params);
           }}
           sx={{
             borderRadius: 2,
             border: "none",
-            "& .MuiDataGrid-columnHeaders": {
-              fontWeight: 700,
-              borderTopLeftRadius: 10,
-              borderTopRightRadius: 10,
-            },
-            "& .MuiDataGrid-iconSeparator": { display: "none" },
-            "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
-              borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
-            },
+            overflow: "hidden",
             "& .MuiDataGrid-row": {
               cursor: typeCursor,
-            },
-            "& .MuiButtonBase-root": {
-              color: "inherit",
-            },
-            "& .MuiCheckbox-root": {
-              color: (theme) => theme.palette.text.secondary,
-            },
-            "& .MuiCheckbox-root.Mui-checked": {
-              color: "primary.main",
-            },
-            "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root": {
-              color: "inherit",
-            },
-            "& .MuiDataGrid-columnHeaderCheckbox .MuiCheckbox-root.Mui-checked": {
-              color: "primary.main",
-            },
-            "& .MuiTablePagination-root": {
-              color: "inherit",
-            },
-            "& .MuiIconButton-root": {
-              color: "inherit",
             },
           }}
           rowHeight={72}

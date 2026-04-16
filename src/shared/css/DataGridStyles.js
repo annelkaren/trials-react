@@ -6,6 +6,8 @@ export const dataGridStyles = {
     border: 0,
     width: '100%',
     minWidth: 750,
+    borderRadius: 2,
+    overflow: 'hidden',
     '& .MuiDataGrid-main': {
       width: '100%',
       overflow: 'hidden',
@@ -15,18 +17,17 @@ export const dataGridStyles = {
     },
   },
   columnHeaders: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#fafafa',
     fontWeight: 'bold',
     fontSize: '0.875rem',
-    borderBottom: '1px solid rgba(224, 224, 224, 1)',
+    borderRadius: '10px 10px 0 0',
     '& .MuiDataGrid-columnHeaderTitle': {
       fontWeight: 'bold',
     },
   },
   cells: {
-    borderBottom: '1px solid rgba(224, 224, 224, 1)',
     fontSize: '0.875rem',
-    padding: '8px 16px',
+    padding: '12px 16px',
     display: 'flex',
     alignItems: 'center',
     whiteSpace: 'normal !important',
@@ -35,42 +36,29 @@ export const dataGridStyles = {
   },
   rows: {
     '&:nth-of-type(odd)': {
-      backgroundColor: 'rgba(0, 0, 0, 0.04)',
+      backgroundColor: 'rgba(0, 0, 0, 0.02)',
     },
     '&:hover': {
-      backgroundColor: 'rgba(0, 0, 0, 0.08)',
+      backgroundColor: 'rgba(0, 0, 0, 0.04)',
     },
     '&.Mui-selected': {
-      backgroundColor: 'rgba(25, 118, 210, 0.16)',
+      backgroundColor: 'rgba(25, 118, 210, 0.12)',
       '&:hover': {
-        backgroundColor: 'rgba(25, 118, 210, 0.24)',
+        backgroundColor: 'rgba(25, 118, 210, 0.2)',
       },
     },
   },
   icons: {
-    '& .MuiDataGrid-iconButtonContainer': {
-      '& .MuiSvgIcon-root': {
-        color: 'white',
-        '&:hover': {
-          color: 'rgba(255, 255, 255, 0.8)',
-        },
+    '& .MuiIconButton-root': {
+      color: 'inherit',
+      padding: '6px',
+      '&:hover': {
+        backgroundColor: 'rgba(0, 0, 0, 0.04)',
       },
     },
-    '& .MuiDataGrid-menuIcon': {
-      '& .MuiSvgIcon-root': {
-        color: 'white',
-        '&:hover': {
-          color: 'rgba(255, 255, 255, 0.8)',
-        },
-      },
-    },
-    '& .MuiDataGrid-sortIcon': {
-      color: 'white',
-    },
-    '& .MuiDataGrid-columnHeader--sorted': {
-      '& .MuiSvgIcon-root': {
-        color: 'white',
-      },
+    '& .MuiSvgIcon-root': {
+      color: 'inherit',
+      flexShrink: 0,
     },
   },
 };

@@ -18,8 +18,7 @@ const LibroGobierno = () => {
   const [rowCount, setRowCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(25);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
   const [sortModel, setSortModel] = useState([{ field: "fechaHora", sort: "desc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
@@ -33,7 +32,7 @@ const LibroGobierno = () => {
       flex: 1,
       type: "dateTime",
       filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
-      valueGetter: (params) => params.value,
+      valueGetter: (value) => value ? new Date(value) : null,
       renderCell: (params) => (params.value ? new Date(params.value).toLocaleString() : null),
     },
     { field: "tipoJuicio", headerName: "Descripción", flex: 1 },
@@ -52,8 +51,8 @@ const LibroGobierno = () => {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
 
       const { rows: fetchedRows, total } = await fetchLibroGobierno({
-        page,
-        pageSize,
+        page: paginationModel.page,
+        pageSize: paginationModel.pageSize,
         sortModel,
         filters: {
           key: debouncedQ || undefined,
@@ -69,15 +68,14 @@ const LibroGobierno = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
+  }, [paginationModel, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
   const refreshData = () => {
-    setPage(0);
-    loadData();
+    setPaginationModel((prev) => ({ ...prev, page: 0 }));
   };
 
   const verExpediente = (expediente) => {
@@ -116,10 +114,8 @@ const LibroGobierno = () => {
         rowCount={rowCount}
         loading={loading}
         getRowId={(row) => row.id}
-        page={page}
-        setPage={setPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        paginationModel={paginationModel}
+        onPaginationModelChange={setPaginationModel}
         sortModel={sortModel}
         setSortModel={setSortModel}
         filterModel={filterModel}

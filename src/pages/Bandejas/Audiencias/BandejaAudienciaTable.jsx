@@ -94,10 +94,10 @@ const BandejaAudienciaTable = ({
     bandejas,
     pageable,
     onDelete,
+    paginationModel,
+    onPaginationModelChange,
     page,
     setPage,
-    pageSize,
-    setPageSize,
     rowsPerPage,
     setRowsPerPage,
     sortModel,
@@ -181,10 +181,8 @@ const BandejaAudienciaTable = ({
                     rowCount={rowCount}
                     loading={loading}
                     getRowId={(row) => row.id}
-                    page={page}
-                    setPage={setPage}
-                    pageSize={pageSize}
-                    setPageSize={setPageSize}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={onPaginationModelChange}
                     sortModel={sortModel}
                     setSortModel={setSortModel}
                     filterModel={filterModel}

@@ -13,7 +13,7 @@ import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 export default function Concepto() {
     const { rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -147,10 +147,8 @@ export default function Concepto() {
                 rows={rows}
                 rowCount={rowCount}
                 loading={loading}
-                page={page}
-                setPage={setPage}
-                pageSize={pageSize}
-                setPageSize={setPageSize}
+                paginationModel={paginationModel}
+                onPaginationModelChange={onPaginationModelChange}
                 sortModel={sortModel}
                 setSortModel={setSortModel}
                 filterModel={filterModel}

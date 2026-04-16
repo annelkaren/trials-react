@@ -14,7 +14,7 @@ import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const Bloque = () => {
   const { rows, rowCount, loading, errorFetch,
-    page, setPage, pageSize, setPageSize,
+    paginationModel, onPaginationModelChange,
     sortModel, setSortModel,
     filterModel, setFilterModel,
     q, setQ,
@@ -134,10 +134,8 @@ const Bloque = () => {
         rows={rows}
         rowCount={rowCount}
         loading={loading}
-        page={page}
-        setPage={setPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
         sortModel={sortModel}
         setSortModel={setSortModel}
         filterModel={filterModel}

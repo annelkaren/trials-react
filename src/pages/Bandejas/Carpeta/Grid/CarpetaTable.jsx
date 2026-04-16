@@ -17,7 +17,7 @@ const CarpetaTable = () => {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -60,6 +60,7 @@ const CarpetaTable = () => {
             flex: 1,
             type: "dateTime",
             filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
+            valueGetter: (value) => value ? new Date(value) : null,
             renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
         },
         {
@@ -91,10 +92,8 @@ const CarpetaTable = () => {
             rowCount={rowCount}
             loading={loading}
             getRowId={(row) => row.movimientoId}
-            page={page}
-            setPage={setPage}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
+            paginationModel={paginationModel}
+            onPaginationModelChange={onPaginationModelChange}
             sortModel={sortModel}
             setSortModel={setSortModel}
             filterModel={filterModel}

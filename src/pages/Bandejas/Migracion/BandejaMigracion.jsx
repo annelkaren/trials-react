@@ -40,7 +40,7 @@ export default function BandejaMigracion() {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -182,10 +182,8 @@ export default function BandejaMigracion() {
             loading={loading}
             errorFetch={errorFetch}
             getRowId={(row) => row.id}
-            page={page}
-            setPage={setPage}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
+            paginationModel={paginationModel}
+            onPaginationModelChange={onPaginationModelChange}
             sortModel={sortModel}
             setSortModel={setSortModel}
             filterModel={filterModel}

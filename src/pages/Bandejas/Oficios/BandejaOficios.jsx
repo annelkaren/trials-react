@@ -7,7 +7,7 @@ import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const Bandeja = () => {
   const { rows, rowCount, loading, errorFetch,
-    page, setPage, pageSize, setPageSize,
+    paginationModel, onPaginationModelChange,
     sortModel, setSortModel,
     filterModel, setFilterModel,
     q, setQ,
@@ -37,10 +37,8 @@ const Bandeja = () => {
       <TableBandejaOficios
         rows={rows}
         rowCount={rowCount}
-        page={page}
-        setPage={setPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
         onRefresh={handleRefresh}
         loading={loading}
         errorFetch={errorFetch}

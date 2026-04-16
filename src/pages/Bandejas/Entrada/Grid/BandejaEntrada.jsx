@@ -31,7 +31,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -148,6 +148,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             type: "dateTime",
             filterable: true,
             filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
+            valueGetter: (value) => value ? new Date(value) : null,
             renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
         },
     ]), []);
@@ -160,7 +161,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         minWidth: 160,
         flex: 1,
         renderCell: (params) => (
-            <Stack direction="row">
+            <Stack direction="row" alignItems="center" spacing={0} sx={{ height: '100%', width: '100%' }}>
                 {hasRole("DIGITALIZADOR,OFICIAL_MAYOR_OFICIALIA") && (
                     <Tooltip title="Digitalización">
                         {(!params.row.hasFile || params.row.estatus === "DEVUELTO_A_OFICIALIA") && (
@@ -295,10 +296,8 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     rowCount={rowCount}
                     loading={loading}
                     getRowId={(row) => row.movimientoId}
-                    page={page}
-                    setPage={setPage}
-                    pageSize={pageSize}
-                    setPageSize={setPageSize}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={onPaginationModelChange}
                     sortModel={sortModel}
                     setSortModel={setSortModel}
                     filterModel={filterModel}

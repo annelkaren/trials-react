@@ -221,8 +221,8 @@ const ImpresionDocumentos = () => {
           clientSide
           loading={loading}
           enableRowSelection
-          selectionModel={selected}
-          setSelectionModel={setSelected}
+          rowSelectionModel={selected}
+          onRowSelectionModelChange={setSelected}
           isRowSelectable={(params) => isSelectable(params.row)}
           actionsTopBar={[]}
         />

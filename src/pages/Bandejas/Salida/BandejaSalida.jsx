@@ -22,15 +22,14 @@ const BandejaSalida = () => {
   const [errorFetch, setErrorFetch] = useState(null);
 
   // ---- Parámetros de la tabla (server-side)
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(25);
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
   const [sortModel, setSortModel] = useState([{ field: "fechaRegistro", sort: "desc" }]);
   const [filterModel, setFilterModel] = useState({ items: [] });
   const [q, setQ] = useState("");
   const debouncedQ = useDebounce(q, 500);
 
   // ---- Selección & carrito
-  const [selectionModel, setSelectionModel] = useState([]); // [movimientoId]
+  const [rowSelectionModel, setRowSelectionModel] = useState([]); // [movimientoId]
   const [cartItems, setCartItems] = useState([]); // objetos completos seleccionados
 
   // ---- Estados requeridos por Header/Carrito/Modal 
@@ -53,8 +52,8 @@ const BandejaSalida = () => {
     try {
       const serverFiltersFromGrid = buildServerFiltersFromGrid(filterModel, gridFilterMapping);
       const { rows: fetchedRows, total } = await fetchBandejaSalidaConFiltros({
-        page,
-        pageSize,
+        page: paginationModel.page,
+        pageSize: paginationModel.pageSize,
         sortModel,
         filters: {
           key: debouncedQ || undefined,
@@ -69,16 +68,15 @@ const BandejaSalida = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, pageSize, sortModel, filterModel, debouncedQ, gridFilterMapping]);
+  }, [paginationModel, sortModel, filterModel, debouncedQ, gridFilterMapping]);
 
   useEffect(() => {
     loadList();
   }, [loadList]);
 
   const handleRefresh = useCallback(() => {
-    setPage(0);
-    loadList();
-  }, [loadList]);
+    setPaginationModel((prev) => ({ ...prev, page: 0 }));
+  }, []);
 
   // ocultar en tabla lo que está en carrito
   const cartIdSet = useMemo(() => new Set(cartItems.map(item => item.movimientoId)), [cartItems]);
@@ -90,7 +88,7 @@ const BandejaSalida = () => {
   // ---- Carrito: agregar seleccionados desde la tabla (se ocultan al instante)
   const handleAddSelectedToCart = useCallback(() => {
     if (!selectionModel?.length) return;
-    const selected = visibleRows.filter((row) => selectionModel.includes(row.movimientoId));
+    const selected = visibleRows.filter((row) => rowSelectionModel.includes(row.movimientoId));
     const newOnes = selected.filter(
       (item) => !cartItems.some((cartItem) => cartItem.movimientoId === item.movimientoId)
     );
@@ -98,8 +96,8 @@ const BandejaSalida = () => {
       setCartItems((prev) => [...prev, ...newOnes]);
       showSnackbar(`${newOnes.length} registros agregado(s) al carrito`, "success");
     }
-    setSelectionModel([]);
-  }, [visibleRows, selectionModel, cartItems, showSnackbar]);
+    setRowSelectionModel([]);
+  }, [visibleRows, rowSelectionModel, cartItems, showSnackbar]);
 
   // ---- Carrito: agregar por fila individual
   const handleAddSingleToCart = useCallback(
@@ -188,23 +186,21 @@ const BandejaSalida = () => {
         error={errorFetch}
 
         // server-side params
-        page={page}
-        pageSize={pageSize}
+        paginationModel={paginationModel}
         sortModel={sortModel}
         filterModel={filterModel}
         q={q}
 
         // handlers para cambiar params
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        onPaginationModelChange={setPaginationModel}
         onSortModelChange={setSortModel}
         onFilterModelChange={setFilterModel}
         onSearchChange={setQ}
         onRefresh={handleRefresh}
 
         // selección & acciones de carrito controladas por el padre
-        selectionModel={selectionModel}
-        onSelectionModelChange={setSelectionModel}
+        rowSelectionModel={rowSelectionModel}
+        onRowSelectionModelChange={setRowSelectionModel}
         onAddSelectedToCart={handleAddSelectedToCart}
         onAddSingleToCart={handleAddSingleToCart}
       />

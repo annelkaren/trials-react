@@ -219,6 +219,7 @@ export const ThemeModeProvider = ({ children }) => {
             styleOverrides: {
               root: {
                 border: 'none',
+                // Filas alternas
                 '& .MuiDataGrid-row': {
                   '&:nth-of-type(odd)': {
                     backgroundColor: mode === 'light' ? '#FAFAFC' : '#252525',
@@ -227,17 +228,42 @@ export const ThemeModeProvider = ({ children }) => {
                     backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
                   },
                 },
-                '& .MuiDataGrid-columnHeaders': {
+                // v7: el fondo del header se aplica al [role=row] dentro de container--top
+                '& .MuiDataGrid-container--top [role=row]': {
                   backgroundColor: mode === 'light' ? '#3E4068' : '#CDA052',
+                  color: '#fff',
+                },
+                // Texto e iconos del header en blanco
+                '& .MuiDataGrid-columnHeader': {
                   color: '#fff',
                 },
                 '& .MuiDataGrid-columnHeaderTitle': {
                   fontWeight: 'bold',
+                  color: '#fff',
                 },
+                '& .MuiDataGrid-sortIcon': {
+                  color: '#fff',
+                },
+                '& .MuiDataGrid-menuIconButton': {
+                  color: '#fff',
+                },
+                '& .MuiDataGrid-iconButtonContainer .MuiIconButton-root': {
+                  color: '#fff',
+                },
+                '& .MuiDataGrid-iconSeparator': {
+                  display: 'none',
+                },
+                // Celdas: forzar flex para que renderCell alinee correctamente
+                // v7 usa lineHeight por defecto, lo que rompe renderCell con componentes
+                '& .MuiDataGrid-cell': {
+                  display: 'flex !important',
+                  alignItems: 'center !important',
+                  lineHeight: 'normal !important',
+                },
+                // Footer
                 '& .MuiDataGrid-footerContainer': {
                   backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
                   color: mode === 'light' ? '#374151' : '#fff',
-
                 },
               },
             },

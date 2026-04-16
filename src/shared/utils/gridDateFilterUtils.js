@@ -33,7 +33,7 @@ function toDateTimeBoundary(value, boundary) {
 
 export function buildDateRangeFromGridItem(item, options = {}) {
   const value = item?.value;
-  const operatorValue = item?.operatorValue;
+  const operatorValue = item?.operator ?? item?.operatorValue; // v7: operator, v5 legacy: operatorValue
   const {
     serializeFrom = defaultSerialize,
     serializeTo = defaultSerialize,
