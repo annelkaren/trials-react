@@ -10,6 +10,7 @@
 
 # production
 /build
+/dist
 
 # misc
 /.env.local
@@ -35,3 +36,4 @@ Thumbs.db
 
 Dockerfile.*
 .env.production
+

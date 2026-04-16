@@ -174,7 +174,7 @@ const RecepcionList = () => {
 
     return (
         <>
-            <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
+            <Box mb={2}>
                 <IndicadoresComponent ref={indicadoresRef} isRecepcion={true} />
             </Box>
             <Box>
