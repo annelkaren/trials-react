@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import {
-  Button, Typography, Grid2, Card,
+  Button, Typography, Grid, Card,
   CardContent, Tooltip, Radio, RadioGroup, FormControlLabel,
   FormControl, InputLabel, Select, MenuItem, TextField
 } from "@mui/material";
@@ -103,17 +103,17 @@ const ModalCrearActa = ({
         </>
       }
     >
-      <Grid2 container spacing={2}>
-        <Grid2 size={{ xs: 12 }}>
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12 }}>
           <Typography variant="body1" sx={{ fontWeight: "bold" }}>
             Parte: {item?.parte || "N/A"}
           </Typography>
           <Typography variant="body1">
             Nombre: {item?.nombrePersonaNotificado || "N/A"}
           </Typography>
-        </Grid2>
+        </Grid>
 
-        <Grid2 size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
           <Typography variant="body1" sx={{ fontWeight: "bold", mb: 1 }}>
             Estatus
           </Typography>
@@ -123,11 +123,11 @@ const ModalCrearActa = ({
               <FormControlLabel value="NO_NOTIFICACION" control={<Radio />} label="No notificado" />
             </RadioGroup>
           </FormControl>
-        </Grid2>
+        </Grid>
 
         {notificationStatus === "NO_NOTIFICACION" && (
           <>
-            <Grid2 size={{ xs: 12 }}>
+            <Grid size={{ xs: 12 }}>
               <FormControl fullWidth>
                 <InputLabel id="razon-label">Razón</InputLabel>
                 <Select
@@ -142,8 +142,8 @@ const ModalCrearActa = ({
                   ))}
                 </Select>
               </FormControl>
-            </Grid2>
-            <Grid2 size={{ xs: 12 }}>
+            </Grid>
+            <Grid size={{ xs: 12 }}>
               <TextField
                 fullWidth
                 label="Nota (opcional)"
@@ -152,11 +152,11 @@ const ModalCrearActa = ({
                 multiline
                 rows={3}
               />
-            </Grid2>
+            </Grid>
           </>
         )}
 
-        <Grid2 size={{ xs: 12 }} sx={{ mt: 2 }}>
+        <Grid size={{ xs: 12 }} sx={{ mt: 2 }}>
           <Button className="button-save" component="label" startIcon={<CloudUploadIcon />}>
             Adjuntar acta
             <input
@@ -167,7 +167,7 @@ const ModalCrearActa = ({
               ref={fileInputRef}
             />
           </Button>
-        </Grid2>
+        </Grid>
 
         {file && (
           <Card sx={{ mt: 2, position: "relative" }}>
@@ -190,7 +190,7 @@ const ModalCrearActa = ({
             </CardContent>
           </Card>
         )}
-      </Grid2>
+      </Grid>
 
       <ConfirmationDialog
         open={dialogOpen}

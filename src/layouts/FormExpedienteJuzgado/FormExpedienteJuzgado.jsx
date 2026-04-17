@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FormControl, Grid2, Button, TextField, Autocomplete, Box, Typography, Divider } from '@mui/material';
+import { FormControl, Grid, Button, TextField, Autocomplete, Box, Typography, Divider } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { fetchJuzgadosAutocomplete } from '@/shared/services/JuzgadosService';
 import { fetchJuzgadoActual } from '@/shared/services/JuzgadosService';
@@ -96,8 +96,8 @@ const FormExpedienteJuzgado = ({
           Búsqueda de Expediente
         </Typography>
         <Divider sx={{ mb: 3 }} />
-        <Grid2 container spacing={2}>
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined">
               <TextField
                 name="expediente"
@@ -111,9 +111,9 @@ const FormExpedienteJuzgado = ({
                 disabled={isDisabled}
               />
             </FormControl>
-          </Grid2>
+          </Grid>
 
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined">
               <TextField
                 name="year"
@@ -131,9 +131,9 @@ const FormExpedienteJuzgado = ({
                 disabled={isDisabled}
               />
             </FormControl>
-          </Grid2>
+          </Grid>
 
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             {showJuzgado && (
               <Autocomplete
                 options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
@@ -153,10 +153,10 @@ const FormExpedienteJuzgado = ({
                 )}
               />
             )}
-          </Grid2>
+          </Grid>
           {!isDisabled && (
-            <Grid2 container spacing={2} sx={{ mt: 2, ml: 0, mb: 1 }} >
-              <Grid2 size={{ xs: 12 }}>
+            <Grid container spacing={2} sx={{ mt: 2, ml: 0, mb: 1 }} >
+              <Grid size={{ xs: 12 }}>
                 <Button
                   className='button-validation'
                   variant="contained"
@@ -165,10 +165,10 @@ const FormExpedienteJuzgado = ({
                 >
                   Validar
                 </Button>
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
           )}
-        </Grid2>
+        </Grid>
       </Box>
 
     </form>

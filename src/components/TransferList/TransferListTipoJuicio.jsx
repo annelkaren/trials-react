@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Grid2 } from '@mui/material';
+import { Grid } from '@mui/material';
 import List from '@mui/material/List';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -152,14 +152,14 @@ function TransferListDefault(properties) {
   );
 
   return (
-    <Grid2
+    <Grid
       container
       spacing={2}
       sx={{ justifyContent: 'center', alignItems: 'center', marginTop: 2 }}
     >
-      <Grid2>{customList('Agregar tipo de juicio', left)}</Grid2>
-      <Grid2>
-        <Grid2 container direction="column" sx={{ alignItems: 'center' }}>
+      <Grid>{customList('Agregar tipo de juicio', left)}</Grid>
+      <Grid>
+        <Grid container direction="column" sx={{ alignItems: 'center' }}>
           <Button
             sx={{ my: 0.5 }}
             variant="outlined"
@@ -180,10 +180,10 @@ function TransferListDefault(properties) {
           >
             &lt;
           </Button>
-        </Grid2>
-      </Grid2>
-      <Grid2>{customList('Tipo de juicios asignados', right)}</Grid2>
-    </Grid2>
+        </Grid>
+      </Grid>
+      <Grid>{customList('Tipo de juicios asignados', right)}</Grid>
+    </Grid>
   );
 }
 
@@ -226,8 +226,8 @@ function TransferListTableCounters(properties) {
 
   return (
     <Box sx={{ mt: 1 }}>
-      <Grid2 container spacing={2} alignItems="center">
-        <Grid2 size={{ xs: 12, md: 8 }}>
+      <Grid container spacing={2} alignItems="center">
+        <Grid size={{ xs: 12, md: 8 }}>
           <FormControl fullWidth size="small">
             <InputLabel id="tipo-juicio-selector">Tipo de juicio</InputLabel>
             <Select
@@ -243,13 +243,13 @@ function TransferListTableCounters(properties) {
               ))}
             </Select>
           </FormControl>
-        </Grid2>
-        <Grid2 size={{ xs: 12, md: 4 }}>
+        </Grid>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Button fullWidth variant="outlined" onClick={handleAdd} disabled={!tipoJuicioIdToAdd}>
             Agregar tipo de juicio
           </Button>
-        </Grid2>
-      </Grid2>
+        </Grid>
+      </Grid>
 
       <TableContainer component={Paper} sx={{ mt: 2 }}>
         <Table size="small">

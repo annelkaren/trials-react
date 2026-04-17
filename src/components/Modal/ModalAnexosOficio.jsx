@@ -1,6 +1,6 @@
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import { Button, Card, CardContent, Grid2, Typography } from '@mui/material';
+import { Button, Card, CardContent, Grid, Typography } from '@mui/material';
 import { useRef, useState } from 'react';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import { downloadPdf } from '@/shared/Util';
@@ -62,19 +62,19 @@ const ModalAnexosOficio = ({ isOpen, handleClose, handleSaveAnexosOficio }) => {
                 </>
             }
         >
-            <Grid2 container spacing={2} sx={{ mb: 2 }}>
-                <Grid2 size={{ xs: 12, sm: 6 }}>
+            <Grid container spacing={2} sx={{ mb: 2 }}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                     <Button component="label" className="button-save" startIcon={<CloudUploadIcon />} fullWidth>
                         Seleccionar PDF(s)
                         <input accept="application/pdf" type="file" hidden multiple ref={inputRef} onChange={handleUpload} />
                     </Button>
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
 
             {files.length > 0 && (
-                <Grid2 container spacing={2}>
+                <Grid container spacing={2}>
                     {files.map((file, index) => (
-                        <Grid2 size={{ xs: 12, sm: 4 }} key={`${file.name}-${index}`}>
+                        <Grid size={{ xs: 12, sm: 4 }} key={`${file.name}-${index}`}>
                             <Card sx={{ maxWidth: 180, position: 'relative', margin: '0 auto' }}>
                                 <Typography
                                     variant="body2"
@@ -96,9 +96,9 @@ const ModalAnexosOficio = ({ isOpen, handleClose, handleSaveAnexosOficio }) => {
                                     </Typography>
                                 </CardContent>
                             </Card>
-                        </Grid2>
+                        </Grid>
                     ))}
-                </Grid2>
+                </Grid>
             )}
         </FormModal>
     );

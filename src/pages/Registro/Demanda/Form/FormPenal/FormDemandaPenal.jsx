@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Divider, Grid2, Tab, Tabs, Typography } from "@mui/material";
+import { Box, Divider, Grid, Tab, Tabs, Typography } from "@mui/material";
 import General from "./tabs/General";
 import Participantes from "./tabs/Participantes";
 import { useNavigate } from "react-router-dom";
@@ -312,9 +312,9 @@ export default function FormDemandaPenal({
         </Typography>
         <Divider sx={{ mb: 3 }} />
         <form>
-          <Grid2 container spacing={2} sx={{ overflowY: "auto" }}>
+          <Grid container spacing={2} sx={{ overflowY: "auto" }}>
             {/* Tabs */}
-            <Grid2 size={{ xs: 12 }}>
+            <Grid size={{ xs: 12 }}>
               <Tabs
                 value={tabvalue}
                 onChange={handleTabChange}
@@ -325,10 +325,10 @@ export default function FormDemandaPenal({
                 <Tab label="General" />
                 <Tab label="Participantes" />
               </Tabs>
-            </Grid2>
+            </Grid>
 
             {/* Contenido de los tabs */}
-            <Grid2 size={{ xs: 12 }}>
+            <Grid size={{ xs: 12 }}>
               {tabvalue === 0 &&
                 <General
                   formData={formData}
@@ -347,8 +347,8 @@ export default function FormDemandaPenal({
                   errors={errors}
                   tipoParticipantes={tipoParticipantes}
                   rolesParticipantes={rolesParticipantes} />}
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
         </form>
       </Box>
     </>

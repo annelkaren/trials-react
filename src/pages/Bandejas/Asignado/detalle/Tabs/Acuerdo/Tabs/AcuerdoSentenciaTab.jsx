@@ -1,4 +1,4 @@
-import { Box, Tab, Paper, Tabs, Button, Card, CardContent, FormControl, FormHelperText, Grid2, InputLabel, MenuItem, Select, Typography, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { Box, Tab, Paper, Tabs, Button, Card, CardContent, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Typography, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useState, useEffect } from "react";
 import { Editor } from "@tinymce/tinymce-react";
@@ -95,8 +95,8 @@ const AcuerdoSentenciaTab = ({
 
     return (
         <>
-            <Grid2 container spacing={2} sx={{ mt: 2 }}>
-                <Grid2 size={{ sm: 4 }}>
+            <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid size={{ sm: 4 }}>
                     <FormControl fullWidth>
                         <InputLabel id="select-tamanio-papel-label">Tamaño de papel</InputLabel>
                         <Select
@@ -113,9 +113,9 @@ const AcuerdoSentenciaTab = ({
                         </Select>
                         <FormHelperText>{errors["acuerdo.tamanioPapel"] || ''}</FormHelperText>
                     </FormControl>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ sm: 4 }}>
+                <Grid size={{ sm: 4 }}>
                     <InputLabel id="select-acuerdo-label">{isSentencia ? "Sentencia" : "Acuerdo"}</InputLabel>
 
                     {formData.acuerdo.acuerdoPublicado === "S" && (
@@ -128,9 +128,9 @@ const AcuerdoSentenciaTab = ({
                             </CardContent>
                         </Card>
                     )}
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ sm: 4 }}>
+                <Grid size={{ sm: 4 }}>
                     <FormControl fullWidth>
                         <Autocomplete
                             id="select-template"
@@ -159,19 +159,19 @@ const AcuerdoSentenciaTab = ({
                         />
 
                     </FormControl>
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
 
-            <Grid2 container spacing={2} sx={{ mt: 2 }}>
-                <Grid2 size={{ sm: 12 }}>
+            <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid size={{ sm: 12 }}>
                     <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
-                        <Grid2 container spacing={2} sx={{ mt: 2 }}>
-                            <Grid2 size={{ xs: 12 }}>
+                        <Grid container spacing={2} sx={{ mt: 2 }}>
+                            <Grid size={{ xs: 12 }}>
                                 <Tabs value={tabTemplete} onChange={handleTabTempleteChange} fullWidth>
                                     <Tab label="Editar" />
                                     <Tab label="Vista previa" />
                                 </Tabs>
-                            </Grid2>
+                            </Grid>
 
                             {tabTemplete === 0 && (
                                 <Box item sx={{ width: "95%", marginTop: 3 }}>
@@ -211,17 +211,17 @@ const AcuerdoSentenciaTab = ({
                                             content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }"
                                         }}
                                     />
-                                    <Grid2 size={{ sm: 12 }}>
+                                    <Grid size={{ sm: 12 }}>
                                         <FormControl fullWidth>
                                             <FormHelperText>{errors["acuerdo.textoEditor"] || ''}</FormHelperText>
                                         </FormControl>
-                                    </Grid2>
+                                    </Grid>
                                 </Box>
                             )}
 
 
                             {tabTemplete === 1 && (
-                                <Grid2 sx={{ width: "100%" }}>
+                                <Grid sx={{ width: "100%" }}>
                                     <Box display="flex" justifyContent="space-between" sx={{ mb: 2 }}>
                                         <Typography variant="h6">
                                             Vista previa:
@@ -241,13 +241,13 @@ const AcuerdoSentenciaTab = ({
                                             />
                                         </Box>
                                     </Paper>
-                                </Grid2>
+                                </Grid>
 
                             )}
-                        </Grid2>
+                        </Grid>
                     </Box>
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
 
             <Dialog open={modalCreateTemplateOpen} onClose={() => setModalCreateTemplateOpen(false)}>
                 <DialogTitle>Crear Nuevo Template</DialogTitle>

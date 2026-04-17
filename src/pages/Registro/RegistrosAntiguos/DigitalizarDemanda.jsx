@@ -1,4 +1,4 @@
-import { Box, Button, Typography, Grid2, Card, CardContent } from "@mui/material";
+import { Box, Button, Typography, Grid, Card, CardContent } from "@mui/material";
 import { useState, useRef } from "react";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
@@ -46,16 +46,16 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
 
     return (
 
-        <Grid2  xs={10} mb={2} ml={7}>
+        <Grid size={{ xs: 10 }} mb={2} ml={7}>
             <Box display="flex" justifyContent="flex-start" mt={2}>
 
-                <Grid2>
+                <Grid>
                     <Typography variant="body2" sx={{ fontWeight: "bold" }}>
                         De clic en el botón "Cargar archivo" para seleccionar un archivo PDF.
                     </Typography>
-                </Grid2>
+                </Grid>
 
-                <Grid2 ml={2}>
+                <Grid ml={2}>
                     <Button className='button-validation' variant="contained" component="label">
                         Cargar archivo
                         <input
@@ -66,13 +66,13 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
                             ref={fileInputRef}
                         />
                     </Button>
-                </Grid2>
+                </Grid>
 
             </Box>
 
             {file && (
-                <Grid2 container spacing={3} sx={{ marginTop: 1 }}>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+                <Grid container spacing={3} sx={{ marginTop: 1 }}>
+                    <Grid size={{ xs: 12, sm: 6, md: 2 }}>
                         <Card sx={{ maxWidth: 245, margin: "0 auto", position: "relative" }}>
                             <Typography
                                 variant="body4"
@@ -108,10 +108,10 @@ const DigitalizarDemanda = ({ token, onClose, onFileSelect }) => {
                                 </Typography>
                             </CardContent>
                         </Card>
-                    </Grid2>
-                </Grid2>
+                    </Grid>
+                </Grid>
             )}
-        </Grid2>
+        </Grid>
     );
 };
 

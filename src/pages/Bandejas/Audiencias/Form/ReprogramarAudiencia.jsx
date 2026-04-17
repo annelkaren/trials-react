@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid2, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
+import { TextField, Button, MenuItem, Select, FormControl, InputLabel, Grid, Typography, Divider, FormHelperText, Autocomplete } from "@mui/material";
 import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { fetchCarpetaActorDemandado } from "@/shared/services/CarpetaService";
@@ -281,14 +281,14 @@ const ReprogramarAudiencia = () => {
   return (
     <>
       <Acciones accion1={handleReprogramarAudiencia} accion2={handleCancel} textoBoton1="Guardar" />
-      <Grid2 className="box-sombra">
-        <Grid2 container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
+      <Grid className="box-sombra">
+        <Grid container spacing={2} sx={{ marginTop: 1, marginBottom: 2 }}>
           {/* Primera mitad */}
-          <Grid2 size={{ xs: 12, sm: 6, md: 6 }} p={4}>
+          <Grid size={{ xs: 12, sm: 6, md: 6 }} p={4}>
             { /*  PARTE DE EXPEDIENTE, AÑO, JUZGAOD  */}
-            <Grid2 container spacing={2}>
+            <Grid container spacing={2}>
 
-              <Grid2 size={{ xs: 4 }}>
+              <Grid size={{ xs: 4 }}>
                 <FormControl fullWidth variant="outlined">
                   <TextField
                     name="expediente"
@@ -305,9 +305,9 @@ const ReprogramarAudiencia = () => {
                     }}
                   />
                 </FormControl>
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ xs: 4 }}>
+              <Grid size={{ xs: 4 }}>
                 <FormControl fullWidth variant="outlined">
                   <TextField
                     name="year"
@@ -326,9 +326,9 @@ const ReprogramarAudiencia = () => {
 
                   />
                 </FormControl>
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ xs: 4 }}>
+              <Grid size={{ xs: 4 }}>
                 <Autocomplete
                   options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
                   getOptionLabel={(option) => option.nombre || ''}
@@ -347,12 +347,12 @@ const ReprogramarAudiencia = () => {
                     />
                   )}
                 />
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
 
             { /*  boton de validación. */}
-            <Grid2 container spacing={2}>
-              <Grid2 size={{ xs: 3 }} mt={2}>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 3 }} mt={2}>
                 <Button
                   variant="contained"
                   className='button-validation'
@@ -361,42 +361,42 @@ const ReprogramarAudiencia = () => {
                 >
                   Validar
                 </Button>
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
 
             { /* Resto del formulario */}
             {carpeta.idCarpeta !== 0 && (
               <>
                 { /* ACTOR Y DEMANDADO */}
-                <Grid2 container spacing={2} mt={4}>
+                <Grid container spacing={2} mt={4}>
 
-                  <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <Typography>Actor: </Typography>
-                  </Grid2>
-                  <Grid2 size={{ xs: 12, sm: 6, md: 8 }}>
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6, md: 8 }}>
                     <Typography style={{ color: "gray" }}>
                       {carpeta.actor}
                     </Typography>
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <Typography>Demandado: </Typography>
-                  </Grid2>
-                  <Grid2 size={{ xs: 12, sm: 6, md: 8 }}>
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6, md: 8 }}>
                     <Typography style={{ color: "gray" }}>
                       {carpeta.demandado}
                     </Typography>
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+                  <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                     <Divider sx={{ mb: 3 }} />
-                  </Grid2>
+                  </Grid>
 
-                </Grid2>
+                </Grid>
 
                 { /* Tipo de audiencia y sala */}
-                <Grid2 container spacing={2} mt={4}>
-                  <Grid2 size={{ xs: 12, sm: 2, md: 5 }}>
+                <Grid container spacing={2} mt={4}>
+                  <Grid size={{ xs: 12, sm: 2, md: 5 }}>
                     <Autocomplete
                       options={audiencias}
                       getOptionLabel={(option) => option.nombre || ""}
@@ -418,9 +418,9 @@ const ReprogramarAudiencia = () => {
                         />
                       )}
                     />
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 12, sm: 2, md: 5 }}>
+                  <Grid size={{ xs: 12, sm: 2, md: 5 }}>
                     <FormControl fullWidth>
                       <InputLabel id="select-sala-label">Sala</InputLabel>
                       <Select
@@ -441,12 +441,12 @@ const ReprogramarAudiencia = () => {
                       </Select>
                       <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["sala"] || ''}</FormHelperText>
                     </FormControl>
-                  </Grid2>
-                </Grid2>
+                  </Grid>
+                </Grid>
 
                 { /* Fecha, hora y duración de audiencia */}
-                <Grid2 container spacing={2} mt={4}>
-                  <Grid2 size={{ xs: 12, sm: 2, md: 4 }}>
+                <Grid container spacing={2} mt={4}>
+                  <Grid size={{ xs: 12, sm: 2, md: 4 }}>
                     <FormControl fullWidth>
                       <TextField
                         name="fecha"
@@ -461,9 +461,9 @@ const ReprogramarAudiencia = () => {
                       />
                       <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["fecha"] || ''}</FormHelperText>
                     </FormControl>
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 12, sm: 2, md: 4 }}>
+                  <Grid size={{ xs: 12, sm: 2, md: 4 }}>
                     <FormControl fullWidth>
                       <TextField
                         name="hora"
@@ -479,9 +479,9 @@ const ReprogramarAudiencia = () => {
                       />
                       <FormHelperText sx={{ color: 'error.main' }}>{errorMessages["hora"] || ''}</FormHelperText>
                     </FormControl>
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 12, sm: 2, md: 4 }}>
+                  <Grid size={{ xs: 12, sm: 2, md: 4 }}>
                     <FormControl fullWidth>
                       <InputLabel id="select-sala-label">Duración estimada</InputLabel>
                       <Select
@@ -502,12 +502,12 @@ const ReprogramarAudiencia = () => {
                       </Select>
                       <FormHelperText sx={{ color: 'error.main' }} >{errorMessages["duracion"] || ''}</FormHelperText>
                     </FormControl>
-                  </Grid2>
-                </Grid2>
+                  </Grid>
+                </Grid>
 
                 { /* DESCRIPCION (NOTAS) AUDIENCIA */}
-                <Grid2 container spacing={2} mt={4}>
-                  <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+                <Grid container spacing={2} mt={4}>
+                  <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                     <TextField
                       name="descripcion"
 
@@ -524,27 +524,27 @@ const ReprogramarAudiencia = () => {
                       value={formData.descripcion || ""}
                       onChange={handleChange}
                     />
-                  </Grid2>
+                  </Grid>
 
-                </Grid2>
+                </Grid>
               </>
             )}
 
-          </Grid2>
+          </Grid>
 
           {/* Segunda mitad */}
-          <Grid2 size={{ xs: 12, sm: 6, md: 6 }}>
-            <Grid2 container spacing={2}>
-              <Grid2 size={{ xs: 12 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 6 }}>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12 }}>
                 {formData.sala && (
                   <CalendarComponent events={events} />
                 )}
-              </Grid2>
+              </Grid>
 
-            </Grid2>
-          </Grid2>
-        </Grid2>
-      </Grid2>
+            </Grid>
+          </Grid>
+        </Grid>
+      </Grid>
     </>);
 };
 

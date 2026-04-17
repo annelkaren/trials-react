@@ -1,4 +1,4 @@
-import { Autocomplete, Button, Grid2, TextField } from "@mui/material";
+import { Autocomplete, Button, Grid, TextField } from "@mui/material";
 import { fetchInstitucionesAutoComplete } from "@/shared/services/institucionService";
 import FormInstitucion from "@/pages/Catalogos/Instituciones/Form/FormInstitucion";
 import ConfirmationDialog from "@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
@@ -26,8 +26,8 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
     };
 
     return (
-        <Grid2 container spacing={2} sx={{ mt: 2 }}>
-            <Grid2 size={{ xs: 4 }}>
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid size={{ xs: 4 }}>
                 <TextField
                     label="Número de oficio: "
                     name="general.numeroOficio"
@@ -36,9 +36,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     value={formData.general.numeroOficio}
                 />
 
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <TextField
                     label="Expediente "
                     name="general.expediente"
@@ -46,9 +46,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     fullWidth
                     value={formData.general.expediente}
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <TextField
                     label="Fecha de emisión: "
                     name="general.fechaEmision"
@@ -58,9 +58,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     InputLabelProps={{ shrink: true }}
                     value={formData.general.fechaEmision}
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <TextField
                     label="ID oficio: "
                     name="general.idOficio"
@@ -68,9 +68,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     fullWidth
                     value={formData.general.idOficio}
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <Autocomplete
                     disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                     options={
@@ -109,9 +109,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                         />
                     )}
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <TextField
                     label="Fecha de entrega: "
                     name="general.fechaEntrega"
@@ -123,9 +123,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     }}
                     value={formData.general.fechaEntrega}
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <TextField
                     label="Estatus: "
                     name="general.estatus"
@@ -133,9 +133,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     fullWidth
                     value={formData.general.estatus}
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <TextField
                     label="Asunto"
                     name="general.asunto"
@@ -146,9 +146,9 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                     onChange={handleInputChange}
                     fullWidth
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 4 }}>
+            <Grid size={{ xs: 4 }}>
                 <Button
                     disabled={formData.general.estatus === "CANCELADO" || formData.oficio.estatusAcuse !== "Creado"}
                     type="button"
@@ -158,7 +158,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                 >
                     Cancelar oficio
                 </Button>
-            </Grid2>
+            </Grid>
 
             <ConfirmationDialog
                 open={modalOpenInstitucion}
@@ -183,7 +183,7 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
                 autoClose={false}
             ></ConfirmationDialog>
 
-        </Grid2>)
+        </Grid>)
 }
 
 

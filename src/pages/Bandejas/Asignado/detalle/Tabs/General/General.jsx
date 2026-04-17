@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, Button, Divider, Grid2, Typography, TextField, Tooltip } from "@mui/material";
+import { Box, Button, Divider, Grid, Typography, TextField, Tooltip } from "@mui/material";
 import Accordion from '@mui/material/Accordion';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -165,27 +165,27 @@ const General = ({ isConsulta }) => {
     };
 
     return <>
-        <Grid2 container spacing={2}>
-            <Grid2 size={{ xs: 12, sm: 12, md: 4 }}>
+        <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 12, md: 4 }}>
                 {item.tipoEntrada !== "Pieza" && (
                     <Button variant="contained" className="button-save" onClick={handleDetalle}>
                         Detalle
                     </Button>
                 )}
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 12, md: 8 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 8 }}>
                 {item.tipoEntrada === "Pieza" && (
                     <Typography style={{ color: "Red", textAlign: "right" }}>
                         Razones de la devolución: {general.razonDevolucion || "General"}
                     </Typography>
                 )}
-            </Grid2>
-        </Grid2>
+            </Grid>
+        </Grid>
 
         <form>
-            <Grid2 container spacing={2} sx={{ mt: 2, mb: 5 }}>
+            <Grid container spacing={2} sx={{ mt: 2, mb: 5 }}>
                 {fields.map(field => (
-                    <Grid2 size={{ xs: 12, sm: 12, md: 4 }} sx={{ mb: 2 }} key={field.key}>
+                    <Grid size={{ xs: 12, sm: 12, md: 4 }} sx={{ mb: 2 }} key={field.key}>
                         {field.editable ? (
                             <TextField
                                 label={field.label}
@@ -219,9 +219,9 @@ const General = ({ isConsulta }) => {
                                 )}
                             </>
                         )}
-                    </Grid2>
+                    </Grid>
                 ))}
-            </Grid2>
+            </Grid>
         </form>
 
         <Box sx={{ marginTop: 2 }}>

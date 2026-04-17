@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Button, Card, CardContent, Grid2, Typography } from "@mui/material";
+import { Button, Card, CardContent, Grid, Typography } from "@mui/material";
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
@@ -40,16 +40,16 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                 </>
             }
         >
-            <Grid2 container spacing={2} alignItems="center">
-                <Grid2 size={{ xs: 12, sm: 6 }}>
+            <Grid container spacing={2} alignItems="center">
+                <Grid size={{ xs: 12, sm: 6 }}>
                     <Button component="label" className="button-save" startIcon={<CloudUploadIcon />} fullWidth>
                         Cargar acuse PDF
                         <input accept="application/pdf" type="file" hidden onChange={handleFileUpload} ref={fileInputRefAcuse} />
                     </Button>
-                </Grid2>
+                </Grid>
 
                 {formDataTemp.acuseFile && (
-                    <Grid2 size={{ xs: 12, sm: 4 }}>
+                    <Grid size={{ xs: 12, sm: 4 }}>
                         <Card sx={{ maxWidth: 130, position: 'relative', margin: '0 auto' }}>
                             <Typography
                                 variant="body2"
@@ -74,9 +74,9 @@ const ModalDigitalizacionOCP = ({ open, onClose, onConfirm }) => {
                                 </Typography>
                             </CardContent>
                         </Card>
-                    </Grid2>
+                    </Grid>
                 )}
-            </Grid2>
+            </Grid>
         </FormModal>
     );
 };

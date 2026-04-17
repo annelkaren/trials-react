@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Button, CircularProgress, FormControl, FormHelperText, FormLabel, Grid2, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
+import { Autocomplete, Box, Button, CircularProgress, FormControl, FormHelperText, FormLabel, Grid, TextField, ToggleButton, ToggleButtonGroup, Typography, Divider } from "@mui/material";
 import Acciones from "@/components/Acciones/Acciones";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
@@ -283,9 +283,9 @@ const RegistroOficios = () => {
                     Creación de oficios
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
-                <Grid2 container spacing={2}>
+                <Grid container spacing={2}>
 
-                    <Grid2 size={{ xs: 12, sm: 12 }} mb={2}>
+                    <Grid size={{ xs: 12, sm: 12 }} mb={2}>
                         <FormControl component="fieldset" fullWidth error={!!errors.tipoOficio}>
                             {juzgados.length < 2 && (
                                 <FormLabel component="legend" sx={{ mb: 1 }}>
@@ -311,11 +311,11 @@ const RegistroOficios = () => {
                             </ToggleButtonGroup>
                             {errors.tipoOficio && <FormHelperText>{errors.tipoOficio}</FormHelperText>}
                         </FormControl>
-                    </Grid2>
+                    </Grid>
 
                     {formdata.tipoOficio === "jurisdiccional" && (
                         <>
-                            <Grid2 size={{ xs: 12, sm: 4 }}>
+                            <Grid size={{ xs: 12, sm: 4 }}>
                                 <TextField
                                     label="Número de expediente"
                                     variant="outlined"
@@ -328,9 +328,9 @@ const RegistroOficios = () => {
                                     error={!!errors.numeroExpediente}
                                     helperText={errors.numeroExpediente}
                                 />
-                            </Grid2>
+                            </Grid>
 
-                            <Grid2 size={{ xs: 12, sm: 4 }}>
+                            <Grid size={{ xs: 12, sm: 4 }}>
                                 <TextField
                                     label="Año de expediente"
                                     variant="outlined"
@@ -346,9 +346,9 @@ const RegistroOficios = () => {
                                     error={!!errors.anioExpediente}
                                     helperText={errors.anioExpediente}
                                 />
-                            </Grid2>
+                            </Grid>
 
-                            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Autocomplete
                                     options={sortedJuzgados}
                                     getOptionLabel={(option) => option.nombre}
@@ -378,10 +378,10 @@ const RegistroOficios = () => {
                                         />
                                     )}
                                 />
-                            </Grid2>
+                            </Grid>
 
 
-                            <Grid2 size={{ xs: 12 }} mb={4}>
+                            <Grid size={{ xs: 12 }} mb={4}>
                                 <Button
                                     className='button-validation'
                                     variant="contained"
@@ -391,11 +391,11 @@ const RegistroOficios = () => {
                                 >
                                     Validar
                                 </Button>
-                            </Grid2>
+                            </Grid>
                         </>
                     )}
 
-                </Grid2>
+                </Grid>
             </Box>
 
             {(formdata.tipoOficio === "administrativo" || (formdata.tipoOficio === "jurisdiccional" && carpeta !== null)) && (
@@ -404,8 +404,8 @@ const RegistroOficios = () => {
                         Destino y Contenido del Oficio
                     </Typography>
                     <Divider sx={{ mb: 3 }} />
-                    <Grid2 container spacing={2}>
-                        <Grid2 size={{ xs: 12, sm: 8 }}>
+                    <Grid container spacing={2}>
+                        <Grid size={{ xs: 12, sm: 8 }}>
                             <Autocomplete
                                 options={
                                     [...instituciones, { id: 'otra', nombre: 'Registrar nueva' }].filter(
@@ -459,9 +459,9 @@ const RegistroOficios = () => {
                             />
 
 
-                        </Grid2>
+                        </Grid>
 
-                        <Grid2 size={{ xs: 12, sm: 4 }}>
+                        <Grid size={{ xs: 12, sm: 4 }}>
                             <TextField
                                 label="Fecha de emisión"
                                 type="date"
@@ -477,9 +477,9 @@ const RegistroOficios = () => {
                                 helperText={errors.fechaEmision}
                                 fullWidth
                             />
-                        </Grid2>
+                        </Grid>
 
-                        <Grid2 size={{ xs: 12 }} >
+                        <Grid size={{ xs: 12 }} >
                             <TextField
                                 label="Asunto"
                                 name="asunto"
@@ -498,8 +498,8 @@ const RegistroOficios = () => {
                                 }
                                 inputProps={{ maxLength: 150 }}
                             />
-                        </Grid2>
-                    </Grid2>
+                        </Grid>
+                    </Grid>
                 </Box>
             )}
 

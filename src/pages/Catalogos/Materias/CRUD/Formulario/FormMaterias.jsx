@@ -4,7 +4,7 @@ import {
   TextField,
   Button,
   Box,
-  Grid2,
+  Grid,
   FormHelperText,
   MenuItem,
   Select,
@@ -121,8 +121,8 @@ const FormMateria = ({ onAddMateria, materiaToEdit, onEdit }) => {
       </Button>
       <GenericModal isOpen={isOpen} handleClose={resetForm} title={materia.id ? "Editar Materia" : "Crear Nueva Materia"}>
         <form onSubmit={handleSubmit}>
-          <Grid2 container spacing={2}>
-            <Grid2 size={{ xs: 12, sm: 6, md: 6 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6, md: 6 }}>
               <TextField
                 name="nombre"
                 label="Nombre de la materia"
@@ -133,8 +133,8 @@ const FormMateria = ({ onAddMateria, materiaToEdit, onEdit }) => {
                 error={!!errorMessages.nombre}
               />
               {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 6, md: 6 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 6 }}>
               <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
                 <InputLabel id="estado-label">Estado *</InputLabel>
                 <Select
@@ -149,8 +149,8 @@ const FormMateria = ({ onAddMateria, materiaToEdit, onEdit }) => {
                 </Select>
                 {errorMessages.estado && <FormHelperText error>{errorMessages.estado}</FormHelperText>}
               </FormControl>
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
           <Box sx={{ marginTop: 2 }}>
             <Button type="submit" variant="contained" color="success">
               {materia.id ? "Actualizar Materia" : "Crear Materia"}

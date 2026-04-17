@@ -1,6 +1,6 @@
 import  { useState, useEffect } from "react";
 import {
-  TextField, Divider, FormHelperText, FormControl, Typography, Grid2,
+  TextField, Divider, FormHelperText, FormControl, Typography, Grid,
   Select, MenuItem, Box, Table, TableContainer, TableBody, TableCell, TableHead, TableRow
 } from "@mui/material";
 
@@ -39,17 +39,17 @@ export default function FormTransferencia({personalTurnadoOptions, transferencia
   return (
     <div>
       <form>
-        <Grid2 container spacing={1} sx={{ marginTop: 2 }}>
-          <Grid2 size={{ xs: 12, sm: 4, md: 2 }}>
+        <Grid container spacing={1} sx={{ marginTop: 2 }}>
+          <Grid size={{ xs: 12, sm: 4, md: 2 }}>
             <Typography>Entrega: </Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 8, md: 10 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 8, md: 10 }}>
             <TextField value={transferencia.personaEntrega + ", " +transferencia.personaEntregaPuesto} fullWidth disabled/>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 4, md: 2 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4, md: 2 }}>
             <Typography>Recibe: </Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 8, md: 10 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 8, md: 10 }}>
             <FormControl fullWidth variant="outlined">
                 <Select
                     name="personaRecibeId"
@@ -67,8 +67,8 @@ export default function FormTransferencia({personalTurnadoOptions, transferencia
                 </Select>
                 <FormHelperText >{errors.personaRecibeId || ''}</FormHelperText>
             </FormControl>
-          </Grid2>
-        </Grid2>
+          </Grid>
+        </Grid>
 
         <Box sx={{ marginTop: 2, marginBottom: 2 }}>
           <Divider />
@@ -123,8 +123,8 @@ export default function FormTransferencia({personalTurnadoOptions, transferencia
             </TableBody>
           </Table>
         </TableContainer>
-        <Grid2 container spacing={1} sx={{ marginTop: 2 }}>
-          <Grid2 size={{ xs: 12 }}>
+        <Grid container spacing={1} sx={{ marginTop: 2 }}>
+          <Grid size={{ xs: 12 }}>
             <TextField
               label="Observaciones generales"
               name="observaciones"
@@ -137,8 +137,8 @@ export default function FormTransferencia({personalTurnadoOptions, transferencia
             {errors.observaciones && (
               <FormHelperText>{errors.observaciones}</FormHelperText>
             )}
-          </Grid2>
-        </Grid2>
+          </Grid>
+        </Grid>
       </form>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-    Autocomplete, Button, Grid2, TextField,
+    Autocomplete, Button, Grid, TextField,
     CircularProgress, Box, Typography, Divider
 } from "@mui/material";
 import { fetchPersonalTurnado } from "@/shared/services/PersonasService";
@@ -65,8 +65,8 @@ const ModalTurnadoMigracion = ({ openModal, onClose, expedientes, onSubmit = () 
                 </>
             }
         >
-            <Grid2 container spacing={4}>
-                <Grid2 size={{ xs: 12 }} sx={{ overflowX: "auto" }}>
+            <Grid container spacing={4}>
+                <Grid size={{ xs: 12 }} sx={{ overflowX: "auto" }}>
                     {(expedientes || []).map((row, index) => (
                         <div key={index}>
                             <Autocomplete
@@ -129,8 +129,8 @@ const ModalTurnadoMigracion = ({ openModal, onClose, expedientes, onSubmit = () 
                             </Box>
                         </div>
                     ))}
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
         </FormModal>
     );
 };

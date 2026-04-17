@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Box, Grid2, Divider } from "@mui/material";
+import { Box, Grid, Divider } from "@mui/material";
 import {
   fetchExpedienteDetalle,
   fetchInfoExpediente,
@@ -240,9 +240,9 @@ const DetalleExpediente = () => {
 
   return (
     <form>
-      <Grid2 container spacing={2} alignItems="center">
+      <Grid container spacing={2} alignItems="center">
         <Acciones accion1={handleSubmit} accion2={handleCancel} isDisabled={isConsulta} />
-      </Grid2>
+      </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Divider />
       </Box>

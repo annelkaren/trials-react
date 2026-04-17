@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TextField, Grid2, FormHelperText, FormControlLabel, MenuItem, Select, InputLabel, FormControl, Checkbox } from '@mui/material';
+import { TextField, Grid, FormHelperText, FormControlLabel, MenuItem, Select, InputLabel, FormControl, Checkbox } from '@mui/material';
 import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import { useNavigate } from 'react-router-dom';
 import { fetchMaterias } from '@/pages/Catalogos/Materias/MateriasService';
@@ -342,10 +342,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
   return (
     <form onSubmit={handleSubmit}>
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
-      <Grid2 className='box-sombra'>
+      <Grid className='box-sombra'>
         <Breadcrumbs mode="title" className="title2" />
-        <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+        <Grid container spacing={2} sx={{ marginTop: 1 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <TextField
               name="nombre"
               label="Nombre"
@@ -356,9 +356,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
               error={!!errorMessages.nombre}
             />
             {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-          </Grid2>
+          </Grid>
 
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <TextField
               name="shortName"
               label="Nombre corto"
@@ -369,9 +369,9 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
               error={!!errorMessages.shortName}
             />
             {errorMessages.shortName && <FormHelperText error>{errorMessages.shortName}</FormHelperText>}
-          </Grid2>
+          </Grid>
 
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgadoPadreId}>
               <InputLabel id="juzgado-padre-label">Juzgado padre</InputLabel>
               <Select
@@ -390,10 +390,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
               </Select>
               {errorMessages.juzgadoPadreId && <FormHelperText>{errorMessages.juzgadoPadreId}</FormHelperText>}
             </FormControl>
-          </Grid2>
+          </Grid>
 
           {juzgado.instanciaJuzgado !== 3 && (
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <FormControl fullWidth variant="outlined" error={!!errorMessages.materiaId}>
                 <InputLabel id="materia-label">Materia</InputLabel>
                 <Select
@@ -409,10 +409,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
                 </Select>
                 {errorMessages.materiaId && <FormHelperText>{errorMessages.materiaId}</FormHelperText>}
               </FormControl>
-            </Grid2>
+            </Grid>
           )}
 
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
               <InputLabel id="sede-label">Domicilio</InputLabel>
               <Select
@@ -430,10 +430,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
               </Select>
               {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
             </FormControl>
-          </Grid2>
+          </Grid>
 
           {juzgado.instanciaJuzgado !== 3 && (
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 name="contadorAsignaciones"
                 label="Contador de asignaciones"
@@ -445,11 +445,11 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
                 error={!!errorMessages.contadorAsignaciones}
               />
               {errorMessages.contadorAsignaciones && <FormHelperText error>{errorMessages.contadorAsignaciones}</FormHelperText>}
-            </Grid2>
+            </Grid>
           )}
 
           {juzgado.instanciaJuzgado !== 3 && (
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 name="maxAsignacionesRonda"
                 label="Maximo de asignaciones"
@@ -462,11 +462,11 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
                 error={!!errorMessages.maxAsignacionesRonda}
               />
               {errorMessages.maxAsignacionesRonda && <FormHelperText error>{errorMessages.maxAsignacionesRonda}</FormHelperText>}
-            </Grid2>
+            </Grid>
           )}
 
           {!esExhorto && (
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
                 <InputLabel id="instancia-label">Instancia</InputLabel>
                 <Select
@@ -483,10 +483,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
                 </Select>
                 {errorMessages.instanciaJuzgado && <FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>}
               </FormControl>
-            </Grid2>
+            </Grid>
           )}
 
-          <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined">
               <FormControlLabel
                 control={
@@ -505,10 +505,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
               />
               {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
             </FormControl>
-          </Grid2>
+          </Grid>
 
           {juzgado.instanciaJuzgado !== 3 && (
-            <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
               <p style={{ color: 'error.main', margin: '0 0 8px 0', fontSize: '0.875rem', textAlign: 'center' }}>
                 {errorMessages.tipoJuicio}
               </p>
@@ -523,10 +523,10 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
                 onSpecialCounterChange={handleSpecialCounterChange}
                 onRemoveTipoJuicio={handleRemoveTipoJuicio}
               />
-            </Grid2>
+            </Grid>
           )}
-        </Grid2>
-      </Grid2>
+        </Grid>
+      </Grid>
     </form>
   );
 };

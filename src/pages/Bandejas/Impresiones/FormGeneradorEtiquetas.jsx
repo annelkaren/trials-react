@@ -1,4 +1,4 @@
-import { Button, FormControl, Grid2, TextField } from "@mui/material";
+import { Button, FormControl, Grid, TextField } from "@mui/material";
 import { useState } from "react";
 import { onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
 import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
@@ -60,8 +60,8 @@ const FormGeneradorEtiquetas = () => {
 
     return (
         <>
-            <Grid2 container spacing={2} sx={{ mt: 2 }}>
-                <Grid2 size={{ sm: 4 }}>
+            <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid size={{ sm: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             label="Inicio"
@@ -75,9 +75,9 @@ const FormGeneradorEtiquetas = () => {
                             helperText={errors["expMin"] || ''}
                         />
                     </FormControl>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ sm: 4 }}>
+                <Grid size={{ sm: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             label="Fin"
@@ -91,9 +91,9 @@ const FormGeneradorEtiquetas = () => {
                             helperText={errors["expMax"] || ''}
                         />
                     </FormControl>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ sm: 4 }}>
+                <Grid size={{ sm: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             label="Año"
@@ -107,9 +107,9 @@ const FormGeneradorEtiquetas = () => {
                             helperText={errors["year"] || ''}
                         />
                     </FormControl>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ sm: 4 }}>
+                <Grid size={{ sm: 4 }}>
                     <Button
                         type="button"
                         variant="contained"
@@ -119,8 +119,8 @@ const FormGeneradorEtiquetas = () => {
                     >
                         Generar etiquetas
                     </Button>
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
         </>
     );
 

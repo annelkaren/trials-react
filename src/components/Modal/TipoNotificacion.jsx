@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import {
   Modal as MuiModal, Box, Typography,
   Divider, Select, MenuItem, Checkbox, FormControlLabel, TextField, Button,
-  IconButton, Grid2, InputLabel, FormControl
+  IconButton, Grid, InputLabel, FormControl
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { getCorreoByPersonaDocumentoId } from '@/shared/services/NotificacionesService';
@@ -450,8 +450,8 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
           {/* Domicilio */}
           {metodo === 2 && (
             <>
-              <Grid2 container spacing={2} sx={{ mt: 2 }}>
-                <Grid2 size={{ xs: 12, sm: 6 }}>
+              <Grid container spacing={2} sx={{ mt: 2 }}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth>
                     <InputLabel>Método</InputLabel>
                     <Select
@@ -465,16 +465,16 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
                       ))}
                     </Select>
                   </FormControl>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, sm: 6 }}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControlLabel
                     control={<Checkbox checked={usarMismaDireccion} onChange={handleCheckboxChangeDireccion} />}
                     label="Misma dirección del participante"
                   />
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, md: 8 }}>
+                <Grid size={{ xs: 12, md: 8 }}>
                   <TextField
                     inputRef={inputRef}
                     label="Buscar dirección"
@@ -484,9 +484,9 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
                     onChange={(e) => setDireccion(e.target.value)}
                     sx={{ mb: 2 }}
                   />
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, md: 4 }}>
+                <Grid size={{ xs: 12, md: 4 }}>
                   <TextField
                     value={codigoPostal}
                     onChange={(e) => setCodigoPostal(e.target.value)}
@@ -496,9 +496,9 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
                     helperText={errores.codigoPostal}
                     disabled={!direccionSeleccionada}
                   />
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                   <FormControl fullWidth error={!!errores.estado} disabled={!direccionSeleccionada}>
                     <InputLabel>Estado</InputLabel>
                     <Select value={selectedEstado} onChange={(e) => setSelectedEstado(e.target.value)} label="Estado">
@@ -516,9 +516,9 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
                   </FormControl>
 
                   <TextField sx={{ mt: 2 }} value={ciudad} onChange={(e) => setCiudad(e.target.value)} label="Ciudad" fullWidth error={!!errores.ciudad} helperText={errores.ciudad} disabled={!direccionSeleccionada} />
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                   <TextField sx={{ mb: 2 }} value={calle} onChange={(e) => setCalle(e.target.value)} label="Calle" fullWidth error={!!errores.calle} helperText={errores.calle} disabled={!direccionSeleccionada} />
 
                   <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' }, mb: 2 }}>
@@ -541,9 +541,9 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
                   </Box>
 
                   <TextField sx={{ mb: 2 }} value={colonia} onChange={(e) => setColonia(e.target.value)} label="Colonia" fullWidth error={!!errores.colonia} helperText={errores.colonia} disabled={!direccionSeleccionada} />
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12 }}>
+                <Grid size={{ xs: 12 }}>
                   <Box sx={{ height: 300 }}>
                     <MapaGoogle
                       inputRef={inputRef}
@@ -551,8 +551,8 @@ const NotificationModal = ({ open, handleClose, personId, isDisabled, item, rowS
                       onDireccionSeleccionada={handleDireccionSeleccionada}
                     />
                   </Box>
-                </Grid2>
-              </Grid2>
+                </Grid>
+              </Grid>
 
             </>
           )}

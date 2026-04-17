@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Button, Typography, Grid2, Card, CardContent, Box } from "@mui/material";
+import { Button, Typography, Grid, Card, CardContent, Box } from "@mui/material";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import ConfirmationDialog from "@/components/Alert/ConfirmationDialog";
@@ -54,13 +54,13 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
                 </>
             }
         >
-            <Grid2 container spacing={3} alignItems="center">
-                <Grid2 size={{ xs: 12 }}>
+            <Grid container spacing={3} alignItems="center">
+                <Grid size={{ xs: 12 }}>
                     <Button className="button-save" component="label" startIcon={<CloudUploadIcon />} fullWidth>
                         Cargar acta mínima PDF
                         <input type="file" accept="application/pdf" hidden onChange={handleFileChange} ref={fileInputRef} />
                     </Button>
-                </Grid2>
+                </Grid>
 
                 {formData.file && (
                     <Card sx={{ maxWidth: 160, margin: "0 auto", position: "relative", mt: 1 }}>
@@ -85,7 +85,7 @@ const ActaMinimaModal = ({ isModalOpen, setModalOpen, handleAceptar, onClose, ha
                         </CardContent>
                     </Card>
                 )}
-            </Grid2>
+            </Grid>
 
             <ConfirmationDialog
                 open={dialogOpen}

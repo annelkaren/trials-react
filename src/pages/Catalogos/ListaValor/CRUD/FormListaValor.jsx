@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  TextField, Button, Box, Grid2, FormHelperText,
+  TextField, Button, Box, Grid, FormHelperText,
   MenuItem, Select, InputLabel, FormControl
 } from '@mui/material';
 import { create, update } from "@/shared/services/ListaValorService";
@@ -93,8 +93,8 @@ const FormListaValor = ({ onAdd, onEdit }) => {
 
   return (
     <form onSubmit={handleSubmit}>
-      <Grid2 container spacing={2}>
-        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <TextField
             name="nombre"
             label="Nombre *"
@@ -105,8 +105,8 @@ const FormListaValor = ({ onAdd, onEdit }) => {
             error={!!errorMessages.nombre}
           />
           {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-        </Grid2>
-        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <FormControl fullWidth variant="outlined" error={!!errorMessages.estado}>
             <InputLabel id="estado-label">Estado *</InputLabel>
             <Select
@@ -121,8 +121,8 @@ const FormListaValor = ({ onAdd, onEdit }) => {
             </Select>
             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
           </FormControl>
-        </Grid2>
-      </Grid2>
+        </Grid>
+      </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Button type="submit" variant="contained" className="button-save">
           Guardar

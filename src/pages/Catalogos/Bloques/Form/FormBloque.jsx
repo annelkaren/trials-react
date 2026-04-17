@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
     Autocomplete, FormControl, FormControlLabel, FormHelperText,
-    Grid2, TextField, Checkbox
+    Grid, TextField, Checkbox
 } from '@mui/material';
 import { create, fetchById, update } from "@/shared/services/BloqueService";
 import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
@@ -158,10 +158,10 @@ const FormBloque = ({ onAdd, bloqueId }) => {
     return (
         <form>
             <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
-            <Grid2 className="box-sombra">
+            <Grid className="box-sombra">
                 <Breadcrumbs mode="title" className="box-sombra" />
-                <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid container spacing={2} sx={{ marginTop: 1 }}>
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                         <Autocomplete
                             name="horaInicial"
                             value={formData.horaInicial}
@@ -172,8 +172,8 @@ const FormBloque = ({ onAdd, bloqueId }) => {
                             disableClearable
                         />
                         {errorMessages.horaInicial && <FormHelperText error>{errorMessages.horaInicial}</FormHelperText>}
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                         <Autocomplete
                             name="horaFinal"
                             value={formData.horaFinal}
@@ -184,8 +184,8 @@ const FormBloque = ({ onAdd, bloqueId }) => {
                             disableClearable
                         />
                         {errorMessages.horaFinal && <FormHelperText error>{errorMessages.horaFinal}</FormHelperText>}
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                         <FormControl fullWidth variant="outlined">
                             <FormControlLabel
                                 control={
@@ -204,9 +204,9 @@ const FormBloque = ({ onAdd, bloqueId }) => {
                             />
                             {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
                         </FormControl>
-                    </Grid2>
-                </Grid2>
-            </Grid2>
+                    </Grid>
+                </Grid>
+            </Grid>
         </form>
     );
 };

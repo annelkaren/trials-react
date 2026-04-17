@@ -1,5 +1,5 @@
 import React, { forwardRef } from "react";
-import { Box, Typography, Grid2, TextField, IconButton, Button } from "@mui/material";
+import { Box, Typography, Grid, TextField, IconButton, Button } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 
@@ -12,12 +12,12 @@ const AnexosExhorto = ({
   anexoRefs,
 }) => {
   return (
-    <Grid2 size={{ xs: 12 }} mb={2}>
+    <Grid size={{ xs: 12 }} mb={2}>
 
 
         {formData.anexos.map((anexo, index) => (
-          <Grid2 container key={index} sx={{ mb: 1 }}>
-            <Grid2  xs={11}>
+          <Grid container key={index} sx={{ mb: 1 }}>
+            <Grid size={{ xs: 11 }}>
               <TextField
                 label={`Anexo ${index + 1}`}
                 fullWidth
@@ -35,8 +35,8 @@ const AnexosExhorto = ({
                   },
                 }}
               />
-            </Grid2>
-            <Grid2>
+            </Grid>
+            <Grid>
               <IconButton
                 aria-label="Eliminar anexo"
                 onClick={() => handleRemoveAnexo(index)}
@@ -44,12 +44,12 @@ const AnexosExhorto = ({
               >
                 <DeleteIcon className='icon-color' />
               </IconButton>
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
         ))}
 
         {/* Botón para agregar anexos */}
-        <Grid2 size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
           <Button
             className='button-validation'
             startIcon={<AddCircleOutlineIcon />}
@@ -58,9 +58,9 @@ const AnexosExhorto = ({
           >
             Agregar Anexo
           </Button>
-        </Grid2>
+        </Grid>
   
-    </Grid2>
+    </Grid>
   );
 };
 

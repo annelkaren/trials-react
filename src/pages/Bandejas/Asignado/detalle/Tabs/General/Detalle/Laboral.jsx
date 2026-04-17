@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   TextField,
-  Grid2,
+  Grid,
   MenuItem,
   Select,
   InputLabel,
@@ -176,32 +176,32 @@ const DetalleLaboral = ({
   };
 
   return (
-    <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Juez"}>
+    <Grid container spacing={2} sx={{ marginTop: 1 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Juez"}>
         <Typography sx={{ fontWeight: "bold", mb: 1 }}>
           {"Juez"}:
         </Typography>
         <Typography>{general.juezAsignado || ""}</Typography>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Materia"}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Materia"}>
         <Typography sx={{ fontWeight: "bold", mb: 1 }}>
           {"Materia"}:
         </Typography>
         <Typography>{general.materia || ""}</Typography>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Fecha de presentación"}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Fecha de presentación"}>
         <Typography sx={{ fontWeight: "bold", mb: 1 }}>
           {"Fecha de presentación"}:
         </Typography>
         <Typography>{general.fechaPresentacion || ""}</Typography>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Ubicación"}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Ubicación"}>
         <Typography sx={{ fontWeight: "bold", mb: 1 }}>
           {"Ubicación"}:
         </Typography>
         <Typography>{formData.ubicacion || ""}</Typography>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <FormControl
           fullWidth
           variant="outlined"
@@ -221,14 +221,14 @@ const DetalleLaboral = ({
             <MenuItem key={"DESECHADA"} value={"DESECHADA"}>{"Desechada"}</MenuItem>
           </Select>
         </FormControl>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"fechaAdmision"}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"fechaAdmision"}>
         <Typography sx={{ fontWeight: "bold", mb: 1 }}>
           {"Fecha admisión"}:
         </Typography>
         <Typography>{formData.fechaAdmision || "-"}</Typography>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <FormControl fullWidth variant="outlined">
           <InputLabel id="tipoJuicioHijoId-label">Tipo de juicio</InputLabel>
           <Select
@@ -253,8 +253,8 @@ const DetalleLaboral = ({
             ))}
           </Select>
         </FormControl>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <FormControl
           fullWidth
           variant="outlined"
@@ -272,29 +272,29 @@ const DetalleLaboral = ({
             {generateMenuItems(tipoProcedimiento, "id")}
           </Select>
         </FormControl>
-      </Grid2>
+      </Grid>
       {formData.sentencia ?
-        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Typography sx={{ fontWeight: 'bold', mb: 1 }}>
             {"Sentencia"}:
           </Typography>
           <Typography>{general.sentencia}</Typography>
-        </Grid2>
+        </Grid>
         : <></>
       }
       {formData.fechaDesechado ?
-        <Grid2 size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Fecha desechada"}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Fecha desechada"}>
           <Typography sx={{ fontWeight: "bold", mb: 1 }}>
             {"Fecha de desechada"}:
           </Typography>
           <Typography>{formData.fechaDesechado || ""}</Typography>
-        </Grid2>
+        </Grid>
         :
         <></>
       }
-      <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
-        <Grid2 container spacing={2}>
-          <Grid2 size={{ xs: 12, sm: 12, md: 4 }}>
+      <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 12, md: 4 }}>
             <FormLabel component="legend">Agregar rubros:</FormLabel>
             <Select
               value={rubroToAdd}
@@ -317,8 +317,8 @@ const DetalleLaboral = ({
                 </MenuItem>
               ))}
             </Select>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 12, md: 8 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 12, md: 8 }}>
             <FormLabel component="legend">Rubros seleccionados:</FormLabel>
             <Box>
               {formData.rubros &&
@@ -332,10 +332,10 @@ const DetalleLaboral = ({
                   />
                 ))}
             </Box>
-          </Grid2>
-        </Grid2>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          </Grid>
+        </Grid>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <FormControl
           fullWidth
           variant="outlined"
@@ -353,8 +353,8 @@ const DetalleLaboral = ({
             {generateMenuItems(etapaProcesal, "id", "etapaProcesal")}
           </Select>
         </FormControl>
-      </Grid2>
-      <Grid2 size={{ xs: 12, sm: 12, md: 8 }}>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 12, md: 8 }}>
         <TextField
           name="observaciones"
           label="Observaciones"
@@ -364,8 +364,8 @@ const DetalleLaboral = ({
           onChange={handleChange}
           disabled={isConsulta}
         />
-      </Grid2>
-    </Grid2>
+      </Grid>
+    </Grid>
   );
 };
 

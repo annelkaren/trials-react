@@ -4,7 +4,7 @@ import {
   Divider,
   Select,
   Typography,
-  Grid2,
+  Grid,
   Box,
 } from "@mui/material";
 import DigitalizarDemanda from "@/pages/Registro/RegistrosAntiguos/DigitalizarDemanda";
@@ -44,92 +44,92 @@ export default function FormSentenciaPublica({
   return (
     <div>
       <form>
-        <Grid2 container spacing={1} sx={{ marginTop: 2 }}>
-          <Grid2 size={{ xs: 12, sm: 6, md: 1 }}>
+        <Grid container spacing={1} sx={{ marginTop: 2 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 1 }}>
             <Typography fontWeight="bold">Actor</Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <Typography>
               {formData.actor}
             </Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 1 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 1 }}>
             <Typography fontWeight="bold">Demandado</Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <Typography>
               {formData.demandado || ""}
             </Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 1 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 1 }}>
             <Typography>Materia: </Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <Typography>
               {formData.materia || ""}
             </Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 1 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 1 }}>
             <Typography>Juzgado: </Typography>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <Typography>
               {formData.juzgado || ""}
             </Typography>
-          </Grid2>
-        </Grid2>
+          </Grid>
+        </Grid>
 
         <Box sx={{ marginTop: 2, marginBottom: 2 }}>
           <Divider />
         </Box>
 
-        <Grid2 container spacing={2} sx={{ marginTop: 2 }}>
-          <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
-            <Grid2 container>
-              <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+        <Grid container spacing={2} sx={{ marginTop: 2 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid container>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                 <Typography>
                   Sentencia:
                 </Typography>
-              </Grid2>
-              <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                 <Typography align="center">
                   {formatString(formData.sentencia) || ""}
                 </Typography>
-              </Grid2>
-            </Grid2>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
-            <Grid2 container>
-              <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+              </Grid>
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid container>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                 <Typography>
                   Fecha de resolución:
                 </Typography>
-              </Grid2>
-              <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                 <Typography align="center">
                   {formData.fechaResolucion || ""}
                 </Typography>
-              </Grid2>
-            </Grid2>
-          </Grid2>
-          <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
-            <Grid2 container>
-              <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+              </Grid>
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid container>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                 <Typography>
                   Tipo de resolución:
                 </Typography>
-              </Grid2>
-              <Grid2 size={{ xs: 12, sm: 12, md: 12 }}>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
                 <Typography align="center">
                   {formatString(formData.resolucion) || ""}
                 </Typography>
-              </Grid2>
-            </Grid2>
-          </Grid2>
+              </Grid>
+            </Grid>
+          </Grid>
 
           {isPenal && (
             <>
-              <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                 <Select
                   name="Delito"
                   labelId="select-delito-label"
@@ -144,8 +144,8 @@ export default function FormSentenciaPublica({
                     </MenuItem>
                   ))} */}
                 </Select>
-              </Grid2>
-              <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                 <Select
                   name="Sentencias definitivas"
                   labelId="select-sentencia-def-label"
@@ -160,8 +160,8 @@ export default function FormSentenciaPublica({
                     </MenuItem>
                   ))} */}
                 </Select>
-              </Grid2>
-              <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                 <Select
                   name="Resolución recurrida"
                   labelId="select-resolucion-label"
@@ -176,8 +176,8 @@ export default function FormSentenciaPublica({
                     </MenuItem>
                   ))} */}
                 </Select>
-              </Grid2>
-              <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                 <TextField
                   name="observaciones"
                   label="Observaciones"
@@ -187,11 +187,11 @@ export default function FormSentenciaPublica({
                   value={formData.observaciones || ""}
                   onChange={handleChange}
                 />
-              </Grid2>
+              </Grid>
             </>
           )}
 
-          {/* <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+          {/* <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Button
               variant="contained"
               color="primary"
@@ -199,15 +199,15 @@ export default function FormSentenciaPublica({
             >
               Abrir cuestionario
             </Button>
-          </Grid2> */}
+          </Grid> */}
 
-          <Grid2 size={{ xs: 12, sm: 12, md: 12 }} sx={{ marginTop: 4 }}>
+          <Grid size={{ xs: 12, sm: 12, md: 12 }} sx={{ marginTop: 4 }}>
             <Typography sx={{ fontWeight: "bold", mb: 1 }}>
               {"Archivo:"}
             </Typography>
             <DigitalizarDemanda onFileSelect={handleFileSelect} />
-          </Grid2>
-        </Grid2>
+          </Grid>
+        </Grid>
       </form>
     </div>
   );

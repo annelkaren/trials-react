@@ -1,6 +1,6 @@
 import React from "react";
 import {
-    Grid2,
+    Grid,
     Box,
     Typography,
     FormControl,
@@ -20,9 +20,9 @@ const CamposExhorto = ({
     touched,
     isDisabled
 }) => (
-    <Grid2 container spacing={2}>
+    <Grid container spacing={2}>
         {/* Campo Tipo */}
-        <Grid2 size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <Typography sx={{ minWidth: "150px" }}>Tipo</Typography>
                 <FormControl fullWidth required disabled={isDisabled}>
@@ -53,10 +53,10 @@ const CamposExhorto = ({
                     </Typography>
                 </FormControl>
             </Box>
-        </Grid2>
+        </Grid>
 
         {/* Campo Procedencia */}
-        <Grid2 size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <Typography sx={{ minWidth: "150px" }}>Procedencia</Typography>
                 <TextField
@@ -82,10 +82,10 @@ const CamposExhorto = ({
                     }}
                 />
             </Box>
-        </Grid2>
+        </Grid>
 
         {/* Campo Observaciones */}
-        <Grid2 size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                 <Typography sx={{ minWidth: "150px" }}>Observaciones</Typography>
                 <TextField
@@ -100,8 +100,8 @@ const CamposExhorto = ({
                     helperText={`${(formData.observaciones || '').length}/300 caracteres`}
                 />
             </Box>
-        </Grid2>
-    </Grid2>
+        </Grid>
+    </Grid>
 );
 
 export default CamposExhorto;

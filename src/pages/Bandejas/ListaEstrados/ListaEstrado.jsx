@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Button, Grid2, TextField } from '@mui/material';
+import { Box, Button, Grid, TextField } from '@mui/material';
 import GenericModal from '@/components/Modal/Modal';
 import { fetchListaEstrado } from '@/shared/services/BandejaService';
 import ListaEstradoTable from "./ListaEstradoTable";
@@ -43,12 +43,12 @@ const ListaEstrado = () => {
 
   return (
     <>
-      <Grid2 className="box-sombra">
+      <Grid className="box-sombra">
         <Box mb={2} display="flex" justifyContent="space-between" alignItems="center">
           <Box display="flex" alignItems="center">
-            <Grid2 sx={{ marginRight: 1 }}>
+            <Grid sx={{ marginRight: 1 }}>
               <Breadcrumbs mode="title" />
-            </Grid2>
+            </Grid>
             &nbsp;
           </Box>
 
@@ -67,21 +67,21 @@ const ListaEstrado = () => {
         </Box>
         <Box>
           <GenericModal>
-            <Grid2 container spacing={2}>
-              <Grid2 size={{ xs: 12 }}>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12 }}>
                 <TextField
                   label="CURP"
                   variant="outlined"
                   fullWidth
                   inputProps={{ style: { textTransform: 'uppercase' } }}
                 />
-              </Grid2>
-              <Grid2 size={{ xs: 12 }}>
+              </Grid>
+              <Grid size={{ xs: 12 }}>
                 <Button className='button-validation' type="button" variant="contained" color="success">
                   Validar
                 </Button>
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
           </GenericModal>
 
           {/* Mostrar "Cargando..." solo cuando el estado loading es verdadero */}
@@ -97,7 +97,7 @@ const ListaEstrado = () => {
             />
           )}
         </Box>
-      </Grid2>
+      </Grid>
     </>
   );
 };

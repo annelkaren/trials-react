@@ -1,4 +1,4 @@
-import { Box, Button, Grid2, TextField } from "@mui/material";
+import { Box, Button, Grid, TextField } from "@mui/material";
 import { useState } from "react";
 import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 import { onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
@@ -60,8 +60,8 @@ const RegistrosAntiguosForm = ({ onError, onSubmit }) => {
 
     return (
         <Box sx={{ marginTop: 2 }}>
-            <Grid2 container spacing={2}>
-                <Grid2 size={{ xs: 12, sm: 6 }}>
+            <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField
                         label="Número de expediente"
                         variant="outlined"
@@ -72,8 +72,8 @@ const RegistrosAntiguosForm = ({ onError, onSubmit }) => {
                         error={!!errors.numeroExpediente}
                         helperText={errors.numeroExpediente}
                     />
-                </Grid2>
-                <Grid2 size={{ xs: 12, sm: 6 }}>
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField
                         label="Año de expediente"
                         variant="outlined"
@@ -85,13 +85,13 @@ const RegistrosAntiguosForm = ({ onError, onSubmit }) => {
                         error={!!errors.anioExpediente}
                         helperText={errors.anioExpediente}
                     />
-                </Grid2>
-                <Grid2 size={{ xs: 12 }}>
+                </Grid>
+                <Grid size={{ xs: 12 }}>
                     <Button className='button-validation' variant="contained" color="primary" onClick={handleValidate}>
                         Validar
                     </Button>
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
         </Box>
     );
 };

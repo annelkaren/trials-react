@@ -1,4 +1,4 @@
-import { Alert, Card, CardContent, FormControl, Grid2, InputLabel, MenuItem, Select } from "@mui/material";
+import { Alert, Card, CardContent, FormControl, Grid, InputLabel, MenuItem, Select } from "@mui/material";
 import { useState } from "react";
 import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
 import CanvasGeneradorEtiquetas from "./CanvasGeneradorEtiquetas";
@@ -18,14 +18,14 @@ const Impresiones = () => {
 
   return (
     <>
-      <Grid2 container spacing={2} sx={{ mt: 2 }}>
+      <Grid container spacing={2} sx={{ mt: 2 }}>
         <Breadcrumbs mode="title" className="title" />
 
-        <Grid2 size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
           <Card>
             <CardContent>
-              <Grid2 container spacing={2}>
-                <Grid2 size={{ xs: 12, sm: 12, md: 6, lg: 6 }}>
+              <Grid container spacing={2}>
+                <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6 }}>
                   <FormControl fullWidth variant="outlined">
                     <InputLabel id="select-print-module-label">Tipo de impresión:</InputLabel>
                     <Select
@@ -39,15 +39,15 @@ const Impresiones = () => {
                       <MenuItem value={MODULOS_IMPRESION.DOCUMENTOS}>Documentos (sello y carátula)</MenuItem>
                     </Select>
                   </FormControl>
-                </Grid2>
-              </Grid2>
+                </Grid>
+              </Grid>
             </CardContent>
           </Card>
-        </Grid2>
+        </Grid>
 
         {esEtiquetas && (
           <>
-            <Grid2 size={{ sm: 12 }}>
+            <Grid size={{ sm: 12 }}>
               <Card>
                 <CardContent>
                   <Alert severity="warning">
@@ -55,13 +55,13 @@ const Impresiones = () => {
                   </Alert>
                 </CardContent>
               </Card>
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12 }}>
+            <Grid size={{ xs: 12 }}>
               <Card>
                 <CardContent>
-                  <Grid2 container spacing={2}>
-                    <Grid2 size={{ xs: 12, sm: 12, md: 6, lg: 6 }}>
+                  <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6 }}>
                       <FormControl fullWidth variant="outlined">
                         <InputLabel id="select-type-label">Tipo de generación:</InputLabel>
                         <Select
@@ -77,14 +77,14 @@ const Impresiones = () => {
                           <MenuItem key={2} value={2}>Generar etiquetas individuales</MenuItem>
                         </Select>
                       </FormControl>
-                    </Grid2>
-                  </Grid2>
+                    </Grid>
+                  </Grid>
                 </CardContent>
               </Card>
-            </Grid2>
+            </Grid>
           </>
         )}
-      </Grid2>
+      </Grid>
 
       {moduloImpresion === MODULOS_IMPRESION.ETIQUETAS &&
         (tipoGeneracionEtiquetas === 1 ? <FormGeneradorEtiquetas /> : <CanvasGeneradorEtiquetas />)}

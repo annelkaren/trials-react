@@ -1,4 +1,4 @@
-import { Box, Grid2, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Box, Grid, Paper, styled, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
@@ -53,7 +53,7 @@ const BandejaDevueltosTable = ({
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Grid2 className="box-sombra">
+            <Grid className="box-sombra">
                 <Breadcrumbs mode="title" className="title2" />
                 <Paper sx={{ width: '100%', mb: 2 }}>
                     <PaginationGeneric
@@ -123,7 +123,7 @@ const BandejaDevueltosTable = ({
                         setRowsPerPage={setRowsPerPage}
                     />
                 </Paper>
-            </Grid2>
+            </Grid>
 
 
             <ReturnBandejasModal

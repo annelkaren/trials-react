@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardActionArea, CardActions, CardContent, Grid2, IconButton, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, CardActionArea, CardActions, CardContent, Grid, IconButton, TextField, Typography } from "@mui/material";
 import FamilyRestroomIcon from '@mui/icons-material/FamilyRestroom';
 import BalanceIcon from '@mui/icons-material/Balance';
 import BoyIcon from '@mui/icons-material/Boy';
@@ -81,9 +81,9 @@ const Estadistica = () => {
 
     return (
         <form>
-            <Grid2 container>
+            <Grid container>
                 {reports.map((option) => (
-                    <Grid2 size={4} sx={{ marginRight: 2, marginLeft: 2, marginTop: 4 }}>
+                    <Grid size={4} sx={{ marginRight: 2, marginLeft: 2, marginTop: 4 }}>
                         <Card sx={{ width: 345 }}>
                             <CardActionArea>
                                 <CardContent sx={{ height: '120px;' }}>
@@ -109,12 +109,12 @@ const Estadistica = () => {
                                 </Button>
                             </CardActions>
                         </Card>
-                    </Grid2>
+                    </Grid>
                 ))}
-            </Grid2>
+            </Grid>
             <GenericModal isOpen={isModalOpen} handleClose={handleCloseModal} title={"Seleccionar rango de fechas"} >
-                <Grid2 container spacing={2}>
-                    <Grid2 size={{ xs: 12 }}>
+                <Grid container spacing={2}>
+                    <Grid size={{ xs: 12 }}>
                         <br />
                         <TextField
                             label="Desde:"
@@ -135,8 +135,8 @@ const Estadistica = () => {
                             InputLabelProps={{ shrink: true }}
                             inputProps={{ max: maxDate }}
                         />
-                    </Grid2>
-                    <Grid2 size={{ xs: 12 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
                             <Button
                                 variant="contained"
@@ -153,8 +153,8 @@ const Estadistica = () => {
                                 Descargar
                             </Button>
                         </Box>
-                    </Grid2>
-                </Grid2>
+                    </Grid>
+                </Grid>
             </GenericModal>
         </form>
     );

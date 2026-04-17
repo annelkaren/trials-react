@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Autocomplete, FormControl, FormHelperText, Grid2, TextField } from "@mui/material";
+import { Autocomplete, FormControl, FormHelperText, Grid, TextField } from "@mui/material";
 import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
 import FormAmparo from "./Form/FormAmparo";
 import FormExpedienteJuzgado from "@/layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
@@ -340,7 +340,7 @@ export default function Amparo() {
 
   const formulario = () => {
     return <>
-      <Grid2 size={{ xs: 12, sm: 6, md: 3 }} sx={{ mt: 2 }}>
+      <Grid size={{ xs: 12, sm: 6, md: 3 }} sx={{ mt: 2 }}>
         <FormControl fullWidth variant="outlined">
           <Autocomplete
             options={tiposJuicio || []}
@@ -359,7 +359,7 @@ export default function Amparo() {
           />
           <FormHelperText>{errorMessages.tipoJuicio || ''}</FormHelperText>
         </FormControl>
-      </Grid2>
+      </Grid>
     </>
   }
 

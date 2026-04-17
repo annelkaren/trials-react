@@ -1,4 +1,4 @@
-import { Grid2, TextField, IconButton, Box, Button, Typography } from '@mui/material';
+import { Grid, TextField, IconButton, Box, Button, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 
@@ -14,10 +14,10 @@ const Anexo = ({
   isEditable
 }) => {
   return (
-    <Grid2 size={{ xs: 12 }} mb={2}>
+    <Grid size={{ xs: 12 }} mb={2}>
       {anexos.map((anexo, index) => (
-        <Grid2 container alignItems="flex-start" key={index} sx={{ mt: 2 }}>
-          <Grid2 xs>
+        <Grid container alignItems="flex-start" key={index} sx={{ mt: 2 }}>
+          <Grid xs>
             <TextField
               label="Anexos"
               placeholder="Ej: Identificación oficial, CURP"
@@ -40,10 +40,10 @@ const Anexo = ({
                 },
               }}
             />
-          </Grid2>
+          </Grid>
 
           {!isPreviewDemanda && (
-            <Grid2>
+            <Grid>
               <IconButton
                 aria-label="Eliminar anexo"
                 onClick={() => handleRemoveAnexo(index)}
@@ -51,12 +51,12 @@ const Anexo = ({
               >
                 <DeleteIcon className='icon-color' />
               </IconButton>
-            </Grid2>
+            </Grid>
           )}
-        </Grid2>
+        </Grid>
       ))}
       {!isPreviewDemanda && (
-        <Grid2 size={{ xs: 12 }}>
+        <Grid size={{ xs: 12 }}>
           <Box display="flex" justifyContent="flex-start" mt={2}>
             <Button
               className='button-validation'
@@ -68,9 +68,9 @@ const Anexo = ({
               Agregar Anexo
             </Button>
           </Box>
-        </Grid2>
+        </Grid>
       )}
-    </Grid2>
+    </Grid>
   );
 };
 

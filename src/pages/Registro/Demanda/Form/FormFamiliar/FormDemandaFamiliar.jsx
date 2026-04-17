@@ -1,4 +1,4 @@
-import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid2, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, Checkbox, Chip, Divider, FormControl, FormControlLabel, FormHelperText, Grid, MenuItem, Paper, Radio, RadioGroup, Select, Tab, Tabs, TextField, Tooltip, Typography } from "@mui/material";
 import ErrorIcon from "@mui/icons-material/Error";
 import ActorDemandadoForm from "./ActorDemandadoForm";
 import ConfirmationModal from "@/components/Modal/ConfirmationModal";
@@ -80,8 +80,8 @@ export default function FormDemandaFamiliar({
       </Typography>
       <Divider sx={{ mb: 3 }} />
       <form>
-        <Grid2 container spacing={2} sx={{ flex: 1, overflowY: "auto" }}>
-          <Grid2 size={{ xs: 12 }}>
+        <Grid container spacing={2} sx={{ flex: 1, overflowY: "auto" }}>
+          <Grid size={{ xs: 12 }}>
             <Tabs value={tabvalue} onChange={handleTabChange} variant="scrollable" scrollButtons="auto">
               <Tab
                 label={
@@ -109,7 +109,7 @@ export default function FormDemandaFamiliar({
               />
               <Tab label="Documentos" />
             </Tabs>
-          </Grid2>
+          </Grid>
 
           {/* Tab 0: Actor */}
           {tabvalue === 0 && (
@@ -123,7 +123,7 @@ export default function FormDemandaFamiliar({
                 isEditable={effectiveIsPreview}
               />
 
-              <Grid2 size={{ xs: 12 }}>
+              <Grid size={{ xs: 12 }}>
                 <FormControlLabel
                   control={
                     <Checkbox
@@ -143,11 +143,11 @@ export default function FormDemandaFamiliar({
                   }
                   label="Tiene abogado"
                 />
-              </Grid2>
+              </Grid>
 
               {nuevoDocumento.general.tieneAbogado === 1 && (
                 <>
-                  <Grid2 size={{ xs: 4 }}>
+                  <Grid size={{ xs: 4 }}>
                     <TextField
                       label="Nombre del abogado"
                       name="general.nombreAbogado"
@@ -158,9 +158,9 @@ export default function FormDemandaFamiliar({
                       error={!!errors["general.nombreAbogado"]}
                       helperText={errors["general.nombreAbogado"] || ""}
                     />
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 4 }}>
+                  <Grid size={{ xs: 4 }}>
                     <TextField
                       label="Cédula profesional"
                       name="general.cedulaAbogado"
@@ -171,9 +171,9 @@ export default function FormDemandaFamiliar({
                       error={!!errors["general.cedulaAbogado"]}
                       helperText={errors["general.cedulaAbogado"] || ""}
                     />
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 4 }}>
+                  <Grid size={{ xs: 4 }}>
                     <TextField
                       label="Correo del abogado"
                       name="general.correoAbogado"
@@ -184,7 +184,7 @@ export default function FormDemandaFamiliar({
                       error={!!errors["general.correoAbogado"]}
                       helperText={errors["general.correoAbogado"] || ""}
                     />
-                  </Grid2>
+                  </Grid>
                 </>
               )}
             </>
@@ -204,9 +204,9 @@ export default function FormDemandaFamiliar({
 
           {/* Tab 2: General */}
           {tabvalue === 2 && (
-            <Grid2 container spacing={2} mt={2}>
+            <Grid container spacing={2} mt={2}>
               {/* Sección de Juicios */}
-              <Grid2 size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Typography fontWeight="bold" gutterBottom>
                   Juicios seleccionados
                 </Typography>
@@ -268,19 +268,19 @@ export default function FormDemandaFamiliar({
                   </Select>
                   <FormHelperText>{errors?.tipoJucios || ""}</FormHelperText>
                 </FormControl>
-              </Grid2>
+              </Grid>
 
               {/* Divider Vertical */}
-              <Grid2 size={{ xs: 12, md: 1 }}>
+              <Grid size={{ xs: 12, md: 1 }}>
                 <Divider
                   orientation="vertical"
                   flexItem
                   sx={{ display: { xs: "none", md: "block" }, height: "100%" }}
                 />
-              </Grid2>
+              </Grid>
 
               {/* Último domicilio familiar */}
-              <Grid2 size={{ xs: 12, md: 5 }}>
+              <Grid size={{ xs: 12, md: 5 }}>
                 <Typography fontWeight="bold" gutterBottom>
                   Último domicilio familiar
                 </Typography>
@@ -337,15 +337,15 @@ export default function FormDemandaFamiliar({
                     helperText={errors["domicilioAcreedor"] || ""}
                   />
                 )}
-              </Grid2>
+              </Grid>
 
               {/* Motivo de edición */}
               {data && (
                 <>
-                  <Grid2 size={{ xs: 12 }}>
+                  <Grid size={{ xs: 12 }}>
                     <Divider sx={{ mt: 2, mb: 2, width: "100%" }} />
-                  </Grid2>
-                  <Grid2 size={{ xs: 12 }}>
+                  </Grid>
+                  <Grid size={{ xs: 12 }}>
                     <TextField
                       label="Motivo de edición"
                       disabled={effectiveIsPreview}
@@ -354,15 +354,15 @@ export default function FormDemandaFamiliar({
                       fullWidth
                       value={motivoEdicion}
                     />
-                  </Grid2>
+                  </Grid>
                 </>
               )}
-            </Grid2>
+            </Grid>
           )}
 
           {/* Tab 3: Documentos — Anexos */}
           {tabvalue === 3 && (
-            <Grid2 container spacing={2} sx={{ mt: 2 }}>
+            <Grid container spacing={2} sx={{ mt: 2 }}>
               <Anexo
                 anexos={nuevoDocumento.anexos}
                 handleAnexoChange={handleAnexoChange}
@@ -375,9 +375,9 @@ export default function FormDemandaFamiliar({
                 isEditable={false}
               />
               <AnexosPreview previewAnexos={previewAnexos} />
-            </Grid2>
+            </Grid>
           )}
-        </Grid2>
+        </Grid>
       </form>
     </Box>
   );

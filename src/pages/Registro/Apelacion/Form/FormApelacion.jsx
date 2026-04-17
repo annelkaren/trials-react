@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {
-  TextField, Divider, Typography, Grid2,
+  TextField, Divider, Typography, Grid,
   Box, Card, List, ListItemButton, ListItemIcon, ListItemText, Checkbox,
 } from "@mui/material";
 import { onlyNames } from "@/components/Caracteres/caracteresEspeciales";
@@ -77,20 +77,20 @@ export default function FormApelacion({
             Datos del Expediente
           </Typography>
           <Divider sx={{ mb: 3 }} />
-          <Grid2 container spacing={1}>
-            <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+          <Grid container spacing={1}>
+            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
               <Typography fontWeight="bold">Actor</Typography>
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 10 }}>
               <Typography sx={{ color: "var(--color-text-secondary)" }}>{carpeta.actor}</Typography>
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
               <Typography fontWeight="bold">Demandado</Typography>
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 10 }}>
               <Typography sx={{ color: "var(--color-text-secondary)" }}>{carpeta.demandado || ''}</Typography>
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
         </Box>
 
         {/* ¿Quién interpone la apelación? */}
@@ -100,9 +100,9 @@ export default function FormApelacion({
           </Typography>
           <Divider sx={{ mb: 3 }} />
 
-          <Grid2 container spacing={2}>
+          <Grid container spacing={2}>
             {/* Columna Actor */}
-            <Grid2 size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Card>
                 <Typography sx={{ padding: 2, fontWeight: 'bold' }}>Actores</Typography>
                 <List dense component="div" role="list">
@@ -131,10 +131,10 @@ export default function FormApelacion({
                 disabled={isDemandadoSelected || otroNombreDemandado}
                 helperText="Si ninguno de la lista aplica, escribe el nombre aquí."
               />
-            </Grid2>
+            </Grid>
 
             {/* Columna Demandado */}
-            <Grid2 size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Card>
                 <Typography sx={{ padding: 2, fontWeight: 'bold' }}>Demandados</Typography>
                 <List dense component="div" role="list">
@@ -163,8 +163,8 @@ export default function FormApelacion({
                 disabled={isActorSelected || otroNombreActor}
                 helperText="Si ninguno de la lista aplica, escribe el nombre aquí."
               />
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
         </Box>
 
         {/* Documentos de soporte */}
@@ -173,7 +173,7 @@ export default function FormApelacion({
             Anexos
           </Typography>
           <Divider sx={{ mb: 3 }} />
-          <Grid2 container spacing={2}>
+          <Grid container spacing={2}>
             <Anexo
               anexos={anexos}
               handleAnexoChange={handleAnexoChange}
@@ -187,14 +187,14 @@ export default function FormApelacion({
             />
 
             {previewAnexos.length > 0 && (
-              <Grid2 size={{ xs: 12 }} sx={{ mt: 2 }}>
+              <Grid size={{ xs: 12 }} sx={{ mt: 2 }}>
                 <Divider sx={{ mb: 2 }} />
                 <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
                   Vista previa de anexos:
                 </Typography>
-                <Grid2 container spacing={2}>
+                <Grid container spacing={2}>
                   {previewAnexos.map((item, index) => (
-                    <Grid2 size={{ xs: 12, sm: 6, md: 4 }} key={index}>
+                    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
                       <TextField
                         label={`Anexo ${index + 1}`}
                         fullWidth
@@ -202,12 +202,12 @@ export default function FormApelacion({
                         value={item}
                         variant="filled"
                       />
-                    </Grid2>
+                    </Grid>
                   ))}
-                </Grid2>
-              </Grid2>
+                </Grid>
+              </Grid>
             )}
-          </Grid2>
+          </Grid>
         </Box>
       </form>
     </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
-  TextField, Divider, Radio, RadioGroup, FormHelperText, FormControl, Typography, Grid2,
+  TextField, Divider, Radio, RadioGroup, FormHelperText, FormControl, Typography, Grid,
   Box, FormControlLabel, FormLabel, Autocomplete
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
@@ -242,29 +242,29 @@ export default function FormAmparo({
           </Typography>
           <Divider sx={{ mb: 3 }} />
 
-          <Grid2 container spacing={1} sx={{ mb: 2 }}>
-            <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+          <Grid container spacing={1} sx={{ mb: 2 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
               <Typography fontWeight="bold">Actor</Typography>
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 10 }}>
               <Typography sx={{ color: "var(--color-text-secondary)" }}>
                 {carpeta.actor}
               </Typography>
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
               <Typography fontWeight="bold">Demandado</Typography>
-            </Grid2>
-            <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6, md: 10 }}>
               <Typography sx={{ color: "var(--color-text-secondary)" }}>
                 {carpeta.demandado || ""}
               </Typography>
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
 
           <Divider sx={{ mb: 3 }} />
 
-          <Grid2 container spacing={2}>
-            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl
                 fullWidth
                 variant="outlined"
@@ -286,9 +286,9 @@ export default function FormAmparo({
                   <FormHelperText>{errorMessages.tipoAmparo}</FormHelperText>
                 )}
               </FormControl>
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <TextField
                 name="numero-amparo"
                 label="Número"
@@ -298,11 +298,11 @@ export default function FormAmparo({
                 InputProps={{ readOnly: true }}
                 helperText="Se genera automáticamente según el tipo de amparo."
               />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
-              <Grid2 container direction="column" spacing={2}>
-                <Grid2>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <Grid container direction="column" spacing={2}>
+                <Grid>
                   <TextField
                     label="Fecha de presentación"
                     name="fechaPresentacion"
@@ -320,8 +320,8 @@ export default function FormAmparo({
                   {errorfechaPresentacion && (
                     <FormHelperText error>{errorfechaPresentacion}</FormHelperText>
                   )}
-                </Grid2>
-                <Grid2>
+                </Grid>
+                <Grid>
                   <TextField
                     label="Fecha término"
                     name="fechaTermino"
@@ -336,10 +336,10 @@ export default function FormAmparo({
                   {errorFechaTermino && (
                     <FormHelperText error>{errorFechaTermino}</FormHelperText>
                   )}
-                </Grid2>
-              </Grid2>
-            </Grid2>
-          </Grid2>
+                </Grid>
+              </Grid>
+            </Grid>
+          </Grid>
         </Box>
 
         {/* Card 2: Demandante */}
@@ -348,8 +348,8 @@ export default function FormAmparo({
             Demandante
           </Typography>
           <Divider sx={{ mb: 3 }} />
-          <Grid2 container spacing={2}>
-            <Grid2 size={{ xs: 12, sm: 6, md: 6 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6, md: 6 }}>
               <TextField
                 label="Quejoso"
                 name="quejoso"
@@ -366,8 +366,8 @@ export default function FormAmparo({
                 onChange={(e) => handleInputChange(e)}
                 onBlur={handleBlurQuejoso}
               />
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
         </Box>
 
         {/* Card 3: Tribunal y Resolución */}
@@ -376,8 +376,8 @@ export default function FormAmparo({
             Tribunal y Resolución
           </Typography>
           <Divider sx={{ mb: 3 }} />
-          <Grid2 container spacing={2}>
-            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth variant="outlined">
                 <Autocomplete
                   options={listTribunales || []}
@@ -397,9 +397,9 @@ export default function FormAmparo({
                 />
                 <FormHelperText>{errorMessages.tribunal || ''}</FormHelperText>
               </FormControl>
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth variant="outlined">
                 <Autocomplete
                   options={sentidoAmparo || []}
@@ -418,9 +418,9 @@ export default function FormAmparo({
                 />
                 <FormHelperText>{errorMessages.sentidoAmparo || ''}</FormHelperText>
               </FormControl>
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl
                 fullWidth
                 variant="outlined"
@@ -442,9 +442,9 @@ export default function FormAmparo({
                   <FormHelperText>{errorMessages.impugnacion}</FormHelperText>
                 )}
               </FormControl>
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12, sm: 6, md: 3 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
               <FormControl fullWidth variant="outlined">
                 <Autocomplete
                   options={sentidoImpugnacion || []}
@@ -464,8 +464,8 @@ export default function FormAmparo({
                 />
                 <FormHelperText>{errorMessages.sentidoImpugnacion || ''}</FormHelperText>
               </FormControl>
-            </Grid2>
-          </Grid2>
+            </Grid>
+          </Grid>
         </Box>
       </form>
     </div>

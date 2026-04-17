@@ -1,4 +1,4 @@
-import { Grid2, Tab, Tabs } from "@mui/material";
+import { Grid, Tab, Tabs } from "@mui/material";
 import Acciones from "@/components/Acciones/Acciones";
 import { useState, useRef } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -61,15 +61,15 @@ const VistaAudienciaGeneral = () => {
     return (
         <>
             <Acciones accion1={handleActualizarAudiencia} accion2={accion2} isDisabled={isConsulta} />
-            <Grid2 className="box-sombra">
-                <Grid2 size={{ xs: 12 }} sx={{ marginBottom: 4 }}>
+            <Grid className="box-sombra">
+                <Grid size={{ xs: 12 }} sx={{ marginBottom: 4 }}>
                     <Tabs value={tabvalue} onChange={handleTabChange} variant="fullWidth">
                         <Tab label="General" />
                         {itemToUse.materia?.toUpperCase() === "FAMILIAR" && <Tab label="Asistencia" />}
                         {/* Solo se muestra la pestaña de Detalles Pruebas si isDetallesPruebasVisible es verdadero */}
                         {isMercantilOral() && <Tab label="Detalles pruebas" />}
                     </Tabs>
-                </Grid2>
+                </Grid>
 
                 {tabvalue === 0 && (
                     <General
@@ -92,7 +92,7 @@ const VistaAudienciaGeneral = () => {
                         ref={generalRef}
                     />
                 )}
-            </Grid2>
+            </Grid>
         </>
     );
 };

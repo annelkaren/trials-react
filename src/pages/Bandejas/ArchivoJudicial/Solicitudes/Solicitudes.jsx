@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Box, Grid2 } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import RefreshButton from '@/components/Button/RefreshButton';
 import Progress from '@/components/Progress/Progress';
 import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
@@ -66,7 +66,7 @@ const ArchivoJudicialSolicitudes = () => {
                     <RefreshButton onClick={handleRefresh} />
                 </Box>
             </Box>
-            <Grid2 className="box-sombra">
+            <Grid className="box-sombra">
                 <Breadcrumbs mode="title" className="title2" titleOverride={`Pendientes de envío (${solicitudes.length})`} />
                 <Box>
                     {loading ? (
@@ -86,7 +86,7 @@ const ArchivoJudicialSolicitudes = () => {
                         />
                     )}
                 </Box>
-            </Grid2>
+            </Grid>
         </div>
     );
 };

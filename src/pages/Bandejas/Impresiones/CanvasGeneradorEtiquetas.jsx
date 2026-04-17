@@ -1,4 +1,4 @@
-import { Box, Button, FormControl, Grid2, Paper, TextField } from "@mui/material";
+import { Box, Button, FormControl, Grid, Paper, TextField } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { getQrPorCasilla } from "@/shared/services/GeneradorEtiquetasService";
 
@@ -116,9 +116,9 @@ const CanvasGeneradorEtiquetas = () => {
 
 
     return <>
-        <Grid2 container spacing={2} sx={{ mt: 2 }}>
+        <Grid container spacing={2} sx={{ mt: 2 }}>
 
-            <Grid2 size={{ sm: 4 }}>
+            <Grid size={{ sm: 4 }}>
                 <FormControl fullWidth variant="outlined">
                     <TextField
                         label="Expediente"
@@ -153,12 +153,12 @@ const CanvasGeneradorEtiquetas = () => {
                         Generar etiqueta
                     </Button>
                 </Box>
-            </Grid2>
+            </Grid>
 
-            <Grid2  sm={1}></Grid2>
+            <Grid size={{ sm: 1 }}></Grid>
 
             {/*  Canvas de selección */}
-            <Grid2 size={{ xs: 12, sm: 12, md: 6, lg: 6 }} display="flex" flexDirection="column">
+            <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6 }} display="flex" flexDirection="column">
                 <Paper elevation={3} sx={{ p: 2, textAlign: "center" }}>
                     <canvas
                         ref={canvasRef}
@@ -168,9 +168,9 @@ const CanvasGeneradorEtiquetas = () => {
                         onClick={handleCanvasClick}
                     />
                 </Paper>
-            </Grid2>
+            </Grid>
 
-        </Grid2>
+        </Grid>
 
 
 

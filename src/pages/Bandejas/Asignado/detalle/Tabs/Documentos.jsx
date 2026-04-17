@@ -1,5 +1,5 @@
 import {
-    Box, Button, FormControl, Grid2, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell,
+    Box, Button, FormControl, Grid, InputLabel, MenuItem, Paper, Select, styled, Table, TableBody, TableCell,
     TableContainer, TableHead, TableRow, Checkbox
 } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
@@ -169,8 +169,8 @@ const Documentos = ({ isConsulta }) => {
     }))
 
     return (<>
-        <Grid2 container spacing={2} sx={{ mt: 2 }}>
-            <Grid2 size={{ xs: 3 }}>
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid size={{ xs: 3 }}>
                 <FormControl fullWidth variant="outlined">
                     <InputLabel id="select-juzgado-label">Seleccione una opción</InputLabel>
                     <Select
@@ -187,13 +187,13 @@ const Documentos = ({ isConsulta }) => {
                         ))}
                     </Select>
                 </FormControl>
-            </Grid2>
+            </Grid>
 
-            <Grid2  xs={1}></Grid2>
+            <Grid size={{ xs: 1 }}></Grid>
 
             {
                 /*
-                 <Grid2  xs={2}>
+                 <Grid size={{ xs: 2 }}>
                 <StyledButtonSave
                     variant="contained"
                     className="button-save"
@@ -203,14 +203,14 @@ const Documentos = ({ isConsulta }) => {
                 >
                     Pieza
                 </StyledButtonSave>
-            </Grid2>
+            </Grid>
                 
                 */
 
             }
 
 
-            <Grid2  xs={2}>
+            <Grid size={{ xs: 2 }}>
                 <StyledButtonSave
                     variant="contained"
                     className="button-save"
@@ -220,9 +220,9 @@ const Documentos = ({ isConsulta }) => {
                 >
                     Amparo
                 </StyledButtonSave>
-            </Grid2>
+            </Grid>
 
-            <Grid2  xs={2}>
+            <Grid size={{ xs: 2 }}>
                 <StyledButtonSave
                     variant="contained"
                     className="button-save"
@@ -232,9 +232,9 @@ const Documentos = ({ isConsulta }) => {
                 >
                     Oficio
                 </StyledButtonSave>
-            </Grid2>
+            </Grid>
 
-            <Grid2  xs={2}>
+            <Grid size={{ xs: 2 }}>
                 <StyledButtonSave
                     variant="contained"
                     className="button-save"
@@ -244,8 +244,8 @@ const Documentos = ({ isConsulta }) => {
                 >
                     Exhorto
                 </StyledButtonSave>
-            </Grid2>
-        </Grid2>
+            </Grid>
+        </Grid>
 
         <Box mb={2} mt={2} display="flex" justifyContent="space-between" alignItems="center">
             <Box display="flex" alignItems="center">

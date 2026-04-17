@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAnexos } from "@/hooks/useAnexos";
-import { Typography, Grid2, Box, ToggleButtonGroup, ToggleButton, Divider, TextField } from "@mui/material";
+import { Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider, TextField } from "@mui/material";
 import { getSello } from "@/shared/services/DemandaService";
 import RegistrosAntiguosForm from "./RegistrosAntiguosForm";
 
@@ -291,12 +291,12 @@ export default function RegistrosAntiguos({ isEditable }) {
                   Datos del Actor
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
-                <Grid2 container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
-                  <Grid2 size={{ xs: 12, sm: 2 }}>
+                <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
+                  <Grid size={{ xs: 12, sm: 2 }}>
                     <Typography fontWeight="bold">Tipo de Actor</Typography>
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 12, sm: 6 }}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <ToggleButtonGroup
                       value={actorTab}
                       color="primary"
@@ -316,8 +316,8 @@ export default function RegistrosAntiguos({ isEditable }) {
                       <ToggleButton value={0}>Persona física</ToggleButton>
                       <ToggleButton value={1}>Persona moral</ToggleButton>
                     </ToggleButtonGroup>
-                  </Grid2>
-                </Grid2>
+                  </Grid>
+                </Grid>
 
                 {/* FORM ACTOR */}
                 <Actor
@@ -337,12 +337,12 @@ export default function RegistrosAntiguos({ isEditable }) {
                   Datos del Demandado
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
-                <Grid2 container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
-                  <Grid2 size={{ xs: 12, sm: 2 }}>
+                <Grid container spacing={2} sx={{ mb: 2, alignItems: 'center' }}>
+                  <Grid size={{ xs: 12, sm: 2 }}>
                     <Typography fontWeight="bold">Tipo de Demandado</Typography>
-                  </Grid2>
+                  </Grid>
 
-                  <Grid2 size={{ xs: 12, sm: 6 }}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <ToggleButtonGroup
                       value={demandadoTab}
                       color="primary"
@@ -362,8 +362,8 @@ export default function RegistrosAntiguos({ isEditable }) {
                       <ToggleButton value={0}>Persona física</ToggleButton>
                       <ToggleButton value={1}>Persona moral</ToggleButton>
                     </ToggleButtonGroup>
-                  </Grid2>
-                </Grid2>
+                  </Grid>
+                </Grid>
 
                 <Demandado
                   demandadoTab={demandadoTab}
@@ -384,10 +384,10 @@ export default function RegistrosAntiguos({ isEditable }) {
                 <Divider sx={{ mb: 3 }} />
 
                 {/* ANEXOS */}
-                <Grid2 container spacing={2} alignItems="center">
-                  <Grid2 size={{ xs: 12, sm: 2 }}>
+                <Grid container spacing={2} alignItems="center">
+                  <Grid size={{ xs: 12, sm: 2 }}>
                     <Typography fontWeight="bold">Lista de Anexos: </Typography>
-                  </Grid2>
+                  </Grid>
 
                   <Anexo
                     anexos={anexos}
@@ -402,14 +402,14 @@ export default function RegistrosAntiguos({ isEditable }) {
                   />
 
                   {!isEditable && previewAnexos.length > 0 && (
-                    <Grid2 size={{ xs: 12 }} sx={{ mt: 2 }}>
+                    <Grid size={{ xs: 12 }} sx={{ mt: 2 }}>
                       <Divider sx={{ mb: 2 }} />
                       <Typography variant="subtitle1" color="textSecondary" fontWeight="bold" gutterBottom>
                         Vista previa de anexos:
                       </Typography>
-                      <Grid2 container spacing={2}>
+                      <Grid container spacing={2}>
                         {previewAnexos.map((item, index) => (
-                          <Grid2 size={{ xs: 12, sm: 6, md: 4 }} key={index}>
+                          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
                             <TextField
                               label={`Anexo ${index + 1}`}
                               fullWidth
@@ -417,24 +417,24 @@ export default function RegistrosAntiguos({ isEditable }) {
                               value={item}
                               variant="filled"
                             />
-                          </Grid2>
+                          </Grid>
                         ))}
-                      </Grid2>
-                    </Grid2>
+                      </Grid>
+                    </Grid>
                   )}
 
-                </Grid2>
+                </Grid>
 
                 <Divider sx={{ my: 4 }} />
 
-                <Grid2 container spacing={2} alignItems="center">
-                  <Grid2 size={{ xs: 12, sm: 3 }}>
+                <Grid container spacing={2} alignItems="center">
+                  <Grid size={{ xs: 12, sm: 3 }}>
                     <Typography fontWeight="bold">Cargar Archivo del Expediente: </Typography>
-                  </Grid2>
-                  <Grid2 size={{ xs: 12, sm: 9 }}>
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 9 }}>
                     <DigitalizarDemanda onFileSelect={handleFileSelect} />
-                  </Grid2>
-                </Grid2>
+                  </Grid>
+                </Grid>
               </Box>
             </>) : null}
 

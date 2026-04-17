@@ -3,7 +3,7 @@ import {
   Card,
   CardContent,
   FormControl,
-  Grid2,
+  Grid,
   TextField,
   Tooltip,
   Typography,
@@ -155,16 +155,16 @@ const ImpresionDocumentos = () => {
   ], [canPrintSello, canPrintCaratula, handleImpresionIndividualSello, handleImpresionIndividualCaratula]);
 
   return (
-    <Grid2 container spacing={2} sx={{ mt: 1 }}>
-      <Grid2 size={{ xs: 12 }}>
+    <Grid container spacing={2} sx={{ mt: 1 }}>
+      <Grid size={{ xs: 12 }}>
         <Typography variant="h6">Impresión de documentos</Typography>
-      </Grid2>
+      </Grid>
 
-      <Grid2 size={{ xs: 12 }}>
+      <Grid size={{ xs: 12 }}>
         <Card>
           <CardContent>
-            <Grid2 container spacing={2}>
-              <Grid2 size={{ md: 3, sm: 6, xs: 12 }}>
+            <Grid container spacing={2}>
+              <Grid size={{ md: 3, sm: 6, xs: 12 }}>
                 <FormControl fullWidth>
                   <TextField
                     label="Expediente"
@@ -174,9 +174,9 @@ const ImpresionDocumentos = () => {
                     inputProps={{ maxLength: 6 }}
                   />
                 </FormControl>
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ md: 3, sm: 6, xs: 12 }}>
+              <Grid size={{ md: 3, sm: 6, xs: 12 }}>
                 <FormControl fullWidth>
                   <TextField
                     label="Año"
@@ -186,20 +186,20 @@ const ImpresionDocumentos = () => {
                     inputProps={{ maxLength: 4 }}
                   />
                 </FormControl>
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ md: 3, sm: 6, xs: 12 }}>
+              <Grid size={{ md: 3, sm: 6, xs: 12 }}>
                 <Button variant="contained" className="button-save" onClick={handleBuscar} disabled={loading}>
                   Buscar documentos
                 </Button>
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
           </CardContent>
         </Card>
-      </Grid2>
+      </Grid>
 
 
-      <Grid2 size={{ xs: 12 }}>
+      <Grid size={{ xs: 12 }}>
         <Card>
           <CardContent sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
             <Button className={mode === 'light' ? 'button-close' : 'button-save'} onClick={() => handleImpresionMasiva("SELLO")} disabled={!selected.length}>
@@ -210,9 +210,9 @@ const ImpresionDocumentos = () => {
             </Button>
           </CardContent>
         </Card>
-      </Grid2>
+      </Grid>
 
-      <Grid2 size={{ xs: 12 }}>
+      <Grid size={{ xs: 12 }}>
         <TableMovimientos
           titleTable="Documentos"
           rows={documentos}
@@ -226,8 +226,8 @@ const ImpresionDocumentos = () => {
           isRowSelectable={(params) => isSelectable(params.row)}
           actionsTopBar={[]}
         />
-      </Grid2>
-    </Grid2>
+      </Grid>
+    </Grid>
   );
 };
 

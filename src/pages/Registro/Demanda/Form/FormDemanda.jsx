@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { TextField, Typography, Grid2, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
+import { TextField, Typography, Grid, Box, ToggleButtonGroup, ToggleButton, Divider } from "@mui/material";
 import { addDocumento, getSello } from "@/shared/services/DemandaService";
 import { downloadPdf } from "@/shared/Util";
 
@@ -354,12 +354,12 @@ export default function FormDemanda({
             </Typography>
             <Divider sx={{ mb: 3 }} />
 
-            <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-              <Grid2 size={{ xs: 12, sm: 2 }}>
+            <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+              <Grid size={{ xs: 12, sm: 2 }}>
                 <Typography fontWeight="bold">Tipo de Actor</Typography>
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ xs: 12, sm: 6 }}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <ToggleButtonGroup
                   disabled={effectiveIsPreview}
                   value={actorTab}
@@ -372,8 +372,8 @@ export default function FormDemanda({
                   <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
                   <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
                 </ToggleButtonGroup>
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
 
             {/* FORM ACTOR */}
             <Actor
@@ -394,12 +394,12 @@ export default function FormDemanda({
             </Typography>
             <Divider sx={{ mb: 3 }} />
 
-            <Grid2 container spacing={2} alignItems="center" sx={{ mb: 2 }}>
-              <Grid2 size={{ xs: 12, sm: 2 }}>
+            <Grid container spacing={2} alignItems="center" sx={{ mb: 2 }}>
+              <Grid size={{ xs: 12, sm: 2 }}>
                 <Typography fontWeight="bold">Tipo de Demandado</Typography>
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ xs: 12, sm: 6 }}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <ToggleButtonGroup
                   disabled={effectiveIsPreview}
                   value={demandadoTab}
@@ -412,8 +412,8 @@ export default function FormDemanda({
                   <ToggleButton value={0} sx={{ textTransform: 'none' }}>Persona física</ToggleButton>
                   <ToggleButton value={1} sx={{ textTransform: 'none' }}>Persona moral</ToggleButton>
                 </ToggleButtonGroup>
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
 
             <Demandado
               demandadoTab={demandadoTab}
@@ -435,12 +435,12 @@ export default function FormDemanda({
                 Motivo de Edición
               </Typography>
               <Divider sx={{ mb: 3 }} />
-              <Grid2 container spacing={2} alignItems="center">
-                <Grid2 size={{ xs: 12, sm: 2 }}>
+              <Grid container spacing={2} alignItems="center">
+                <Grid size={{ xs: 12, sm: 2 }}>
                   <Typography fontWeight="bold">Razón</Typography>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, sm: 10 }}>
+                <Grid size={{ xs: 12, sm: 10 }}>
                   <TextField
                     multiline
                     placeholder="Motivo edición"
@@ -468,8 +468,8 @@ export default function FormDemanda({
                     inputProps={{ maxLength: 150 }}
                     required={isEditRoute}
                   />
-                </Grid2>
-              </Grid2>
+                </Grid>
+              </Grid>
             </Box>
           )}
 
@@ -480,10 +480,10 @@ export default function FormDemanda({
             <Divider sx={{ mb: 3 }} />
 
             {/* ANEXOS */}
-            <Grid2 container spacing={2} alignItems="center">
-              <Grid2 size={{ xs: 12, sm: 2 }} sx={{ mt: 1 }}>
+            <Grid container spacing={2} alignItems="center">
+              <Grid size={{ xs: 12, sm: 2 }} sx={{ mt: 1 }}>
                 <Typography fontWeight="bold">Lista de Anexos</Typography>
-              </Grid2>
+              </Grid>
 
               <Anexo
                 anexos={anexos}
@@ -499,7 +499,7 @@ export default function FormDemanda({
 
               {!isEditable && <AnexosPreview previewAnexos={previewAnexos} />}
 
-            </Grid2>
+            </Grid>
           </Box>
 
         </form>

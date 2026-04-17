@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grid2, TextField } from '@mui/material';
+import { Grid, TextField } from '@mui/material';
 import { onlyText } from '@/components/Caracteres/caracteresEspeciales';
 
 const Demandado = ({
@@ -25,12 +25,12 @@ const Demandado = ({
   };
 
   return (
-    <Grid2 container spacing={2} mt={1}>
-      <Grid2 sm={1}></Grid2>
-      <Grid2 ml={7}  xs={10}>
+    <Grid container spacing={2} mt={1}>
+      <Grid size={{ sm: 1 }}></Grid>
+      <Grid size={{ xs: 10 }} ml={7}>
         {demandadoTab === 0 && (
-          <Grid2 container spacing={2}>
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 label="Nombre(s)"
                 name="nombreDemandado"
@@ -46,9 +46,9 @@ const Demandado = ({
                   readOnly: isEditable,
                 }}
               />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 label="Apellido paterno"
                 name="apellidoPaternoDemandado"
@@ -64,9 +64,9 @@ const Demandado = ({
                   readOnly: isEditable,
                 }}
               />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
                 label="Apellido materno"
                 name="apellidoMaternoDemandado"
@@ -79,13 +79,13 @@ const Demandado = ({
                   readOnly: isEditable,
                 }}
               />
-            </Grid2>
+            </Grid>
 
-          </Grid2>
+          </Grid>
         )}
 
         {demandadoTab === 1 && (
-          <Grid2 size={{ xs: 12 }}>
+          <Grid size={{ xs: 12 }}>
             <TextField
               label="Nombre"
               name="nombreDemandadoMoral"
@@ -101,10 +101,10 @@ const Demandado = ({
                 readOnly: isEditable,
               }}
             />
-          </Grid2>
+          </Grid>
         )}
-      </Grid2>
-    </Grid2>
+      </Grid>
+    </Grid>
   );
 };
 

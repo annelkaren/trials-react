@@ -1,7 +1,7 @@
 import { useState, useContext, useCallback, useEffect } from "react";
 import {
   Box, Button, Radio, RadioGroup, FormControlLabel,
-  TextField, Divider, Grid2, Paper, Checkbox, FormHelperText, Tooltip
+  TextField, Divider, Grid, Paper, Checkbox, FormHelperText, Tooltip
 } from "@mui/material";
 import { fetchCarpetaActorDemandado, changeEstadoCarpeta, fetchCarpetaByExpedienteAndEstado, devolverArchivoJudicial } from "@/shared/services/CarpetaService";
 import ConfirmationModal from "@/components/Modal/ConfirmationModal";
@@ -242,8 +242,8 @@ const ArchivoJudicial = () => {
 
 
   const formularioDevolver = () => (
-    <Grid2 container spacing={2} mt={1}>
-      <Grid2 size={{ xs: 12 }}>
+    <Grid container spacing={2} mt={1}>
+      <Grid size={{ xs: 12 }}>
         <FormControlLabel
           control={
             <Checkbox
@@ -254,9 +254,9 @@ const ArchivoJudicial = () => {
           }
           label="¿Urgente?"
         />
-      </Grid2>
+      </Grid>
 
-      <Grid2 size={{ xs: 12 }}>
+      <Grid size={{ xs: 12 }}>
         <TextField
           label="Fecha término"
           name="fechaTermino"
@@ -270,8 +270,8 @@ const ArchivoJudicial = () => {
         {errorFechaTermino && (
           <FormHelperText error>{errorFechaTermino}</FormHelperText>
         )}
-      </Grid2>
-    </Grid2>
+      </Grid>
+    </Grid>
   );
 
   const handleConfirmDevolver = async () => {

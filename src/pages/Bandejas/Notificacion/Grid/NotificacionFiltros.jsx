@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Button, MenuItem, Select, FormControl, InputLabel,
-  Grid2, Typography, Box } from '@mui/material';
+  Grid, Typography, Box } from '@mui/material';
 import CrearLista from '../ModalesGrid/CrearLista';
 import { getReporteLista, createLista, getNotificacionesTurnado } from "@/shared/services/NotificacionService";
 import { downloadPdf } from "@/shared/Util";
@@ -86,8 +86,8 @@ export default function NotificacionFiltros({
 
   return (
     <>
-      <Grid2 container spacing={2} alignItems="center" justifyContent="flex-end">
-        <Grid2>
+      <Grid container spacing={2} alignItems="center" justifyContent="flex-end">
+        <Grid>
           <Box display="flex" alignItems="center">
             <Typography sx={{ marginRight: 1 }}>Tipo:</Typography>
             <FormControl sx={{ width: 300, marginRight: 5 }}>
@@ -99,9 +99,9 @@ export default function NotificacionFiltros({
               </Select>
             </FormControl>
           </Box>
-        </Grid2>
+        </Grid>
 
-        <Grid2>
+        <Grid>
           <Box display="flex" alignItems="center">
             <Typography sx={{ marginRight: 1 }}>Ver:</Typography>
             <FormControl sx={{ width: 300, marginRight: 5 }}>
@@ -119,10 +119,10 @@ export default function NotificacionFiltros({
               </Select>
             </FormControl>
           </Box>
-        </Grid2>
+        </Grid>
 
         {tipo === 'DOMICILIO' && estado === 'EN_RUTA' && (
-          <Grid2>
+          <Grid>
             <Button
               type="button"
               variant="contained"
@@ -131,11 +131,11 @@ export default function NotificacionFiltros({
             >
               Descargar lista
             </Button>
-          </Grid2>
+          </Grid>
         )}
 
         {tipo !== 'CORREO_ELECTRONICO' && tipo !== 'DOMICILIO' && (
-          <Grid2>
+          <Grid>
             <Button
               type="button"
               variant="contained"
@@ -145,9 +145,9 @@ export default function NotificacionFiltros({
             >
               Crear lista
             </Button>
-          </Grid2>
+          </Grid>
         )}
-      </Grid2>
+      </Grid>
 
       <CrearLista
         isOpen={isModalOpen}

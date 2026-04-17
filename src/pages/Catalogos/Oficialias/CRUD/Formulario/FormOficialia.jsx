@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import {
-  TextField, Chip, Box, Grid2, FormHelperText, MenuItem,
+  TextField, Chip, Box, Grid, FormHelperText, MenuItem,
   Select, InputLabel, FormControl, Autocomplete, FormLabel,
   Typography, Checkbox, FormControlLabel
 } from '@mui/material';
@@ -405,10 +405,10 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
     <form onSubmit={handleSubmit}>
       <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
 
-      <Grid2 className='box-sombra'>
+      <Grid className='box-sombra'>
         <Breadcrumbs mode="title" className="title2" />
-        <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
-          <Grid2 size={{ xs: 4 }}  >
+        <Grid container spacing={2} sx={{ marginTop: 1 }}>
+          <Grid size={{ xs: 4 }}  >
             <TextField
               name="nombre"
               label="Nombre"
@@ -419,8 +419,8 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
               error={!!errorMessages.nombre}
             />
             {errorMessages.nombre && <FormHelperText error>{errorMessages.nombre}</FormHelperText>}
-          </Grid2>
-          <Grid2 size={{ xs: 4 }} >
+          </Grid>
+          <Grid size={{ xs: 4 }} >
             <FormControl fullWidth variant="outlined" error={!!errorMessages['tipo.id']}>
               <InputLabel id="tipo-label">Tipo oficialía</InputLabel>
               <Select
@@ -437,10 +437,10 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
               </Select>
               {errorMessages['tipo.id'] && <FormHelperText>{errorMessages['tipo.id']}</FormHelperText>}
             </FormControl>
-          </Grid2>
+          </Grid>
 
 
-          <Grid2 size={{ xs: 4 }}>
+          <Grid size={{ xs: 4 }}>
             <FormControl fullWidth variant="outlined">
               <FormControlLabel
                 control={
@@ -459,10 +459,10 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
               />
               {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
             </FormControl>
-          </Grid2>
+          </Grid>
 
-          <Grid2 size={{ xs: 12, sm: 12 }} >
-            <Grid2 size={{ xs: 12 }}>
+          <Grid size={{ xs: 12, sm: 12 }} >
+            <Grid size={{ xs: 12 }}>
               <FormControl fullWidth variant="outlined" error={!!errorMessages['sede.id']}>
                 <InputLabel id="sede-label">Domicilio</InputLabel>
                 <Select
@@ -479,9 +479,9 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                 </Select>
                 {errorMessages['sede.sedeId'] && <FormHelperText>{errorMessages['sede.sedeId']}</FormHelperText>}
               </FormControl>
-            </Grid2>
-            <Grid2 container spacing={2} mt={1}>
-              <Grid2 size={{ xs: 6 }}>
+            </Grid>
+            <Grid container spacing={2} mt={1}>
+              <Grid size={{ xs: 6 }}>
                 <Box mb={1}>
 
                   <FormLabel component="legend">Agregar materia:</FormLabel>
@@ -505,9 +505,9 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                     <MenuItem key={materia.id} value={materia}>{materia.nombre}</MenuItem>
                   ))}
                 </Select>
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ xs: 6 }}>
+              <Grid size={{ xs: 6 }}>
 
 
                 {formData.materiaNombres.length > 0 && (
@@ -530,11 +530,11 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
 
                 }
 
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
 
-            <Grid2 container spacing={2} mt={1}>
-              <Grid2 size={{ xs: 6 }}>
+            <Grid container spacing={2} mt={1}>
+              <Grid size={{ xs: 6 }}>
                 <Box mb={1}>
 
                   <FormLabel component="legend">Agregar juzgado:</FormLabel>
@@ -566,9 +566,9 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                   )}
                   renderTags={() => null}
                 />
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ xs: 6 }}>
+              <Grid size={{ xs: 6 }}>
 
                 {juzgadosSeleccionados.length > 0 && (
                   <>
@@ -589,11 +589,11 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                 }
 
 
-              </Grid2>
-            </Grid2>
+              </Grid>
+            </Grid>
             {  /* TIPOS DE DOCUMENTOS QUE PUEDE RECIBIR */}
-            <Grid2 container spacing={2} mt={1}>
-              <Grid2 size={{ xs: 6 }}>
+            <Grid container spacing={2} mt={1}>
+              <Grid size={{ xs: 6 }}>
                 <Box mb={1}>
                   <FormLabel component="legend">Agregar tipos de documentos a recibir:</FormLabel>
                 </Box>
@@ -616,9 +616,9 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                   )}
                 />
 
-              </Grid2>
+              </Grid>
 
-              <Grid2 size={{ xs: 6 }}>
+              <Grid size={{ xs: 6 }}>
                 {tiposDocumentosSeleccionados.length > 0 && (
                   <>
                     <Typography sx={{ minWidth: '150px' }}>Tipos de documentos seleccionados</Typography>
@@ -634,11 +634,11 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                     </Box>
                   </>
                 )}
-              </Grid2>
-            </Grid2>
-          </Grid2>
-        </Grid2>
-      </Grid2>
+              </Grid>
+            </Grid>
+          </Grid>
+        </Grid>
+      </Grid>
     </form>
   );
 };

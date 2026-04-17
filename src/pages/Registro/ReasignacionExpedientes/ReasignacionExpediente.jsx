@@ -1,4 +1,4 @@
-import { Alert, AlertTitle, Autocomplete, Button, CircularProgress, FormControl, Grid2, TextField, Typography, Box, Divider } from "@mui/material";
+import { Alert, AlertTitle, Autocomplete, Button, CircularProgress, FormControl, Grid, TextField, Typography, Box, Divider } from "@mui/material";
 import { useEffect, useState } from "react";
 import { fetchJuzgadoAllByEstatusInactiveOrActive } from "@/shared/services/JuzgadosService";
 import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
@@ -108,8 +108,8 @@ const ReasignacionExpediente = () => {
                 Búsqueda de Expediente
             </Typography>
             <Divider sx={{ mb: 3 }} />
-            <Grid2 container spacing={2} sx={{ marginTop: 1 }}>
-                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+            <Grid container spacing={2} sx={{ marginTop: 1 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             name="expediente"
@@ -124,9 +124,9 @@ const ReasignacionExpediente = () => {
                             onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9a-zA-Z]/g, ''); }}
                         />
                     </FormControl>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             name="year"
@@ -142,9 +142,9 @@ const ReasignacionExpediente = () => {
                             inputProps={{ maxLength: 4 }}
                         />
                     </FormControl>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
 
                     <Autocomplete
                         options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
@@ -181,11 +181,11 @@ const ReasignacionExpediente = () => {
                         )}
                     />
 
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
 
-            <Grid2 container spacing={2} sx={{ marginTop: 2, marginBottom: 1 }} >
-                <Grid2 size={{ xs: 12 }}>
+            <Grid container spacing={2} sx={{ marginTop: 2, marginBottom: 1 }} >
+                <Grid size={{ xs: 12 }}>
                     <Button
                         className='button-validation'
                         variant="contained"
@@ -194,8 +194,8 @@ const ReasignacionExpediente = () => {
                     >
                         Validar
                     </Button>
-                </Grid2>
-            </Grid2>
+                </Grid>
+            </Grid>
         </Box>
 
         {carpeta !== null && (
@@ -204,42 +204,42 @@ const ReasignacionExpediente = () => {
                     Información y Acciones del Expediente
                 </Typography>
                 <Divider sx={{ mb: 3 }} />
-                <Grid2 container spacing={2} sx={{ marginTop: 1, alignItems: 'center' }}>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+                <Grid container spacing={2} sx={{ marginTop: 1, alignItems: 'center' }}>
+                    <Grid size={{ xs: 12, sm: 6, md: 2 }}>
                         <Typography fontWeight="bold">Actor</Typography>
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6, md: 10 }}>
                         <Typography color="textSecondary">
                             {carpeta.actor}
                         </Typography>
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 2 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6, md: 2 }}>
                         <Typography fontWeight="bold">Demandado</Typography>
-                    </Grid2>
-                    <Grid2 size={{ xs: 12, sm: 6, md: 10 }}>
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6, md: 10 }}>
                         <Typography color="textSecondary">
                             {carpeta.demandado || ""}
                         </Typography>
-                    </Grid2>
+                    </Grid>
 
-                    <Grid2 size={{ xs: 12, sm: 6, md: 6 }}>
+                    <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                         <Alert severity={carpeta.estadoJuzgado === 'ACTIVE' ? "success" : "warning"}>
                             <AlertTitle>Estatus del juzgado</AlertTitle>
                             {carpeta.estadoJuzgado === 'ACTIVE' ? datosValidacion.juzgado.nombre + " activo" : datosValidacion.juzgado.nombre + " inactivo"}
                         </Alert>
-                    </Grid2>
+                    </Grid>
 
-                    <Grid2 size={{ xs: 12, sm: 6, md: 6 }}>
+                    <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                         <Alert severity={carpeta.estadoCarpeta !== 'Archivo judicial' ? "success" : "warning"}>
                             <AlertTitle>Estatus del expediente</AlertTitle>
                             {carpeta.estadoCarpeta}
                         </Alert>
-                    </Grid2>
+                    </Grid>
 
-                </Grid2>
+                </Grid>
 
-                <Grid2 container spacing={2} sx={{ marginTop: 2 }}>
-                    <Grid2 size={{ xs: 12 }}>
+                <Grid container spacing={2} sx={{ marginTop: 2 }}>
+                    <Grid size={{ xs: 12 }}>
                         {/* Botón Reactivar */}
                         {carpeta.estadoJuzgado === "ACTIVE" && carpeta.estadoCarpeta === "Archivo judicial" && (
                             <Button
@@ -268,8 +268,8 @@ const ReasignacionExpediente = () => {
                         )}
 
 
-                    </Grid2>
-                </Grid2>
+                    </Grid>
+                </Grid>
 
             </Box>
         )}
