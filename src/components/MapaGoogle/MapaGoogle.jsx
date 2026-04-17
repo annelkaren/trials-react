@@ -1,36 +1,21 @@
 import React, { useEffect, useRef, useState } from "react";
-import { GoogleMap, useLoadScript, Marker } from "@react-google-maps/api";
+import { APIProvider, Map, AdvancedMarker, useApiIsLoaded } from "@vis.gl/react-google-maps";
 
-const libraries = ["places"];
-const mapContainerStyle = {
-  width: "100%",
-  height: "400px",
-};
-const defaultCenter = {
-  lat: 19.0414,
-  lng: -98.2063,
-};
+const mapContainerStyle = { width: "100%", height: "400px" };
+const defaultCenter = { lat: 19.0414, lng: -98.2063 };
 
-export default function MapaGoogle({
-  inputRef,
-  direccion,
-  onDireccionSeleccionada,
-}) {
-  const { isLoaded } = useLoadScript({
-    googleMapsApiKey: import.meta.env.REACT_APP_API_KEY_GOOGLE_MAPS,
-    libraries,
-  });
-
-  const mapRef = useRef();
+function MapaInterna({ inputRef, direccion, onDireccionSeleccionada }) {
+  const isLoaded = useApiIsLoaded();
   const autocompleteRef = useRef();
   const [marker, setMarker] = useState(null);
   const [direccionInterna, setDireccionInterna] = useState("");
+  const [center, setCenter] = useState(defaultCenter);
+  const [zoom, setZoom] = useState(14);
 
   const extraerDatosDireccion = (place) => {
     const components = place.address_components;
     const get = (type) =>
       components.find((c) => c.types.includes(type))?.long_name || "";
-
     return {
       estado: get("administrative_area_level_1"),
       ciudad: get("locality") || get("administrative_area_level_2"),
@@ -47,7 +32,7 @@ export default function MapaGoogle({
 
   const onPlaceChanged = () => {
     const place = autocompleteRef.current.getPlace();
-    if (!place.geometry || !place.geometry.location) return;
+    if (!place.geometry?.location) return;
 
     const position = {
       lat: place.geometry.location.lat(),
@@ -55,39 +40,36 @@ export default function MapaGoogle({
     };
 
     setMarker(position);
-    mapRef.current.panTo(position);
+    setCenter(position);
     setDireccionInterna(place.formatted_address);
-
-    const datos = extraerDatosDireccion(place);
-    onDireccionSeleccionada?.(datos);
+    onDireccionSeleccionada?.(extraerDatosDireccion(place));
   };
 
   useEffect(() => {
     if (
-      isLoaded &&
-      window.google &&
-      inputRef.current &&
-      direccion.length >= 4 &&
-      direccion.length % 3 === 1
-    ) {
-      if (!autocompleteRef.current) {
-        const autocomplete = new window.google.maps.places.Autocomplete(
-          inputRef.current,
-          {
-            types: ["geocode"],
-            fields: ["address_components", "geometry", "formatted_address"],
-          }
-        );
-        autocomplete.addListener("place_changed", onPlaceChanged);
-        autocompleteRef.current = autocomplete;
-      }
+      !isLoaded ||
+      !inputRef.current ||
+      direccion.length < 4 ||
+      direccion.length % 3 !== 1
+    ) return;
+
+    if (!autocompleteRef.current) {
+      const autocomplete = new window.google.maps.places.Autocomplete(
+        inputRef.current,
+        {
+          types: ["geocode"],
+          fields: ["address_components", "geometry", "formatted_address"],
+        }
+      );
+      autocomplete.addListener("place_changed", onPlaceChanged);
+      autocompleteRef.current = autocomplete;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, direccion]);
 
   const handleMapClick = async (e) => {
-    const lat = e.latLng.lat();
-    const lng = e.latLng.lng();
+    const lat = e.detail.latLng.lat;
+    const lng = e.detail.latLng.lng;
     const position = { lat, lng };
     setMarker(position);
 
@@ -97,20 +79,12 @@ export default function MapaGoogle({
     const data = await res.json();
     if (data.results[0]) {
       setDireccionInterna(data.results[0].formatted_address);
-
       const fakePlace = {
         address_components: data.results[0].address_components,
-        geometry: {
-          location: {
-            lat: () => lat,
-            lng: () => lng,
-          },
-        },
+        geometry: { location: { lat: () => lat, lng: () => lng } },
         formatted_address: data.results[0].formatted_address,
       };
-
-      const datos = extraerDatosDireccion(fakePlace);
-      onDireccionSeleccionada?.(datos);
+      onDireccionSeleccionada?.(extraerDatosDireccion(fakePlace));
     } else {
       setDireccionInterna("Dirección no encontrada");
     }
@@ -120,15 +94,19 @@ export default function MapaGoogle({
 
   return (
     <>
-      <GoogleMap
-        mapContainerStyle={mapContainerStyle}
-        center={marker || defaultCenter}
-        zoom={14}
+      <Map
+        style={mapContainerStyle}
+        center={center}
+        zoom={zoom}
+        onCameraChanged={(e) => {
+          setCenter(e.detail.center);
+          setZoom(e.detail.zoom);
+        }}
         onClick={handleMapClick}
-        onLoad={(map) => (mapRef.current = map)}
+        mapId={import.meta.env.REACT_APP_GOOGLE_MAP_ID}
       >
-        {marker && <Marker position={marker} />}
-      </GoogleMap>
+        {marker && <AdvancedMarker position={marker} />}
+      </Map>
 
       {direccionInterna && (
         <div style={{ marginTop: "1rem" }}>
@@ -136,5 +114,20 @@ export default function MapaGoogle({
         </div>
       )}
     </>
+  );
+}
+
+export default function MapaGoogle({ inputRef, direccion, onDireccionSeleccionada }) {
+  return (
+    <APIProvider
+      apiKey={import.meta.env.REACT_APP_API_KEY_GOOGLE_MAPS}
+      libraries={["places"]}
+    >
+      <MapaInterna
+        inputRef={inputRef}
+        direccion={direccion}
+        onDireccionSeleccionada={onDireccionSeleccionada}
+      />
+    </APIProvider>
   );
 }
