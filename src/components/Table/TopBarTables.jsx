@@ -1,7 +1,6 @@
 import { Box, IconButton, InputAdornment, Stack, styled, Tooltip, Typography } from "@mui/material";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import SearchIcon from "@mui/icons-material/Search";
-import PropTypes from "prop-types";
 import SearchInput from "../Search/SearchInput";
 
 const StyledButton = styled(IconButton)(({ theme }) => ({
@@ -129,24 +128,6 @@ const TopBar = ({ title, onRefresh, q, setQ, actions = [] }) => {
       </Stack>
     </Stack>
   );
-};
-
-TopBar.propTypes = {
-  title: PropTypes.string.isRequired,
-  onRefresh: PropTypes.func,
-  q: PropTypes.string,
-  setQ: PropTypes.func,
-  actions: PropTypes.arrayOf(
-    PropTypes.shape({
-      key: PropTypes.string,
-      icon: PropTypes.node,
-      label: PropTypes.string,
-      onClick: PropTypes.func,
-      disabled: PropTypes.bool,
-      sx: PropTypes.object,
-      render: PropTypes.func,
-    })
-  ),
 };
 
 export default TopBar;

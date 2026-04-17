@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
+import { useState, useEffect, useImperativeHandle } from "react";
 import { Box, CircularProgress, Stack, Paper } from "@mui/material";
 import { fetchIndicadores } from '@/shared/services/DocumentoService';
 import { styled } from '@mui/material/styles';
@@ -21,7 +21,7 @@ const Item = styled(Paper)(({ theme }) => ({
   },
 }));
 
-const HeaderBandejaAsignados = forwardRef((_, ref) => {
+const HeaderBandejaAsignados = ({ ref }) => {
   const [indicadores, setIndicadores] = useState(null);
   const { showSnackbar } = useSnackbar();
 
@@ -84,6 +84,6 @@ const HeaderBandejaAsignados = forwardRef((_, ref) => {
       </Stack>
     </Box>
   );
-});
+};
 
 export default HeaderBandejaAsignados;

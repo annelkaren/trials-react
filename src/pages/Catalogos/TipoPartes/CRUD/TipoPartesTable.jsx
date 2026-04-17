@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState } from 'react';
 import {
   Box,
   Paper,
@@ -20,9 +20,9 @@ import { alpha } from '@mui/material/styles';
 import text from '@/assets/Glosario';
 
 const TipoPartesTable = ({ tipoPartes, onDelete }) => {
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(5);
-  const [selected, setSelected] = React.useState([]);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [selected, setSelected] = useState([]);
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);

@@ -1,4 +1,4 @@
-import { useEffect, useState, forwardRef, useImperativeHandle } from 'react';
+import { useEffect, useState, useImperativeHandle } from 'react';
 import { fetchIndicadores } from '@/shared/services/DocumentoService';
 import { Box, Paper, CircularProgress, Grid, Stack } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -35,7 +35,7 @@ const Item = styled(Paper)(({ theme }) => ({
 }));
 
 
-const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
+const IndicadoresComponent = ({ isRecepcion, ref }) => {
     const [indicadores, setIndicadores] = useState(null);
 
     const loadIndicadores = async () => {
@@ -85,7 +85,7 @@ const IndicadoresComponent = forwardRef(({ isRecepcion }, ref) => {
             </Grid>
         </Grid>
     );
-})
+};
 
 
 

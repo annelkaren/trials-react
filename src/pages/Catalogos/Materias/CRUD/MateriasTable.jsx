@@ -1,5 +1,5 @@
 
-import React from 'react';
+import { useState } from 'react';
 import {
   Box,
   Paper,
@@ -20,8 +20,8 @@ import text from '@/assets/Glosario';
 import EditIcon from '@mui/icons-material/Edit';
 
 const MateriasTable = ({ materias, onDelete, onEdit }) => {
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
 
   const handleChangePage = (event, newPage) => {
     setPage(newPage);

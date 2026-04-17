@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import axios from '@/api/axiosConfig';
 import { AppBar, Toolbar, Typography, IconButton, Box, Menu, MenuItem, Button, Tooltip } from '@mui/material';
 import { styled } from '@mui/system';
@@ -37,8 +37,8 @@ const Header = (props) => {
 
   const [centroTrabajo, setCentroTrabajo] = useState("");
   const { window } = props;
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [isClosing, setIsClosing] = React.useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
   const [openModalPassword, setOpenModalPassword] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
   const drawerWidth = 240;

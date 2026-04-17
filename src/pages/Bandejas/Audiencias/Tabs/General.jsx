@@ -1,4 +1,4 @@
-import { useEffect, useState, forwardRef, useImperativeHandle } from "react";
+import { useEffect, useState, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
 import { fetchTipoAudienciasAutocomplete } from "@/shared/services/TipoAudienciasService";
 import { fetchSalasbyJuzgado } from "@/shared/services/SalasService";
@@ -11,7 +11,7 @@ import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { downloadPdf } from "@/shared/Util";
 import { useItem } from "@/components/ItemProvider/ItemContext";
 
-const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
+const General = ({ item, isConsulta, isTabF, itemToUse, ref }) => {
   const location = useLocation();
   const [tiposAudiencia, setTiposAudiencia] = useState([]);
   const [salas, setSalas] = useState([]);
@@ -564,6 +564,6 @@ const General = forwardRef(({ item, isConsulta, isTabF, itemToUse }, ref) => {
       />
     </Box>
   );
-});
+};
 
 export default General;
