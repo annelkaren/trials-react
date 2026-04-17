@@ -62,6 +62,11 @@ export const ThemeModeProvider = ({ children }) => {
             default: mode === 'light' ? '#f5f5f5' : '#191919',
             paper: mode === 'light' ? '#ffffff' : '#1e1e1e',
           },
+          DataGrid: {
+            bg: mode === 'light' ? '#ffffff' : '#1e1e1e',
+            headerBg: mode === 'light' ? '#3E4068' : '#CDA052',
+            pinnedBg: mode === 'light' ? '#f5f5f5' : '#252525',
+          },
           text: {
             primary: mode === 'light' ? '#333333' : '#ffffff',
             secondary: mode === 'light' ? '#6b7280' : '#b0b0b0',
@@ -252,12 +257,11 @@ export const ThemeModeProvider = ({ children }) => {
                     backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
                   },
                 },
-                // v7: el fondo del header se aplica al [role=row] dentro de container--top
+                // v8: el background del header lo controla palette.DataGrid.headerBg
+                // Aquí solo aplicamos color de texto e iconos
                 '& .MuiDataGrid-container--top [role=row]': {
-                  backgroundColor: mode === 'light' ? '#3E4068' : '#CDA052',
                   color: '#fff',
                 },
-                // Texto e iconos del header en blanco
                 '& .MuiDataGrid-columnHeader': {
                   color: '#fff',
                 },
@@ -278,7 +282,6 @@ export const ThemeModeProvider = ({ children }) => {
                   display: 'none',
                 },
                 // Celdas: forzar flex para que renderCell alinee correctamente
-                // v7 usa lineHeight por defecto, lo que rompe renderCell con componentes
                 '& .MuiDataGrid-cell': {
                   display: 'flex !important',
                   alignItems: 'center !important',

@@ -40,6 +40,18 @@ function normalizeFilterModel(model) {
 
 const DATE_TYPES = new Set(["date", "dateTime", "fecha"]);
 const CONTAINS_ONLY = getGridStringOperators().filter((op) => op.value === "contains");
+const EMPTY_SELECTION = { type: "include", ids: new Set() };
+
+function toV8SelectionModel(model) {
+  if (!model || (Array.isArray(model) && model.length === 0)) return EMPTY_SELECTION;
+  if (Array.isArray(model)) return { type: "include", ids: new Set(model) };
+  return model;
+}
+
+function fromV8SelectionModel(v8model) {
+  if (!v8model || v8model.type === "exclude") return [];
+  return [...(v8model.ids ?? [])];
+}
 
 const TableMovimientos = ({
   titleTable,
@@ -156,8 +168,12 @@ const TableMovimientos = ({
           onFilterModelChange={handleFilterModelChange}
           checkboxSelection={enableRowSelection}
           disableRowSelectionOnClick={enableRowSelection}
-          rowSelectionModel={enableRowSelection ? (rowSelectionModel ?? []) : []}
-          onRowSelectionModelChange={enableRowSelection ? onRowSelectionModelChange : undefined}
+          rowSelectionModel={enableRowSelection ? toV8SelectionModel(rowSelectionModel) : EMPTY_SELECTION}
+          onRowSelectionModelChange={
+            enableRowSelection && typeof onRowSelectionModelChange === "function"
+              ? (v8model) => onRowSelectionModelChange(fromV8SelectionModel(v8model))
+              : undefined
+          }
           onRowClick={(params) => {
             if (onRowClick) onRowClick(params);
           }}
