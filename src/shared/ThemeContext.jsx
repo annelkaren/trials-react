@@ -184,6 +184,12 @@ export const ThemeModeProvider = ({ children }) => {
                   backgroundColor: mode === 'light' ? '#3E4068' : '#CDA052',
                   color: '#fff',
                 },
+                '&.MuiButton-contained': {
+                  color: '#fff',
+                  '&:hover': {
+                    color: '#fff',
+                  },
+                },
               },
             },
           },
