@@ -203,4 +203,4 @@ Para que el sistema funcione correctamente asegúrate de tener configurado en Ke
 | Documento | Descripción |
 |---|---|
 | [docs/MODERNIZACION_STACK.md](docs/MODERNIZACION_STACK.md) | Comparativa legacy vs actual, justificaciones técnicas de cada cambio |
-| [REACT19_MIGRATION.md](REACT19_MIGRATION.md) | Detalle de la migración a React 19 y cambios de código aplicados |
+| [docs/REACT19_MIGRATION.md](docs/REACT19_MIGRATION.md) | Detalle de la migración a React 19 y cambios de código aplicados |
