@@ -4,7 +4,7 @@ import Acciones from "@/components/Acciones/Acciones";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 import { onlyAlphaNumericSpace, onlyNumbers } from "@/components/Caracteres/caracteresEspeciales";
-import { Box, Grid, Tab, Tabs } from "@mui/material";
+import { Box, Tab, Tabs } from "@mui/material";
 import General from "./Tabs/General";
 import AcuerdoSentenciaTab from "./Tabs/AcuerdoSentenciaTab";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -334,48 +334,39 @@ const CrearAcuerdo = () => {
         <>
             <Acciones accion1={() => { validacionCampos(false) }} accion2={handleCancelButton} textoAccion2="CERRAR" isVisibleBtn1={!isDisabled} />
 
-            <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
-                <Grid container spacing={2} sx={{ mt: 2 }}>
-                    <Grid size={{ xs: 8 }}>
-                        <Tabs value={tabvalue} onChange={handleTabChange}>
-                            <Tab label="General" />
-                            <Tab label={isSentencia ? "Sentencia" : "Acuerdo"} />
-                        </Tabs>
-                    </Grid>
-                    <Grid size={{ xs: 4 }}></Grid>
+            <Box sx={{ width: '100%', px: 2, mt: 2 }}>
+                <Tabs value={tabvalue} onChange={handleTabChange}>
+                    <Tab label="General" />
+                    <Tab label={isSentencia ? "Sentencia" : "Acuerdo"} />
+                </Tabs>
 
-                    {tabvalue === 0 && (
-                        <General
-                            formData={formdata}
-                            setFormData={setFormData}
-                            handleInputChange={handleInputChange}
-                            errors={errors}
-                            etapasProcesales={etapasProcesales}
-                            tiposAcuerdos={tiposAcuerdos}
-                            promociones={promociones}
-                            rubros={rubros}
-                            isSentencia={isSentencia}
-                            isDisabled={isDisabled}
-                        />
-                    )}
+                {tabvalue === 0 && (
+                    <General
+                        formData={formdata}
+                        setFormData={setFormData}
+                        handleInputChange={handleInputChange}
+                        errors={errors}
+                        etapasProcesales={etapasProcesales}
+                        tiposAcuerdos={tiposAcuerdos}
+                        promociones={promociones}
+                        rubros={rubros}
+                        isSentencia={isSentencia}
+                        isDisabled={isDisabled}
+                    />
+                )}
 
-                    {tabvalue === 1 && (
-                        <AcuerdoSentenciaTab
-                            formData={formdata}
-                            handleInputChange={handleInputChange}
-                            setFormData={setFormData}
-                            errors={errors}
-                            validacionCampos={validacionCampos}
-                            isSentencia={isSentencia}
-                            isDisabled={isDisabled}
-                        />
-                    )}
-
-                </Grid>
+                {tabvalue === 1 && (
+                    <AcuerdoSentenciaTab
+                        formData={formdata}
+                        handleInputChange={handleInputChange}
+                        setFormData={setFormData}
+                        errors={errors}
+                        validacionCampos={validacionCampos}
+                        isSentencia={isSentencia}
+                        isDisabled={isDisabled}
+                    />
+                )}
             </Box>
-
-
-
         </>
     )
 }

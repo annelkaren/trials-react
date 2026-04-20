@@ -371,7 +371,7 @@ const General = ({
 
         <Grid container spacing={2} sx={{ mt: 2 }}>
 
-            <Grid  sm={8}>
+            <Grid size={{ sm: 8 }}>
                 <Typography variant="body1">Promociones relacionadas</Typography>
                 <TableContainer sx={{ maxHeight: 600, overflowY: 'auto' }}>
                     <Table stickyHeader sx={{ minWidth: 750 }}>

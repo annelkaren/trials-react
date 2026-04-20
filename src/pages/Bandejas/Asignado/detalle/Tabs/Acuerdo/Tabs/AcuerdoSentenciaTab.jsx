@@ -162,92 +162,80 @@ const AcuerdoSentenciaTab = ({
                 </Grid>
             </Grid>
 
-            <Grid container spacing={2} sx={{ mt: 2 }}>
-                <Grid size={{ sm: 12 }}>
-                    <Box display="flex" ml={2} mr={2} justifyContent="space-between" alignItems="center">
-                        <Grid container spacing={2} sx={{ mt: 2 }}>
-                            <Grid size={{ xs: 12 }}>
-                                <Tabs value={tabTemplete} onChange={handleTabTempleteChange} fullWidth>
-                                    <Tab label="Editar" />
-                                    <Tab label="Vista previa" />
-                                </Tabs>
-                            </Grid>
+            <Box sx={{ width: '100%', mt: 2 }}>
+                <Tabs value={tabTemplete} onChange={handleTabTempleteChange}>
+                    <Tab label="Editar" />
+                    <Tab label="Vista previa" />
+                </Tabs>
 
-                            {tabTemplete === 0 && (
-                                <Box item sx={{ width: "95%", marginTop: 3 }}>
-                                    <Button disabled={isDisabled} sx={{ mb: 2 }} variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)}>
-                                        <Typography variant="button">Publicar</Typography>
-                                    </Button>
+                {tabTemplete === 0 && (
+                    <Box sx={{ width: '100%', mt: 3 }}>
+                        <Button disabled={isDisabled} sx={{ mb: 2 }} variant="contained" className="button-save" onClick={() => setModalOpenPublicarOficio(true)}>
+                            <Typography variant="button">Publicar</Typography>
+                        </Button>
 
-                                    <Editor
-                                        apiKey='zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589'
-                                        value={formData.acuerdo.textoEditor}
-                                        disabled={isDisabled}
-                                        onEditorChange={(newValue) =>
-                                            setFormData((prevState) => ({
-                                                ...prevState,
-                                                acuerdo: {
-                                                    ...prevState.acuerdo,
-                                                    textoEditor: newValue
-                                                }
-                                            }))
-                                        }
-                                        init={{
-                                            height: 400,
-                                            width: "100%",
-                                            menubar: "edit insert view format table",
-                                            language: "es",
-                                            plugins: [
-                                                "advlist", "autolink", "lists", "link", "image", "charmap",
-                                                "preview", "print",
-                                                "anchor", "searchreplace", "visualblocks", "code", "fullscreen",
-                                                "insertdatetime", "media", "table", "help", "wordcount"
-                                            ],
-                                            toolbar:
-                                                "undo redo | print preview | blocks | bold italic forecolor | " +
-                                                "alignleft aligncenter alignright alignjustify | " +
-                                                "bullist numlist outdent indent | removeformat",
-                                            statusbar: false,
-                                            content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }"
-                                        }}
-                                    />
-                                    <Grid size={{ sm: 12 }}>
-                                        <FormControl fullWidth>
-                                            <FormHelperText>{errors["acuerdo.textoEditor"] || ''}</FormHelperText>
-                                        </FormControl>
-                                    </Grid>
-                                </Box>
-                            )}
-
-
-                            {tabTemplete === 1 && (
-                                <Grid sx={{ width: "100%" }}>
-                                    <Box display="flex" justifyContent="space-between" sx={{ mb: 2 }}>
-                                        <Typography variant="h6">
-                                            Vista previa:
-                                        </Typography>
-
-                                        <Button variant="contained" className="button-save" onClick={() => setModalCreateTemplateOpen(true)}>
-                                            Crear Template
-                                        </Button>
-                                    </Box>
-
-                                    <Paper square elevation={3}>
-                                        <Box sx={{ p: 2 }}>
-                                            <Box
-                                                dangerouslySetInnerHTML={{
-                                                    __html: formData.acuerdo.textoEditor || ""
-                                                }}
-                                            />
-                                        </Box>
-                                    </Paper>
-                                </Grid>
-
-                            )}
-                        </Grid>
+                        <Editor
+                            apiKey='zb00d05qfmbbu6nyr7rvemq1siihfac4ehlonnhfjajbe589'
+                            value={formData.acuerdo.textoEditor}
+                            disabled={isDisabled}
+                            onEditorChange={(newValue) =>
+                                setFormData((prevState) => ({
+                                    ...prevState,
+                                    acuerdo: {
+                                        ...prevState.acuerdo,
+                                        textoEditor: newValue
+                                    }
+                                }))
+                            }
+                            init={{
+                                height: 400,
+                                width: "100%",
+                                menubar: "edit insert view format table",
+                                language: "es",
+                                plugins: [
+                                    "advlist", "autolink", "lists", "link", "image", "charmap",
+                                    "preview", "print",
+                                    "anchor", "searchreplace", "visualblocks", "code", "fullscreen",
+                                    "insertdatetime", "media", "table", "help", "wordcount"
+                                ],
+                                toolbar:
+                                    "undo redo | print preview | blocks | bold italic forecolor | " +
+                                    "alignleft aligncenter alignright alignjustify | " +
+                                    "bullist numlist outdent indent | removeformat",
+                                statusbar: false,
+                                content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }"
+                            }}
+                        />
+                        <FormControl fullWidth sx={{ mt: 1 }}>
+                            <FormHelperText>{errors["acuerdo.textoEditor"] || ''}</FormHelperText>
+                        </FormControl>
                     </Box>
-                </Grid>
-            </Grid>
+                )}
+
+                {tabTemplete === 1 && (
+                    <Box sx={{ width: '100%', mt: 3 }}>
+                        <Box display="flex" justifyContent="space-between" sx={{ mb: 2 }}>
+                            <Typography variant="h6">
+                                Vista previa:
+                            </Typography>
+
+                            <Button variant="contained" className="button-save" onClick={() => setModalCreateTemplateOpen(true)}>
+                                Crear Template
+                            </Button>
+                        </Box>
+
+                        <Paper square elevation={3}>
+                            <Box sx={{ p: 2 }}>
+                                <Box
+                                    dangerouslySetInnerHTML={{
+                                        __html: formData.acuerdo.textoEditor || ""
+                                    }}
+                                />
+                            </Box>
+                        </Paper>
+                    </Box>
+                )}
+            </Box>
 
             <Dialog open={modalCreateTemplateOpen} onClose={() => setModalCreateTemplateOpen(false)}>
                 <DialogTitle>Crear Nuevo Template</DialogTitle>
