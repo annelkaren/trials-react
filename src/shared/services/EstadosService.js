@@ -1,8 +1,8 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 export const fetchEstados = async () => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/estados`, {});
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/estados`, {});
 
         return response.data;
     } catch (error) {
@@ -13,7 +13,7 @@ export const fetchEstados = async () => {
 
 export const fetchMunicipiosByEstadoId = async (id) => {
     try {
-        const response = await axios.get( `${process.env.REACT_APP_TRIALS_API_URL}/api/core/estados/${id}/municipios`, { });
+        const response = await axios.get( `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/estados/${id}/municipios`, { });
 
         return response.data;
     } catch (error) {

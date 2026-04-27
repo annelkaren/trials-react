@@ -10,15 +10,15 @@ import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
 import AssignmentTurnedInIcon from "@mui/icons-material/AssignmentTurnedIn";
 import Digitalizacion from "../AccionesRapidas/Digitalizacion/Digitalizacion";
 import { useCallback, useMemo, useState } from "react";
-import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento, GRID_CONFIG } from "shared/services/BandejaService";
+import { autorizarRedigitalizacion, fetchEntradasConFiltros, getDocumento, GRID_CONFIG } from "@/shared/services/BandejaService";
 
-import { getCaratula, getSello, salidaDocumento } from "../../../../shared/services/DemandaService";
-import { downloadPdf, hasPermission, hasRole } from "shared/Util";
-import { useSnackbar } from "../../../../hooks/SnackbarProvider/SnackbarProvider";
-import TableMovimientos from "../../../../components/Table/TableMovimientos";
-import ConfirmationModal from "components/Modal/ConfirmationModal";
-import { DEFAULT_DATE_FILTER_OPERATORS } from "shared/utils/gridDateFilterUtils";
-import useServerDataGrid from "hooks/useServerDataGrid";
+import { getCaratula, getSello, salidaDocumento } from "@/shared/services/DemandaService";
+import { downloadPdf, hasPermission, hasRole } from "@/shared/Util";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { DEFAULT_DATE_FILTER_OPERATORS } from "@/shared/utils/gridDateFilterUtils";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const BandejaEntrada = ({ setIsDigitalizacion }) => {
     const { showSnackbar } = useSnackbar();
@@ -31,7 +31,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -148,6 +148,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
             type: "dateTime",
             filterable: true,
             filterOperators: DEFAULT_DATE_FILTER_OPERATORS,
+            valueGetter: (value) => value ? new Date(value) : null,
             renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
         },
     ]), []);
@@ -160,7 +161,7 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
         minWidth: 160,
         flex: 1,
         renderCell: (params) => (
-            <Stack direction="row">
+            <Stack direction="row" alignItems="center" spacing={0} sx={{ height: '100%', width: '100%' }}>
                 {hasRole("DIGITALIZADOR,OFICIAL_MAYOR_OFICIALIA") && (
                     <Tooltip title="Digitalización">
                         {(!params.row.hasFile || params.row.estatus === "DEVUELTO_A_OFICIALIA") && (
@@ -295,10 +296,8 @@ const BandejaEntrada = ({ setIsDigitalizacion }) => {
                     rowCount={rowCount}
                     loading={loading}
                     getRowId={(row) => row.movimientoId}
-                    page={page}
-                    setPage={setPage}
-                    pageSize={pageSize}
-                    setPageSize={setPageSize}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={onPaginationModelChange}
                     sortModel={sortModel}
                     setSortModel={setSortModel}
                     filterModel={filterModel}

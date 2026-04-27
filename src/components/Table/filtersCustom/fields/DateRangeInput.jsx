@@ -17,7 +17,7 @@ export function DateRangeInput(props) {
         value={from}
         onChange={(e) => applyValue({ ...item, value: [e.target.value, to] })}
         size="small"
-        InputLabelProps={{ shrink: true }}
+        slotProps={{ inputLabel: { shrink: true } }}
       />
       <TextField
         label="Hasta"
@@ -25,7 +25,7 @@ export function DateRangeInput(props) {
         value={to}
         onChange={(e) => applyValue({ ...item, value: [from, e.target.value] })}
         size="small"
-        InputLabelProps={{ shrink: true }}
+        slotProps={{ inputLabel: { shrink: true } }}
       />
     </Stack>
   );

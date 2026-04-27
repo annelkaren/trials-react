@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
-const urlGetBandejaDevueltos = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/devueltos/ocp";
-const urlPostDevueltos = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/devolver/bandejas";
+const urlGetBandejaDevueltos = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/bandeja/devueltos/ocp";
+const urlPostDevueltos = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/devolver/bandejas";
 
 export const fetchListBandejaDevueltos = async (page = 0, size = 10, sort = '', key = '') => {
     try {

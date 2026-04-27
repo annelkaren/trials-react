@@ -94,10 +94,8 @@
     text-transform: none !important;
 }
 
-/* index.css */
 tbody tr:hover {
-    background-color: rgba(99, 101, 105, 0.416) !important;
-    cursor: pointer !important;
+    cursor: pointer;
 }
 
 .box-sombra {

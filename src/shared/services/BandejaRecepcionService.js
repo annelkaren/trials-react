@@ -1,5 +1,5 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
 // FILTER_MAPPING: column field → parámetro backend
 // Nota: "concepto" y "fechaHoraEnvio" tienen nombres distintos en backend para filter vs sort
@@ -27,7 +27,7 @@ export const GRID_CONFIG = {
 export const fetchList = async (page = 0, size = 10, sort = '', key = '', tipoEntrada
 ) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion`, {
       params: {
         page,
         size,
@@ -46,7 +46,7 @@ export const fetchList = async (page = 0, size = 10, sort = '', key = '', tipoEn
 
 export const fetchListConFiltros = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
   const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
-  const url = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion?${params.toString()}`;
+  const url = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion?${params.toString()}`;
   const { data } = await axios.get(url);
   const result = parsePagedResponse(data, page, pageSize);
   // El backend no devuelve id propio; se asigna uno temporal para el DataGrid
@@ -55,7 +55,7 @@ export const fetchListConFiltros = async ({ page = 0, pageSize = 25, sortModel =
 
 export const fetchMotivosDevolucion = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos`, {
 
     });
 
@@ -70,7 +70,7 @@ export const createMotivoDevolucion = async (motivo, documentoId, devueltoOficia
 
   try {
     const response = await axios.post(
-      process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/turnado`,
+      import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/turnado`,
       {
         motivo: motivo,
         documentoId: documentoId,
@@ -91,7 +91,7 @@ export const createMotivoDevolucion = async (motivo, documentoId, devueltoOficia
 
 export const fetchItemById = async (id) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/anexos/${id}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/anexos/${id}`, {
 
     });
     if (!response.data) {
@@ -110,7 +110,7 @@ export const fetchItemById = async (id) => {
 
 export const fetchAnexosDocumento = async (movimientoId) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/anexos/${movimientoId}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/anexos/${movimientoId}`, {
 
     });
     if (!response.data) {
@@ -130,7 +130,7 @@ export const fetchAnexosDocumento = async (movimientoId) => {
 export const getReporteTurnado = async (token) => {
   try {
 
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/reporteCarga`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/reporteCarga`, {
       responseType: 'arraybuffer',
       headers: {
         Authorization: `Bearer ${token}`,

@@ -1,4 +1,4 @@
-import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+import { buildDateRangeFromGridItem } from "@/shared/utils/gridDateFilterUtils";
 
 /**
  * Verifica si un valor de filtro es significativo (no nulo, vacío ni solo espacios).
@@ -107,7 +107,7 @@ function resolveFilterMapping(mapping, item) {
  * // Resultado: { nombre: "...", estatus: "ACTIVE", "materia.nombre": "...", fechaDesde: "...", fechaHasta: "..." }
  * ```
  *
- * @param {Object} filterModel       Modelo de filtros del DataGrid: `{ items: [{ columnField, operatorValue, value }] }`
+ * @param {Object} filterModel       Modelo de filtros del DataGrid: `{ items: [{ field, operator, value }] }`
  * @param {Object} mappingConfig     Mapa de columna → parámetro servidor. Las claves son los `field` de las columnas.
  * @param {Object} [options]
  * @param {string} [options.fallbackKey="q"]  Parámetro de búsqueda global para columnas sin mapping explícito.
@@ -119,7 +119,7 @@ export function buildServerFiltersFromGrid(filterModel, mappingConfig = {}, opti
   const parsed = {};
 
   (filterModel?.items || []).forEach((item) => {
-    const columnField = item?.columnField;
+    const columnField = item?.field ?? item?.columnField; // v7: field, v5 legacy: columnField
     if (!columnField || !hasMeaningfulValue(item?.value)) return;
 
     const mapping = mappingConfig[columnField];

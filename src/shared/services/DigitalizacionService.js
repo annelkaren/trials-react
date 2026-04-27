@@ -1,6 +1,6 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
-const API_URL = process.env.REACT_APP_TRIALS_API_URL || "";
+const API_URL = import.meta.env.REACT_APP_TRIALS_API_URL || "";
 
 export const createDocument = async (documentoNuevo, documentoId) => {
   try {

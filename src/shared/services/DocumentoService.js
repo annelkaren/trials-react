@@ -1,13 +1,13 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
-import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
+import { buildDateRangeFromGridItem } from "@/shared/utils/gridDateFilterUtils";
 
-const urlCarpeta = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
-const urlDemanda = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
-const urlExhortoSalida = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/exhorto/salida`;
-const urlGetAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo`;
-const urlUpdateAmparo = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo/update`;
-const urlRegistrarOficioSinExpediente = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/registro/expediente/sinAntecedente`;
+const urlCarpeta = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documento/promocion`;
+const urlDemanda = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/demanda`;
+const urlExhortoSalida = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/exhorto/salida`;
+const urlGetAmparo = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo`;
+const urlUpdateAmparo = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/amparo/update`;
+const urlRegistrarOficioSinExpediente = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/registro/expediente/sinAntecedente`;
 
 const SORT_FIELD_MAP = {
   expediente: "expediente",
@@ -97,7 +97,7 @@ export const addPromocion = async (documentoPromocionRecord, file) => {
 // Función para obtener todas las Salidas
 export const fetchSalidas = async (token, page = 0, size = 10, sort = '', key = '') => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -118,7 +118,7 @@ export const fetchSalidas = async (token, page = 0, size = 10, sort = '', key = 
 
 export const fetchBandejaSalidaConFiltros = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
   const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SALIDA_GRID_CONFIG.sortFieldMap });
-  const base = process.env.REACT_APP_TRIALS_API_URL || "";
+  const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
   const { data } = await axios.get(`${base}/api/workflow/bandeja/salida?${params.toString()}`);
   return parsePagedResponse(data, page, pageSize);
 };
@@ -127,7 +127,7 @@ export const fetchBandejaSalidaConFiltros = async ({ page = 0, pageSize = 25, so
 // Función para dar Salida a TURNADO
 export const turnadoDocumento = async (body) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, body, {});
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/salida`, body, {});
 
     return response.data;
   } catch (error) {
@@ -139,7 +139,7 @@ export const turnadoDocumento = async (body) => {
 
 export const fetchIndicadores = async (isRecepcion) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/indicadores`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/indicadores`, {
       params: {
         isRecepcion,
       },
@@ -155,7 +155,7 @@ export const fetchIndicadores = async (isRecepcion) => {
 // Cancelar Oficio
 export const cancelOficio = async (documentoId) => {
   try {
-    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficio/${documentoId}`,
+    const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficio/${documentoId}`,
       {},
       {
       }
@@ -184,7 +184,7 @@ export const fetchOficios = async ({
   });
 
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficios`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/oficios`, {
       params,
     });
 
@@ -197,7 +197,7 @@ export const fetchOficios = async ({
 
 export const movimientoPersonalJuzgado = async (record) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/recepcion/movimiento`, record, {
     });
 
     return response.data;
@@ -209,7 +209,7 @@ export const movimientoPersonalJuzgado = async (record) => {
 
 export const turnadoPersonalJuzgado = async (records) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, {});
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/asignados/movimiento`, records, {});
 
     return response.data;
   } catch (error) {
@@ -220,7 +220,7 @@ export const turnadoPersonalJuzgado = async (records) => {
 
 export const addAmparo = async (data) => {
   try {
-    const response = await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/amparo`, data, {
+    const response = await axios.post(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/amparo`, data, {
 
     });
     return response.data;
@@ -232,7 +232,7 @@ export const addAmparo = async (data) => {
 
 export const getCaratulaPieza = async (documentoId) => {
   try {
-    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
+    const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
       responseType: 'arraybuffer',
     });
     return response.data;
@@ -245,7 +245,7 @@ export const getCaratulaPieza = async (documentoId) => {
 
 export const getDocumentosImpresion = async (expediente, year) => {
   try {
-    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion`, {
+    const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion`, {
       params: { expediente, year },
     });
     return response.data;
@@ -257,7 +257,7 @@ export const getDocumentosImpresion = async (expediente, year) => {
 
 export const getSelloByDocumentoId = async (documentoId) => {
   try {
-    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/sello`, {
+    const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/sello`, {
       responseType: 'arraybuffer',
     });
     return response.data;
@@ -269,7 +269,7 @@ export const getSelloByDocumentoId = async (documentoId) => {
 
 export const getCaratulaByDocumentoId = async (documentoId) => {
   try {
-    const response = await axios.get(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
+    const response = await axios.get(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/${documentoId}/caratula`, {
       responseType: 'arraybuffer',
     });
     return response.data;
@@ -282,7 +282,7 @@ export const getCaratulaByDocumentoId = async (documentoId) => {
 export const printSellosMasivos = async (documentoIds) => {
   try {
     const response = await axios.post(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion/sellos`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion/sellos`,
       { documentoIds },
       { responseType: 'arraybuffer' }
     );
@@ -296,7 +296,7 @@ export const printSellosMasivos = async (documentoIds) => {
 export const printCaratulasMasivas = async (documentoIds) => {
   try {
     const response = await axios.post(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion/caratulas`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/impresion/caratulas`,
       { documentoIds },
       { responseType: 'arraybuffer' }
     );
@@ -357,7 +357,7 @@ export const createSentenciaPublica = async (idDocumento, file) => {
   formData.append('file', file);
 
   try {
-    await axios.post(`${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/sentencia/publica/${idDocumento}`, formData, {
+    await axios.post(`${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/sentencia/publica/${idDocumento}`, formData, {
 
     });
   } catch (error) {
@@ -367,7 +367,7 @@ export const createSentenciaPublica = async (idDocumento, file) => {
 };
 
 export const adjuntarPromocion = async (promocionId) => {
-  const url = `${process.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
+  const url = `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/promocion/${promocionId}/adjuntar`;
 
   try {
     const response = await axios.post(url, {}, {});

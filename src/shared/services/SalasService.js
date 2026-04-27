@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
-const base = process.env.REACT_APP_TRIALS_API_URL;
+const base = import.meta.env.REACT_APP_TRIALS_API_URL;
 
 // Base común: gridFilterMapping del DataGrid
 const FILTER_MAPPING = {
@@ -36,7 +36,7 @@ export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters
 export const create = async (nuevaSala) => {
   try {
 
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, nuevaSala, {
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, nuevaSala, {
     });
 
     return response.data;
@@ -49,7 +49,7 @@ export const create = async (nuevaSala) => {
 
 export const update = async (sala) => {
   try {
-    const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, sala, {
+    const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas`, sala, {
     });
     return response;
   } catch (error) {
@@ -61,7 +61,7 @@ export const update = async (sala) => {
 // Función para eliminar un sala
 export const deleteSalas = async (id) => {
   try {
-    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/${id}`, {
+    const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/${id}`, {
 
     });
 
@@ -74,7 +74,7 @@ export const deleteSalas = async (id) => {
 
 export const fetchSalasById = async (id) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/${id}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/${id}`, {
 
     });
     return response.data;
@@ -87,7 +87,7 @@ export const fetchSalasById = async (id) => {
 
 export const findAllBloques = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/bloques`, {
     });
 
 
@@ -101,7 +101,7 @@ export const findAllBloques = async () => {
 
 export const findAllSecretariosByJuzgado = async (juzgadoId) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/secretarios/${juzgadoId}`);
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/secretarios/${juzgadoId}`);
 
     return response.data;
   } catch (error) {
@@ -112,7 +112,7 @@ export const findAllSecretariosByJuzgado = async (juzgadoId) => {
 
 export const fetchSalasbyJuzgado = async (idAudiencia, page = 0, size = 10, sort = '', nombre = '') => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/juzgado/${idAudiencia}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/juzgado/${idAudiencia}`, {
       params: {
         page,
         size,

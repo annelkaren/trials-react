@@ -1,9 +1,9 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 export const getDocumento = async(documentoId) =>{
  
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`,{
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`,{
       responseType: 'arraybuffer'
     });
 
@@ -19,7 +19,7 @@ export const getDocumento = async(documentoId) =>{
 
 export const UpdateEstatus = async(token, documentoId, status) => {
   try {
-     const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,
+     const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/${documentoId}/status/${status}`,
       {},
       {
         headers: {

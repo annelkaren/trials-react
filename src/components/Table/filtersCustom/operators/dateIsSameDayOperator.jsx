@@ -16,7 +16,7 @@ export const dateIsSameDayOperator = {
         props.applyValue({ ...props.item, value: e.target.value })
       }
       size="small"
-      InputLabelProps={{ shrink: true }}
+      slotProps={{ inputLabel: { shrink: true } }}
       sx={{ p: 1 }}
     />
   ),

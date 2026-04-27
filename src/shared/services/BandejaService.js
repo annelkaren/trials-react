@@ -1,6 +1,6 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
-import { buildDateRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
+import { buildDateRangeFromGridItem } from "@/shared/utils/gridDateFilterUtils";
 
 const FILTER_MAPPING = {
   folio: "folio",
@@ -23,7 +23,7 @@ export const GRID_CONFIG = {
 
 export const fetchEntradasConFiltros = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
   const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
-  const base = process.env.REACT_APP_TRIALS_API_URL || "";
+  const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
   const { data } = await axios.get(`${base}/api/workflow/bandeja/entrada?${params.toString()}`);
   return parsePagedResponse(data, page, pageSize);
 };
@@ -33,7 +33,7 @@ export const fetchEntradasConFiltros = async ({ page = 0, pageSize = 25, sortMod
 export const getDocumento = async (documentoId) => {
 
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/${documentoId}`, {
       responseType: 'arraybuffer',
 
     });
@@ -51,7 +51,7 @@ export const getDocumento = async (documentoId) => {
 
 export const getDocumentoByMovimiento = async (movimientoId) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/movimiento/${movimientoId}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/movimiento/${movimientoId}`, {
       responseType: 'arraybuffer',
     });
     return response.data;
@@ -64,7 +64,7 @@ export const getDocumentoByMovimiento = async (movimientoId) => {
 
 export const UpdateEstatusAnexos = async (data) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion/`, data,
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/recepcion/`, data,
       {
       }
     );
@@ -78,7 +78,7 @@ export const UpdateEstatusAnexos = async (data) => {
 
 export const fetchListaEstrado = async (page = 0, size = 25, sort = '', searchQuery = '') => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/listaestrado`, {
       params: {
         page,
         size,
@@ -98,7 +98,7 @@ export const obtenerAcuerdoCargado = async (documentoId) => {
 
   try {
 
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${documentoId}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos/${documentoId}`, {
       responseType: 'arraybuffer',
 
     });
@@ -112,7 +112,7 @@ export const obtenerAcuerdoCargado = async (documentoId) => {
 
 export const autorizarRedigitalizacion = async (documentoId) => {
   try {
-    const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/redigitalizacion/${documentoId}`);
+    const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/bandeja/entrada/redigitalizacion/${documentoId}`);
 
     return response.data;
   } catch (error) {

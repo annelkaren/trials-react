@@ -15,7 +15,7 @@ import { Box, Button, Typography } from "@mui/material";
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, error: null, errorInfo: null };
   }
 
   static getDerivedStateFromError(error) {
@@ -24,10 +24,11 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error("[ErrorBoundary] Error capturado:", error, info.componentStack);
+    this.setState({ errorInfo: info });
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: null });
+    this.setState({ hasError: false, error: null, errorInfo: null });
   };
 
   render() {
@@ -35,6 +36,8 @@ export default class ErrorBoundary extends Component {
       if (this.props.fallback) {
         return this.props.fallback;
       }
+
+      const isDev = import.meta.env.DEV;
 
       return (
         <Box
@@ -54,6 +57,29 @@ export default class ErrorBoundary extends Component {
           <Typography variant="body2" color="textSecondary" align="center">
             No se pudo cargar esta sección. Puedes intentar recargar o regresar al menú principal.
           </Typography>
+          {isDev && this.state.error && (
+            <Box
+              sx={{
+                mt: 2,
+                p: 2,
+                bgcolor: "#fff3f3",
+                border: "1px solid #f5c2c2",
+                borderRadius: 1,
+                width: "100%",
+                maxWidth: 700,
+                overflow: "auto",
+              }}
+            >
+              <Typography variant="caption" color="error" component="pre" sx={{ whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
+                {this.state.error.toString()}
+              </Typography>
+              {this.state.errorInfo?.componentStack && (
+                <Typography variant="caption" color="textSecondary" component="pre" sx={{ whiteSpace: "pre-wrap", fontFamily: "monospace", mt: 1 }}>
+                  {this.state.errorInfo.componentStack}
+                </Typography>
+              )}
+            </Box>
+          )}
           <Button variant="outlined" color="primary" onClick={this.handleReset}>
             Intentar de nuevo
           </Button>

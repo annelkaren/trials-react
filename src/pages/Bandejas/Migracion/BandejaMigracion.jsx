@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
-import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado, GRID_CONFIG } from "shared/services/BandejaMigracionService";
+import { fetchBandejaMigracion, migrarDocumentosExpediente, turnarExpedienteMigrado, GRID_CONFIG } from "@/shared/services/BandejaMigracionService";
 
 import { Tooltip } from "@mui/material";
 import SendIcon from '@mui/icons-material/Send';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
-import ModalTurnadoMigracion from "../../../components/Modal/ModalTurnadoMigracion";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
+import ModalTurnadoMigracion from "@/components/Modal/ModalTurnadoMigracion";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
 import ImportExportIcon from '@mui/icons-material/ImportExport';
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import TableMovimientos from "components/Table/TableMovimientos";
-import { WrappedCell } from "shared/Util";
-import useServerDataGrid from "hooks/useServerDataGrid";
-import useDebounce from "../../../hooks/useDebounce";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import { WrappedCell } from "@/shared/Util";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
+import useDebounce from "@/hooks/useDebounce";
 
 export default function BandejaMigracion() {
     const { showSnackbar } = useSnackbar();
@@ -40,7 +40,7 @@ export default function BandejaMigracion() {
 
     const {
         rows, rowCount, loading, errorFetch,
-        page, setPage, pageSize, setPageSize,
+        paginationModel, onPaginationModelChange,
         sortModel, setSortModel,
         filterModel, setFilterModel,
         q, setQ,
@@ -182,10 +182,8 @@ export default function BandejaMigracion() {
             loading={loading}
             errorFetch={errorFetch}
             getRowId={(row) => row.id}
-            page={page}
-            setPage={setPage}
-            pageSize={pageSize}
-            setPageSize={setPageSize}
+            paginationModel={paginationModel}
+            onPaginationModelChange={onPaginationModelChange}
             sortModel={sortModel}
             setSortModel={setSortModel}
             filterModel={filterModel}

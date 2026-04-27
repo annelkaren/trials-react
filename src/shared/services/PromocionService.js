@@ -1,5 +1,5 @@
-import axios from 'api/axiosConfig';
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
 const FILTER_MAPPING = {
   folio: "folio",
@@ -22,7 +22,7 @@ export const GRID_CONFIG = {
 
 export const addPromocionSinExpediente = async (data) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/`, data, {
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/`, data, {
      
     });
 
@@ -37,7 +37,7 @@ export const addPromocionSinExpediente = async (data) => {
 export const getSelloPromocionSinExpediente = async (promocionId) => {
   try {
 
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/sello/${promocionId}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/sello/${promocionId}`, {
       responseType: 'arraybuffer',
      
     });
@@ -51,7 +51,7 @@ export const getSelloPromocionSinExpediente = async (promocionId) => {
 
 export const fetchBandejaPromocionesPendientes = async ({ page = 0, pageSize = 25, sortModel = [], filters = {} }) => {
   const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
-  const base = process.env.REACT_APP_TRIALS_API_URL || "";
+  const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
   const { data } = await axios.get(`${base}/api/workflow/promocionesSinExpedientes/?${params.toString()}`);
   const result = parsePagedResponse(data, page, pageSize);
   return { ...result, rows: result.rows.map((it) => ({ id: it.idPromocion, ...it })) };
@@ -60,7 +60,7 @@ export const fetchBandejaPromocionesPendientes = async ({ page = 0, pageSize = 2
 
 export const migrarExpedientePromocion = async (id) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/asociarExpediente/${id}`,id, {  });
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/promocionesSinExpedientes/asociarExpediente/${id}`,id, {  });
 
     return response.data;
 

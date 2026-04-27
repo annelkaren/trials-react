@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
-const base = process.env.REACT_APP_TRIALS_API_URL;
+const base = import.meta.env.REACT_APP_TRIALS_API_URL;
 
 // Base común: gridFilterMapping del DataGrid
 const FILTER_MAPPING = {
@@ -31,7 +31,7 @@ export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters
 export const addJuzgado = async (nuevoJuzgado) => {
     try {
 
-        const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, nuevoJuzgado, {
+        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, nuevoJuzgado, {
 
         });
 
@@ -45,7 +45,7 @@ export const addJuzgado = async (nuevoJuzgado) => {
 
 export const updateJuzgado = async (juzgado) => {
     try {
-        const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, juzgado, {
+        const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados`, juzgado, {
         });
         return response.data; // Devuelve la respuesta de la API
     } catch (error) {
@@ -57,7 +57,7 @@ export const updateJuzgado = async (juzgado) => {
 // Función para eliminar un juzgado
 export const deleteJuzgado = async (id) => {
     try {
-        const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
+        const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
 
         });
 
@@ -71,7 +71,7 @@ export const deleteJuzgado = async (id) => {
 
 export const updateStatus = async (id, status) => {
     try {
-        const response = await axios.patch(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}/status/${status}`,
+        const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}/status/${status}`,
             {},
             {
 
@@ -87,7 +87,7 @@ export const updateStatus = async (id, status) => {
 
 export const fetchJuzgadoById = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/${id}`, {
         });
         if (!response.data) {
             throw new Error('No se encontró el juzgado');
@@ -111,7 +111,7 @@ export const fetchJuzgadosAutocomplete = async (page = 0, size = 10, sort = '', 
         params.append("key", key);
         params.append("size", size);
 
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/autocomplete`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/autocomplete`, {
             params: params,
         });
 
@@ -124,7 +124,7 @@ export const fetchJuzgadosAutocomplete = async (page = 0, size = 10, sort = '', 
 
 export const fetchJuzgadoAllByEstatusInactiveOrActive = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/allJuzgados`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/allJuzgados`, {
 
         });
         if (!response.data) {
@@ -143,7 +143,7 @@ export const fetchJuzgadoAllByEstatusInactiveOrActive = async (id) => {
 
 export const fetchJuzgadoByOficialiaId = async (id) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/oficialias/${id}`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/oficialias/${id}`, {
 
         });
         if (!response.data) {
@@ -162,7 +162,7 @@ export const fetchJuzgadoByOficialiaId = async (id) => {
 
 export const fetchSalas = async () => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/salas`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/salas`, {
 
         });
         if (!response.data) {
@@ -181,7 +181,7 @@ export const fetchSalas = async () => {
 
 export const fetchJuzgadoActual = async () => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/actual`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/actual`, {
 
         });
         if (!response.data) {
@@ -200,7 +200,7 @@ export const fetchJuzgadoActual = async () => {
 
 export const fetchJuzgadosActive = async () => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/active`, {});
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/active`, {});
         if (!response.data) {
             throw new Error('No se encontraron juzgados activos');
         }

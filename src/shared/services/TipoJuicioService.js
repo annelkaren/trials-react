@@ -1,7 +1,7 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
-const urlJuicios = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
-const urlJuiciosDemandas = process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/oralidad`;
+const urlJuicios = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio`;
+const urlJuiciosDemandas = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipojuicio/oralidad`;
 
 export const getAllTipoJuicio = async (token) => {
     try {
@@ -48,7 +48,7 @@ export const getAllTipoJuicio = async (token) => {
   export const fetchTipoJuicioByMateria = async (materiaId) => {
     try {
         const response = await axios.get(
-            `${process.env.REACT_APP_TRIALS_API_URL}/api/core/tipojuicio/materias/${materiaId}/tipojuicio`);
+            `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/core/tipojuicio/materias/${materiaId}/tipojuicio`);
         return response.data;
     } catch (error) {
         console.error('Error al obtener tipos de juicio:', error);

@@ -1,5 +1,5 @@
-import { dateBetweenOperator } from "components/Table/filtersCustom/operators/dateBetweenOperator";
-import { dateIsSameDayOperator } from "components/Table/filtersCustom/operators/dateIsSameDayOperator";
+import { dateBetweenOperator } from "@/components/Table/filtersCustom/operators/dateBetweenOperator";
+import { dateIsSameDayOperator } from "@/components/Table/filtersCustom/operators/dateIsSameDayOperator";
 
 export const DEFAULT_DATE_FILTER_OPERATORS = [dateBetweenOperator, dateIsSameDayOperator];
 
@@ -33,7 +33,7 @@ function toDateTimeBoundary(value, boundary) {
 
 export function buildDateRangeFromGridItem(item, options = {}) {
   const value = item?.value;
-  const operatorValue = item?.operatorValue;
+  const operatorValue = item?.operator ?? item?.operatorValue; // v7: operator, v5 legacy: operatorValue
   const {
     serializeFrom = defaultSerialize,
     serializeTo = defaultSerialize,

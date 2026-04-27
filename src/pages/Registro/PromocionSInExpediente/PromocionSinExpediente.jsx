@@ -1,17 +1,17 @@
 import { Autocomplete, Box, Checkbox, Divider, FormControl, FormControlLabel, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import Acciones from "../../../components/Acciones/Acciones";
-import Breadcrumbs from "../../../components/Breadcrumb/breadcrumbs";
-import { fetchJuzgadosAutocomplete } from "../../../shared/services/JuzgadosService";
-import { handleChangeInput, handleChangeSelects } from "../../../shared/Util";
-import ConfirmationModal from "../../../components/Modal/ConfirmationModal";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "../../../shared/services/PromocionService";
-import { validateFields } from "../../../components/Alert/ValidationRequired/validationRequired";
+import Acciones from "@/components/Acciones/Acciones";
+import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
+import { fetchJuzgadosAutocomplete } from "@/shared/services/JuzgadosService";
+import { handleChangeInput, handleChangeSelects } from "@/shared/Util";
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { addPromocionSinExpediente, getSelloPromocionSinExpediente } from "@/shared/services/PromocionService";
+import { validateFields } from "@/components/Alert/ValidationRequired/validationRequired";
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import Anexo from "../Demanda/Form/RegistrosDemanda/Anexo";
-import { useAnexos } from "../../../hooks/useAnexos";
+import { useAnexos } from "@/hooks/useAnexos";
 
 const PromocionSinExpediente = () => {
     const navigate = useNavigate();
@@ -143,7 +143,7 @@ const PromocionSinExpediente = () => {
         <Grid className="box-sombra">
             <Breadcrumbs mode="title" className="title2"></Breadcrumbs>
             <Grid container spacing={2} sx={{ mt: 1 }}>
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth variant="outlined">
 
                         <TextField
@@ -162,7 +162,7 @@ const PromocionSinExpediente = () => {
                     </FormControl>
                 </Grid>
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <FormControl fullWidth variant="outlined">
                         <TextField
                             name="year"
@@ -181,7 +181,7 @@ const PromocionSinExpediente = () => {
                     </FormControl>
                 </Grid>
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
 
                     <Autocomplete
                         options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
@@ -205,7 +205,7 @@ const PromocionSinExpediente = () => {
                 </Grid>
 
 
-                <Grid item xs={12} sm={6} md={4}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <Box sx={{ display: "flex", alignItems: { xs: "flex-start", sm: "center" }, flexDirection: { xs: "column", sm: "row" }, gap: 2 }}>
                         <FormControl
                             fullWidth
@@ -246,13 +246,13 @@ const PromocionSinExpediente = () => {
                 </Grid>
 
 
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                     <Divider sx={{ my: 2 }} />
                 </Grid>
 
-                <Grid item xs={12}>
+                <Grid size={{ xs: 12 }}>
                     <Grid container spacing={2}>
-                        <Grid item xs={12} md={2}>
+                        <Grid size={{ xs: 12, md: 2 }}>
                             <Typography sx={{ mt: { xs: 0, md: 2 } }}>Anexos:</Typography>
                         </Grid>
 
@@ -283,11 +283,11 @@ const PromocionSinExpediente = () => {
                         </Grid>
 
                         {anexos.length > 0 && (
-                            <Grid item xs={12} md={10} sx={{ ml: { xs: 0, md: "16.6667%" } }}>
+                            <Grid size={{ xs: 12, md: 10 }} sx={{ ml: { xs: 0, md: "16.6667%" } }}>
                                 <Typography sx={{ mb: 1 }}>Anexos precargados:</Typography>
                                 <Grid container spacing={2}>
                                     {previewAnexos.map((item, index) => (
-                                        <Grid item xs={12} sm={6} key={`${item}-${index}`}>
+                                        <Grid size={{ xs: 12, sm: 6 }} key={`${item}-${index}`}>
                                             <TextField
                                                 label={`Anexo ${index + 1}`}
                                                 fullWidth

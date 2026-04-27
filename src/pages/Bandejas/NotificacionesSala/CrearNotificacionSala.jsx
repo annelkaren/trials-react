@@ -9,8 +9,8 @@ import DownloadIcon from "@mui/icons-material/Download";
 import SyncIcon from "@mui/icons-material/Sync";
 import { Editor } from "@tinymce/tinymce-react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useSnackbar } from "../../../hooks/SnackbarProvider/SnackbarProvider";
-import { downloadPdf } from "../../../shared/Util";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { downloadPdf } from "@/shared/Util";
 import {
   createNotificacionSala,
   downloadAcuseNotificacionSala,
@@ -20,7 +20,7 @@ import {
   fetchSalasNotificaciones,
   verifyNotificacionSalaEstatus,
   verifyDiaInhabil,
-} from "../../../shared/services/NotificacionesSalaService";
+} from "@/shared/services/NotificacionesSalaService";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -49,7 +49,7 @@ const DestinatarioItem = ({
     </Stack>
 
     <Grid container spacing={2}>
-      <Grid item xs={12} md={4}>
+      <Grid size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth required label="Nombre destinatario"
           value={destinatario.nombreDestinatario}
@@ -59,7 +59,7 @@ const DestinatarioItem = ({
           InputProps={{ readOnly: isDetail }}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
+      <Grid size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth required label="Correo electronico"
           value={destinatario.correoElectronico}
@@ -69,7 +69,7 @@ const DestinatarioItem = ({
           InputProps={{ readOnly: isDetail }}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
+      <Grid size={{ xs: 12, md: 4 }}>
         <TextField
           fullWidth required label="Tipo de parte"
           value={destinatario.tipoParte}
@@ -81,36 +81,36 @@ const DestinatarioItem = ({
       </Grid>
 
       {isDetail && destinatario.fechaEntrega && (
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <TextField fullWidth label="Fecha entrega" value={destinatario.fechaEntrega} InputProps={{ readOnly: true }} />
         </Grid>
       )}
       {isDetail && destinatario.fechaLectura && (
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <TextField fullWidth label="Fecha lectura" value={destinatario.fechaLectura} InputProps={{ readOnly: true }} />
         </Grid>
       )}
       {isDetail && destinatario.fechaVisualizacion && (
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <TextField fullWidth label="Fecha visualizacion enlace" value={destinatario.fechaVisualizacion} InputProps={{ readOnly: true }} />
         </Grid>
       )}
       {isDetail && (
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onDownloadAcuseVisualizacion}>
             Descargar acuse
           </Button>
         </Grid>
       )}
       {isDetail && destinatario.estadoEnvioCorreo === "NO_ENTREGADO" && !destinatario.fechaLectura && (
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Button variant="outlined" startIcon={<DownloadIcon />} onClick={onDownloadAcuseNoEntregada}>
             Descargar acuse no entregada
           </Button>
         </Grid>
       )}
       {isDetail && (
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <Button
             variant="outlined"
             startIcon={verifyingDestinatarioId === destinatario.id ? <CircularProgress size={20} /> : <SyncIcon />}
@@ -537,7 +537,7 @@ const CrearNotificacionSala = () => {
             Datos de la notificación
           </Typography>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 required
@@ -549,7 +549,7 @@ const CrearNotificacionSala = () => {
                 InputProps={{ readOnly: isDetail }}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               {isDetail ? (
                 <TextField
                   fullWidth
@@ -580,7 +580,7 @@ const CrearNotificacionSala = () => {
                 </FormControl>
               )}
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 type="date"
@@ -594,7 +594,7 @@ const CrearNotificacionSala = () => {
                 inputProps={{ min: getTodayDateInputValue() }}
               />
             </Grid>
-            <Grid item xs={12} md={8}>
+            <Grid size={{ xs: 12, md: 8 }}>
               {isDetail ? (
                 <Stack direction="row" spacing={1} alignItems="center">
                   {!!detalle?.idNotificacionSala ? (

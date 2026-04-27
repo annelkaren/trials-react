@@ -1,9 +1,9 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 // Función para añadir promocion
 export const getReporteMovimiento = async (uuid) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/${uuid}`, {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/${uuid}`, {
           responseType: 'arraybuffer'
         });
         return response.data;
@@ -15,7 +15,7 @@ export const getReporteMovimiento = async (uuid) => {
 
 export const getTurnados = async (carpetaId) => {
     try {
-        const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/turnado/${carpetaId}`, {         });
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/movimientos/turnado/${carpetaId}`, {         });
         return response.data;
     } catch (error) {
         console.error('Error al obtener movimientos: ', error);

@@ -1,8 +1,8 @@
-import axios from 'api/axiosConfig';
+import axios from "@/api/axiosConfig";
 
 export const fetchTipoOficialia = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/tipooficialia`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipooficialia`, {
      
     });
 

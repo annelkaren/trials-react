@@ -1,10 +1,10 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
 
 export const getAll = async () => {
   try {
     const response = await axios.get(
-      `${process.env.REACT_APP_TRIALS_API_URL}/api/reportes`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/reportes`,
       {
 
       }
@@ -18,7 +18,7 @@ export const getAll = async () => {
 
 export const getReporte = async (key, startDate, endDate) => {
   try {
-    const res = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/reportes/export`, {
+    const res = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/reportes/export`, {
       responseType: 'blob',
       params: {
         key: key,

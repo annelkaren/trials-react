@@ -9,7 +9,7 @@ export function TimeInput({ item, applyValue }) {
       value={item.value || ""}
       onChange={(e) => applyValue({ ...item, value: e.target.value })}
       size="small"
-      InputLabelProps={{ shrink: true }}
+      slotProps={{ inputLabel: { shrink: true } }}
       sx={{ p: 1 }}
     />
   );

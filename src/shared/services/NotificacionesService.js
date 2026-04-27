@@ -1,6 +1,6 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
-const urlGetCorreo = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personasdocumentos/correo";
+const urlGetCorreo = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personasdocumentos/correo";
 export const getCorreoByPersonaDocumentoId = async (id) => {
     try {
     const response = await axios.get(`${urlGetCorreo}/${id}`, { });
@@ -17,7 +17,7 @@ export const getCorreoByPersonaDocumentoId = async (id) => {
   }
 }
 
-const urlGetNotificacion = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle/tipo-notificacion";
+const urlGetNotificacion = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personaDetalle/tipo-notificacion";
 export const getTipoNotificacion = async () => {
     try {
     const response = await axios.get(`${urlGetNotificacion}`, { });
@@ -29,7 +29,7 @@ export const getTipoNotificacion = async () => {
   }
 }
 
-const urlGetDomicilio = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personasdocumentos/domicilio";
+const urlGetDomicilio = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/personasdocumentos/domicilio";
 
 export const getDomicilioByPersonaDocumentoId = async (id) => {
     try {
@@ -46,7 +46,7 @@ export const getDomicilioByPersonaDocumentoId = async (id) => {
     }
 };
 
-const urlCreateNotificacion = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/notificaciones/create";
+const urlCreateNotificacion = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/notificaciones/create";
 
 export const createNotificacion = async (formData) => {
   try {

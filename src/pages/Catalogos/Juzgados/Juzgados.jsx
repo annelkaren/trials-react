@@ -1,0 +1,183 @@
+import React, { useCallback, useMemo, useState } from "react";
+import { Box, Tooltip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import { findAll, deleteJuzgado, updateStatus, GRID_CONFIG } from "@/shared/services/JuzgadosService";
+import ButtonAdd from "@/components/Button/ButtonAdd";
+import TableMovimientos from "@/components/Table/TableMovimientos";
+import ConfirmationDialog from "@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric";
+import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
+import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operators/selectEnumOperator";
+import useServerDataGrid from "@/hooks/useServerDataGrid";
+
+const Juzgados = () => {
+  const { rows, rowCount, loading, errorFetch,
+    paginationModel, onPaginationModelChange,
+    sortModel, setSortModel,
+    filterModel, setFilterModel,
+    q, setQ,
+    loadList, handleRefresh,
+  } = useServerDataGrid(findAll, {
+    filterMapping: GRID_CONFIG.filterMapping,
+    initialSort: [{ field: "nombre", sort: "asc" }],
+  });
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMessage, setDialogMessage] = useState("");
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const { showSnackbar } = useSnackbar();
+  const navigate = useNavigate();
+
+  const handleDelete = (id) => {
+    setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
+    setItemToDelete(id);
+    setDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!itemToDelete) {
+      setDialogOpen(false);
+      return;
+    }
+
+    try {
+      await deleteJuzgado(itemToDelete);
+      showSnackbar("Registro eliminado con éxito", "success", "Éxito");
+      loadList();
+    } catch (error) {
+      console.error("Error eliminando registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      showSnackbar(errorMessage, "error", "Error");
+    } finally {
+      setDialogOpen(false);
+      setItemToDelete(null);
+    }
+  };
+
+  const handleUpdateStatus = async (item) => {
+    const nuevoEstadoVal = item.estado === 'ACTIVE' ? 0 : 1;
+    const mensajeAccion = item.estado === 'ACTIVE' ? 'desactivado' : 'activado';
+
+    try {
+      await updateStatus(item.id, nuevoEstadoVal);
+      showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success', "Éxito");
+      loadList();
+    } catch (error) {
+      showSnackbar(`Error al ${mensajeAccion} el registro`, "error", "Error");
+    }
+  };
+
+  const handleCloseDialog = () => setDialogOpen(false);
+
+  const handleEdit = useCallback((item) => {
+    navigate(`/api/core/juzgados/${item.id}/editar-juzgado`, { state: { juzgado: item } });
+  }, [navigate]);
+
+  const columns = useMemo(
+    () => [
+      { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 150 },
+      {
+        field: "materia",
+        headerName: "Materia",
+        flex: 1,
+        minWidth: 150,
+        valueGetter: (value, row) => row?.materia || "N/A"
+      },
+      {
+        field: "estado",
+        headerName: "Estatus",
+        flex: 0.8,
+        minWidth: 120,
+        filterOperators: [
+          buildSelectEnumOperator([
+            { label: "Activo", value: "ACTIVE" },
+            { label: "Inactivo", value: "INACTIVE" },
+          ]),
+        ],
+        valueGetter: (value, row) => (row?.estado === "ACTIVE" ? "Activo" : "Inactivo"),
+      },
+      {
+        field: "acciones",
+        headerName: "Acciones",
+        sortable: false,
+        filterable: false,
+        minWidth: 160,
+        renderCell: (params) => (
+          <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
+            <Tooltip title="Editar">
+              <EditIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleEdit(params.row);
+                }}
+              />
+            </Tooltip>
+
+            <Tooltip title="Eliminar">
+              <DeleteIcon
+                className="icon-color"
+                sx={{ cursor: "pointer" }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleDelete(params.row.id);
+                }}
+              />
+            </Tooltip>
+          </Box>
+        ),
+      },
+    ],
+    [handleEdit]
+  );
+
+  const actionsTopBar = useMemo(
+    () => [
+      {
+        key: "nuevo-juzgado",
+        render: () => <ButtonAdd onClick={() => navigate("/api/core/juzgados/crear_juzgado")} />,
+      },
+    ],
+    [navigate]
+  );
+
+  return (
+    <>
+      <TableMovimientos
+        titleTable="Órganos jurisdiccionales"
+        onRefresh={handleRefresh}
+        q={q}
+        setQ={setQ}
+        rows={rows}
+        rowCount={rowCount}
+        loading={loading}
+        paginationModel={paginationModel}
+        onPaginationModelChange={onPaginationModelChange}
+        sortModel={sortModel}
+        setSortModel={setSortModel}
+        filterModel={filterModel}
+        setFilterModel={setFilterModel}
+        errorFetch={errorFetch}
+        columns={columns}
+        actionsTopBar={actionsTopBar}
+        getRowId={(row) => row.id}
+        onRowClick={(params) => handleEdit(params.row)}
+        typeCursor="pointer"
+      />
+
+      <ConfirmationDialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        onConfirm={handleConfirmDelete}
+        title={"¿Eliminar el juzgado?"}
+        message={dialogMessage}
+        btnLeft={"No, cancelar"}
+        btnRight={"Si, eliminar"}
+      />
+    </>
+  );
+};
+
+export default Juzgados;

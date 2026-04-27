@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-import { buildDateTimeRangeFromGridItem } from "shared/utils/gridDateFilterUtils";
+import axios from "@/api/axiosConfig";
+import { buildDateTimeRangeFromGridItem } from "@/shared/utils/gridDateFilterUtils";
 
-const BASE_URL = `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/workflow/notificacionesSalas`;
+const BASE_URL = `${import.meta.env.REACT_APP_TRIALS_API_URL || ""}/api/workflow/notificacionesSalas`;
 
 const FILTER_MAPPING = {
   numeroExpediente: "numeroExpediente",
@@ -37,14 +37,14 @@ export const GRID_CONFIG = {
 
 export const fetchSalasNotificaciones = async () => {
   const { data } = await axios.get(
-    `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/core/juzgados/salas/active`
+    `${import.meta.env.REACT_APP_TRIALS_API_URL || ""}/api/core/juzgados/salas/active`
   );
   return Array.isArray(data) ? data : [];
 };
 
 export const verifyDiaInhabil = async (fecha) => {
   const { data } = await axios.get(
-    `${process.env.REACT_APP_TRIALS_API_URL || ""}/api/core/evento/diainhabil`,
+    `${import.meta.env.REACT_APP_TRIALS_API_URL || ""}/api/core/evento/diainhabil`,
     { params: { fecha } }
   );
   return data;

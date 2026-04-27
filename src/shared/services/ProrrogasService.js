@@ -1,7 +1,7 @@
 import  axios from '../../api/axiosConfig';
 
-const OBTENER_SOLICITUDES_PRORROGAS = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/solicitudesProrrogas/listar";
-const ACTUALIZAR_ESTATUS_PRORROGAS = process.env.REACT_APP_TRIALS_API_URL + "/api/workflow/solicitudesProrrogas/estatusProrroga"
+const OBTENER_SOLICITUDES_PRORROGAS = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/solicitudesProrrogas/listar";
+const ACTUALIZAR_ESTATUS_PRORROGAS = import.meta.env.REACT_APP_TRIALS_API_URL + "/api/workflow/solicitudesProrrogas/estatusProrroga"
 
 // Función para obtener los datos paginados, ordenados y filtrados
 export const fetchProrrogasAll = async ( page = 0, size = 10, sort = '', key = '') => {

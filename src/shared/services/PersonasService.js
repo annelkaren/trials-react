@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
-const base = process.env.REACT_APP_TRIALS_API_URL;
+const base = import.meta.env.REACT_APP_TRIALS_API_URL;
 
 // Base común: gridFilterMapping del DataGrid
 const FILTER_MAPPING = {
@@ -24,7 +24,7 @@ const GRID_CONFIG = {
 // Función para obtener todos los juzgados
 export const fetchEncargadosCarrito = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/encargadocarrito`, {});
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/encargadocarrito`, {});
     return response.data;
   } catch (error) {
     console.error('Error al obtener los Encargados del Carrito:', error);
@@ -34,7 +34,7 @@ export const fetchEncargadosCarrito = async () => {
 
 export const fetchPersonalTurnado = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/turnado`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/turnado`, {
 
     });
     return response.data;
@@ -46,7 +46,7 @@ export const fetchPersonalTurnado = async () => {
 
 export const updatePassword = async (data) => {
   try {
-    const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/changePassword`, data, {});
+    const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/changePassword`, data, {});
     return response;
   } catch (error) {
     console.error('Error al actualizar la contraseña:', error);
@@ -63,7 +63,7 @@ export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters
 
 export const addPersona = async (nuevaPersona) => {
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, nuevaPersona, {
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, nuevaPersona, {
 
     });
 
@@ -76,7 +76,7 @@ export const addPersona = async (nuevaPersona) => {
 
 export const updatePersona = async (persona) => {
   try {
-    const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, persona, {
+    const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas`, persona, {
 
     });
     return response.data; // Devuelve la respuesta de la API
@@ -88,7 +88,7 @@ export const updatePersona = async (persona) => {
 
 export const deletePersonas = async (psid) => {
   try {
-    await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/${psid}`, {
+    await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/${psid}`, {
     });
   } catch (error) {
     console.error('Error al eliminar persona:', error);
@@ -98,7 +98,7 @@ export const deletePersonas = async (psid) => {
 
 export const fetchPersonaById = async (id) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/${id}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/${id}`, {
 
     });
     return response.data;
@@ -110,7 +110,7 @@ export const fetchPersonaById = async (id) => {
 
 export const fetchPersonaByCurp = async (curp) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/curp/${curp}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/curp/${curp}`, {
     });
     return response.data;
   } catch (error) {
@@ -121,7 +121,7 @@ export const fetchPersonaByCurp = async (curp) => {
 
 export const fetchAllJueces = async (juzgadoId) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/jueces/${juzgadoId}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/jueces/${juzgadoId}`, {
     });
     return response.data;
   } catch (error) {
@@ -132,7 +132,7 @@ export const fetchAllJueces = async (juzgadoId) => {
 
 export const fetchAllJuecesFromSala = async (juzgadoId) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/jueces/${juzgadoId}/sala`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/jueces/${juzgadoId}/sala`, {
     });
     return response.data;
   } catch (error) {
@@ -143,7 +143,7 @@ export const fetchAllJuecesFromSala = async (juzgadoId) => {
 
 export const fetchAllCentroTrabajo = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centrostrabajo`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centrostrabajo`, {
 
     });
 
@@ -164,7 +164,7 @@ export const fetchAllCentroTrabajo = async () => {
 
 export const fetchPersonasDocumento = async (carpetaId, tipoParte) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/personasdocumentos/${carpetaId}/${tipoParte}`, {});
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/personasdocumentos/${carpetaId}/${tipoParte}`, {});
     return response.data;
   } catch (error) {
     console.error('Error al listar a las personas', error);

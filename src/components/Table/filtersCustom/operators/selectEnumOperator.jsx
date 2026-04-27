@@ -6,7 +6,7 @@ import TextField from "@mui/material/TextField";
  *
  * @param {Array<{ label: string, value: string }>} options — opciones del select
  * @param {string} [label="Es igual"] — etiqueta que aparece en el menú de operadores
- * @returns {object} operador de filtro compatible con MUI DataGrid v5
+ * @returns {object} operador de filtro compatible con MUI DataGrid v8
  *
  * @example
  * const statusOperator = buildSelectEnumOperator([

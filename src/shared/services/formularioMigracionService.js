@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-const URL_JUZGADOS_MIGRACION = process.env.REACT_APP_TRIALS_API_URL + '/api/migracion/juzgados';
-const URL_BUSCAR_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + '/api/migracion/expediente';
-const URL_MIGRAR_EXPEDIENTE = process.env.REACT_APP_TRIALS_API_URL + '/api/migracion/expediente/completo';
+import axios from "@/api/axiosConfig";
+const URL_JUZGADOS_MIGRACION = import.meta.env.REACT_APP_TRIALS_API_URL + '/api/migracion/juzgados';
+const URL_BUSCAR_EXPEDIENTE = import.meta.env.REACT_APP_TRIALS_API_URL + '/api/migracion/expediente';
+const URL_MIGRAR_EXPEDIENTE = import.meta.env.REACT_APP_TRIALS_API_URL + '/api/migracion/expediente/completo';
 
 export const getJuzgadosMigracion = async () => {
     try {

@@ -1,0 +1,373 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Box, Grid, Tabs, Tab } from '@mui/material';
+import DatosGenerales from './DatosGenerales';
+import DatosContacto from './DatosContacto';
+import DatosEstadistica from './DatosEstadisticos';
+import { useNavigate } from 'react-router-dom';
+import Acciones from '@/components/Acciones/Acciones';
+import ConfirmationModal from '@/components/Modal/ConfirmationModal';
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { addNewParticipant } from './Service/ParticipanteService';
+import { useLocation } from 'react-router-dom';
+import { getParticipanteById, updateParticipante } from './Service/ParticipanteService';
+import NotificationModal from '@/components/Modal/TipoNotificacion';
+
+const AgregarParticipante = () => {
+    const [activeTab, setActiveTab] = useState(0);
+    const navigate = useNavigate();
+
+    const { showSnackbar } = useSnackbar();
+    const [showValidations, setShowValidations] = useState(false);
+
+    const initialParticipante = {
+        datosGenerales: {
+            tipo: '',
+            nombre: '',
+            pseudonimo: '',
+            nacionalidad: '',
+            rfc: '',
+            apellidoPaterno: '',
+            sexo: '',
+            edad: '',
+            curp: '',
+            tipoPersona: '',
+            apellidoMaterno: '',
+            fechaNacimiento: '',
+            estadoCivil: null,
+            razonSocial: '',
+            cedula: '',
+            tipoDefensor: null,
+            adscripcion: '',
+            enRepresentacion: '',
+            idCarpeta: ''
+        },
+
+        datosContacto: {
+            pais: null,
+            estado: '',
+            municipio: '',
+            codigoPostal: '',
+            colonia: '',
+            calle: '',
+            numeroExterior: '',
+            numeroInterior: '',
+            tipoDomicilio: null,
+            correoElectronico: '',
+            telefono: '',
+        },
+        datosEstadistica: {
+            escolaridad: '',
+            paisNacimiento: null,
+            condicionMigratoria: null,
+            lenguaExtranjera: '',
+            profesion: null,
+            entidadNacimiento: '',
+            lenguaIndigena: '',
+            grupoVulnerable: null,
+            recibePercepciones: '',
+            dicapacidad: '',
+            municipioNacimiento: '',
+            sabeLeer: false,
+            ingresosMensuales: null,
+            frecuenciaIngreso: null,
+            lugarTrabajo: '',
+            hablaEspanol: false,
+            senias: '',
+            grupoEtnico: '',
+            datosPrivados: false,
+            detallesDependientes: '',
+            tieneDependientes: '',
+            documentoIdentificacion: '',
+            hablaLenguaIndigena: false,
+            perteneceGrupoVulnerable: false,
+            tieneBienes: false,
+            tieneSeniasParticulares: false,
+            perteneceGrupoEtnico: false,
+            tieneReligion: false,
+            hablaLenguaExtranjera: false,
+            religion: ''
+        }
+    };
+
+    const [participante, setParticipante] = useState(initialParticipante);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [openDialog, setOpenDialog] = useState(false);
+    const [modalNotificacionOpen, setModalNotificacionOpen] = useState(false);
+    const [newParticipantId, setNewParticipantId] = useState(null);
+    const [participantCreated, setParticipantCreated] = useState(false);
+
+    const location = useLocation();
+    const { participanteId, isEdit, isDisabled, redirectPath, redirectState } = location.state || {};
+    const { item } = location.state || {};
+    const [nombreTipo, setNombreTipo] = useState('');
+    const [errors, setErrors] = useState({});
+
+    const handleCloseDialog = () => setOpenDialog(false);
+
+    const handleCancelClick = () => setOpenDialog(true);
+
+    const goBackToOrigin = useCallback(() => {
+        if (redirectPath) {
+            navigate(redirectPath, { state: redirectState });
+            return;
+        }
+        navigate("/api/bandeja/expediente/", { state: { carpetaId: item?.carpetaId } });
+    }, [navigate, redirectPath, redirectState, item?.carpetaId]);
+
+    const handleClose = () => {
+        goBackToOrigin();
+    };
+
+    const onInputChange = (section, name, value) => {
+        setParticipante((prevData) => {
+            const updatedData = {
+                ...prevData,
+                [section]: {
+                    ...prevData[section],
+                    [name]: value === null || value === '' ? null : value,
+                }
+            };
+
+            const newErrors = validateErrors(section);
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                ...newErrors
+            }));
+
+            return updatedData;
+        });
+    };
+
+    const handleFechaNacimientoChange = (e) => {
+        const fechaNacimiento = e.target.value;
+        const edad = calculateAge(fechaNacimiento);
+        if (edad < 18) {
+            showSnackbar("La persona debe ser mayor de edad, ingrese una fecha de nacimiento diferente", "error");
+        } else {
+            setParticipante(prevData => ({
+                ...prevData,
+                datosGenerales: {
+                    ...prevData.datosGenerales,
+                    fechaNacimiento,
+                    edad
+                }
+            }));
+        }
+    };
+
+    const calculateAge = (fechaNacimiento) => {
+        const birthDate = new Date(fechaNacimiento);
+        const currentDate = new Date();
+        let age = currentDate.getFullYear() - birthDate.getFullYear();
+        const month = currentDate.getMonth();
+        if (month < birthDate.getMonth() || (month === birthDate.getMonth() && currentDate.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        return age;
+    };
+
+    const transformToOnlyIds = (data) => {
+        const transformSection = (section) => {
+            return Object.keys(section).reduce((acc, key) => {
+                const value = section[key];
+                if (value && typeof value === 'object' && value.id) {
+                    acc[key] = value.id;
+                } else if (Array.isArray(value)) {
+                    acc[key] = value.map(item => item && typeof item === 'object' && item.id ? item.id : item);
+                } else {
+                    acc[key] = value;
+                }
+                return acc;
+            }, {});
+        };
+
+        return {
+            datosGenerales: transformSection(data.datosGenerales),
+            datosContacto: transformSection(data.datosContacto),
+            datosEstadistica: transformSection(data.datosEstadistica)
+        };
+    };
+
+    const validateErrors = (section) => {
+        const errors = {};
+        if (section === 'datosContacto') {
+            const { datosContacto } = participante;
+            const camposObligatorios = [
+                "pais",
+                "estado",
+                "municipio",
+                "codigoPostal",
+                "colonia",
+                "calle",
+                "numeroExterior",
+                "numeroInterior",
+                "tipoDomicilio",
+                "correoElectronico",
+                "telefono"
+            ];
+            camposObligatorios.forEach(campo => {
+                if (!datosContacto[campo]) {
+                    errors[campo] = 'Este campo es obligatorio';
+                }
+            });
+        }
+        return errors;
+    };
+
+    const handleSubmit = () => {
+        const newErrors = validateErrors('datosContacto');
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors);
+            showSnackbar("Complete la información faltante", "error");
+            setActiveTab(1);
+            setShowValidations(true);
+
+            return;
+        }
+        setModalOpen(true);
+        const participanteTransformado = transformToOnlyIds(participante);
+        setParticipante(participanteTransformado);
+    };
+
+    const handleConfirm = useCallback(async () => {
+        try {
+            if (isEdit && participanteId) {
+                await updateParticipante(participanteId, participante);
+
+                showSnackbar("Participante actualizado con éxito", "success");
+                goBackToOrigin();
+            } else {
+                participante.datosGenerales.idCarpeta = item.carpetaId;
+                const createdParticipant = await addNewParticipant(participante);
+
+                if (createdParticipant && createdParticipant.personaDocumentoId) {
+                    setNewParticipantId(createdParticipant.personaDocumentoId);
+                    setParticipantCreated(true);
+                } else {
+                    console.error("El ID del participante no se asignó correctamente.");
+                }
+
+                setModalOpen(false);
+                showSnackbar("Participante generado con éxito", "success");
+            }
+        } catch (error) {
+            console.error("Error al guardar el participante:", error);
+            showSnackbar("Hubo un error al generar o actualizar el participante", "error");
+        }
+
+
+    }, [isEdit, participante, participanteId, goBackToOrigin, item?.carpetaId]);
+
+
+
+    useEffect(() => {
+        if (participantCreated && newParticipantId) {
+            setModalNotificacionOpen(true);
+            setParticipantCreated(false);
+        }
+    }, [participantCreated, newParticipantId]);
+
+
+    //EDITAR
+    useEffect(() => {
+        if (isEdit && participanteId) {
+            const fetchParticipant = async () => {
+                try {
+                    const response = await getParticipanteById(participanteId);
+                    setParticipante(response);
+                } catch (error) {
+                    console.error("Error al cargar los datos del participante:", error);
+                }
+            };
+
+            fetchParticipant();
+        }
+    }, [isEdit, participanteId]);
+
+    return (
+        <Grid container spacing={2} alignItems="center" sx={{ width: '100%' }}>
+            <Acciones accion1={handleSubmit} accion2={handleCancelClick} />
+
+            <Box sx={{ mt: 2, width: '100%' }}>
+                <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)}>
+                    <Tab label="General" />
+                    <Tab label="Datos de contacto" />
+                    <Tab label="Datos de estadística" />
+                </Tabs>
+                {activeTab === 0 && (
+                    <DatosGenerales
+                        participante={participante.datosGenerales}
+                        onInputChange={(name, value) => onInputChange("datosGenerales", name, value)}
+                        handleFechaNacimientoChange={handleFechaNacimientoChange}
+                        onNombreTipoChange={setNombreTipo}
+                        isDisabled={isDisabled}
+                    />
+                )}
+                {activeTab === 1 && (
+                    <DatosContacto
+                        participante={participante.datosContacto}
+                        onInputChange={(name, value) => onInputChange("datosContacto", name, value)}
+                        tipoSeleccionado={participante.datosGenerales.tipoNombre}
+                        tipoPersona={participante.datosGenerales.tipoPersona}
+                        isEdit={isEdit}
+                        validateErrors={validateErrors}
+                        errors={errors}
+                        showValidations={showValidations}
+                        isDisabled={isDisabled}
+                    />
+                )}
+                {activeTab === 2 && (
+                    <DatosEstadistica
+                        participante={participante.datosEstadistica}
+                        onInputChange={(name, value) => onInputChange("datosEstadistica", name, value)}
+                        nombreTipo={nombreTipo}
+                        tipoPersona={participante.datosGenerales.tipoPersona}
+                        isEdit={isEdit}
+                        isDisabled={isDisabled}
+                    />
+                )}
+            </Box>
+
+            {modalOpen && (
+                <ConfirmationModal
+                    open={modalOpen}
+                    onClose={() => setModalOpen(false)}
+                    onConfirm={handleConfirm}
+                    title={isEdit ? "¿Actualizar participante?" : "¿Guardar participante?"}
+                    message={
+                        isEdit
+                            ? "Se actualizarán los datos del participante existente."
+                            : "Se generará un nuevo registro."
+                    }
+                    confirmationButton="Sí, generar"
+                    closeButton="No, cancelar"
+                />
+            )}
+
+            {openDialog && (
+                <ConfirmationModal
+                    open={openDialog}
+                    onClose={handleCloseDialog}
+                    onConfirm={handleClose}
+                    title={isEdit ? "¿Salir sin actualizar participante?" : "¿Salir sin generar participante?"}
+                    message={isEdit ? "Se perderán los datos actualizdos" : "Se perderán los datos del participante"}
+                    closeButton={"No, cancelar"}
+                    confirmationButton={"Sí, salir"}
+                />
+            )}
+
+            <NotificationModal
+                open={modalNotificacionOpen}
+                handleClose={() => setModalNotificacionOpen(false)}
+                personId={newParticipantId}
+                item={item}
+                redirectPath={redirectPath}
+                redirectState={redirectState}
+            />
+
+        </Grid>
+    );
+};
+
+export default AgregarParticipante;
+

@@ -1,0 +1,173 @@
+import { useState } from "react";
+import { validateFields } from '@/components/Alert/ValidationRequired/validationRequired';
+import FormSentenciaPublica from "./Form/FormSentenciaPublica";
+import FormExpedienteJuzgado from "@/layouts/FormExpedienteJuzgado/FormExpedienteJuzgado";
+import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import { fetchCarpetaSentencia } from '@/shared/services/CarpetaService';
+import { createSentenciaPublica } from '@/shared/services/DocumentoService';
+import ConfirmationModal from "@/components/Modal/ConfirmationModal";
+
+
+export default function SentenciaPublica() {
+  const { showSnackbar } = useSnackbar();
+  const [errorMessages, setErrorMessages] = useState({});
+  const [modalOpen, setModalOpen] = useState(false);
+  const [bandValidate, setBandValidate] = useState(false);
+  const [isButtonCuestionario, setIsButtonCuestionario] = useState(true); //cambiar a false para validar cuestionario y cambiar en el metodo clearFields()
+  const [isButtonArchivo, setIsButtonArchivo] = useState(false);
+
+  const [formData, setFormData] = useState({
+    expediente: '',
+    year: '',
+    idCarpeta: "",
+    actor: "",
+    demandado: "",
+    materia: "",
+    juzgado: "",
+    sentencia: "",
+    resolucion: "",
+    fechaResolucion: null
+  });
+
+  const clearFields = () => {
+    setFormData(() => ({
+      expediente: '',
+      year: '',
+      idCarpeta: "",
+      actor: "",
+      demandado: "",
+      materia: "",
+      juzgado: "",
+      sentencia: "",
+      resolucion: "",
+      fechaResolucion: null
+    }));
+    setBandValidate(false);
+    setIsButtonCuestionario(true); // cambiar a false para validar cuestionario
+    setIsButtonArchivo(false);
+  };
+
+  const handleSubmitFEJ = async () => {
+    if (bandValidate) {
+      if (!isButtonCuestionario) {
+        showSnackbar('Falta completar el cuestionario', 'error');
+
+        return;
+      }
+
+      if (!isButtonArchivo) {
+        showSnackbar('Falta añadir archivo', 'error');
+
+        return;
+      }
+
+      setErrorMessages({});
+      setModalOpen(true)
+    } else {
+      const rules = {
+        expediente: { required: true },
+        year: { required: true },
+      };
+      const errors = validateFields(formData, rules, showSnackbar);
+      if (Object.keys(errors).length > 0) {
+        setErrorMessages(errors);
+        return;
+      }
+      setErrorMessages({});
+      showSnackbar('Falta validar expediente, año', 'error');
+    }
+
+  };
+
+  const handleValidateFEJ = (e) => {
+    const rules = {
+      expediente: { required: true },
+      year: { required: true },
+    };
+    const errors = validateFields(formData, rules, showSnackbar);
+    if (Object.keys(errors).length > 0) {
+      setErrorMessages(errors);
+      return;
+    }
+    searchCarpeta();
+    setErrorMessages({});
+  };
+
+
+  const searchCarpeta = async () => {
+    try {
+      const data = {
+        "numExpediente": formData.expediente,
+        "year": Number(formData.year),
+      };
+      const response = await fetchCarpetaSentencia(data);
+      setFormData((prev) => ({
+        ...prev,
+        idCarpeta: response.idCarpeta,
+        idDocumento: response.idDocumento,
+        actor: response.actor,
+        demandado: response.demandado,
+        materia: response.materia,
+        juzgado: response.juzgado,
+        sentencia: response.sentencia,
+        resolucion: response.resolucion,
+        fechaResolucion: response.fechaResolucion
+      }));
+
+      setBandValidate(true);
+
+    } catch (error) {
+      setBandValidate(false);
+      showSnackbar('No existe expediente relacionado con la información ingresada', 'error');
+    }
+  };
+
+  const handleConfirm = async () => {
+    try {
+
+
+      await createSentenciaPublica(formData.idDocumento, formData.archivo);
+
+      clearFields();
+      showSnackbar("Sentencia pública guardada exitosamente.", "success");
+    } catch (error) {
+      console.error("Error al guardar Sentencia publica.");
+      showSnackbar("¡Algo salió mal!", "error");
+    }
+    setModalOpen(false);
+  };
+
+  return (
+    <>
+      <ConfirmationModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onConfirm={handleConfirm}
+        title="Guardar sentencia pública?"
+        message="Se guardará una nueva sentencia pública, con la información proporcionada."
+        confirmationButton="Sí, guardar sentencia"
+        closeButton="No, cancelar"
+      />
+
+      <FormExpedienteJuzgado
+        handleSubmit={handleSubmitFEJ}
+        handleValidate={handleValidateFEJ}
+        formData={formData}
+        setFormData={setFormData}
+        errorMessages={errorMessages}
+        irAruta={'/home'}
+        showJuzgado={false}
+      />
+      {bandValidate && (
+        <FormSentenciaPublica
+          formData={formData}
+          setFormData={setFormData}
+          errors={errorMessages}
+          setErrorMessages={setErrorMessages}
+          setIsButtonCuestionario={setIsButtonCuestionario}
+          setIsButtonArchivo={setIsButtonArchivo}
+        />
+      )}
+    </>
+  );
+}

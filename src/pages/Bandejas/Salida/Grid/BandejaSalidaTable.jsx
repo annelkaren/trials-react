@@ -1,34 +1,32 @@
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import TableMovimientos from "../../../../components/Table/TableMovimientos";
+import TableMovimientos from "@/components/Table/TableMovimientos";
 import { useMemo } from "react";
 import { Tooltip } from "@mui/material";
-import { getBaseMovimientosColumns } from "../../../../components/Table/tableLegacyColumns";
+import { getBaseMovimientosColumns } from "@/components/Table/tableLegacyColumns";
 
 const BandejaSalidaTable = ({
   // datos
   rows,
   rowCount,
   loading,
-  error, 
+  error,
 
   // params server-side
-  page,
-  pageSize,
+  paginationModel,
   sortModel,
   filterModel,
   q,
 
   // handlers (del padre)
-  onPageChange,
-  onPageSizeChange,
+  onPaginationModelChange,
   onSortModelChange,
   onFilterModelChange,
   onSearchChange, // setQ
   onRefresh,      // loadData del padre
 
   // selección & carrito (controlado por el padre)
-  selectionModel,
-  onSelectionModelChange,
+  rowSelectionModel,
+  onRowSelectionModelChange,
   onAddSelectedToCart,
   onAddSingleToCart,
 }) => {
@@ -39,7 +37,7 @@ const BandejaSalidaTable = ({
       icon: <AddShoppingCartIcon />,
       label: "Agregar seleccionados al carrito",
       onClick: onAddSelectedToCart,
-      disabled: !selectionModel?.length,
+      disabled: !rowSelectionModel?.length,
     },
   ];
 
@@ -81,11 +79,9 @@ const BandejaSalidaTable = ({
       loading={loading}
       errorFetch={error}
 
-      // server-side params (TableMovimientos espera setters directos)
-      page={page}
-      setPage={onPageChange}
-      pageSize={pageSize}
-      setPageSize={onPageSizeChange}
+      // server-side params
+      paginationModel={paginationModel}
+      onPaginationModelChange={onPaginationModelChange}
       sortModel={sortModel}
       setSortModel={onSortModelChange}
       filterModel={filterModel}
@@ -93,8 +89,8 @@ const BandejaSalidaTable = ({
 
       // selección
       enableRowSelection
-      selectionModel={selectionModel}
-      setSelectionModel={onSelectionModelChange}
+      rowSelectionModel={rowSelectionModel}
+      onRowSelectionModelChange={onRowSelectionModelChange}
 
     />
   );

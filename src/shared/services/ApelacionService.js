@@ -1,6 +1,6 @@
-import axios from "api/axiosConfig";
+import axios from "@/api/axiosConfig";
 
-const urlApelacion = process.env.REACT_APP_TRIALS_API_URL + `/api/workflow/apelacion`;
+const urlApelacion = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/apelacion`;
 
 export const createApelacion = async (apelacionData) => {
     try {

@@ -1,7 +1,7 @@
-import axios from "api/axiosConfig";
-import { buildPagedParams, parsePagedResponse } from "shared/utils/buildPagedRequest";
+import axios from "@/api/axiosConfig";
+import { buildPagedParams, parsePagedResponse } from "@/shared/utils/buildPagedRequest";
 
-const base = process.env.REACT_APP_TRIALS_API_URL;
+const base = import.meta.env.REACT_APP_TRIALS_API_URL;
 
 // Base común: gridFilterMapping del DataGrid
 const FILTER_MAPPING = {
@@ -33,7 +33,7 @@ export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters
 export const fetchInstitucionesAutoComplete = async (page = 0, size = 10,  nombre = '') => {
   
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/autocomplete`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/autocomplete`, {
       params: {
         page,
         size,
@@ -53,7 +53,7 @@ export const fetchInstitucionesAutoComplete = async (page = 0, size = 10,  nombr
 export const fetchAllInstituciones = async () => {
   
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/all`);
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/all`);
       
     return response.data;
   } catch (error) {
@@ -66,7 +66,7 @@ export const fetchAllInstituciones = async () => {
 export const fetchAllTribunales = async (tipo) => {
   
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/tribunales/${tipo}`);
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/tribunales/${tipo}`);
       
     return response.data;
   } catch (error) {
@@ -78,7 +78,7 @@ export const fetchAllTribunales = async (tipo) => {
 export const create = async (data) => {
 
   try {
-    const response = await axios.post(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
+    const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
     
     });
 
@@ -91,7 +91,7 @@ export const create = async (data) => {
 
 export const update = async (data) => {
   try {
-    const response = await axios.put(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
+    const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones`, data, {
     });
     return response.data;
   } catch (error) {
@@ -102,7 +102,7 @@ export const update = async (data) => {
 
 export const remove = async (id) => {
   try {
-    const response = await axios.delete(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
+    const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
       
     });
 
@@ -116,7 +116,7 @@ export const remove = async (id) => {
 
 export const fetchById = async (id) => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/${id}`, {
       
     });
     return response.data;
@@ -128,7 +128,7 @@ export const fetchById = async (id) => {
 
 export const fetchTribunales = async () => {
   try {
-    const response = await axios.get(process.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/tribunales`, {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/instituciones/tribunales`, {
 
     });
     return response.data;
