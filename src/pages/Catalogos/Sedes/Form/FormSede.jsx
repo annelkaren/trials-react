@@ -25,6 +25,7 @@ const FormSede = ({ onAdd, sedeId }) => {
     const { showSnackbar } = useSnackbar();
     const [file, setFile] = useState(null);
     const [image, setImage] = useState(null);
+    const [photoRemoved, setPhotoRemoved] = useState(false);
     const [formData, setFormData] = useState({
         id: '',
         nombre: '',
@@ -77,6 +78,7 @@ const FormSede = ({ onAdd, sedeId }) => {
         }
 
         setFile(selectedFile);
+        setPhotoRemoved(false);
         var blob = new Blob([selectedFile], { type: selectedFile.type });
         blobToBase64(blob)
             .then((base64String) => {
@@ -91,6 +93,7 @@ const FormSede = ({ onAdd, sedeId }) => {
     const handleRemoveFile = () => {
         setFile(null);
         setImage(null);
+        setPhotoRemoved(true);
         if (fileInputRef.current) {
             fileInputRef.current.value = null;
         }
@@ -200,6 +203,7 @@ const FormSede = ({ onAdd, sedeId }) => {
         setErrorMessages({});
         setFile(null);
         setImage(null);
+        setPhotoRemoved(false);
     };
 
     const getById = function (id) {
@@ -310,7 +314,8 @@ const FormSede = ({ onAdd, sedeId }) => {
 
         try {
             if (formData.id) {
-                await update(formDataToSubmit, file);
+                const photoArg = file instanceof File ? file : photoRemoved ? false : null;
+                await update(formDataToSubmit, photoArg);
                 showSnackbar('Registro actualizado con éxito', 'success', "¡Éxito!");
             } else {
                 await create(formDataToSubmit, file);

@@ -55,15 +55,12 @@ const FormPersona = ({ onEdit }) => {
   const [right, setRight] = React.useState([]);
   const [centrosTrabajo, setCentrosTrabajo] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [isOpenModal, setIsOpenModal] = useState(false);
   const [rolPrincipal, setRolPrincipal] = React.useState("");
   const leftChecked = intersection(checked, left);
   const rightChecked = intersection(checked, right);
 
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
-  const handleOpenModal = () => setIsOpenModal(true);
-  const handleCloseModal = () => setIsOpenModal(false);
 
   const customList = (items, header) => (
 
@@ -447,7 +444,7 @@ const FormPersona = ({ onEdit }) => {
       ],
       1: ['domicilio.calle', 'domicilio.exterior', 'domicilio.estadoRepublica', 'domicilio.municipio', 'correoElectronico', 'celular',]
     };
-    console.log(errors);
+
 
     if (Object.keys(errors).length > 0) {
       setErrorMessages(errors);
@@ -499,8 +496,10 @@ const FormPersona = ({ onEdit }) => {
       showSnackbar('El número de telefono debe tener 10 dígitos.', 'error');
       return;
     }
-    if (right.length == 0) {
-      handleOpenModal();
+    if (right.length === 0) {
+      showSnackbar('Debe seleccionar al menos un permiso.', 'error');
+      setInfoTab(2);
+      return;
     } else if (right.length > 1) {
       handleOpen();
     } else {
@@ -987,7 +986,8 @@ const FormPersona = ({ onEdit }) => {
               <Grid
                 container
                 spacing={2}
-                sx={{ justifyContent: 'center', alignItems: 'center' }}
+                size={{ xs: 12 }}
+                sx={{ justifyContent: 'center', alignItems: 'center', width: '100%' }}
               >
                 <Grid>{customList(left, "Permisos disponibles")}</Grid>
                 <Grid>
@@ -1051,33 +1051,6 @@ const FormPersona = ({ onEdit }) => {
                 variant="contained"
                 className="button-close"
                 onClick={handleClose}
-              >
-                Cerrar
-              </Button>
-              <Button
-                variant="contained"
-                className="button-save"
-                onClick={save}
-              >
-                Guardar
-              </Button>
-            </Box>
-          </Grid>
-        </Grid>
-      </GenericModal>
-      <GenericModal isOpen={isOpenModal} handleClose={handleCloseModal} title={"Agregar permisos"} >
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12 }}>
-            <Typography mt={2} sx={{ textAlign: "justify" }}>
-              Está a punto de guardar este usuario sin permisos asignados. ¿Desea continuar y guardar el registro?
-            </Typography>
-          </Grid>
-          <Grid size={{ xs: 12 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'right', gap: 2 }}>
-              <Button
-                variant="contained"
-                className="button-close"
-                onClick={handleCloseModal}
               >
                 Cerrar
               </Button>

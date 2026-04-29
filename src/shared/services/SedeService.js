@@ -32,12 +32,10 @@ export const findAll = async ({ page = 0, pageSize = 25, sortModel = [], filters
 export const create = async (data, photo) => {
     try {
         const formData = new FormData();
-        formData.append('sede', JSON.stringify(data));
-        formData.append('photo', photo);
+        formData.append('sede', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+        if (photo) formData.append('photo', photo);
 
-        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
-
-        });
+        const response = await axios.post(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData);
 
         return response.data;
     } catch (error) {
@@ -47,14 +45,19 @@ export const create = async (data, photo) => {
 };
 
 
+// photo: File = nueva foto | null = sin cambio | false = eliminar foto
 export const update = async (data, photo) => {
     try {
         const formData = new FormData();
-        formData.append('sede', JSON.stringify(data));
-        formData.append('photo', photo);
+        formData.append('sede', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+        if (photo instanceof File) {
+            formData.append('photo', photo);
+        } else if (photo === false) {
+            formData.append('photo', new Blob([], { type: 'image/png' }));
+        }
+        // photo === null → no se agrega la parte → backend preserva la existente
 
-        const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData, {
-        });
+        const response = await axios.put(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes`, formData);
         return response.data;
     } catch (error) {
         console.error('Error al actualizar el registro:', error);
