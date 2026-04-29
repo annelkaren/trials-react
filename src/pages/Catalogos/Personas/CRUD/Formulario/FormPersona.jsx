@@ -986,7 +986,8 @@ const FormPersona = ({ onEdit }) => {
               <Grid
                 container
                 spacing={2}
-                sx={{ justifyContent: 'center', alignItems: 'center' }}
+                size={{ xs: 12 }}
+                sx={{ justifyContent: 'center', alignItems: 'center', width: '100%' }}
               >
                 <Grid>{customList(left, "Permisos disponibles")}</Grid>
                 <Grid>
