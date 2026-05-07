@@ -1,9 +1,16 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Box, Tooltip, Grid, TextField, Typography, Button } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
+import BlockIcon from "@mui/icons-material/Block";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import EditIcon from "@mui/icons-material/Edit";
-import { fetchPersonaByCurp, findAll, deletePersonas, GRID_CONFIG } from "@/shared/services/PersonasService";
+import {
+  fetchPersonaByCurp,
+  fetchPersonaById,
+  findAll,
+  updatePersona,
+  GRID_CONFIG,
+} from "@/shared/services/PersonasService";
 import ButtonAdd from '@/components/Button/ButtonAdd';
 import TableMovimientos from '@/components/Table/TableMovimientos';
 import ConfirmationDialog from '@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -15,13 +22,53 @@ import { formatPhoneCelNumbers } from "@/shared/Util";
 import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operators/selectEnumOperator";
 import useServerDataGrid from "@/hooks/useServerDataGrid";
 
+const buildPersonaPayload = (persona, nextEstado) => ({
+  persona: {
+    id: persona.id,
+    version: persona.version,
+    nombre: persona.nombre,
+    apellidoPaterno: persona.apellidoPaterno,
+    apellidoMaterno: persona.apellidoMaterno,
+    curp: persona.curp,
+    rfc: persona.rfc,
+    fechaNacimiento: persona.fechaNacimiento,
+    correoElectronico: persona.correoElectronico,
+    telefono: persona.telefono,
+    celular: persona.celular,
+    sexo: persona.sexo,
+    ocupacion: persona.ocupacion,
+    estado: nextEstado,
+    estadoCivil: persona.estadoCivilId ? { id: persona.estadoCivilId } : null,
+    escolaridad: { id: persona.escolaridadId ?? null },
+    juzgado: persona.juzgadoId ? { id: persona.juzgadoId } : null,
+    oficialia: persona.oficialiaId ? { id: persona.oficialiaId } : null,
+    domicilio: persona.domicilio ? { ...persona.domicilio } : { calle: "" },
+    usuario: persona.usuario,
+    audit: {},
+  },
+  roles: (persona.permisos || []).map((rol) => ({
+    id: rol.id,
+    name: rol.name,
+  })),
+  rolPrincipal: persona.rolPrincipal ?? persona.permisos?.[0]?.id ?? "",
+});
+
 const Personas = () => {
-  const { rows, rowCount, loading, errorFetch,
-    paginationModel, onPaginationModelChange,
-    sortModel, setSortModel,
-    filterModel, setFilterModel,
-    q, setQ,
-    loadList, handleRefresh,
+  const {
+    rows,
+    rowCount,
+    loading,
+    errorFetch,
+    paginationModel,
+    onPaginationModelChange,
+    sortModel,
+    setSortModel,
+    filterModel,
+    setFilterModel,
+    q,
+    setQ,
+    loadList,
+    handleRefresh,
   } = useServerDataGrid(findAll, {
     filterMapping: GRID_CONFIG.filterMapping,
     initialSort: [{ field: "nombre", sort: "asc" }],
@@ -29,7 +76,8 @@ const Personas = () => {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
-  const [itemToDelete, setItemToDelete] = useState(null);
+  const [itemToToggle, setItemToToggle] = useState(null);
+  const [actionType, setActionType] = useState("DESACTIVAR");
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
@@ -41,31 +89,45 @@ const Personas = () => {
   const handleOpen = () => setIsOpen(true);
   const handleClose = () => setIsOpen(false);
 
-  const handleDelete = (id) => {
-    setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
-    setItemToDelete(id);
+  const handleToggleStatus = useCallback((row) => {
+    const isActive = row.estatus === "ACTIVE";
+    setActionType(isActive ? "DESACTIVAR" : "ACTIVAR");
+    setDialogMessage(
+      isActive
+        ? "El registro seleccionado sera desactivado del sistema."
+        : "El registro seleccionado sera activado en el sistema."
+    );
+    setItemToToggle(row);
     setDialogOpen(true);
-  };
+  }, []);
 
-  const handleConfirmDelete = async () => {
-    if (!itemToDelete) {
+  const handleConfirmToggle = useCallback(async () => {
+    if (!itemToToggle) {
       setDialogOpen(false);
       return;
     }
 
     try {
-      await deletePersonas(itemToDelete);
-      showSnackbar("Registro eliminado con éxito", "success", "Éxito");
+      const personaData = await fetchPersonaById(itemToToggle.id);
+      const nextEstado = itemToToggle.estatus === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+      const payload = buildPersonaPayload(personaData, nextEstado);
+
+      await updatePersona(payload);
+      showSnackbar(
+        `Registro ${nextEstado === "ACTIVE" ? "activado" : "desactivado"} con exito`,
+        "success",
+        "Exito"
+      );
       loadList();
     } catch (error) {
-      console.error("Error eliminando registro:", error);
-      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      console.error("Error actualizando estatus del registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El estatus del registro no fue actualizado";
       showSnackbar(errorMessage, "error", "Error");
     } finally {
       setDialogOpen(false);
-      setItemToDelete(null);
+      setItemToToggle(null);
     }
-  };
+  }, [itemToToggle, loadList, showSnackbar]);
 
   const handleCloseDialog = () => setDialogOpen(false);
 
@@ -89,7 +151,7 @@ const Personas = () => {
       setModalOpen(true);
     } catch (error) {
       navigate('/api/core/personal/edit', { state: { item: curp } });
-      console.log('No se encontró la curp registrada', error);
+      console.log('No se encontro la curp registrada', error);
     }
   };
 
@@ -102,13 +164,13 @@ const Personas = () => {
     () => [
       { field: "nombre", headerName: "Nombre", flex: 1, minWidth: 180 },
       { field: "centroTrabajo", headerName: "Centro de trabajo", flex: 1.5, minWidth: 220 },
-      { field: "email", headerName: "Correo Electrónico", flex: 1.5, minWidth: 220 },
+      { field: "email", headerName: "Correo Electronico", flex: 1.5, minWidth: 220 },
       {
         field: "celular",
-        headerName: "Teléfono",
+        headerName: "Telefono",
         flex: 1,
         minWidth: 150,
-        valueFormatter: (params) => formatPhoneCelNumbers(params.value)
+        valueFormatter: (params) => formatPhoneCelNumbers(params.value),
       },
       {
         field: "estatus",
@@ -141,21 +203,32 @@ const Personas = () => {
                 }}
               />
             </Tooltip>
-            <Tooltip title="Eliminar">
-              <DeleteIcon
-                className="icon-color"
-                sx={{ cursor: "pointer" }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  handleDelete(params.row.id);
-                }}
-              />
+            <Tooltip title={params.row.estatus === "ACTIVE" ? "Desactivar" : "Activar"}>
+              {params.row.estatus === "ACTIVE" ? (
+                <BlockIcon
+                  className="icon-color"
+                  sx={{ cursor: "pointer" }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleToggleStatus(params.row);
+                  }}
+                />
+              ) : (
+                <CheckCircleIcon
+                  className="icon-color"
+                  sx={{ cursor: "pointer" }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleToggleStatus(params.row);
+                  }}
+                />
+              )}
             </Tooltip>
           </Box>
         ),
       },
     ],
-    [handleEdit]
+    [handleEdit, handleToggleStatus]
   );
 
   const actionsTopBar = useMemo(
@@ -226,11 +299,11 @@ const Personas = () => {
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
-        onConfirm={handleConfirmDelete}
-        title={"¿Eliminar el registro?"}
+        onConfirm={handleConfirmToggle}
+        title={actionType === "ACTIVAR" ? "Activar el registro?" : "Desactivar el registro?"}
         message={dialogMessage}
         btnLeft={"No, cancelar"}
-        btnRight={"Sí, eliminar"}
+        btnRight={actionType === "ACTIVAR" ? "Si, activar" : "Si, desactivar"}
       />
 
       <ConfirmationModal
@@ -238,8 +311,8 @@ const Personas = () => {
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirm}
         title="Usuario registrado previamente"
-        message="La CURP proporcionada ya se encuentra registrada en el sistema, ¿Cargar los datos?"
-        confirmationButton="Sí, cargar"
+        message="La CURP proporcionada ya se encuentra registrada en el sistema, Cargar los datos?"
+        confirmationButton="Si, cargar"
         closeButton="No, cancelar"
       />
     </>
