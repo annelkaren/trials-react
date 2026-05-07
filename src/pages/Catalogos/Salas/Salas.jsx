@@ -2,8 +2,9 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Box, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
+import RestoreIcon from "@mui/icons-material/Restore";
 import EditIcon from "@mui/icons-material/Edit";
-import { findAll, deleteSalas, GRID_CONFIG } from "@/shared/services/SalasService";
+import { findAll, updateStatus, GRID_CONFIG } from "@/shared/services/SalasService";
 import ButtonAdd from '@/components/Button/ButtonAdd';
 import TableMovimientos from '@/components/Table/TableMovimientos';
 import ConfirmationDialog from '@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -26,33 +27,40 @@ const Salas = () => {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
-  const [itemToDelete, setItemToDelete] = useState(null);
+  const [itemToToggle, setItemToToggle] = useState(null);
+  const [actionType, setActionType] = useState("INACTIVE");
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const handleDelete = (id) => {
-    setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
-    setItemToDelete(id);
+  const handleToggleStatus = (row) => {
+    const isActivo = row.estado === "ACTIVE";
+    setActionType(isActivo ? "INACTIVO" : "ACTIVO");
+    setDialogMessage(isActivo 
+       ? "El registro seleccionado será inactivado del sistema."
+       : "El registro seleccionado será reactivado en el sistema."
+    );
+    setItemToToggle(row);
     setDialogOpen(true);
   };
 
-  const handleConfirmDelete = async () => {
-    if (!itemToDelete) {
+  const handleConfirmToggle = async () => {
+    if (!itemToToggle) {
       setDialogOpen(false);
       return;
     }
 
     try {
-      await deleteSalas(itemToDelete);
-      showSnackbar("Registro eliminado con éxito", "success", "Éxito");
+      const newStatusOrdinal = actionType === "ACTIVO" ? 0 : 1;
+      await updateStatus(itemToToggle.id, newStatusOrdinal);
+      showSnackbar(`Registro ${actionType === "ACTIVO" ? "activado" : "inactivado"} con éxito`, "success", "Éxito");
       loadList();
     } catch (error) {
-      console.error("Error eliminando registro:", error);
-      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      console.error("Error actualizando registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue actualizado";
       showSnackbar(errorMessage, "error", "Error");
     } finally {
       setDialogOpen(false);
-      setItemToDelete(null);
+      setItemToToggle(null);
     }
   };
 
@@ -111,15 +119,26 @@ const Salas = () => {
                 }}
               />
             </Tooltip>
-            <Tooltip title="Eliminar">
-              <DeleteIcon
-                className="icon-color"
-                sx={{ cursor: "pointer" }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  handleDelete(params.row.id);
-                }}
-              />
+            <Tooltip title={params.row.estado === "ACTIVE" ? "Inactivar" : "Activar"}>
+              {params.row.estado === "ACTIVE" ? (
+                <DeleteIcon
+                  className="icon-color"
+                  sx={{ cursor: "pointer" }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleToggleStatus(params.row);
+                  }}
+                />
+              ) : (
+                <RestoreIcon
+                  className="icon-color"
+                  sx={{ cursor: "pointer" }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleToggleStatus(params.row);
+                  }}
+                />
+              )}
             </Tooltip>
           </Box>
         ),
@@ -165,11 +184,11 @@ const Salas = () => {
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
-        onConfirm={handleConfirmDelete}
-        title={"¿Eliminar el registro?"}
+        onConfirm={handleConfirmToggle}
+        title={actionType === "ACTIVO" ? "¿Activar el registro?" : "¿Inactivar el registro?"}
         message={dialogMessage}
         btnLeft={"No, cancelar"}
-        btnRight={"Sí, eliminar"}
+        btnRight={actionType === "ACTIVO" ? "Sí, activar" : "Sí, inactivar"}
       />
     </>
   );

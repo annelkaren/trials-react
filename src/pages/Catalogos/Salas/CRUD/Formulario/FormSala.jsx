@@ -189,10 +189,22 @@ const FormSala = ({ onAdd, onEdit }) => {
     }
   };
 
-  const loadJueces = async (juzgadoId) => {
+  const loadJueces = async (juzgadoId, currentJuez = null) => {
     try {
       const data = await fetchAllJuecesFromSala(juzgadoId);
       const normalized = (data || []).map((j) => ({ ...j, id: normalizeId(j.id) }));
+
+      if (currentJuez && currentJuez.id) {
+        const currentIdStr = normalizeId(currentJuez.id);
+        const exists = normalized.some((j) => j.id === currentIdStr);
+        if (!exists) {
+          normalized.push({
+            id: currentIdStr,
+            nombreCompleto: `${currentJuez.nombre || ''} ${currentJuez.apellidoPaterno || ''} ${currentJuez.apellidoMaterno || ''}`.trim() || `Juez ID: ${currentIdStr}`
+          });
+        }
+      }
+
       setJueces([DEFAULT_JUEZ, ...normalized]);
     } catch (e) {
       console.error('Error al obtener jueces:', e);
@@ -246,7 +258,7 @@ const FormSala = ({ onAdd, onEdit }) => {
 
     // Cargar jueces y secretarios del juzgado (y devolver el catálogo para evitar race conditions con setState)
     if (juzgadoId) {
-      const [, secretariosCatalogo] = await Promise.all([loadJueces(juzgadoId), loadSecretarios(juzgadoId)]);
+      const [, secretariosCatalogo] = await Promise.all([loadJueces(juzgadoId, sala.juez), loadSecretarios(juzgadoId)]);
       return { sala, secretariosCatalogo };
     }
 
@@ -408,10 +420,6 @@ const FormSala = ({ onAdd, onEdit }) => {
       setErrorMessages(errors);
       return;
     }
-
-    console.log(rightSecretarios);
-
-
 
     try {
       const payload = {

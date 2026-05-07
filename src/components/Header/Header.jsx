@@ -53,10 +53,12 @@ const Header = (props) => {
   const getCentrosDeTrabajo = async () => {
     try {
       const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/centroTrabajo/login`);
+      if (response.data.length !== 0) {
+        const centroTrabajoTemp = response.data.data[0].nombre;
+        sessionStorage.setItem("centroTrabajo", JSON.stringify(centroTrabajoTemp));
+        setCentroTrabajo(centroTrabajoTemp);
+      }
 
-      const centroTrabajoTemp = response.data[0].nombre;
-      sessionStorage.setItem("centroTrabajo", JSON.stringify(centroTrabajoTemp));
-      setCentroTrabajo(centroTrabajoTemp);
     } catch (error) {
       console.log("Error al obtener el centro de trabajo");
     }

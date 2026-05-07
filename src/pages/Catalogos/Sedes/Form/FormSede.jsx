@@ -19,6 +19,89 @@ import Acciones from '@/components/Acciones/Acciones';
 import Breadcrumbs from '@/components/Breadcrumb/breadcrumbs';
 import { formatPhoneCelNumbers } from "@/shared/Util";
 import LaunchIcon from '@mui/icons-material/Launch';
+
+const createDefaultFormData = () => ({
+    id: '',
+    nombre: '',
+    estado: 'ACTIVE',
+    telefono: '',
+    extension: '',
+    tipo: '',
+    latitude: '',
+    longitude: '',
+    photo: '',
+    domicilio: {
+        id: '',
+        calle: '',
+        interior: '',
+        exterior: '',
+        localidad: '',
+        colonia: '',
+        codigoPostal: '',
+        municipio: '',
+        municipioId: '',
+        idEstado: '',
+        estadoRepublica: '',
+        referencia: '',
+    },
+    distrito: {
+        id: '',
+    },
+});
+
+const normalizeSedeData = (sede = {}) => {
+    const domicilio = sede.domicilio || {};
+    const distrito = sede.distrito || {};
+
+    return {
+        ...createDefaultFormData(),
+        ...sede,
+        estado: sede.estado ?? 'ACTIVE',
+        telefono: sede.telefono ?? '',
+        extension: sede.extension ?? '',
+        latitude: sede.latitude ?? '',
+        longitude: sede.longitude ?? '',
+        photo: sede.photo ?? '',
+        domicilio: {
+            ...createDefaultFormData().domicilio,
+            ...domicilio,
+            id: domicilio.id ?? '',
+            calle: domicilio.calle ?? '',
+            interior: domicilio.interior ?? '',
+            exterior: domicilio.exterior ?? '',
+            localidad: domicilio.localidad ?? '',
+            colonia: domicilio.colonia ?? '',
+            codigoPostal: domicilio.codigoPostal ?? '',
+            municipio: domicilio.municipio ?? '',
+            municipioId: domicilio.municipioId ?? '',
+            idEstado: domicilio.idEstado ?? '',
+            estadoRepublica: domicilio.estadoRepublica ?? '',
+            referencia: domicilio.referencia ?? '',
+        },
+        distrito: {
+            ...createDefaultFormData().distrito,
+            ...distrito,
+            id: distrito.id ?? '',
+        },
+    };
+};
+
+const getSafeSelectValue = (value, options, getOptionValue) => {
+    if (value === '' || value === null || value === undefined) {
+        return '';
+    }
+
+    const normalizedValue = String(value);
+    return options.some((option) => String(getOptionValue(option)) === normalizedValue)
+        ? normalizedValue
+        : '';
+};
+
+const findEstadoByName = (estadosData, estadoNombre) =>
+    estadosData.find(
+        (estado) => estado?.name?.toLowerCase() === estadoNombre?.toLowerCase()
+    );
+
 const FormSede = ({ onAdd, sedeId }) => {
     const fileInputRef = useRef(null);
     const navigate = useNavigate();
@@ -26,34 +109,7 @@ const FormSede = ({ onAdd, sedeId }) => {
     const [file, setFile] = useState(null);
     const [image, setImage] = useState(null);
     const [photoRemoved, setPhotoRemoved] = useState(false);
-    const [formData, setFormData] = useState({
-        id: '',
-        nombre: '',
-        estado: '',
-        telefono: '',
-        extension: '',
-        tipo: '',
-        latitude: '',
-        longitude: '',
-        photo: '',
-        domicilio: {
-            id: '',
-            calle: '',
-            interior: '',
-            exterior: '',
-            localidad: '',
-            colonia: '',
-            codigoPostal: '',
-            municipio: '',
-            municipioId: '',
-            idEstado: '',
-            estadoRepublica: '',
-            referencia: '',
-        },
-        distrito: {
-            id: 0
-        }
-    });
+    const [formData, setFormData] = useState(() => createDefaultFormData());
 
     const [estados, setEstados] = useState([]);
     const [municipios, setMunicipios] = useState([]);
@@ -134,33 +190,28 @@ const FormSede = ({ onAdd, sedeId }) => {
             return;
         }
 
-        loadEstados();
         resetForm();
-        setFormData((prevData) => ({
-            ...prevData,
-            estado: 'ACTIVE',
-            domicilio: {
-                ...prevData.domicilio,
-                estadoRepublica: prevData.domicilio.estadoRepublica || 'Puebla'
-            }
-        }));
+        loadEstadosForCreate();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sedeId]);
 
-    const loadEstados = async () => {
+    const loadEstadosForCreate = async () => {
         try {
             const estadosData = await fetchEstados();
             setEstados(estadosData);
-            try {
-                const estadoData = estadosData.filter(estado =>
-                    estado.name.toLowerCase() === 'Puebla'.toLowerCase()
-                );
-
-                const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
+            const estadoPuebla = findEstadoByName(estadosData, 'Puebla');
+            if (estadoPuebla) {
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoPuebla.id);
                 setMunicipios(municipiosData);
-            } catch (error) {
-                console.error('Error al obtener municipios:', error);
             }
+            setFormData((prevData) => ({
+                ...prevData,
+                estado: 'ACTIVE',
+                domicilio: {
+                    ...prevData.domicilio,
+                    estadoRepublica: estadoPuebla?.name ?? '',
+                },
+            }));
         } catch (error) {
             console.error('Error al obtener estados:', error);
         }
@@ -176,30 +227,7 @@ const FormSede = ({ onAdd, sedeId }) => {
     };
 
     const resetForm = () => {
-        setFormData({
-            id: '',
-            nombre: '',
-            estado: 'ACTIVE',
-            latitude: '',
-            longitude: '',
-            domicilio: {
-                calle: '',
-                interior: '',
-                exterior: '',
-                colonia: '',
-                localidad: '',
-                codigoPostal: '',
-                municipio: '',
-                municipioId: '',
-                estadoRepublica: '',
-                referencia: ''
-            },
-            distrito: {
-                id: ''
-            },
-            telefono: '',
-            extension: ''
-        });
+        setFormData(createDefaultFormData());
         setErrorMessages({});
         setFile(null);
         setImage(null);
@@ -210,19 +238,37 @@ const FormSede = ({ onAdd, sedeId }) => {
         const loadbyId = async () => {
             try {
                 const sede = await fetchById(id);
-                sede.domicilio = { ...sede.domicilio, audit: {} }
-                setFormData(sede);
+                sede.domicilio = { ...sede.domicilio, audit: {} };
                 setImage(sede.photo);
                 try {
                     const estadosData = await fetchEstados();
                     setEstados(estadosData);
+                    const estadoSeleccionado = findEstadoByName(
+                        estadosData,
+                        sede.domicilio.estadoRepublica
+                    );
+
                     try {
-                        const estadoData = estadosData.filter(estado =>
-                            estado.name.toLowerCase() === sede.domicilio.estadoRepublica.toLowerCase()
+                        const municipiosData = estadoSeleccionado
+                            ? await fetchMunicipiosByEstadoId(estadoSeleccionado.id)
+                            : [];
+                        setMunicipios(municipiosData);
+
+                        const municipioSeleccionado = municipiosData.find(
+                            (municipio) =>
+                                municipio?.name?.toLowerCase() === sede.domicilio.municipio?.toLowerCase()
                         );
 
-                        const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
-                        setMunicipios(municipiosData);
+                        setFormData(
+                            normalizeSedeData({
+                                ...sede,
+                                domicilio: {
+                                    ...sede.domicilio,
+                                    estadoRepublica: estadoSeleccionado?.name ?? sede.domicilio.estadoRepublica ?? '',
+                                    municipio: municipioSeleccionado?.name ?? sede.domicilio.municipio ?? '',
+                                },
+                            })
+                        );
                     } catch (error) {
                         console.error('Error al obtener municipios:', error);
                     }
@@ -309,7 +355,11 @@ const FormSede = ({ onAdd, sedeId }) => {
 
         let formDataToSubmit = {
             ...formData,
-            audit: {}
+            audit: {},
+            distrito: {
+                ...formData.distrito,
+                id: formData.distrito.id === '' ? '' : Number(formData.distrito.id),
+            },
         };
 
         try {
@@ -355,7 +405,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.nombre}
+                            value={formData.nombre ?? ''}
                             onChange={handleChange}
                             error={!!errorMessages.nombre}
                         />
@@ -369,7 +419,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.domicilio.calle}
+                            value={formData.domicilio.calle ?? ''}
                             onChange={handleChange}
                             error={!!errorMessages['domicilio.calle']}
                         />
@@ -384,7 +434,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.domicilio.exterior}
+                            value={formData.domicilio.exterior ?? ''}
                             onChange={handleChange}
                             error={!!errorMessages.exterior}
                         />
@@ -398,7 +448,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.domicilio.interior}
+                            value={formData.domicilio.interior ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -408,7 +458,11 @@ const FormSede = ({ onAdd, sedeId }) => {
                             <Select
                                 labelId="estado-label"
                                 name="domicilio.estadoRepublica"
-                                value={formData.domicilio.estadoRepublica || 'Puebla'}
+                                value={getSafeSelectValue(
+                                    formData.domicilio.estadoRepublica,
+                                    estados,
+                                    (estado) => estado.name
+                                )}
                                 label="Estado"
                                 error={!!errorMessages['domicilio.estadoRepublica']}
                                 disabled
@@ -427,7 +481,11 @@ const FormSede = ({ onAdd, sedeId }) => {
                             <Select
                                 labelId="municipio-label"
                                 name="domicilio.municipio"
-                                value={formData.domicilio.municipio}
+                                value={getSafeSelectValue(
+                                    formData.domicilio.municipio,
+                                    municipios,
+                                    (municipio) => municipio.name
+                                )}
                                 onChange={handleChange}
                                 label="Delegación o municipio"
                                 error={!!errorMessages['domicilio.municipio']}
@@ -448,7 +506,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.domicilio.localidad}
+                            value={formData.domicilio.localidad ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -460,7 +518,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.domicilio.colonia}
+                            value={formData.domicilio.colonia ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -472,7 +530,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.domicilio.codigoPostal}
+                            value={formData.domicilio.codigoPostal ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -482,13 +540,17 @@ const FormSede = ({ onAdd, sedeId }) => {
                             <Select
                                 labelId="distrito-label"
                                 name="distrito.id"
-                                value={formData.distrito.id}
+                                value={getSafeSelectValue(
+                                    formData.distrito.id,
+                                    distritos,
+                                    (distrito) => distrito.id
+                                )}
                                 onChange={handleChange}
                                 label="Distrito"
                                 error={!!errorMessages['distrito.id']}
                             >
                                 {distritos.map((distrito) => (
-                                    <MenuItem key={distrito.id} value={distrito.id}>{distrito.nombre}</MenuItem>
+                                    <MenuItem key={distrito.id} value={String(distrito.id)}>{distrito.nombre}</MenuItem>
                                 ))}
                             </Select>
                             {errorMessages['distrito.id'] &&
@@ -502,7 +564,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             <Select
                                 labelId="estado-label"
                                 name="tipo"
-                                value={formData.tipo}
+                                value={formData.tipo ?? ''}
                                 onChange={handleChange}
                                 label="Tipo"
                             >
@@ -520,7 +582,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formatPhoneCelNumbers(formData.telefono)}
+                            value={formatPhoneCelNumbers(formData.telefono ?? '') || ''}
                             onChange={handleChange}
                             error={!!errorMessages.telefono}
                         />
@@ -534,7 +596,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.extension}
+                            value={formData.extension ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -546,7 +608,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.domicilio.referencia}
+                            value={formData.domicilio.referencia ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -558,7 +620,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.latitude}
+                            value={formData.latitude ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -570,7 +632,7 @@ const FormSede = ({ onAdd, sedeId }) => {
                             variant="outlined"
                             InputLabelProps={{ shrink: true }}
                             fullWidth
-                            value={formData.longitude}
+                            value={formData.longitude ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>

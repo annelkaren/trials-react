@@ -254,16 +254,27 @@ const FormPersona = ({ onEdit }) => {
         setLeft(roles);
 
         setRight(personaData.permisos);
-        setPersona(personaData);
+        setPersona({
+          ...personaData,
+          domicilio: {
+            estadoRepublica: '',
+            municipio: '',
+            ...(personaData.domicilio || {})
+          }
+        });
 
         loadRolesByCentroTrabajo(personaData.usuario, JSON.parse(personaData.centroTrabajo).tipo, 'TRUE', JSON.parse(personaData.centroTrabajo).id);
         try {
           const estadosData = await fetchEstados();
           setEstados(estadosData);
           try {
-            const estadoData = estadosData.filter(estado => estado.name === personaData.domicilio.estadoRepublica);
-            const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
-            setMunicipios(municipiosData);
+            if (personaData.domicilio && personaData.domicilio.estadoRepublica) {
+              const estadoData = estadosData.filter(estado => estado.name === personaData.domicilio.estadoRepublica);
+              if (estadoData && estadoData.length > 0) {
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
+                setMunicipios(municipiosData);
+              }
+            }
           } catch (error) {
             console.error('Error al obtener municipios:', error);
           }
@@ -1039,7 +1050,7 @@ const FormPersona = ({ onEdit }) => {
               onChange={handleChangeRadio}
             >
               {right.map((option) => (
-                <FormControlLabel mt={4} value={option.id} control={<Radio />} label={option.name} />
+                <FormControlLabel key={option.id} mt={4} value={option.id} control={<Radio />} label={option.name} />
               ))}
             </RadioGroup>
 

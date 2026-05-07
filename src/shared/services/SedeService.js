@@ -67,9 +67,7 @@ export const update = async (data, photo) => {
 
 export const remove = async (id) => {
     try {
-        const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`, {
-
-        });
+        const response = await axios.delete(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/sedes/${id}`);
 
         return response.data;
     } catch (error) {

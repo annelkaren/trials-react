@@ -2,7 +2,8 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Box, Tooltip, Stack } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import DeleteIcon from "@mui/icons-material/Delete";
-import CheckIcon from '@mui/icons-material/Check';
+import RestoreIcon from "@mui/icons-material/Restore";
+import EditIcon from "@mui/icons-material/Edit";
 import { findAll, deleteConcepto, updateStatusConcepto, GRID_CONFIG } from "@/shared/services/ConceptoService";
 import ButtonAdd from '@/components/Button/ButtonAdd';
 import TableMovimientos from '@/components/Table/TableMovimientos';
@@ -25,48 +26,42 @@ export default function Concepto() {
 
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMessage, setDialogMessage] = useState("");
-    const [itemToDelete, setItemToDelete] = useState(null);
+    const [itemToToggle, setItemToToggle] = useState(null);
+    const [actionType, setActionType] = useState("INACTIVE");
     const { showSnackbar } = useSnackbar();
     const navigate = useNavigate();
 
-    const handleDelete = (id) => {
-        setDialogMessage("El motivo de turnado seleccionado será permanentemente eliminado.");
-        setItemToDelete(id);
+    const handleToggleStatus = (row) => {
+        const isActivo = row.estado === "ACTIVE";
+        setActionType(isActivo ? "INACTIVO" : "ACTIVO");
+        setDialogMessage(isActivo 
+           ? "El motivo de turnado seleccionado será inactivado del sistema."
+           : "El motivo de turnado seleccionado será reactivado en el sistema."
+        );
+        setItemToToggle(row);
         setDialogOpen(true);
     };
 
-    const handleConfirmDelete = async () => {
-        if (!itemToDelete) {
+    const handleConfirmToggle = async () => {
+        if (!itemToToggle) {
             setDialogOpen(false);
             return;
         }
 
         try {
-            await deleteConcepto(itemToDelete);
-            showSnackbar('Registro eliminado con éxito', 'success', 'Éxito');
+            const nuevoEstado = actionType === "ACTIVO" ? 0 : 1;
+            await updateStatusConcepto(itemToToggle.id, nuevoEstado);
+            showSnackbar(`Registro ${actionType === "ACTIVO" ? "activado" : "inactivado"} con éxito`, 'success', 'Éxito');
             loadList();
         } catch (error) {
-            showSnackbar(error.response?.data?.[0]?.message || 'Error al eliminar el registro', 'error', 'Error');
+            showSnackbar(error.response?.data?.[0]?.message || 'Error al actualizar el registro', 'error', 'Error');
         } finally {
             setDialogOpen(false);
-            setItemToDelete(null);
+            setItemToToggle(null);
         }
     };
 
     const handleCloseDialog = () => setDialogOpen(false);
-
-    const handleUpdateStatus = async (item) => {
-        const nuevoEstado = item.estado === 'ACTIVE' ? 1 : 0;
-        const mensajeAccion = nuevoEstado === 1 ? 'desactivado' : 'activado';
-
-        try {
-            await updateStatusConcepto(item.id, nuevoEstado);
-            showSnackbar(`Registro ${mensajeAccion} con éxito`, 'success', 'Éxito');
-            loadList();
-        } catch (error) {
-            showSnackbar(`Error al ${mensajeAccion} el registro`, 'error', 'Error');
-        }
-    };
 
     const handleEditConcepto = useCallback((concepto) => {
         navigate('/api/core/conceptos/editar_concepto', { state: { concepto } });
@@ -99,25 +94,36 @@ export default function Concepto() {
                 renderCell: (params) => (
                     <Box display="flex" alignItems="center" justifyContent="center" gap={1} width="100%">
                         <Stack direction="row" spacing={1}>
-                            <Tooltip title="Eliminar">
-                                <DeleteIcon
+                            <Tooltip title="Editar">
+                                <EditIcon
                                     className="icon-color"
                                     sx={{ cursor: "pointer" }}
                                     onClick={(event) => {
                                         event.stopPropagation();
-                                        handleDelete(params.row.id);
+                                        handleEditConcepto(params.row);
                                     }}
                                 />
                             </Tooltip>
-                            <Tooltip title={params.row.estado === 'ACTIVE' ? 'Desactivar' : 'Activar'}>
-                                <CheckIcon
-                                    className="icon-color"
-                                    sx={{ cursor: "pointer" }}
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                        handleUpdateStatus(params.row);
-                                    }}
+                            <Tooltip title={params.row.estado === "ACTIVE" ? "Inactivar" : "Activar"}>
+                              {params.row.estado === "ACTIVE" ? (
+                                <DeleteIcon
+                                  className="icon-color"
+                                  sx={{ cursor: "pointer" }}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleToggleStatus(params.row);
+                                  }}
                                 />
+                              ) : (
+                                <RestoreIcon
+                                  className="icon-color"
+                                  sx={{ cursor: "pointer" }}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    handleToggleStatus(params.row);
+                                  }}
+                                />
+                              )}
                             </Tooltip>
                         </Stack>
                     </Box>
@@ -164,11 +170,11 @@ export default function Concepto() {
             <ConfirmationDialog
                 open={dialogOpen}
                 onClose={handleCloseDialog}
-                onConfirm={handleConfirmDelete}
-                title={"¿Eliminar el registro?"}
+                onConfirm={handleConfirmToggle}
+                title={actionType === "ACTIVO" ? "¿Activar el registro?" : "¿Inactivar el registro?"}
                 message={dialogMessage}
                 btnLeft={"No, cancelar"}
-                btnRight={"Sí, eliminar"}
+                btnRight={actionType === "ACTIVO" ? "Sí, activar" : "Sí, inactivar"}
             />
         </>
     );

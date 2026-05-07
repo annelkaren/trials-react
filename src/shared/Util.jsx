@@ -47,20 +47,22 @@ export const convertirExpediente = (expediente) => {
 };
 
 export const formatPhoneCelNumbers = (value) => {
-    if (value) {
-        const numericValue = value.replace(/\D/g, '');
-
-        if (numericValue.length === 0) {
-            return '';
-        } else if (numericValue.length <= 3) {
-            return `(${numericValue}`;
-        } else if (numericValue.length <= 6) {
-            return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
-        } else {
-            return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
-        }
+    if (!value) {
+        return '';
     }
-};
+
+    const numericValue = value.replace(/\D/g, '');
+
+    if (numericValue.length === 0) {
+        return '';
+    } else if (numericValue.length <= 3) {
+        return `(${numericValue}`;
+    } else if (numericValue.length <= 6) {
+        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3)}`;
+    } else {
+        return `(${numericValue.slice(0, 3)}) ${numericValue.slice(3, 6)} ${numericValue.slice(6, 10)}`;
+    }
+}
 
 export const downloadPdf = (file, fileName = "documento.pdf") => {
     if (!file) return;
