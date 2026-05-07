@@ -40,6 +40,38 @@ function intersection(a, b) {
   return a.filter((value) => b.indexOf(value) !== -1);
 }
 
+const normalizePersonaForForm = (personaData = {}) => ({
+  ...personaData,
+  nombre: personaData.nombre ?? '',
+  apellidoPaterno: personaData.apellidoPaterno ?? '',
+  apellidoMaterno: personaData.apellidoMaterno ?? '',
+  curp: personaData.curp ?? '',
+  rfc: personaData.rfc ?? '',
+  fechaNacimiento: personaData.fechaNacimiento ?? '',
+  sexo: personaData.sexo ?? 'NO_ESPECIFICADO',
+  ocupacion: personaData.ocupacion ?? '',
+  correoElectronico: personaData.correoElectronico ?? '',
+  telefono: personaData.telefono ?? '',
+  celular: personaData.celular ?? '',
+  estado: personaData.estado ?? 'ACTIVE',
+  estadoCivilId: personaData.estadoCivilId ?? '',
+  escolaridadId: personaData.escolaridadId ?? '',
+  juzgadoId: personaData.juzgadoId ?? '',
+  oficialiaId: personaData.oficialiaId ?? '',
+  centroTrabajo: personaData.centroTrabajo ?? '',
+  domicilio: {
+    calle: personaData.domicilio?.calle ?? '',
+    interior: personaData.domicilio?.interior ?? '',
+    exterior: personaData.domicilio?.exterior ?? '',
+    colonia: personaData.domicilio?.colonia ?? '',
+    localidad: personaData.domicilio?.localidad ?? '',
+    codigoPostal: personaData.domicilio?.codigoPostal ?? '',
+    municipio: personaData.domicilio?.municipio ?? '',
+    estadoRepublica: personaData.domicilio?.estadoRepublica ?? '',
+    referencia: personaData.domicilio?.referencia ?? '',
+  }
+});
+
 const FormPersona = ({ onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
@@ -254,14 +286,7 @@ const FormPersona = ({ onEdit }) => {
         setLeft(roles);
 
         setRight(personaData.permisos);
-        setPersona({
-          ...personaData,
-          domicilio: {
-            estadoRepublica: '',
-            municipio: '',
-            ...(personaData.domicilio || {})
-          }
-        });
+        setPersona(normalizePersonaForForm(personaData));
 
         loadRolesByCentroTrabajo(personaData.usuario, JSON.parse(personaData.centroTrabajo).tipo, 'TRUE', JSON.parse(personaData.centroTrabajo).id);
         try {

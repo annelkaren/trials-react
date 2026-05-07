@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Box, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
-import RestoreIcon from "@mui/icons-material/Restore";
+import BlockIcon from "@mui/icons-material/Block";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import EditIcon from "@mui/icons-material/Edit";
 import { findAll, updateStatus, GRID_CONFIG } from "@/shared/services/SalasService";
 import ButtonAdd from '@/components/Button/ButtonAdd';
@@ -14,12 +14,21 @@ import { timeRangeOperator } from "@/components/Table/filtersCustom/operators/ti
 import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const Salas = () => {
-  const { rows, rowCount, loading, errorFetch,
-    paginationModel, onPaginationModelChange,
-    sortModel, setSortModel,
-    filterModel, setFilterModel,
-    q, setQ,
-    loadList, handleRefresh,
+  const {
+    rows,
+    rowCount,
+    loading,
+    errorFetch,
+    paginationModel,
+    onPaginationModelChange,
+    sortModel,
+    setSortModel,
+    filterModel,
+    setFilterModel,
+    q,
+    setQ,
+    loadList,
+    handleRefresh,
   } = useServerDataGrid(findAll, {
     filterMapping: GRID_CONFIG.filterMapping,
     initialSort: [{ field: "nombre", sort: "asc" }],
@@ -32,16 +41,25 @@ const Salas = () => {
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const handleToggleStatus = (row) => {
-    const isActivo = row.estado === "ACTIVE";
-    setActionType(isActivo ? "INACTIVO" : "ACTIVO");
-    setDialogMessage(isActivo 
-       ? "El registro seleccionado será inactivado del sistema."
-       : "El registro seleccionado será reactivado en el sistema."
+  const handleToggleStatus = useCallback((row) => {
+    const isActive = row.estado === "ACTIVE";
+    const juez = (row.juez ?? "").trim();
+    const noTieneJuez = !juez || juez.toLowerCase() === "por asignar";
+
+    if (!isActive && noTieneJuez) {
+      showSnackbar("No es posible activar esta sala ya que no cuenta con juez.", "error", "Error");
+      return;
+    }
+
+    setActionType(isActive ? "INACTIVO" : "ACTIVO");
+    setDialogMessage(
+      isActive
+        ? "El registro seleccionado sera inactivado del sistema."
+        : "El registro seleccionado sera reactivado en el sistema."
     );
     setItemToToggle(row);
     setDialogOpen(true);
-  };
+  }, [showSnackbar]);
 
   const handleConfirmToggle = async () => {
     if (!itemToToggle) {
@@ -52,7 +70,11 @@ const Salas = () => {
     try {
       const newStatusOrdinal = actionType === "ACTIVO" ? 0 : 1;
       await updateStatus(itemToToggle.id, newStatusOrdinal);
-      showSnackbar(`Registro ${actionType === "ACTIVO" ? "activado" : "inactivado"} con éxito`, "success", "Éxito");
+      showSnackbar(
+        `Registro ${actionType === "ACTIVO" ? "activado" : "inactivado"} con exito`,
+        "success",
+        "Exito"
+      );
       loadList();
     } catch (error) {
       console.error("Error actualizando registro:", error);
@@ -121,7 +143,7 @@ const Salas = () => {
             </Tooltip>
             <Tooltip title={params.row.estado === "ACTIVE" ? "Inactivar" : "Activar"}>
               {params.row.estado === "ACTIVE" ? (
-                <DeleteIcon
+                <BlockIcon
                   className="icon-color"
                   sx={{ cursor: "pointer" }}
                   onClick={(event) => {
@@ -130,7 +152,7 @@ const Salas = () => {
                   }}
                 />
               ) : (
-                <RestoreIcon
+                <CheckCircleIcon
                   className="icon-color"
                   sx={{ cursor: "pointer" }}
                   onClick={(event) => {
@@ -144,7 +166,7 @@ const Salas = () => {
         ),
       },
     ],
-    [handleEdit]
+    [handleEdit, handleToggleStatus]
   );
 
   const actionsTopBar = useMemo(
@@ -185,10 +207,10 @@ const Salas = () => {
         open={dialogOpen}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmToggle}
-        title={actionType === "ACTIVO" ? "¿Activar el registro?" : "¿Inactivar el registro?"}
+        title={actionType === "ACTIVO" ? "Activar el registro?" : "Inactivar el registro?"}
         message={dialogMessage}
         btnLeft={"No, cancelar"}
-        btnRight={actionType === "ACTIVO" ? "Sí, activar" : "Sí, inactivar"}
+        btnRight={actionType === "ACTIVO" ? "Si, activar" : "Si, inactivar"}
       />
     </>
   );
