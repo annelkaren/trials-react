@@ -63,7 +63,13 @@ const CarpetaTable = () => {
             valueGetter: (value) => value ? new Date(value) : null,
             renderCell: (params) => <>{new Date(params.row.fechaRegistro).toLocaleString()}</>,
         },
-        {
+
+
+    ]), []);
+
+    {  /**
+        TODO: IMPLEMENTAR CORRECTAMENTE LA IMPRESIÓN DE CARATULA Y SELLO DESSDE EL HISTORIAL.
+         {
             field: "acciones",
             headerName: "Acciones",
             sortable: false,
@@ -80,7 +86,8 @@ const CarpetaTable = () => {
                 </>
             ),
         },
-    ]), []);
+        
+        */  }
 
     return (
         <TableMovimientos

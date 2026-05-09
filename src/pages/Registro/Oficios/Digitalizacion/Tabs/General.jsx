@@ -15,8 +15,8 @@ const General = ({ formData, handleInputChange, setModalOpen, modalOpenInstituci
 
     const loadInstituciones = async () => {
         try {
-
-            let instituciones = await fetchInstitucionesAutoComplete(0, 20);
+            //TODO: No debe de consumir un autocomplete paginado , corregir esto.
+            let instituciones = await fetchInstitucionesAutoComplete(0, 20000);
             setInstituciones(instituciones.content);
 
         } catch (error) {
