@@ -34,13 +34,20 @@ const Asignado = () => {
     const location = useLocation();
     const { item, setItem } = useItem();
     const storedMeta = useMemo(() => readStoredViewMeta(), []);
+    const hasLocationState = location.state !== undefined && location.state !== null;
     const locationState = location.state || {};
     const locationItem = locationState.item;
     const locationCarpetaId = locationState.carpetaId;
-    const [tabvalue, setTabValue] = useState(locationState?.tabnav ?? storedMeta?.tabnav ?? 0);
+    const [tabvalue, setTabValue] = useState(
+        hasLocationState ? (locationState?.tabnav ?? 0) : (storedMeta?.tabnav ?? 0)
+    );
     const navigate = useNavigate();
-    const isConsulta = locationState?.isConsulta ?? storedMeta?.isConsulta ?? false;
-    const fromPath = locationState?.from ?? storedMeta?.from ?? "/api/bandeja/asignados";
+    const isConsulta = hasLocationState
+        ? Boolean(locationState?.isConsulta)
+        : Boolean(storedMeta?.isConsulta ?? false);
+    const fromPath = hasLocationState
+        ? (locationState?.from ?? "/api/bandeja/asignados")
+        : (storedMeta?.from ?? "/api/bandeja/asignados");
 
     // Normaliza el identificador de carpeta entrante para evitar ramificaciones repetidas.
     const incomingCarpetaId = useMemo(() => {

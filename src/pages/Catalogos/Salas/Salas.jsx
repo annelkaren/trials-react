@@ -1,9 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Box, Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import DeleteIcon from "@mui/icons-material/Delete";
+import BlockIcon from "@mui/icons-material/Block";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import EditIcon from "@mui/icons-material/Edit";
-import { findAll, deleteSalas, GRID_CONFIG } from "@/shared/services/SalasService";
+import { findAll, updateStatus, GRID_CONFIG } from "@/shared/services/SalasService";
 import ButtonAdd from '@/components/Button/ButtonAdd';
 import TableMovimientos from '@/components/Table/TableMovimientos';
 import ConfirmationDialog from '@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
@@ -13,12 +14,21 @@ import { timeRangeOperator } from "@/components/Table/filtersCustom/operators/ti
 import useServerDataGrid from "@/hooks/useServerDataGrid";
 
 const Salas = () => {
-  const { rows, rowCount, loading, errorFetch,
-    paginationModel, onPaginationModelChange,
-    sortModel, setSortModel,
-    filterModel, setFilterModel,
-    q, setQ,
-    loadList, handleRefresh,
+  const {
+    rows,
+    rowCount,
+    loading,
+    errorFetch,
+    paginationModel,
+    onPaginationModelChange,
+    sortModel,
+    setSortModel,
+    filterModel,
+    setFilterModel,
+    q,
+    setQ,
+    loadList,
+    handleRefresh,
   } = useServerDataGrid(findAll, {
     filterMapping: GRID_CONFIG.filterMapping,
     initialSort: [{ field: "nombre", sort: "asc" }],
@@ -26,33 +36,53 @@ const Salas = () => {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogMessage, setDialogMessage] = useState("");
-  const [itemToDelete, setItemToDelete] = useState(null);
+  const [itemToToggle, setItemToToggle] = useState(null);
+  const [actionType, setActionType] = useState("INACTIVE");
   const { showSnackbar } = useSnackbar();
   const navigate = useNavigate();
 
-  const handleDelete = (id) => {
-    setDialogMessage("El registro seleccionado será permanentemente eliminado del sistema.");
-    setItemToDelete(id);
-    setDialogOpen(true);
-  };
+  const handleToggleStatus = useCallback((row) => {
+    const isActive = row.estado === "ACTIVE";
+    const juez = (row.juez ?? "").trim();
+    const noTieneJuez = !juez || juez.toLowerCase() === "por asignar";
 
-  const handleConfirmDelete = async () => {
-    if (!itemToDelete) {
+    if (!isActive && noTieneJuez) {
+      showSnackbar("No es posible activar esta sala ya que no cuenta con juez.", "error", "Error");
+      return;
+    }
+
+    setActionType(isActive ? "INACTIVO" : "ACTIVO");
+    setDialogMessage(
+      isActive
+        ? "El registro seleccionado sera inactivado del sistema."
+        : "El registro seleccionado sera reactivado en el sistema."
+    );
+    setItemToToggle(row);
+    setDialogOpen(true);
+  }, [showSnackbar]);
+
+  const handleConfirmToggle = async () => {
+    if (!itemToToggle) {
       setDialogOpen(false);
       return;
     }
 
     try {
-      await deleteSalas(itemToDelete);
-      showSnackbar("Registro eliminado con éxito", "success", "Éxito");
+      const newStatusOrdinal = actionType === "ACTIVO" ? 0 : 1;
+      await updateStatus(itemToToggle.id, newStatusOrdinal);
+      showSnackbar(
+        `Registro ${actionType === "ACTIVO" ? "activado" : "inactivado"} con exito`,
+        "success",
+        "Exito"
+      );
       loadList();
     } catch (error) {
-      console.error("Error eliminando registro:", error);
-      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue eliminado";
+      console.error("Error actualizando registro:", error);
+      const errorMessage = error.response?.data?.[0]?.message || "El registro no fue actualizado";
       showSnackbar(errorMessage, "error", "Error");
     } finally {
       setDialogOpen(false);
-      setItemToDelete(null);
+      setItemToToggle(null);
     }
   };
 
@@ -111,21 +141,32 @@ const Salas = () => {
                 }}
               />
             </Tooltip>
-            <Tooltip title="Eliminar">
-              <DeleteIcon
-                className="icon-color"
-                sx={{ cursor: "pointer" }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  handleDelete(params.row.id);
-                }}
-              />
+            <Tooltip title={params.row.estado === "ACTIVE" ? "Inactivar" : "Activar"}>
+              {params.row.estado === "ACTIVE" ? (
+                <BlockIcon
+                  className="icon-color"
+                  sx={{ cursor: "pointer" }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleToggleStatus(params.row);
+                  }}
+                />
+              ) : (
+                <CheckCircleIcon
+                  className="icon-color"
+                  sx={{ cursor: "pointer" }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleToggleStatus(params.row);
+                  }}
+                />
+              )}
             </Tooltip>
           </Box>
         ),
       },
     ],
-    [handleEdit]
+    [handleEdit, handleToggleStatus]
   );
 
   const actionsTopBar = useMemo(
@@ -165,11 +206,11 @@ const Salas = () => {
       <ConfirmationDialog
         open={dialogOpen}
         onClose={handleCloseDialog}
-        onConfirm={handleConfirmDelete}
-        title={"¿Eliminar el registro?"}
+        onConfirm={handleConfirmToggle}
+        title={actionType === "ACTIVO" ? "Activar el registro?" : "Inactivar el registro?"}
         message={dialogMessage}
         btnLeft={"No, cancelar"}
-        btnRight={"Sí, eliminar"}
+        btnRight={actionType === "ACTIVO" ? "Si, activar" : "Si, inactivar"}
       />
     </>
   );

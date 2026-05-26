@@ -9,6 +9,77 @@ import Acciones from "@/components/Acciones/Acciones";
 import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
 import { formatPhoneCelNumbers } from "@/shared/Util";
 
+const createDefaultFormData = () => ({
+    id: '',
+    nombre: '',
+    estado: 'ACTIVE',
+    telefono: '',
+    extension: '',
+    tipoInstitucion: '',
+    domicilio: {
+        id: '',
+        calle: '',
+        exterior: '',
+        interior: '',
+        idEstado: '',
+        municipio: '',
+        localidad: '',
+        colonia: '',
+        codigoPostal: '',
+        estadoRepublica: '',
+        referencia: '',
+    }
+});
+
+const normalizeInstitutionData = (institucion = {}) => {
+    const domicilio = institucion.domicilio || {};
+
+    return {
+        ...createDefaultFormData(),
+        ...institucion,
+        estado: institucion.estado ?? 'ACTIVE',
+        telefono: institucion.telefono ?? '',
+        extension: institucion.extension ?? '',
+        tipoInstitucion: institucion.tipoInstitucion ?? '',
+        domicilio: {
+            ...createDefaultFormData().domicilio,
+            ...domicilio,
+            id: domicilio.id ?? '',
+            calle: domicilio.calle ?? '',
+            exterior: domicilio.exterior ?? '',
+            interior: domicilio.interior ?? '',
+            idEstado: domicilio.idEstado ?? '',
+            municipio: domicilio.municipio ?? '',
+            localidad: domicilio.localidad ?? '',
+            colonia: domicilio.colonia ?? '',
+            codigoPostal: domicilio.codigoPostal ?? '',
+            estadoRepublica: domicilio.estadoRepublica ?? '',
+            referencia: domicilio.referencia ?? '',
+        }
+    };
+};
+
+const getSafeSelectValue = (value, options) => {
+    if (value === '' || value === null || value === undefined) {
+        return '';
+    }
+
+    const normalizedValue = String(value);
+    return options.includes(normalizedValue) ? normalizedValue : '';
+};
+
+const normalizeText = (value) =>
+    String(value ?? '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+const findEstadoByName = (estadosData, estadoNombre) =>
+    estadosData.find(
+        (estado) => normalizeText(estado?.name) === normalizeText(estadoNombre)
+    );
+
 const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true }) => {
     const navigate = useNavigate();
     const { showSnackbar } = useSnackbar();
@@ -16,27 +87,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
     const [municipios, setMunicipios] = useState([]);
     const [errorMessages, setErrorMessages] = useState({});
 
-    const [formData, setFormData] = useState({
-        id: '',
-        nombre: '',
-        estado: '',
-        telefono: '',
-        extension: '',
-        tipoInstitucion: '',
-        domicilio: {
-            id: '',
-            calle: '',
-            exterior: '',
-            interior: '',
-            idEstado: '',
-            municipio: '',
-            localidad: '',
-            colonia: '',
-            codigoPostal: '',
-            estadoRepublica: '',
-            referencia: '',
-        }
-    });
+    const [formData, setFormData] = useState(() => createDefaultFormData());
 
     useEffect(() => {
         if (institucionId) {
@@ -47,6 +98,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
             setFormData((prevData) => ({
                 ...prevData,
                 estado: 'ACTIVE',
+                tipoInstitucion: prevData.tipoInstitucion ?? '',
             }))
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -57,21 +109,20 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
             // Obtener institución
             const institucion = await fetchById(id);
             institucion.domicilio = { ...institucion.domicilio, audit: {} };
-            setFormData(institucion);
+            setFormData(normalizeInstitutionData(institucion));
 
             // Obtener estados (en paralelo a la actualización de form data)
             const estadosData = await fetchEstados();
             setEstados(estadosData);
 
             // Buscar el estado correspondiente
-            const estadoEncontrado = estadosData.find(estado => estado.name === institucion.domicilio.estadoRepublica);
+            const estadoEncontrado = findEstadoByName(estadosData, institucion.domicilio.estadoRepublica);
 
             if (estadoEncontrado) {
                 // Obtener municipios del estado encontrado
                 const municipiosData = await fetchMunicipiosByEstadoId(estadoEncontrado.id);
                 setMunicipios(municipiosData);
             } else {
-                console.warn('No se encontró el estado correspondiente en la lista de estados');
                 setMunicipios([]);
             }
         } catch (error) {
@@ -83,12 +134,23 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
 
 
     const fetchMunicipios = function (event) {
-        formData.domicilio.municipio = '';
+        setFormData((prevData) => ({
+            ...prevData,
+            domicilio: {
+                ...prevData.domicilio,
+                municipio: ''
+            }
+        }));
+
         const loadMunicipios = async () => {
             try {
-                const estadoData = estados.filter(estado => estado.name === event.target.value);
-                const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
+                const estadoData = findEstadoByName(estados, event.target.value);
+                if (!estadoData) {
+                    setMunicipios([]);
+                    return;
+                }
 
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoData.id);
                 setMunicipios(municipiosData);
             } catch (error) {
                 console.error('Error al obtener municipios:', error);
@@ -102,6 +164,12 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
         try {
             const estadosData = await fetchEstados();
             setEstados(estadosData);
+
+            const estadoPuebla = findEstadoByName(estadosData, 'Puebla');
+            if (estadoPuebla) {
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoPuebla.id);
+                setMunicipios(municipiosData);
+            }
         } catch (error) {
             console.error('Error al obtener estados:', error);
         }
@@ -171,26 +239,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
     };
 
     const resetForm = () => {
-        setFormData({
-
-            nombre: '',
-            estado: 'ACTIVE',
-            telefono: '',
-            extension: '',
-            tipoInstitucion: '',
-            domicilio: {
-                calle: '',
-                interior: '',
-                exterior: '',
-                colonia: '',
-                localidad: '',
-                codigoPostal: '',
-                municipio: '',
-                estadoRepublica: '',
-                referencia: ''
-            }
-
-        });
+        setFormData(createDefaultFormData());
         setErrorMessages({});
     };
 
@@ -255,7 +304,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Nombre de la institución"
                             variant="outlined"
                             fullWidth
-                            value={formData.nombre}
+                            value={formData.nombre ?? ''}
                             onChange={handleChange}
                             error={!!errorMessages.nombre}
                         />
@@ -268,7 +317,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Calle"
                             variant="outlined"
                             fullWidth
-                            value={formData.domicilio.calle}
+                            value={formData.domicilio.calle ?? ''}
                             onChange={handleChange}
                             error={!!errorMessages['domicilio.calle']}
                         />
@@ -282,7 +331,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Número exterior"
                             variant="outlined"
                             fullWidth
-                            value={formData.domicilio.exterior}
+                            value={formData.domicilio.exterior ?? ''}
                             onChange={handleChange}
                             error={!!errorMessages.exterior}
                         />
@@ -295,7 +344,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Número interior (Opcional)"
                             variant="outlined"
                             fullWidth
-                            value={formData.domicilio.interior}
+                            value={formData.domicilio.interior ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -305,7 +354,10 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             <Select
                                 labelId="estado-label"
                                 name="domicilio.estadoRepublica"
-                                value={formData.domicilio.estadoRepublica}
+                                value={getSafeSelectValue(
+                                    formData.domicilio.estadoRepublica,
+                                    estados.map((estado) => estado.name)
+                                )}
                                 onChange={fetchMunicipios}
                                 label="Estado"
                                 error={!!errorMessages['domicilio.estadoRepublica']}
@@ -324,7 +376,10 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             <Select
                                 labelId="municipio-label"
                                 name="domicilio.municipio"
-                                value={formData.domicilio.municipio}
+                                value={getSafeSelectValue(
+                                    formData.domicilio.municipio,
+                                    municipios.map((municipio) => municipio.name)
+                                )}
                                 onChange={handleChange}
                                 label="Delegación o municipio"
                                 error={!!errorMessages['domicilio.municipio']}
@@ -344,7 +399,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Localidad (Opcional)"
                             variant="outlined"
                             fullWidth
-                            value={formData.domicilio.localidad}
+                            value={formData.domicilio.localidad ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -355,7 +410,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Colonia (Opcional)"
                             variant="outlined"
                             fullWidth
-                            value={formData.domicilio.colonia}
+                            value={formData.domicilio.colonia ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -366,7 +421,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Código postal (Opcional) "
                             variant="outlined"
                             fullWidth
-                            value={formData.domicilio.codigoPostal}
+                            value={formData.domicilio.codigoPostal ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -377,7 +432,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Referencia (Opcional)"
                             variant="outlined"
                             fullWidth
-                            value={formData.domicilio.referencia}
+                            value={formData.domicilio.referencia ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -388,7 +443,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Teléfono (Opcional)"
                             variant="outlined"
                             fullWidth
-                            value={formatPhoneCelNumbers(formData.telefono)}
+                            value={formatPhoneCelNumbers(formData.telefono ?? '') || ''}
                             onChange={handleChange}
                             error={!!errorMessages.telefono}
                         />
@@ -401,7 +456,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             label="Extensión (Opcional)"
                             variant="outlined"
                             fullWidth
-                            value={formData.extension}
+                            value={formData.extension ?? ''}
                             onChange={handleChange}
                         />
                     </Grid>
@@ -411,7 +466,7 @@ const FormInstitucion = ({ onAdd, institucionId, onCancel, activeTitle = true })
                             <Select
                                 labelId="tipoInstitución-label"
                                 name="tipoInstitucion"
-                                value={formData.tipoInstitucion}
+                                value={formData.tipoInstitucion ?? ''}
                                 onChange={handleChange}
                                 label="Tipo de institución"
                                 error={!!errorMessages.tipoInstitucion}

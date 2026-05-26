@@ -1,7 +1,7 @@
 import { Divider, Paper, Typography } from "@mui/material";
 import { DataGrid, getGridStringOperators } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import TopBar from "./TopBarTables";
 
 function DefaultWrappedCell({ value }) {
@@ -41,6 +41,15 @@ function normalizeFilterModel(model) {
 const DATE_TYPES = new Set(["date", "dateTime", "fecha"]);
 const CONTAINS_ONLY = getGridStringOperators().filter((op) => op.value === "contains");
 const EMPTY_SELECTION = { type: "include", ids: new Set() };
+
+const deferStateUpdate = (fn) => {
+  if (typeof queueMicrotask === "function") {
+    queueMicrotask(fn);
+    return;
+  }
+
+  setTimeout(fn, 0);
+};
 
 function toV8SelectionModel(model) {
   if (!model || (Array.isArray(model) && model.length === 0)) return EMPTY_SELECTION;
@@ -120,27 +129,35 @@ const TableMovimientos = ({
     }
   }
 
-  const handleSortModelChange = (model) => {
-    if (typeof setSortModel === "function") {
+  const handleSortModelChange = useCallback((model) => {
+    if (typeof setSortModel !== "function") return;
+
+    const currentModel = JSON.stringify(sortModel ?? []);
+    const nextModel = JSON.stringify(model ?? []);
+    if (currentModel === nextModel) return;
+
+    deferStateUpdate(() => {
       setSortModel(model);
       if (typeof onPaginationModelChange === "function") {
         onPaginationModelChange({ ...paginationModel, page: 0 });
       }
-    }
-  };
+    });
+  }, [paginationModel, onPaginationModelChange, setSortModel, sortModel]);
 
-  const handleFilterModelChange = (model) => {
-    if (typeof setFilterModel === "function") {
-      const prevNormalized = normalizeFilterModel(filterModel);
-      const nextNormalized = normalizeFilterModel(model);
-      if (JSON.stringify(prevNormalized) === JSON.stringify(nextNormalized)) return;
+  const handleFilterModelChange = useCallback((model) => {
+    if (typeof setFilterModel !== "function") return;
 
+    const prevNormalized = normalizeFilterModel(filterModel);
+    const nextNormalized = normalizeFilterModel(model);
+    if (JSON.stringify(prevNormalized) === JSON.stringify(nextNormalized)) return;
+
+    deferStateUpdate(() => {
       setFilterModel(model);
       if (typeof onPaginationModelChange === "function") {
         onPaginationModelChange({ ...paginationModel, page: 0 });
       }
-    }
-  };
+    });
+  }, [filterModel, paginationModel, onPaginationModelChange, setFilterModel]);
 
   return (
     <Paper sx={{ p: 2 }}>

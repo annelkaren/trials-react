@@ -31,12 +31,16 @@ export default function FormConcepto({ onAdd, onEdit }) {
     const [errorMessages, setErrorMessages] = useState({});
 
     useEffect(() => {
-        loadMaterias();
-        if (onEdit) {
-            getById();
-        } else {
-            resetForm();
-        }
+        const init = async () => {
+            await loadMaterias();
+            if (onEdit) {
+                await getById();
+            } else {
+                resetForm();
+            }
+        };
+        init();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [onEdit]);
 
 

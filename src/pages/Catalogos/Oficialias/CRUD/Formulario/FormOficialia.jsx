@@ -64,16 +64,28 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
             setJuzgadosSeleccionados(juzgadosRelacionados);
           }
 
-          // Nota: La oficialía del backend trae tipoDocumentos como string separado por comas
+          console.log(oficialia);
+
+
+          // Mapeo directo para materias que ahora vienen del backend en `oficialia.materias`
+          const materiasArray = oficialia.materias || [];
+          const mNombres = materiasArray.length > 0 ? materiasArray.map(m => m.nombre) : [];
+          const mIds = materiasArray.length > 0 ? materiasArray.map(m => m.id) : [];
+
           setFormData(prevData => ({
             ...prevData,
             ...oficialia,
             sede: oficialia.sede || { id: oficialia.sedeId },
             tipo: oficialia.tipo || { id: '', nombre: '' },
-            materiaNombres: oficialia.materiaNombres || [],
-            materiaId: oficialia.materiaId || [],
+            materiaNombres: mNombres,
+            materiaId: mIds,
             juzgadoId: juzgadosRelacionados.map(j => j.id)
           }));
+          
+          // Setear tiposDocumentosSeleccionados directamente desde el arreglo que manda el backend
+          if (oficialia.tipoDocumentos && Array.isArray(oficialia.tipoDocumentos)) {
+             setTiposDocumentosSeleccionados(oficialia.tipoDocumentos);
+          }
 
         } catch (error) {
           console.error("Error al cargar datos de la oficialía:", error);
@@ -89,15 +101,6 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [oficialiaId]);
-
-  // Nuevo useEffect para sincronizar tiposDocumentos cuando cargue el catálogo
-  useEffect(() => {
-    if (formData.tiposDocumentos && tiposDocumentos.length > 0) {
-      const clavesList = formData.tiposDocumentos.split(',').map(s => s.trim()).filter(Boolean);
-      const seleccionados = tiposDocumentos.filter(doc => clavesList.includes(doc.clave));
-      setTiposDocumentosSeleccionados(seleccionados);
-    }
-  }, [formData.tiposDocumentos, tiposDocumentos]);
 
   useEffect(() => {
     const loadTiposDocumentos = async () => {
@@ -178,7 +181,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
 
     } else {
       if (selectedValue.id) {
-        const isMateriaExist = formData.materiaNombres.includes(selectedValue.nombre);
+        const isMateriaExist = formData.materiaId.includes(selectedValue.id);
 
         if (!isMateriaExist) {
           setFormData(prevFormData => ({
@@ -200,11 +203,11 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
     setMateriaToAdd('');
   };
 
-  const handleDeleteMateria = (materiaToDelete) => {
+  const handleDeleteMateria = (indexToDelete) => {
     setFormData(prevFormData => ({
       ...prevFormData,
-      materiaNombres: prevFormData.materiaNombres.filter(materia => materia !== materiaToDelete),
-      materiaId: prevFormData.materiaId.filter((id, index) => prevFormData.materiaNombres[index] !== materiaToDelete)
+      materiaNombres: prevFormData.materiaNombres.filter((_, index) => index !== indexToDelete),
+      materiaId: prevFormData.materiaId.filter((_, index) => index !== indexToDelete)
     }));
   };
 
@@ -350,18 +353,19 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
     navigate('/api/core/oficialias');
   };
 
-  const handleAddJuzgado = (selectedJuzgado) => {
+  const handleAddJuzgado = (newValue) => {
     const isMayor = formData.tipo.nombre === "Mayor";
+    let updatedJuzgados = newValue;
 
-    if (isMayor) {
-      setJuzgadosSeleccionados([selectedJuzgado]);
-    } else {
-      const isJuzgadoExist = juzgadosSeleccionados.some((j) => j.id === selectedJuzgado.id);
-
-      if (!isJuzgadoExist) {
-        setJuzgadosSeleccionados((prevJuzgados) => [...prevJuzgados, selectedJuzgado]);
-      }
+    if (isMayor && newValue.length > 1) {
+      updatedJuzgados = [newValue[newValue.length - 1]];
     }
+
+    setJuzgadosSeleccionados(updatedJuzgados);
+    setFormData(prevData => ({
+      ...prevData,
+      juzgadoId: updatedJuzgados.map(j => j.id)
+    }));
   };
 
   const validateJuzgados = () => {
@@ -381,9 +385,12 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
     return true;
   };
   const handleDeleteJuzgado = (juzgadoToDelete) => {
-    setJuzgadosSeleccionados((prevJuzgados) =>
-      prevJuzgados.filter((juzgado) => juzgado.id !== juzgadoToDelete.id)
-    );
+    const updatedJuzgados = juzgadosSeleccionados.filter((juzgado) => juzgado.id !== juzgadoToDelete.id);
+    setJuzgadosSeleccionados(updatedJuzgados);
+    setFormData(prevData => ({
+      ...prevData,
+      juzgadoId: updatedJuzgados.map(j => j.id)
+    }));
   };
 
   const clearJuzgados = () => {
@@ -397,7 +404,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
 
   const handleDeleteTipoDocumento = (tipoDocToDelete) => {
     setTiposDocumentosSeleccionados((prevTiposDocumentos) =>
-      prevTiposDocumentos.filter((tipoDoc) => tipoDoc.id !== tipoDocToDelete.id)
+      prevTiposDocumentos.filter((tipoDoc) => tipoDoc.clave !== tipoDocToDelete.clave)
     );
   };
 
@@ -520,7 +527,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                         <Chip
                           key={index}
                           label={materia}
-                          onDelete={() => handleDeleteMateria(materia)}
+                          onDelete={() => handleDeleteMateria(index)}
                           style={{ marginRight: 5, marginBottom: 5 }}
                         />
                       ))}
@@ -546,14 +553,9 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                   getOptionLabel={(option) => option.nombre}
                   groupBy={(option) => option.materia}
                   value={juzgadosSeleccionados}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
                   onChange={(event, newValue) => {
-
-                    newValue.forEach(juzgado => handleAddJuzgado(juzgado));
-
-                    setFormData(prevData => ({
-                      ...prevData,
-                      juzgadoId: newValue.map(juzgado => juzgado.id)
-                    }));
+                    handleAddJuzgado(newValue);
                   }}
                   renderInput={(params) => (
                     <TextField
@@ -614,6 +616,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                       label="Seleccionar tipos de documentos"
                     />
                   )}
+                  renderTags={() => null}
                 />
 
               </Grid>

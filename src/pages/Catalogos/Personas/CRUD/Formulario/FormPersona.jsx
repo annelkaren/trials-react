@@ -40,6 +40,38 @@ function intersection(a, b) {
   return a.filter((value) => b.indexOf(value) !== -1);
 }
 
+const normalizePersonaForForm = (personaData = {}) => ({
+  ...personaData,
+  nombre: personaData.nombre ?? '',
+  apellidoPaterno: personaData.apellidoPaterno ?? '',
+  apellidoMaterno: personaData.apellidoMaterno ?? '',
+  curp: personaData.curp ?? '',
+  rfc: personaData.rfc ?? '',
+  fechaNacimiento: personaData.fechaNacimiento ?? '',
+  sexo: personaData.sexo ?? 'NO_ESPECIFICADO',
+  ocupacion: personaData.ocupacion ?? '',
+  correoElectronico: personaData.correoElectronico ?? '',
+  telefono: personaData.telefono ?? '',
+  celular: personaData.celular ?? '',
+  estado: personaData.estado ?? 'ACTIVE',
+  estadoCivilId: personaData.estadoCivilId ?? '',
+  escolaridadId: personaData.escolaridadId ?? '',
+  juzgadoId: personaData.juzgadoId ?? '',
+  oficialiaId: personaData.oficialiaId ?? '',
+  centroTrabajo: personaData.centroTrabajo ?? '',
+  domicilio: {
+    calle: personaData.domicilio?.calle ?? '',
+    interior: personaData.domicilio?.interior ?? '',
+    exterior: personaData.domicilio?.exterior ?? '',
+    colonia: personaData.domicilio?.colonia ?? '',
+    localidad: personaData.domicilio?.localidad ?? '',
+    codigoPostal: personaData.domicilio?.codigoPostal ?? '',
+    municipio: personaData.domicilio?.municipio ?? '',
+    estadoRepublica: personaData.domicilio?.estadoRepublica ?? '',
+    referencia: personaData.domicilio?.referencia ?? '',
+  }
+});
+
 const FormPersona = ({ onEdit }) => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
@@ -254,16 +286,20 @@ const FormPersona = ({ onEdit }) => {
         setLeft(roles);
 
         setRight(personaData.permisos);
-        setPersona(personaData);
+        setPersona(normalizePersonaForForm(personaData));
 
         loadRolesByCentroTrabajo(personaData.usuario, JSON.parse(personaData.centroTrabajo).tipo, 'TRUE', JSON.parse(personaData.centroTrabajo).id);
         try {
           const estadosData = await fetchEstados();
           setEstados(estadosData);
           try {
-            const estadoData = estadosData.filter(estado => estado.name === personaData.domicilio.estadoRepublica);
-            const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
-            setMunicipios(municipiosData);
+            if (personaData.domicilio && personaData.domicilio.estadoRepublica) {
+              const estadoData = estadosData.filter(estado => estado.name === personaData.domicilio.estadoRepublica);
+              if (estadoData && estadoData.length > 0) {
+                const municipiosData = await fetchMunicipiosByEstadoId(estadoData[0].id);
+                setMunicipios(municipiosData);
+              }
+            }
           } catch (error) {
             console.error('Error al obtener municipios:', error);
           }
@@ -1039,7 +1075,7 @@ const FormPersona = ({ onEdit }) => {
               onChange={handleChangeRadio}
             >
               {right.map((option) => (
-                <FormControlLabel mt={4} value={option.id} control={<Radio />} label={option.name} />
+                <FormControlLabel key={option.id} mt={4} value={option.id} control={<Radio />} label={option.name} />
               ))}
             </RadioGroup>
 

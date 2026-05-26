@@ -13,6 +13,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
+import ConfirmationDialog from '@/components/Alert/ConfirmationDialog/ConfirmationDialogGeneric';
 
 const Calendarios = () => {
   const navigate = useNavigate();
@@ -30,6 +31,7 @@ const Calendarios = () => {
   const [isOficialiaChecked, setIsOficialiaChecked] = useState(false);
   const [editingEvento, setEditingEvento] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
 
   const [anchorEl, setAnchorEl] = useState(null);
@@ -130,21 +132,36 @@ const Calendarios = () => {
     setEndDate(newEndDate);
   };
 
-  const handleCancel = () => navigate('/home');
+  const handleCancel = () => {
+    if (selectedOption !== '') {
+      setStartDate(null);
+      setEndDate(null);
+      setSelectedOption('');
+      setSelectedCalendarios([]);
+    } else {
+      navigate('/home');
+    }
+  };
   const handleClose = () => setOpen(false);
 
   const handleSubmit = async () => {
+    if (!selectedOption || !startDate || !endDate || selectedCalendarios.length === 0) {
+      showSnackbar("Todos los campos son obligatorios para registrar un periodo", "error");
+      return;
+    }
+
+    setConfirmSubmitOpen(true);
+  };
+
+  const handleConfirmSubmit = async () => {
+    setConfirmSubmitOpen(false);
     try {
       const record = {
         descripcion: selectedOption,
         diaInicio: startDate,
         diaFin: endDate,
         calendarios: selectedCalendarios.join('-'),
-      };
-
-
-
-      await createPeriodos(record);
+      };      await createPeriodos(record);
       showSnackbar(`Periodo registrado con exito`, 'success');
       setStartDate(null);
       setEndDate(null);
@@ -472,7 +489,12 @@ const Calendarios = () => {
   return (
     <Box>
       <Box mb={3}>
-        <Acciones accion1={handleSubmit} accion2={handleCancel} hasDateAndTime={false} />
+        <Acciones 
+          accion1={handleSubmit} 
+          accion2={handleCancel} 
+          isVisibleBtn1={selectedOption !== ''}
+          hasDateAndTime={false} 
+        />
       </Box>
 
       <Grid container spacing={2}>
@@ -527,7 +549,7 @@ const Calendarios = () => {
                   InputLabelProps={{ shrink: true }}
                   fullWidth
                   size="small"
-                  value={startDate}
+                  value={startDate || ''}
                   onChange={handleStartDateChange}
                 />
                 <TextField
@@ -537,9 +559,9 @@ const Calendarios = () => {
                   fullWidth
                   size="small"
                   sx={{ mt: 2 }}
-                  value={endDate}
+                  value={endDate || ''}
                   onChange={handleEndDateChange}
-                  InputProps={{ inputProps: { min: startDate } }}
+                  InputProps={{ inputProps: { min: startDate || '' } }}
                   disabled={!startDate}
                 />
               </Box >
@@ -655,6 +677,16 @@ const Calendarios = () => {
           </Box>
         </Modal>
       )}
+
+      <ConfirmationDialog
+        open={confirmSubmitOpen}
+        onClose={() => setConfirmSubmitOpen(false)}
+        onConfirm={handleConfirmSubmit}
+        title={selectedOption === 'DIA INHABIL' ? "¿Estás seguro que deseas registrar el Día inhábil?" : "¿Estás seguro que deseas registrar el Periodo vacacional?"}
+        message="Confirma si deseas registrar este periodo en el calendario."
+        btnLeft="No, cancelar"
+        btnRight="Sí, registrar"
+      />
     </Box>
   );
 };

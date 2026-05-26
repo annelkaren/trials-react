@@ -21,6 +21,12 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
   const [personalTurnadoOptions, setPersonalTurnadoOptions] = useState([]);
   const { showSnackbar } = useSnackbar();
 
+  const renderOption = (props, option) => (
+    <li {...props} key={option.id}>
+      {option.nombre}
+    </li>
+  );
+
   useEffect(() => {
     if (open) {
       const fetchConceptos = async () => {
@@ -153,7 +159,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
         saveInLocalStorage("bandejaAsignados", "cart", cartLocalStorage);
 
         let selectedLocalStorage = JSON.parse(localStorage.getItem("bandejaAsignados:selected") || "[]")
-          .filter(element => element !== data[0].carpetaId + "-" + data[0].tipoEntrada);
+          .filter(element => element !== data[0].movimientoId);
         saveInLocalStorage("bandejaAsignados", "selected", selectedLocalStorage);
 
       } else {
@@ -199,6 +205,7 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
               options={personalTurnadoOptions}
               getOptionLabel={(option) => option.nombre}
               isOptionEqualToValue={(option, value) => option.id === value.id}
+              renderOption={renderOption}
               loading={loading}
               noOptionsText={loading ? "Cargando personal..." : "No hay personal disponible"}
               renderInput={(params) => (
@@ -234,6 +241,11 @@ const ModalTurnado = ({ open, onClose, data, handleRefresh, subTitle }) => {
               options={conceptos}
               getOptionLabel={(option) => option.nombre}
               isOptionEqualToValue={(option, value) => option.id === value.id}
+              renderOption={(props, option) => (
+                <li {...props} key={option.id}>
+                  {option.nombre}
+                </li>
+              )}
               loading={loading}
               noOptionsText="Sin opciones"
               renderInput={(params) => (

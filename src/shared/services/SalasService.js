@@ -72,6 +72,16 @@ export const deleteSalas = async (id) => {
   }
 };
 
+export const updateStatus = async (id, statusOrdinal) => {
+  try {
+    const response = await axios.patch(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/${id}/status/${statusOrdinal}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error al actualizar estatus de sala:', error);
+    throw error;
+  }
+};
+
 export const fetchSalasById = async (id) => {
   try {
     const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/salas/${id}`, {

@@ -273,9 +273,8 @@ const Bandeja = () => {
     }
     setOpenModal(false);
 
-    if (loadFromLocalStorage(BASE_KEY, "selected", []).length === 0) {
-      setSelectionModel([]);
-    }
+    setRowSelectionModel(loadFromLocalStorage(BASE_KEY, "selected", []));
+    setCartItems(loadFromLocalStorage(BASE_KEY, "cart", []));
   }, []);
 
   /* ---------- turnado ---------- */

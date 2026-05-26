@@ -10,7 +10,7 @@ const ModalTurnadoMigracion = ({ openModal, onClose, expedientes, onSubmit = () 
     const [personas, setPersonas] = useState([]);
     const [personasLoading, setPersonasLoading] = useState(false);
     const [personasError, setPersonasError] = useState(null);
-    const [selectedPersonaId, setSelectedPersonaId] = useState("");
+    const [selectedPersonaId, setSelectedPersonaId] = useState(null);
 
     const selectedPersona = useMemo(
         () => personas.find((p) => String(p.id) === String(selectedPersonaId)) || null,
@@ -36,7 +36,7 @@ const ModalTurnadoMigracion = ({ openModal, onClose, expedientes, onSubmit = () 
     }, [openModal]);
 
     useEffect(() => {
-        if (!openModal) setSelectedPersonaId("");
+        if (!openModal) setSelectedPersonaId(null);
     }, [openModal]);
 
     const handleSubmit = () => {
@@ -50,7 +50,7 @@ const ModalTurnadoMigracion = ({ openModal, onClose, expedientes, onSubmit = () 
         onSubmit(payload);
     };
 
-    const canSubmit = selectedPersonaId && expedientes?.length > 0;
+    const canSubmit = selectedPersonaId !== null && expedientes?.length > 0;
 
     return (
         <FormModal
@@ -71,7 +71,7 @@ const ModalTurnadoMigracion = ({ openModal, onClose, expedientes, onSubmit = () 
                         <div key={index}>
                             <Autocomplete
                                 value={selectedPersona}
-                                onChange={(_e, newValue) => setSelectedPersonaId(newValue?.id ?? "")}
+                                onChange={(_e, newValue) => setSelectedPersonaId(newValue?.id ?? null)}
                                 options={personas}
                                 getOptionLabel={(option) => option?.nombre ?? ""}
                                 isOptionEqualToValue={(option, value) => String(option.id) === String(value.id)}
