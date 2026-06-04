@@ -165,7 +165,9 @@ const CrearAcuerdo = () => {
                 "fechaPresentacionImputado",
                 "tipoJuicioHijoId",
                 "cujus",
-                "fechaEjecutoria"
+                "fechaEjecutoria",
+                "ponencia",
+                "tipoCarpeta"
             ];
 
             const tieneDetalle = camposDetalle.some((campo) => {
@@ -177,6 +179,13 @@ const CrearAcuerdo = () => {
 
             if (!tieneDetalle) {
                 showSnackbar("No es posible publicar el acuerdo: primero llena los detalles del expediente.", "error");
+                return false;
+            }
+
+            if (detalle?.tipoCarpeta === "APELACION" &&
+                (detalle?.ponencia === null || detalle?.ponencia === undefined || detalle?.ponencia === "")
+            ) {
+                showSnackbar("No es posible publicar el acuerdo: la ponencia es obligatoria para apelaciones.", "error");
                 return false;
             }
 

@@ -10,6 +10,7 @@ import {
   Autocomplete,
 } from "@mui/material";
 import { fetchEtapasProcesales } from "@/shared/services/EtapaProcesalService";
+import { getPonenciasDisponibles } from "@/shared/services/JuzgadosService";
 
 const DetalleMercantilCivil = ({
   formData,
@@ -20,6 +21,7 @@ const DetalleMercantilCivil = ({
 }) => {
 
   const [etapaProcesal, setEtapaProcesal] = useState([]);
+  const [ponencias, setPonencias] = useState([]);
   const [etapaFlag, setEtapaFlag] = useState(false);
 
   useEffect(() => {
@@ -43,6 +45,7 @@ const DetalleMercantilCivil = ({
   useEffect(() => {
     if (formData.tipoJuicioId) {
       loadEtapasProcesales();
+      loadPonencias();
     }
   }, [formData.tipoJuicioId]);
 
@@ -53,6 +56,17 @@ const DetalleMercantilCivil = ({
       setEtapaFlag(true);
     } catch (error) {
       console.error("Error al obtener las etapas procesales");
+    }
+  };
+
+  const loadPonencias = async () => {
+    if (formData.tipoCarpeta === "APELACION") {
+      try {
+        const response = await getPonenciasDisponibles(formData.materiaId);
+        setPonencias(response);
+      } catch (error) {
+        console.error("Error al obtener las ponencias");
+      }
     }
   };
 
@@ -79,6 +93,31 @@ const DetalleMercantilCivil = ({
       }
     }
   }, [etapaProcesal]);
+
+  useEffect(() => {
+    if (ponencias.length > 0 && formData.ponencia && typeof formData.ponencia === "number") {
+
+      const selectedPonencia = ponencias.find(
+        p => p.id === formData.ponencia
+      );
+
+      if (selectedPonencia) {
+        setFormData(prev => ({
+          ...prev,
+          ponencia: selectedPonencia
+        }));
+      }
+    }
+  }, [ponencias]);
+
+  useEffect(() => {
+    if (formData.tipoCarpeta !== "APELACION" && formData.ponencia) {
+      setFormData(prev => ({
+        ...prev,
+        ponencia: ""
+      }));
+    }
+  }, [formData.tipoCarpeta]);
 
   const isValueInList = (list, value) => {
     return list.some((item) => JSON.stringify(item) === JSON.stringify(value));
@@ -252,6 +291,27 @@ const DetalleMercantilCivil = ({
           disabled={isConsulta}
         />
       </Grid>
+      {formData.tipoCarpeta === "APELACION" && (
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <FormControl
+            fullWidth
+            variant="outlined"
+          >
+            <InputLabel id="tipo-label">Ponencia</InputLabel>
+            <Select
+              labelId="ponencia-label"
+              name="ponencia"
+              value={formData.ponencia || ""}
+              onChange={handleChange}
+              label="Ponencia"
+              disabled={isConsulta}
+            >
+              <MenuItem value="">Seleccionar</MenuItem>
+              {generateMenuItems(ponencias, "id", "nombre")}
+            </Select>
+          </FormControl>
+        </Grid>
+      )}
     </Grid>
   );
 };

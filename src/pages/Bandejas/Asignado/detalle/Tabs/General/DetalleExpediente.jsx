@@ -67,6 +67,7 @@ const DetalleExpediente = () => {
     domicilioFamiliar: "",
     domicilioDemandado: "",
     domicilioMenorEdad: "",
+    ponencia: ""
   });
 
   const [tiposJuicio, setTiposJuicio] = useState([]);
@@ -218,6 +219,11 @@ const DetalleExpediente = () => {
         formData.tipoJuicioHijoId && typeof formData.tipoJuicioHijoId === "object"
           ? formData.tipoJuicioHijoId.id
           : formData.tipoJuicioHijoId,
+
+      ponencia:
+        formData.ponencia && typeof formData.ponencia === "object"
+          ? formData.ponencia.id
+          : formData.ponencia,
     };
 
     try {

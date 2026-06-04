@@ -14,6 +14,7 @@ import {
 import { fetchProcedimientosByTipoJuicio } from "@/shared/services/ProcedimientoService";
 import { fetchRubrosByProcedimiento } from "@/shared/services/RubroService";
 import { fetchEtapasProcesales } from "@/shared/services/EtapaProcesalService";
+import { getPonenciasDisponibles } from "@/shared/services/JuzgadosService";
 
 const DetalleLaboral = ({
   formData,
@@ -29,10 +30,12 @@ const DetalleLaboral = ({
   const [procedimientoFlag, setProcedimientoFlag] = useState(false);
   const [etapaFlag, setEtapaFlag] = useState(false);
   const [rubrosResetFlag, setRubrosResetFlag] = useState(false);
+  const [ponencias, setPonencias] = useState([]);
 
   useEffect(() => {
     if (formData.tipoJuicioId) {
       loadEtapasProcesales();
+      loadPonencias();
     }
   }, [formData.tipoJuicioId]);
 
@@ -52,6 +55,31 @@ const DetalleLaboral = ({
         }));
     }
   }, [formData.procedimiento]);
+
+  useEffect(() => {
+    if (ponencias.length > 0 && formData.ponencia && typeof formData.ponencia === "number") {
+
+      const selectedPonencia = ponencias.find(
+        p => p.id === formData.ponencia
+      );
+
+      if (selectedPonencia) {
+        setFormData(prev => ({
+          ...prev,
+          ponencia: selectedPonencia
+        }));
+      }
+    }
+  }, [ponencias]);
+
+  useEffect(() => {
+    if (formData.tipoCarpeta !== "APELACION" && formData.ponencia) {
+      setFormData(prev => ({
+        ...prev,
+        ponencia: ""
+      }));
+    }
+  }, [formData.tipoCarpeta]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -142,6 +170,17 @@ const DetalleLaboral = ({
       setTipoRubros(response);
     } catch (error) {
       console.error("Error al obtener los rubros");
+    }
+  };
+
+  const loadPonencias = async () => {
+    if (formData.tipoCarpeta === "APELACION") {
+      try {
+        const response = await getPonenciasDisponibles(formData.materiaId);
+        setPonencias(response);
+      } catch (error) {
+        console.error("Error al obtener las ponencias");
+      }
     }
   };
 
@@ -365,6 +404,27 @@ const DetalleLaboral = ({
           disabled={isConsulta}
         />
       </Grid>
+      {formData.tipoCarpeta === "APELACION" && (
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <FormControl
+            fullWidth
+            variant="outlined"
+          >
+            <InputLabel id="tipo-label">Ponencia</InputLabel>
+            <Select
+              labelId="ponencia-label"
+              name="ponencia"
+              value={formData.ponencia || ""}
+              onChange={handleChange}
+              label="Ponencia"
+              disabled={isConsulta}
+            >
+              <MenuItem value="">Seleccionar</MenuItem>
+              {generateMenuItems(ponencias, "id", "nombre")}
+            </Select>
+          </FormControl>
+        </Grid>
+      )}
     </Grid>
   );
 };

@@ -211,5 +211,18 @@ export const fetchJuzgadosActive = async () => {
     }
 };
 
+export const getPonenciasDisponibles = async (materiaId) => {
+    try {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/ponencias/${materiaId}`, {});
+        if (!response.data) {
+            throw new Error('No se encontraron ponencias');
+        }
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener ponencias de la materia:', materiaId);
+        throw error;
+    }
+};
+
 // Exportar GRID_CONFIG para que las páginas lo importe n
 export { GRID_CONFIG };

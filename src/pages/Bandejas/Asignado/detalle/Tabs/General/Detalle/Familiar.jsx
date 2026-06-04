@@ -9,6 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import { fetchEtapasProcesales } from "@/shared/services/EtapaProcesalService";
+import { getPonenciasDisponibles } from "@/shared/services/JuzgadosService";
 
 
 const DetalleFamiliar = ({
@@ -19,15 +20,26 @@ const DetalleFamiliar = ({
   isConsulta
 }) => {
   const [etapaProcesal, setEtapaProcesal] = useState([]);
-
-
+  const [ponencias, setPonencias] = useState([]);
   const [etapaFlag, setEtapaFlag] = useState(false);
 
   useEffect(() => {
     if (formData.tipoJuicioId) {
       loadEtapasProcesales();
+      loadPonencias();
     }
   }, [formData.tipoJuicioId]);
+
+  const loadPonencias = async () => {
+    if (formData.tipoCarpeta === "APELACION") {
+      try {
+        const response = await getPonenciasDisponibles(formData.materiaId);
+        setPonencias(response);
+      } catch (error) {
+        console.error("Error al obtener las ponencias");
+      }
+    }
+  };
 
   const loadEtapasProcesales = async () => {
     try {
@@ -38,6 +50,31 @@ const DetalleFamiliar = ({
       console.error("Error al obtener las etapas procesales");
     }
   };
+
+  useEffect(() => {
+    if (ponencias.length > 0 && formData.ponencia && typeof formData.ponencia === "number") {
+
+      const selectedPonencia = ponencias.find(
+        p => p.id === formData.ponencia
+      );
+
+      if (selectedPonencia) {
+        setFormData(prev => ({
+          ...prev,
+          ponencia: selectedPonencia
+        }));
+      }
+    }
+  }, [ponencias]);
+
+  useEffect(() => {
+    if (formData.tipoCarpeta !== "APELACION" && formData.ponencia) {
+      setFormData(prev => ({
+        ...prev,
+        ponencia: ""
+      }));
+    }
+  }, [formData.tipoCarpeta]);
 
   useEffect(() => {
     if (!isValueInListTipoJuicio(tiposJuicio, formData.tipoJuicioHijoId)) {
@@ -261,6 +298,27 @@ const DetalleFamiliar = ({
           disabled={isConsulta}
         />
       </Grid>
+      {formData.tipoCarpeta === "APELACION" && (
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <FormControl
+            fullWidth
+            variant="outlined"
+          >
+            <InputLabel id="tipo-label">Ponencia</InputLabel>
+            <Select
+              labelId="ponencia-label"
+              name="ponencia"
+              value={formData.ponencia || ""}
+              onChange={handleChange}
+              label="Ponencia"
+              disabled={isConsulta}
+            >
+              <MenuItem value="">Seleccionar</MenuItem>
+              {generateMenuItems(ponencias, "id", "nombre")}
+            </Select>
+          </FormControl>
+        </Grid>
+      )}
     </Grid>
   );
 };
