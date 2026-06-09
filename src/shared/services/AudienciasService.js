@@ -225,7 +225,7 @@ export const getActaMinima = async (audienciaId) => {
 
   try {
     const response = await axios.get(
-      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/tabGeneral/${audienciaId}`,
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/${audienciaId}/actaMinima`,
       {
         responseType: 'arraybuffer',
 
@@ -239,6 +239,22 @@ export const getActaMinima = async (audienciaId) => {
 
   }
 
+};
+
+export const guardarActaMinima = async (file, audienciaId) => {
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await axios.post(
+      `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/audiencias/${audienciaId}/guardarActaMinima`,
+      formData
+    );
+    return response.data;
+  } catch (error) {
+    console.error('Error al subir el Acta Mínima:', error);
+    throw error;
+  }
 }
 
 export const fetchAudienciasPruebas = async (page = 0, size = 20, id) => {

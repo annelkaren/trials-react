@@ -224,5 +224,18 @@ export const getPonenciasDisponibles = async (materiaId) => {
     }
 };
 
+export const getJuecesPenales = async () => {
+    try {
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/jueces`, {});
+        if (!response.data) {
+            throw new Error('No se encontraron jueces');
+        }
+        return response.data;
+    } catch (error) {
+        console.error('Error al obtener jueces de la materia penal');
+        throw error;
+    }
+};
+
 // Exportar GRID_CONFIG para que las páginas lo importe n
 export { GRID_CONFIG };

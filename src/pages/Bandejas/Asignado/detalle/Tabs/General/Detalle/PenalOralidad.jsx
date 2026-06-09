@@ -10,18 +10,20 @@ import {
   FormControl,
   FormLabel,
   Typography,
+  Autocomplete
 } from "@mui/material";
 import { fetchProcedimientosByTipoJuicio } from "@/shared/services/ProcedimientoService";
 import { fetchRubrosByProcedimiento } from "@/shared/services/RubroService";
 import { fetchEtapasProcesales } from "@/shared/services/EtapaProcesalService";
 import { getPonenciasDisponibles } from "@/shared/services/JuzgadosService";
+import { getJuecesPenales } from "@/shared/services/JuzgadosService";
 const DetallePenalOralidad = ({
   formData,
   setFormData,
   tiposJuicio,
   general
 }) => {
-  const [rubroToAdd, setRubroToAdd] = useState("");
+  const [rubroToAdd, setRubroToAdd] = useState(null);
   const [tipoProcedimiento, setTipoProcedimiento] = useState([]);
   const [etapaProcesal, setEtapaProcesal] = useState([]);
   const [tipoRubros, setTipoRubros] = useState([]);
@@ -29,11 +31,13 @@ const DetallePenalOralidad = ({
   const [etapaFlag, setEtapaFlag] = useState(false);
   const [rubrosResetFlag, setRubrosResetFlag] = useState(false);
   const [ponencias, setPonencias] = useState([]);
+  const [jueces, setJueces] = useState([]);
 
   useEffect(() => {
+    loadPonencias();
+    loadJueces();
     if (formData.tipoJuicioId) {
       loadEtapasProcesales();
-      loadPonencias();
     }
   }, [formData.tipoJuicioId]);
 
@@ -163,6 +167,15 @@ const DetallePenalOralidad = ({
     }
   };
 
+  const loadJueces = async () => {
+    try {
+      const response = await getJuecesPenales();
+      setJueces(response);
+    } catch (error) {
+      console.error("Error al obtener las ponencias");
+    }
+  };
+
   const loadProcedimiento = async () => {
     try {
       const response = await fetchProcedimientosByTipoJuicio(formData.tipoJuicioHijoId);
@@ -214,15 +227,32 @@ const DetallePenalOralidad = ({
 
   return (
     <Grid container spacing={2} sx={{ marginTop: 1 }}>
-      <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Juez"}>
-        <TextField
-          name="juezAsignado"
-          label="Juez"
-          variant="outlined"
-          fullWidth
-          value={formData.juezAsignado || ""}
-          onChange={handleChange}
-        />
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <FormControl fullWidth>
+          <Autocomplete
+            options={jueces}
+            getOptionLabel={(option) => option?.nombreCompleto || ""}
+            isOptionEqualToValue={(option, value) => option.id === value.id }
+            value={ jueces.find((juez) => juez.id === formData.juez) || null }
+            onChange={(event, newValue) => {
+              setFormData((prev) => ({
+                ...prev,
+                juez: newValue ? newValue.id : null,
+              }));
+            }}
+            noOptionsText="No hay jueces disponibles"
+            clearText="Limpiar"
+            openText="Abrir"
+            closeText="Cerrar"
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Juez"
+                placeholder="Buscar juez..."
+              />
+            )}
+          />
+        </FormControl>
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 4 }} sx={{ mb: 2 }} key={"Materia"}>
         <Typography sx={{ fontWeight: "bold", mb: 1 }}>
@@ -339,27 +369,34 @@ const DetallePenalOralidad = ({
       <Grid size={{ xs: 12, sm: 12, md: 12 }}>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 12, md: 4 }}>
-            <FormLabel component="legend">Agregar delitos:</FormLabel>
-            <Select
-              value={rubroToAdd}
-              onChange={handleSelectRubro}
-              displayEmpty
-              renderValue={
-                rubroToAdd !== "" ? undefined : () => "Seleccionar Rubros"
-              }
-              labelId="rubro-label1"
-              name="rubroId"
-              fullWidth
-            >
-              <MenuItem value="">
-                <em>Seleccionar</em>
-              </MenuItem>
-              {tipoRubros.map((r) => (
-                <MenuItem key={r.id} value={r}>
-                  {r.name}
-                </MenuItem>
-              ))}
-            </Select>
+            <FormControl fullWidth>
+              <Autocomplete 
+                noOptionsText="No hay delitos disponibles"
+                options={tipoRubros.filter((r) => !formData.rubros?.some((sel) => sel.id === r.id))}
+                getOptionLabel={(option) => option?.name || ""}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                onChange={(event, newValue) => {
+                  if (!newValue) return;
+                  const yaExiste = formData.rubros?.some(
+                    (r) => r.id === newValue.id
+                  );
+                  if (!yaExiste) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      rubros: [...(prev.rubros || []), newValue],
+                    }));
+                  }
+                  setRubroToAdd(null);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Agregar delitos"
+                    placeholder="Buscar delito..."
+                  />
+                )}
+              />
+            </FormControl>
           </Grid>
           <Grid size={{ xs: 12, sm: 12, md: 8 }}>
             <FormLabel component="legend">Delitos seleccionados:</FormLabel>

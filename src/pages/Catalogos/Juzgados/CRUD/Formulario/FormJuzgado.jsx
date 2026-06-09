@@ -26,6 +26,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
     instanciaJuzgado: '',
     shortName: '',
     juzgadoPadreId: '',
+    nomenclatura: '',
   });
 
   const [materias, setMaterias] = useState([]);
@@ -153,6 +154,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
       instanciaJuzgado: '',
       shortName: '',
       juzgadoPadreId: '',
+      nomenclatura: '',
     });
     setErrorMessages({});
     setEsExhorto(false);
@@ -345,7 +347,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
       <Grid className='box-sombra'>
         <Breadcrumbs mode="title" className="title2" />
         <Grid container spacing={2} sx={{ marginTop: 1 }}>
-          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 8 }}>
             <TextField
               name="nombre"
               label="Nombre"
@@ -370,25 +372,23 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
             />
             {errorMessages.shortName && <FormHelperText error>{errorMessages.shortName}</FormHelperText>}
           </Grid>
-
-          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgadoPadreId}>
-              <InputLabel id="juzgado-padre-label">Juzgado padre</InputLabel>
+          <Grid size={{ xs: 12, sm: 6, md: 8 }}>
+            <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
+              <InputLabel id="sede-label">Domicilio</InputLabel>
               <Select
-                labelId="juzgado-padre-label"
-                name="juzgadoPadreId"
-                value={juzgado.juzgadoPadreId}
+                labelId="sede-label"
+                name="sedeId"
+                value={juzgado.sedeId}
                 onChange={handleChange}
-                label="Juzgado padre"
+                label="Domicilio"
               >
-                <MenuItem value="">Ninguno</MenuItem>
-                {juzgadosPadre
-                  .filter((juzgadoPadre) => Number(juzgadoPadre.id) !== Number(juzgado.id))
-                  .map((juzgadoPadre) => (
-                    <MenuItem key={juzgadoPadre.id} value={juzgadoPadre.id}>{juzgadoPadre.nombre}</MenuItem>
-                  ))}
+                {sedes.map((sede) => (
+                  <MenuItem key={sede.sedeId} value={sede.sedeId}>
+                    {sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}
+                  </MenuItem>
+                ))}
               </Select>
-              {errorMessages.juzgadoPadreId && <FormHelperText>{errorMessages.juzgadoPadreId}</FormHelperText>}
+              {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
             </FormControl>
           </Grid>
 
@@ -412,26 +412,61 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
             </Grid>
           )}
 
+          {!esExhorto && (
+            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+              <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
+                <InputLabel id="instancia-label">Instancia</InputLabel>
+                <Select
+                  labelId="instancia-label"
+                  name="instanciaJuzgado"
+                  value={juzgado.instanciaJuzgado}
+                  onChange={handleChange}
+                  label="Instancia"
+                >
+                  <MenuItem value="0">1era Instancia</MenuItem>
+                  <MenuItem value="1">2da Instancia</MenuItem>
+                  <MenuItem value="2">Exhorto</MenuItem>
+                  <MenuItem value="3">N/A</MenuItem>
+                </Select>
+                {errorMessages.instanciaJuzgado && <FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>}
+              </FormControl>
+            </Grid>
+          )}
+
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <FormControl fullWidth variant="outlined" error={!!errorMessages.sedeId}>
-              <InputLabel id="sede-label">Domicilio</InputLabel>
+            <FormControl fullWidth variant="outlined" error={!!errorMessages.juzgadoPadreId}>
+              <InputLabel id="juzgado-padre-label">Juzgado padre</InputLabel>
               <Select
-                labelId="sede-label"
-                name="sedeId"
-                value={juzgado.sedeId}
+                labelId="juzgado-padre-label"
+                name="juzgadoPadreId"
+                value={juzgado.juzgadoPadreId}
                 onChange={handleChange}
-                label="Domicilio"
+                label="Juzgado padre"
+                disabled={juzgado.instanciaJuzgado !== "1"}
               >
-                {sedes.map((sede) => (
-                  <MenuItem key={sede.sedeId} value={sede.sedeId}>
-                    {sede.sedeNombre}, C.{sede.calle}, No.{sede.exterior}, Col:{sede.colonia}, {sede.estadoRepublica}, CP:{sede.codigoPostal}
-                  </MenuItem>
-                ))}
+                <MenuItem value="">Ninguno</MenuItem>
+                {juzgadosPadre
+                  .filter((juzgadoPadre) => Number(juzgadoPadre.id) !== Number(juzgado.id))
+                  .map((juzgadoPadre) => (
+                    <MenuItem key={juzgadoPadre.id} value={juzgadoPadre.id}>{juzgadoPadre.nombre}</MenuItem>
+                  ))}
               </Select>
-              {errorMessages.sedeId && <FormHelperText>{errorMessages.sedeId}</FormHelperText>}
+              {errorMessages.juzgadoPadreId && <FormHelperText>{errorMessages.juzgadoPadreId}</FormHelperText>}
             </FormControl>
           </Grid>
 
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+              <TextField
+                name="nomenclatura"
+                label="Nomenclatura de Carpeta"
+                variant="outlined"
+                fullWidth
+                value={juzgado.nomenclatura}
+                onChange={handleChange}
+                error={!!errorMessages.nomenclatura}
+              />
+              {errorMessages.nomenclatura && <FormHelperText error>{errorMessages.nomenclatura}</FormHelperText>}
+          </Grid>
           {juzgado.instanciaJuzgado !== 3 && (
             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
               <TextField
@@ -465,27 +500,6 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
             </Grid>
           )}
 
-          {!esExhorto && (
-            <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-              <FormControl fullWidth variant="outlined" error={!!errorMessages.instanciaJuzgado}>
-                <InputLabel id="instancia-label">Instancia</InputLabel>
-                <Select
-                  labelId="instancia-label"
-                  name="instanciaJuzgado"
-                  value={juzgado.instanciaJuzgado}
-                  onChange={handleChange}
-                  label="Instancia"
-                >
-                  <MenuItem value="0">1era Instancia</MenuItem>
-                  <MenuItem value="1">2da Instancia</MenuItem>
-                  <MenuItem value="2">Exhorto</MenuItem>
-                  <MenuItem value="3">N/A</MenuItem>
-                </Select>
-                {errorMessages.instanciaJuzgado && <FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>}
-              </FormControl>
-            </Grid>
-          )}
-
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <FormControl fullWidth variant="outlined">
               <FormControlLabel
@@ -506,6 +520,7 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
               {errorMessages.estado && <FormHelperText>{errorMessages.estado}</FormHelperText>}
             </FormControl>
           </Grid>
+
 
           {juzgado.instanciaJuzgado !== 3 && (
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>

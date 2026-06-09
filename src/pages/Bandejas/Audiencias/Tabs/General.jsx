@@ -2,7 +2,7 @@ import { useEffect, useState, useImperativeHandle } from "react";
 import { Box, Grid, Typography, Button, Select, MenuItem, Checkbox, FormControlLabel, TextField, Autocomplete } from "@mui/material";
 import { fetchTipoAudienciasAutocomplete } from "@/shared/services/TipoAudienciasService";
 import { fetchSalasbyJuzgado } from "@/shared/services/SalasService";
-import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima } from "@/shared/services/AudienciasService";
+import { fetchAudienciasMotivos, fetchEstatusAudiencias, setHoraAudiencia, createActaMinima, audienciaTabGeneral, getActaMinima, guardarActaMinima } from "@/shared/services/AudienciasService";
 import ModalDiferirReprogramar from "@/components/Acciones/ModalDiferirReprogramar";
 import { fetchDesahogoAudiencias } from "@/shared/services/DesahogoAudienciaService";
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -64,6 +64,15 @@ const General = ({ item, isConsulta, isTabF, itemToUse, ref }) => {
   };
 
   const handleFileUploaded = (file) => {
+    guardarActaMinima(file, item.id)
+      .then(() => {
+        showSnackbar("Acta Mínima subida con éxito", "success");
+        closeModal();
+      })
+      .catch((error) => {
+        console.error("Error al subir el Acta Mínima:", error);
+        showSnackbar("Error al subir el Acta Mínima", "error");
+      });
     console.log('File uploaded successfully:', file);
     setFormData({ ...formData, file });
   };
@@ -468,10 +477,10 @@ const General = ({ item, isConsulta, isTabF, itemToUse, ref }) => {
         <Grid container spacing={2} sx={{ marginBottom: 5 }}>
 
           {
-            /*
+            
             <Grid size={{ xs: 4 }}>
                <Button fullWidth variant="contained" onClick={openModal} className="button-save" disabled={isConsulta} >
-            Generar Acta Mínima
+            Subir Acta Mínima
           </Button>
                       <ActaMinimaModal
             isModalOpen={isModalOpen}
@@ -480,7 +489,7 @@ const General = ({ item, isConsulta, isTabF, itemToUse, ref }) => {
             handleAceptar={handleFileUploaded} // Handle file upload
           />
         </Grid>
-            */
+            
           }
 
 
