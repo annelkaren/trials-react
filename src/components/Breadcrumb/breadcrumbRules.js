@@ -18,14 +18,29 @@ const buildExpedienteTrail = (expedienteSeleccionado) => [
   },
 ];
 
-const buildDemandasTrail = ({ pathname, lastLabel, demandasLinkDisabled = false }) => [
-  rootCrumb,
-  registroCrumb,
-  { path: "/api/workflow/demanda", label: "Demandas", disableLink: demandasLinkDisabled },
-  ...(lastLabel
-    ? [{ path: pathname, label: lastLabel, disableLink: true }]
-    : []),
-];
+const buildDemandasTrail = ({
+  pathname,
+  lastLabel,
+  demandasLinkDisabled = false,
+  esPenal = false,
+}) => [
+    rootCrumb,
+    registroCrumb,
+    {
+      path: "/api/workflow/demanda",
+      label: esPenal ? "Causas" : "Demandas",
+      disableLink: demandasLinkDisabled,
+    },
+    ...(lastLabel
+      ? [
+        {
+          path: pathname,
+          label: lastLabel,
+          disableLink: true,
+        },
+      ]
+      : []),
+  ];
 
 const buildAudienciasTrail = ({ pathname, lastLabel, audienciasLinkDisabled = false }) => [
   rootCrumb,
@@ -40,6 +55,10 @@ const isSedeEditPath = (pathname) => /^\/api\/core\/sedes\/[^/]+\/edit$/.test(pa
 
 export function applyBreadcrumbRules({ pathname, crumbs, context }) {
   const { juicioSeleccionado, expedienteSeleccionado, numAcuerdo, locationState } = context;
+
+  const esPenal = ["penal", "justicia para adolescentes"].includes(
+    juicioSeleccionado?.materia?.toLowerCase()
+  );
 
   const nextCrumbs = [...crumbs];
   let showTooltip = false;
@@ -60,21 +79,24 @@ export function applyBreadcrumbRules({ pathname, crumbs, context }) {
       rootCrumb,
       { path: "/api/bandeja/notificaciones/sala", label: "Rastreo e-mail", disableLink: pathname === "/api/bandeja/notificaciones/sala" }
     ];
-    
+
     if (pathname.includes("/crear")) {
       salaCrumbs.push({ path: pathname, label: "Crear notificación", disableLink: true });
     } else if (pathname.includes("/detalle")) {
       salaCrumbs.push({ path: pathname, label: "Detalle", disableLink: true });
     }
-    
+
     return { crumbs: salaCrumbs, showTooltip };
   }
 
   switch (pathname) {
     case "/api/workflow/demanda":
-
       return {
-        crumbs: buildDemandasTrail({ pathname, demandasLinkDisabled: true }),
+        crumbs: buildDemandasTrail({
+          pathname,
+          demandasLinkDisabled: true,
+          esPenal,
+        }),
         showTooltip,
       };
     case "/api/workflow/create-demanda":
@@ -82,7 +104,11 @@ export function applyBreadcrumbRules({ pathname, crumbs, context }) {
     case "/api/workflow/demanda/familiar":
     case "/api/workflow/demanda/penal":
       return {
-        crumbs: buildDemandasTrail({ pathname, lastLabel: "Crear demanda" }),
+        crumbs: buildDemandasTrail({
+          pathname,
+          lastLabel: esPenal ? "Crear causa" : "Crear demanda",
+          esPenal,
+        }),
         showTooltip,
       };
     case "/api/bandeja/expediente":

@@ -97,7 +97,7 @@ const General = ({ isConsulta }) => {
             }
 
             if (materiaLower === "penal" || materiaLower === "justicia para adolescentes") {
-                expedienteSeleccionado = "Causa ";
+                expedienteSeleccionado = "Carpeta ";
             }
 
             if (materiaLower === "exhorto") {

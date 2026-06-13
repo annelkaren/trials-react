@@ -341,7 +341,19 @@ const fetchHistorialBase = async ({ url, page = 0, pageSize = 25, sortModel = []
     const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
     const { data } = await axios.get(`${base}${url}?${params.toString()}`);
     const result = parsePagedResponse(data, page, pageSize);
-    return { ...result, rows: result.rows.map((it) => ({ id: it.idMigracion, ...it })) };
+    return {
+        ...result,
+        rows: result.rows.map((it) => ({
+        id: it.idMigracion,
+        ...it,
+        tipoEntrada:
+            ["PENAL", "JUSTICIA PARA ADOLESCENTES"].includes(
+            it.materia?.toUpperCase()
+            ) && it.tipoEntrada === "DEMANDA"
+            ? "CARPETA"
+            : it.tipoEntrada,
+        })),
+    };
 };
 
 export const fetchHistorialRegistrosConFiltros = ({ page, pageSize, sortModel, filters }) =>

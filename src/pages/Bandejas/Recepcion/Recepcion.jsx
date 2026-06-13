@@ -22,7 +22,9 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
     };
 
     useEffect(() => {
-
+        console.log(data);
+        console.log("MATERIA:", data?.materia);
+        console.log("TIPO:", data?.tipoEntrada);    
         setFormData({
             documentoId: data?.documentoId || "",
             folio: data?.folio || "",
@@ -33,7 +35,8 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
             anexos: data?.anexos || [],
             observaciones: data?.observaciones || "",
             recomendaciones: data?.recomendaciones || "",
-            movimientoId: data?.movimientoId || ""
+            movimientoId: data?.movimientoId || "",
+            materia: data?.materia || ""
         })
     }, [data]);
 
@@ -128,7 +131,20 @@ const Recepcion = ({ item, onOpen, onClose, data, devolverCorrespondencia, onSav
                                 <Typography variant="body1">{`Expediente: ${formData.expediente}`}</Typography>
                             </Grid>
                             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                                <Typography variant="body1">{`Tipo: ${formData.tipoEntrada === "Promocion" ? "Promoción" : formData.tipoEntrada}`}</Typography>
+                                <Typography variant="body1">
+                                    {`Tipo: ${
+                                    formData.tipoEntrada === "Promocion"
+                                        ? "Promoción"
+                                        : (
+                                            ["PENAL", "JUSTICIA PARA ADOLESCENTES"].includes(
+                                            formData.materia?.toUpperCase()
+                                            ) &&
+                                            formData.tipoEntrada === "Demanda"
+                                        )
+                                            ? "Carpeta"
+                                            : formData.tipoEntrada
+                                    }`}
+                                </Typography>
                             </Grid>
                             <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                                 <Typography variant="body1">{`Origen: ${formData.origen}`}</Typography>

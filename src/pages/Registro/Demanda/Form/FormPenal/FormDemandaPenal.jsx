@@ -143,9 +143,9 @@ export default function FormDemandaPenal({
   function validarParticipantes() {
 
     const mensajes = {
-      "Victimas": "No es posible registrar la demanda sin victimas.",
-      "Imputados": "No es posible registrar la demanda sin imputados.",
-      "Ministerio Publico": "No es posible registrar la demanda sin ministerio."
+      "Victimas": "No es posible registrar la causa sin victimas.",
+      "Imputados": "No es posible registrar la causa sin imputados.",
+      "Ministerio Publico": "No es posible registrar la causa sin ministerio."
     };
     const tiposParticipantes = ["Victimas", "Imputados", "Ministerio Publico"];
     for (const tipo of tiposParticipantes) {
@@ -190,7 +190,7 @@ export default function FormDemandaPenal({
     const response = await crearDemandaPenal(data);
 
     if (response.id) {
-      showSnackbar("Demanda generada con éxito", "success");
+      showSnackbar("Causa generada con éxito", "success");
       navigate("/api/workflow/demanda");
       try {
         const sello = await getSello(response.id);

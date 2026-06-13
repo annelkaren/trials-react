@@ -37,6 +37,10 @@ const DatosEstadisticos = ({ participante, onInputChange, nombreTipo, tipoPerson
   } = useDatosEstadisticosCatalogos({ isEdit, participante, onInputChange });
 
   const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];
+  console.log("nombreTipo:", nombreTipo);
+console.log("tipoPersona:", tipoPersona);
+console.log("key:", `${nombreTipo}_${tipoPersona}`);
+console.log("camposVisibles:", camposVisibles);
   const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);
 
   const cantidadDependientes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];

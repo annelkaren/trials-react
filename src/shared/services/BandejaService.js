@@ -25,6 +25,15 @@ export const fetchEntradasConFiltros = async ({ page = 0, pageSize = 25, sortMod
   const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: GRID_CONFIG.sortFieldMap });
   const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
   const { data } = await axios.get(`${base}/api/workflow/bandeja/entrada?${params.toString()}`);
+  data.content = data.content.map((item) => ({
+    ...item,
+    tipoEntrada:
+      ["PENAL", "JUSTICIA PARA ADOLESCENTES"].includes(
+        item.materia?.toUpperCase()
+      ) && item.tipoEntrada === "DEMANDA"
+        ? "CARPETA"
+        : item.tipoEntrada,
+  }));
   return parsePagedResponse(data, page, pageSize);
 };
 

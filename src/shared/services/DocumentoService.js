@@ -120,6 +120,15 @@ export const fetchBandejaSalidaConFiltros = async ({ page = 0, pageSize = 25, so
   const params = buildPagedParams({ page, pageSize, sortModel, filters, sortFieldMap: SALIDA_GRID_CONFIG.sortFieldMap });
   const base = import.meta.env.REACT_APP_TRIALS_API_URL || "";
   const { data } = await axios.get(`${base}/api/workflow/bandeja/salida?${params.toString()}`);
+  data.content = data.content.map((item) => ({
+    ...item,
+    tipoEntrada:
+      ["PENAL", "JUSTICIA PARA ADOLESCENTES"].includes(
+        item.materia?.toUpperCase()
+      ) && item.tipoEntrada === "DEMANDA"
+        ? "CARPETA"
+        : item.tipoEntrada,
+  }));
   return parsePagedResponse(data, page, pageSize);
 };
 

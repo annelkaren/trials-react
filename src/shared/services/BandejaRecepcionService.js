@@ -50,7 +50,19 @@ export const fetchListConFiltros = async ({ page = 0, pageSize = 25, sortModel =
   const { data } = await axios.get(url);
   const result = parsePagedResponse(data, page, pageSize);
   // El backend no devuelve id propio; se asigna uno temporal para el DataGrid
-  return { ...result, rows: result.rows.map((it) => ({ id: crypto.randomUUID(), ...it })) };
+  return {
+    ...result,
+    rows: result.rows.map((it) => ({
+      id: crypto.randomUUID(),
+      ...it,
+      tipoEntrada:
+        ["PENAL", "JUSTICIA PARA ADOLESCENTES"].includes(
+          it.materia?.toUpperCase()
+        ) && it.tipoEntrada === "DEMANDA"
+          ? "CARPETA"
+          : it.tipoEntrada,
+    })),
+  };
 };
 
 export const fetchMotivosDevolucion = async () => {

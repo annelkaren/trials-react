@@ -105,6 +105,12 @@ export default function FormDemandaPadre() {
   };
 
 
+  const esPenal =
+    normalizeMateria(tipoDemandaSeleccionada?.nombreMateria) === "penal" ||
+    normalizeMateria(tipoDemandaSeleccionada?.nombreMateria) === "justicia para adolescentes";
+
+  const tituloTipo = esPenal ? "Tipo de causa" : "Tipo de demanda";
+
   const renderComponenteDemanda = () => {
     if (!tipoDemandaSeleccionada) {
       return null;
@@ -198,7 +204,7 @@ export default function FormDemandaPadre() {
             fontSize: '0.75rem',
           }}
         >
-          Tipo de demanda
+          {tituloTipo}
         </Typography>
         <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 10, sm: 8, md: 5 }}>
@@ -217,9 +223,9 @@ export default function FormDemandaPadre() {
             />
           </Grid>
           <Grid size={{ xs: 2, sm: 4, md: 1 }}>
-            <Tooltip title={isPreviewDemanda ? "No se puede cambiar en vista previa" : !enableChangeTipoDemanda ? "Permitir cambiar tipo de demanda" : "Bloquear selección"}>
+            <Tooltip title={isPreviewDemanda ? "No se puede cambiar en vista previa" : !enableChangeTipoDemanda ? `Permitir cambiar ${tituloTipo.toLowerCase()}` : "Bloquear selección"}>
               <Button
-                aria-label="Cambiar tipo de demanda"
+                aria-label={`Cambiar ${tituloTipo.toLowerCase()}`}
                 onClick={() => setEnableChangeTipoDemanda((prev) => !prev)}
                 size="small"
                 disabled={isPreviewDemanda}
@@ -231,7 +237,7 @@ export default function FormDemandaPadre() {
           {enableChangeTipoDemanda && !isPreviewDemanda && (
             <Grid size={{ xs: 12 }}>
               <Alert severity="warning" sx={{ mt: 1 }}>
-                Cambiar el tipo de demanda puede borrar los datos ya ingresados.
+                Cambiar el {tituloTipo.toLowerCase()} puede borrar los datos ya ingresados.
               </Alert>
             </Grid>
           )}

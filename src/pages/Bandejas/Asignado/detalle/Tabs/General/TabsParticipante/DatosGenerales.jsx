@@ -53,11 +53,25 @@ const DatosGenerales = ({
   };
 
   const nombreTipo = getNombreTipoById(tipo);
+
   useEffect(() => {
     onNombreTipoChange(nombreTipo);
   }, [nombreTipo, onNombreTipoChange]);
 
-  const camposVisibles = validCombinations[`${nombreTipo}_${tipoPersona}`] || [];
+  useEffect(() => {
+    if (nombreTipo === 'Promovente' && !participante.tipoPersona) {
+      onInputChange('tipoPersona', 'fisica');
+    }
+  }, [nombreTipo, participante.tipoPersona, onInputChange]);
+
+  const tipoPersonaKey = participante.tipoPersona
+    ?.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const key = `${nombreTipo}_${tipoPersonaKey}`;
+
+  const camposVisibles = validCombinations[key] || [];
 
   const isFieldVisible = (fieldName) => camposVisibles.includes(fieldName);
 
@@ -289,7 +303,7 @@ const DatosGenerales = ({
               value={participante.tipoPersona || ''}
               onChange={handleInputChange}
               label="Tipo de persona"
-              disabled={isDisabled}
+              disabled={isDisabled || nombreTipo === 'Promovente'}
             >
               <MenuItem value="fisica">Física</MenuItem>
               <MenuItem value="moral">Moral</MenuItem>

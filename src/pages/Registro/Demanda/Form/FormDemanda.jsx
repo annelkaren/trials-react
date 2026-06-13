@@ -8,7 +8,6 @@ import { validateFields } from "@/components/Alert/ValidationRequired/validation
 import { onlyNames } from "@/components/Caracteres/caracteresEspeciales";
 import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
-import Breadcrumbs from "@/components/Breadcrumb/breadcrumbs";
 import { useAnexos } from "@/hooks/useAnexos";
 
 // formularios
