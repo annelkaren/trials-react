@@ -76,11 +76,15 @@ const Asignado = () => {
     // 2) Si llega solo id de carpeta, se hidrata mínimo para que los tabs carguen.
     useEffect(() => {
         if (typeof locationItem === "object" && locationItem !== null) {
-            setItem((prev) => ({ ...(prev || {}), ...locationItem }));
+            const newCarpetaId = locationItem.carpetaId ?? locationItem.idCarpeta;
+
+            if (newCarpetaId && item?.carpetaId !== newCarpetaId) {
+                setItem((prev) => ({ ...(prev || {}), ...locationItem }));
+            }
             return;
         }
 
-        if (incomingCarpetaId && !item?.carpetaId) {
+        if (incomingCarpetaId && item?.carpetaId !== incomingCarpetaId) {
             setItem((prev) => ({ ...(prev || {}), carpetaId: incomingCarpetaId }));
         }
     }, [locationItem, incomingCarpetaId, setItem, item?.carpetaId]);

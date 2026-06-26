@@ -237,5 +237,47 @@ export const getJuecesPenales = async () => {
     }
 };
 
+export const fetchJuzgadosFilter = async (token, materiaId, distritoId) => {
+    try{
+        const params = new URLSearchParams();
+        if (materiaId) params.append("materiaId", materiaId);
+        if (distritoId) params.append("distritoId", distritoId);
+
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/filtrar?${params.toString()}`, {
+            headers:{
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        return response.data;
+    }catch (error){
+        console.error('Error al obtener los juzgados filtrados:', error);
+        throw error;
+    }
+}
+
+export const fetchJuzgadosFiltrados = async (token, distritoId, materiaId) => {
+  try {
+    const params = new URLSearchParams();
+    if (distritoId) {
+      params.append('distritoId', distritoId);
+    }
+    if (materiaId) {
+      params.append('materiaId', materiaId);
+    }
+
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/juzgados/select`, { 
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+        params 
+
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener catálogo de juzgados:", error.response || error);
+    throw error;
+  }
+};
+
 // Exportar GRID_CONFIG para que las páginas lo importe n
 export { GRID_CONFIG };

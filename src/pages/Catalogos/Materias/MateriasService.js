@@ -61,3 +61,19 @@ export const deleteMateria = async ( id) => {
         throw error;
     }
 };
+
+// funcion para traer las materias listadas
+export const fetchMateriasAll = async (token) => {
+    try {
+        
+        const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/materias/all`,{
+            headers:{
+                Authorization: `Bearer ${token}`,
+            }
+        });
+        return response.data // Espera: [{ id: 1, nombre: "..." }]
+    } catch (error) {
+        console.error('Error al obtener materias:', error)
+        throw error
+    }
+}

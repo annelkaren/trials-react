@@ -58,6 +58,24 @@ export const getDocumento = async (documentoId) => {
 
 }
 
+export const getDocumentoByCarpetaId = async (carpetaId) => {
+
+  try {
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/carpeta/${carpetaId}`, {
+      responseType: 'arraybuffer',
+
+    });
+
+
+    return response.data;
+
+  } catch (error) {
+    console.log('Error al descargar el documento: ', error);
+    throw error;
+
+  }
+}
+
 export const getDocumentoByMovimiento = async (movimientoId) => {
   try {
     const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/digitalizacion/movimiento/${movimientoId}`, {

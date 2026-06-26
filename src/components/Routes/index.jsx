@@ -89,6 +89,11 @@ import ArchivoJudicialRecibidos from '@/pages/Bandejas/ArchivoJudicial/Recibidos
 import ArchivoJudicialSolicitudes from '@/pages/Bandejas/ArchivoJudicial/Solicitudes/Solicitudes';
 import NotificacionesSala from '@/pages/Bandejas/NotificacionesSala/NotificacionesSala';
 import CrearNotificacionSala from '@/pages/Bandejas/NotificacionesSala/CrearNotificacionSala';
+import EntradaOficio from '@/pages/CentralComisarios/Entrada';
+import OficiosAsignados from '@/pages/CentralComisarios/Oficios';
+import BandejaTurno from '@/pages/Visitaduria/Turnos/Turno';
+import Visitaduria from '@/pages/Visitaduria/Acuerdos/Acuerdos';
+import BandejaOficialia from '@/pages/Visitaduria/Oficialias/Oficialia';
 
 const router = createBrowserRouter([
   {
@@ -817,6 +822,46 @@ const router = createBrowserRouter([
             <CrearNotificacionSala />
           </ProtectedRoute>
         )
+      },
+      {
+        path: '/api/central-comisarios/entrada',
+        element: (
+          <ProtectedRoute>
+            <EntradaOficio />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/central-comisarios/oficios-asignados',
+        element: (
+          <ProtectedRoute>
+            <OficiosAsignados />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/visitaduria/turnos',
+        element: (
+          <ProtectedRoute>
+            <BandejaTurno />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/visitaduria/acuerdos',
+        element: (
+          <ProtectedRoute>
+            <Visitaduria />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/api/visitaduria/oficialias',
+        element: (
+          <ProtectedRoute>
+            <BandejaOficialia />
+          </ProtectedRoute>
+        ),
       }
     ],
   },

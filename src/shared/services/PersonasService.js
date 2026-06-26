@@ -172,5 +172,27 @@ export const fetchPersonasDocumento = async (carpetaId, tipoParte) => {
   }
 };
 
+export const fetchSecretarios = async (token, juzgadoId) => {
+  try {
+      const url = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/personas/secretarios`;
+      
+      const params = new URLSearchParams();
+      if (juzgadoId) {
+      params.append('juzgadoId', juzgadoId);
+      }
+      
+      const response = await axios.get(url, { 
+          headers: {
+              Authorization: `Bearer ${token}`
+          },
+          params: params 
+      });
+      return response.data;
+  } catch (error) {
+      console.error("Error al obtener catálogo de secretarios:", error.response || error);
+      throw error;
+  }
+};
+
 // Exportar GRID_CONFIG para que las páginas lo importe n
 export { GRID_CONFIG };

@@ -4,6 +4,7 @@ import ConfirmationModal from "@/components/Modal/ConfirmationModal";
 import { useSnackbar } from '@/hooks/SnackbarProvider/SnackbarProvider';
 import { fetchOficios, cancelOficio, GRID_CONFIG } from "@/shared/services/DocumentoService";
 import useServerDataGrid from "@/hooks/useServerDataGrid";
+import { enviarOficioCentralComisarios } from "@/shared/services/CentralComisariosService";
 
 const Bandeja = () => {
   const { rows, rowCount, loading, errorFetch,
@@ -20,6 +21,7 @@ const Bandeja = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const { showSnackbar } = useSnackbar();
   const [idDoc, setIdDoc] = useState({ id: 0, folio: '' });
+  const [modalOpenCentral, setModalOpenCentral] = useState(false);
 
   const handleConfirm = async () => {
     try {
@@ -27,9 +29,20 @@ const Bandeja = () => {
       loadList();
       showSnackbar("Oficio " + idDoc.folio + " cancelado con éxito", "success");
     } catch (error) {
+      console.error("Error al cancelar el oficio:", error);
       showSnackbar("Error al cancelar el oficio: " + idDoc.folio, "error");
     }
     setIdDoc({ id: 0, folio: '' });
+  };
+
+  const handleEnviarCentralComisarios = async () => {
+    try {
+      await enviarOficioCentralComisarios(idDoc.id);
+      showSnackbar("Oficio " + idDoc.folio + " enviado a la Central de Comisarios con éxito", "success");
+    } catch (error) {
+      console.error("Error al enviar el oficio a central de comisarios:", error);
+      showSnackbar("Error al enviar el oficio: " + idDoc.folio, "error");
+    }
   };
 
   return (
@@ -50,6 +63,7 @@ const Bandeja = () => {
         setSortModel={setSortModel}
         filterModel={filterModel}
         setFilterModel={setFilterModel}
+        setModalOpenCentral={setModalOpenCentral}
       />
 
       <ConfirmationModal
@@ -61,6 +75,18 @@ const Bandeja = () => {
           Se cancelará el oficio con folio <strong>{idDoc.folio}</strong> de manera permanente.
         </>}
         confirmationButton="Sí, cancelar oficio"
+        closeButton="No, salir"
+      />
+
+      <ConfirmationModal
+        open={modalOpenCentral}
+        onClose={() => setModalOpenCentral(false)}
+        onConfirm={handleEnviarCentralComisarios}
+        title="¿Enviar a la Central de Comisarios?"
+        message={<>
+          Se enviará el oficio con folio <strong>{idDoc.folio}</strong> a la Central de Comisarios.
+        </>}
+        confirmationButton="Sí, enviar oficio"
         closeButton="No, salir"
       />
     </>

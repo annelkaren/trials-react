@@ -4,6 +4,7 @@ import {
 import BlockIcon from "@mui/icons-material/Block";
 import PrintIcon from "@mui/icons-material/Print";
 import ApprovalIcon from "@mui/icons-material/Approval";
+import SendIcon from "@mui/icons-material/Send";
 import { useNavigate } from "react-router-dom";
 import { obtenerAcuseCargado, obtenerOficioCargado } from "@/shared/services/RegistroOficiosService";
 import { useSnackbar } from "@/hooks/SnackbarProvider/SnackbarProvider";
@@ -13,6 +14,7 @@ import { useMemo, useCallback } from "react";
 import { dateBetweenOperator } from "@/components/Table/filtersCustom/operators/dateBetweenOperator";
 import { dateIsSameDayOperator } from "@/components/Table/filtersCustom/operators/dateIsSameDayOperator";
 import { buildSelectEnumOperator } from "@/components/Table/filtersCustom/operators/selectEnumOperator";
+
 
 const TableBandejaOficios = ({
   rows,
@@ -30,10 +32,13 @@ const TableBandejaOficios = ({
   setSortModel,
   filterModel,
   setFilterModel,
+  setModalOpenCentral
 }) => {
 
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
+
+  const disponibleCentralComisarios = sessionStorage.getItem("menu") ? JSON.parse(sessionStorage.getItem("menu")).some((item) => item.name === "Central de Comisarios") : false;
 
   const handleShowOficio = useCallback(async (item) => {
     try {
@@ -66,6 +71,11 @@ const TableBandejaOficios = ({
     })
   }, [navigate]);
 
+  const handleEnviarCentralComisarios = useCallback((item) => {
+    setModalOpenCentral(true);
+    setIdDoc({ folio: item.folio, id: item.docId });
+  }, [setModalOpenCentral, setIdDoc]);
+
   const columns = useMemo(() => {
     const fechaOperators = [
       dateBetweenOperator,
@@ -87,7 +97,8 @@ const TableBandejaOficios = ({
             { label: "Con acuse", value: "CON_ACUSE" },
             { label: "Cancelado", value: "CANCELADO" },
             { label: "Creado", value: "CREADO" },
-            { label: "Publicado", value: "PUBLICADO" }
+            { label: "Publicado", value: "PUBLICADO" },
+            { label: "Central de Comisarios", value: "CENTRAL_COMISARIOS" },
           ]),
         ],
         renderCell: (params) => (
@@ -160,6 +171,18 @@ const TableBandejaOficios = ({
                   />
                 </Tooltip>
               )}
+              {item.estatus === "PUBLICADO" && item.bandDigitalizado && disponibleCentralComisarios ? (
+                <Tooltip title="Enviar a central de comisarios">
+                  <SendIcon
+                    className="icon-color"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleEnviarCentralComisarios(item);
+                    }}
+                    sx={{ cursor: 'pointer' }}
+                  />
+                </Tooltip>
+              ) : null}
             </Box>
           );
         }

@@ -255,3 +255,22 @@ export const fetchGuardarTempletes = async (newTemplateData) => {
   }
 };
 
+export const fetchTipoAcuerdosV = async (token, juzgadoId, materiaId) => {
+  try{
+    const params = new URLSearchParams();
+    if(juzgadoId) params.append("juzgadoId", juzgadoId);
+    if(materiaId) params.append("materiaId", materiaId);
+
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/core/tipoacuerdo/filtro?${params.toString()}`,{
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    
+    return response.data;
+  }catch(error){
+    console.error('error al obetener los tipos de acuerdos:',error);
+    throw error;
+  }
+}
+

@@ -427,6 +427,8 @@ const FormJuzgado = ({ token, onAddJuzgado, juzgadoId }) => {
                   <MenuItem value="1">2da Instancia</MenuItem>
                   <MenuItem value="2">Exhorto</MenuItem>
                   <MenuItem value="3">N/A</MenuItem>
+                  <MenuItem value="4">Central de Comisarios</MenuItem>
+                  <MenuItem value="5">Unidad de Gestión</MenuItem>
                 </Select>
                 {errorMessages.instanciaJuzgado && <FormHelperText>{errorMessages.instanciaJuzgado}</FormHelperText>}
               </FormControl>

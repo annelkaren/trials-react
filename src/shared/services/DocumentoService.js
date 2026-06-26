@@ -413,3 +413,120 @@ export const updateAmparo = async (id, formData) => {
     throw error;
   }
 }
+
+const formatDateForAPI = (date, posicion) => {
+  if (!date) return null;
+
+  // dateString es "YYYY-MM-DD"
+  if (posicion === 'start') {
+    return `${date}T00:00:00`; // Fecha inicial a la medianoche
+  }
+  if (posicion === 'end') {
+    return `${date}T23:59:59`; // Fecha final al último segundo
+  }
+  return `${date}T00:00:00`; // Por si acaso
+  // const year = date.getFullYear();
+  // const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  // const day = date.getDate().toString().padStart(2, '0');
+  // const hours = date.getHours().toString().padStart(2, '0');
+  // const minutes = date.getMinutes().toString().padStart(2, '0');
+  // const seconds = date.getSeconds().toString().padStart(2, '0');
+
+  // return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+};
+
+export const getAllTurno = async (token, filters, page = 0, size = 10) => {
+  
+  const url = import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/turno`;
+
+  const params = new URLSearchParams();
+  params.append('page', page);
+  params.append('size', size);
+
+  if (filters.key) {
+    params.append('key', filters.key);
+  }
+  if (filters.juzgadoId) {
+    params.append('juzgadoId', filters.juzgadoId);
+  }
+  if (filters.juzgadoId) {
+    params.append('secretarioId', filters.secretarioId);
+  }
+  const fechaInicialFormateada = formatDateForAPI(filters.fechaInicial, 'start');
+  if (fechaInicialFormateada) {
+    params.append('fechaInicial', fechaInicialFormateada);
+  }
+  const fechaFinalFormateada = formatDateForAPI(filters.fechaFinal, 'end');
+  if (fechaFinalFormateada) {
+    params.append('fechaFinal', fechaFinalFormateada);
+  }
+  // if (filters.fechaInicial) {
+  //   params.append('fechaInicial', formatDateForAPI(filters.fechaInicial));
+  // }
+  // if (filters.fechaFinal) {
+  //   params.append('fechaFinal', formatDateForAPI(filters.fechaFinal));
+  // }
+
+  try {
+    const response = await axios.get(url, { 
+       headers: {
+              Authorization: `Bearer ${token}`,
+          },
+      params: params 
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener la bandeja de turnos:", error.response || error);
+    throw error;
+  }
+}
+
+export const fetchAcuerdosVisitaduria = async (token, {page = 0, size = 0, fechaInicio, fechaFin, juzgadoId, tipoAcuerdo, key = '', sort = null}) => {
+  try{
+    const params = new URLSearchParams();
+    params.append("page", page);
+    params.append("size", size);
+
+    if(juzgadoId) params.append("juzgadoId", juzgadoId);
+    if(tipoAcuerdo) params.append("tipoAcuerdo", tipoAcuerdo);
+    if(fechaInicio) params.append("fechaInicio", fechaInicio);
+    if(fechaFin) params.append("fechaFin", fechaFin);
+    if(key) params.append("key", key);
+    if(sort) params.append("sort", sort);
+
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/documentos/acuerdos-visitaduria?${params.toString()}`,{
+      headers: {
+          Authorization: `Bearer ${token}`,
+      },
+  });
+  return response.data;
+  }catch (error) {
+    console.error('Error al listar acuerdos de visitaduría:', error);
+    throw error;
+  }
+}
+
+export const fetchCarpetaVisitaduria = async (token, {page = 0, size = 0, fechaInicio, fechaFin, juzgadoId, tipoEntrada, key = '', sort = null}) => {
+  try{
+    const params = new URLSearchParams();
+    params.append("page", page);
+    params.append("size", size);
+
+    if(juzgadoId) params.append("juzgadoId", juzgadoId);
+    if(tipoEntrada) params.append("tipoEntrada", tipoEntrada);
+    if(fechaInicio) params.append("fechaInicio", fechaInicio);
+    if(fechaFin) params.append("fechaFin", fechaFin);
+    if(key) params.append("key", key);
+    if(sort) params.append("sort", sort);
+
+    const response = await axios.get(import.meta.env.REACT_APP_TRIALS_API_URL + `/api/workflow/carpeta/visitaduria/oficialia?${params.toString()}`,{
+      headers: {
+          Authorization: `Bearer ${token}`,
+      },
+  });
+  return response.data;
+  }catch (error) {
+    console.error('Error al listar carpetas de visitaduría:', error);
+    throw error;
+  }
+}

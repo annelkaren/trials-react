@@ -549,7 +549,7 @@ const FormOficialia = ({ onAddOficialia, oficialiaId }) => {
                 <Autocomplete
                   multiple
                   id="juzgado-label"
-                  options={juzgados.sort((a, b) => a.materia.localeCompare(b.materia))}
+                  options={juzgados.toSorted((a, b) => a.materia?.localeCompare(b.materia))}
                   getOptionLabel={(option) => option.nombre}
                   groupBy={(option) => option.materia}
                   value={juzgadosSeleccionados}

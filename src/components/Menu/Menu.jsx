@@ -16,6 +16,8 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import CachedIcon from '@mui/icons-material/Cached';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import OutboxIcon from '@mui/icons-material/Outbox';
+import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
+import GradingIcon from '@mui/icons-material/Grading';
 import { useTheme } from '@mui/material/styles';
 import { useColorMode } from "@/shared/ThemeContext";
 
@@ -32,7 +34,9 @@ const Menu = () => {
     Bandeja: <MarkAsUnreadIcon sx={{ color: theme.palette.primary.main }} />,
     Registro: <DescriptionIcon sx={{ color: theme.palette.primary.main }} />,
     "Libro de gobierno": <MenuBookIcon sx={{ color: theme.palette.primary.main }} />,
-    Transferencia: <OutboxIcon sx={{ color: theme.palette.primary.main }} />
+    Transferencia: <OutboxIcon sx={{ color: theme.palette.primary.main }} />,
+    "Central de Comisarios": <BusinessCenterIcon sx={{ color: theme.palette.primary.main }} />,
+    Visitadur\u00EDa: <GradingIcon sx={{ color: theme.palette.primary.main }} />,
   };
 
   const handleSectionClick = (sectionName) => setExpandedSection(sectionName === expandedSection ? null : sectionName);
