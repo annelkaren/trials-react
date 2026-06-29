@@ -94,6 +94,7 @@ import OficiosAsignados from '@/pages/CentralComisarios/Oficios';
 import BandejaTurno from '@/pages/Visitaduria/Turnos/Turno';
 import Visitaduria from '@/pages/Visitaduria/Acuerdos/Acuerdos';
 import BandejaOficialia from '@/pages/Visitaduria/Oficialias/Oficialia';
+import OficiosEnviados from '@/pages/CentralComisarios/Enviados';
 
 const router = createBrowserRouter([
   {
@@ -836,6 +837,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <OficiosAsignados />
+          </ProtectedRoute>
+        )
+      },
+      {
+        path: '/api/central-comisarios/oficios-enviados',
+        element: (
+          <ProtectedRoute>
+            <OficiosEnviados />
           </ProtectedRoute>
         )
       },
