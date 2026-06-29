@@ -24,12 +24,29 @@ export const enviarOficioCentralComisarios = async (oficioId) => {
     }
 };
 
-export const actualizarEstadoOficioCentralComisarios = async (oficioId, nuevoEstado) => {
+export const actualizarEstadoOficioCentralComisarios = async (oficioId, personaId, nuevoEstado) => {
     try {
-        const response = await axios.put(`${urlCentralComisarios}/${oficioId}/estado`, { estado: nuevoEstado });
+        const response = await axios.post(`${urlCentralComisarios}/${oficioId}/estado`, {  oficioId: oficioId, estado: nuevoEstado, personaId: personaId });
         return response.data;
     } catch (error) {
         console.error('Error al actualizar el estado del oficio en central de comisarios:', error);
         throw error;
     }
+};
+
+export const getOficiosEnviadoComisario = async ({
+    page = 0,
+    size = 20,
+}) => {
+    const response = await axios.get(
+        `${import.meta.env.REACT_APP_TRIALS_API_URL}/api/workflow/documentos/central-comisarios/oficios/enviados`,
+        {
+            params: {
+                page,
+                size,
+            },
+        }
+    );
+
+    return response.data;
 };
